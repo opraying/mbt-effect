@@ -1,0 +1,18 @@
+// Binding package AiOpenai generated from tsrs semantic IR.
+
+import {
+  "opraying/effect/Ai",
+  "opraying/effect/Effect",
+  "opraying/effect/Http",
+  "opraying/effect/Providers",
+  "opraying/effect/Schema",
+  "opraying/effect/Socket",
+  "opraying/effect/internal/ffi",
+}
+
+supported_targets = "js"
+
+import {
+  "moonbitlang/async",
+  "opraying/effect/Async",
+} for "test"
