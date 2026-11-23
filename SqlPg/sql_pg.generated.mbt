@@ -277,11 +277,17 @@ extern "js" fn ffi_pg_auth_scram_init_run(options : @ffi.Js) -> @ffi.Js =
   #| (options) => import("@effect/sql-pg/PgAuth").then((m) => m.scramInit(options))
 
 ///|
-extern "js" fn ffi_pg_auth_scram_continue_run(state : @ffi.Js, challenge : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_pg_auth_scram_continue_run(
+  state : @ffi.Js,
+  challenge : @ffi.Js,
+) -> @ffi.Js =
   #| (state, challenge) => import("@effect/sql-pg/PgAuth").then((m) => m.scramContinue(state, challenge))
 
 ///|
-extern "js" fn ffi_pg_auth_scram_finish_run(state : @ffi.Js, challenge : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_pg_auth_scram_finish_run(
+  state : @ffi.Js,
+  challenge : @ffi.Js,
+) -> @ffi.Js =
   #| (state, challenge) => import("@effect/sql-pg/PgAuth").then((m) => m.scramFinish(state, challenge))
 
 ///|
@@ -289,79 +295,144 @@ extern "js" fn ffi_svc_pg_client_without_transforms(self_ : @ffi.Js) -> @ffi.Js 
   #| (self_) => self_.withoutTransforms()
 
 ///|
-extern "js" fn ffi_svc_pg_client_json(self_ : @ffi.Js, arg : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_client_json(
+  self_ : @ffi.Js,
+  arg : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, _) => self_.json(_)
 
 ///|
-extern "js" fn ffi_svc_pg_client_listen(self_ : @ffi.Js, channel : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_client_listen(
+  self_ : @ffi.Js,
+  channel : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, channel) => self_.listen(channel)
 
 ///|
-extern "js" fn ffi_svc_pg_client_notify(self_ : @ffi.Js, channel : @ffi.Js, payload : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_client_notify(
+  self_ : @ffi.Js,
+  channel : @ffi.Js,
+  payload : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, channel, payload) => self_.notify(channel, payload)
 
 ///|
-extern "js" fn ffi_svc_pg_client_unsafe_(self_ : @ffi.Js, sql : @ffi.Js, params : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_client_unsafe_(
+  self_ : @ffi.Js,
+  sql : @ffi.Js,
+  params : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, sql, params) => self_.unsafe(sql, params)
 
 ///|
-extern "js" fn ffi_svc_pg_client_literal(self_ : @ffi.Js, sql : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_client_literal(
+  self_ : @ffi.Js,
+  sql : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, sql) => self_.literal(sql)
 
 ///|
-extern "js" fn ffi_svc_pg_client_in_(self_ : @ffi.Js, value : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_client_in_(
+  self_ : @ffi.Js,
+  value : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, value) => self_.in(value)
 
 ///|
-extern "js" fn ffi_svc_pg_client_insert(self_ : @ffi.Js, value : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_client_insert(
+  self_ : @ffi.Js,
+  value : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, value) => self_.insert(value)
 
 ///|
-extern "js" fn ffi_svc_pg_client_update(self_ : @ffi.Js, value : @ffi.Js, omit : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_client_update(
+  self_ : @ffi.Js,
+  value : @ffi.Js,
+  omit : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, value, omit) => self_.update(value, omit)
 
 ///|
-extern "js" fn ffi_svc_pg_client_update_values(self_ : @ffi.Js, value : @ffi.Js, alias_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_client_update_values(
+  self_ : @ffi.Js,
+  value : @ffi.Js,
+  alias_ : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, value, arg_alias) => self_.updateValues(value, arg_alias)
 
 ///|
-extern "js" fn ffi_svc_pg_client_and_(self_ : @ffi.Js, clauses : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_client_and_(
+  self_ : @ffi.Js,
+  clauses : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, clauses) => self_.and(clauses)
 
 ///|
-extern "js" fn ffi_svc_pg_client_or_(self_ : @ffi.Js, clauses : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_client_or_(
+  self_ : @ffi.Js,
+  clauses : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, clauses) => self_.or(clauses)
 
 ///|
-extern "js" fn ffi_svc_pg_client_csv(self_ : @ffi.Js, values : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_client_csv(
+  self_ : @ffi.Js,
+  values : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, values) => self_.csv(values)
 
 ///|
-extern "js" fn ffi_svc_pg_client_join(self_ : @ffi.Js, literal : @ffi.Js, add_parens : @ffi.Js, fallback : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_client_join(
+  self_ : @ffi.Js,
+  literal : @ffi.Js,
+  add_parens : @ffi.Js,
+  fallback : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, literal, addParens, fallback) => self_.join(literal, addParens, fallback)
 
 ///|
-extern "js" fn ffi_svc_pg_client_on_dialect(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_client_on_dialect(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, options) => self_.onDialect(options)
 
 ///|
-extern "js" fn ffi_svc_pg_client_on_dialect_or_else(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_client_on_dialect_or_else(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, options) => self_.onDialectOrElse(options)
 
 ///|
-extern "js" fn ffi_svc_pg_client_with_transaction(self_ : @ffi.Js, self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_client_with_transaction(
+  self_ : @ffi.Js,
+  self_ : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, arg_self) => self_.withTransaction(arg_self)
 
 ///|
-extern "js" fn ffi_svc_pg_client_after_commit(self_ : @ffi.Js, effect : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_client_after_commit(
+  self_ : @ffi.Js,
+  effect : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, effect) => self_.afterCommit(effect)
 
 ///|
-extern "js" fn ffi_svc_pg_client_reactive(self_ : @ffi.Js, keys : @ffi.Js, effect : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_client_reactive(
+  self_ : @ffi.Js,
+  keys : @ffi.Js,
+  effect : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactive(keys, effect)
 
 ///|
-extern "js" fn ffi_svc_pg_client_reactive_mailbox(self_ : @ffi.Js, keys : @ffi.Js, effect : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_client_reactive_mailbox(
+  self_ : @ffi.Js,
+  keys : @ffi.Js,
+  effect : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactiveMailbox(keys, effect)
 
 ///|
@@ -385,23 +456,43 @@ extern "js" fn ffi_pg_client_layer_load(config : @ffi.Js) -> @ffi.Js =
   #| (config) => import("@effect/sql-pg/PgClient").then((m) => m.layer(config))
 
 ///|
-extern "js" fn ffi_pg_client_make_compiler_run(transform : @ffi.Js, transform_json : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_pg_client_make_compiler_run(
+  transform : @ffi.Js,
+  transform_json : @ffi.Js,
+) -> @ffi.Js =
   #| (transform, transformJson) => import("@effect/sql-pg/PgClient").then((m) => m.makeCompiler(transform, transformJson))
 
 ///|
-extern "js" fn ffi_svc_pg_connection_query(self_ : @ffi.Js, sql : @ffi.Js, params : @ffi.Js, prepare : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_connection_query(
+  self_ : @ffi.Js,
+  sql : @ffi.Js,
+  params : @ffi.Js,
+  prepare : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, sql, params, prepare) => self_.query(sql, params, prepare)
 
 ///|
-extern "js" fn ffi_svc_pg_connection_query_values(self_ : @ffi.Js, sql : @ffi.Js, params : @ffi.Js, prepare : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_connection_query_values(
+  self_ : @ffi.Js,
+  sql : @ffi.Js,
+  params : @ffi.Js,
+  prepare : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, sql, params, prepare) => self_.queryValues(sql, params, prepare)
 
 ///|
-extern "js" fn ffi_svc_pg_connection_stream(self_ : @ffi.Js, sql : @ffi.Js, params : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_connection_stream(
+  self_ : @ffi.Js,
+  sql : @ffi.Js,
+  params : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, sql, params) => self_.stream(sql, params)
 
 ///|
-extern "js" fn ffi_svc_pg_connection_listen(self_ : @ffi.Js, channel : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_connection_listen(
+  self_ : @ffi.Js,
+  channel : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, channel) => self_.listen(channel)
 
 ///|
@@ -417,7 +508,9 @@ extern "js" fn ffi_pg_migrator_from_glob_run(migrations : @ffi.Js) -> @ffi.Js =
   #| (migrations) => import("@effect/sql-pg/PgMigrator").then((m) => m.fromGlob(migrations))
 
 ///|
-extern "js" fn ffi_pg_migrator_from_babel_glob_run(migrations : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_pg_migrator_from_babel_glob_run(
+  migrations : @ffi.Js,
+) -> @ffi.Js =
   #| (migrations) => import("@effect/sql-pg/PgMigrator").then((m) => m.fromBabelGlob(migrations))
 
 ///|
@@ -425,7 +518,9 @@ extern "js" fn ffi_pg_migrator_from_record_run(migrations : @ffi.Js) -> @ffi.Js 
   #| (migrations) => import("@effect/sql-pg/PgMigrator").then((m) => m.fromRecord(migrations))
 
 ///|
-extern "js" fn ffi_pg_migrator_from_file_system_run(directory : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_pg_migrator_from_file_system_run(
+  directory : @ffi.Js,
+) -> @ffi.Js =
   #| (directory) => import("@effect/sql-pg/PgMigrator").then((m) => m.fromFileSystem(directory))
 
 ///|
@@ -441,7 +536,10 @@ extern "js" fn ffi_svc_pg_pool_use_(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js =
   #| (self_, f) => self_.use(f)
 
 ///|
-extern "js" fn ffi_svc_pg_pool_invalidate(self_ : @ffi.Js, connection : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_pool_invalidate(
+  self_ : @ffi.Js,
+  connection : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, connection) => self_.invalidate(connection)
 
 ///|
@@ -461,7 +559,10 @@ extern "js" fn ffi_pg_protocol_encode_bind_run(options : @ffi.Js) -> @ffi.Js =
   #| (options) => import("@effect/sql-pg/PgProtocol").then((m) => m.encodeBind(options))
 
 ///|
-extern "js" fn ffi_pg_protocol_make_bind_encoder_run(write_parameter : @ffi.Js, text_format : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_pg_protocol_make_bind_encoder_run(
+  write_parameter : @ffi.Js,
+  text_format : @ffi.Js,
+) -> @ffi.Js =
   #| (writeParameter, textFormat) => import("@effect/sql-pg/PgProtocol").then((m) => m.makeBindEncoder(writeParameter, textFormat))
 
 ///|
@@ -469,7 +570,9 @@ extern "js" fn ffi_pg_protocol_encode_execute_run(options : @ffi.Js) -> @ffi.Js 
   #| (options) => import("@effect/sql-pg/PgProtocol").then((m) => m.encodeExecute(options))
 
 ///|
-extern "js" fn ffi_pg_protocol_encode_describe_run(options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_pg_protocol_encode_describe_run(
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (options) => import("@effect/sql-pg/PgProtocol").then((m) => m.encodeDescribe(options))
 
 ///|
@@ -489,15 +592,21 @@ extern "js" fn ffi_pg_protocol_encode_terminate_run() -> @ffi.Js =
   #| () => import("@effect/sql-pg/PgProtocol").then((m) => m.encodeTerminate())
 
 ///|
-extern "js" fn ffi_pg_protocol_encode_password_message_run(options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_pg_protocol_encode_password_message_run(
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (options) => import("@effect/sql-pg/PgProtocol").then((m) => m.encodePasswordMessage(options))
 
 ///|
-extern "js" fn ffi_pg_protocol_encode_sasl_initial_response_run(options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_pg_protocol_encode_sasl_initial_response_run(
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (options) => import("@effect/sql-pg/PgProtocol").then((m) => m.encodeSASLInitialResponse(options))
 
 ///|
-extern "js" fn ffi_pg_protocol_encode_sasl_response_run(options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_pg_protocol_encode_sasl_response_run(
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (options) => import("@effect/sql-pg/PgProtocol").then((m) => m.encodeSASLResponse(options))
 
 ///|
@@ -509,19 +618,28 @@ extern "js" fn ffi_pg_protocol_encode_ssl_request_run() -> @ffi.Js =
   #| () => import("@effect/sql-pg/PgProtocol").then((m) => m.encodeSslRequest())
 
 ///|
-extern "js" fn ffi_pg_protocol_decode_ssl_response_run(byte : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_pg_protocol_decode_ssl_response_run(
+  byte : @ffi.Js,
+) -> @ffi.Js =
   #| (byte) => import("@effect/sql-pg/PgProtocol").then((m) => m.decodeSslResponse(byte))
 
 ///|
-extern "js" fn ffi_pg_protocol_encode_startup_message_run(parameters : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_pg_protocol_encode_startup_message_run(
+  parameters : @ffi.Js,
+) -> @ffi.Js =
   #| (parameters) => import("@effect/sql-pg/PgProtocol").then((m) => m.encodeStartupMessage(parameters))
 
 ///|
-extern "js" fn ffi_pg_protocol_encode_cancel_request_run(options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_pg_protocol_encode_cancel_request_run(
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (options) => import("@effect/sql-pg/PgProtocol").then((m) => m.encodeCancelRequest(options))
 
 ///|
-extern "js" fn ffi_pg_types_array_oid_for_run(element_oid : @ffi.Js, registry : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_pg_types_array_oid_for_run(
+  element_oid : @ffi.Js,
+  registry : @ffi.Js,
+) -> @ffi.Js =
   #| (elementOid, registry) => import("@effect/sql-pg/PgTypes").then((m) => m.arrayOidFor(elementOid, registry))
 
 ///|
@@ -529,7 +647,10 @@ extern "js" fn ffi_pg_types_make_registry_run() -> @ffi.Js =
   #| () => import("@effect/sql-pg/PgTypes").then((m) => m.makeRegistry())
 
 ///|
-extern "js" fn ffi_pg_types_register_run(oid : @ffi.Js, codec : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_pg_types_register_run(
+  oid : @ffi.Js,
+  codec : @ffi.Js,
+) -> @ffi.Js =
   #| (oid, codec) => import("@effect/sql-pg/PgTypes").then((m) => m.register(oid, codec))
 
 ///|
@@ -537,15 +658,27 @@ extern "js" fn ffi_pg_types_unregister_run(oid : @ffi.Js) -> @ffi.Js =
   #| (oid) => import("@effect/sql-pg/PgTypes").then((m) => m.unregister(oid))
 
 ///|
-extern "js" fn ffi_pg_types_make_field_reader_run(columns : @ffi.Js, registry : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_pg_types_make_field_reader_run(
+  columns : @ffi.Js,
+  registry : @ffi.Js,
+) -> @ffi.Js =
   #| (columns, registry) => import("@effect/sql-pg/PgTypes").then((m) => m.makeFieldReader(columns, registry))
 
 ///|
-extern "js" fn ffi_pg_types_encode_run(value : @ffi.Js, oid : @ffi.Js, registry : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_pg_types_encode_run(
+  value : @ffi.Js,
+  oid : @ffi.Js,
+  registry : @ffi.Js,
+) -> @ffi.Js =
   #| (value, oid, registry) => import("@effect/sql-pg/PgTypes").then((m) => m.encode(value, oid, registry))
 
 ///|
-extern "js" fn ffi_pg_types_decode_run(bytes : @ffi.Js, oid : @ffi.Js, format : @ffi.Js, registry : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_pg_types_decode_run(
+  bytes : @ffi.Js,
+  oid : @ffi.Js,
+  format : @ffi.Js,
+  registry : @ffi.Js,
+) -> @ffi.Js =
   #| (bytes, oid, format, registry) => import("@effect/sql-pg/PgTypes").then((m) => m.decode(bytes, oid, format, registry))
 
 ///|
@@ -553,7 +686,10 @@ extern "js" fn ffi_pg_types_is_parameter_run(value : @ffi.Js) -> @ffi.Js =
   #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.isParameter(value))
 
 ///|
-extern "js" fn ffi_pg_types_encode_parameter_run(parameter : @ffi.Js, registry : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_pg_types_encode_parameter_run(
+  parameter : @ffi.Js,
+  registry : @ffi.Js,
+) -> @ffi.Js =
   #| (parameter, registry) => import("@effect/sql-pg/PgTypes").then((m) => m.encodeParameter(parameter, registry))
 
 ///|
@@ -561,7 +697,11 @@ extern "js" fn ffi_pg_types_is_text_format_run(parameter : @ffi.Js) -> @ffi.Js =
   #| (parameter) => import("@effect/sql-pg/PgTypes").then((m) => m.isTextFormat(parameter))
 
 ///|
-extern "js" fn ffi_pg_types_write_parameter_run(sink : @ffi.Js, parameter : @ffi.Js, registry : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_pg_types_write_parameter_run(
+  sink : @ffi.Js,
+  parameter : @ffi.Js,
+  registry : @ffi.Js,
+) -> @ffi.Js =
   #| (sink, parameter, registry) => import("@effect/sql-pg/PgTypes").then((m) => m.writeParameter(sink, parameter, registry))
 
 ///|
@@ -661,31 +801,57 @@ extern "js" fn ffi_pg_types_interval_run(value : @ffi.Js) -> @ffi.Js =
   #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.interval(value))
 
 ///|
-extern "js" fn ffi_pg_types_array_run(values : @ffi.Js, element_oid : @ffi.Js, registry : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_pg_types_array_run(
+  values : @ffi.Js,
+  element_oid : @ffi.Js,
+  registry : @ffi.Js,
+) -> @ffi.Js =
   #| (values, elementOid, registry) => import("@effect/sql-pg/PgTypes").then((m) => m.array(values, elementOid, registry))
 
 ///|
 /// `@effect/sql-pg/PgAuth.md5Password`: Computes the legacy PostgreSQL MD5 password response.
-pub fn[E, R] pg_auth_md5_password(options : PgAuthOptions) -> @Effect.Effect[SqlPgResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_auth_md5_password_run(@ffi.js(options)) }))
+pub fn[E, R] pg_auth_md5_password(
+  options : PgAuthOptions,
+) -> @Effect.Effect[SqlPgResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_auth_md5_password_run(@ffi.js(options)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgAuth.scramInit`: Creates the first SCRAM-SHA-256 client message.
-pub fn[E, R] pg_auth_scram_init(options : PgAuthOptions) -> @Effect.Effect[SqlPgResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_auth_scram_init_run(@ffi.js(options)) }))
+pub fn[E, R] pg_auth_scram_init(
+  options : PgAuthOptions,
+) -> @Effect.Effect[SqlPgResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_auth_scram_init_run(@ffi.js(options)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgAuth.scramContinue`: Processes the server's SCRAM challenge and creates the client proof.
-pub fn[E, R] pg_auth_scram_continue(state : ScramFirst, challenge : Uint8Array) -> @Effect.Effect[SqlPgResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_auth_scram_continue_run(@ffi.js(state), @ffi.js(challenge)) }))
+pub fn[E, R] pg_auth_scram_continue(
+  state : ScramFirst,
+  challenge : Uint8Array,
+) -> @Effect.Effect[SqlPgResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_pg_auth_scram_continue_run(@ffi.js(state), @ffi.js(challenge))
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgAuth.scramFinish`: Verifies the server's final SCRAM message.
-pub fn[E, R] pg_auth_scram_finish(state : ScramFinal, challenge : Uint8Array) -> @Effect.Effect[SqlPgResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_auth_scram_finish_run(@ffi.js(state), @ffi.js(challenge)) }))
+pub fn[E, R] pg_auth_scram_finish(
+  state : ScramFinal,
+  challenge : Uint8Array,
+) -> @Effect.Effect[SqlPgResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_pg_auth_scram_finish_run(@ffi.js(state), @ffi.js(challenge))
+    }),
+  )
 }
 
 ///|
@@ -721,7 +887,9 @@ pub fn[E, R : HasPgClient] pg_client() -> @Effect.Effect[PgClient, E, R] {
 
 ///|
 /// `PgClient.withoutTransforms`: Copy of the client without transformations.
-pub fn PgClient::without_transforms(self : PgClient) -> PgClientWithoutTransformsOut {
+pub fn PgClient::without_transforms(
+  self : PgClient,
+) -> PgClientWithoutTransformsOut {
   ffi_svc_pg_client_without_transforms(@ffi.js(self)).cast()
 }
 
@@ -733,22 +901,46 @@ pub fn PgClient::json(self : PgClient, arg : @Schema.Unknown) -> Fragment {
 
 ///|
 /// `PgClient.listen`: Registers a channel listener and returns its notification queue after
-pub fn[E, R : @Effect.HasScope] PgClient::listen(self : PgClient, channel : String) -> @Effect.Effect[Dequeue, E, R] {
+pub fn[E, R : @Effect.HasScope] PgClient::listen(
+  self : PgClient,
+  channel : String,
+) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_svc_pg_client_listen(@ffi.js(self), @ffi.js(channel)))
+  @Effect.unsafe_from_js(
+    ffi_svc_pg_client_listen(@ffi.js(self), @ffi.js(channel)),
+  )
 }
 
 ///|
 /// `PgClient.notify`.
-pub fn[E, R] PgClient::notify(self : PgClient, channel : String, payload : String) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_pg_client_notify(@ffi.js(self), @ffi.js(channel), @ffi.js(payload)))
+pub fn[E, R] PgClient::notify(
+  self : PgClient,
+  channel : String,
+  payload : String,
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_pg_client_notify(@ffi.js(self), @ffi.js(channel), @ffi.js(payload)),
+  )
 }
 
 ///|
 /// `PgClient.unsafe`: Create unsafe SQL query
-pub fn[E, R] PgClient::unsafe_(self : PgClient, sql : String, params? : PgClientUnsafeParams) -> @Effect.Effect[PgClientUnsafeResult, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_pg_client_unsafe_(@ffi.js(self), @ffi.js(sql), match params { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }))
+pub fn[E, R] PgClient::unsafe_(
+  self : PgClient,
+  sql : String,
+  params? : PgClientUnsafeParams,
+) -> @Effect.Effect[PgClientUnsafeResult, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_pg_client_unsafe_(
+      @ffi.js(self),
+      @ffi.js(sql),
+      match params {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -765,25 +957,50 @@ pub fn PgClient::in_(self : PgClient, value : PgClientInValue) -> ArrayHelper {
 
 ///|
 /// `PgClient.insert`.
-pub fn PgClient::insert(self : PgClient, value : PgClientInsertValue) -> RecordInsertHelper {
+pub fn PgClient::insert(
+  self : PgClient,
+  value : PgClientInsertValue,
+) -> RecordInsertHelper {
   ffi_svc_pg_client_insert(@ffi.js(self), @ffi.js(value)).cast()
 }
 
 ///|
 /// `PgClient.update`: Update a single row
-pub fn PgClient::update(self : PgClient, value : @Schema.Unknown, omit? : PgClientUpdateOmit) -> RecordUpdateHelperSingle {
-  ffi_svc_pg_client_update(@ffi.js(self), @ffi.js(value), match omit { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn PgClient::update(
+  self : PgClient,
+  value : @Schema.Unknown,
+  omit? : PgClientUpdateOmit,
+) -> RecordUpdateHelperSingle {
+  ffi_svc_pg_client_update(
+    @ffi.js(self),
+    @ffi.js(value),
+    match omit {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `PgClient.updateValues`: Update multiple rows.
-pub fn PgClient::update_values(self : PgClient, value : PgClientUpdateValuesValue, alias_ : String) -> RecordUpdateHelper {
-  ffi_svc_pg_client_update_values(@ffi.js(self), @ffi.js(value), @ffi.js(alias_)).cast()
+pub fn PgClient::update_values(
+  self : PgClient,
+  value : PgClientUpdateValuesValue,
+  alias_ : String,
+) -> RecordUpdateHelper {
+  ffi_svc_pg_client_update_values(
+    @ffi.js(self),
+    @ffi.js(value),
+    @ffi.js(alias_),
+  ).cast()
 }
 
 ///|
 /// `PgClient.and`: Create an `AND` chain for a where clause
-pub fn PgClient::and_(self : PgClient, clauses : PgClientAndClauses) -> Fragment {
+pub fn PgClient::and_(
+  self : PgClient,
+  clauses : PgClientAndClauses,
+) -> Fragment {
   ffi_svc_pg_client_and_(@ffi.js(self), @ffi.js(clauses)).cast()
 }
 
@@ -801,86 +1018,192 @@ pub fn PgClient::csv(self : PgClient, values : PgClientCsvValues) -> Fragment {
 
 ///|
 /// `PgClient.join`.
-pub fn PgClient::join(self : PgClient, literal : String, add_parens? : Bool, fallback? : String) -> PgClientJoinOut {
-  ffi_svc_pg_client_join(@ffi.js(self), @ffi.js(literal), match add_parens { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }, match fallback { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn PgClient::join(
+  self : PgClient,
+  literal : String,
+  add_parens? : Bool,
+  fallback? : String,
+) -> PgClientJoinOut {
+  ffi_svc_pg_client_join(
+    @ffi.js(self),
+    @ffi.js(literal),
+    match add_parens {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+    match fallback {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `PgClient.onDialect`.
-pub fn PgClient::on_dialect(self : PgClient, options : PgClientOnDialectOptions) -> PgClientOnDialectOut {
+pub fn PgClient::on_dialect(
+  self : PgClient,
+  options : PgClientOnDialectOptions,
+) -> PgClientOnDialectOut {
   ffi_svc_pg_client_on_dialect(@ffi.js(self), @ffi.js(options)).cast()
 }
 
 ///|
 /// `PgClient.onDialectOrElse`.
-pub fn PgClient::on_dialect_or_else(self : PgClient, options? : PgClientOnDialectOrElseOptions) -> PgClientOnDialectOrElseOut {
-  ffi_svc_pg_client_on_dialect_or_else(@ffi.js(self), match options { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn PgClient::on_dialect_or_else(
+  self : PgClient,
+  options? : PgClientOnDialectOrElseOptions,
+) -> PgClientOnDialectOrElseOut {
+  ffi_svc_pg_client_on_dialect_or_else(
+    @ffi.js(self),
+    match options {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `PgClient.withTransaction`: With the given effect, ensure all sql queries are run in a transaction.
-pub fn[E, R] PgClient::with_transaction(self : PgClient, self_ : SqlPgEffect) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_pg_client_with_transaction(@ffi.js(self), @ffi.js(self_)))
+pub fn[E, R] PgClient::with_transaction(
+  self : PgClient,
+  self_ : SqlPgEffect,
+) -> @Effect.Effect[@Schema.Unknown, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_pg_client_with_transaction(@ffi.js(self), @ffi.js(self_)),
+  )
 }
 
 ///|
 /// `PgClient.afterCommit`: Runs `effect` once the outermost transaction of this client commits, or
-pub fn[E, R] PgClient::after_commit(self : PgClient, effect : SqlPgEffect) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_pg_client_after_commit(@ffi.js(self), @ffi.js(effect)))
+pub fn[E, R] PgClient::after_commit(
+  self : PgClient,
+  effect : SqlPgEffect,
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_pg_client_after_commit(@ffi.js(self), @ffi.js(effect)),
+  )
 }
 
 ///|
 /// `PgClient.reactive`: Use the Reactivity service to create a reactive query.
-pub fn PgClient::reactive(self : PgClient, keys : PgClientReactiveKeys, effect : SqlPgEffect) -> SqlPgStream {
+pub fn PgClient::reactive(
+  self : PgClient,
+  keys : PgClientReactiveKeys,
+  effect : SqlPgEffect,
+) -> SqlPgStream {
   ffi_svc_pg_client_reactive(@ffi.js(self), @ffi.js(keys), @ffi.js(effect)).cast()
 }
 
 ///|
 /// `PgClient.reactiveMailbox`: Use the Reactivity service to create a reactive
-pub fn[E, R : @Effect.HasScope] PgClient::reactive_mailbox(self : PgClient, keys : PgClientReactiveMailboxKeys, effect : SqlPgEffect) -> @Effect.Effect[Dequeue, E, R] {
+pub fn[E, R : @Effect.HasScope] PgClient::reactive_mailbox(
+  self : PgClient,
+  keys : PgClientReactiveMailboxKeys,
+  effect : SqlPgEffect,
+) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_svc_pg_client_reactive_mailbox(@ffi.js(self), @ffi.js(keys), @ffi.js(effect)))
+  @Effect.unsafe_from_js(
+    ffi_svc_pg_client_reactive_mailbox(
+      @ffi.js(self),
+      @ffi.js(keys),
+      @ffi.js(effect),
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgClient.make`: Creates a scoped PostgreSQL client backed by a connection pool.
-pub fn[E, R : @Effect.HasScope] pg_client_make(options : PgPoolConfig) -> @Effect.Effect[PgClientMakeResult, E, R] {
+pub fn[E, R : @Effect.HasScope] pg_client_make(
+  options : PgPoolConfig,
+) -> @Effect.Effect[PgClientMakeResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_pg_client_make_run(@ffi.js(options)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() { ffi_pg_client_make_run(@ffi.js(options)) }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgClient.makeClient`: Creates a scoped PostgreSQL client backed by one connection.
-pub fn[E, R : @Effect.HasScope] pg_client_make_client(options? : PgClientOptions) -> @Effect.Effect[PgClientMakeClientResult, E, R] {
+pub fn[E, R : @Effect.HasScope] pg_client_make_client(
+  options? : PgClientOptions,
+) -> @Effect.Effect[PgClientMakeClientResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_pg_client_make_client_run(match options { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_pg_client_make_client_run(
+          match options {
+            Some(v) => @ffi.js(v)
+            None => @ffi.ffi_undefined()
+          },
+        )
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgClient.layerFrom`: Provides both `PgClient` and `SqlClient` from an acquisition effect.
-pub fn[E, RIn] pg_client_layer_from(acquire : SqlPgEffect) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_pg_client_layer_from_load(@ffi.js(acquire)) })
+pub fn[E, RIn] pg_client_layer_from(
+  acquire : SqlPgEffect,
+) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_pg_client_layer_from_load(@ffi.js(acquire))
+  })
 }
 
 ///|
 /// `@effect/sql-pg/PgClient.layerConfig`: Creates a client layer from wrapped pool configuration.
-pub fn[E, RIn] pg_client_layer_config(config? : PgClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_pg_client_layer_config_load(match config { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) })
+pub fn[E, RIn] pg_client_layer_config(
+  config? : PgClientConfig,
+) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_pg_client_layer_config_load(
+      match config {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    )
+  })
 }
 
 ///|
 /// `@effect/sql-pg/PgClient.layer`: Creates a client layer from pool configuration.
-pub fn[RIn] pg_client_layer(config : PgPoolConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_pg_client_layer_load(@ffi.js(config)) })
+pub fn[RIn] pg_client_layer(
+  config : PgPoolConfig,
+) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn] {
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_pg_client_layer_load(@ffi.js(config))
+  })
 }
 
 ///|
 /// `@effect/sql-pg/PgClient.makeCompiler`: Creates the PostgreSQL statement compiler.
-pub fn[E, R] pg_client_make_compiler(transform? : PgClientTransform, transform_json? : Bool) -> @Effect.Effect[Compiler, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_client_make_compiler_run(match transform { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }, match transform_json { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] pg_client_make_compiler(
+  transform? : PgClientTransform,
+  transform_json? : Bool,
+) -> @Effect.Effect[Compiler, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_pg_client_make_compiler_run(
+        match transform {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+        match transform_json {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
@@ -902,13 +1225,19 @@ pub(open) trait HasPgConnection {
 }
 
 ///|
-pub impl HasPgConnection for @Effect.Provided[PgConnection] with fn pg_connection_cap(self) {
+pub impl HasPgConnection for @Effect.Provided[PgConnection] with fn pg_connection_cap(
+  self,
+) {
   self
 }
 
 ///|
 /// Retrieve `PgConnection` from the Effect environment.
-pub fn[E, R : HasPgConnection] pg_connection() -> @Effect.Effect[PgConnection, E, R] {
+pub fn[E, R : HasPgConnection] pg_connection() -> @Effect.Effect[
+  PgConnection,
+  E,
+  R,
+] {
   let _cap : (R) -> @Effect.Provided[PgConnection] = HasPgConnection::pg_connection_cap
   ignore(_cap)
   @Effect.service(HasPgConnection::pg_connection_cap)
@@ -916,76 +1245,189 @@ pub fn[E, R : HasPgConnection] pg_connection() -> @Effect.Effect[PgConnection, E
 
 ///|
 /// `PgConnection.query`: Runs a query and returns rows keyed by column name. Pass `false` to skip
-pub fn[E, R] PgConnection::query(self : PgConnection, sql : String, params? : PgConnectionQueryParams, prepare? : Bool) -> @Effect.Effect[SqlPgResult, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_pg_connection_query(@ffi.js(self), @ffi.js(sql), match params { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }, match prepare { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }))
+pub fn[E, R] PgConnection::query(
+  self : PgConnection,
+  sql : String,
+  params? : PgConnectionQueryParams,
+  prepare? : Bool,
+) -> @Effect.Effect[SqlPgResult, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_pg_connection_query(
+      @ffi.js(self),
+      @ffi.js(sql),
+      match params {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+      match prepare {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
 /// `PgConnection.queryValues`: Runs a query and returns positional rows. Pass `false` to skip the
-pub fn[E, R] PgConnection::query_values(self : PgConnection, sql : String, params? : PgConnectionQueryValuesParams, prepare? : Bool) -> @Effect.Effect[PgConnectionQueryValuesResult, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_pg_connection_query_values(@ffi.js(self), @ffi.js(sql), match params { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }, match prepare { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }))
+pub fn[E, R] PgConnection::query_values(
+  self : PgConnection,
+  sql : String,
+  params? : PgConnectionQueryValuesParams,
+  prepare? : Bool,
+) -> @Effect.Effect[PgConnectionQueryValuesResult, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_pg_connection_query_values(
+      @ffi.js(self),
+      @ffi.js(sql),
+      match params {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+      match prepare {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
 /// `PgConnection.stream`: Streams rows without collecting the full result. The session is pinned for
-pub fn PgConnection::stream(self : PgConnection, sql : String, params? : PgConnectionStreamParams) -> SqlPgStream {
-  ffi_svc_pg_connection_stream(@ffi.js(self), @ffi.js(sql), match params { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn PgConnection::stream(
+  self : PgConnection,
+  sql : String,
+  params? : PgConnectionStreamParams,
+) -> SqlPgStream {
+  ffi_svc_pg_connection_stream(
+    @ffi.js(self),
+    @ffi.js(sql),
+    match params {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `PgConnection.listen`: Registers a channel listener and returns its notification queue after
-pub fn[E, R : @Effect.HasScope] PgConnection::listen(self : PgConnection, channel : String) -> @Effect.Effect[Dequeue, E, R] {
+pub fn[E, R : @Effect.HasScope] PgConnection::listen(
+  self : PgConnection,
+  channel : String,
+) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_svc_pg_connection_listen(@ffi.js(self), @ffi.js(channel)))
+  @Effect.unsafe_from_js(
+    ffi_svc_pg_connection_listen(@ffi.js(self), @ffi.js(channel)),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgConnection.make`: Connects and authenticates a single PostgreSQL session.
-pub fn[E, R : @Effect.HasScope] pg_connection_make(options : SqlPgConfig) -> @Effect.Effect[PgConnection, E, R] {
+pub fn[E, R : @Effect.HasScope] pg_connection_make(
+  options : SqlPgConfig,
+) -> @Effect.Effect[PgConnection, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_pg_connection_make_run(@ffi.js(options)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() { ffi_pg_connection_make_run(@ffi.js(options)) }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgMigrator.make`: Creates a migrator that ensures the migrations table exists, runs pending
-pub fn[E, R] pg_migrator_make(p_0? : PgMigratorT0) -> @Effect.Effect[PgMigratorMakeOut, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_migrator_make_run(match p_0 { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] pg_migrator_make(
+  p_0? : PgMigratorT0,
+) -> @Effect.Effect[PgMigratorMakeOut, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_pg_migrator_make_run(
+        match p_0 {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgMigrator.fromGlob`: Creates a migration loader from a glob record of dynamic import functions,
-pub fn[E, R] pg_migrator_from_glob(migrations : PgMigratorMigrations) -> @Effect.Effect[PgMigratorFromGlobResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_pg_migrator_from_glob_run(@ffi.js(migrations)) }), fn(eff) { eff }))
+pub fn[E, R] pg_migrator_from_glob(
+  migrations : PgMigratorMigrations,
+) -> @Effect.Effect[PgMigratorFromGlobResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_pg_migrator_from_glob_run(@ffi.js(migrations))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgMigrator.fromBabelGlob`: Creates a migration loader from a Babel-style glob record, parsing keys such
-pub fn[E, R] pg_migrator_from_babel_glob(migrations : PgMigratorMigrations) -> @Effect.Effect[PgMigratorFromBabelGlobResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_pg_migrator_from_babel_glob_run(@ffi.js(migrations)) }), fn(eff) { eff }))
+pub fn[E, R] pg_migrator_from_babel_glob(
+  migrations : PgMigratorMigrations,
+) -> @Effect.Effect[PgMigratorFromBabelGlobResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_pg_migrator_from_babel_glob_run(@ffi.js(migrations))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgMigrator.fromRecord`: Creates a migration loader from a record of migration effects keyed by
-pub fn[E, R] pg_migrator_from_record(migrations : PgMigratorMigrations) -> @Effect.Effect[PgMigratorFromRecordResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_pg_migrator_from_record_run(@ffi.js(migrations)) }), fn(eff) { eff }))
+pub fn[E, R] pg_migrator_from_record(
+  migrations : PgMigratorMigrations,
+) -> @Effect.Effect[PgMigratorFromRecordResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_pg_migrator_from_record_run(@ffi.js(migrations))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgMigrator.fromFileSystem`.
-pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] pg_migrator_from_file_system(directory : String) -> @Effect.Effect[PgMigratorFromFileSystemResult, E, R] {
+pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] pg_migrator_from_file_system(
+  directory : String,
+) -> @Effect.Effect[PgMigratorFromFileSystemResult, E, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   let _cap_path : (R) -> @Effect.Provided[@Path.Path] = @Path.HasPath::path_cap
   ignore(_cap_path)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_pg_migrator_from_file_system_run(@ffi.js(directory)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_pg_migrator_from_file_system_run(@ffi.js(directory))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgMigrator.run`: Runs PostgreSQL SQL migrations using the configured clients. Schema dumps use `pg_dump` and require child process, filesystem, and path services.
-pub fn[E, R : @Process.HasChildProcessSpawner + @FileSystem.HasFileSystem + @Path.HasPath + @Sql.HasSqlClient] pg_migrator_run(options : MigratorOptions) -> @Effect.Effect[PgMigratorRunResult, E, R] {
-  let _cap_child_process_spawner : (R) -> @Effect.Provided[@Process.ChildProcessSpawner] = @Process.HasChildProcessSpawner::child_process_spawner_cap
+pub fn[
+  E,
+  R : @Process.HasChildProcessSpawner + @FileSystem.HasFileSystem + @Path.HasPath + @Sql.HasSqlClient,
+] pg_migrator_run(
+  options : MigratorOptions,
+) -> @Effect.Effect[PgMigratorRunResult, E, R] {
+  let _cap_child_process_spawner : (R) -> @Effect.Provided[
+    @Process.ChildProcessSpawner,
+  ] = @Process.HasChildProcessSpawner::child_process_spawner_cap
   ignore(_cap_child_process_spawner)
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
@@ -993,13 +1435,25 @@ pub fn[E, R : @Process.HasChildProcessSpawner + @FileSystem.HasFileSystem + @Pat
   ignore(_cap_path)
   let _cap_sql_client : (R) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_pg_migrator_run_run(@ffi.js(options)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() { ffi_pg_migrator_run_run(@ffi.js(options)) }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgMigrator.layer`: Creates a layer that runs PostgreSQL migrations during layer construction, including `pg_dump`-based schema dump support when requested.
-pub fn[E, RIn : @Process.HasChildProcessSpawner + @FileSystem.HasFileSystem + @Path.HasPath + @Sql.HasSqlClient] pg_migrator_layer(options : MigratorOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  let _cap_child_process_spawner : (RIn) -> @Effect.Provided[@Process.ChildProcessSpawner] = @Process.HasChildProcessSpawner::child_process_spawner_cap
+pub fn[
+  E,
+  RIn : @Process.HasChildProcessSpawner + @FileSystem.HasFileSystem + @Path.HasPath + @Sql.HasSqlClient,
+] pg_migrator_layer(
+  options : MigratorOptions,
+) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+  let _cap_child_process_spawner : (RIn) -> @Effect.Provided[
+    @Process.ChildProcessSpawner,
+  ] = @Process.HasChildProcessSpawner::child_process_spawner_cap
   ignore(_cap_child_process_spawner)
   let _cap_file_system : (RIn) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
@@ -1007,7 +1461,9 @@ pub fn[E, RIn : @Process.HasChildProcessSpawner + @FileSystem.HasFileSystem + @P
   ignore(_cap_path)
   let _cap_sql_client : (RIn) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_pg_migrator_layer_load(@ffi.js(options)) })
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_pg_migrator_layer_load(@ffi.js(options))
+  })
 }
 
 ///|
@@ -1043,344 +1499,677 @@ pub fn[E, R : HasPgPool] pg_pool() -> @Effect.Effect[PgPool, E, R] {
 
 ///|
 /// `PgPool.use`: Lends a session for the duration of one effect and takes it back on any
-pub fn[E, R] PgPool::use_(self : PgPool, f : PgPoolUseF) -> @Effect.Effect[@Schema.Unknown, E, R] {
+pub fn[E, R] PgPool::use_(
+  self : PgPool,
+  f : PgPoolUseF,
+) -> @Effect.Effect[@Schema.Unknown, E, R] {
   @Effect.unsafe_from_js(ffi_svc_pg_pool_use_(@ffi.js(self), @ffi.js(f)))
 }
 
 ///|
 /// `PgPool.invalidate`.
-pub fn[E, R] PgPool::invalidate(self : PgPool, connection : PgConnection) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_pg_pool_invalidate(@ffi.js(self), @ffi.js(connection)))
+pub fn[E, R] PgPool::invalidate(
+  self : PgPool,
+  connection : PgConnection,
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_pg_pool_invalidate(@ffi.js(self), @ffi.js(connection)),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgPool.make`: Creates a scoped PostgreSQL session pool.
-pub fn[E, R : @Effect.HasScope] pg_pool_make(options : SqlPgConfig) -> @Effect.Effect[PgPool, E, R] {
+pub fn[E, R : @Effect.HasScope] pg_pool_make(
+  options : SqlPgConfig,
+) -> @Effect.Effect[PgPool, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_pg_pool_make_run(@ffi.js(options)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() { ffi_pg_pool_make_run(@ffi.js(options)) }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgProtocol.makeParser`: Creates a `Parser`.
-pub fn[E, R] pg_protocol_make_parser(options? : PgProtocolOptions) -> @Effect.Effect[Parser, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_protocol_make_parser_run(match options { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] pg_protocol_make_parser(
+  options? : PgProtocolOptions,
+) -> @Effect.Effect[Parser, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_pg_protocol_make_parser_run(
+        match options {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgProtocol.encodeParse`: Encodes a `Parse` message.
-pub fn[E, R] pg_protocol_encode_parse(options : PgProtocolOptions) -> @Effect.Effect[SqlPgResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_protocol_encode_parse_run(@ffi.js(options)) }))
+pub fn[E, R] pg_protocol_encode_parse(
+  options : PgProtocolOptions,
+) -> @Effect.Effect[SqlPgResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_protocol_encode_parse_run(@ffi.js(options)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgProtocol.encodeBind`: Encodes a `Bind` message.
-pub fn[E, R] pg_protocol_encode_bind(options : PgProtocolOptions) -> @Effect.Effect[SqlPgResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_protocol_encode_bind_run(@ffi.js(options)) }))
+pub fn[E, R] pg_protocol_encode_bind(
+  options : PgProtocolOptions,
+) -> @Effect.Effect[SqlPgResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_protocol_encode_bind_run(@ffi.js(options)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgProtocol.makeBindEncoder`: Creates a `Bind` encoder that writes parameters directly into the frame.
-pub fn[E, R] pg_protocol_make_bind_encoder(write_parameter : PgProtocolWriteParameter, text_format? : PgProtocolTextFormat) -> @Effect.Effect[PgProtocolMakeBindEncoderOut, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_protocol_make_bind_encoder_run(@ffi.js(write_parameter), match text_format { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] pg_protocol_make_bind_encoder(
+  write_parameter : PgProtocolWriteParameter,
+  text_format? : PgProtocolTextFormat,
+) -> @Effect.Effect[PgProtocolMakeBindEncoderOut, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_pg_protocol_make_bind_encoder_run(
+        @ffi.js(write_parameter),
+        match text_format {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgProtocol.encodeExecute`: Encodes an `Execute` message.
-pub fn[E, R] pg_protocol_encode_execute(options : PgProtocolOptions) -> @Effect.Effect[Uint8Array, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_protocol_encode_execute_run(@ffi.js(options)) }))
+pub fn[E, R] pg_protocol_encode_execute(
+  options : PgProtocolOptions,
+) -> @Effect.Effect[Uint8Array, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_pg_protocol_encode_execute_run(@ffi.js(options))
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgProtocol.encodeDescribe`: Encodes a `Describe` message.
-pub fn[E, R] pg_protocol_encode_describe(options : PgProtocolOptions) -> @Effect.Effect[Uint8Array, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_protocol_encode_describe_run(@ffi.js(options)) }))
+pub fn[E, R] pg_protocol_encode_describe(
+  options : PgProtocolOptions,
+) -> @Effect.Effect[Uint8Array, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_pg_protocol_encode_describe_run(@ffi.js(options))
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgProtocol.encodeClose`: Encodes a `Close` message.
-pub fn[E, R] pg_protocol_encode_close(options : PgProtocolOptions) -> @Effect.Effect[Uint8Array, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_protocol_encode_close_run(@ffi.js(options)) }))
+pub fn[E, R] pg_protocol_encode_close(
+  options : PgProtocolOptions,
+) -> @Effect.Effect[Uint8Array, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_protocol_encode_close_run(@ffi.js(options)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgProtocol.encodeSync`: Encodes a `Sync` message.
 pub fn[E, R] pg_protocol_encode_sync() -> @Effect.Effect[Uint8Array, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_protocol_encode_sync_run() }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_protocol_encode_sync_run() }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgProtocol.encodeFlush`: Encodes a `Flush` message.
 pub fn[E, R] pg_protocol_encode_flush() -> @Effect.Effect[Uint8Array, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_protocol_encode_flush_run() }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_protocol_encode_flush_run() }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgProtocol.encodeTerminate`: Encodes a `Terminate` message.
 pub fn[E, R] pg_protocol_encode_terminate() -> @Effect.Effect[Uint8Array, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_protocol_encode_terminate_run() }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_protocol_encode_terminate_run() }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgProtocol.encodePasswordMessage`: Encodes a `PasswordMessage`. The password is sent verbatim, so MD5 hashing
-pub fn[E, R] pg_protocol_encode_password_message(options : PgProtocolOptions) -> @Effect.Effect[Uint8Array, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_protocol_encode_password_message_run(@ffi.js(options)) }))
+pub fn[E, R] pg_protocol_encode_password_message(
+  options : PgProtocolOptions,
+) -> @Effect.Effect[Uint8Array, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_pg_protocol_encode_password_message_run(@ffi.js(options))
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgProtocol.encodeSASLInitialResponse`: Encodes a `SASLInitialResponse` message.
-pub fn[E, R] pg_protocol_encode_sasl_initial_response(options : PgProtocolOptions) -> @Effect.Effect[Uint8Array, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_protocol_encode_sasl_initial_response_run(@ffi.js(options)) }))
+pub fn[E, R] pg_protocol_encode_sasl_initial_response(
+  options : PgProtocolOptions,
+) -> @Effect.Effect[Uint8Array, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_pg_protocol_encode_sasl_initial_response_run(@ffi.js(options))
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgProtocol.encodeSASLResponse`: Encodes a `SASLResponse` message.
-pub fn[E, R] pg_protocol_encode_sasl_response(options : PgProtocolOptions) -> @Effect.Effect[Uint8Array, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_protocol_encode_sasl_response_run(@ffi.js(options)) }))
+pub fn[E, R] pg_protocol_encode_sasl_response(
+  options : PgProtocolOptions,
+) -> @Effect.Effect[Uint8Array, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_pg_protocol_encode_sasl_response_run(@ffi.js(options))
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgProtocol.encode`: Encodes any frontend message.
-pub fn[E, R] pg_protocol_encode(message : FrontendMessage) -> @Effect.Effect[SqlPgResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_protocol_encode_run(@ffi.js(message)) }))
+pub fn[E, R] pg_protocol_encode(
+  message : FrontendMessage,
+) -> @Effect.Effect[SqlPgResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_protocol_encode_run(@ffi.js(message)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgProtocol.encodeSslRequest`: Encodes an `SSLRequest`. It has no type byte and is only valid before
-pub fn[E, R] pg_protocol_encode_ssl_request() -> @Effect.Effect[Uint8Array, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_protocol_encode_ssl_request_run() }))
+pub fn[E, R] pg_protocol_encode_ssl_request() -> @Effect.Effect[
+  Uint8Array,
+  E,
+  R,
+] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_protocol_encode_ssl_request_run() }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgProtocol.decodeSslResponse`: Decodes the single byte the server sends in reply to an `SSLRequest`. `"S"`
-pub fn[E, R] pg_protocol_decode_ssl_response(byte : Int32) -> @Effect.Effect[SqlPgResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_protocol_decode_ssl_response_run(@ffi.js(byte)) }))
+pub fn[E, R] pg_protocol_decode_ssl_response(
+  byte : Int32,
+) -> @Effect.Effect[SqlPgResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_pg_protocol_decode_ssl_response_run(@ffi.js(byte))
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgProtocol.encodeStartupMessage`: Encodes a `StartupMessage` for protocol 3.0. It has no type byte.
-pub fn[E, R] pg_protocol_encode_startup_message(parameters : StartupParameters) -> @Effect.Effect[Uint8Array, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_protocol_encode_startup_message_run(@ffi.js(parameters)) }))
+pub fn[E, R] pg_protocol_encode_startup_message(
+  parameters : StartupParameters,
+) -> @Effect.Effect[Uint8Array, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_pg_protocol_encode_startup_message_run(@ffi.js(parameters))
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgProtocol.encodeCancelRequest`: Encodes a `CancelRequest`. It has no type byte and is sent on a separate
-pub fn[E, R] pg_protocol_encode_cancel_request(options : PgProtocolOptions) -> @Effect.Effect[Uint8Array, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_protocol_encode_cancel_request_run(@ffi.js(options)) }))
+pub fn[E, R] pg_protocol_encode_cancel_request(
+  options : PgProtocolOptions,
+) -> @Effect.Effect[Uint8Array, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_pg_protocol_encode_cancel_request_run(@ffi.js(options))
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.arrayOidFor`: Returns the array OID whose elements have the given OID, or `undefined`
-pub fn[E, R] pg_types_array_oid_for(element_oid : Int32, registry? : Registry) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_array_oid_for_run(@ffi.js(element_oid), match registry { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] pg_types_array_oid_for(
+  element_oid : Int32,
+  registry? : Registry,
+) -> @Effect.Effect[Double, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_array_oid_for_run(
+        @ffi.js(element_oid),
+        match registry {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.makeRegistry`: Creates a client-specific registry containing the built-in codecs.
 pub fn[E, R] pg_types_make_registry() -> @Effect.Effect[Registry, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_make_registry_run() }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_make_registry_run() }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.register`: Registers a binary codec for an OID the built-in catalogue does not cover,
-pub fn[E, R] pg_types_register(oid : Int32, codec : Codec) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_register_run(@ffi.js(oid), @ffi.js(codec)) }))
+pub fn[E, R] pg_types_register(
+  oid : Int32,
+  codec : Codec,
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_register_run(@ffi.js(oid), @ffi.js(codec))
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.unregister`: Removes a previously registered codec.
 pub fn[E, R] pg_types_unregister(oid : Int32) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_unregister_run(@ffi.js(oid)) }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_unregister_run(@ffi.js(oid)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.makeFieldReader`: Creates a field reader for `PgProtocol.makeParser`.
-pub fn[E, R] pg_types_make_field_reader(columns : PgTypesColumns, registry? : Registry) -> @Effect.Effect[SqlPgResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_make_field_reader_run(@ffi.js(columns), match registry { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] pg_types_make_field_reader(
+  columns : PgTypesColumns,
+  registry? : Registry,
+) -> @Effect.Effect[SqlPgResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_make_field_reader_run(
+        @ffi.js(columns),
+        match registry {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.encode`: Encodes a JavaScript value as the binary representation of the given OID.
-pub fn[E, R] pg_types_encode(value : @Schema.Unknown, oid : Int32, registry? : Registry) -> @Effect.Effect[SqlPgResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_encode_run(@ffi.js(value), @ffi.js(oid), match registry { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] pg_types_encode(
+  value : @Schema.Unknown,
+  oid : Int32,
+  registry? : Registry,
+) -> @Effect.Effect[SqlPgResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_encode_run(
+        @ffi.js(value),
+        @ffi.js(oid),
+        match registry {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.decode`: Decodes the binary representation of the given OID.
-pub fn[E, R] pg_types_decode(bytes : Uint8Array, oid : Int32, format : Int32, registry? : Registry) -> @Effect.Effect[SqlPgResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_decode_run(@ffi.js(bytes), @ffi.js(oid), @ffi.js(format), match registry { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] pg_types_decode(
+  bytes : Uint8Array,
+  oid : Int32,
+  format : Int32,
+  registry? : Registry,
+) -> @Effect.Effect[SqlPgResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_decode_run(
+        @ffi.js(bytes),
+        @ffi.js(oid),
+        @ffi.js(format),
+        match registry {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.isParameter`: Returns whether a value is a parameter created by this module.
-pub fn[E, R] pg_types_is_parameter(value : @Schema.Unknown) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_is_parameter_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_is_parameter(
+  value : @Schema.Unknown,
+) -> @Effect.Effect[Bool, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_is_parameter_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.encodeParameter`: Encodes a parameter for a `Bind` message. SQL NULL stays `null`.
-pub fn[E, R] pg_types_encode_parameter(parameter : Parameter, registry? : Registry) -> @Effect.Effect[SqlPgResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_encode_parameter_run(@ffi.js(parameter), match registry { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] pg_types_encode_parameter(
+  parameter : Parameter,
+  registry? : Registry,
+) -> @Effect.Effect[SqlPgResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_encode_parameter_run(
+        @ffi.js(parameter),
+        match registry {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.isTextFormat`: Returns whether a parameter uses the text format in a `Bind` message.
-pub fn[E, R] pg_types_is_text_format(parameter : Parameter) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_is_text_format_run(@ffi.js(parameter)) }))
+pub fn[E, R] pg_types_is_text_format(
+  parameter : Parameter,
+) -> @Effect.Effect[Bool, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_is_text_format_run(@ffi.js(parameter))
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.writeParameter`: Writes a parameter into a `Bind` frame.
-pub fn[E, R] pg_types_write_parameter(sink : ValueSink, parameter : Parameter, registry? : Registry) -> @Effect.Effect[SqlPgResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_write_parameter_run(@ffi.js(sink), @ffi.js(parameter), match registry { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] pg_types_write_parameter(
+  sink : ValueSink,
+  parameter : Parameter,
+  registry? : Registry,
+) -> @Effect.Effect[SqlPgResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_write_parameter_run(
+        @ffi.js(sink),
+        @ffi.js(parameter),
+        match registry {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.bool`: A `bool` parameter.
-pub fn[E, R] pg_types_bool(value : PgTypesValue) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_bool_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_bool(
+  value : PgTypesValue,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_bool_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.int2`: An `int2` parameter.
-pub fn[E, R] pg_types_int2(value : PgTypesValue) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_int2_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_int2(
+  value : PgTypesValue,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_int2_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.int4`: An `int4` parameter.
-pub fn[E, R] pg_types_int4(value : PgTypesValue) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_int4_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_int4(
+  value : PgTypesValue,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_int4_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.int8`: An `int8` parameter.
-pub fn[E, R] pg_types_int8(value : PgTypesValue) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_int8_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_int8(
+  value : PgTypesValue,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_int8_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.oid`: An `oid` parameter.
-pub fn[E, R] pg_types_oid(value : PgTypesValue) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_oid_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_oid(
+  value : PgTypesValue,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_oid_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.float4`: A `float4` parameter.
-pub fn[E, R] pg_types_float4(value : PgTypesValue) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_float4_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_float4(
+  value : PgTypesValue,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_float4_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.float8`: A `float8` parameter.
-pub fn[E, R] pg_types_float8(value : PgTypesValue) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_float8_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_float8(
+  value : PgTypesValue,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_float8_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.numeric`: A `numeric` parameter, given as a decimal string or `"NaN"`.
-pub fn[E, R] pg_types_numeric(value : PgTypesValue) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_numeric_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_numeric(
+  value : PgTypesValue,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_numeric_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.text`: A `text` parameter.
-pub fn[E, R] pg_types_text(value : PgTypesValue) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_text_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_text(
+  value : PgTypesValue,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_text_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.varchar`: A `varchar` parameter.
-pub fn[E, R] pg_types_varchar(value : PgTypesValue) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_varchar_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_varchar(
+  value : PgTypesValue,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_varchar_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.bpchar`: A `bpchar` parameter.
-pub fn[E, R] pg_types_bpchar(value : PgTypesValue) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_bpchar_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_bpchar(
+  value : PgTypesValue,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_bpchar_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.name`: A `name` parameter.
-pub fn[E, R] pg_types_name(value : PgTypesValue) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_name_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_name(
+  value : PgTypesValue,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_name_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.bytea`: A `bytea` parameter.
-pub fn[E, R] pg_types_bytea(value : PgTypesValue) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_bytea_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_bytea(
+  value : PgTypesValue,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_bytea_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.json`: A `json` parameter.
-pub fn[E, R] pg_types_json(value : @Schema.Unknown) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_json_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_json(
+  value : @Schema.Unknown,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_json_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.jsonb`: A `jsonb` parameter.
-pub fn[E, R] pg_types_jsonb(value : @Schema.Unknown) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_jsonb_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_jsonb(
+  value : @Schema.Unknown,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_jsonb_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.uuid`: A `uuid` parameter.
-pub fn[E, R] pg_types_uuid(value : PgTypesValue) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_uuid_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_uuid(
+  value : PgTypesValue,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_uuid_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.inet`: An `inet` parameter, such as `"10.0.0.1"` or `"10.0.0.0/8"`.
-pub fn[E, R] pg_types_inet(value : PgTypesValue) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_inet_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_inet(
+  value : PgTypesValue,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_inet_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.cidr`: A `cidr` parameter.
-pub fn[E, R] pg_types_cidr(value : PgTypesValue) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_cidr_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_cidr(
+  value : PgTypesValue,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_cidr_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.date`: A `date` parameter, given as `YYYY-MM-DD`, `"infinity"`, or `"-infinity"`.
-pub fn[E, R] pg_types_date(value : PgTypesValue) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_date_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_date(
+  value : PgTypesValue,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_date_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.time`: A `time` parameter, given as microseconds since midnight.
-pub fn[E, R] pg_types_time(value : PgTypesValue) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_time_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_time(
+  value : PgTypesValue,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_time_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.timetz`: A `timetz` parameter, such as `"12:34:56+02:00"`.
-pub fn[E, R] pg_types_timetz(value : PgTypesValue) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_timetz_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_timetz(
+  value : PgTypesValue,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_timetz_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.timestamp`: A `timestamp` parameter from a `Date` or epoch milliseconds. UTC fields
-pub fn[E, R] pg_types_timestamp(value : Double) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_timestamp_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_timestamp(
+  value : Double,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_timestamp_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.timestamptz`: A `timestamptz` parameter, given as a `Date` or Unix epoch milliseconds.
-pub fn[E, R] pg_types_timestamptz(value : Double) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_timestamptz_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_timestamptz(
+  value : Double,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_timestamptz_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.interval`: An `interval` parameter with independent months, days, and microseconds.
-pub fn[E, R] pg_types_interval(value : PgTypesValue) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_interval_run(@ffi.js(value)) }))
+pub fn[E, R] pg_types_interval(
+  value : PgTypesValue,
+) -> @Effect.Effect[Parameter, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() { ffi_pg_types_interval_run(@ffi.js(value)) }),
+  )
 }
 
 ///|
 /// `@effect/sql-pg/PgTypes.array`: A one-dimensional array parameter whose elements have the given OID.
-pub fn[E, R] pg_types_array(values : PgTypesValues, element_oid : Int32, registry? : Registry) -> @Effect.Effect[SqlPgResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_pg_types_array_run(@ffi.js(values), @ffi.js(element_oid), match registry { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] pg_types_array(
+  values : PgTypesValues,
+  element_oid : Int32,
+  registry? : Registry,
+) -> @Effect.Effect[SqlPgResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_pg_types_array_run(
+        @ffi.js(values),
+        @ffi.js(element_oid),
+        match registry {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }

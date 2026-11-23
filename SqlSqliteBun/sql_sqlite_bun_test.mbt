@@ -27,8 +27,8 @@ test "SqlSqliteBun: typed layer_filename and layer_memory construct lazily and d
     @Sql.SqlError,
     @Effect.Provided[@Sql.SqlClient],
   ] = @Effect.gen(g => {
-    let sql = g.bind(@Sql.sql_client())
-    g.bind(sql.query("SELECT 1"))
+    let sql = @Sql.sql_client().bind(g)
+    sql.query("SELECT 1").bind(g)
   })
   let _d1 : @Effect.Effect[Array[@Sql.Row], @Sql.SqlError, @Effect.NoEnv] = prog.provide_layer(
     l1,

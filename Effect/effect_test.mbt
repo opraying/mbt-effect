@@ -58,9 +58,9 @@ fn[R : HasDb + HasLog] find_user(
   id : Int32,
 ) -> @Effect.Effect[String, AppError, R] {
   @Effect.gen(g => {
-    g.bind(log("find \{id}"))
+    log("find \{id}").bind(g)
     guard id > 0 else { raise Invalid(id) }
-    let db = g.bind(db())
+    let db = db().bind(g)
     match db.users.get(id) {
       Some(name) => name
       None => raise NotFound("user \{id}")
@@ -199,8 +199,8 @@ test "gen: try / catch around bind, block is re-runnable" {
   let mut runs = 0
   let e : @Effect.Effect[String, AppError, AppDeps] = @Effect.gen(g => {
     runs += 1
-    let a = g.bind(find_user(1))
-    let b = g.bind(find_user(404)) catch {
+    let a = find_user(1).bind(g)
+    let b = find_user(404).bind(g) catch {
       NotFound(_) => "nobody"
       e => raise e
     }
@@ -220,9 +220,9 @@ test "gen: bind_other handles a different error type locally" {
     Other,
   )
   let e : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = @Effect.gen(g => {
-    let n = g.bind_other(other) catch { Other => 5 }
+    let n = other.bind_other(g) catch { Other => 5 }
     guard n == 5 else { raise Invalid(n) }
-    n + g.bind(@Effect.succeed(1))
+    n + @Effect.succeed(1).bind(g)
   })
   assert_eq(e.run_sync(), 6)
 }
@@ -231,8 +231,8 @@ test "gen: bind_other handles a different error type locally" {
 test "gen: a block with error type Error is the union of what it binds" {
   let other : @Effect.Effect[Int32, OtherError, AppDeps] = @Effect.fail(Other)
   let e : @Effect.Effect[String, Error, AppDeps] = @Effect.gen(g => {
-    let name = g.bind(find_user(2).widen())
-    let n = g.bind(other.widen())
+    let name = find_user(2).widen().bind(g)
+    let n = other.widen().bind(g)
     name + n.to_string()
   })
   let run : @Effect.Effect[String, Error, @Effect.NoEnv] = e.provide_layer(
@@ -252,7 +252,7 @@ test "gen: 100k binds are stack safe" {
   let e : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = @Effect.gen(g => {
     let mut sum = 0
     for i in 0..<100000 {
-      sum += g.bind(@Effect.succeed(i % 3))
+      sum += @Effect.succeed(i % 3).bind(g)
     }
     sum
   })
@@ -262,17 +262,15 @@ test "gen: 100k binds are stack safe" {
 ///|
 async test "wait: await an effect from a moonbitlang/async task" {
   let e : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = @Effect.gen(g => {
-    g.bind(@Effect.sleep(10))
-    let xs = g.bind(
-      @Effect.all(
-        [
-          @Effect.succeed(1),
-          @Effect.sleep(5).map(fn(_) { 2 }),
-          @Effect.succeed(3),
-        ],
-        concurrency=0,
-      ),
-    )
+    @Effect.sleep(10).bind(g)
+    let xs = @Effect.all(
+      [
+        @Effect.succeed(1),
+        @Effect.sleep(5).map(fn(_) { 2 }),
+        @Effect.succeed(3),
+      ],
+      concurrency=0,
+    ).bind(g)
     xs.fold(init=0, fn(a, b) { a + b })
   })
   assert_eq(e |> @Async.wait, 6)
@@ -343,9 +341,9 @@ async test "cancelling the MoonBit task interrupts the fiber" {
 ///|
 async test "fork / join" {
   let e : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = @Effect.gen(g => {
-    let fiber = g.bind(@Effect.sleep(5).map(fn(_) { 40 }).fork())
-    let two = g.bind(@Effect.succeed(2))
-    g.bind(fiber.join()) + two
+    let fiber = @Effect.sleep(5).map(fn(_) { 40 }).fork().bind(g)
+    let two = @Effect.succeed(2).bind(g)
+    fiber.join().bind(g) + two
   })
   assert_eq(e |> @Async.wait, 42)
 }
@@ -360,9 +358,9 @@ async test "Duration, ToDuration, provide_one, scoped_1, combinators, and Gen DX
   assert_eq(@Effect.Duration::from_iso("PT2S"), Some(@Effect.seconds(2)))
   // ToDuration polymorphic calls: Int, Duration, String
   let sleep_ok : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = @Effect.gen(g => {
-    g.bind(@Effect.sleep(1))
-    g.bind(@Effect.sleep(@Effect.millis(1)))
-    g.bind(@Effect.sleep("1 millis"))
+    @Effect.sleep(1).bind(g)
+    @Effect.sleep(@Effect.millis(1)).bind(g)
+    @Effect.sleep("1 millis").bind(g)
     7
   })
   assert_eq(sleep_ok |> @Async.wait, 7)
@@ -378,11 +376,9 @@ async test "Duration, ToDuration, provide_one, scoped_1, combinators, and Gen DX
 
   let lifecycle : Array[String] = []
   let scoped1 : @Effect.Effect[Int32, AppError, @Effect.Provided[@Effect.Scope]] = @Effect.gen(g => {
-      g.bind(
-        @Effect.add_finalizer(
-          @Effect.sync(fn() { lifecycle.push("scope-closed") }),
-        ),
-      )
+      @Effect.add_finalizer(
+        @Effect.sync(fn() { lifecycle.push("scope-closed") }),
+      ).bind(g)
       lifecycle.push("in-scope")
       10
     },
@@ -441,8 +437,9 @@ async test "Duration, ToDuration, provide_one, scoped_1, combinators, and Gen DX
   }
 
   let widened : @Effect.Effect[Int32, Error, @Effect.NoEnv] = @Effect.gen(g => {
-    let a = g.widen(
-      (@Effect.succeed(20) : @Effect.Effect[Int32, AppError, @Effect.NoEnv]),
+    let a = (
+      @Effect.succeed(20) : @Effect.Effect[Int32, AppError, @Effect.NoEnv]).bind_other(
+      g,
     )
     let b = g.try_widen(() => check_even(12))
     let c = g.unwrap_option(Some(10), fn() -> Error { NotFound("opt") })

@@ -85,9 +85,9 @@ test "PlatformBun: typed Layer and Effect construction is lazy" {
   ignore(spawner_layer)
 
   let program : @Effect.Effect[String, @Effect.NoError, BunAppEnv] = @Effect.gen(g => {
-      let _fs = g.bind(@FileSystem.file_system())
-      let _path = g.bind(@Path.path())
-      let _http = g.bind(@Http.http_client())
+      let _fs = @FileSystem.file_system().bind(g)
+      let _path = @Path.path().bind(g)
+      let _http = @Http.http_client().bind(g)
       "bun-lazy-ok"
     },
   )

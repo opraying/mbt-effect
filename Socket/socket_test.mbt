@@ -6,22 +6,22 @@ async test "Socket duplex reader & writer exchange frames cleanly" {
     @Socket.SocketError,
     @Effect.ScopeOnly,
   ] = @Effect.gen(g => {
-    let sock = g.bind(
-      @Socket.Socket::mock_duplex(["hello", "world"], fn(msg) { sent.push(msg) }),
-    )
-    let reader = g.bind(sock.reader())
-    let writer = g.bind(sock.writer())
-    g.bind(writer.write_string("ping"))
-    g.bind(writer.write_bytes(b"pong"))
+    let sock = @Socket.Socket::mock_duplex(["hello", "world"], fn(msg) {
+      sent.push(msg)
+    }).bind(g)
+    let reader = sock.reader().bind(g)
+    let writer = sock.writer().bind(g)
+    writer.write_string("ping").bind(g)
+    writer.write_bytes(b"pong").bind(g)
     let received : Array[String] = []
     while received.length() < 2 {
-      let batch = g.bind(reader.pull_strings())
+      let batch = reader.pull_strings().bind(g)
       for f in batch {
         received.push(f)
       }
     }
     // Next pull after ReadableStream closes fails with SocketCloseError -> SocketError
-    let closed = g.bind(reader.pull_strings().exit()) is Failure(_)
+    let closed = reader.pull_strings().exit().bind(g) is Failure(_)
     (received, closed)
   })
   assert_eq(prog |> @Effect.scoped |> @Async.wait, (["hello", "world"], true))

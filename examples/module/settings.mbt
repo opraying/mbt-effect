@@ -181,12 +181,12 @@ fn[R : @FileSystem.HasFileSystem] load_in(
   path : String,
 ) -> @Effect.Effect[Settings, SettingsError, R] {
   @Effect.gen(g => {
-    let fs = g.bind(@FileSystem.file_system())
-    if !g.bind_map(fs.exists(path), e => unreadable(path, e)) {
+    let fs = @FileSystem.file_system().bind(g)
+    if !fs.exists(path).bind_map(g, e => unreadable(path, e)) {
       return default_settings()
     }
-    let text = g.bind_map(fs.read_file_string(path), e => unreadable(path, e))
-    g.bind(parse_in(text))
+    let text = fs.read_file_string(path).bind_map(g, e => unreadable(path, e))
+    parse_in(text).bind(g)
   })
 }
 
@@ -196,9 +196,9 @@ fn[R : @FileSystem.HasFileSystem] save_in(
   settings : Settings,
 ) -> @Effect.Effect[Unit, SettingsError, R] {
   @Effect.gen(g => {
-    let fs = g.bind(@FileSystem.file_system())
-    let text = g.bind(stringify_in(settings))
-    g.bind_map(fs.write_file_string(path, text), e => unreadable(path, e))
+    let fs = @FileSystem.file_system().bind(g)
+    let text = stringify_in(settings).bind(g)
+    fs.write_file_string(path, text).bind_map(g, e => unreadable(path, e))
   })
 }
 
@@ -245,29 +245,27 @@ fn[
   endpoint : String,
 ) -> @Effect.Effect[String, SettingsError, R] {
   @Effect.gen(g => {
-    let settings = g.bind(load_in(path))
-    let http = g.bind(@Http.http_client())
-    let res = g.bind_map(http.get(endpoint), e => Invalid(message=e.to_string()))
-    let remote = g.bind_map(res.text(), e => Invalid(message=e.to_string()))
-    let sql = g.bind(@Sql.sql_client())
-    let rows = g.bind_map(
-      sql.query("SELECT profile FROM workspace_profiles WHERE theme = ?", params=[
+    let settings = load_in(path).bind(g)
+    let http = @Http.http_client().bind(g)
+    let res = http
+      .get(endpoint)
+      .bind_map(g, e => Invalid(message=e.to_string()))
+    let remote = res.text().bind_map(g, e => Invalid(message=e.to_string()))
+    let sql = @Sql.sql_client().bind(g)
+    let rows = sql
+      .query("SELECT profile FROM workspace_profiles WHERE theme = ?", params=[
         @Sql.Text(settings.theme),
-      ]),
-      e => Invalid(message=e.to_string()),
-    )
+      ])
+      .bind_map(g, e => Invalid(message=e.to_string()))
     let profile = match rows.get(0) {
       Some(row) => row.string("profile")
       None => "default"
     }
-    let reply = g.bind_map(
-      @Ai.generate_text(
-        @Ai.Prompt::from_text(
-          "theme=\{settings.theme};profile=\{profile};remote=\{remote}",
-        ),
+    let reply = @Ai.generate_text(
+      @Ai.Prompt::from_text(
+        "theme=\{settings.theme};profile=\{profile};remote=\{remote}",
       ),
-      e => Invalid(message=e.to_string()),
-    )
+    ).bind_map(g, e => Invalid(message=e.to_string()))
     reply.text
   })
 }
@@ -329,16 +327,14 @@ pub fn backup_workflow_layer() -> @Effect.Layer[
   backup_workflow().to_layer_in(
     fn(req) {
       @Effect.gen(g => {
-        let n = g.bind(
-          @Workflow.run_activity_infallible(
-            name="snapshot-settings",
-            success=@Schema.int(),
-            @Effect.sync(fn() {
-              backup_activity_runs.val += 1
-              backup_activity_runs.val
-            }),
-          ),
-        )
+        let n = @Workflow.run_activity_infallible(
+          name="snapshot-settings",
+          success=@Schema.int(),
+          @Effect.sync(fn() {
+            backup_activity_runs.val += 1
+            backup_activity_runs.val
+          }),
+        ).bind(g)
         "backup#\{n}:\{req.backup_id}:\{req.theme}@\{req.font_size}"
       })
     },
@@ -352,17 +348,17 @@ fn[R : @Workflow.HasWorkflowEngine + @Persistence.HasKeyValueStore] run_settings
   settings : Settings,
 ) -> @Effect.Effect[String, SettingsError, R] {
   @Effect.gen(g => {
-    let receipt = g.bind(
-      backup_workflow().execute_infallible(BackupRequest::{
+    let receipt = backup_workflow()
+      .execute_infallible(BackupRequest::{
         backup_id,
         theme: settings.theme,
         font_size: settings.font_size,
-      }),
-    )
-    let kvs = g.bind(@Persistence.key_value_store())
-    g.bind_map(kvs.set("backup:" + backup_id, receipt), e => {
-      Invalid(message=e.to_string())
-    })
+      })
+      .bind(g)
+    let kvs = @Persistence.key_value_store().bind(g)
+    kvs
+    .set("backup:" + backup_id, receipt)
+    .bind_map(g, e => Invalid(message=e.to_string()))
     receipt
   })
 }

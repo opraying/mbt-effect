@@ -265,71 +265,127 @@ extern "js" fn ffi_opfs_worker_run_run(options : @ffi.Js) -> @ffi.Js =
   #| (options) => import("@effect/sql-sqlite-wasm/OpfsWorker").then((m) => m.run(options))
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_import_(self_ : @ffi.Js, data : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_import_(
+  self_ : @ffi.Js,
+  data : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, data) => self_.import(data)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_unsafe_(self_ : @ffi.Js, sql : @ffi.Js, params : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_unsafe_(
+  self_ : @ffi.Js,
+  sql : @ffi.Js,
+  params : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, sql, params) => self_.unsafe(sql, params)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_literal(self_ : @ffi.Js, sql : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_literal(
+  self_ : @ffi.Js,
+  sql : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, sql) => self_.literal(sql)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_in_(self_ : @ffi.Js, value : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_in_(
+  self_ : @ffi.Js,
+  value : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, value) => self_.in(value)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_insert(self_ : @ffi.Js, value : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_insert(
+  self_ : @ffi.Js,
+  value : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, value) => self_.insert(value)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_update(self_ : @ffi.Js, value : @ffi.Js, omit : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_update(
+  self_ : @ffi.Js,
+  value : @ffi.Js,
+  omit : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, value, omit) => self_.update(value, omit)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_and_(self_ : @ffi.Js, clauses : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_and_(
+  self_ : @ffi.Js,
+  clauses : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, clauses) => self_.and(clauses)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_or_(self_ : @ffi.Js, clauses : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_or_(
+  self_ : @ffi.Js,
+  clauses : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, clauses) => self_.or(clauses)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_csv(self_ : @ffi.Js, values : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_csv(
+  self_ : @ffi.Js,
+  values : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, values) => self_.csv(values)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_join(self_ : @ffi.Js, literal : @ffi.Js, add_parens : @ffi.Js, fallback : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_join(
+  self_ : @ffi.Js,
+  literal : @ffi.Js,
+  add_parens : @ffi.Js,
+  fallback : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, literal, addParens, fallback) => self_.join(literal, addParens, fallback)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_on_dialect(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_on_dialect(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, options) => self_.onDialect(options)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_on_dialect_or_else(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_on_dialect_or_else(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, options) => self_.onDialectOrElse(options)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_without_transforms(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_without_transforms(
+  self_ : @ffi.Js,
+) -> @ffi.Js =
   #| (self_) => self_.withoutTransforms()
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_with_transaction(self_ : @ffi.Js, self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_with_transaction(
+  self_ : @ffi.Js,
+  self_ : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, arg_self) => self_.withTransaction(arg_self)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_after_commit(self_ : @ffi.Js, effect : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_after_commit(
+  self_ : @ffi.Js,
+  effect : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, effect) => self_.afterCommit(effect)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_reactive(self_ : @ffi.Js, keys : @ffi.Js, effect : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_reactive(
+  self_ : @ffi.Js,
+  keys : @ffi.Js,
+  effect : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactive(keys, effect)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_reactive_mailbox(self_ : @ffi.Js, keys : @ffi.Js, effect : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_reactive_mailbox(
+  self_ : @ffi.Js,
+  keys : @ffi.Js,
+  effect : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactiveMailbox(keys, effect)
 
 ///|
@@ -337,63 +393,116 @@ extern "js" fn ffi_svc_transferables_to_string(self_ : @ffi.Js) -> @ffi.Js =
   #| (self_) => self_.toString()
 
 ///|
-extern "js" fn ffi_svc_transferables_to_locale_string(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_transferables_to_locale_string(
+  self_ : @ffi.Js,
+) -> @ffi.Js =
   #| (self_) => self_.toLocaleString()
 
 ///|
-extern "js" fn ffi_svc_transferables_join(self_ : @ffi.Js, separator : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_transferables_join(
+  self_ : @ffi.Js,
+  separator : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, separator) => self_.join(separator)
 
 ///|
-extern "js" fn ffi_svc_transferables_slice(self_ : @ffi.Js, start : @ffi.Js, end : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_transferables_slice(
+  self_ : @ffi.Js,
+  start : @ffi.Js,
+  end : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, start, end) => self_.slice(start, end)
 
 ///|
-extern "js" fn ffi_svc_transferables_index_of(self_ : @ffi.Js, search_element : @ffi.Js, from_index : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_transferables_index_of(
+  self_ : @ffi.Js,
+  search_element : @ffi.Js,
+  from_index : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, searchElement, fromIndex) => self_.indexOf(searchElement, fromIndex)
 
 ///|
-extern "js" fn ffi_svc_transferables_last_index_of(self_ : @ffi.Js, search_element : @ffi.Js, from_index : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_transferables_last_index_of(
+  self_ : @ffi.Js,
+  search_element : @ffi.Js,
+  from_index : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, searchElement, fromIndex) => self_.lastIndexOf(searchElement, fromIndex)
 
 ///|
-extern "js" fn ffi_svc_transferables_every(self_ : @ffi.Js, predicate : @ffi.Js, this_arg : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_transferables_every(
+  self_ : @ffi.Js,
+  predicate : @ffi.Js,
+  this_arg : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, predicate, thisArg) => self_.every(predicate, thisArg)
 
 ///|
-extern "js" fn ffi_svc_transferables_some(self_ : @ffi.Js, predicate : @ffi.Js, this_arg : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_transferables_some(
+  self_ : @ffi.Js,
+  predicate : @ffi.Js,
+  this_arg : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, predicate, thisArg) => self_.some(predicate, thisArg)
 
 ///|
-extern "js" fn ffi_svc_transferables_for_each(self_ : @ffi.Js, callbackfn : @ffi.Js, this_arg : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_transferables_for_each(
+  self_ : @ffi.Js,
+  callbackfn : @ffi.Js,
+  this_arg : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, callbackfn, thisArg) => self_.forEach(callbackfn, thisArg)
 
 ///|
-extern "js" fn ffi_svc_transferables_map(self_ : @ffi.Js, callbackfn : @ffi.Js, this_arg : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_transferables_map(
+  self_ : @ffi.Js,
+  callbackfn : @ffi.Js,
+  this_arg : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, callbackfn, thisArg) => self_.map(callbackfn, thisArg)
 
 ///|
-extern "js" fn ffi_svc_transferables_filter(self_ : @ffi.Js, predicate : @ffi.Js, this_arg : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_transferables_filter(
+  self_ : @ffi.Js,
+  predicate : @ffi.Js,
+  this_arg : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, predicate, thisArg) => self_.filter(predicate, thisArg)
 
 ///|
-extern "js" fn ffi_svc_transferables_reduce(self_ : @ffi.Js, callbackfn : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_transferables_reduce(
+  self_ : @ffi.Js,
+  callbackfn : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, callbackfn) => self_.reduce(callbackfn)
 
 ///|
-extern "js" fn ffi_svc_transferables_reduce_right(self_ : @ffi.Js, callbackfn : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_transferables_reduce_right(
+  self_ : @ffi.Js,
+  callbackfn : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, callbackfn) => self_.reduceRight(callbackfn)
 
 ///|
-extern "js" fn ffi_svc_transferables_find(self_ : @ffi.Js, predicate : @ffi.Js, this_arg : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_transferables_find(
+  self_ : @ffi.Js,
+  predicate : @ffi.Js,
+  this_arg : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, predicate, thisArg) => self_.find(predicate, thisArg)
 
 ///|
-extern "js" fn ffi_svc_transferables_find_index(self_ : @ffi.Js, predicate : @ffi.Js, this_arg : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_transferables_find_index(
+  self_ : @ffi.Js,
+  predicate : @ffi.Js,
+  this_arg : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, predicate, thisArg) => self_.findIndex(predicate, thisArg)
 
 ///|
-extern "js" fn ffi_svc_transferables_iterator_281474976710661(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_transferables_iterator_281474976710661(
+  self_ : @ffi.Js,
+) -> @ffi.Js =
   #| (self_) => self_.__@iterator@281474976710661()
 
 ///|
@@ -409,27 +518,49 @@ extern "js" fn ffi_svc_transferables_values(self_ : @ffi.Js) -> @ffi.Js =
   #| (self_) => self_.values()
 
 ///|
-extern "js" fn ffi_svc_transferables_includes(self_ : @ffi.Js, search_element : @ffi.Js, from_index : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_transferables_includes(
+  self_ : @ffi.Js,
+  search_element : @ffi.Js,
+  from_index : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, searchElement, fromIndex) => self_.includes(searchElement, fromIndex)
 
 ///|
-extern "js" fn ffi_svc_transferables_flat_map(self_ : @ffi.Js, callback : @ffi.Js, this_arg : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_transferables_flat_map(
+  self_ : @ffi.Js,
+  callback : @ffi.Js,
+  this_arg : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, callback, thisArg) => self_.flatMap(callback, thisArg)
 
 ///|
-extern "js" fn ffi_svc_transferables_flat(self_ : @ffi.Js, depth : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_transferables_flat(
+  self_ : @ffi.Js,
+  depth : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, depth) => self_.flat(depth)
 
 ///|
-extern "js" fn ffi_svc_transferables_at(self_ : @ffi.Js, index : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_transferables_at(
+  self_ : @ffi.Js,
+  index : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, index) => self_.at(index)
 
 ///|
-extern "js" fn ffi_svc_transferables_find_last(self_ : @ffi.Js, predicate : @ffi.Js, this_arg : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_transferables_find_last(
+  self_ : @ffi.Js,
+  predicate : @ffi.Js,
+  this_arg : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, predicate, thisArg) => self_.findLast(predicate, thisArg)
 
 ///|
-extern "js" fn ffi_svc_transferables_find_last_index(self_ : @ffi.Js, predicate : @ffi.Js, this_arg : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_transferables_find_last_index(
+  self_ : @ffi.Js,
+  predicate : @ffi.Js,
+  this_arg : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, predicate, thisArg) => self_.findLastIndex(predicate, thisArg)
 
 ///|
@@ -437,11 +568,18 @@ extern "js" fn ffi_svc_transferables_to_reversed(self_ : @ffi.Js) -> @ffi.Js =
   #| (self_) => self_.toReversed()
 
 ///|
-extern "js" fn ffi_svc_transferables_to_sorted(self_ : @ffi.Js, compare_fn : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_transferables_to_sorted(
+  self_ : @ffi.Js,
+  compare_fn : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, compareFn) => self_.toSorted(compareFn)
 
 ///|
-extern "js" fn ffi_svc_transferables_with_(self_ : @ffi.Js, index : @ffi.Js, value : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_transferables_with_(
+  self_ : @ffi.Js,
+  index : @ffi.Js,
+  value : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, index, value) => self_.with(index, value)
 
 ///|
@@ -453,11 +591,15 @@ extern "js" fn ffi_sqlite_client_make_run(options : @ffi.Js) -> @ffi.Js =
   #| (options) => import("@effect/sql-sqlite-wasm/SqliteClient").then((m) => m.make(options))
 
 ///|
-extern "js" fn ffi_sqlite_client_with_transferables_run(transferables : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_sqlite_client_with_transferables_run(
+  transferables : @ffi.Js,
+) -> @ffi.Js =
   #| (transferables) => import("@effect/sql-sqlite-wasm/SqliteClient").then((m) => m.withTransferables(transferables))
 
 ///|
-extern "js" fn ffi_sqlite_client_layer_memory_config_load(config : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_sqlite_client_layer_memory_config_load(
+  config : @ffi.Js,
+) -> @ffi.Js =
   #| (config) => import("@effect/sql-sqlite-wasm/SqliteClient").then((m) => m.layerMemoryConfig(config))
 
 ///|
@@ -477,19 +619,27 @@ extern "js" fn ffi_sqlite_migrator_make_run(p_0 : @ffi.Js) -> @ffi.Js =
   #| (__0) => import("@effect/sql-sqlite-wasm/SqliteMigrator").then((m) => m.make(__0))
 
 ///|
-extern "js" fn ffi_sqlite_migrator_from_glob_run(migrations : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_sqlite_migrator_from_glob_run(
+  migrations : @ffi.Js,
+) -> @ffi.Js =
   #| (migrations) => import("@effect/sql-sqlite-wasm/SqliteMigrator").then((m) => m.fromGlob(migrations))
 
 ///|
-extern "js" fn ffi_sqlite_migrator_from_babel_glob_run(migrations : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_sqlite_migrator_from_babel_glob_run(
+  migrations : @ffi.Js,
+) -> @ffi.Js =
   #| (migrations) => import("@effect/sql-sqlite-wasm/SqliteMigrator").then((m) => m.fromBabelGlob(migrations))
 
 ///|
-extern "js" fn ffi_sqlite_migrator_from_record_run(migrations : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_sqlite_migrator_from_record_run(
+  migrations : @ffi.Js,
+) -> @ffi.Js =
   #| (migrations) => import("@effect/sql-sqlite-wasm/SqliteMigrator").then((m) => m.fromRecord(migrations))
 
 ///|
-extern "js" fn ffi_sqlite_migrator_from_file_system_run(directory : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_sqlite_migrator_from_file_system_run(
+  directory : @ffi.Js,
+) -> @ffi.Js =
   #| (directory) => import("@effect/sql-sqlite-wasm/SqliteMigrator").then((m) => m.fromFileSystem(directory))
 
 ///|
@@ -502,8 +652,15 @@ extern "js" fn ffi_sqlite_migrator_layer_load(options : @ffi.Js) -> @ffi.Js =
 
 ///|
 /// `@effect/sql-sqlite-wasm/OpfsWorker.run`: Runs the SQLite OPFS worker loop, opening the configured database, posting a ready message, handling query/import/export/update-hook messages, and closing when a close message is received.
-pub fn[E, R] opfs_worker_run(options : OpfsWorkerConfig) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_opfs_worker_run_run(@ffi.js(options)) }), fn(eff) { eff }))
+pub fn[E, R] opfs_worker_run(
+  options : OpfsWorkerConfig,
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() { ffi_opfs_worker_run_run(@ffi.js(options)) }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
@@ -525,13 +682,19 @@ pub(open) trait HasSqliteClient {
 }
 
 ///|
-pub impl HasSqliteClient for @Effect.Provided[SqliteClient] with fn sqlite_client_cap(self) {
+pub impl HasSqliteClient for @Effect.Provided[SqliteClient] with fn sqlite_client_cap(
+  self,
+) {
   self
 }
 
 ///|
 /// Retrieve `SqliteClient` from the Effect environment.
-pub fn[E, R : HasSqliteClient] sqlite_client() -> @Effect.Effect[SqliteClient, E, R] {
+pub fn[E, R : HasSqliteClient] sqlite_client() -> @Effect.Effect[
+  SqliteClient,
+  E,
+  R,
+] {
   let _cap : (R) -> @Effect.Provided[SqliteClient] = HasSqliteClient::sqlite_client_cap
   ignore(_cap)
   @Effect.service(HasSqliteClient::sqlite_client_cap)
@@ -539,14 +702,32 @@ pub fn[E, R : HasSqliteClient] sqlite_client() -> @Effect.Effect[SqliteClient, E
 
 ///|
 /// `SqliteClient.import`.
-pub fn[E, R] SqliteClient::import_(self : SqliteClient, data : Uint8Array) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_sqlite_client_import_(@ffi.js(self), @ffi.js(data)))
+pub fn[E, R] SqliteClient::import_(
+  self : SqliteClient,
+  data : Uint8Array,
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_sqlite_client_import_(@ffi.js(self), @ffi.js(data)),
+  )
 }
 
 ///|
 /// `SqliteClient.unsafe`: Create unsafe SQL query
-pub fn[E, R] SqliteClient::unsafe_(self : SqliteClient, sql : String, params? : SqliteClientUnsafeParams) -> @Effect.Effect[SqliteClientUnsafeResult, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_sqlite_client_unsafe_(@ffi.js(self), @ffi.js(sql), match params { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }))
+pub fn[E, R] SqliteClient::unsafe_(
+  self : SqliteClient,
+  sql : String,
+  params? : SqliteClientUnsafeParams,
+) -> @Effect.Effect[SqliteClientUnsafeResult, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_sqlite_client_unsafe_(
+      @ffi.js(self),
+      @ffi.js(sql),
+      match params {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -557,88 +738,168 @@ pub fn SqliteClient::literal(self : SqliteClient, sql : String) -> Fragment {
 
 ///|
 /// `SqliteClient.in`.
-pub fn SqliteClient::in_(self : SqliteClient, value : SqliteClientInValue) -> ArrayHelper {
+pub fn SqliteClient::in_(
+  self : SqliteClient,
+  value : SqliteClientInValue,
+) -> ArrayHelper {
   ffi_svc_sqlite_client_in_(@ffi.js(self), @ffi.js(value)).cast()
 }
 
 ///|
 /// `SqliteClient.insert`.
-pub fn SqliteClient::insert(self : SqliteClient, value : SqliteClientInsertValue) -> RecordInsertHelper {
+pub fn SqliteClient::insert(
+  self : SqliteClient,
+  value : SqliteClientInsertValue,
+) -> RecordInsertHelper {
   ffi_svc_sqlite_client_insert(@ffi.js(self), @ffi.js(value)).cast()
 }
 
 ///|
 /// `SqliteClient.update`: Update a single row
-pub fn SqliteClient::update(self : SqliteClient, value : @Schema.Unknown, omit? : SqliteClientUpdateOmit) -> RecordUpdateHelperSingle {
-  ffi_svc_sqlite_client_update(@ffi.js(self), @ffi.js(value), match omit { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn SqliteClient::update(
+  self : SqliteClient,
+  value : @Schema.Unknown,
+  omit? : SqliteClientUpdateOmit,
+) -> RecordUpdateHelperSingle {
+  ffi_svc_sqlite_client_update(
+    @ffi.js(self),
+    @ffi.js(value),
+    match omit {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `SqliteClient.and`: Create an `AND` chain for a where clause
-pub fn SqliteClient::and_(self : SqliteClient, clauses : SqliteClientAndClauses) -> Fragment {
+pub fn SqliteClient::and_(
+  self : SqliteClient,
+  clauses : SqliteClientAndClauses,
+) -> Fragment {
   ffi_svc_sqlite_client_and_(@ffi.js(self), @ffi.js(clauses)).cast()
 }
 
 ///|
 /// `SqliteClient.or`: Create an `OR` chain for a where clause
-pub fn SqliteClient::or_(self : SqliteClient, clauses : SqliteClientOrClauses) -> Fragment {
+pub fn SqliteClient::or_(
+  self : SqliteClient,
+  clauses : SqliteClientOrClauses,
+) -> Fragment {
   ffi_svc_sqlite_client_or_(@ffi.js(self), @ffi.js(clauses)).cast()
 }
 
 ///|
 /// `SqliteClient.csv`: Create comma seperated values, with an optional prefix.
-pub fn SqliteClient::csv(self : SqliteClient, values : SqliteClientCsvValues) -> Fragment {
+pub fn SqliteClient::csv(
+  self : SqliteClient,
+  values : SqliteClientCsvValues,
+) -> Fragment {
   ffi_svc_sqlite_client_csv(@ffi.js(self), @ffi.js(values)).cast()
 }
 
 ///|
 /// `SqliteClient.join`.
-pub fn SqliteClient::join(self : SqliteClient, literal : String, add_parens? : Bool, fallback? : String) -> SqliteClientJoinOut {
-  ffi_svc_sqlite_client_join(@ffi.js(self), @ffi.js(literal), match add_parens { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }, match fallback { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn SqliteClient::join(
+  self : SqliteClient,
+  literal : String,
+  add_parens? : Bool,
+  fallback? : String,
+) -> SqliteClientJoinOut {
+  ffi_svc_sqlite_client_join(
+    @ffi.js(self),
+    @ffi.js(literal),
+    match add_parens {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+    match fallback {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `SqliteClient.onDialect`.
-pub fn SqliteClient::on_dialect(self : SqliteClient, options : SqliteClientOnDialectOptions) -> SqliteClientOnDialectOut {
+pub fn SqliteClient::on_dialect(
+  self : SqliteClient,
+  options : SqliteClientOnDialectOptions,
+) -> SqliteClientOnDialectOut {
   ffi_svc_sqlite_client_on_dialect(@ffi.js(self), @ffi.js(options)).cast()
 }
 
 ///|
 /// `SqliteClient.onDialectOrElse`.
-pub fn SqliteClient::on_dialect_or_else(self : SqliteClient, options? : SqliteClientOnDialectOrElseOptions) -> SqliteClientOnDialectOrElseOut {
-  ffi_svc_sqlite_client_on_dialect_or_else(@ffi.js(self), match options { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn SqliteClient::on_dialect_or_else(
+  self : SqliteClient,
+  options? : SqliteClientOnDialectOrElseOptions,
+) -> SqliteClientOnDialectOrElseOut {
+  ffi_svc_sqlite_client_on_dialect_or_else(
+    @ffi.js(self),
+    match options {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `SqliteClient.withoutTransforms`: Copy of the client without transformations.
-pub fn SqliteClient::without_transforms(self : SqliteClient) -> SqliteClientWithoutTransformsOut {
+pub fn SqliteClient::without_transforms(
+  self : SqliteClient,
+) -> SqliteClientWithoutTransformsOut {
   ffi_svc_sqlite_client_without_transforms(@ffi.js(self)).cast()
 }
 
 ///|
 /// `SqliteClient.withTransaction`: With the given effect, ensure all sql queries are run in a transaction.
-pub fn[E, R] SqliteClient::with_transaction(self : SqliteClient, self_ : SqlSqliteWasmEffect) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_sqlite_client_with_transaction(@ffi.js(self), @ffi.js(self_)))
+pub fn[E, R] SqliteClient::with_transaction(
+  self : SqliteClient,
+  self_ : SqlSqliteWasmEffect,
+) -> @Effect.Effect[@Schema.Unknown, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_sqlite_client_with_transaction(@ffi.js(self), @ffi.js(self_)),
+  )
 }
 
 ///|
 /// `SqliteClient.afterCommit`: Runs `effect` once the outermost transaction of this client commits, or
-pub fn[E, R] SqliteClient::after_commit(self : SqliteClient, effect : SqlSqliteWasmEffect) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_sqlite_client_after_commit(@ffi.js(self), @ffi.js(effect)))
+pub fn[E, R] SqliteClient::after_commit(
+  self : SqliteClient,
+  effect : SqlSqliteWasmEffect,
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_sqlite_client_after_commit(@ffi.js(self), @ffi.js(effect)),
+  )
 }
 
 ///|
 /// `SqliteClient.reactive`: Use the Reactivity service to create a reactive query.
-pub fn SqliteClient::reactive(self : SqliteClient, keys : SqliteClientReactiveKeys, effect : SqlSqliteWasmEffect) -> SqlSqliteWasmStream {
+pub fn SqliteClient::reactive(
+  self : SqliteClient,
+  keys : SqliteClientReactiveKeys,
+  effect : SqlSqliteWasmEffect,
+) -> SqlSqliteWasmStream {
   ffi_svc_sqlite_client_reactive(@ffi.js(self), @ffi.js(keys), @ffi.js(effect)).cast()
 }
 
 ///|
 /// `SqliteClient.reactiveMailbox`: Use the Reactivity service to create a reactive
-pub fn[E, R : @Effect.HasScope] SqliteClient::reactive_mailbox(self : SqliteClient, keys : SqliteClientReactiveMailboxKeys, effect : SqlSqliteWasmEffect) -> @Effect.Effect[Dequeue, E, R] {
+pub fn[E, R : @Effect.HasScope] SqliteClient::reactive_mailbox(
+  self : SqliteClient,
+  keys : SqliteClientReactiveMailboxKeys,
+  effect : SqlSqliteWasmEffect,
+) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_svc_sqlite_client_reactive_mailbox(@ffi.js(self), @ffi.js(keys), @ffi.js(effect)))
+  @Effect.unsafe_from_js(
+    ffi_svc_sqlite_client_reactive_mailbox(
+      @ffi.js(self),
+      @ffi.js(keys),
+      @ffi.js(effect),
+    ),
+  )
 }
 
 ///|
@@ -660,13 +921,19 @@ pub(open) trait HasTransferables {
 }
 
 ///|
-pub impl HasTransferables for @Effect.Provided[Transferables] with fn transferables_cap(self) {
+pub impl HasTransferables for @Effect.Provided[Transferables] with fn transferables_cap(
+  self,
+) {
   self
 }
 
 ///|
 /// Retrieve `Transferables` from the Effect environment.
-pub fn[E, R : HasTransferables] transferables() -> @Effect.Effect[Transferables, E, R] {
+pub fn[E, R : HasTransferables] transferables() -> @Effect.Effect[
+  Transferables,
+  E,
+  R,
+] {
   let _cap : (R) -> @Effect.Provided[Transferables] = HasTransferables::transferables_cap
   ignore(_cap)
   @Effect.service(HasTransferables::transferables_cap)
@@ -687,84 +954,192 @@ pub fn Transferables::to_locale_string(self : Transferables) -> String {
 ///|
 /// `Transferables.join`: Adds all the elements of an array separated by the specified separator string.
 pub fn Transferables::join(self : Transferables, separator? : String) -> String {
-  ffi_svc_transferables_join(@ffi.js(self), match separator { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+  ffi_svc_transferables_join(
+    @ffi.js(self),
+    match separator {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `Transferables.slice`: Returns a section of an array.
-pub fn Transferables::slice(self : Transferables, start? : Int32, end? : Int32) -> TransferablesSliceOut {
-  ffi_svc_transferables_slice(@ffi.js(self), match start { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }, match end { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn Transferables::slice(
+  self : Transferables,
+  start? : Int32,
+  end? : Int32,
+) -> TransferablesSliceOut {
+  ffi_svc_transferables_slice(
+    @ffi.js(self),
+    match start {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+    match end {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `Transferables.indexOf`: Returns the index of the first occurrence of a value in an array.
-pub fn Transferables::index_of(self : Transferables, search_element : Transferable, from_index? : Int32) -> Double {
-  ffi_svc_transferables_index_of(@ffi.js(self), @ffi.js(search_element), match from_index { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn Transferables::index_of(
+  self : Transferables,
+  search_element : Transferable,
+  from_index? : Int32,
+) -> Double {
+  ffi_svc_transferables_index_of(
+    @ffi.js(self),
+    @ffi.js(search_element),
+    match from_index {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `Transferables.lastIndexOf`: Returns the index of the last occurrence of a specified value in an array.
-pub fn Transferables::last_index_of(self : Transferables, search_element : Transferable, from_index? : Int32) -> Double {
-  ffi_svc_transferables_last_index_of(@ffi.js(self), @ffi.js(search_element), match from_index { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn Transferables::last_index_of(
+  self : Transferables,
+  search_element : Transferable,
+  from_index? : Int32,
+) -> Double {
+  ffi_svc_transferables_last_index_of(
+    @ffi.js(self),
+    @ffi.js(search_element),
+    match from_index {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `Transferables.every`: Determines whether all the members of an array satisfy the specified test.
-pub fn Transferables::every(self : Transferables, predicate : TransferablesEveryPredicate, this_arg : @Schema.Unknown) -> Bool {
-  ffi_svc_transferables_every(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+pub fn Transferables::every(
+  self : Transferables,
+  predicate : TransferablesEveryPredicate,
+  this_arg : @Schema.Unknown,
+) -> Bool {
+  ffi_svc_transferables_every(
+    @ffi.js(self),
+    @ffi.js(predicate),
+    @ffi.js(this_arg),
+  ).cast()
 }
 
 ///|
 /// `Transferables.some`: Determines whether the specified callback function returns true for any element of an array.
-pub fn Transferables::some(self : Transferables, predicate : TransferablesSomePredicate, this_arg : @Schema.Unknown) -> Bool {
-  ffi_svc_transferables_some(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+pub fn Transferables::some(
+  self : Transferables,
+  predicate : TransferablesSomePredicate,
+  this_arg : @Schema.Unknown,
+) -> Bool {
+  ffi_svc_transferables_some(
+    @ffi.js(self),
+    @ffi.js(predicate),
+    @ffi.js(this_arg),
+  ).cast()
 }
 
 ///|
 /// `Transferables.forEach`: Performs the specified action for each element in an array.
-pub fn Transferables::for_each(self : Transferables, callbackfn : TransferablesForEachCallbackfn, this_arg : @Schema.Unknown) -> Unit {
-  ignore(ffi_svc_transferables_for_each(@ffi.js(self), @ffi.js(callbackfn), @ffi.js(this_arg)))
+pub fn Transferables::for_each(
+  self : Transferables,
+  callbackfn : TransferablesForEachCallbackfn,
+  this_arg : @Schema.Unknown,
+) -> Unit {
+  ignore(
+    ffi_svc_transferables_for_each(
+      @ffi.js(self),
+      @ffi.js(callbackfn),
+      @ffi.js(this_arg),
+    ),
+  )
 }
 
 ///|
 /// `Transferables.map`: Calls a defined callback function on each element of an array, and returns an array that contains the results.
-pub fn Transferables::map(self : Transferables, callbackfn : TransferablesMapCallbackfn, this_arg : @Schema.Unknown) -> TransferablesMapOut {
-  ffi_svc_transferables_map(@ffi.js(self), @ffi.js(callbackfn), @ffi.js(this_arg)).cast()
+pub fn Transferables::map(
+  self : Transferables,
+  callbackfn : TransferablesMapCallbackfn,
+  this_arg : @Schema.Unknown,
+) -> TransferablesMapOut {
+  ffi_svc_transferables_map(
+    @ffi.js(self),
+    @ffi.js(callbackfn),
+    @ffi.js(this_arg),
+  ).cast()
 }
 
 ///|
 /// `Transferables.filter`: Returns the elements of an array that meet the condition specified in a callback function.
-pub fn Transferables::filter(self : Transferables, predicate : TransferablesFilterPredicate, this_arg : @Schema.Unknown) -> TransferablesFilterOut {
-  ffi_svc_transferables_filter(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+pub fn Transferables::filter(
+  self : Transferables,
+  predicate : TransferablesFilterPredicate,
+  this_arg : @Schema.Unknown,
+) -> TransferablesFilterOut {
+  ffi_svc_transferables_filter(
+    @ffi.js(self),
+    @ffi.js(predicate),
+    @ffi.js(this_arg),
+  ).cast()
 }
 
 ///|
 /// `Transferables.reduce`: Calls the specified callback function for all the elements in an array. The return value of the callback function is the accumulated result, and is provided as an argument in the next call to the callback function.
-pub fn Transferables::reduce(self : Transferables, callbackfn : TransferablesReduceCallbackfn) -> Transferable {
+pub fn Transferables::reduce(
+  self : Transferables,
+  callbackfn : TransferablesReduceCallbackfn,
+) -> Transferable {
   ffi_svc_transferables_reduce(@ffi.js(self), @ffi.js(callbackfn)).cast()
 }
 
 ///|
 /// `Transferables.reduceRight`: Calls the specified callback function for all the elements in an array, in descending order. The return value of the callback function is the accumulated result, and is provided as an argument in the next call to the callback function.
-pub fn Transferables::reduce_right(self : Transferables, callbackfn : TransferablesReduceRightCallbackfn) -> Transferable {
+pub fn Transferables::reduce_right(
+  self : Transferables,
+  callbackfn : TransferablesReduceRightCallbackfn,
+) -> Transferable {
   ffi_svc_transferables_reduce_right(@ffi.js(self), @ffi.js(callbackfn)).cast()
 }
 
 ///|
 /// `Transferables.find`: Returns the value of the first element in the array where predicate is true, and undefined
-pub fn Transferables::find(self : Transferables, predicate : TransferablesFindPredicate, this_arg : @Schema.Unknown) -> @Schema.Unknown? {
-  ffi_svc_transferables_find(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+pub fn Transferables::find(
+  self : Transferables,
+  predicate : TransferablesFindPredicate,
+  this_arg : @Schema.Unknown,
+) -> @Schema.Unknown? {
+  ffi_svc_transferables_find(
+    @ffi.js(self),
+    @ffi.js(predicate),
+    @ffi.js(this_arg),
+  ).cast()
 }
 
 ///|
 /// `Transferables.findIndex`: Returns the index of the first element in the array where predicate is true, and -1
-pub fn Transferables::find_index(self : Transferables, predicate : TransferablesFindIndexPredicate, this_arg : @Schema.Unknown) -> Double {
-  ffi_svc_transferables_find_index(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+pub fn Transferables::find_index(
+  self : Transferables,
+  predicate : TransferablesFindIndexPredicate,
+  this_arg : @Schema.Unknown,
+) -> Double {
+  ffi_svc_transferables_find_index(
+    @ffi.js(self),
+    @ffi.js(predicate),
+    @ffi.js(this_arg),
+  ).cast()
 }
 
 ///|
 /// `Transferables.__@iterator@281474976710661`: Iterator of values in the array.
-pub fn Transferables::iterator_281474976710661(self : Transferables) -> ArrayIterator {
+pub fn Transferables::iterator_281474976710661(
+  self : Transferables,
+) -> ArrayIterator {
   ffi_svc_transferables_iterator_281474976710661(@ffi.js(self)).cast()
 }
 
@@ -788,20 +1163,51 @@ pub fn Transferables::values(self : Transferables) -> ArrayIterator {
 
 ///|
 /// `Transferables.includes`: Determines whether an array includes a certain element, returning true or false as appropriate.
-pub fn Transferables::includes(self : Transferables, search_element : Transferable, from_index? : Int32) -> Bool {
-  ffi_svc_transferables_includes(@ffi.js(self), @ffi.js(search_element), match from_index { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn Transferables::includes(
+  self : Transferables,
+  search_element : Transferable,
+  from_index? : Int32,
+) -> Bool {
+  ffi_svc_transferables_includes(
+    @ffi.js(self),
+    @ffi.js(search_element),
+    match from_index {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `Transferables.flatMap`: Calls a defined callback function on each element of an array. Then, flattens the result into
-pub fn Transferables::flat_map(self : Transferables, callback : TransferablesFlatMapCallback, this_arg? : This) -> TransferablesFlatMapOut {
-  ffi_svc_transferables_flat_map(@ffi.js(self), @ffi.js(callback), match this_arg { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn Transferables::flat_map(
+  self : Transferables,
+  callback : TransferablesFlatMapCallback,
+  this_arg? : This,
+) -> TransferablesFlatMapOut {
+  ffi_svc_transferables_flat_map(
+    @ffi.js(self),
+    @ffi.js(callback),
+    match this_arg {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `Transferables.flat`: Returns a new array with all sub-array elements concatenated into it recursively up to the
-pub fn Transferables::flat(self : Transferables, depth? : @Schema.Unknown) -> TransferablesFlatOut {
-  ffi_svc_transferables_flat(@ffi.js(self), match depth { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn Transferables::flat(
+  self : Transferables,
+  depth? : @Schema.Unknown,
+) -> TransferablesFlatOut {
+  ffi_svc_transferables_flat(
+    @ffi.js(self),
+    match depth {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
@@ -812,126 +1218,263 @@ pub fn Transferables::at(self : Transferables, index : Int32) -> Transferable? {
 
 ///|
 /// `Transferables.findLast`: Returns the value of the last element in the array where predicate is true, and undefined
-pub fn Transferables::find_last(self : Transferables, predicate : TransferablesFindLastPredicate, this_arg : @Schema.Unknown) -> @Schema.Unknown? {
-  ffi_svc_transferables_find_last(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+pub fn Transferables::find_last(
+  self : Transferables,
+  predicate : TransferablesFindLastPredicate,
+  this_arg : @Schema.Unknown,
+) -> @Schema.Unknown? {
+  ffi_svc_transferables_find_last(
+    @ffi.js(self),
+    @ffi.js(predicate),
+    @ffi.js(this_arg),
+  ).cast()
 }
 
 ///|
 /// `Transferables.findLastIndex`: Returns the index of the last element in the array where predicate is true, and -1
-pub fn Transferables::find_last_index(self : Transferables, predicate : TransferablesFindLastIndexPredicate, this_arg : @Schema.Unknown) -> Double {
-  ffi_svc_transferables_find_last_index(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+pub fn Transferables::find_last_index(
+  self : Transferables,
+  predicate : TransferablesFindLastIndexPredicate,
+  this_arg : @Schema.Unknown,
+) -> Double {
+  ffi_svc_transferables_find_last_index(
+    @ffi.js(self),
+    @ffi.js(predicate),
+    @ffi.js(this_arg),
+  ).cast()
 }
 
 ///|
 /// `Transferables.toReversed`: Copies the array and returns the copied array with all of its elements reversed.
-pub fn Transferables::to_reversed(self : Transferables) -> TransferablesToReversedOut {
+pub fn Transferables::to_reversed(
+  self : Transferables,
+) -> TransferablesToReversedOut {
   ffi_svc_transferables_to_reversed(@ffi.js(self)).cast()
 }
 
 ///|
 /// `Transferables.toSorted`: Copies and sorts the array.
-pub fn Transferables::to_sorted(self : Transferables, compare_fn? : TransferablesToSortedCompareFn) -> TransferablesToSortedOut {
-  ffi_svc_transferables_to_sorted(@ffi.js(self), match compare_fn { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn Transferables::to_sorted(
+  self : Transferables,
+  compare_fn? : TransferablesToSortedCompareFn,
+) -> TransferablesToSortedOut {
+  ffi_svc_transferables_to_sorted(
+    @ffi.js(self),
+    match compare_fn {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `Transferables.with`: Copies an array, then overwrites the value at the provided index with the
-pub fn Transferables::with_(self : Transferables, index : Int32, value : Transferable) -> TransferablesWithOut {
+pub fn Transferables::with_(
+  self : Transferables,
+  index : Int32,
+  value : Transferable,
+) -> TransferablesWithOut {
   ffi_svc_transferables_with_(@ffi.js(self), @ffi.js(index), @ffi.js(value)).cast()
 }
 
 ///|
 /// `@effect/sql-sqlite-wasm/SqliteClient.makeMemory`: Creates a scoped in-memory SQLite WASM client using the memory VFS, serializing access through a semaphore and exposing database `export` and `import` operations.
-pub fn[E, R : @Effect.HasScope] sqlite_client_make_memory(options : SqliteClientMemoryConfig) -> @Effect.Effect[SqliteClientMakeMemoryResult, E, R] {
+pub fn[E, R : @Effect.HasScope] sqlite_client_make_memory(
+  options : SqliteClientMemoryConfig,
+) -> @Effect.Effect[SqliteClientMakeMemoryResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_sqlite_client_make_memory_run(@ffi.js(options)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_sqlite_client_make_memory_run(@ffi.js(options))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-sqlite-wasm/SqliteClient.make`: Creates a scoped worker-backed SQLite WASM client, communicating with the configured worker or message port, restarting the scoped connection on worker errors, and exposing database `export` and `import` operations.
-pub fn[E, R : @Effect.HasScope] sqlite_client_make(options : SqliteClientConfig) -> @Effect.Effect[SqliteClientMakeResult, E, R] {
+pub fn[E, R : @Effect.HasScope] sqlite_client_make(
+  options : SqliteClientConfig,
+) -> @Effect.Effect[SqliteClientMakeResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_sqlite_client_make_run(@ffi.js(options)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() { ffi_sqlite_client_make_run(@ffi.js(options)) }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-sqlite-wasm/SqliteClient.withTransferables`: Runs an effect with the supplied transferables attached to worker-backed SQLite WASM query messages.
-pub fn[E, R] sqlite_client_with_transferables(transferables : SqliteClientTransferables) -> @Effect.Effect[SqliteClientWithTransferablesOut, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_sqlite_client_with_transferables_run(@ffi.js(transferables)) }))
+pub fn[E, R] sqlite_client_with_transferables(
+  transferables : SqliteClientTransferables,
+) -> @Effect.Effect[SqliteClientWithTransferablesOut, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_sqlite_client_with_transferables_run(@ffi.js(transferables))
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-sqlite-wasm/SqliteClient.layerMemoryConfig`: Builds a layer from an Effect `Config` value, providing both the in-memory SQLite WASM `SqliteClient` service and the generic `SqlClient` service.
-pub fn[E, RIn] sqlite_client_layer_memory_config(config? : SqliteClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_sqlite_client_layer_memory_config_load(match config { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) })
+pub fn[E, RIn] sqlite_client_layer_memory_config(
+  config? : SqliteClientConfig,
+) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_sqlite_client_layer_memory_config_load(
+      match config {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    )
+  })
 }
 
 ///|
 /// `@effect/sql-sqlite-wasm/SqliteClient.layerMemory`: Builds a layer from an in-memory SQLite WASM client configuration, providing both `SqliteClient` and the generic `SqlClient` service.
-pub fn[RIn] sqlite_client_layer_memory(config : SqliteClientMemoryConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_sqlite_client_layer_memory_load(@ffi.js(config)) })
+pub fn[RIn] sqlite_client_layer_memory(
+  config : SqliteClientMemoryConfig,
+) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn] {
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_sqlite_client_layer_memory_load(@ffi.js(config))
+  })
 }
 
 ///|
 /// `@effect/sql-sqlite-wasm/SqliteClient.layer`: Builds a layer from a worker-backed SQLite WASM client configuration, providing both `SqliteClient` and the generic `SqlClient` service.
-pub fn[RIn] sqlite_client_layer(config : SqliteClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_sqlite_client_layer_load(@ffi.js(config)) })
+pub fn[RIn] sqlite_client_layer(
+  config : SqliteClientConfig,
+) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn] {
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_sqlite_client_layer_load(@ffi.js(config))
+  })
 }
 
 ///|
 /// `@effect/sql-sqlite-wasm/SqliteClient.layerConfig`: Builds a layer from an Effect `Config` value, providing both the worker-backed SQLite WASM `SqliteClient` service and the generic `SqlClient` service.
-pub fn[E, RIn] sqlite_client_layer_config(config? : SqliteClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_sqlite_client_layer_config_load(match config { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) })
+pub fn[E, RIn] sqlite_client_layer_config(
+  config? : SqliteClientConfig,
+) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_sqlite_client_layer_config_load(
+      match config {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    )
+  })
 }
 
 ///|
 /// `@effect/sql-sqlite-wasm/SqliteMigrator.make`: Creates a migrator that ensures the migrations table exists, runs pending
-pub fn[E, R] sqlite_migrator_make(p_0? : SqliteMigratorT0) -> @Effect.Effect[SqliteMigratorMakeOut, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_sqlite_migrator_make_run(match p_0 { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] sqlite_migrator_make(
+  p_0? : SqliteMigratorT0,
+) -> @Effect.Effect[SqliteMigratorMakeOut, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_sqlite_migrator_make_run(
+        match p_0 {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-sqlite-wasm/SqliteMigrator.fromGlob`: Creates a migration loader from a glob record of dynamic import functions,
-pub fn[E, R] sqlite_migrator_from_glob(migrations : SqliteMigratorMigrations) -> @Effect.Effect[SqliteMigratorFromGlobResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_sqlite_migrator_from_glob_run(@ffi.js(migrations)) }), fn(eff) { eff }))
+pub fn[E, R] sqlite_migrator_from_glob(
+  migrations : SqliteMigratorMigrations,
+) -> @Effect.Effect[SqliteMigratorFromGlobResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_sqlite_migrator_from_glob_run(@ffi.js(migrations))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-sqlite-wasm/SqliteMigrator.fromBabelGlob`: Creates a migration loader from a Babel-style glob record, parsing keys such
-pub fn[E, R] sqlite_migrator_from_babel_glob(migrations : SqliteMigratorMigrations) -> @Effect.Effect[SqliteMigratorFromBabelGlobResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_sqlite_migrator_from_babel_glob_run(@ffi.js(migrations)) }), fn(eff) { eff }))
+pub fn[E, R] sqlite_migrator_from_babel_glob(
+  migrations : SqliteMigratorMigrations,
+) -> @Effect.Effect[SqliteMigratorFromBabelGlobResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_sqlite_migrator_from_babel_glob_run(@ffi.js(migrations))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-sqlite-wasm/SqliteMigrator.fromRecord`: Creates a migration loader from a record of migration effects keyed by
-pub fn[E, R] sqlite_migrator_from_record(migrations : SqliteMigratorMigrations) -> @Effect.Effect[SqliteMigratorFromRecordResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_sqlite_migrator_from_record_run(@ffi.js(migrations)) }), fn(eff) { eff }))
+pub fn[E, R] sqlite_migrator_from_record(
+  migrations : SqliteMigratorMigrations,
+) -> @Effect.Effect[SqliteMigratorFromRecordResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_sqlite_migrator_from_record_run(@ffi.js(migrations))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-sqlite-wasm/SqliteMigrator.fromFileSystem`.
-pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] sqlite_migrator_from_file_system(directory : String) -> @Effect.Effect[SqliteMigratorFromFileSystemResult, E, R] {
+pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] sqlite_migrator_from_file_system(
+  directory : String,
+) -> @Effect.Effect[SqliteMigratorFromFileSystemResult, E, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   let _cap_path : (R) -> @Effect.Provided[@Path.Path] = @Path.HasPath::path_cap
   ignore(_cap_path)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_sqlite_migrator_from_file_system_run(@ffi.js(directory)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_sqlite_migrator_from_file_system_run(@ffi.js(directory))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-sqlite-wasm/SqliteMigrator.run`: Runs SQL migrations for a SQLite WASM database using the shared `Migrator` implementation and the current `SqlClient`.
-pub fn[E, R : @Sql.HasSqlClient] sqlite_migrator_run(options : MigratorOptions) -> @Effect.Effect[SqliteMigratorRunResult, E, R] {
+pub fn[E, R : @Sql.HasSqlClient] sqlite_migrator_run(
+  options : MigratorOptions,
+) -> @Effect.Effect[SqliteMigratorRunResult, E, R] {
   let _cap_sql_client : (R) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_sqlite_migrator_run_run(@ffi.js(options)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() { ffi_sqlite_migrator_run_run(@ffi.js(options)) }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-sqlite-wasm/SqliteMigrator.layer`: Creates a layer that runs the configured SQLite WASM migrations during layer construction and provides no services.
-pub fn[E, RIn : @Sql.HasSqlClient] sqlite_migrator_layer(options : MigratorOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+pub fn[E, RIn : @Sql.HasSqlClient] sqlite_migrator_layer(
+  options : MigratorOptions,
+) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_sql_client : (RIn) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_sqlite_migrator_layer_load(@ffi.js(options)) })
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_sqlite_migrator_layer_load(@ffi.js(options))
+  })
 }

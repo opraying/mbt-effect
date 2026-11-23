@@ -44,9 +44,9 @@ fn[R : @Effect.HasScope] drain(
   each : (Change) -> Unit,
 ) -> @Effect.Effect[Int32, AppError, R] {
   @Effect.gen(g => {
-    let pull = g.bind(changes.to_pull())
+    let pull = changes.to_pull().bind(g)
     let mut count = 0
-    while g.bind(pull) is Some(chunk) {
+    while pull.bind(g) is Some(chunk) {
       for change in chunk {
         each(change)
         count += 1
@@ -83,8 +83,8 @@ fn App::new(
   let runtime = @Atom.runtime(app_layer(file_system, busy, log))
   let saved = runtime.atom(_ => {
     @Effect.gen(g => {
-      let store = g.bind(store())
-      g.bind(store.load())
+      let store = store().bind(g)
+      store.load().bind(g)
     })
   })
   let save = runtime.action(fn(_ : Unit, get) {
@@ -94,34 +94,30 @@ fn App::new(
       notes: get.get(notes),
     }
     @Effect.gen(g => {
-      let store = g.bind(store())
+      let store = store().bind(g)
       // Retry while the failure is `Busy`, at most three times, 2 ms apart.
-      g.bind(
-        store.save(state)
-        |> @Schedule.retry(
-          @Schedule.Schedule::recurs(3)
-          .both(@Schedule.Schedule::spaced(2))
-          .while_input(e => e is Busy),
-        ),
-      )
+      (store.save(state)
+      |> @Schedule.retry(
+        @Schedule.Schedule::recurs(3)
+        .both(@Schedule.Schedule::spaced(2))
+        .while_input(e => e is Busy),
+      )).bind(g)
       store.attempts
     })
   })
   let replay = runtime.action(fn(_ : Unit, get) {
     let registry = get.registry()
     @Effect.gen(g => {
-      let store = g.bind(store())
-      let changes = g.bind(store.journal())
+      let store = store().bind(g)
+      let changes = store.journal().bind(g)
       // The changes arrive over time, like from a socket.
       let stream = @Stream.Stream::from_array(changes).map_effect(change => {
         @Effect.sleep(1).map(_ => change)
       })
-      g.bind(
-        drain(stream, fn(change) {
-          @Atom.batch(fn() { registry.update(notes, all => apply(all, change)) })
-        })
-        |> @Effect.scoped,
-      )
+      (drain(stream, fn(change) {
+        @Atom.batch(fn() { registry.update(notes, all => apply(all, change)) })
+      })
+      |> @Effect.scoped).bind(g)
     })
   })
   // Actions and the disk atom stay mounted for the life of the session.
@@ -170,7 +166,7 @@ fn[A, W, R] App::settle(
           Initial => ()
         }
       }
-      g.bind(@Effect.sleep(1))
+      @Effect.sleep(1).bind(g)
     }
     raise Storage("an atom did not settle")
   })

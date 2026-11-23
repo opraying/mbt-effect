@@ -615,15 +615,13 @@ pub fn[R : HasEmbeddingModel] embed(
   text : String,
 ) -> @Effect.Effect[Array[Double], AiError, R] {
   @Effect.gen(g => {
-    let m = g.bind(embedding_model())
-    let vec : FixedArray[Double] = g.bind(
-      @Effect.unsafe_from_js(
-        @ffi.ffi_map(
-          @ffi.ffi_map_error(ffi_emb_embed(@ffi.js(m), text), decode_ai_error),
-          fn(res) { @ffi.js(ffi_emb_res_vector(res)) },
-        ),
+    let m = embedding_model().bind(g)
+    let vec : FixedArray[Double] = @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        @ffi.ffi_map_error(ffi_emb_embed(@ffi.js(m), text), decode_ai_error),
+        fn(res) { @ffi.js(ffi_emb_res_vector(res)) },
       ),
-    )
+    ).bind(g)
     Array::from_fixed_array(vec)
   })
 }
@@ -633,25 +631,23 @@ pub fn[R : HasEmbeddingModel] embed_many(
   texts : Array[String],
 ) -> @Effect.Effect[(Array[Array[Double]], Int32?), AiError, R] {
   @Effect.gen(g => {
-    let m = g.bind(embedding_model())
-    g.bind(
-      @Effect.unsafe_from_js(
-        @ffi.ffi_map(
-          @ffi.ffi_map_error(
-            ffi_emb_embed_many(@ffi.js(m), FixedArray::from_array(texts)),
-            decode_ai_error,
-          ),
-          fn(res) {
-            let raw = ffi_emb_many_vectors(res)
-            let vecs = Array::makei(raw.length(), fn(i) {
-              Array::from_fixed_array(raw[i])
-            })
-            let toks = ffi_emb_many_tokens(res)
-            @ffi.js((vecs, toks))
-          },
+    let m = embedding_model().bind(g)
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        @ffi.ffi_map_error(
+          ffi_emb_embed_many(@ffi.js(m), FixedArray::from_array(texts)),
+          decode_ai_error,
         ),
+        fn(res) {
+          let raw = ffi_emb_many_vectors(res)
+          let vecs = Array::makei(raw.length(), fn(i) {
+            Array::from_fixed_array(raw[i])
+          })
+          let toks = ffi_emb_many_tokens(res)
+          @ffi.js((vecs, toks))
+        },
       ),
-    )
+    ).bind(g)
   })
 }
 

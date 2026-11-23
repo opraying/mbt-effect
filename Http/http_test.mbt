@@ -42,16 +42,15 @@ async test "Http: Request builders, Headers, UrlParams, Schema JSON body, and st
       .bind(@Http.http_client())
       .filter_status_ok()
       .map_request(fn(r) { r.prepend_url("https://api.example.test") })
-    let req = g.bind(
-      @Http.HttpClientRequest::post("/echo")
+    let req = @Http.HttpClientRequest::post("/echo")
       .bearer_token("tok-1")
       .set_url_param("tag", "v4")
       .accept_json()
       .body_json_schema(@Schema.array_of(@Schema.int()), [1, 2])
-      .widen(),
-    )
-    let res = g.bind(client.execute(req).widen())
-    g.bind(res.json_schema(@Schema.array_of(@Schema.string())))
+      .widen()
+      .bind(g)
+    let res = client.execute(req).widen().bind(g)
+    res.json_schema(@Schema.array_of(@Schema.string())).bind(g)
   })
   assert_eq(prog.provide_layer(http_env(mock)) |> @Async.wait, [
     "POST", "Bearer tok-1", "v4",
@@ -63,8 +62,8 @@ async test "Http: Request builders, Headers, UrlParams, Schema JSON body, and st
     @Http.HttpClientError,
     HttpEnv,
   ] = @Effect.gen(g => {
-    let client = g.bind(@Http.http_client()).filter_status_ok()
-    g.bind(client.get("https://api.example.test/missing"))
+    let client = @Http.http_client().bind(g).filter_status_ok()
+    client.get("https://api.example.test/missing").bind(g)
   })
   let status_err = try {
     let _ = @Async.wait(check_404.provide_layer(http_env(mock)))
@@ -151,14 +150,14 @@ async test "Http: Headers/UrlParams collections, native Json bodies, basic_auth,
     @Http.HttpClientError,
     @Effect.Provided[@Http.HttpClient],
   ] = @Effect.gen(g => {
-    let client = g.bind(@Http.http_client())
+    let client = @Http.http_client().bind(g)
     let req = @Http.HttpClientRequest::post("https://api.example.test/json")
       .basic_auth("user", "pass")
       .set_headers({ "X-Custom": "ok" })
       .set_url_params({ "page": "3" })
       .body_json_value(payload)
-    let res = g.bind(client.execute(req))
-    g.bind(res.json_value())
+    let res = client.execute(req).bind(g)
+    res.json_value().bind(g)
   })
   let out = prog.provide_one(mock) |> @Async.wait
   assert_eq(out, {
@@ -172,9 +171,9 @@ async test "Http: Headers/UrlParams collections, native Json bodies, basic_auth,
     @Http.HttpClientError,
     @Effect.Provided[@Http.HttpClient],
   ] = @Effect.gen(g => {
-    let client = g.bind(@Http.http_client())
-    let res = g.bind(client.get("https://api.example.test/bad-json"))
-    g.bind(res.json_value())
+    let client = @Http.http_client().bind(g)
+    let res = client.get("https://api.example.test/bad-json").bind(g)
+    res.json_value().bind(g)
   })
   let decode_reason = try {
     let _ = @Async.wait(bad_prog.provide_one(mock))

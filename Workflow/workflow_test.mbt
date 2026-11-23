@@ -42,16 +42,14 @@ async test "durable workflow + activity execute idempotently by key" {
   let reg_layer : @Effect.Layer[@Effect.NoEnv, Error, EngineEnv] = wf.to_layer_in(
     fn(payload) {
       @Effect.gen(g => {
-        let charged = g.bind(
-          @Workflow.run_activity_infallible(
-            name="charge",
-            success=@Schema.int(),
-            @Effect.sync(fn() {
-              runs += 1
-              payload.amount * 2
-            }),
-          ),
-        )
+        let charged = @Workflow.run_activity_infallible(
+          name="charge",
+          success=@Schema.int(),
+          @Effect.sync(fn() {
+            runs += 1
+            payload.amount * 2
+          }),
+        ).bind(g)
         "\{payload.order_id}:\{charged}"
       })
     },
@@ -59,12 +57,12 @@ async test "durable workflow + activity execute idempotently by key" {
   )
   let full_layer = reg_layer.provide_merge(engine_layer, fn(_, env) { env })
   let prog : @Effect.Effect[(String, String, Int32), Error, EngineEnv] = @Effect.gen(g => {
-      let r1 = g.bind(
-        wf.execute_infallible(OrderPayload::{ order_id: "ord-1", amount: 21, }),
-      )
-      let r2 = g.bind(
-        wf.execute_infallible(OrderPayload::{ order_id: "ord-1", amount: 21, }),
-      )
+      let r1 = wf
+        .execute_infallible(OrderPayload::{ order_id: "ord-1", amount: 21, })
+        .bind(g)
+      let r2 = wf
+        .execute_infallible(OrderPayload::{ order_id: "ord-1", amount: 21, })
+        .bind(g)
       (r1, r2, runs)
     },
   )

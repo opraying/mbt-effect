@@ -108,8 +108,8 @@ pub fn[E, R, ROut : @Effect.HasScope] make_test_client(
     }),
   )
   @Effect.gen(g => {
-    let eff = g.bind(load_eff)
-    g.bind(@Effect.unsafe_from_js(eff))
+    let eff = load_eff.bind(g)
+    @Effect.unsafe_from_js(eff).bind(g)
   })
 }
 

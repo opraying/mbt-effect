@@ -26,42 +26,39 @@ async test "WebCrypto SHA-256, HMAC, AES-256-GCM, and schema-typed HS256 JWT" {
     @Crypto.CryptoError,
     @Crypto.CryptoServices,
   ] = @Effect.gen(g => {
-    let digest = g.bind(@Crypto.sha256_hex(b"abc"))
+    let digest = @Crypto.sha256_hex(b"abc").bind(g)
 
-    let hkey = g.bind(@Crypto.hmac_sha256_generate_key())
-    let sig = g.bind(@Crypto.hmac_sign(hkey, b"payload"))
-    let valid_mac = g.bind(@Crypto.hmac_verify(hkey, b"payload", sig))
+    let hkey = @Crypto.hmac_sha256_generate_key().bind(g)
+    let sig = @Crypto.hmac_sign(hkey, b"payload").bind(g)
+    let valid_mac = @Crypto.hmac_verify(hkey, b"payload", sig).bind(g)
 
-    let akey = g.bind(@Crypto.aes256_gcm_generate_key())
-    let nonce = g.bind(@Crypto.random_bytes(12))
-    let cipher = g.bind(
-      @Crypto.aes256_gcm_encrypt(
-        akey,
-        plaintext=b"holt-secret",
-        nonce~,
-        aad=b"v1",
-      ),
-    )
-    let opened = g.bind(
-      @Crypto.aes256_gcm_decrypt(akey, ciphertext=cipher, nonce~, aad=b"v1"),
-    )
+    let akey = @Crypto.aes256_gcm_generate_key().bind(g)
+    let nonce = @Crypto.random_bytes(12).bind(g)
+    let cipher = @Crypto.aes256_gcm_encrypt(
+      akey,
+      plaintext=b"holt-secret",
+      nonce~,
+      aad=b"v1",
+    ).bind(g)
+    let opened = @Crypto.aes256_gcm_decrypt(
+      akey,
+      ciphertext=cipher,
+      nonce~,
+      aad=b"v1",
+    ).bind(g)
 
-    let jwk = g.bind(@Crypto.generate_hs256_key())
-    let tok = g.bind(
-      @Crypto.jwt_sign(
-        session_claims_schema(),
-        SessionClaims::{ sub: "u-42", role: "owner", },
-        jwk,
-      ),
-    )
-    let verified = g.bind(
-      @Crypto.jwt_verify(
-        session_claims_schema(),
-        tok.value(),
-        jwk,
-        subject="u-42",
-      ),
-    )
+    let jwk = @Crypto.generate_hs256_key().bind(g)
+    let tok = @Crypto.jwt_sign(
+      session_claims_schema(),
+      SessionClaims::{ sub: "u-42", role: "owner", },
+      jwk,
+    ).bind(g)
+    let verified = @Crypto.jwt_verify(
+      session_claims_schema(),
+      tok.value(),
+      jwk,
+      subject="u-42",
+    ).bind(g)
     (digest, valid_mac, opened, verified)
   })
   assert_eq(

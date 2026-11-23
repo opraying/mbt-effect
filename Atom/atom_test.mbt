@@ -152,9 +152,9 @@ impl HasUsers for Deps with fn users_cap(self) {
 ///|
 fn[R : HasUsers] find(id : Int32) -> @Effect.Effect[String, AppError, R] {
   @Effect.gen(g => {
-    let users = g.bind(@Effect.service(HasUsers::users_cap))
+    let users = @Effect.service(HasUsers::users_cap).bind(g)
     users.calls += 1
-    g.bind(@Effect.sleep(1))
+    @Effect.sleep(1).bind(g)
     match users.names.get(id) {
       Some(name) => name
       None => raise Missing("user \{id}")
@@ -173,7 +173,7 @@ async test "runtime: effect atoms and actions run in the services of a layer" {
   let name = rt.atom(get => find(get.get(selected)))
   let rename = rt.action(fn(arg : (Int32, String), _get) {
     @Effect.gen(g => {
-      let users = g.bind(@Effect.service(HasUsers::users_cap))
+      let users = @Effect.service(HasUsers::users_cap).bind(g)
       users.names[arg.0] = arg.1
       arg.1.length()
     })
@@ -238,7 +238,7 @@ impl @Atom.HasRegistry for WithRegistry with fn registry_cap(self) {
 test "the registry is a service, found by its id" {
   let count = @Atom.state(41).keep_alive()
   let bump : @Effect.Effect[Int32, AppError, WithRegistry] = @Effect.gen(g => {
-    let registry = g.bind(@Atom.registry())
+    let registry = @Atom.registry().bind(g)
     registry.update(count, n => n + 1)
     registry.get(count)
   })
@@ -307,7 +307,7 @@ async test "Atom::debounce accepts ToDuration and Provided[Registry] satisfies H
   // 1. Direct Provided[Registry] satisfies HasRegistry without wrapper struct
   let counter = @Atom.state(10).keep_alive()
   let direct : @Effect.Effect[Int32, AppError, @Effect.Provided[@Atom.Registry]] = @Effect.gen(g => {
-      let reg = g.bind(@Atom.registry())
+      let reg = @Atom.registry().bind(g)
       reg.update(counter, n => n + 32)
       reg.get(counter)
     },

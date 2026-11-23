@@ -113,6 +113,7 @@ case "${cmd}" in
       --opaque Command=Command --opaque ChildProcessHandle=ChildProcessHandle "$@"
     node scripts/gen-mbt.mjs effect/persistence/KeyValueStore Persistence/kvs.generated.mbt \
       --service KeyValueStore --error KeyValueStoreError=decode_kvs_error "$@"
+    node scripts/gen-effect.mjs "$@"
     for pkg in tests/schema_derive examples/app examples/workbench examples/module; do
       node scripts/gen-schema.mjs "${pkg}" "$@"
     done

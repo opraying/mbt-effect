@@ -56,9 +56,9 @@ test "stream: to_pull, a while loop on the same fiber" {
     })
     .ensuring(@Effect.sync(fn() { events.push("finalized") }))
   let total : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = @Effect.gen(g => {
-      let pull = g.bind(source.to_pull())
+      let pull = source.to_pull().bind(g)
       let mut sum = 0
-      while g.bind(pull) is Some(chunk) {
+      while pull.bind(g) is Some(chunk) {
         for n in chunk {
           sum += n
         }
@@ -84,9 +84,9 @@ async test "stream: interrupting the consumer of a pull finalizes the stream" {
     n => @Effect.sleep(5).map(_ => Some((n, n + 1))),
   ).ensuring(@Effect.sync(fn() { events.push("finalized") }))
   let consumer : @Effect.Effect[Int32, AppError, @Effect.ScopeOnly] = @Effect.gen(g => {
-      let pull = g.bind(endless.to_pull())
+      let pull = endless.to_pull().bind(g)
       let mut count = 0
-      while g.bind(pull) is Some(chunk) {
+      while pull.bind(g) is Some(chunk) {
         count += chunk.length()
       }
       count
@@ -100,16 +100,16 @@ async test "stream: interrupting the consumer of a pull finalizes the stream" {
 ///|
 async test "queue: a MoonBit producer feeds a Stream" {
   let e : @Effect.Effect[Array[String], AppError, @Effect.NoEnv] = @Effect.gen(g => {
-    let queue : @State.Queue[Int32] = g.bind(@State.Queue::unbounded())
+    let queue : @State.Queue[Int32] = @State.Queue::unbounded().bind(g)
     let produce : @Effect.Effect[Unit, AppError, @Effect.NoEnv] = @Effect.gen(p => {
       for n in 1..<=3 {
-        p.bind(@Effect.sleep(1))
-        ignore(p.bind(queue.offer(n)))
+        @Effect.sleep(1).bind(p)
+        ignore(queue.offer(n).bind(p))
       }
-      p.bind(queue.end())
+      queue.end().bind(p)
     })
-    let _ = g.bind(produce.fork())
-    g.bind(@Stream.Stream::from_queue(queue).map(n => "#\{n}").run_collect())
+    let _ = produce.fork().bind(g)
+    @Stream.Stream::from_queue(queue).map(n => "#\{n}").run_collect().bind(g)
   })
   assert_eq(e |> @Async.wait, ["#1", "#2", "#3"])
 }
@@ -117,15 +117,17 @@ async test "queue: a MoonBit producer feeds a Stream" {
 ///|
 async test "subscription ref: changes is the current value, then every set" {
   let e : @Effect.Effect[Array[Int32], AppError, @Effect.NoEnv] = @Effect.gen(g => {
-    let cell = g.bind(@State.SubscriptionRef::make(1))
-    let seen = g.bind(
-      @Stream.Stream::changes(cell).take(4).run_collect().fork(),
-    )
-    g.bind(@Effect.sleep(1))
-    g.bind(cell.set(2))
-    g.bind(cell.update(n => n + 1))
-    let old = g.bind(cell.modify(n => (n, n * 2)))
-    let all = g.bind(seen.join())
+    let cell = @State.SubscriptionRef::make(1).bind(g)
+    let seen = @Stream.Stream::changes(cell)
+      .take(4)
+      .run_collect()
+      .fork()
+      .bind(g)
+    @Effect.sleep(1).bind(g)
+    cell.set(2).bind(g)
+    cell.update(n => n + 1).bind(g)
+    let old = cell.modify(n => (n, n * 2)).bind(g)
+    let all = seen.join().bind(g)
     all.push(old)
     all
   })
@@ -344,9 +346,9 @@ async test "stream: expanded constructors, transforms, error recovery, text/utf8
   assert_eq(rng.run_sum_int().run_sync(), 15)
 
   let via_queue : @Effect.Effect[Array[Int32], AppError, @Effect.NoEnv] = @Effect.gen(g => {
-      let q : @State.Queue[Int32] = g.bind(@State.Queue::unbounded())
-      g.bind(@Stream.Stream::make([5, 6, 7]).run_into_queue(q))
-      g.bind(@Stream.Stream::from_queue(q).run_collect())
+      let q : @State.Queue[Int32] = @State.Queue::unbounded().bind(g)
+      @Stream.Stream::make([5, 6, 7]).run_into_queue(q).bind(g)
+      @Stream.Stream::from_queue(q).run_collect().bind(g)
     },
   )
   assert_eq(via_queue |> @Async.wait, [5, 6, 7])

@@ -145,10 +145,10 @@ async test "Protobuf: DescriptorRegistry and ProtobufMessage encode/decode JSON 
     tags: ["prod", "us-east"],
   }
   let roundtrip : @Effect.Effect[MetricSample, Error, @Effect.NoEnv] = @Effect.gen(g => {
-      let wire = g.bind(
-        @Protobuf.ProtobufMessage::encode_schema(desc, schema, sample),
+      let wire = @Protobuf.ProtobufMessage::encode_schema(desc, schema, sample).bind(
+        g,
       )
-      g.bind(@Protobuf.ProtobufMessage::decode_schema(desc, schema, wire))
+      @Protobuf.ProtobufMessage::decode_schema(desc, schema, wire).bind(g)
     },
   )
   assert_eq(roundtrip |> @Async.wait, sample)

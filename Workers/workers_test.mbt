@@ -26,7 +26,7 @@ test "Workers: ServiceTag IDs, SharedMemory, Collector, and WorkerError" {
   let _ = @Workers.worker_make_platform()
 
   let eff : @Effect.Effect[Bool, @Effect.NoError, @Effect.NoEnv] = @Effect.gen(g => {
-    let avail = g.bind(@Effect.sync(@Workers.shared_memory_is_available))
+    let avail = @Effect.sync(@Workers.shared_memory_is_available).bind(g)
     let is_err = @Workers.worker_error_is_worker_error(@Schema.Unknown::from(0))
     avail && !is_err
   })

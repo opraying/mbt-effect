@@ -80,14 +80,14 @@ fn[R : @FileSystem.HasFileSystem + @Path.HasPath] stage_config_and_manifest() ->
       @Config.int(name="CONCURRENCY"),
       @Config.bool(name="OFFLINE").with_default(false),
     ).nested("HOLT")
-    let (ws_name, workers, offline) = g.widen(cfg.parse(provider))
-    let path_svc = g.bind(@Path.path())
-    let fs = g.bind(@FileSystem.file_system())
+    let (ws_name, workers, offline) = cfg.parse(provider).bind_other(g)
+    let path_svc = @Path.path().bind(g)
+    let fs = @FileSystem.file_system().bind(g)
     let manifest_path = path_svc.join(["/holt", "holt.toml"])
     let file_name = path_svc.basename(manifest_path)
-    let raw_toml = g.widen(fs.read_file_string(manifest_path))
-    let manifest = g.bind(
-      @Encoding.decode_toml(raw_toml, workspace_manifest_schema()),
+    let raw_toml = fs.read_file_string(manifest_path).bind_other(g)
+    let manifest = @Encoding.decode_toml(raw_toml, workspace_manifest_schema()).bind(
+      g,
     )
     let cursor = @Encoding.base64url_encode_string(
       "\{ws_name}:\{manifest.dims.0}x\{manifest.dims.1}:w\{workers}",
@@ -127,10 +127,10 @@ fn stage_persistence(
     Error,
     @Effect.Provided[@Persistence.KeyValueStore],
   ] = @Effect.gen(g => {
-    let kvs = g.bind(@Persistence.key_value_store())
+    let kvs = @Persistence.key_value_store().bind(g)
     let typed = kvs.to_schema_store(@Schema.array_of(task_item_schema()))
-    g.bind(typed.set("seed-tasks", seed_tasks))
-    let loaded = g.bind(typed.get("seed-tasks"))
+    typed.set("seed-tasks", seed_tasks).bind(g)
+    let loaded = typed.get("seed-tasks").bind(g)
     loaded.unwrap_or([]).length()
   })
 
@@ -148,18 +148,19 @@ fn stage_persistence(
     Error,
     @Effect.Provided[@Persistence.CircuitBreaker],
   ] = @Effect.gen(g => {
-    let cb = g.bind(@Persistence.circuit_breaker())
+    let cb = @Persistence.circuit_breaker().bind(g)
     let down : @Effect.Effect[
       Int32,
       ConnectorFault,
       @Effect.Provided[@Persistence.CircuitBreaker],
     ] = @Effect.fail(UpstreamDown("503"))
-    let _ = g.bind(cb.execute_widen(down, key="cloud-index").exit())
-    let _ = g.bind(cb.execute_widen(down, key="cloud-index").exit())
-    let st = g.widen(cb.state("cloud-index"))
-    let fast_fail = g.bind(
-      cb.execute(@Effect.succeed(1), key="cloud-index").exit(),
-    )
+    let _ = cb.execute_widen(down, key="cloud-index").exit().bind(g)
+    let _ = cb.execute_widen(down, key="cloud-index").exit().bind(g)
+    let st = cb.state("cloud-index").bind_other(g)
+    let fast_fail = cb
+      .execute(@Effect.succeed(1), key="cloud-index")
+      .exit()
+      .bind(g)
     let blocked = fast_fail is Failure(Fail(@Persistence.CircuitOpen(..)))
 
     let mut tries : Int32 = 0
@@ -172,25 +173,24 @@ fn stage_persistence(
       if tries < 3 {
         raise TransientBusy
       }
-      g2.bind(@Effect.succeed(tries))
+      @Effect.succeed(tries).bind(g2)
     })
-    let synced_after = g.bind_map(
-      local_sync
-      |> @Schedule.retry(
-        @Schedule.Schedule::recurs(3)
-        .both(@Schedule.Schedule::spaced("2 millis"))
-        .while_input(e => e is TransientBusy),
-      ),
-      fn(_e) -> Error { @Schema.SchemaError(message="unreachable") },
-    )
+    let synced_after = (local_sync
+    |> @Schedule.retry(
+      @Schedule.Schedule::recurs(3)
+      .both(@Schedule.Schedule::spaced("2 millis"))
+      .while_input(e => e is TransientBusy),
+    )).bind_map(g, fn(_e) -> Error {
+      @Schema.SchemaError(message="unreachable")
+    })
     (st, blocked, synced_after)
   })
 
   @Effect.gen(g => {
-    let saved_count = g.bind(store_prog.provide_layer(fs_kvs_layer))
-    let (breaker_state, blocked, retries) = g.bind(
-      cb_prog.provide_layer(cb_layer),
-    )
+    let saved_count = store_prog.provide_layer(fs_kvs_layer).bind(g)
+    let (breaker_state, blocked, retries) = cb_prog
+      .provide_layer(cb_layer)
+      .bind(g)
     println(
       "3. persistence: fs_kvs=\{saved_count} breaker=\{breaker_state} fast_fail=\{blocked} local_tries=\{retries}",
     )
@@ -253,35 +253,35 @@ fn stage_sql(
     Error,
     @Effect.Provided[@Sql.SqlClient],
   ] = @Effect.gen(g => {
-    let applied = g.widen(
-      @Sql.run_migrations({
-        "0001_create_tasks": @Effect.gen(g2 => {
-          let db = g2.bind(@Sql.sql_client())
-          g2.bind(
-            db.execute("CREATE TABLE tasks (id INT, title TEXT, done BOOL)"),
-          )
-        }),
-        "0002_add_span_idx": @Effect.gen(g2 => {
-          let db = g2.bind(@Sql.sql_client())
-          g2.bind(db.execute("CREATE INDEX idx_tasks_done ON tasks(done)"))
-        }),
+    let applied = @Sql.run_migrations({
+      "0001_create_tasks": @Effect.gen(g2 => {
+        let db = @Sql.sql_client().bind(g2)
+        db
+        .execute("CREATE TABLE tasks (id INT, title TEXT, done BOOL)")
+        .bind(g2)
       }),
-    )
-    let sql = g.bind(@Sql.sql_client())
+      "0002_add_span_idx": @Effect.gen(g2 => {
+        let db = @Sql.sql_client().bind(g2)
+        db.execute("CREATE INDEX idx_tasks_done ON tasks(done)").bind(g2)
+      }),
+    }).bind_other(g)
+    let sql = @Sql.sql_client().bind(g)
     let insert_task = @Sql.execute_schema(request=task_row_schema(), execute=fn(
       enc_wire,
     ) {
       @Effect.gen(g2 => {
-        let decoded = g2.bind_map(task_row_schema().decode(enc_wire), e => {
-          @Sql.SqlError(kind=@Sql.Unknown, message=e.to_string())
-        })
-        g2.bind(
-          sql.execute_with("INSERT INTO tasks VALUES (?, ?, ?)", [
-            decoded.id,
-            decoded.title,
-            decoded.done,
-          ]),
-        )
+        let decoded = task_row_schema()
+          .decode(enc_wire)
+          .bind_map(g2, e => {
+            @Sql.SqlError(kind=@Sql.Unknown, message=e.to_string())
+          })
+        sql
+        .execute_with("INSERT INTO tasks VALUES (?, ?, ?)", [
+          decoded.id,
+          decoded.title,
+          decoded.done,
+        ])
+        .bind(g2)
       })
     })
     let query_by_done = @Sql.find_all(
@@ -293,18 +293,18 @@ fn stage_sql(
         ])
       },
     )
-    let open_rows = g.bind(
-      sql.with_transaction_widen(
+    let open_rows = sql
+      .with_transaction_widen(
         @Effect.gen(g2 => {
           for t in seed_tasks {
-            g2.bind(
-              insert_task(TaskRow::{ id: t.id, title: t.title, done: t.done, }),
+            insert_task(TaskRow::{ id: t.id, title: t.title, done: t.done, }).bind(
+              g2,
             )
           }
-          g2.bind(query_by_done(false))
+          query_by_done(false).bind(g2)
         }),
-      ),
-    )
+      )
+      .bind(g)
     let open_ids = open_rows.map(r => r.id)
     let open_tasks = seed_tasks.filter(t => open_ids.contains(t.id))
     let mig_names = applied.map(p => "\{p.0}_\{p.1}").join(",")
@@ -323,42 +323,41 @@ fn stage_state_and_rpc(
   tasks : Array[TaskItem],
 ) -> @Effect.Effect[Unit, Error, @Effect.NoEnv] {
   @Effect.gen(g => {
-    let pool_budget = g.bind(@State.TxRef::make(1000))
-    let pane_budget = g.bind(@State.TxRef::make(0))
-    let remaining = g.bind(
-      @Effect.gen(g2 => {
-        let cur = g2.bind(pool_budget.get())
-        g2.bind(pool_budget.set(cur - 350))
-        g2.bind(pane_budget.update(n => n + 350))
-        g2.bind(pool_budget.get())
-      }).tx(),
-    )
-    let allocated = g.bind(pane_budget.get().tx())
+    let pool_budget = @State.TxRef::make(1000).bind(g)
+    let pane_budget = @State.TxRef::make(0).bind(g)
+    let remaining = @Effect.gen(g2 => {
+        let cur = pool_budget.get().bind(g2)
+        pool_budget.set(cur - 350).bind(g2)
+        pane_budget.update(n => n + 350).bind(g2)
+        pool_budget.get().bind(g2)
+      })
+      .tx()
+      .bind(g)
+    let allocated = pane_budget.get().tx().bind(g)
 
     let mut cache_loads : Int32 = 0
-    let snippet_cache : @State.Cache[String, String, @Effect.NoError] = g.bind(
-      @State.Cache::make(capacity=16, fn(key) {
+    let snippet_cache : @State.Cache[String, String, @Effect.NoError] = @State.Cache::make(
+      capacity=16,
+      fn(key) {
         @Effect.sync(fn() {
           cache_loads += 1
           "snippet(\{key})"
         })
-      }),
-    )
-    let hit1 = g.bind(snippet_cache.get("model.mbt").from_infallible())
-    let _ = g.bind(snippet_cache.get("model.mbt").from_infallible())
+      },
+    ).bind(g)
+    let hit1 = snippet_cache.get("model.mbt").from_infallible().bind(g)
+    let _ = snippet_cache.get("model.mbt").from_infallible().bind(g)
 
-    let bus : @State.PubSub[String] = g.bind(@State.PubSub::unbounded())
-    let received = g.bind(
-      @Effect.scoped(
-        @Effect.gen(g2 => {
-          let sub = g2.bind(bus.subscribe())
-          let _ = g2.bind(bus.publish_all(["indexed", "ready"]))
-          let m1 = g2.bind(sub.take())
-          let m2 = g2.bind(sub.take())
-          [m1.unwrap_or(""), m2.unwrap_or("")].join("+")
-        }),
-      ),
-    )
+    let bus : @State.PubSub[String] = @State.PubSub::unbounded().bind(g)
+    let received = @Effect.scoped(
+      @Effect.gen(g2 => {
+        let sub = bus.subscribe().bind(g2)
+        let _ = bus.publish_all(["indexed", "ready"]).bind(g2)
+        let m1 = sub.take().bind(g2)
+        let m2 = sub.take().bind(g2)
+        [m1.unwrap_or(""), m2.unwrap_or("")].join("+")
+      }),
+    ).bind(g)
 
     let inspect_rpc = @Rpc.Rpc::infallible(
       "InspectTask",
@@ -403,25 +402,24 @@ fn stage_state_and_rpc(
       Error,
       RpcSessionEnv,
     ] = @Effect.gen(g2 => {
-      let client = g2.bind(@Rpc.RpcClient::make_test(rpc_group))
-      let res = g2.bind(client.call_result(inspect_rpc, 1))
+      let client = @Rpc.RpcClient::make_test(rpc_group).bind(g2)
+      let res = client.call_result(inspect_rpc, 1).bind(g2)
       let inspected = match res {
         Ok(item) => "\{item.title}@\{item.span.0}-\{item.span.1}"
         Err(_) => "rpc-err"
       }
-      let streamed = g2.bind(client.call_stream(stream_titles, 3).run_collect())
+      let streamed = client.call_stream(stream_titles, 3).run_collect().bind(g2)
       (inspected, streamed)
     })
-    let (inspected, streamed) = g.bind(
-      rpc_session
+    let (inspected, streamed) = rpc_session
       .scoped_some(fn(
         handlers : @Effect.Provided[@Rpc.RpcHandlers],
         scope,
       ) -> RpcSessionEnv {
         { handlers, scope, }
       })
-      .provide_layer(rpc_layer),
-    )
+      .provide_layer(rpc_layer)
+      .bind(g)
     let streamed_list = streamed.join(", ")
     println(
       "5. state+rpc: tx=\{allocated}/\{remaining} cache=\{hit1}(loads=\{cache_loads}) pubsub=\{received} rpc=\{inspected} stream=[\{streamed_list}]",
@@ -500,13 +498,15 @@ fn stage_ai_and_mcp(
       let prompt = @Ai.Prompt::system("Holt local agent").concat(
         @Ai.Prompt::user("Find Hermes tasks"),
       )
-      let agent_res = g.bind(@Ai.generate_text_with_tools(prompt, toolkit~))
-      let chat = g.bind(@Ai.Chat::from_prompt(@Ai.Prompt::system("Holt chat")))
-      let t1 = g.widen(chat.generate_text(@Ai.Prompt::user("status?")))
-      let exported = g.bind(chat.export_json())
-      let resumed = g.bind(@Ai.Chat::from_json(exported))
-      let t2 = g.widen(resumed.generate_text(@Ai.Prompt::user("next?")))
-      let (vecs, tok_opt) = g.widen(@Ai.embed_many(tasks.map(t => t.title)))
+      let agent_res = @Ai.generate_text_with_tools(prompt, toolkit~).bind(g)
+      let chat = @Ai.Chat::from_prompt(@Ai.Prompt::system("Holt chat")).bind(g)
+      let t1 = chat.generate_text(@Ai.Prompt::user("status?")).bind_other(g)
+      let exported = chat.export_json().bind(g)
+      let resumed = @Ai.Chat::from_json(exported).bind(g)
+      let t2 = resumed.generate_text(@Ai.Prompt::user("next?")).bind_other(g)
+      let (vecs, tok_opt) = @Ai.embed_many(tasks.map(t => t.title)).bind_other(
+        g,
+      )
       (
         agent_res.text,
         "\{t1.text}->\{t2.text}",
@@ -535,40 +535,37 @@ fn stage_ai_and_mcp(
     Error,
     @Effect.ScopeOnly,
   ] = @Effect.gen(g => {
-    let client = g.bind(
-      @Mcp.make_test_client(mcp_regs.widen(), fn(_scope, mcp) { mcp }),
+    let client = @Mcp.make_test_client(mcp_regs.widen(), fn(_scope, mcp) { mcp }).bind(
+      g,
     )
-    g.widen(client.ping())
-    let tools = g.widen(client.list_tool_names())
-    let args_json = g.widen(
-      search_query_schema().encode_json(SearchQuery::{
-        query: "Schema",
-        limit: 2,
-      }),
-    )
-    let roundtripped_query = g.widen(
-      search_query_schema().decode_json(args_json),
-    )
-    let (texts, is_err) = g.widen(
-      client.call_tool_text(
+    client.ping().bind_other(g)
+    let tools = client.list_tool_names().bind_other(g)
+    let args_json = search_query_schema()
+      .encode_json(SearchQuery::{ query: "Schema", limit: 2, })
+      .bind_other(g)
+    let roundtripped_query = search_query_schema()
+      .decode_json(args_json)
+      .bind_other(g)
+    let (texts, is_err) = client
+      .call_tool_text(
         name="search_tasks",
         arguments_json=g.try_widen(() => {
           search_query_schema().encode_json_sync(roundtripped_query)
         }),
-      ),
-    )
-    let res_body = g.widen(
-      client.read_resource_text("holt://workspace/manifest"),
-    )
+      )
+      .bind_other(g)
+    let res_body = client
+      .read_resource_text("holt://workspace/manifest")
+      .bind_other(g)
     let joined_texts = texts.join(",")
     (tools.join(","), "\{joined_texts} (err=\{is_err})", res_body.join(","))
   })
 
   @Effect.gen(g => {
-    let (agent_txt, chat_txt, emb_dims, emb_toks) = g.bind(
-      ai_prog.provide_layer(ai_layer),
-    )
-    let (mcp_tools, mcp_call, mcp_res) = g.bind(mcp_prog |> @Effect.scoped)
+    let (agent_txt, chat_txt, emb_dims, emb_toks) = ai_prog
+      .provide_layer(ai_layer)
+      .bind(g)
+    let (mcp_tools, mcp_call, mcp_res) = (mcp_prog |> @Effect.scoped).bind(g)
     println(
       "6. ai: \{agent_txt} chat=\{chat_txt} embed=\{emb_dims} tokens=\{emb_toks}",
     )
@@ -613,10 +610,8 @@ fn stage_atoms(
   ).keep_alive()
   let save_snapshot = rt.action(fn(tag : String, _get) {
     @Effect.gen(g => {
-      let kvs = g.bind(@Persistence.key_value_store())
-      g.bind(
-        kvs.set("holt:snapshot", tag).catch_(fn(_) { @Effect.succeed(()) }),
-      )
+      let kvs = @Persistence.key_value_store().bind(g)
+      kvs.set("holt:snapshot", tag).or_else_succeed(fn() { () }).bind(g)
       "saved:" + tag
     })
   })
@@ -631,7 +626,7 @@ fn stage_atoms(
   @Effect.gen(g => {
     for _ in 0..<10 {
       frames.flush()
-      g.bind(@Effect.sleep(1))
+      @Effect.sleep(1).bind(g)
     }
     @Atom.batch(fn() {
       registry.set(all_tasks, open_tasks)
@@ -656,7 +651,7 @@ fn stage_atoms(
         action_out = done_val
         break
       }
-      g.bind(@Effect.sleep(1))
+      @Effect.sleep(1).bind(g)
     }
     let final_prefs = registry.get(prefs_atom)
     println(
@@ -667,7 +662,7 @@ fn stage_atoms(
     }
     registry.dispose()
     frames.flush()
-    g.bind(@Effect.sleep(@Effect.millis(2)))
+    @Effect.sleep(@Effect.millis(2)).bind(g)
   })
 }
 
@@ -694,26 +689,26 @@ fn[R : @FileSystem.HasFileSystem] stage_ndjson_and_observe(
   let event_counter = @Observe.Counter::make("holt_events_total")
 
   let traced : @Effect.Effect[Array[WorkspaceEvent], Error, R] = @Effect.gen(g => {
-    g.bind(@Observe.annotate_current_span("workspace", manifest.name))
-    let fs = g.bind(@FileSystem.file_system())
+    @Observe.annotate_current_span("workspace", manifest.name).bind(g)
+    let fs = @FileSystem.file_system().bind(g)
     let src : @Stream.Stream[WorkspaceEvent, @Effect.NoError, R] = @Stream.Stream::from_array(
       events,
     )
-    let encoded_chunks = g.bind(
-      @Encoding.ndjson_encode(src, workspace_event_schema()).run_collect(),
-    )
+    let encoded_chunks = @Encoding.ndjson_encode(src, workspace_event_schema())
+      .run_collect()
+      .bind(g)
     let ndjson_body = encoded_chunks.join("")
-    g.widen(fs.write_file_string("/holt/events.ndjson", ndjson_body))
-    let disk_text = g.widen(fs.read_file_string("/holt/events.ndjson"))
+    fs.write_file_string("/holt/events.ndjson", ndjson_body).bind_other(g)
+    let disk_text = fs.read_file_string("/holt/events.ndjson").bind_other(g)
     let raw_lines : @Stream.Stream[String, @Effect.NoError, R] = @Stream.Stream::from_array([
         disk_text,
       ],
     )
-    let decoded = g.bind(
-      @Encoding.ndjson_decode(raw_lines, workspace_event_schema()).run_collect(),
-    )
-    g.bind(event_counter.add(decoded.length().to_double()))
-    g.bind(@Observe.log_info("ndjson-committed"))
+    let decoded = @Encoding.ndjson_decode(raw_lines, workspace_event_schema())
+      .run_collect()
+      .bind(g)
+    event_counter.add(decoded.length().to_double()).bind(g)
+    @Observe.log_info("ndjson-committed").bind(g)
     decoded
   })
 
@@ -732,8 +727,8 @@ fn[R : @FileSystem.HasFileSystem] stage_ndjson_and_observe(
 
   @Observe.with_fresh_metrics(
     @Effect.gen(g => {
-      let roundtripped = g.bind(instrumented)
-      let count = g.bind(event_counter.count())
+      let roundtripped = instrumented.bind(g)
+      let count = event_counter.count().bind(g)
       let spans = read_spans()
       let span_desc = spans
         .map(s => {
@@ -790,19 +785,17 @@ fn main {
 
   let program : @Effect.Effect[Unit, Error, @Effect.NoEnv] = @Effect.gen(g => {
     println("holt workbench: boot")
-    let (manifest, cursor) = g.bind(
-      stage_config_and_manifest().provide_layer(fs_path_layer.widen()),
-    )
-    g.bind(stage_persistence(fs_path_layer, seed_tasks))
-    let open_tasks = g.bind(stage_sql(seed_tasks))
-    g.bind(stage_state_and_rpc(open_tasks))
-    let tool_hits = g.bind(stage_ai_and_mcp(open_tasks))
-    g.bind(stage_atoms(open_tasks))
-    g.bind(
-      stage_ndjson_and_observe(manifest, open_tasks, tool_hits, cursor).provide_layer(
-        fs_path_layer.widen(),
-      ),
-    )
+    let (manifest, cursor) = stage_config_and_manifest()
+      .provide_layer(fs_path_layer.widen())
+      .bind(g)
+    stage_persistence(fs_path_layer, seed_tasks).bind(g)
+    let open_tasks = stage_sql(seed_tasks).bind(g)
+    stage_state_and_rpc(open_tasks).bind(g)
+    let tool_hits = stage_ai_and_mcp(open_tasks).bind(g)
+    stage_atoms(open_tasks).bind(g)
+    stage_ndjson_and_observe(manifest, open_tasks, tool_hits, cursor)
+    .provide_layer(fs_path_layer.widen())
+    .bind(g)
   })
 
   let done : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] = program

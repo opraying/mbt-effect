@@ -141,67 +141,120 @@ pub type SqlSqliteDoStream
 pub type TemplateStringsArray
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_unsafe_(self_ : @ffi.Js, sql : @ffi.Js, params : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_unsafe_(
+  self_ : @ffi.Js,
+  sql : @ffi.Js,
+  params : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, sql, params) => self_.unsafe(sql, params)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_literal(self_ : @ffi.Js, sql : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_literal(
+  self_ : @ffi.Js,
+  sql : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, sql) => self_.literal(sql)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_in_(self_ : @ffi.Js, value : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_in_(
+  self_ : @ffi.Js,
+  value : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, value) => self_.in(value)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_insert(self_ : @ffi.Js, value : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_insert(
+  self_ : @ffi.Js,
+  value : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, value) => self_.insert(value)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_update(self_ : @ffi.Js, value : @ffi.Js, omit : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_update(
+  self_ : @ffi.Js,
+  value : @ffi.Js,
+  omit : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, value, omit) => self_.update(value, omit)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_and_(self_ : @ffi.Js, clauses : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_and_(
+  self_ : @ffi.Js,
+  clauses : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, clauses) => self_.and(clauses)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_or_(self_ : @ffi.Js, clauses : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_or_(
+  self_ : @ffi.Js,
+  clauses : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, clauses) => self_.or(clauses)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_csv(self_ : @ffi.Js, values : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_csv(
+  self_ : @ffi.Js,
+  values : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, values) => self_.csv(values)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_join(self_ : @ffi.Js, literal : @ffi.Js, add_parens : @ffi.Js, fallback : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_join(
+  self_ : @ffi.Js,
+  literal : @ffi.Js,
+  add_parens : @ffi.Js,
+  fallback : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, literal, addParens, fallback) => self_.join(literal, addParens, fallback)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_on_dialect(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_on_dialect(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, options) => self_.onDialect(options)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_on_dialect_or_else(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_on_dialect_or_else(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, options) => self_.onDialectOrElse(options)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_without_transforms(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_without_transforms(
+  self_ : @ffi.Js,
+) -> @ffi.Js =
   #| (self_) => self_.withoutTransforms()
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_with_transaction(self_ : @ffi.Js, self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_with_transaction(
+  self_ : @ffi.Js,
+  self_ : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, arg_self) => self_.withTransaction(arg_self)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_after_commit(self_ : @ffi.Js, effect : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_after_commit(
+  self_ : @ffi.Js,
+  effect : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, effect) => self_.afterCommit(effect)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_reactive(self_ : @ffi.Js, keys : @ffi.Js, effect : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_reactive(
+  self_ : @ffi.Js,
+  keys : @ffi.Js,
+  effect : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactive(keys, effect)
 
 ///|
-extern "js" fn ffi_svc_sqlite_client_reactive_mailbox(self_ : @ffi.Js, keys : @ffi.Js, effect : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_sqlite_client_reactive_mailbox(
+  self_ : @ffi.Js,
+  keys : @ffi.Js,
+  effect : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactiveMailbox(keys, effect)
 
 ///|
@@ -221,19 +274,27 @@ extern "js" fn ffi_sqlite_migrator_make_run(p_0 : @ffi.Js) -> @ffi.Js =
   #| (__0) => import("@effect/sql-sqlite-do/SqliteMigrator").then((m) => m.make(__0))
 
 ///|
-extern "js" fn ffi_sqlite_migrator_from_glob_run(migrations : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_sqlite_migrator_from_glob_run(
+  migrations : @ffi.Js,
+) -> @ffi.Js =
   #| (migrations) => import("@effect/sql-sqlite-do/SqliteMigrator").then((m) => m.fromGlob(migrations))
 
 ///|
-extern "js" fn ffi_sqlite_migrator_from_babel_glob_run(migrations : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_sqlite_migrator_from_babel_glob_run(
+  migrations : @ffi.Js,
+) -> @ffi.Js =
   #| (migrations) => import("@effect/sql-sqlite-do/SqliteMigrator").then((m) => m.fromBabelGlob(migrations))
 
 ///|
-extern "js" fn ffi_sqlite_migrator_from_record_run(migrations : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_sqlite_migrator_from_record_run(
+  migrations : @ffi.Js,
+) -> @ffi.Js =
   #| (migrations) => import("@effect/sql-sqlite-do/SqliteMigrator").then((m) => m.fromRecord(migrations))
 
 ///|
-extern "js" fn ffi_sqlite_migrator_from_file_system_run(directory : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_sqlite_migrator_from_file_system_run(
+  directory : @ffi.Js,
+) -> @ffi.Js =
   #| (directory) => import("@effect/sql-sqlite-do/SqliteMigrator").then((m) => m.fromFileSystem(directory))
 
 ///|
@@ -263,13 +324,19 @@ pub(open) trait HasSqliteClient {
 }
 
 ///|
-pub impl HasSqliteClient for @Effect.Provided[SqliteClient] with fn sqlite_client_cap(self) {
+pub impl HasSqliteClient for @Effect.Provided[SqliteClient] with fn sqlite_client_cap(
+  self,
+) {
   self
 }
 
 ///|
 /// Retrieve `SqliteClient` from the Effect environment.
-pub fn[E, R : HasSqliteClient] sqlite_client() -> @Effect.Effect[SqliteClient, E, R] {
+pub fn[E, R : HasSqliteClient] sqlite_client() -> @Effect.Effect[
+  SqliteClient,
+  E,
+  R,
+] {
   let _cap : (R) -> @Effect.Provided[SqliteClient] = HasSqliteClient::sqlite_client_cap
   ignore(_cap)
   @Effect.service(HasSqliteClient::sqlite_client_cap)
@@ -277,8 +344,21 @@ pub fn[E, R : HasSqliteClient] sqlite_client() -> @Effect.Effect[SqliteClient, E
 
 ///|
 /// `SqliteClient.unsafe`: Create unsafe SQL query
-pub fn[E, R] SqliteClient::unsafe_(self : SqliteClient, sql : String, params? : SqliteClientUnsafeParams) -> @Effect.Effect[SqliteClientUnsafeResult, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_sqlite_client_unsafe_(@ffi.js(self), @ffi.js(sql), match params { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }))
+pub fn[E, R] SqliteClient::unsafe_(
+  self : SqliteClient,
+  sql : String,
+  params? : SqliteClientUnsafeParams,
+) -> @Effect.Effect[SqliteClientUnsafeResult, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_sqlite_client_unsafe_(
+      @ffi.js(self),
+      @ffi.js(sql),
+      match params {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -289,156 +369,314 @@ pub fn SqliteClient::literal(self : SqliteClient, sql : String) -> Fragment {
 
 ///|
 /// `SqliteClient.in`.
-pub fn SqliteClient::in_(self : SqliteClient, value : SqliteClientInValue) -> ArrayHelper {
+pub fn SqliteClient::in_(
+  self : SqliteClient,
+  value : SqliteClientInValue,
+) -> ArrayHelper {
   ffi_svc_sqlite_client_in_(@ffi.js(self), @ffi.js(value)).cast()
 }
 
 ///|
 /// `SqliteClient.insert`.
-pub fn SqliteClient::insert(self : SqliteClient, value : SqliteClientInsertValue) -> RecordInsertHelper {
+pub fn SqliteClient::insert(
+  self : SqliteClient,
+  value : SqliteClientInsertValue,
+) -> RecordInsertHelper {
   ffi_svc_sqlite_client_insert(@ffi.js(self), @ffi.js(value)).cast()
 }
 
 ///|
 /// `SqliteClient.update`: Update a single row
-pub fn SqliteClient::update(self : SqliteClient, value : @Schema.Unknown, omit? : SqliteClientUpdateOmit) -> RecordUpdateHelperSingle {
-  ffi_svc_sqlite_client_update(@ffi.js(self), @ffi.js(value), match omit { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn SqliteClient::update(
+  self : SqliteClient,
+  value : @Schema.Unknown,
+  omit? : SqliteClientUpdateOmit,
+) -> RecordUpdateHelperSingle {
+  ffi_svc_sqlite_client_update(
+    @ffi.js(self),
+    @ffi.js(value),
+    match omit {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `SqliteClient.and`: Create an `AND` chain for a where clause
-pub fn SqliteClient::and_(self : SqliteClient, clauses : SqliteClientAndClauses) -> Fragment {
+pub fn SqliteClient::and_(
+  self : SqliteClient,
+  clauses : SqliteClientAndClauses,
+) -> Fragment {
   ffi_svc_sqlite_client_and_(@ffi.js(self), @ffi.js(clauses)).cast()
 }
 
 ///|
 /// `SqliteClient.or`: Create an `OR` chain for a where clause
-pub fn SqliteClient::or_(self : SqliteClient, clauses : SqliteClientOrClauses) -> Fragment {
+pub fn SqliteClient::or_(
+  self : SqliteClient,
+  clauses : SqliteClientOrClauses,
+) -> Fragment {
   ffi_svc_sqlite_client_or_(@ffi.js(self), @ffi.js(clauses)).cast()
 }
 
 ///|
 /// `SqliteClient.csv`: Create comma seperated values, with an optional prefix.
-pub fn SqliteClient::csv(self : SqliteClient, values : SqliteClientCsvValues) -> Fragment {
+pub fn SqliteClient::csv(
+  self : SqliteClient,
+  values : SqliteClientCsvValues,
+) -> Fragment {
   ffi_svc_sqlite_client_csv(@ffi.js(self), @ffi.js(values)).cast()
 }
 
 ///|
 /// `SqliteClient.join`.
-pub fn SqliteClient::join(self : SqliteClient, literal : String, add_parens? : Bool, fallback? : String) -> SqliteClientJoinOut {
-  ffi_svc_sqlite_client_join(@ffi.js(self), @ffi.js(literal), match add_parens { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }, match fallback { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn SqliteClient::join(
+  self : SqliteClient,
+  literal : String,
+  add_parens? : Bool,
+  fallback? : String,
+) -> SqliteClientJoinOut {
+  ffi_svc_sqlite_client_join(
+    @ffi.js(self),
+    @ffi.js(literal),
+    match add_parens {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+    match fallback {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `SqliteClient.onDialect`.
-pub fn SqliteClient::on_dialect(self : SqliteClient, options : SqliteClientOnDialectOptions) -> SqliteClientOnDialectOut {
+pub fn SqliteClient::on_dialect(
+  self : SqliteClient,
+  options : SqliteClientOnDialectOptions,
+) -> SqliteClientOnDialectOut {
   ffi_svc_sqlite_client_on_dialect(@ffi.js(self), @ffi.js(options)).cast()
 }
 
 ///|
 /// `SqliteClient.onDialectOrElse`.
-pub fn SqliteClient::on_dialect_or_else(self : SqliteClient, options? : SqliteClientOnDialectOrElseOptions) -> SqliteClientOnDialectOrElseOut {
-  ffi_svc_sqlite_client_on_dialect_or_else(@ffi.js(self), match options { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn SqliteClient::on_dialect_or_else(
+  self : SqliteClient,
+  options? : SqliteClientOnDialectOrElseOptions,
+) -> SqliteClientOnDialectOrElseOut {
+  ffi_svc_sqlite_client_on_dialect_or_else(
+    @ffi.js(self),
+    match options {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `SqliteClient.withoutTransforms`: Copy of the client without transformations.
-pub fn SqliteClient::without_transforms(self : SqliteClient) -> SqliteClientWithoutTransformsOut {
+pub fn SqliteClient::without_transforms(
+  self : SqliteClient,
+) -> SqliteClientWithoutTransformsOut {
   ffi_svc_sqlite_client_without_transforms(@ffi.js(self)).cast()
 }
 
 ///|
 /// `SqliteClient.withTransaction`: With the given effect, ensure all sql queries are run in a transaction.
-pub fn[E, R] SqliteClient::with_transaction(self : SqliteClient, self_ : SqlSqliteDoEffect) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_sqlite_client_with_transaction(@ffi.js(self), @ffi.js(self_)))
+pub fn[E, R] SqliteClient::with_transaction(
+  self : SqliteClient,
+  self_ : SqlSqliteDoEffect,
+) -> @Effect.Effect[@Schema.Unknown, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_sqlite_client_with_transaction(@ffi.js(self), @ffi.js(self_)),
+  )
 }
 
 ///|
 /// `SqliteClient.afterCommit`: Runs `effect` once the outermost transaction of this client commits, or
-pub fn[E, R] SqliteClient::after_commit(self : SqliteClient, effect : SqlSqliteDoEffect) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_sqlite_client_after_commit(@ffi.js(self), @ffi.js(effect)))
+pub fn[E, R] SqliteClient::after_commit(
+  self : SqliteClient,
+  effect : SqlSqliteDoEffect,
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_sqlite_client_after_commit(@ffi.js(self), @ffi.js(effect)),
+  )
 }
 
 ///|
 /// `SqliteClient.reactive`: Use the Reactivity service to create a reactive query.
-pub fn SqliteClient::reactive(self : SqliteClient, keys : SqliteClientReactiveKeys, effect : SqlSqliteDoEffect) -> SqlSqliteDoStream {
+pub fn SqliteClient::reactive(
+  self : SqliteClient,
+  keys : SqliteClientReactiveKeys,
+  effect : SqlSqliteDoEffect,
+) -> SqlSqliteDoStream {
   ffi_svc_sqlite_client_reactive(@ffi.js(self), @ffi.js(keys), @ffi.js(effect)).cast()
 }
 
 ///|
 /// `SqliteClient.reactiveMailbox`: Use the Reactivity service to create a reactive
-pub fn[E, R : @Effect.HasScope] SqliteClient::reactive_mailbox(self : SqliteClient, keys : SqliteClientReactiveMailboxKeys, effect : SqlSqliteDoEffect) -> @Effect.Effect[Dequeue, E, R] {
+pub fn[E, R : @Effect.HasScope] SqliteClient::reactive_mailbox(
+  self : SqliteClient,
+  keys : SqliteClientReactiveMailboxKeys,
+  effect : SqlSqliteDoEffect,
+) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_svc_sqlite_client_reactive_mailbox(@ffi.js(self), @ffi.js(keys), @ffi.js(effect)))
+  @Effect.unsafe_from_js(
+    ffi_svc_sqlite_client_reactive_mailbox(
+      @ffi.js(self),
+      @ffi.js(keys),
+      @ffi.js(effect),
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-sqlite-do/SqliteClient.make`: Creates a scoped Cloudflare Durable Object SQLite client around Durable Object SQLite storage, serializing access and converting returned `ArrayBuffer` values to `Uint8Array`.
-pub fn[E, R : @Effect.HasScope] sqlite_client_make(options : SqliteClientConfig) -> @Effect.Effect[SqliteClientMakeResult, E, R] {
+pub fn[E, R : @Effect.HasScope] sqlite_client_make(
+  options : SqliteClientConfig,
+) -> @Effect.Effect[SqliteClientMakeResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_sqlite_client_make_run(@ffi.js(options)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() { ffi_sqlite_client_make_run(@ffi.js(options)) }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-sqlite-do/SqliteClient.layerConfig`: Creates a layer from a `Config`-wrapped Durable Object SQLite client configuration, providing both `SqliteClient` and `SqlClient`.
-pub fn[E, RIn] sqlite_client_layer_config(config? : SqliteClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_sqlite_client_layer_config_load(match config { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) })
+pub fn[E, RIn] sqlite_client_layer_config(
+  config? : SqliteClientConfig,
+) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_sqlite_client_layer_config_load(
+      match config {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    )
+  })
 }
 
 ///|
 /// `@effect/sql-sqlite-do/SqliteClient.layer`: Creates a layer from a concrete Durable Object SQLite client configuration, providing both `SqliteClient` and `SqlClient`.
-pub fn[E, RIn] sqlite_client_layer(config : SqliteClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_sqlite_client_layer_load(@ffi.js(config)) })
+pub fn[E, RIn] sqlite_client_layer(
+  config : SqliteClientConfig,
+) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_sqlite_client_layer_load(@ffi.js(config))
+  })
 }
 
 ///|
 /// `@effect/sql-sqlite-do/SqliteMigrator.make`: Creates a migrator that ensures the migrations table exists, runs pending
-pub fn[E, R] sqlite_migrator_make(p_0? : SqliteMigratorT0) -> @Effect.Effect[SqliteMigratorMakeOut, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_sqlite_migrator_make_run(match p_0 { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] sqlite_migrator_make(
+  p_0? : SqliteMigratorT0,
+) -> @Effect.Effect[SqliteMigratorMakeOut, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_sqlite_migrator_make_run(
+        match p_0 {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-sqlite-do/SqliteMigrator.fromGlob`: Creates a migration loader from a glob record of dynamic import functions,
-pub fn[E, R] sqlite_migrator_from_glob(migrations : SqliteMigratorMigrations) -> @Effect.Effect[SqliteMigratorFromGlobResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_sqlite_migrator_from_glob_run(@ffi.js(migrations)) }), fn(eff) { eff }))
+pub fn[E, R] sqlite_migrator_from_glob(
+  migrations : SqliteMigratorMigrations,
+) -> @Effect.Effect[SqliteMigratorFromGlobResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_sqlite_migrator_from_glob_run(@ffi.js(migrations))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-sqlite-do/SqliteMigrator.fromBabelGlob`: Creates a migration loader from a Babel-style glob record, parsing keys such
-pub fn[E, R] sqlite_migrator_from_babel_glob(migrations : SqliteMigratorMigrations) -> @Effect.Effect[SqliteMigratorFromBabelGlobResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_sqlite_migrator_from_babel_glob_run(@ffi.js(migrations)) }), fn(eff) { eff }))
+pub fn[E, R] sqlite_migrator_from_babel_glob(
+  migrations : SqliteMigratorMigrations,
+) -> @Effect.Effect[SqliteMigratorFromBabelGlobResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_sqlite_migrator_from_babel_glob_run(@ffi.js(migrations))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-sqlite-do/SqliteMigrator.fromRecord`: Creates a migration loader from a record of migration effects keyed by
-pub fn[E, R] sqlite_migrator_from_record(migrations : SqliteMigratorMigrations) -> @Effect.Effect[SqliteMigratorFromRecordResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_sqlite_migrator_from_record_run(@ffi.js(migrations)) }), fn(eff) { eff }))
+pub fn[E, R] sqlite_migrator_from_record(
+  migrations : SqliteMigratorMigrations,
+) -> @Effect.Effect[SqliteMigratorFromRecordResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_sqlite_migrator_from_record_run(@ffi.js(migrations))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-sqlite-do/SqliteMigrator.fromFileSystem`.
-pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] sqlite_migrator_from_file_system(directory : String) -> @Effect.Effect[SqliteMigratorFromFileSystemResult, E, R] {
+pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] sqlite_migrator_from_file_system(
+  directory : String,
+) -> @Effect.Effect[SqliteMigratorFromFileSystemResult, E, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   let _cap_path : (R) -> @Effect.Provided[@Path.Path] = @Path.HasPath::path_cap
   ignore(_cap_path)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_sqlite_migrator_from_file_system_run(@ffi.js(directory)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_sqlite_migrator_from_file_system_run(@ffi.js(directory))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-sqlite-do/SqliteMigrator.run`: Runs SQL migrations using the configured `SqlClient`, returning the migrations that were applied.
-pub fn[E, R : @Sql.HasSqlClient] sqlite_migrator_run(p_0 : MigratorOptions) -> @Effect.Effect[SqliteMigratorRunResult, E, R] {
+pub fn[E, R : @Sql.HasSqlClient] sqlite_migrator_run(
+  p_0 : MigratorOptions,
+) -> @Effect.Effect[SqliteMigratorRunResult, E, R] {
   let _cap_sql_client : (R) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_sqlite_migrator_run_run(@ffi.js(p_0)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() { ffi_sqlite_migrator_run_run(@ffi.js(p_0)) }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-sqlite-do/SqliteMigrator.layer`: Creates a layer that runs the configured SQL migrations during layer construction.
-pub fn[E, RIn : @Sql.HasSqlClient] sqlite_migrator_layer(options : MigratorOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+pub fn[E, RIn : @Sql.HasSqlClient] sqlite_migrator_layer(
+  options : MigratorOptions,
+) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_sql_client : (RIn) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_sqlite_migrator_layer_load(@ffi.js(options)) })
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_sqlite_migrator_layer_load(@ffi.js(options))
+  })
 }

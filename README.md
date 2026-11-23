@@ -12,12 +12,11 @@ suberror AppError { Busy; Storage(String); Corrupt(String) }
 
 fn[R : @FileSystem.HasFileSystem] load(path : String) -> @Effect.Effect[Array[Note], AppError, R] {
   @Effect.gen(g => {
-    let fs = g.bind(@FileSystem.file_system())
-    let text = g.bind_map(fs.read_file_string(path), e => Storage(e.to_string()))
-    g.bind_map(
-      @Schema.from_json_string(@Schema.array_of(note_schema())).decode(text),
-      e => Corrupt(e.to_string()),
-    )
+    let fs = @FileSystem.file_system().bind(g)
+    let text = fs.read_file_string(path).bind_map(g, e => Storage(e.to_string()))
+    @Schema.from_json_string(@Schema.array_of(note_schema()))
+    .decode(text)
+    .bind_map(g, e => Corrupt(e.to_string()))
   })
 }
 
@@ -60,7 +59,11 @@ save(notes) |> @Schedule.retry(@Schedule.Schedule::recurs(3).while_input(e => e 
 | `Protobuf` | binary `ProtobufWriter`, `ProtobufReader`, `DescriptorRegistry`, `MessageDescriptor`, and `ProtobufMessage` (`encode_schema`, `decode_schema`) |
 | `Data` | RFC 6902 `JsonPatch` & RFC 6901 `JsonPointer`, `Cron`, `SemVer` & `SemVerRange`, `DateTime` (`Utc`, `Zoned`, `TimeZone`) |
 | `Testing` | schema-driven property testing `Arbitrary[A]` (`from_schema`, `sample`, `check`), `TestConsole` (`with_test_console`, `log_lines`), and `DevTools` |
-| `Providers` | `Redacted[T]`, `Stdio`, `Terminal`, `otlp_json_layer`, and lazy `Layer::unsafe_from_promise` adapters for `@effect/platform-node`, `@effect/platform-bun`, `@effect/sql-sqlite-*`, `@effect/ai-openai*`, `@effect/ai-anthropic` |
+| `Providers` | `Redacted[T]`, `Stdio`, `Terminal`, `otlp_json_layer`, and convenience platform helpers |
+| `Chat`, `Net`, `Workers` | `effect/chat/*`, `effect/net/*` (`IpAddress`, `DomainName`, `Dns`), `effect/workers/*` (`Worker`, `WorkerRunner`, `Transferable`) |
+| `PlatformNode`, `PlatformBun`, `PlatformBrowser`, `OpenTelemetry`, `Vitest`, `AtomReact`, `AtomSolid`, `AtomVue` | Dedicated MoonBit packages for `@effect/platform-*`, `@effect/opentelemetry`, `@effect/vitest`, and `@effect/atom-{react,solid,vue}` |
+| `SqlPg`, `SqlMysql2`, `SqlMssql`, `SqlClickhouse`, `SqlLibsql`, `SqlD1`, `SqlSqliteNode`, `SqlSqliteBun`, `SqlSqliteWasm`, `SqlSqliteDo`, `SqlSqliteRn` | Dedicated `@effect/sql-*` driver packages with typed `@Providers.Redacted[String]` config & `Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn]` builders |
+| `AiOpenai`, `AiOpenaiCompat`, `AiAnthropic`, `AiOpenrouter`, `AiBedrock` | Dedicated `@effect/ai-*` provider packages with typed `client_layer`, `model_layer` (`@Ai.LanguageModel`), and `embedding_layer` |
 | `Async` | bridge to `moonbitlang/async`: `effect |> @Async.wait`, `from_async` |
 | `Interop` | for MoonBit modules called from TypeScript: `_tag` errors (`tagged`), `JsError` |
 
@@ -80,13 +83,13 @@ Operations that live in another package than `Effect` are pipeline functions: `e
 
 | Path | Role |
 | --- | --- |
-| `Effect/`..`Providers/`, `Async/`, `Interop/` | the 32 public packages; `internal/ffi` holds the shared externs |
+| `Effect/`..`AtomVue/`, `Async/`, `Interop/` | all **59** public packages covering 26/26 `effect@4.1.5` domains and 24/24 `@effect/*@4.1.5` packages (`internal/ffi` holds shared externs) |
 | `examples/app` | an application in MoonBit only: schemas, files, atoms, a stream, a retried save, a scoped session |
 | `examples/workbench` | a 16-package pure-MoonBit Holt rehearsal app (Config, TOML/NDJSON, KVS + CircuitBreaker, SQL, TxRef/Cache/PubSub, RPC, AI + MCP, Atom, Observe) bundled to Hermes bytecode |
 | `examples/module` | a MoonBit module used from TypeScript: `settings.js` + `settings.d.ts` (12 multi-service exports), and `consumer.ts` |
-| `tests/inference` | 68 cases of what type inference does and does not do, each with its expected outcome |
-| `tests/schema_derive`, `tests/infer-env` | fixtures of `gen-schema` and `infer-env` |
-| `scripts/` | `effect-build.sh` (one CLI), `ci.sh`, `check-parity.mjs`, and the generators |
+| `tests/inference` | 75 cases of what type inference does and does not do, each with its expected outcome |
+| `tests/schema_derive`, `tests/infer-env` | fixtures of `gen-schema` and of the infer-env self-test |
+| `scripts/` | `effect-build.sh` (one CLI), `ci.sh`, `tsrs-ir.mjs`, `gen-effect.mjs`, `check-parity.mjs`, and the generators |
 | `BUILD.md` | build, codegen, TypeScript parity audit, and MoonBit DX / type-conversion guide |
 
 ## Quick start
@@ -108,10 +111,11 @@ Generators:
 ```bash
 ./scripts/effect-build.sh gen-schema <package-dir>              # /// @schema types -> schemas.generated.mbt
 ./scripts/effect-build.sh gen-mbt effect/FileSystem <out.mbt> --service FileSystem ...
+./scripts/effect-build.sh inspect <filter...>                   # tsrs-resolved TS IR for effect / @effect/*
 ./scripts/effect-build.sh dts <package-dir> <out.d.ts>          # a typed .d.ts for a module used from TypeScript
 ./scripts/effect-build.sh infer-env [--prune] [--structs] [path]
-./scripts/effect-build.sh generated [--check]                   # every checked-in generated file
-./scripts/effect-build.sh parity [--missing] [filter...]        # compare TypeScript effect/* vs MoonBit exports
+./scripts/effect-build.sh generated [--check]                   # every checked-in generated file (gen-mbt + gen-effect + gen-schema)
+./scripts/effect-build.sh parity [--missing] [filter...]        # compare TypeScript effect/* & @effect/* vs 59 MoonBit packages
 ```
 
 No TypeScript and no JavaScript is generated into the repository; `examples/module/consumer.ts` is the one hand-written TypeScript file, and CI checks that.

@@ -46,12 +46,12 @@ test "KeyValueStore & SchemaStore: memory layer, prefix, and file_system_layer o
     @Persistence.KeyValueStoreError,
     KvsOnly,
   ] = @Effect.gen(g => {
-    let store = g.bind(@Persistence.key_value_store())
+    let store = @Persistence.key_value_store().bind(g)
     let ns = store.prefix("users:")
-    g.bind(ns.set("ada", "1"))
-    let modified = g.bind(ns.modify("ada", fn(v) { v + "+1" }))
-    let raw_key = g.bind(store.get("users:ada"))
-    let sz = g.bind(ns.size())
+    ns.set("ada", "1").bind(g)
+    let modified = ns.modify("ada", fn(v) { v + "+1" }).bind(g)
+    let raw_key = store.get("users:ada").bind(g)
+    let sz = ns.size().bind(g)
     (modified, raw_key, sz.to_int())
   })
   let mem = @Persistence.KeyValueStore::memory_layer().prove(fn(kvs) {
@@ -79,10 +79,10 @@ test "KeyValueStore & SchemaStore: memory layer, prefix, and file_system_layer o
     .prove(fn(kvs) { KvsOnly::{ kvs, } })
     .widen()
   let schema_prog : @Effect.Effect[Array[Int32]?, Error, KvsOnly] = @Effect.gen(g => {
-      let store = g.bind(@Persistence.key_value_store())
+      let store = @Persistence.key_value_store().bind(g)
       let typed = store.to_schema_store(@Schema.array_of(@Schema.int()))
-      g.bind(typed.set("scores", [10, 20, 30]))
-      g.bind(typed.get("scores"))
+      typed.set("scores", [10, 20, 30]).bind(g)
+      typed.get("scores").bind(g)
     },
   )
   assert_eq(
@@ -102,15 +102,15 @@ test "CircuitBreaker: consecutive failures open the circuit and block subsequent
     Error,
     CbOnly,
   ] = @Effect.gen(g => {
-    let cb = g.bind(@Persistence.circuit_breaker())
-    let s0 = g.bind(cb.state("api").widen())
+    let cb = @Persistence.circuit_breaker().bind(g)
+    let s0 = cb.state("api").widen().bind(g)
     let failing : @Effect.Effect[Int32, BizError, CbOnly] = @Effect.fail(
       Boom("503"),
     )
-    let _ = g.bind(cb.execute_widen(failing, key="api").exit())
-    let _ = g.bind(cb.execute_widen(failing, key="api").exit())
-    let s1 = g.bind(cb.state("api").widen())
-    let blocked = g.bind(cb.execute(@Effect.succeed(42), key="api").exit())
+    let _ = cb.execute_widen(failing, key="api").exit().bind(g)
+    let _ = cb.execute_widen(failing, key="api").exit().bind(g)
+    let s1 = cb.state("api").widen().bind(g)
+    let blocked = cb.execute(@Effect.succeed(42), key="api").exit().bind(g)
     let is_open_err = match blocked {
       Failure(Fail(@Persistence.CircuitOpen(key="api", ..))) => true
       _ => false
@@ -143,10 +143,10 @@ async test "RateLimiter: fixed-window quota enforcement" {
     @Persistence.RateLimiterError,
     RlOnly,
   ] = @Effect.gen(g => {
-    let rl = g.bind(@Persistence.rate_limiter())
-    let r1 = g.bind(rl.consume(key="u1", limit=2, window_millis=60_000))
-    let r2 = g.bind(rl.consume(key="u1", limit=2, window_millis=60_000))
-    let r3 = g.bind(rl.consume(key="u1", limit=2, window_millis=60_000).exit())
+    let rl = @Persistence.rate_limiter().bind(g)
+    let r1 = rl.consume(key="u1", limit=2, window_millis=60_000).bind(g)
+    let r2 = rl.consume(key="u1", limit=2, window_millis=60_000).bind(g)
+    let r3 = rl.consume(key="u1", limit=2, window_millis=60_000).exit().bind(g)
     let exceeded = match r3 {
       Failure(Fail(@Persistence.RateLimitExceeded(key="u1", limit=2, ..))) =>
         true

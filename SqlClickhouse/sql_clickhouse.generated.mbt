@@ -217,91 +217,166 @@ pub type StringIterator
 pub type TemplateStringsArray
 
 ///|
-extern "js" fn ffi_svc_clickhouse_client_param(self_ : @ffi.Js, data_type : @ffi.Js, value : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_clickhouse_client_param(
+  self_ : @ffi.Js,
+  data_type : @ffi.Js,
+  value : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, dataType, value) => self_.param(dataType, value)
 
 ///|
-extern "js" fn ffi_svc_clickhouse_client_as_command(self_ : @ffi.Js, effect : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_clickhouse_client_as_command(
+  self_ : @ffi.Js,
+  effect : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, effect) => self_.asCommand(effect)
 
 ///|
-extern "js" fn ffi_svc_clickhouse_client_insert_query(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_clickhouse_client_insert_query(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, options) => self_.insertQuery(options)
 
 ///|
-extern "js" fn ffi_svc_clickhouse_client_with_query_id(self_ : @ffi.Js, effect : @ffi.Js, query_id : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_clickhouse_client_with_query_id(
+  self_ : @ffi.Js,
+  effect : @ffi.Js,
+  query_id : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, effect, queryId) => self_.withQueryId(effect, queryId)
 
 ///|
-extern "js" fn ffi_svc_clickhouse_client_with_clickhouse_settings(self_ : @ffi.Js, effect : @ffi.Js, settings : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_clickhouse_client_with_clickhouse_settings(
+  self_ : @ffi.Js,
+  effect : @ffi.Js,
+  settings : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, effect, settings) => self_.withClickhouseSettings(effect, settings)
 
 ///|
-extern "js" fn ffi_svc_clickhouse_client_unsafe_(self_ : @ffi.Js, sql : @ffi.Js, params : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_clickhouse_client_unsafe_(
+  self_ : @ffi.Js,
+  sql : @ffi.Js,
+  params : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, sql, params) => self_.unsafe(sql, params)
 
 ///|
-extern "js" fn ffi_svc_clickhouse_client_literal(self_ : @ffi.Js, sql : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_clickhouse_client_literal(
+  self_ : @ffi.Js,
+  sql : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, sql) => self_.literal(sql)
 
 ///|
-extern "js" fn ffi_svc_clickhouse_client_in_(self_ : @ffi.Js, value : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_clickhouse_client_in_(
+  self_ : @ffi.Js,
+  value : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, value) => self_.in(value)
 
 ///|
-extern "js" fn ffi_svc_clickhouse_client_insert(self_ : @ffi.Js, value : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_clickhouse_client_insert(
+  self_ : @ffi.Js,
+  value : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, value) => self_.insert(value)
 
 ///|
-extern "js" fn ffi_svc_clickhouse_client_update(self_ : @ffi.Js, value : @ffi.Js, omit : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_clickhouse_client_update(
+  self_ : @ffi.Js,
+  value : @ffi.Js,
+  omit : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, value, omit) => self_.update(value, omit)
 
 ///|
-extern "js" fn ffi_svc_clickhouse_client_update_values(self_ : @ffi.Js, value : @ffi.Js, alias_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_clickhouse_client_update_values(
+  self_ : @ffi.Js,
+  value : @ffi.Js,
+  alias_ : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, value, arg_alias) => self_.updateValues(value, arg_alias)
 
 ///|
-extern "js" fn ffi_svc_clickhouse_client_and_(self_ : @ffi.Js, clauses : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_clickhouse_client_and_(
+  self_ : @ffi.Js,
+  clauses : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, clauses) => self_.and(clauses)
 
 ///|
-extern "js" fn ffi_svc_clickhouse_client_or_(self_ : @ffi.Js, clauses : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_clickhouse_client_or_(
+  self_ : @ffi.Js,
+  clauses : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, clauses) => self_.or(clauses)
 
 ///|
-extern "js" fn ffi_svc_clickhouse_client_csv(self_ : @ffi.Js, values : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_clickhouse_client_csv(
+  self_ : @ffi.Js,
+  values : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, values) => self_.csv(values)
 
 ///|
-extern "js" fn ffi_svc_clickhouse_client_join(self_ : @ffi.Js, literal : @ffi.Js, add_parens : @ffi.Js, fallback : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_clickhouse_client_join(
+  self_ : @ffi.Js,
+  literal : @ffi.Js,
+  add_parens : @ffi.Js,
+  fallback : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, literal, addParens, fallback) => self_.join(literal, addParens, fallback)
 
 ///|
-extern "js" fn ffi_svc_clickhouse_client_on_dialect(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_clickhouse_client_on_dialect(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, options) => self_.onDialect(options)
 
 ///|
-extern "js" fn ffi_svc_clickhouse_client_on_dialect_or_else(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_clickhouse_client_on_dialect_or_else(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, options) => self_.onDialectOrElse(options)
 
 ///|
-extern "js" fn ffi_svc_clickhouse_client_without_transforms(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_clickhouse_client_without_transforms(
+  self_ : @ffi.Js,
+) -> @ffi.Js =
   #| (self_) => self_.withoutTransforms()
 
 ///|
-extern "js" fn ffi_svc_clickhouse_client_with_transaction(self_ : @ffi.Js, self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_clickhouse_client_with_transaction(
+  self_ : @ffi.Js,
+  self_ : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, arg_self) => self_.withTransaction(arg_self)
 
 ///|
-extern "js" fn ffi_svc_clickhouse_client_after_commit(self_ : @ffi.Js, effect : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_clickhouse_client_after_commit(
+  self_ : @ffi.Js,
+  effect : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, effect) => self_.afterCommit(effect)
 
 ///|
-extern "js" fn ffi_svc_clickhouse_client_reactive(self_ : @ffi.Js, keys : @ffi.Js, effect : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_clickhouse_client_reactive(
+  self_ : @ffi.Js,
+  keys : @ffi.Js,
+  effect : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactive(keys, effect)
 
 ///|
-extern "js" fn ffi_svc_clickhouse_client_reactive_mailbox(self_ : @ffi.Js, keys : @ffi.Js, effect : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_clickhouse_client_reactive_mailbox(
+  self_ : @ffi.Js,
+  keys : @ffi.Js,
+  effect : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactiveMailbox(keys, effect)
 
 ///|
@@ -309,47 +384,86 @@ extern "js" fn ffi_svc_client_method_to_string(self_ : @ffi.Js) -> @ffi.Js =
   #| (self_) => self_.toString()
 
 ///|
-extern "js" fn ffi_svc_client_method_char_at(self_ : @ffi.Js, pos : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_char_at(
+  self_ : @ffi.Js,
+  pos : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, pos) => self_.charAt(pos)
 
 ///|
-extern "js" fn ffi_svc_client_method_char_code_at(self_ : @ffi.Js, index : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_char_code_at(
+  self_ : @ffi.Js,
+  index : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, index) => self_.charCodeAt(index)
 
 ///|
-extern "js" fn ffi_svc_client_method_index_of(self_ : @ffi.Js, search_string : @ffi.Js, position : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_index_of(
+  self_ : @ffi.Js,
+  search_string : @ffi.Js,
+  position : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, searchString, position) => self_.indexOf(searchString, position)
 
 ///|
-extern "js" fn ffi_svc_client_method_last_index_of(self_ : @ffi.Js, search_string : @ffi.Js, position : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_last_index_of(
+  self_ : @ffi.Js,
+  search_string : @ffi.Js,
+  position : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, searchString, position) => self_.lastIndexOf(searchString, position)
 
 ///|
-extern "js" fn ffi_svc_client_method_locale_compare(self_ : @ffi.Js, that : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_locale_compare(
+  self_ : @ffi.Js,
+  that : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, that) => self_.localeCompare(that)
 
 ///|
-extern "js" fn ffi_svc_client_method_match_(self_ : @ffi.Js, regexp : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_match_(
+  self_ : @ffi.Js,
+  regexp : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, regexp) => self_.match(regexp)
 
 ///|
-extern "js" fn ffi_svc_client_method_replace(self_ : @ffi.Js, search_value : @ffi.Js, replace_value : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_replace(
+  self_ : @ffi.Js,
+  search_value : @ffi.Js,
+  replace_value : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, searchValue, replaceValue) => self_.replace(searchValue, replaceValue)
 
 ///|
-extern "js" fn ffi_svc_client_method_search(self_ : @ffi.Js, regexp : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_search(
+  self_ : @ffi.Js,
+  regexp : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, regexp) => self_.search(regexp)
 
 ///|
-extern "js" fn ffi_svc_client_method_slice(self_ : @ffi.Js, start : @ffi.Js, end : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_slice(
+  self_ : @ffi.Js,
+  start : @ffi.Js,
+  end : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, start, end) => self_.slice(start, end)
 
 ///|
-extern "js" fn ffi_svc_client_method_split(self_ : @ffi.Js, separator : @ffi.Js, limit : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_split(
+  self_ : @ffi.Js,
+  separator : @ffi.Js,
+  limit : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, separator, limit) => self_.split(separator, limit)
 
 ///|
-extern "js" fn ffi_svc_client_method_substring(self_ : @ffi.Js, start : @ffi.Js, end : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_substring(
+  self_ : @ffi.Js,
+  start : @ffi.Js,
+  end : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, start, end) => self_.substring(start, end)
 
 ///|
@@ -357,7 +471,10 @@ extern "js" fn ffi_svc_client_method_to_lower_case(self_ : @ffi.Js) -> @ffi.Js =
   #| (self_) => self_.toLowerCase()
 
 ///|
-extern "js" fn ffi_svc_client_method_to_locale_lower_case(self_ : @ffi.Js, locales : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_to_locale_lower_case(
+  self_ : @ffi.Js,
+  locales : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, locales) => self_.toLocaleLowerCase(locales)
 
 ///|
@@ -365,7 +482,10 @@ extern "js" fn ffi_svc_client_method_to_upper_case(self_ : @ffi.Js) -> @ffi.Js =
   #| (self_) => self_.toUpperCase()
 
 ///|
-extern "js" fn ffi_svc_client_method_to_locale_upper_case(self_ : @ffi.Js, locales : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_to_locale_upper_case(
+  self_ : @ffi.Js,
+  locales : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, locales) => self_.toLocaleUpperCase(locales)
 
 ///|
@@ -373,7 +493,11 @@ extern "js" fn ffi_svc_client_method_trim(self_ : @ffi.Js) -> @ffi.Js =
   #| (self_) => self_.trim()
 
 ///|
-extern "js" fn ffi_svc_client_method_substr(self_ : @ffi.Js, from : @ffi.Js, length : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_substr(
+  self_ : @ffi.Js,
+  from : @ffi.Js,
+  length : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, from, length) => self_.substr(from, length)
 
 ///|
@@ -381,31 +505,55 @@ extern "js" fn ffi_svc_client_method_value_of(self_ : @ffi.Js) -> @ffi.Js =
   #| (self_) => self_.valueOf()
 
 ///|
-extern "js" fn ffi_svc_client_method_code_point_at(self_ : @ffi.Js, pos : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_code_point_at(
+  self_ : @ffi.Js,
+  pos : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, pos) => self_.codePointAt(pos)
 
 ///|
-extern "js" fn ffi_svc_client_method_includes(self_ : @ffi.Js, search_string : @ffi.Js, position : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_includes(
+  self_ : @ffi.Js,
+  search_string : @ffi.Js,
+  position : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, searchString, position) => self_.includes(searchString, position)
 
 ///|
-extern "js" fn ffi_svc_client_method_ends_with(self_ : @ffi.Js, search_string : @ffi.Js, end_position : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_ends_with(
+  self_ : @ffi.Js,
+  search_string : @ffi.Js,
+  end_position : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, searchString, endPosition) => self_.endsWith(searchString, endPosition)
 
 ///|
-extern "js" fn ffi_svc_client_method_normalize(self_ : @ffi.Js, form : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_normalize(
+  self_ : @ffi.Js,
+  form : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, form) => self_.normalize(form)
 
 ///|
-extern "js" fn ffi_svc_client_method_repeat(self_ : @ffi.Js, count : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_repeat(
+  self_ : @ffi.Js,
+  count : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, count) => self_.repeat(count)
 
 ///|
-extern "js" fn ffi_svc_client_method_starts_with(self_ : @ffi.Js, search_string : @ffi.Js, position : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_starts_with(
+  self_ : @ffi.Js,
+  search_string : @ffi.Js,
+  position : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, searchString, position) => self_.startsWith(searchString, position)
 
 ///|
-extern "js" fn ffi_svc_client_method_anchor(self_ : @ffi.Js, name : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_anchor(
+  self_ : @ffi.Js,
+  name : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, name) => self_.anchor(name)
 
 ///|
@@ -425,11 +573,17 @@ extern "js" fn ffi_svc_client_method_fixed(self_ : @ffi.Js) -> @ffi.Js =
   #| (self_) => self_.fixed()
 
 ///|
-extern "js" fn ffi_svc_client_method_fontcolor(self_ : @ffi.Js, color : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_fontcolor(
+  self_ : @ffi.Js,
+  color : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, color) => self_.fontcolor(color)
 
 ///|
-extern "js" fn ffi_svc_client_method_fontsize(self_ : @ffi.Js, size : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_fontsize(
+  self_ : @ffi.Js,
+  size : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, size) => self_.fontsize(size)
 
 ///|
@@ -437,7 +591,10 @@ extern "js" fn ffi_svc_client_method_italics(self_ : @ffi.Js) -> @ffi.Js =
   #| (self_) => self_.italics()
 
 ///|
-extern "js" fn ffi_svc_client_method_link(self_ : @ffi.Js, url : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_link(
+  self_ : @ffi.Js,
+  url : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, url) => self_.link(url)
 
 ///|
@@ -457,15 +614,25 @@ extern "js" fn ffi_svc_client_method_sup(self_ : @ffi.Js) -> @ffi.Js =
   #| (self_) => self_.sup()
 
 ///|
-extern "js" fn ffi_svc_client_method_iterator_281474976710661(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_iterator_281474976710661(
+  self_ : @ffi.Js,
+) -> @ffi.Js =
   #| (self_) => self_.__@iterator@281474976710661()
 
 ///|
-extern "js" fn ffi_svc_client_method_pad_start(self_ : @ffi.Js, target_length : @ffi.Js, pad_string : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_pad_start(
+  self_ : @ffi.Js,
+  target_length : @ffi.Js,
+  pad_string : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, targetLength, padString) => self_.padStart(targetLength, padString)
 
 ///|
-extern "js" fn ffi_svc_client_method_pad_end(self_ : @ffi.Js, target_length : @ffi.Js, pad_string : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_pad_end(
+  self_ : @ffi.Js,
+  target_length : @ffi.Js,
+  pad_string : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, targetLength, padString) => self_.padEnd(targetLength, padString)
 
 ///|
@@ -485,15 +652,25 @@ extern "js" fn ffi_svc_client_method_trim_right(self_ : @ffi.Js) -> @ffi.Js =
   #| (self_) => self_.trimRight()
 
 ///|
-extern "js" fn ffi_svc_client_method_match_all(self_ : @ffi.Js, regexp : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_match_all(
+  self_ : @ffi.Js,
+  regexp : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, regexp) => self_.matchAll(regexp)
 
 ///|
-extern "js" fn ffi_svc_client_method_replace_all(self_ : @ffi.Js, search_value : @ffi.Js, replace_value : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_replace_all(
+  self_ : @ffi.Js,
+  search_value : @ffi.Js,
+  replace_value : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, searchValue, replaceValue) => self_.replaceAll(searchValue, replaceValue)
 
 ///|
-extern "js" fn ffi_svc_client_method_at(self_ : @ffi.Js, index : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_client_method_at(
+  self_ : @ffi.Js,
+  index : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, index) => self_.at(index)
 
 ///|
@@ -509,7 +686,9 @@ extern "js" fn ffi_clickhouse_client_make_run(options : @ffi.Js) -> @ffi.Js =
   #| (options) => import("@effect/sql-clickhouse/ClickhouseClient").then((m) => m.make(options))
 
 ///|
-extern "js" fn ffi_clickhouse_client_layer_config_load(config : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_clickhouse_client_layer_config_load(
+  config : @ffi.Js,
+) -> @ffi.Js =
   #| (config) => import("@effect/sql-clickhouse/ClickhouseClient").then((m) => m.layerConfig(config))
 
 ///|
@@ -517,7 +696,9 @@ extern "js" fn ffi_clickhouse_client_layer_load(config : @ffi.Js) -> @ffi.Js =
   #| (config) => import("@effect/sql-clickhouse/ClickhouseClient").then((m) => m.layer(config))
 
 ///|
-extern "js" fn ffi_clickhouse_client_make_compiler_run(transform : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_clickhouse_client_make_compiler_run(
+  transform : @ffi.Js,
+) -> @ffi.Js =
   #| (transform) => import("@effect/sql-clickhouse/ClickhouseClient").then((m) => m.makeCompiler(transform))
 
 ///|
@@ -525,19 +706,27 @@ extern "js" fn ffi_clickhouse_migrator_make_run(p_0 : @ffi.Js) -> @ffi.Js =
   #| (__0) => import("@effect/sql-clickhouse/ClickhouseMigrator").then((m) => m.make(__0))
 
 ///|
-extern "js" fn ffi_clickhouse_migrator_from_glob_run(migrations : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_clickhouse_migrator_from_glob_run(
+  migrations : @ffi.Js,
+) -> @ffi.Js =
   #| (migrations) => import("@effect/sql-clickhouse/ClickhouseMigrator").then((m) => m.fromGlob(migrations))
 
 ///|
-extern "js" fn ffi_clickhouse_migrator_from_babel_glob_run(migrations : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_clickhouse_migrator_from_babel_glob_run(
+  migrations : @ffi.Js,
+) -> @ffi.Js =
   #| (migrations) => import("@effect/sql-clickhouse/ClickhouseMigrator").then((m) => m.fromBabelGlob(migrations))
 
 ///|
-extern "js" fn ffi_clickhouse_migrator_from_record_run(migrations : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_clickhouse_migrator_from_record_run(
+  migrations : @ffi.Js,
+) -> @ffi.Js =
   #| (migrations) => import("@effect/sql-clickhouse/ClickhouseMigrator").then((m) => m.fromRecord(migrations))
 
 ///|
-extern "js" fn ffi_clickhouse_migrator_from_file_system_run(directory : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_clickhouse_migrator_from_file_system_run(
+  directory : @ffi.Js,
+) -> @ffi.Js =
   #| (directory) => import("@effect/sql-clickhouse/ClickhouseMigrator").then((m) => m.fromFileSystem(directory))
 
 ///|
@@ -567,13 +756,19 @@ pub(open) trait HasClickhouseClient {
 }
 
 ///|
-pub impl HasClickhouseClient for @Effect.Provided[ClickhouseClient] with fn clickhouse_client_cap(self) {
+pub impl HasClickhouseClient for @Effect.Provided[ClickhouseClient] with fn clickhouse_client_cap(
+  self,
+) {
   self
 }
 
 ///|
 /// Retrieve `ClickhouseClient` from the Effect environment.
-pub fn[E, R : HasClickhouseClient] clickhouse_client() -> @Effect.Effect[ClickhouseClient, E, R] {
+pub fn[E, R : HasClickhouseClient] clickhouse_client() -> @Effect.Effect[
+  ClickhouseClient,
+  E,
+  R,
+] {
   let _cap : (R) -> @Effect.Provided[ClickhouseClient] = HasClickhouseClient::clickhouse_client_cap
   ignore(_cap)
   @Effect.service(HasClickhouseClient::clickhouse_client_cap)
@@ -581,136 +776,291 @@ pub fn[E, R : HasClickhouseClient] clickhouse_client() -> @Effect.Effect[Clickho
 
 ///|
 /// `ClickhouseClient.param`.
-pub fn ClickhouseClient::param(self : ClickhouseClient, data_type : String, value : @Schema.Unknown) -> Fragment {
-  ffi_svc_clickhouse_client_param(@ffi.js(self), @ffi.js(data_type), @ffi.js(value)).cast()
+pub fn ClickhouseClient::param(
+  self : ClickhouseClient,
+  data_type : String,
+  value : @Schema.Unknown,
+) -> Fragment {
+  ffi_svc_clickhouse_client_param(
+    @ffi.js(self),
+    @ffi.js(data_type),
+    @ffi.js(value),
+  ).cast()
 }
 
 ///|
 /// `ClickhouseClient.asCommand`.
-pub fn[E, R] ClickhouseClient::as_command(self : ClickhouseClient, effect : SqlClickhouseEffect) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_clickhouse_client_as_command(@ffi.js(self), @ffi.js(effect)))
+pub fn[E, R] ClickhouseClient::as_command(
+  self : ClickhouseClient,
+  effect : SqlClickhouseEffect,
+) -> @Effect.Effect[@Schema.Unknown, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_clickhouse_client_as_command(@ffi.js(self), @ffi.js(effect)),
+  )
 }
 
 ///|
 /// `ClickhouseClient.insertQuery`.
-pub fn[E, R] ClickhouseClient::insert_query(self : ClickhouseClient, options? : ClickhouseClientInsertQueryOptions) -> @Effect.Effect[InsertResult, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_clickhouse_client_insert_query(@ffi.js(self), match options { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }))
+pub fn[E, R] ClickhouseClient::insert_query(
+  self : ClickhouseClient,
+  options? : ClickhouseClientInsertQueryOptions,
+) -> @Effect.Effect[InsertResult, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_clickhouse_client_insert_query(
+      @ffi.js(self),
+      match options {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
 /// `ClickhouseClient.withQueryId`.
-pub fn[E, R] ClickhouseClient::with_query_id(self : ClickhouseClient, effect : SqlClickhouseEffect, query_id : String) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_clickhouse_client_with_query_id(@ffi.js(self), @ffi.js(effect), @ffi.js(query_id)))
+pub fn[E, R] ClickhouseClient::with_query_id(
+  self : ClickhouseClient,
+  effect : SqlClickhouseEffect,
+  query_id : String,
+) -> @Effect.Effect[@Schema.Unknown, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_clickhouse_client_with_query_id(
+      @ffi.js(self),
+      @ffi.js(effect),
+      @ffi.js(query_id),
+    ),
+  )
 }
 
 ///|
 /// `ClickhouseClient.withClickhouseSettings`.
-pub fn[E, R] ClickhouseClient::with_clickhouse_settings(self : ClickhouseClient, effect : SqlClickhouseEffect, settings? : ClickhouseClientWithClickhouseSettingsSettings) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_clickhouse_client_with_clickhouse_settings(@ffi.js(self), @ffi.js(effect), match settings { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }))
+pub fn[E, R] ClickhouseClient::with_clickhouse_settings(
+  self : ClickhouseClient,
+  effect : SqlClickhouseEffect,
+  settings? : ClickhouseClientWithClickhouseSettingsSettings,
+) -> @Effect.Effect[@Schema.Unknown, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_clickhouse_client_with_clickhouse_settings(
+      @ffi.js(self),
+      @ffi.js(effect),
+      match settings {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
 /// `ClickhouseClient.unsafe`: Create unsafe SQL query
-pub fn[E, R] ClickhouseClient::unsafe_(self : ClickhouseClient, sql : String, params? : ClickhouseClientUnsafeParams) -> @Effect.Effect[ClickhouseClientUnsafeResult, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_clickhouse_client_unsafe_(@ffi.js(self), @ffi.js(sql), match params { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }))
+pub fn[E, R] ClickhouseClient::unsafe_(
+  self : ClickhouseClient,
+  sql : String,
+  params? : ClickhouseClientUnsafeParams,
+) -> @Effect.Effect[ClickhouseClientUnsafeResult, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_clickhouse_client_unsafe_(
+      @ffi.js(self),
+      @ffi.js(sql),
+      match params {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
 /// `ClickhouseClient.literal`.
-pub fn ClickhouseClient::literal(self : ClickhouseClient, sql : String) -> Fragment {
+pub fn ClickhouseClient::literal(
+  self : ClickhouseClient,
+  sql : String,
+) -> Fragment {
   ffi_svc_clickhouse_client_literal(@ffi.js(self), @ffi.js(sql)).cast()
 }
 
 ///|
 /// `ClickhouseClient.in`.
-pub fn ClickhouseClient::in_(self : ClickhouseClient, value : ClickhouseClientInValue) -> ArrayHelper {
+pub fn ClickhouseClient::in_(
+  self : ClickhouseClient,
+  value : ClickhouseClientInValue,
+) -> ArrayHelper {
   ffi_svc_clickhouse_client_in_(@ffi.js(self), @ffi.js(value)).cast()
 }
 
 ///|
 /// `ClickhouseClient.insert`.
-pub fn ClickhouseClient::insert(self : ClickhouseClient, value : ClickhouseClientInsertValue) -> RecordInsertHelper {
+pub fn ClickhouseClient::insert(
+  self : ClickhouseClient,
+  value : ClickhouseClientInsertValue,
+) -> RecordInsertHelper {
   ffi_svc_clickhouse_client_insert(@ffi.js(self), @ffi.js(value)).cast()
 }
 
 ///|
 /// `ClickhouseClient.update`: Update a single row
-pub fn ClickhouseClient::update(self : ClickhouseClient, value : @Schema.Unknown, omit? : ClickhouseClientUpdateOmit) -> RecordUpdateHelperSingle {
-  ffi_svc_clickhouse_client_update(@ffi.js(self), @ffi.js(value), match omit { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn ClickhouseClient::update(
+  self : ClickhouseClient,
+  value : @Schema.Unknown,
+  omit? : ClickhouseClientUpdateOmit,
+) -> RecordUpdateHelperSingle {
+  ffi_svc_clickhouse_client_update(
+    @ffi.js(self),
+    @ffi.js(value),
+    match omit {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `ClickhouseClient.updateValues`: Update multiple rows.
-pub fn ClickhouseClient::update_values(self : ClickhouseClient, value : ClickhouseClientUpdateValuesValue, alias_ : String) -> RecordUpdateHelper {
-  ffi_svc_clickhouse_client_update_values(@ffi.js(self), @ffi.js(value), @ffi.js(alias_)).cast()
+pub fn ClickhouseClient::update_values(
+  self : ClickhouseClient,
+  value : ClickhouseClientUpdateValuesValue,
+  alias_ : String,
+) -> RecordUpdateHelper {
+  ffi_svc_clickhouse_client_update_values(
+    @ffi.js(self),
+    @ffi.js(value),
+    @ffi.js(alias_),
+  ).cast()
 }
 
 ///|
 /// `ClickhouseClient.and`: Create an `AND` chain for a where clause
-pub fn ClickhouseClient::and_(self : ClickhouseClient, clauses : ClickhouseClientAndClauses) -> Fragment {
+pub fn ClickhouseClient::and_(
+  self : ClickhouseClient,
+  clauses : ClickhouseClientAndClauses,
+) -> Fragment {
   ffi_svc_clickhouse_client_and_(@ffi.js(self), @ffi.js(clauses)).cast()
 }
 
 ///|
 /// `ClickhouseClient.or`: Create an `OR` chain for a where clause
-pub fn ClickhouseClient::or_(self : ClickhouseClient, clauses : ClickhouseClientOrClauses) -> Fragment {
+pub fn ClickhouseClient::or_(
+  self : ClickhouseClient,
+  clauses : ClickhouseClientOrClauses,
+) -> Fragment {
   ffi_svc_clickhouse_client_or_(@ffi.js(self), @ffi.js(clauses)).cast()
 }
 
 ///|
 /// `ClickhouseClient.csv`: Create comma seperated values, with an optional prefix.
-pub fn ClickhouseClient::csv(self : ClickhouseClient, values : ClickhouseClientCsvValues) -> Fragment {
+pub fn ClickhouseClient::csv(
+  self : ClickhouseClient,
+  values : ClickhouseClientCsvValues,
+) -> Fragment {
   ffi_svc_clickhouse_client_csv(@ffi.js(self), @ffi.js(values)).cast()
 }
 
 ///|
 /// `ClickhouseClient.join`.
-pub fn ClickhouseClient::join(self : ClickhouseClient, literal : String, add_parens? : Bool, fallback? : String) -> ClickhouseClientJoinOut {
-  ffi_svc_clickhouse_client_join(@ffi.js(self), @ffi.js(literal), match add_parens { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }, match fallback { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn ClickhouseClient::join(
+  self : ClickhouseClient,
+  literal : String,
+  add_parens? : Bool,
+  fallback? : String,
+) -> ClickhouseClientJoinOut {
+  ffi_svc_clickhouse_client_join(
+    @ffi.js(self),
+    @ffi.js(literal),
+    match add_parens {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+    match fallback {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `ClickhouseClient.onDialect`.
-pub fn ClickhouseClient::on_dialect(self : ClickhouseClient, options : ClickhouseClientOnDialectOptions) -> ClickhouseClientOnDialectOut {
+pub fn ClickhouseClient::on_dialect(
+  self : ClickhouseClient,
+  options : ClickhouseClientOnDialectOptions,
+) -> ClickhouseClientOnDialectOut {
   ffi_svc_clickhouse_client_on_dialect(@ffi.js(self), @ffi.js(options)).cast()
 }
 
 ///|
 /// `ClickhouseClient.onDialectOrElse`.
-pub fn ClickhouseClient::on_dialect_or_else(self : ClickhouseClient, options? : ClickhouseClientOnDialectOrElseOptions) -> ClickhouseClientOnDialectOrElseOut {
-  ffi_svc_clickhouse_client_on_dialect_or_else(@ffi.js(self), match options { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn ClickhouseClient::on_dialect_or_else(
+  self : ClickhouseClient,
+  options? : ClickhouseClientOnDialectOrElseOptions,
+) -> ClickhouseClientOnDialectOrElseOut {
+  ffi_svc_clickhouse_client_on_dialect_or_else(
+    @ffi.js(self),
+    match options {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `ClickhouseClient.withoutTransforms`: Copy of the client without transformations.
-pub fn ClickhouseClient::without_transforms(self : ClickhouseClient) -> ClickhouseClientWithoutTransformsOut {
+pub fn ClickhouseClient::without_transforms(
+  self : ClickhouseClient,
+) -> ClickhouseClientWithoutTransformsOut {
   ffi_svc_clickhouse_client_without_transforms(@ffi.js(self)).cast()
 }
 
 ///|
 /// `ClickhouseClient.withTransaction`: With the given effect, ensure all sql queries are run in a transaction.
-pub fn[E, R] ClickhouseClient::with_transaction(self : ClickhouseClient, self_ : SqlClickhouseEffect) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_clickhouse_client_with_transaction(@ffi.js(self), @ffi.js(self_)))
+pub fn[E, R] ClickhouseClient::with_transaction(
+  self : ClickhouseClient,
+  self_ : SqlClickhouseEffect,
+) -> @Effect.Effect[@Schema.Unknown, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_clickhouse_client_with_transaction(@ffi.js(self), @ffi.js(self_)),
+  )
 }
 
 ///|
 /// `ClickhouseClient.afterCommit`: Runs `effect` once the outermost transaction of this client commits, or
-pub fn[E, R] ClickhouseClient::after_commit(self : ClickhouseClient, effect : SqlClickhouseEffect) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_clickhouse_client_after_commit(@ffi.js(self), @ffi.js(effect)))
+pub fn[E, R] ClickhouseClient::after_commit(
+  self : ClickhouseClient,
+  effect : SqlClickhouseEffect,
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_clickhouse_client_after_commit(@ffi.js(self), @ffi.js(effect)),
+  )
 }
 
 ///|
 /// `ClickhouseClient.reactive`: Use the Reactivity service to create a reactive query.
-pub fn ClickhouseClient::reactive(self : ClickhouseClient, keys : ClickhouseClientReactiveKeys, effect : SqlClickhouseEffect) -> SqlClickhouseStream {
-  ffi_svc_clickhouse_client_reactive(@ffi.js(self), @ffi.js(keys), @ffi.js(effect)).cast()
+pub fn ClickhouseClient::reactive(
+  self : ClickhouseClient,
+  keys : ClickhouseClientReactiveKeys,
+  effect : SqlClickhouseEffect,
+) -> SqlClickhouseStream {
+  ffi_svc_clickhouse_client_reactive(
+    @ffi.js(self),
+    @ffi.js(keys),
+    @ffi.js(effect),
+  ).cast()
 }
 
 ///|
 /// `ClickhouseClient.reactiveMailbox`: Use the Reactivity service to create a reactive
-pub fn[E, R : @Effect.HasScope] ClickhouseClient::reactive_mailbox(self : ClickhouseClient, keys : ClickhouseClientReactiveMailboxKeys, effect : SqlClickhouseEffect) -> @Effect.Effect[Dequeue, E, R] {
+pub fn[E, R : @Effect.HasScope] ClickhouseClient::reactive_mailbox(
+  self : ClickhouseClient,
+  keys : ClickhouseClientReactiveMailboxKeys,
+  effect : SqlClickhouseEffect,
+) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_svc_clickhouse_client_reactive_mailbox(@ffi.js(self), @ffi.js(keys), @ffi.js(effect)))
+  @Effect.unsafe_from_js(
+    ffi_svc_clickhouse_client_reactive_mailbox(
+      @ffi.js(self),
+      @ffi.js(keys),
+      @ffi.js(effect),
+    ),
+  )
 }
 
 ///|
@@ -732,13 +1082,19 @@ pub(open) trait HasClientMethod {
 }
 
 ///|
-pub impl HasClientMethod for @Effect.Provided[ClientMethod] with fn client_method_cap(self) {
+pub impl HasClientMethod for @Effect.Provided[ClientMethod] with fn client_method_cap(
+  self,
+) {
   self
 }
 
 ///|
 /// Retrieve `ClientMethod` from the Effect environment.
-pub fn[E, R : HasClientMethod] client_method() -> @Effect.Effect[ClientMethod, E, R] {
+pub fn[E, R : HasClientMethod] client_method() -> @Effect.Effect[
+  ClientMethod,
+  E,
+  R,
+] {
   let _cap : (R) -> @Effect.Provided[ClientMethod] = HasClientMethod::client_method_cap
   ignore(_cap)
   @Effect.service(HasClientMethod::client_method_cap)
@@ -764,56 +1120,131 @@ pub fn ClientMethod::char_code_at(self : ClientMethod, index : Int32) -> Double 
 
 ///|
 /// `ClientMethod.indexOf`: Returns the position of the first occurrence of a substring, or -1 if it is not present.
-pub fn ClientMethod::index_of(self : ClientMethod, search_string : String, position? : Int32) -> Double {
-  ffi_svc_client_method_index_of(@ffi.js(self), @ffi.js(search_string), match position { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn ClientMethod::index_of(
+  self : ClientMethod,
+  search_string : String,
+  position? : Int32,
+) -> Double {
+  ffi_svc_client_method_index_of(
+    @ffi.js(self),
+    @ffi.js(search_string),
+    match position {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `ClientMethod.lastIndexOf`: Returns the last occurrence of a substring in the string, or -1 if it is not present.
-pub fn ClientMethod::last_index_of(self : ClientMethod, search_string : String, position? : Int32) -> Double {
-  ffi_svc_client_method_last_index_of(@ffi.js(self), @ffi.js(search_string), match position { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn ClientMethod::last_index_of(
+  self : ClientMethod,
+  search_string : String,
+  position? : Int32,
+) -> Double {
+  ffi_svc_client_method_last_index_of(
+    @ffi.js(self),
+    @ffi.js(search_string),
+    match position {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `ClientMethod.localeCompare`: Determines whether two strings are equivalent in the current locale.
-pub fn ClientMethod::locale_compare(self : ClientMethod, that : String) -> Double {
+pub fn ClientMethod::locale_compare(
+  self : ClientMethod,
+  that : String,
+) -> Double {
   ffi_svc_client_method_locale_compare(@ffi.js(self), @ffi.js(that)).cast()
 }
 
 ///|
 /// `ClientMethod.match`: Matches a string with a regular expression, and returns an array containing the results of that search.
-pub fn ClientMethod::match_(self : ClientMethod, regexp : ClientMethodMatchRegexp) -> ClientMethodMatchOut {
+pub fn ClientMethod::match_(
+  self : ClientMethod,
+  regexp : ClientMethodMatchRegexp,
+) -> ClientMethodMatchOut {
   ffi_svc_client_method_match_(@ffi.js(self), @ffi.js(regexp)).cast()
 }
 
 ///|
 /// `ClientMethod.replace`: Replaces text in a string, using a regular expression or search string.
-pub fn ClientMethod::replace(self : ClientMethod, search_value : ClientMethodReplaceSearchValue, replace_value : String) -> String {
-  ffi_svc_client_method_replace(@ffi.js(self), @ffi.js(search_value), @ffi.js(replace_value)).cast()
+pub fn ClientMethod::replace(
+  self : ClientMethod,
+  search_value : ClientMethodReplaceSearchValue,
+  replace_value : String,
+) -> String {
+  ffi_svc_client_method_replace(
+    @ffi.js(self),
+    @ffi.js(search_value),
+    @ffi.js(replace_value),
+  ).cast()
 }
 
 ///|
 /// `ClientMethod.search`: Finds the first substring match in a regular expression search.
-pub fn ClientMethod::search(self : ClientMethod, regexp : ClientMethodSearchRegexp) -> Double {
+pub fn ClientMethod::search(
+  self : ClientMethod,
+  regexp : ClientMethodSearchRegexp,
+) -> Double {
   ffi_svc_client_method_search(@ffi.js(self), @ffi.js(regexp)).cast()
 }
 
 ///|
 /// `ClientMethod.slice`: Returns a section of a string.
-pub fn ClientMethod::slice(self : ClientMethod, start? : Int32, end? : Int32) -> String {
-  ffi_svc_client_method_slice(@ffi.js(self), match start { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }, match end { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn ClientMethod::slice(
+  self : ClientMethod,
+  start? : Int32,
+  end? : Int32,
+) -> String {
+  ffi_svc_client_method_slice(
+    @ffi.js(self),
+    match start {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+    match end {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `ClientMethod.split`: Split a string into substrings using the specified separator and return them as an array.
-pub fn ClientMethod::split(self : ClientMethod, separator : ClientMethodSplitSeparator, limit? : Int32) -> ClientMethodSplitOut {
-  ffi_svc_client_method_split(@ffi.js(self), @ffi.js(separator), match limit { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn ClientMethod::split(
+  self : ClientMethod,
+  separator : ClientMethodSplitSeparator,
+  limit? : Int32,
+) -> ClientMethodSplitOut {
+  ffi_svc_client_method_split(
+    @ffi.js(self),
+    @ffi.js(separator),
+    match limit {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `ClientMethod.substring`: Returns the substring at the specified location within a String object.
-pub fn ClientMethod::substring(self : ClientMethod, start : Int32, end? : Int32) -> String {
-  ffi_svc_client_method_substring(@ffi.js(self), @ffi.js(start), match end { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn ClientMethod::substring(
+  self : ClientMethod,
+  start : Int32,
+  end? : Int32,
+) -> String {
+  ffi_svc_client_method_substring(
+    @ffi.js(self),
+    @ffi.js(start),
+    match end {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
@@ -824,8 +1255,17 @@ pub fn ClientMethod::to_lower_case(self : ClientMethod) -> String {
 
 ///|
 /// `ClientMethod.toLocaleLowerCase`: Converts all alphabetic characters to lowercase, taking into account the host environment's current locale.
-pub fn ClientMethod::to_locale_lower_case(self : ClientMethod, locales? : ClientMethodToLocaleLowerCaseLocales) -> String {
-  ffi_svc_client_method_to_locale_lower_case(@ffi.js(self), match locales { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn ClientMethod::to_locale_lower_case(
+  self : ClientMethod,
+  locales? : ClientMethodToLocaleLowerCaseLocales,
+) -> String {
+  ffi_svc_client_method_to_locale_lower_case(
+    @ffi.js(self),
+    match locales {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
@@ -836,8 +1276,17 @@ pub fn ClientMethod::to_upper_case(self : ClientMethod) -> String {
 
 ///|
 /// `ClientMethod.toLocaleUpperCase`: Returns a string where all alphabetic characters have been converted to uppercase, taking into account the host environment's current locale.
-pub fn ClientMethod::to_locale_upper_case(self : ClientMethod, locales? : ClientMethodToLocaleUpperCaseLocales) -> String {
-  ffi_svc_client_method_to_locale_upper_case(@ffi.js(self), match locales { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn ClientMethod::to_locale_upper_case(
+  self : ClientMethod,
+  locales? : ClientMethodToLocaleUpperCaseLocales,
+) -> String {
+  ffi_svc_client_method_to_locale_upper_case(
+    @ffi.js(self),
+    match locales {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
@@ -848,8 +1297,19 @@ pub fn ClientMethod::trim(self : ClientMethod) -> String {
 
 ///|
 /// `ClientMethod.substr`: Gets a substring beginning at the specified location and having the specified length.
-pub fn ClientMethod::substr(self : ClientMethod, from : Int32, length? : Int32) -> String {
-  ffi_svc_client_method_substr(@ffi.js(self), @ffi.js(from), match length { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn ClientMethod::substr(
+  self : ClientMethod,
+  from : Int32,
+  length? : Int32,
+) -> String {
+  ffi_svc_client_method_substr(
+    @ffi.js(self),
+    @ffi.js(from),
+    match length {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
@@ -866,14 +1326,36 @@ pub fn ClientMethod::code_point_at(self : ClientMethod, pos : Int32) -> Double {
 
 ///|
 /// `ClientMethod.includes`: Returns true if searchString appears as a substring of the result of converting this
-pub fn ClientMethod::includes(self : ClientMethod, search_string : String, position? : Int32) -> Bool {
-  ffi_svc_client_method_includes(@ffi.js(self), @ffi.js(search_string), match position { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn ClientMethod::includes(
+  self : ClientMethod,
+  search_string : String,
+  position? : Int32,
+) -> Bool {
+  ffi_svc_client_method_includes(
+    @ffi.js(self),
+    @ffi.js(search_string),
+    match position {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `ClientMethod.endsWith`: Returns true if the sequence of elements of searchString converted to a String is the
-pub fn ClientMethod::ends_with(self : ClientMethod, search_string : String, end_position? : Int32) -> Bool {
-  ffi_svc_client_method_ends_with(@ffi.js(self), @ffi.js(search_string), match end_position { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn ClientMethod::ends_with(
+  self : ClientMethod,
+  search_string : String,
+  end_position? : Int32,
+) -> Bool {
+  ffi_svc_client_method_ends_with(
+    @ffi.js(self),
+    @ffi.js(search_string),
+    match end_position {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
@@ -890,8 +1372,19 @@ pub fn ClientMethod::repeat(self : ClientMethod, count : Int32) -> String {
 
 ///|
 /// `ClientMethod.startsWith`: Returns true if the sequence of elements of searchString converted to a String is the
-pub fn ClientMethod::starts_with(self : ClientMethod, search_string : String, position? : Int32) -> Bool {
-  ffi_svc_client_method_starts_with(@ffi.js(self), @ffi.js(search_string), match position { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn ClientMethod::starts_with(
+  self : ClientMethod,
+  search_string : String,
+  position? : Int32,
+) -> Bool {
+  ffi_svc_client_method_starts_with(
+    @ffi.js(self),
+    @ffi.js(search_string),
+    match position {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
@@ -974,20 +1467,44 @@ pub fn ClientMethod::sup(self : ClientMethod) -> String {
 
 ///|
 /// `ClientMethod.__@iterator@281474976710661`: Iterator
-pub fn ClientMethod::iterator_281474976710661(self : ClientMethod) -> StringIterator {
+pub fn ClientMethod::iterator_281474976710661(
+  self : ClientMethod,
+) -> StringIterator {
   ffi_svc_client_method_iterator_281474976710661(@ffi.js(self)).cast()
 }
 
 ///|
 /// `ClientMethod.padStart`: Pads the current string with a given string (repeated and/or truncated, if needed) so that the resulting string has a given length.
-pub fn ClientMethod::pad_start(self : ClientMethod, target_length : Int32, pad_string? : String) -> String {
-  ffi_svc_client_method_pad_start(@ffi.js(self), @ffi.js(target_length), match pad_string { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn ClientMethod::pad_start(
+  self : ClientMethod,
+  target_length : Int32,
+  pad_string? : String,
+) -> String {
+  ffi_svc_client_method_pad_start(
+    @ffi.js(self),
+    @ffi.js(target_length),
+    match pad_string {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `ClientMethod.padEnd`: Pads the current string with a given string (repeated and/or truncated, if needed) so that the resulting string has a given length.
-pub fn ClientMethod::pad_end(self : ClientMethod, target_length : Int32, pad_string? : String) -> String {
-  ffi_svc_client_method_pad_end(@ffi.js(self), @ffi.js(target_length), match pad_string { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn ClientMethod::pad_end(
+  self : ClientMethod,
+  target_length : Int32,
+  pad_string? : String,
+) -> String {
+  ffi_svc_client_method_pad_end(
+    @ffi.js(self),
+    @ffi.js(target_length),
+    match pad_string {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
@@ -1016,14 +1533,25 @@ pub fn ClientMethod::trim_right(self : ClientMethod) -> String {
 
 ///|
 /// `ClientMethod.matchAll`: Matches a string with a regular expression, and returns an iterable of matches
-pub fn ClientMethod::match_all(self : ClientMethod, regexp : RegExp) -> RegExpStringIterator {
+pub fn ClientMethod::match_all(
+  self : ClientMethod,
+  regexp : RegExp,
+) -> RegExpStringIterator {
   ffi_svc_client_method_match_all(@ffi.js(self), @ffi.js(regexp)).cast()
 }
 
 ///|
 /// `ClientMethod.replaceAll`: Replace all instances of a substring in a string, using a regular expression or search string.
-pub fn ClientMethod::replace_all(self : ClientMethod, search_value : ClientMethodReplaceAllSearchValue, replace_value : String) -> String {
-  ffi_svc_client_method_replace_all(@ffi.js(self), @ffi.js(search_value), @ffi.js(replace_value)).cast()
+pub fn ClientMethod::replace_all(
+  self : ClientMethod,
+  search_value : ClientMethodReplaceAllSearchValue,
+  replace_value : String,
+) -> String {
+  ffi_svc_client_method_replace_all(
+    @ffi.js(self),
+    @ffi.js(search_value),
+    @ffi.js(replace_value),
+  ).cast()
 }
 
 ///|
@@ -1094,13 +1622,19 @@ pub(open) trait HasClickhouseSettings {
 }
 
 ///|
-pub impl HasClickhouseSettings for @Effect.Provided[ClickhouseSettings] with fn clickhouse_settings_cap(self) {
+pub impl HasClickhouseSettings for @Effect.Provided[ClickhouseSettings] with fn clickhouse_settings_cap(
+  self,
+) {
   self
 }
 
 ///|
 /// Retrieve `ClickhouseSettings` from the Effect environment.
-pub fn[E, R : HasClickhouseSettings] clickhouse_settings() -> @Effect.Effect[ClickhouseSettings, E, R] {
+pub fn[E, R : HasClickhouseSettings] clickhouse_settings() -> @Effect.Effect[
+  ClickhouseSettings,
+  E,
+  R,
+] {
   let _cap : (R) -> @Effect.Provided[ClickhouseSettings] = HasClickhouseSettings::clickhouse_settings_cap
   ignore(_cap)
   @Effect.service(HasClickhouseSettings::clickhouse_settings_cap)
@@ -1108,76 +1642,165 @@ pub fn[E, R : HasClickhouseSettings] clickhouse_settings() -> @Effect.Effect[Cli
 
 ///|
 /// `@effect/sql-clickhouse/ClickhouseClient.make`: Creates a `ClickhouseClient` that pings ClickHouse by default and closes
-pub fn[E, R : @Effect.HasScope] clickhouse_client_make(options : ClickhouseClientConfig) -> @Effect.Effect[ClickhouseClientMakeResult, E, R] {
+pub fn[E, R : @Effect.HasScope] clickhouse_client_make(
+  options : ClickhouseClientConfig,
+) -> @Effect.Effect[ClickhouseClientMakeResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_clickhouse_client_make_run(@ffi.js(options)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() { ffi_clickhouse_client_make_run(@ffi.js(options)) }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-clickhouse/ClickhouseClient.layerConfig`: Provides both `ClickhouseClient` and generic `SqlClient` services from a
-pub fn[E, RIn] clickhouse_client_layer_config(config? : ClickhouseClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_clickhouse_client_layer_config_load(match config { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) })
+pub fn[E, RIn] clickhouse_client_layer_config(
+  config? : ClickhouseClientConfig,
+) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_clickhouse_client_layer_config_load(
+      match config {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    )
+  })
 }
 
 ///|
 /// `@effect/sql-clickhouse/ClickhouseClient.layer`: Provides both `ClickhouseClient` and generic `SqlClient` services from a
-pub fn[E, RIn] clickhouse_client_layer(config : ClickhouseClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_clickhouse_client_layer_load(@ffi.js(config)) })
+pub fn[E, RIn] clickhouse_client_layer(
+  config : ClickhouseClientConfig,
+) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_clickhouse_client_layer_load(@ffi.js(config))
+  })
 }
 
 ///|
 /// `@effect/sql-clickhouse/ClickhouseClient.makeCompiler`: Creates the SQL statement compiler for ClickHouse, emitting typed
-pub fn[E, R] clickhouse_client_make_compiler(transform? : ClickhouseClientTransform) -> @Effect.Effect[Compiler, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_clickhouse_client_make_compiler_run(match transform { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] clickhouse_client_make_compiler(
+  transform? : ClickhouseClientTransform,
+) -> @Effect.Effect[Compiler, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_clickhouse_client_make_compiler_run(
+        match transform {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-clickhouse/ClickhouseMigrator.make`: Creates a migrator that ensures the migrations table exists, runs pending
-pub fn[E, R] clickhouse_migrator_make(p_0? : ClickhouseMigratorT0) -> @Effect.Effect[ClickhouseMigratorMakeOut, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_clickhouse_migrator_make_run(match p_0 { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] clickhouse_migrator_make(
+  p_0? : ClickhouseMigratorT0,
+) -> @Effect.Effect[ClickhouseMigratorMakeOut, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_clickhouse_migrator_make_run(
+        match p_0 {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-clickhouse/ClickhouseMigrator.fromGlob`: Creates a migration loader from a glob record of dynamic import functions,
-pub fn[E, R] clickhouse_migrator_from_glob(migrations : ClickhouseMigratorMigrations) -> @Effect.Effect[ClickhouseMigratorFromGlobResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_clickhouse_migrator_from_glob_run(@ffi.js(migrations)) }), fn(eff) { eff }))
+pub fn[E, R] clickhouse_migrator_from_glob(
+  migrations : ClickhouseMigratorMigrations,
+) -> @Effect.Effect[ClickhouseMigratorFromGlobResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_clickhouse_migrator_from_glob_run(@ffi.js(migrations))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-clickhouse/ClickhouseMigrator.fromBabelGlob`: Creates a migration loader from a Babel-style glob record, parsing keys such
-pub fn[E, R] clickhouse_migrator_from_babel_glob(migrations : ClickhouseMigratorMigrations) -> @Effect.Effect[ClickhouseMigratorFromBabelGlobResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_clickhouse_migrator_from_babel_glob_run(@ffi.js(migrations)) }), fn(eff) { eff }))
+pub fn[E, R] clickhouse_migrator_from_babel_glob(
+  migrations : ClickhouseMigratorMigrations,
+) -> @Effect.Effect[ClickhouseMigratorFromBabelGlobResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_clickhouse_migrator_from_babel_glob_run(@ffi.js(migrations))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-clickhouse/ClickhouseMigrator.fromRecord`: Creates a migration loader from a record of migration effects keyed by
-pub fn[E, R] clickhouse_migrator_from_record(migrations : ClickhouseMigratorMigrations) -> @Effect.Effect[ClickhouseMigratorFromRecordResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_clickhouse_migrator_from_record_run(@ffi.js(migrations)) }), fn(eff) { eff }))
+pub fn[E, R] clickhouse_migrator_from_record(
+  migrations : ClickhouseMigratorMigrations,
+) -> @Effect.Effect[ClickhouseMigratorFromRecordResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_clickhouse_migrator_from_record_run(@ffi.js(migrations))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-clickhouse/ClickhouseMigrator.fromFileSystem`.
-pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] clickhouse_migrator_from_file_system(directory : String) -> @Effect.Effect[ClickhouseMigratorFromFileSystemResult, E, R] {
+pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] clickhouse_migrator_from_file_system(
+  directory : String,
+) -> @Effect.Effect[ClickhouseMigratorFromFileSystemResult, E, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   let _cap_path : (R) -> @Effect.Provided[@Path.Path] = @Path.HasPath::path_cap
   ignore(_cap_path)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_clickhouse_migrator_from_file_system_run(@ffi.js(directory)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_clickhouse_migrator_from_file_system_run(@ffi.js(directory))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-clickhouse/ClickhouseMigrator.run`: Runs SQL migrations for ClickHouse using the supplied migrator options and
-pub fn[E, R : @Sql.HasSqlClient] clickhouse_migrator_run(p_0 : MigratorOptions) -> @Effect.Effect[ClickhouseMigratorRunResult, E, R] {
+pub fn[E, R : @Sql.HasSqlClient] clickhouse_migrator_run(
+  p_0 : MigratorOptions,
+) -> @Effect.Effect[ClickhouseMigratorRunResult, E, R] {
   let _cap_sql_client : (R) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_clickhouse_migrator_run_run(@ffi.js(p_0)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() { ffi_clickhouse_migrator_run_run(@ffi.js(p_0)) }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-clickhouse/ClickhouseMigrator.layer`: Creates a layer that runs the configured ClickHouse migrations during layer
-pub fn[E, RIn : @Sql.HasSqlClient] clickhouse_migrator_layer(options : MigratorOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+pub fn[E, RIn : @Sql.HasSqlClient] clickhouse_migrator_layer(
+  options : MigratorOptions,
+) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_sql_client : (RIn) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_clickhouse_migrator_layer_load(@ffi.js(options)) })
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_clickhouse_migrator_layer_load(@ffi.js(options))
+  })
 }

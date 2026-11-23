@@ -47,21 +47,18 @@ async test "McpServer toolkit + resource round-trip over JSON-RPC v2025-11-25" {
     Error,
     @Effect.ScopeOnly,
   ] = @Effect.gen(g => {
-    let client = g.bind(
-      @Mcp.make_test_client(regs, fn(_scope, mcp) { McpOnly::{ mcp, } }),
-    )
-    g.bind_map(client.ping(), fn(e) -> Error { e })
-    let tools = g.bind_map(client.list_tool_names(), fn(e) -> Error { e })
-    let out = g.bind_map(
-      client.call_tool_text(name="echo", arguments_json="{\"text\":\"holt\"}"),
-      fn(e) -> Error { e },
-    )
-    let uris = g.bind_map(client.list_resource_uris(), fn(e) -> Error { e })
-    let body = g.bind_map(client.read_resource_text("holt://status"), fn(
-      e,
-    ) -> Error {
-      e
-    })
+    let client = @Mcp.make_test_client(regs, fn(_scope, mcp) {
+      McpOnly::{ mcp, }
+    }).bind(g)
+    client.ping().bind_map(g, fn(e) -> Error { e })
+    let tools = client.list_tool_names().bind_map(g, fn(e) -> Error { e })
+    let out = client
+      .call_tool_text(name="echo", arguments_json="{\"text\":\"holt\"}")
+      .bind_map(g, fn(e) -> Error { e })
+    let uris = client.list_resource_uris().bind_map(g, fn(e) -> Error { e })
+    let body = client
+      .read_resource_text("holt://status")
+      .bind_map(g, fn(e) -> Error { e })
     (tools, out, uris, body)
   })
   assert_eq(

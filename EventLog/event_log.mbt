@@ -190,17 +190,15 @@ pub fn[Payload, Ok, Err, R : HasEventLog] EventGroup::write(
 ) -> @Effect.Effect[Ok, Error, R] {
   let repr = from_event_def(event)
   @Effect.gen(g => {
-    let log = g.bind(event_log())
-    g.bind(
-      @Effect.unsafe_from_js(
-        ffi_event_log_write(
-          @ffi.js(log),
-          self.schema_box,
-          repr.tag,
-          @ffi.js(payload),
-        ),
+    let log = event_log().bind(g)
+    @Effect.unsafe_from_js(
+      ffi_event_log_write(
+        @ffi.js(log),
+        self.schema_box,
+        repr.tag,
+        @ffi.js(payload),
       ),
-    )
+    ).bind(g)
   })
 }
 
@@ -212,17 +210,15 @@ pub fn[Payload, Ok, R : HasEventLog] EventGroup::write_infallible(
 ) -> @Effect.Effect[Ok, Error, R] {
   let repr = from_event_def(event)
   @Effect.gen(g => {
-    let log = g.bind(event_log())
-    g.bind(
-      @Effect.unsafe_from_js(
-        ffi_event_log_write(
-          @ffi.js(log),
-          self.schema_box,
-          repr.tag,
-          @ffi.js(payload),
-        ),
+    let log = event_log().bind(g)
+    @Effect.unsafe_from_js(
+      ffi_event_log_write(
+        @ffi.js(log),
+        self.schema_box,
+        repr.tag,
+        @ffi.js(payload),
       ),
-    )
+    ).bind(g)
   })
 }
 

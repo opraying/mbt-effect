@@ -6,10 +6,10 @@ test "Observe: Clock, Logger filtering, Tracer spans, and Metrics" {
     entries.push("\{e.level.name()}:\{e.message}@\{e.timestamp_ms.to_int()}")
   })
   let log_eff : @Effect.Effect[Double, @Effect.NoError, @Effect.NoEnv] = @Effect.gen(g => {
-        g.bind(@Observe.log_info("filtered"))
-        g.bind(@Observe.log_warn("kept-warn"))
-        g.bind(@Observe.log_error("kept-err"))
-        g.bind(@Observe.current_time_millis())
+        @Observe.log_info("filtered").bind(g)
+        @Observe.log_warn("kept-warn").bind(g)
+        @Observe.log_error("kept-err").bind(g)
+        @Observe.current_time_millis().bind(g)
       },
     )
     |> @Observe.with_minimum_log_level(@Observe.Warn)
@@ -21,7 +21,7 @@ test "Observe: Clock, Logger filtering, Tracer spans, and Metrics" {
   // 2. Tracer collector & Span attributes
   let (tracer, read_spans) = @Observe.Tracer::collector()
   let traced : @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] = @Effect.gen(g => {
-        g.bind(@Observe.annotate_current_span("user", "ada"))
+        @Observe.annotate_current_span("user", "ada").bind(g)
         "done"
       },
     )
@@ -47,19 +47,19 @@ test "Observe: Clock, Logger filtering, Tracer spans, and Metrics" {
     @Effect.NoError,
     @Effect.NoEnv,
   ] = @Effect.gen(g => {
-      g.bind(reqs.increment())
-      g.bind(reqs.add(4.0))
-      g.bind(cpu.set(40.0))
-      g.bind(cpu.modify(2.5))
-      g.bind(lat.observe(12.0))
-      g.bind(lat.observe(48.0))
-      g.bind(codes.record("200"))
-      g.bind(codes.record("200"))
-      g.bind(codes.record("404"))
-      let c = g.bind(reqs.count())
-      let gv = g.bind(cpu.value())
-      let hs = g.bind(lat.state())
-      let ok200 = g.bind(codes.occurrences("200"))
+      reqs.increment().bind(g)
+      reqs.add(4.0).bind(g)
+      cpu.set(40.0).bind(g)
+      cpu.modify(2.5).bind(g)
+      lat.observe(12.0).bind(g)
+      lat.observe(48.0).bind(g)
+      codes.record("200").bind(g)
+      codes.record("200").bind(g)
+      codes.record("404").bind(g)
+      let c = reqs.count().bind(g)
+      let gv = cpu.value().bind(g)
+      let hs = lat.state().bind(g)
+      let ok200 = codes.occurrences("200").bind(g)
       (c, gv, hs.sum, ok200)
     })
     |> @Observe.with_fresh_metrics
@@ -69,10 +69,10 @@ test "Observe: Clock, Logger filtering, Tracer spans, and Metrics" {
 ///|
 async test "Observe: TestClock advances 60s sleep deterministically without waiting" {
   let sleep_eff : @Effect.Effect[Bool, @Effect.NoError, @Effect.NoEnv] = @Effect.gen(g => {
-      let fiber = g.bind(@Effect.sleep("60 seconds").map(fn(_) { true }).fork())
-      g.bind(@Observe.test_clock_adjust(@Effect.seconds(30)))
-      g.bind(@Observe.test_clock_adjust("30 seconds"))
-      g.bind(fiber.join())
+      let fiber = @Effect.sleep("60 seconds").map(fn(_) { true }).fork().bind(g)
+      @Observe.test_clock_adjust(@Effect.seconds(30)).bind(g)
+      @Observe.test_clock_adjust("30 seconds").bind(g)
+      fiber.join().bind(g)
     },
   )
   let done = sleep_eff.provide_layer(@Observe.test_clock_layer()) |> @Async.wait
@@ -140,11 +140,11 @@ test "Observe: PrometheusMetrics exposition format for Counter, Gauge, and Histo
     description="Request latency",
   )
   let prog : @Effect.Effect[(String, String), @Effect.NoError, @Effect.NoEnv] = @Effect.gen(g => {
-        g.bind(reqs.add(7.0))
-        g.bind(mem.set(2048.0))
-        g.bind(dur.observe(25.0))
-        let plain = g.bind(@Observe.prometheus_format())
-        let prefixed = g.bind(@Observe.prometheus_format(prefix="holt"))
+        reqs.add(7.0).bind(g)
+        mem.set(2048.0).bind(g)
+        dur.observe(25.0).bind(g)
+        let plain = @Observe.prometheus_format().bind(g)
+        let prefixed = @Observe.prometheus_format(prefix="holt").bind(g)
         (plain, prefixed)
       },
     )

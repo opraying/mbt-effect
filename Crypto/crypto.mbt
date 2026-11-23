@@ -204,15 +204,13 @@ pub fn[R : HasDigest] sha256_bytes(
   data : Bytes,
 ) -> @Effect.Effect[Bytes, CryptoError, R] {
   @Effect.gen(g => {
-    let svc = g.bind(@Effect.service(HasDigest::digest_cap))
-    g.bind(
-      @Effect.unsafe_from_js(
-        @ffi.ffi_map_error(
-          ffi_digest_bytes(@ffi.js(svc), ffi_digest_algo("SHA-256", 32), data),
-          decode_crypto_error,
-        ),
+    let svc = @Effect.service(HasDigest::digest_cap).bind(g)
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map_error(
+        ffi_digest_bytes(@ffi.js(svc), ffi_digest_algo("SHA-256", 32), data),
+        decode_crypto_error,
       ),
-    )
+    ).bind(g)
   })
 }
 
@@ -221,15 +219,13 @@ pub fn[R : HasDigest] sha256_hex(
   data : Bytes,
 ) -> @Effect.Effect[String, CryptoError, R] {
   @Effect.gen(g => {
-    let svc = g.bind(@Effect.service(HasDigest::digest_cap))
-    g.bind(
-      @Effect.unsafe_from_js(
-        @ffi.ffi_map_error(
-          ffi_digest_hex(@ffi.js(svc), ffi_digest_algo("SHA-256", 32), data),
-          decode_crypto_error,
-        ),
+    let svc = @Effect.service(HasDigest::digest_cap).bind(g)
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map_error(
+        ffi_digest_hex(@ffi.js(svc), ffi_digest_algo("SHA-256", 32), data),
+        decode_crypto_error,
       ),
-    )
+    ).bind(g)
   })
 }
 
@@ -238,15 +234,13 @@ pub fn[R : HasDigest] sha512_hex(
   data : Bytes,
 ) -> @Effect.Effect[String, CryptoError, R] {
   @Effect.gen(g => {
-    let svc = g.bind(@Effect.service(HasDigest::digest_cap))
-    g.bind(
-      @Effect.unsafe_from_js(
-        @ffi.ffi_map_error(
-          ffi_digest_hex(@ffi.js(svc), ffi_digest_algo("SHA-512", 64), data),
-          decode_crypto_error,
-        ),
+    let svc = @Effect.service(HasDigest::digest_cap).bind(g)
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map_error(
+        ffi_digest_hex(@ffi.js(svc), ffi_digest_algo("SHA-512", 64), data),
+        decode_crypto_error,
       ),
-    )
+    ).bind(g)
   })
 }
 
@@ -255,15 +249,13 @@ pub fn[R : HasSecureRandom] random_bytes(
   length : Int32,
 ) -> @Effect.Effect[Bytes, CryptoError, R] {
   @Effect.gen(g => {
-    let svc = g.bind(@Effect.service(HasSecureRandom::secure_random_cap))
-    g.bind(
-      @Effect.unsafe_from_js(
-        @ffi.ffi_map_error(
-          ffi_random_bytes(@ffi.js(svc), length),
-          decode_crypto_error,
-        ),
+    let svc = @Effect.service(HasSecureRandom::secure_random_cap).bind(g)
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map_error(
+        ffi_random_bytes(@ffi.js(svc), length),
+        decode_crypto_error,
       ),
-    )
+    ).bind(g)
   })
 }
 
@@ -281,15 +273,13 @@ pub fn[R : HasMac + HasSecureRandom] hmac_sha256_generate_key() -> @Effect.Effec
 ] {
   let _sr : (R) -> @Effect.Provided[SecureRandom] = HasSecureRandom::secure_random_cap
   @Effect.gen(g => {
-    let svc = g.bind(@Effect.service(HasMac::mac_cap))
-    g.bind(
-      @Effect.unsafe_from_js(
-        @ffi.ffi_map_error(
-          ffi_mac_generate_key(@ffi.js(svc), ffi_hmac_sha256_algo()),
-          decode_crypto_error,
-        ),
+    let svc = @Effect.service(HasMac::mac_cap).bind(g)
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map_error(
+        ffi_mac_generate_key(@ffi.js(svc), ffi_hmac_sha256_algo()),
+        decode_crypto_error,
       ),
-    )
+    ).bind(g)
   })
 }
 
@@ -299,15 +289,13 @@ pub fn[R : HasMac] hmac_sign(
   data : Bytes,
 ) -> @Effect.Effect[Bytes, CryptoError, R] {
   @Effect.gen(g => {
-    let svc = g.bind(@Effect.service(HasMac::mac_cap))
-    g.bind(
-      @Effect.unsafe_from_js(
-        @ffi.ffi_map_error(
-          ffi_mac_sign(@ffi.js(svc), @ffi.js(key), data),
-          decode_crypto_error,
-        ),
+    let svc = @Effect.service(HasMac::mac_cap).bind(g)
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map_error(
+        ffi_mac_sign(@ffi.js(svc), @ffi.js(key), data),
+        decode_crypto_error,
       ),
-    )
+    ).bind(g)
   })
 }
 
@@ -318,15 +306,13 @@ pub fn[R : HasMac] hmac_verify(
   tag : Bytes,
 ) -> @Effect.Effect[Bool, CryptoError, R] {
   @Effect.gen(g => {
-    let svc = g.bind(@Effect.service(HasMac::mac_cap))
-    g.bind(
-      @Effect.unsafe_from_js(
-        @ffi.ffi_map_error(
-          ffi_mac_verify(@ffi.js(svc), @ffi.js(key), data, tag),
-          decode_crypto_error,
-        ),
+    let svc = @Effect.service(HasMac::mac_cap).bind(g)
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map_error(
+        ffi_mac_verify(@ffi.js(svc), @ffi.js(key), data, tag),
+        decode_crypto_error,
       ),
-    )
+    ).bind(g)
   })
 }
 
@@ -342,15 +328,13 @@ pub fn[R : HasAead + HasSecureRandom] aes256_gcm_generate_key() -> @Effect.Effec
 ] {
   let _sr : (R) -> @Effect.Provided[SecureRandom] = HasSecureRandom::secure_random_cap
   @Effect.gen(g => {
-    let svc = g.bind(@Effect.service(HasAead::aead_cap))
-    g.bind(
-      @Effect.unsafe_from_js(
-        @ffi.ffi_map_error(
-          ffi_aead_generate_key(@ffi.js(svc), ffi_aes256_gcm_algo()),
-          decode_crypto_error,
-        ),
+    let svc = @Effect.service(HasAead::aead_cap).bind(g)
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map_error(
+        ffi_aead_generate_key(@ffi.js(svc), ffi_aes256_gcm_algo()),
+        decode_crypto_error,
       ),
-    )
+    ).bind(g)
   })
 }
 
@@ -366,15 +350,13 @@ pub fn[R : HasAead] aes256_gcm_encrypt(
     None => @ffi.ffi_undefined()
   }
   @Effect.gen(g => {
-    let svc = g.bind(@Effect.service(HasAead::aead_cap))
-    g.bind(
-      @Effect.unsafe_from_js(
-        @ffi.ffi_map_error(
-          ffi_aead_encrypt(@ffi.js(svc), @ffi.js(key), plaintext, nonce, aad_js),
-          decode_crypto_error,
-        ),
+    let svc = @Effect.service(HasAead::aead_cap).bind(g)
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map_error(
+        ffi_aead_encrypt(@ffi.js(svc), @ffi.js(key), plaintext, nonce, aad_js),
+        decode_crypto_error,
       ),
-    )
+    ).bind(g)
   })
 }
 
@@ -390,21 +372,13 @@ pub fn[R : HasAead] aes256_gcm_decrypt(
     None => @ffi.ffi_undefined()
   }
   @Effect.gen(g => {
-    let svc = g.bind(@Effect.service(HasAead::aead_cap))
-    g.bind(
-      @Effect.unsafe_from_js(
-        @ffi.ffi_map_error(
-          ffi_aead_decrypt(
-            @ffi.js(svc),
-            @ffi.js(key),
-            ciphertext,
-            nonce,
-            aad_js,
-          ),
-          decode_crypto_error,
-        ),
+    let svc = @Effect.service(HasAead::aead_cap).bind(g)
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map_error(
+        ffi_aead_decrypt(@ffi.js(svc), @ffi.js(key), ciphertext, nonce, aad_js),
+        decode_crypto_error,
       ),
-    )
+    ).bind(g)
   })
 }
 
@@ -422,22 +396,15 @@ pub fn[R : HasSecureRandom] generate_hs256_key() -> @Effect.Effect[
 ] {
   let _sr : (R) -> @Effect.Provided[SecureRandom] = HasSecureRandom::secure_random_cap
   @Effect.gen(g => {
-    let jwk : @ffi.Js = g.bind(
-      @Effect.unsafe_from_js(
-        @ffi.ffi_map_error(
-          ffi_jwk_generate_secret("HS256"),
-          decode_crypto_error,
-        ),
+    let jwk : @ffi.Js = @Effect.unsafe_from_js(
+      @ffi.ffi_map_error(ffi_jwk_generate_secret("HS256"), decode_crypto_error),
+    ).bind(g)
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map_error(
+        ffi_jwk_import_secret(jwk, "HS256"),
+        decode_crypto_error,
       ),
-    )
-    g.bind(
-      @Effect.unsafe_from_js(
-        @ffi.ffi_map_error(
-          ffi_jwk_import_secret(jwk, "HS256"),
-          decode_crypto_error,
-        ),
-      ),
-    )
+    ).bind(g)
   })
 }
 

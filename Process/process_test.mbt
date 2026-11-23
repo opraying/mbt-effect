@@ -59,12 +59,13 @@ async test "Process: Command builder and generated ChildProcessSpawner methods" 
     @FileSystem.PlatformError,
     SpawnerOnly,
   ] = @Effect.gen(g => {
-    let s = g.bind(@Process.child_process_spawner())
-    let lines = g.bind(s.lines(cmd))
-    let streamed = g.bind(
-      s.stream_lines(cmd, include_stderr=true).run_collect(),
-    )
-    let code = g.bind(s.exit_code(cmd))
+    let s = @Process.child_process_spawner().bind(g)
+    let lines = s.lines(cmd).bind(g)
+    let streamed = s
+      .stream_lines(cmd, include_stderr=true)
+      .run_collect()
+      .bind(g)
+    let code = s.exit_code(cmd).bind(g)
     [
       Array::from_fixed_array(lines).join("|"),
       streamed.join("|"),
@@ -77,9 +78,9 @@ async test "Process: Command builder and generated ChildProcessSpawner methods" 
 
   // Scoped spawn handle
   let scoped_spawn : @Effect.Effect[String, @FileSystem.PlatformError, ProcEnv] = @Effect.gen(g => {
-      let s = g.bind(@Process.child_process_spawner())
-      let h = g.bind(s.spawn(cmd))
-      let code = g.bind(h.exit_code())
+      let s = @Process.child_process_spawner().bind(g)
+      let h = s.spawn(cmd).bind(g)
+      let code = h.exit_code().bind(g)
       "\{h.pid()}:\{code}"
     },
   )
@@ -94,8 +95,8 @@ async test "Process: Command builder and generated ChildProcessSpawner methods" 
 
   // Missing command -> typed PlatformError(reason=NotFound)
   let bad : @Effect.Effect[String, @FileSystem.PlatformError, SpawnerOnly] = @Effect.gen(g => {
-      let s = g.bind(@Process.child_process_spawner())
-      g.bind(s.string(@Process.Command::make("nope")))
+      let s = @Process.child_process_spawner().bind(g)
+      s.string(@Process.Command::make("nope")).bind(g)
     },
   )
   let failed = try {

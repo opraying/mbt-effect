@@ -73,11 +73,18 @@ pub type Tag
 pub type With
 
 ///|
-extern "js" fn ffi_generated_make_run(http_client : @ffi.Js, options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_generated_make_run(
+  http_client : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (httpClient, options) => import("@effect/ai-openrouter/Generated").then((m) => m.make(httpClient, options))
 
 ///|
-extern "js" fn ffi_generated_open_router_client_error_run(tag : @ffi.Js, cause : @ffi.Js, response : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_generated_open_router_client_error_run(
+  tag : @ffi.Js,
+  cause : @ffi.Js,
+  response : @ffi.Js,
+) -> @ffi.Js =
   #| (tag, cause, response) => import("@effect/ai-openrouter/Generated").then((m) => m.OpenRouterClientError(tag, cause, response))
 
 ///|
@@ -89,83 +96,156 @@ extern "js" fn ffi_open_router_client_layer_load(options : @ffi.Js) -> @ffi.Js =
   #| (options) => import("@effect/ai-openrouter/OpenRouterClient").then((m) => m.layer(options))
 
 ///|
-extern "js" fn ffi_open_router_client_layer_config_load(options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_open_router_client_layer_config_load(
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (options) => import("@effect/ai-openrouter/OpenRouterClient").then((m) => m.layerConfig(options))
 
 ///|
-extern "js" fn ffi_open_router_config_with_client_transform_run(self_ : @ffi.Js, transform : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_open_router_config_with_client_transform_run(
+  self_ : @ffi.Js,
+  transform : @ffi.Js,
+) -> @ffi.Js =
   #| (arg_self, transform) => import("@effect/ai-openrouter/OpenRouterConfig").then((m) => m.withClientTransform(arg_self, transform))
 
 ///|
-extern "js" fn ffi_open_router_decision_model_model_load(model : @ffi.Js, config : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_open_router_decision_model_model_load(
+  model : @ffi.Js,
+  config : @ffi.Js,
+) -> @ffi.Js =
   #| (model, config) => import("@effect/ai-openrouter/OpenRouterDecisionModel").then((m) => m.model(model, config))
 
 ///|
-extern "js" fn ffi_open_router_decision_model_make_run(options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_open_router_decision_model_make_run(
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (options) => import("@effect/ai-openrouter/OpenRouterDecisionModel").then((m) => m.make(options))
 
 ///|
-extern "js" fn ffi_open_router_decision_model_layer_load(options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_open_router_decision_model_layer_load(
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (options) => import("@effect/ai-openrouter/OpenRouterDecisionModel").then((m) => m.layer(options))
 
 ///|
-extern "js" fn ffi_open_router_language_model_model_load(model : @ffi.Js, config : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_open_router_language_model_model_load(
+  model : @ffi.Js,
+  config : @ffi.Js,
+) -> @ffi.Js =
   #| (model, config) => import("@effect/ai-openrouter/OpenRouterLanguageModel").then((m) => m.model(model, config))
 
 ///|
-extern "js" fn ffi_open_router_language_model_make_run(args_0 : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_open_router_language_model_make_run(
+  args_0 : @ffi.Js,
+) -> @ffi.Js =
   #| (args_0) => import("@effect/ai-openrouter/OpenRouterLanguageModel").then((m) => m.make(args_0))
 
 ///|
-extern "js" fn ffi_open_router_language_model_layer_load(options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_open_router_language_model_layer_load(
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (options) => import("@effect/ai-openrouter/OpenRouterLanguageModel").then((m) => m.layer(options))
 
 ///|
-extern "js" fn ffi_open_router_language_model_with_config_override_run(self_ : @ffi.Js, overrides : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_open_router_language_model_with_config_override_run(
+  self_ : @ffi.Js,
+  overrides : @ffi.Js,
+) -> @ffi.Js =
   #| (arg_self, overrides) => import("@effect/ai-openrouter/OpenRouterLanguageModel").then((m) => m.withConfigOverride(arg_self, overrides))
 
 ///|
-extern "js" fn ffi_open_router_workload_identity_make_run(options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_open_router_workload_identity_make_run(
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (options) => import("@effect/ai-openrouter/OpenRouterWorkloadIdentity").then((m) => m.make(options))
 
 ///|
-extern "js" fn ffi_open_router_workload_identity_layer_load(options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_open_router_workload_identity_layer_load(
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (options) => import("@effect/ai-openrouter/OpenRouterWorkloadIdentity").then((m) => m.layer(options))
 
 ///|
 /// `@effect/ai-openrouter/Generated.make`.
-pub fn[E, R] generated_make(http_client : With, options? : GeneratedOptions) -> @Effect.Effect[OpenRouterClient, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_generated_make_run(@ffi.js(http_client), match options { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] generated_make(
+  http_client : With,
+  options? : GeneratedOptions,
+) -> @Effect.Effect[OpenRouterClient, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_generated_make_run(
+        @ffi.js(http_client),
+        match options {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/ai-openrouter/Generated.OpenRouterClientError`.
-pub fn[E, R] generated_open_router_client_error(tag : Tag, cause : @Schema.Unknown, response : HttpClientResponse) -> @Effect.Effect[OpenRouterClientError, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_generated_open_router_client_error_run(@ffi.js(tag), @ffi.js(cause), @ffi.js(response)) }))
+pub fn[E, R] generated_open_router_client_error(
+  tag : Tag,
+  cause : @Schema.Unknown,
+  response : HttpClientResponse,
+) -> @Effect.Effect[OpenRouterClientError, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_generated_open_router_client_error_run(
+        @ffi.js(tag),
+        @ffi.js(cause),
+        @ffi.js(response),
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/ai-openrouter/OpenRouterClient.make`: Creates an OpenRouter client service from explicit options.
-pub fn[E, R : @Http.HasHttpClient] open_router_client_make(options : Options) -> @Effect.Effect[Service, E, R] {
+pub fn[E, R : @Http.HasHttpClient] open_router_client_make(
+  options : Options,
+) -> @Effect.Effect[Service, E, R] {
   let _cap_http_client : (R) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_open_router_client_make_run(@ffi.js(options)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_open_router_client_make_run(@ffi.js(options))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/ai-openrouter/OpenRouterClient.layer`: Creates a layer for the OpenRouter client with the given options.
-pub fn[E, RIn : @Http.HasHttpClient] open_router_client_layer(options : Options) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+pub fn[E, RIn : @Http.HasHttpClient] open_router_client_layer(
+  options : Options,
+) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_open_router_client_layer_load(@ffi.js(options)) })
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_open_router_client_layer_load(@ffi.js(options))
+  })
 }
 
 ///|
 /// `@effect/ai-openrouter/OpenRouterClient.layerConfig`: Creates a layer for the OpenRouter client from provided `Config` values.
-pub fn[E, RIn : @Http.HasHttpClient] open_router_client_layer_config(options? : OpenRouterClientOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+pub fn[E, RIn : @Http.HasHttpClient] open_router_client_layer_config(
+  options? : OpenRouterClientOptions,
+) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_open_router_client_layer_config_load(match options { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) })
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_open_router_client_layer_config_load(
+      match options {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    )
+  })
 }
 
 ///|
@@ -187,13 +267,19 @@ pub(open) trait HasOpenRouterConfig {
 }
 
 ///|
-pub impl HasOpenRouterConfig for @Effect.Provided[OpenRouterConfig] with fn open_router_config_cap(self) {
+pub impl HasOpenRouterConfig for @Effect.Provided[OpenRouterConfig] with fn open_router_config_cap(
+  self,
+) {
   self
 }
 
 ///|
 /// Retrieve `OpenRouterConfig` from the Effect environment.
-pub fn[E, R : HasOpenRouterConfig] open_router_config() -> @Effect.Effect[OpenRouterConfig, E, R] {
+pub fn[E, R : HasOpenRouterConfig] open_router_config() -> @Effect.Effect[
+  OpenRouterConfig,
+  E,
+  R,
+] {
   let _cap : (R) -> @Effect.Provided[OpenRouterConfig] = HasOpenRouterConfig::open_router_config_cap
   ignore(_cap)
   @Effect.service(HasOpenRouterConfig::open_router_config_cap)
@@ -201,8 +287,21 @@ pub fn[E, R : HasOpenRouterConfig] open_router_config() -> @Effect.Effect[OpenRo
 
 ///|
 /// `@effect/ai-openrouter/OpenRouterConfig.withClientTransform`: Transforms the HTTP client for generated methods and alpha Decisions requests
-pub fn[E, R] open_router_config_with_client_transform(self_ : AiOpenrouterEffect, transform : OpenRouterConfigTransform) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_open_router_config_with_client_transform_run(@ffi.js(self_), @ffi.js(transform)) }), fn(eff) { eff }))
+pub fn[E, R] open_router_config_with_client_transform(
+  self_ : AiOpenrouterEffect,
+  transform : OpenRouterConfigTransform,
+) -> @Effect.Effect[@Schema.Unknown, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_open_router_config_with_client_transform_run(
+          @ffi.js(self_),
+          @ffi.js(transform),
+        )
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
@@ -224,13 +323,19 @@ pub(open) trait HasAiOpenrouterConfig {
 }
 
 ///|
-pub impl HasAiOpenrouterConfig for @Effect.Provided[AiOpenrouterConfig] with fn ai_openrouter_config_cap(self) {
+pub impl HasAiOpenrouterConfig for @Effect.Provided[AiOpenrouterConfig] with fn ai_openrouter_config_cap(
+  self,
+) {
   self
 }
 
 ///|
 /// Retrieve `AiOpenrouterConfig` from the Effect environment.
-pub fn[E, R : HasAiOpenrouterConfig] ai_openrouter_config() -> @Effect.Effect[AiOpenrouterConfig, E, R] {
+pub fn[E, R : HasAiOpenrouterConfig] ai_openrouter_config() -> @Effect.Effect[
+  AiOpenrouterConfig,
+  E,
+  R,
+] {
   let _cap : (R) -> @Effect.Provided[AiOpenrouterConfig] = HasAiOpenrouterConfig::ai_openrouter_config_cap
   ignore(_cap)
   @Effect.service(HasAiOpenrouterConfig::ai_openrouter_config_cap)
@@ -238,58 +343,145 @@ pub fn[E, R : HasAiOpenrouterConfig] ai_openrouter_config() -> @Effect.Effect[Ai
 
 ///|
 /// `@effect/ai-openrouter/OpenRouterDecisionModel.model`: Creates an OpenRouter model descriptor with decision support.
-pub fn[E, RIn] open_router_decision_model_model(model : String, config? : OpenRouterDecisionModelConfig) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_open_router_decision_model_model_load(@ffi.js(model), match config { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) })
+pub fn[E, RIn] open_router_decision_model_model(
+  model : String,
+  config? : OpenRouterDecisionModelConfig,
+) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_open_router_decision_model_model_load(
+      @ffi.js(model),
+      match config {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    )
+  })
 }
 
 ///|
 /// `@effect/ai-openrouter/OpenRouterDecisionModel.make`: Creates a decision service that validates full choice and score distributions.
-pub fn[E, R] open_router_decision_model_make(options : OpenRouterDecisionModelOptions) -> @Effect.Effect[DecisionModel, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_open_router_decision_model_make_run(@ffi.js(options)) }), fn(eff) { eff }))
+pub fn[E, R] open_router_decision_model_make(
+  options : OpenRouterDecisionModelOptions,
+) -> @Effect.Effect[DecisionModel, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_open_router_decision_model_make_run(@ffi.js(options))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/ai-openrouter/OpenRouterDecisionModel.layer`: Provides a decision model using the OpenRouter client service.
-pub fn[E, RIn] open_router_decision_model_layer(options : OpenRouterDecisionModelOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_open_router_decision_model_layer_load(@ffi.js(options)) })
+pub fn[E, RIn] open_router_decision_model_layer(
+  options : OpenRouterDecisionModelOptions,
+) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_open_router_decision_model_layer_load(@ffi.js(options))
+  })
 }
 
 ///|
 /// `@effect/ai-openrouter/OpenRouterLanguageModel.model`: Creates an OpenRouter model descriptor that can be provided with
-pub fn[E, RIn] open_router_language_model_model(model : String, config? : OpenRouterLanguageModelConfig) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_open_router_language_model_model_load(@ffi.js(model), match config { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) })
+pub fn[E, RIn] open_router_language_model_model(
+  model : String,
+  config? : OpenRouterLanguageModelConfig,
+) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_open_router_language_model_model_load(
+      @ffi.js(model),
+      match config {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    )
+  })
 }
 
 ///|
 /// `@effect/ai-openrouter/OpenRouterLanguageModel.make`: Creates an OpenRouter `LanguageModel` service from a model identifier and
-pub fn[E, R] open_router_language_model_make(args_0? : OpenRouterLanguageModelArgs0) -> @Effect.Effect[@Ai.LanguageModel, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_open_router_language_model_make_run(match args_0 { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }), fn(eff) { eff }))
+pub fn[E, R] open_router_language_model_make(
+  args_0? : OpenRouterLanguageModelArgs0,
+) -> @Effect.Effect[@Ai.LanguageModel, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_open_router_language_model_make_run(
+          match args_0 {
+            Some(v) => @ffi.js(v)
+            None => @ffi.ffi_undefined()
+          },
+        )
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/ai-openrouter/OpenRouterLanguageModel.layer`: Creates a layer for the OpenRouter language model.
-pub fn[E, RIn] open_router_language_model_layer(options? : OpenRouterLanguageModelOptions) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_open_router_language_model_layer_load(match options { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) })
+pub fn[E, RIn] open_router_language_model_layer(
+  options? : OpenRouterLanguageModelOptions,
+) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_open_router_language_model_layer_load(
+      match options {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    )
+  })
 }
 
 ///|
 /// `@effect/ai-openrouter/OpenRouterLanguageModel.withConfigOverride`: Provides config overrides for OpenRouter language model operations.
-pub fn[E, R] open_router_language_model_with_config_override(self_ : AiOpenrouterEffect, overrides? : OpenRouterLanguageModelOverrides) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_open_router_language_model_with_config_override_run(@ffi.js(self_), match overrides { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }), fn(eff) { eff }))
+pub fn[E, R] open_router_language_model_with_config_override(
+  self_ : AiOpenrouterEffect,
+  overrides? : OpenRouterLanguageModelOverrides,
+) -> @Effect.Effect[@Schema.Unknown, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_open_router_language_model_with_config_override_run(
+          @ffi.js(self_),
+          match overrides {
+            Some(v) => @ffi.js(v)
+            None => @ffi.ffi_undefined()
+          },
+        )
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/ai-openrouter/OpenRouterWorkloadIdentity.make`: Creates an `HttpClient` transform that authenticates OpenRouter requests with
-pub fn[E, R : @Http.HasHttpClient] open_router_workload_identity_make(options : Options) -> @Effect.Effect[OpenRouterWorkloadIdentityMakeResult, E, R] {
+pub fn[E, R : @Http.HasHttpClient] open_router_workload_identity_make(
+  options : Options,
+) -> @Effect.Effect[OpenRouterWorkloadIdentityMakeResult, E, R] {
   let _cap_http_client : (R) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_open_router_workload_identity_make_run(@ffi.js(options)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_open_router_workload_identity_make_run(@ffi.js(options))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/ai-openrouter/OpenRouterWorkloadIdentity.layer`: Provides the current `HttpClient` authenticated with workload identity federation.
-pub fn[E, RIn : @Http.HasHttpClient] open_router_workload_identity_layer(options : Options) -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn] {
+pub fn[E, RIn : @Http.HasHttpClient] open_router_workload_identity_layer(
+  options : Options,
+) -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_open_router_workload_identity_layer_load(@ffi.js(options)) })
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_open_router_workload_identity_layer_load(@ffi.js(options))
+  })
 }

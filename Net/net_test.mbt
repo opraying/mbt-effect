@@ -56,9 +56,9 @@ test "Net: IpNetwork CIDR, Dns helpers, and Effect.run_sync" {
   assert_eq(@Net.host_is_fully_qualified(rev), false)
 
   let eff : @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] = @Effect.gen(g => {
-      let addr = g.bind(
-        @Effect.sync(fn() { @Net.address_ip_from_string_unsafe("10.0.0.1") }),
-      )
+      let addr = @Effect.sync(fn() {
+        @Net.address_ip_from_string_unsafe("10.0.0.1")
+      }).bind(g)
       @Net.address_format_ip(addr)
     },
   )

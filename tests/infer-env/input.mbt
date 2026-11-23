@@ -2,8 +2,8 @@
 /// Needs Db and Log, declares nothing.
 fn[R] level1(x : Int) -> @Effect.Effect[Int, E1, R] {
   @Effect.gen(g => {
-    g.bind(log("hi"))
-    g.bind(f1(x)) + g.bind(db()).n
+    (log("hi")).bind(g)
+    (f1(x)).bind(g) + (db()).bind(g).n
   })
 }
 

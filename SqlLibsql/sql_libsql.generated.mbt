@@ -149,71 +149,128 @@ pub type SqlLibsqlStream
 pub type TemplateStringsArray
 
 ///|
-extern "js" fn ffi_svc_libsql_client_without_transforms(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_libsql_client_without_transforms(
+  self_ : @ffi.Js,
+) -> @ffi.Js =
   #| (self_) => self_.withoutTransforms()
 
 ///|
-extern "js" fn ffi_svc_libsql_client_unsafe_(self_ : @ffi.Js, sql : @ffi.Js, params : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_libsql_client_unsafe_(
+  self_ : @ffi.Js,
+  sql : @ffi.Js,
+  params : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, sql, params) => self_.unsafe(sql, params)
 
 ///|
-extern "js" fn ffi_svc_libsql_client_literal(self_ : @ffi.Js, sql : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_libsql_client_literal(
+  self_ : @ffi.Js,
+  sql : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, sql) => self_.literal(sql)
 
 ///|
-extern "js" fn ffi_svc_libsql_client_in_(self_ : @ffi.Js, value : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_libsql_client_in_(
+  self_ : @ffi.Js,
+  value : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, value) => self_.in(value)
 
 ///|
-extern "js" fn ffi_svc_libsql_client_insert(self_ : @ffi.Js, value : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_libsql_client_insert(
+  self_ : @ffi.Js,
+  value : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, value) => self_.insert(value)
 
 ///|
-extern "js" fn ffi_svc_libsql_client_update(self_ : @ffi.Js, value : @ffi.Js, omit : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_libsql_client_update(
+  self_ : @ffi.Js,
+  value : @ffi.Js,
+  omit : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, value, omit) => self_.update(value, omit)
 
 ///|
-extern "js" fn ffi_svc_libsql_client_update_values(self_ : @ffi.Js, value : @ffi.Js, alias_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_libsql_client_update_values(
+  self_ : @ffi.Js,
+  value : @ffi.Js,
+  alias_ : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, value, arg_alias) => self_.updateValues(value, arg_alias)
 
 ///|
-extern "js" fn ffi_svc_libsql_client_and_(self_ : @ffi.Js, clauses : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_libsql_client_and_(
+  self_ : @ffi.Js,
+  clauses : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, clauses) => self_.and(clauses)
 
 ///|
-extern "js" fn ffi_svc_libsql_client_or_(self_ : @ffi.Js, clauses : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_libsql_client_or_(
+  self_ : @ffi.Js,
+  clauses : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, clauses) => self_.or(clauses)
 
 ///|
-extern "js" fn ffi_svc_libsql_client_csv(self_ : @ffi.Js, values : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_libsql_client_csv(
+  self_ : @ffi.Js,
+  values : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, values) => self_.csv(values)
 
 ///|
-extern "js" fn ffi_svc_libsql_client_join(self_ : @ffi.Js, literal : @ffi.Js, add_parens : @ffi.Js, fallback : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_libsql_client_join(
+  self_ : @ffi.Js,
+  literal : @ffi.Js,
+  add_parens : @ffi.Js,
+  fallback : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, literal, addParens, fallback) => self_.join(literal, addParens, fallback)
 
 ///|
-extern "js" fn ffi_svc_libsql_client_on_dialect(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_libsql_client_on_dialect(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, options) => self_.onDialect(options)
 
 ///|
-extern "js" fn ffi_svc_libsql_client_on_dialect_or_else(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_libsql_client_on_dialect_or_else(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, options) => self_.onDialectOrElse(options)
 
 ///|
-extern "js" fn ffi_svc_libsql_client_with_transaction(self_ : @ffi.Js, self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_libsql_client_with_transaction(
+  self_ : @ffi.Js,
+  self_ : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, arg_self) => self_.withTransaction(arg_self)
 
 ///|
-extern "js" fn ffi_svc_libsql_client_after_commit(self_ : @ffi.Js, effect : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_libsql_client_after_commit(
+  self_ : @ffi.Js,
+  effect : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, effect) => self_.afterCommit(effect)
 
 ///|
-extern "js" fn ffi_svc_libsql_client_reactive(self_ : @ffi.Js, keys : @ffi.Js, effect : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_libsql_client_reactive(
+  self_ : @ffi.Js,
+  keys : @ffi.Js,
+  effect : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactive(keys, effect)
 
 ///|
-extern "js" fn ffi_svc_libsql_client_reactive_mailbox(self_ : @ffi.Js, keys : @ffi.Js, effect : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_libsql_client_reactive_mailbox(
+  self_ : @ffi.Js,
+  keys : @ffi.Js,
+  effect : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactiveMailbox(keys, effect)
 
 ///|
@@ -233,19 +290,27 @@ extern "js" fn ffi_libsql_migrator_make_run(p_0 : @ffi.Js) -> @ffi.Js =
   #| (__0) => import("@effect/sql-libsql/LibsqlMigrator").then((m) => m.make(__0))
 
 ///|
-extern "js" fn ffi_libsql_migrator_from_glob_run(migrations : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_libsql_migrator_from_glob_run(
+  migrations : @ffi.Js,
+) -> @ffi.Js =
   #| (migrations) => import("@effect/sql-libsql/LibsqlMigrator").then((m) => m.fromGlob(migrations))
 
 ///|
-extern "js" fn ffi_libsql_migrator_from_babel_glob_run(migrations : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_libsql_migrator_from_babel_glob_run(
+  migrations : @ffi.Js,
+) -> @ffi.Js =
   #| (migrations) => import("@effect/sql-libsql/LibsqlMigrator").then((m) => m.fromBabelGlob(migrations))
 
 ///|
-extern "js" fn ffi_libsql_migrator_from_record_run(migrations : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_libsql_migrator_from_record_run(
+  migrations : @ffi.Js,
+) -> @ffi.Js =
   #| (migrations) => import("@effect/sql-libsql/LibsqlMigrator").then((m) => m.fromRecord(migrations))
 
 ///|
-extern "js" fn ffi_libsql_migrator_from_file_system_run(directory : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_libsql_migrator_from_file_system_run(
+  directory : @ffi.Js,
+) -> @ffi.Js =
   #| (directory) => import("@effect/sql-libsql/LibsqlMigrator").then((m) => m.fromFileSystem(directory))
 
 ///|
@@ -275,13 +340,19 @@ pub(open) trait HasLibsqlClient {
 }
 
 ///|
-pub impl HasLibsqlClient for @Effect.Provided[LibsqlClient] with fn libsql_client_cap(self) {
+pub impl HasLibsqlClient for @Effect.Provided[LibsqlClient] with fn libsql_client_cap(
+  self,
+) {
   self
 }
 
 ///|
 /// Retrieve `LibsqlClient` from the Effect environment.
-pub fn[E, R : HasLibsqlClient] libsql_client() -> @Effect.Effect[LibsqlClient, E, R] {
+pub fn[E, R : HasLibsqlClient] libsql_client() -> @Effect.Effect[
+  LibsqlClient,
+  E,
+  R,
+] {
   let _cap : (R) -> @Effect.Provided[LibsqlClient] = HasLibsqlClient::libsql_client_cap
   ignore(_cap)
   @Effect.service(HasLibsqlClient::libsql_client_cap)
@@ -289,14 +360,29 @@ pub fn[E, R : HasLibsqlClient] libsql_client() -> @Effect.Effect[LibsqlClient, E
 
 ///|
 /// `LibsqlClient.withoutTransforms`: Copy of the client without transformations.
-pub fn LibsqlClient::without_transforms(self : LibsqlClient) -> LibsqlClientWithoutTransformsOut {
+pub fn LibsqlClient::without_transforms(
+  self : LibsqlClient,
+) -> LibsqlClientWithoutTransformsOut {
   ffi_svc_libsql_client_without_transforms(@ffi.js(self)).cast()
 }
 
 ///|
 /// `LibsqlClient.unsafe`: Create unsafe SQL query
-pub fn[E, R] LibsqlClient::unsafe_(self : LibsqlClient, sql : String, params? : LibsqlClientUnsafeParams) -> @Effect.Effect[LibsqlClientUnsafeResult, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_libsql_client_unsafe_(@ffi.js(self), @ffi.js(sql), match params { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }))
+pub fn[E, R] LibsqlClient::unsafe_(
+  self : LibsqlClient,
+  sql : String,
+  params? : LibsqlClientUnsafeParams,
+) -> @Effect.Effect[LibsqlClientUnsafeResult, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_libsql_client_unsafe_(
+      @ffi.js(self),
+      @ffi.js(sql),
+      match params {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -307,156 +393,320 @@ pub fn LibsqlClient::literal(self : LibsqlClient, sql : String) -> Fragment {
 
 ///|
 /// `LibsqlClient.in`.
-pub fn LibsqlClient::in_(self : LibsqlClient, value : LibsqlClientInValue) -> ArrayHelper {
+pub fn LibsqlClient::in_(
+  self : LibsqlClient,
+  value : LibsqlClientInValue,
+) -> ArrayHelper {
   ffi_svc_libsql_client_in_(@ffi.js(self), @ffi.js(value)).cast()
 }
 
 ///|
 /// `LibsqlClient.insert`.
-pub fn LibsqlClient::insert(self : LibsqlClient, value : LibsqlClientInsertValue) -> RecordInsertHelper {
+pub fn LibsqlClient::insert(
+  self : LibsqlClient,
+  value : LibsqlClientInsertValue,
+) -> RecordInsertHelper {
   ffi_svc_libsql_client_insert(@ffi.js(self), @ffi.js(value)).cast()
 }
 
 ///|
 /// `LibsqlClient.update`: Update a single row
-pub fn LibsqlClient::update(self : LibsqlClient, value : @Schema.Unknown, omit? : LibsqlClientUpdateOmit) -> RecordUpdateHelperSingle {
-  ffi_svc_libsql_client_update(@ffi.js(self), @ffi.js(value), match omit { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn LibsqlClient::update(
+  self : LibsqlClient,
+  value : @Schema.Unknown,
+  omit? : LibsqlClientUpdateOmit,
+) -> RecordUpdateHelperSingle {
+  ffi_svc_libsql_client_update(
+    @ffi.js(self),
+    @ffi.js(value),
+    match omit {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `LibsqlClient.updateValues`: Update multiple rows.
-pub fn LibsqlClient::update_values(self : LibsqlClient, value : LibsqlClientUpdateValuesValue, alias_ : String) -> RecordUpdateHelper {
-  ffi_svc_libsql_client_update_values(@ffi.js(self), @ffi.js(value), @ffi.js(alias_)).cast()
+pub fn LibsqlClient::update_values(
+  self : LibsqlClient,
+  value : LibsqlClientUpdateValuesValue,
+  alias_ : String,
+) -> RecordUpdateHelper {
+  ffi_svc_libsql_client_update_values(
+    @ffi.js(self),
+    @ffi.js(value),
+    @ffi.js(alias_),
+  ).cast()
 }
 
 ///|
 /// `LibsqlClient.and`: Create an `AND` chain for a where clause
-pub fn LibsqlClient::and_(self : LibsqlClient, clauses : LibsqlClientAndClauses) -> Fragment {
+pub fn LibsqlClient::and_(
+  self : LibsqlClient,
+  clauses : LibsqlClientAndClauses,
+) -> Fragment {
   ffi_svc_libsql_client_and_(@ffi.js(self), @ffi.js(clauses)).cast()
 }
 
 ///|
 /// `LibsqlClient.or`: Create an `OR` chain for a where clause
-pub fn LibsqlClient::or_(self : LibsqlClient, clauses : LibsqlClientOrClauses) -> Fragment {
+pub fn LibsqlClient::or_(
+  self : LibsqlClient,
+  clauses : LibsqlClientOrClauses,
+) -> Fragment {
   ffi_svc_libsql_client_or_(@ffi.js(self), @ffi.js(clauses)).cast()
 }
 
 ///|
 /// `LibsqlClient.csv`: Create comma seperated values, with an optional prefix.
-pub fn LibsqlClient::csv(self : LibsqlClient, values : LibsqlClientCsvValues) -> Fragment {
+pub fn LibsqlClient::csv(
+  self : LibsqlClient,
+  values : LibsqlClientCsvValues,
+) -> Fragment {
   ffi_svc_libsql_client_csv(@ffi.js(self), @ffi.js(values)).cast()
 }
 
 ///|
 /// `LibsqlClient.join`.
-pub fn LibsqlClient::join(self : LibsqlClient, literal : String, add_parens? : Bool, fallback? : String) -> LibsqlClientJoinOut {
-  ffi_svc_libsql_client_join(@ffi.js(self), @ffi.js(literal), match add_parens { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }, match fallback { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn LibsqlClient::join(
+  self : LibsqlClient,
+  literal : String,
+  add_parens? : Bool,
+  fallback? : String,
+) -> LibsqlClientJoinOut {
+  ffi_svc_libsql_client_join(
+    @ffi.js(self),
+    @ffi.js(literal),
+    match add_parens {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+    match fallback {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `LibsqlClient.onDialect`.
-pub fn LibsqlClient::on_dialect(self : LibsqlClient, options : LibsqlClientOnDialectOptions) -> LibsqlClientOnDialectOut {
+pub fn LibsqlClient::on_dialect(
+  self : LibsqlClient,
+  options : LibsqlClientOnDialectOptions,
+) -> LibsqlClientOnDialectOut {
   ffi_svc_libsql_client_on_dialect(@ffi.js(self), @ffi.js(options)).cast()
 }
 
 ///|
 /// `LibsqlClient.onDialectOrElse`.
-pub fn LibsqlClient::on_dialect_or_else(self : LibsqlClient, options? : LibsqlClientOnDialectOrElseOptions) -> LibsqlClientOnDialectOrElseOut {
-  ffi_svc_libsql_client_on_dialect_or_else(@ffi.js(self), match options { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn LibsqlClient::on_dialect_or_else(
+  self : LibsqlClient,
+  options? : LibsqlClientOnDialectOrElseOptions,
+) -> LibsqlClientOnDialectOrElseOut {
+  ffi_svc_libsql_client_on_dialect_or_else(
+    @ffi.js(self),
+    match options {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `LibsqlClient.withTransaction`: With the given effect, ensure all sql queries are run in a transaction.
-pub fn[E, R] LibsqlClient::with_transaction(self : LibsqlClient, self_ : SqlLibsqlEffect) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_libsql_client_with_transaction(@ffi.js(self), @ffi.js(self_)))
+pub fn[E, R] LibsqlClient::with_transaction(
+  self : LibsqlClient,
+  self_ : SqlLibsqlEffect,
+) -> @Effect.Effect[@Schema.Unknown, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_libsql_client_with_transaction(@ffi.js(self), @ffi.js(self_)),
+  )
 }
 
 ///|
 /// `LibsqlClient.afterCommit`: Runs `effect` once the outermost transaction of this client commits, or
-pub fn[E, R] LibsqlClient::after_commit(self : LibsqlClient, effect : SqlLibsqlEffect) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_libsql_client_after_commit(@ffi.js(self), @ffi.js(effect)))
+pub fn[E, R] LibsqlClient::after_commit(
+  self : LibsqlClient,
+  effect : SqlLibsqlEffect,
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_libsql_client_after_commit(@ffi.js(self), @ffi.js(effect)),
+  )
 }
 
 ///|
 /// `LibsqlClient.reactive`: Use the Reactivity service to create a reactive query.
-pub fn LibsqlClient::reactive(self : LibsqlClient, keys : LibsqlClientReactiveKeys, effect : SqlLibsqlEffect) -> SqlLibsqlStream {
+pub fn LibsqlClient::reactive(
+  self : LibsqlClient,
+  keys : LibsqlClientReactiveKeys,
+  effect : SqlLibsqlEffect,
+) -> SqlLibsqlStream {
   ffi_svc_libsql_client_reactive(@ffi.js(self), @ffi.js(keys), @ffi.js(effect)).cast()
 }
 
 ///|
 /// `LibsqlClient.reactiveMailbox`: Use the Reactivity service to create a reactive
-pub fn[E, R : @Effect.HasScope] LibsqlClient::reactive_mailbox(self : LibsqlClient, keys : LibsqlClientReactiveMailboxKeys, effect : SqlLibsqlEffect) -> @Effect.Effect[Dequeue, E, R] {
+pub fn[E, R : @Effect.HasScope] LibsqlClient::reactive_mailbox(
+  self : LibsqlClient,
+  keys : LibsqlClientReactiveMailboxKeys,
+  effect : SqlLibsqlEffect,
+) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_svc_libsql_client_reactive_mailbox(@ffi.js(self), @ffi.js(keys), @ffi.js(effect)))
+  @Effect.unsafe_from_js(
+    ffi_svc_libsql_client_reactive_mailbox(
+      @ffi.js(self),
+      @ffi.js(keys),
+      @ffi.js(effect),
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-libsql/LibsqlClient.make`: Creates a scoped libSQL SQL client with transaction support. When given connection options it creates and closes the SDK client; when given `liveClient`, the caller retains ownership.
-pub fn[E, R : @Effect.HasScope] libsql_client_make(options : LibsqlClientConfig) -> @Effect.Effect[LibsqlClientMakeResult, E, R] {
+pub fn[E, R : @Effect.HasScope] libsql_client_make(
+  options : LibsqlClientConfig,
+) -> @Effect.Effect[LibsqlClientMakeResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_libsql_client_make_run(@ffi.js(options)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() { ffi_libsql_client_make_run(@ffi.js(options)) }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-libsql/LibsqlClient.layerConfig`: Creates a layer from a `Config`-wrapped libSQL client configuration, providing both `LibsqlClient` and `SqlClient`.
-pub fn[E, RIn] libsql_client_layer_config(config? : LibsqlClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_libsql_client_layer_config_load(match config { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) })
+pub fn[E, RIn] libsql_client_layer_config(
+  config? : LibsqlClientConfig,
+) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_libsql_client_layer_config_load(
+      match config {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    )
+  })
 }
 
 ///|
 /// `@effect/sql-libsql/LibsqlClient.layer`: Creates a layer from a concrete libSQL client configuration, providing both `LibsqlClient` and `SqlClient`.
-pub fn[E, RIn] libsql_client_layer(config : LibsqlClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_libsql_client_layer_load(@ffi.js(config)) })
+pub fn[E, RIn] libsql_client_layer(
+  config : LibsqlClientConfig,
+) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_libsql_client_layer_load(@ffi.js(config))
+  })
 }
 
 ///|
 /// `@effect/sql-libsql/LibsqlMigrator.make`: Creates a migrator that ensures the migrations table exists, runs pending
-pub fn[E, R] libsql_migrator_make(p_0? : LibsqlMigratorT0) -> @Effect.Effect[LibsqlMigratorMakeOut, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_libsql_migrator_make_run(match p_0 { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] libsql_migrator_make(
+  p_0? : LibsqlMigratorT0,
+) -> @Effect.Effect[LibsqlMigratorMakeOut, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_libsql_migrator_make_run(
+        match p_0 {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-libsql/LibsqlMigrator.fromGlob`: Creates a migration loader from a glob record of dynamic import functions,
-pub fn[E, R] libsql_migrator_from_glob(migrations : LibsqlMigratorMigrations) -> @Effect.Effect[LibsqlMigratorFromGlobResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_libsql_migrator_from_glob_run(@ffi.js(migrations)) }), fn(eff) { eff }))
+pub fn[E, R] libsql_migrator_from_glob(
+  migrations : LibsqlMigratorMigrations,
+) -> @Effect.Effect[LibsqlMigratorFromGlobResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_libsql_migrator_from_glob_run(@ffi.js(migrations))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-libsql/LibsqlMigrator.fromBabelGlob`: Creates a migration loader from a Babel-style glob record, parsing keys such
-pub fn[E, R] libsql_migrator_from_babel_glob(migrations : LibsqlMigratorMigrations) -> @Effect.Effect[LibsqlMigratorFromBabelGlobResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_libsql_migrator_from_babel_glob_run(@ffi.js(migrations)) }), fn(eff) { eff }))
+pub fn[E, R] libsql_migrator_from_babel_glob(
+  migrations : LibsqlMigratorMigrations,
+) -> @Effect.Effect[LibsqlMigratorFromBabelGlobResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_libsql_migrator_from_babel_glob_run(@ffi.js(migrations))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-libsql/LibsqlMigrator.fromRecord`: Creates a migration loader from a record of migration effects keyed by
-pub fn[E, R] libsql_migrator_from_record(migrations : LibsqlMigratorMigrations) -> @Effect.Effect[LibsqlMigratorFromRecordResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_libsql_migrator_from_record_run(@ffi.js(migrations)) }), fn(eff) { eff }))
+pub fn[E, R] libsql_migrator_from_record(
+  migrations : LibsqlMigratorMigrations,
+) -> @Effect.Effect[LibsqlMigratorFromRecordResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_libsql_migrator_from_record_run(@ffi.js(migrations))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-libsql/LibsqlMigrator.fromFileSystem`.
-pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] libsql_migrator_from_file_system(directory : String) -> @Effect.Effect[LibsqlMigratorFromFileSystemResult, E, R] {
+pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] libsql_migrator_from_file_system(
+  directory : String,
+) -> @Effect.Effect[LibsqlMigratorFromFileSystemResult, E, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   let _cap_path : (R) -> @Effect.Provided[@Path.Path] = @Path.HasPath::path_cap
   ignore(_cap_path)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_libsql_migrator_from_file_system_run(@ffi.js(directory)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_libsql_migrator_from_file_system_run(@ffi.js(directory))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-libsql/LibsqlMigrator.run`: Runs SQL migrations using the configured `SqlClient`, returning the migrations that were applied.
-pub fn[E, R : @Sql.HasSqlClient] libsql_migrator_run(options : MigratorOptions) -> @Effect.Effect[LibsqlMigratorRunResult, E, R] {
+pub fn[E, R : @Sql.HasSqlClient] libsql_migrator_run(
+  options : MigratorOptions,
+) -> @Effect.Effect[LibsqlMigratorRunResult, E, R] {
   let _cap_sql_client : (R) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_libsql_migrator_run_run(@ffi.js(options)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() { ffi_libsql_migrator_run_run(@ffi.js(options)) }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-libsql/LibsqlMigrator.layer`: Creates a layer that runs the configured SQL migrations during layer construction.
-pub fn[E, RIn : @Sql.HasSqlClient] libsql_migrator_layer(options : MigratorOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+pub fn[E, RIn : @Sql.HasSqlClient] libsql_migrator_layer(
+  options : MigratorOptions,
+) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_sql_client : (RIn) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_libsql_migrator_layer_load(@ffi.js(options)) })
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_libsql_migrator_layer_load(@ffi.js(options))
+  })
 }

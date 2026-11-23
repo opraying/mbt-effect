@@ -24,13 +24,15 @@ Sibling conventions (flake, one unified script, forced recipes, 0-warning check)
 | `Cli/`, `Encoding/`, `Crypto/`, `Socket/` | `Flag`, `Argument`, `Command`; `Base64`, `Base64Url`, `Hex`, `Toml`, `Yaml`, `Ini`, `Json5`, `Jsonc`, `Csv`, streaming `Ndjson`, `Sse`; WebCrypto `Digest`/`Mac`/`Aead`/`Signature`/`SecureRandom` + schema-typed JOSE `Jwt`/`Jwk`; duplex `Socket` & `WebSocketConstructor` |
 | `GraphQL/`, `Protobuf/`, `Data/`, `Testing/` | Schema-typed GraphQL `Operation`/`Subscription`/`GraphQLGroup`/`GraphQLClient`/`GraphQLProtocol`/`Resolver`; binary `ProtobufWriter`/`ProtobufReader`/`DescriptorRegistry`/`ProtobufMessage`; RFC 6902 `JsonPatch`, RFC 6901 `JsonPointer`, `Cron`, `SemVer`/`SemVerRange`, `DateTime` (`Utc`, `Zoned`, `TimeZone`); schema-driven `Arbitrary`, `TestConsole`, `DevTools` |
 | `Providers/` | `Redacted[T]`, `Stdio`, `Terminal`, `PlatformServices`, `otlp_json_layer`, and zero-glue `Layer::unsafe_from_promise` adapters for `@effect/platform-node`, `@effect/platform-bun`, `@effect/sql-sqlite-*`, `@effect/ai-openai*`, `@effect/ai-anthropic` |
+| `Chat/`, `Net/`, `Workers/` | Expanded `effect/*` subpath domains (`effect/chat/*`, `effect/net/*`, `effect/workers/*`) completing 26/26 `effect@4.1.5` domain coverage |
+| `Platform*/`, `OpenTelemetry/`, `Vitest/`, `Atom{React,Solid,Vue}/`, `Sql*/`, `Ai*/` | All 24 official `@effect/*@4.1.5` ecosystem packages generated via `tsrs` semantic IR (`gen-effect.mjs`, lazy dynamic `import()`) + curated typed config/layer builders |
 | `Async/` | `wait`, `wait_on`, `from_async`, `ready`, `dispose`: the only package that imports `moonbitlang/async` |
 | `Interop/` | `TaggedError`, `tagged` / `tagged_plain`, `JsError`, `decode_error` / `encode_error`: only for MoonBit modules called from TypeScript |
 | `examples/app/`, `examples/workbench/` | 100% MoonBit applications (`app`: notes; `workbench`: 16-package Holt full-stack rehearsal); `expected.txt` is their verified output on Node and bare 4-global Hermes VM |
 | `examples/module/` | MoonBit module → `dist/settings.js` + `dist/settings.d.ts` (12 multi-service exports); `consumer.ts` is the only hand-written TypeScript in the repo |
 | `tests/inference/` | `prelude.mbt` + `cases/*.mbt`, each with an `// expect:` header |
 | `tests/schema_derive/`, `tests/infer-env/` | fixtures of `gen-schema` and of the infer-env self-test |
-| `scripts/` | `effect-build.sh`, `ci.sh`, `gen-schema.mjs`, `gen-mbt.mjs`, `gen-dts.mjs`, `infer-env.mjs`, `check-inference.mjs`, `check-infer-env.mjs`, `check-bundle.mjs` |
+| `scripts/` | `effect-build.sh`, `ci.sh`, `tsrs-ir.mjs`, `gen-effect.mjs`, `effect-manifest.mjs`, `gen-schema.mjs`, `gen-mbt.mjs`, `gen-dts.mjs`, `infer-env.mjs`, `check-inference.mjs`, `check-infer-env.mjs`, `check-bundle.mjs`, `check-parity.mjs` |
 
 ## Invariants
 
@@ -46,7 +48,7 @@ Sibling conventions (flake, one unified script, forced recipes, 0-warning check)
 - **Type parameters that nothing constrains default to `Unit` with a warning.** A public function must not leave a parameter free in its *arguments* (that is why `Schema` has two parameters and `SchemaWith` is a separate type).
 - **`let`-bound handles are monomorphic.** A layer, a schedule or a schema used at more than one type is a function. Atoms are the exception by nature: they are identities, define each once.
 - **`gen` needs an expected type or a first bind with a concrete `E`.** Chain after a `gen` block with `|>`; a method chain and an un-annotated `let` do not infer. `e |> @Async.wait catch { … }` is ambiguous (warning 0051): write `@Async.wait(e) catch { … }`.
-- **`gen` body: only `g.bind*` may suspend.** A body is abandoned on interruption like a JS generator: resources go through `acquire_release` + `scoped`.
+- **`gen` body: only `eff.bind*` / `g.bind*` may suspend.** Prefer postfix style (`eff.bind(g)` / `eff.bind_other(g) catch { ... }` / `eff.bind_ok(g)` / `eff.bind_map(g, f)`). A body is abandoned on interruption like a JS generator: resources go through `acquire_release` + `scoped`.
 - **Never type a raw `Pull` or an endable `Queue.take` as `Effect[A, E, R]`** (the end is a `Cause.Done` in the failure channel): `Stream::to_pull` and `Queue::take` return options built in MoonBit.
 - **Options that cross the boundary are built and read by MoonBit code** (`Double?` is boxed, `Int?` is not). `Schema` fields, `nullable`, `to_pull` all do this; an extern may take `Bool?` / `Int?` / `String?` / `FixedArray[T]?` (value or undefined) and nothing else optional.
 - **A record schema is `Struct` + `decodeTo(declare(guard), transform)`.** In a union the `declare` guard of each member is what lets Effect pick the member when encoding, and it is also asked about `null` / `undefined`: keep the nullish check in `record`.
@@ -66,7 +68,7 @@ Sibling conventions (flake, one unified script, forced recipes, 0-warning check)
 | R2 | Runtime behaviour | `./scripts/effect-build.sh test` (`test --release` when the JS shape of values matters) |
 | R3 | A change to public signatures | `./scripts/effect-build.sh inference`; a changed outcome means editing the case **and** DESIGN.md |
 | R4 | Missing / superfluous `R` bounds in app code | `./scripts/effect-build.sh infer-env [--prune] [--structs] [path]` |
-| R5 | A `/// @schema` type, `gen-schema.mjs`, `gen-mbt.mjs` or the `effect` version changed | `./scripts/effect-build.sh generated` (CI runs it with `--check`) |
+| R5 | A `/// @schema` type, `gen-schema.mjs`, `gen-mbt.mjs`, `gen-effect.mjs` or the `effect` version changed | `./scripts/effect-build.sh generated` (CI runs it with `--check`) |
 | R6 | Anything under `examples/`, or `gen-dts.mjs` | `./scripts/effect-build.sh example`; if the app's output changed on purpose, update `examples/app/expected.txt` from a reviewed run |
 | R7 | Anything that reaches `examples/app` (most library code) | `./scripts/effect-build.sh hermes` |
 | R8 | `scripts/infer-env.mjs` changed | `./scripts/effect-build.sh check-infer-env` (`--update` after reviewing the diff) |

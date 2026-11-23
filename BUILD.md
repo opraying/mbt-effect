@@ -6,7 +6,7 @@ Architecture invariants and "Do not" rules live in [`AGENTS.md`](AGENTS.md); the
 ## 1. Prerequisites & Environment
 
 - **MoonBit toolchain (`moon` / `moonc` v0.10.20)** and **Node.js (>= 22)**: provided reproducibly by `flake.nix`.
-- **npm runtime & AST dependencies** (`effect@4.1.5`, `typescript@7.x`, `rolldown`): installed locally into `node_modules/`.
+- **npm runtime & AST dependencies** (`effect@4.1.5`, `typescript@7.x`, `tsrs@7.1.0-beta.tsrs4`, `@effect/*@4.1.5`, `rolldown`): installed locally into `node_modules/`.
 - **Hermes bytecode compiler (`hermesc`, optional)**: resolved in order from `$HERMESC`, `$HERMES_KIT_DIR/bin/hermesc`, or `PATH`. When absent, `./scripts/effect-build.sh hermes` still bundles and executes the bare-VM 4-global check (`console`, `setTimeout`, `TextEncoder`, `TextDecoder`) and skips only the `.hbc` emission step.
 
 ```bash
@@ -33,7 +33,8 @@ All developer workflows go through `./scripts/effect-build.sh`. Never loop `moon
 | `./scripts/effect-build.sh check-infer-env [--update]` | Self-test `infer-env` on `tests/infer-env`. |
 | `./scripts/effect-build.sh gen-schema <pkg-dir> [--check]` | Derive `<pkg-dir>/schemas.generated.mbt` from `/// @schema` structs and enums. |
 | `./scripts/effect-build.sh gen-mbt <spec> <out> ...` | Generate MoonBit service bindings from an `effect/*` `.d.ts` + `.js` module. |
-| `./scripts/effect-build.sh generated [--check]` | Regenerate (or verify up-to-date) all checked-in `*.generated.mbt` files. |
+| `./scripts/effect-build.sh inspect <filter...>` | Dump `tsrs`-resolved TypeScript IR (`A`, `E`, `R`, `Layer`, `Context.Service`) for matching `effect/*` / `@effect/*` modules. |
+| `./scripts/effect-build.sh generated [--check]` | Regenerate (or verify up-to-date) all checked-in `*.generated.mbt` files (`gen-mbt` + `gen-effect` + `gen-schema`). |
 | `./scripts/effect-build.sh dts <pkg-dir> <out.d.ts>` | Emit a zero-`any` `.d.ts` declaration file for a MoonBit package with `link.js.exports`. |
 | `./scripts/effect-build.sh example` | Build and verify `examples/app` + `examples/workbench` on Node, and `examples/module` (`settings.js` + `settings.d.ts`) under `node` and `tsc`. |
 | `./scripts/effect-build.sh hermes` | Bundle `examples/app` and `examples/workbench` with `rolldown`, run each in a bare 4-global `vm` context, and compile to Hermes bytecode v100 (`.hbc`). |
@@ -201,14 +202,16 @@ Use `@Effect.Duration::parse(s)` or `@Effect.Duration::from_iso(iso)` when parsi
 
 ### 4.3 Direct-Style `@Effect.gen` Helpers
 
-Inside `@Effect.gen(g => { ... })`:
-- `g.bind(eff)` — suspend on `Effect[A, E, R]` with matching `E` and `R`.
-- `g.bind_ok(infallible_eff)` — bind `Effect[A, NoError, R]` (`noraise` in any `Gen[E, R]`).
-- `g.bind_map(eff, e => MyErr(e))` — adapt `E2 -> E` inline for closed `suberror` unions.
+Inside `@Effect.gen(g => { ... })`, prefer the postfix `.bind*` family so long combinator chains read left-to-right and pair cleanly with native `catch`:
+- `eff.bind(g)` (or prefix `g.bind(eff)`, or `eff[g]` / `eff.yield_(g)`, or `eff |> @Effect.yield_in(g)`) — suspend on `Effect[A, E, R]` with matching `E` and `R`.
+- `eff.bind_other(g) catch { MyErr(x~) => ... }` — suspend on heterogeneous error `E2`, handled inline via exhaustive MoonBit pattern matching.
+- `eff.bind_ok(g)` — bind infallible `Effect[A, NoError, R]` (`noraise` in any `Gen[E, R]`).
+- `eff.bind_map(g, e => MyErr(e))` — adapt `E2 -> E` inline for closed `suberror` unions.
 - `g.widen(eff)` — bind any `Effect[A, E2, R]` (`E2 : Error`) inside `Gen[Error, R]` without `fn(e) -> Error { e }`.
 - `g.try_sync(() => parse(raw), e => BadInput(e))` — run synchronous `() -> A raise E2` inside `Gen[E, R]`.
 - `g.try_widen(() => parse(raw))` — run synchronous `() -> A raise E2` inside `Gen[Error, R]`, widening `E2` to `Error` automatically.
 - `g.unwrap_result(res)` / `g.unwrap_option(opt, () => NotFound)` — lift `Result[A, E]` or `A?` into the `gen` error channel.
+- Outside `gen` (pipeline recovery): `eff.catch_all_succeed(e => "\{e.kind()}:...")` converts any `E` to pure `A` with field getters on `GraphQLError`, `AiError`, `HttpClientError`, `SqlError`, `PlatformError`, `KeyValueStoreError`, `PropertyFailure`, etc.
 
 ### 4.4 Single-Service `Provided[S]` vs Multi-Service Environments
 

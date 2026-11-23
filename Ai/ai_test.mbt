@@ -85,15 +85,15 @@ async test "Ai: Prompt, Tool + Toolkit execution, structured generate_object, an
     Error,
     AgentEnv,
   ] = @Effect.gen(g => {
-    let r1 = g.bind(@Ai.generate_text_with_tools(prompt, toolkit~))
-    let obj = g.bind(
-      @Ai.generate_object(@Ai.Prompt::from_text("json"), schema=summary_schema),
-    )
-    let chunks = g.bind(
-      @Ai.stream_text(@Ai.Prompt::from_text("greet"))
+    let r1 = @Ai.generate_text_with_tools(prompt, toolkit~).bind(g)
+    let obj = @Ai.generate_object(
+      @Ai.Prompt::from_text("json"),
+      schema=summary_schema,
+    ).bind(g)
+    let chunks = @Ai.stream_text(@Ai.Prompt::from_text("greet"))
       .map_error(fn(e) -> Error { e })
-      .run_collect(),
-    )
+      .run_collect()
+      .bind(g)
     (r1.text, obj.answer, chunks)
   })
 
@@ -145,20 +145,17 @@ async test "multi-turn Chat json persistence and EmbeddingModel batching" {
     Error,
     ChatEmbEnv,
   ] = @Effect.gen(g => {
-    let chat = g.bind(@Ai.Chat::empty())
-    let r1 = g.bind_map(chat.generate_text(@Ai.Prompt::from_text("hi")), fn(
-      e,
-    ) -> Error {
-      e
-    })
-    let saved = g.bind(chat.export_json())
-    let restored = g.bind(@Ai.Chat::from_json(saved))
-    let r2 = g.bind_map(
-      restored.generate_text(@Ai.Prompt::from_text("again")),
-      fn(e) -> Error { e },
-    )
-    let v1 = g.bind_map(@Ai.embed("holt"), fn(e) -> Error { e })
-    let (_vs, toks) = g.bind_map(@Ai.embed_many(["a", "bb"]), fn(e) -> Error {
+    let chat = @Ai.Chat::empty().bind(g)
+    let r1 = chat
+      .generate_text(@Ai.Prompt::from_text("hi"))
+      .bind_map(g, fn(e) -> Error { e })
+    let saved = chat.export_json().bind(g)
+    let restored = @Ai.Chat::from_json(saved).bind(g)
+    let r2 = restored
+      .generate_text(@Ai.Prompt::from_text("again"))
+      .bind_map(g, fn(e) -> Error { e })
+    let v1 = @Ai.embed("holt").bind_map(g, fn(e) -> Error { e })
+    let (_vs, toks) = @Ai.embed_many(["a", "bb"]).bind_map(g, fn(e) -> Error {
       e
     })
     (r1.text, r2.text, v1, toks)

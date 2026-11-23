@@ -34,8 +34,8 @@ test "SqlClickhouse: typed layer_url and layer_url_timeout construct lazily and 
     @Sql.SqlError,
     @Effect.Provided[@Sql.SqlClient],
   ] = @Effect.gen(g => {
-    let sql = g.bind(@Sql.sql_client())
-    g.bind(sql.query("SELECT 1"))
+    let sql = @Sql.sql_client().bind(g)
+    sql.query("SELECT 1").bind(g)
   })
   let _d1 : @Effect.Effect[Array[@Sql.Row], @Sql.SqlError, @Effect.NoEnv] = prog.provide_layer(
     l1,

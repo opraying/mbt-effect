@@ -39,7 +39,7 @@ async test "Sql: SqlClient parameterized queries, transactions + rollback, and S
   )
 
   let prog : @Effect.Effect[(String, Bool), Error, @Sql.SqlClientEnv] = @Effect.gen(g => {
-      let sql = g.bind(@Sql.sql_client())
+      let sql = @Sql.sql_client().bind(g)
       let find_users = @Sql.find_all(
         request=@Schema.int(),
         result=user_schema,
@@ -49,8 +49,8 @@ async test "Sql: SqlClient parameterized queries, transactions + rollback, and S
           ])
         },
       )
-      let users = g.bind(sql.with_transaction_widen(find_users(2)))
-      let tx_fail = g.bind(sql.with_transaction(sql.execute("FAIL_ME")).exit())
+      let users = sql.with_transaction_widen(find_users(2)).bind(g)
+      let tx_fail = sql.with_transaction(sql.execute("FAIL_ME")).exit().bind(g)
       let rolled_back = tx_fail is Failure(Fail(@Sql.SqlError(..)))
       (users[0].name, rolled_back)
     },
@@ -88,22 +88,19 @@ async test "Sql: ToSqlParam query_with/execute_with/stream_with, Row indexing, a
     @Sql.SqlError,
     @Effect.Provided[@Sql.SqlClient],
   ] = @Effect.gen(g => {
-    let sql = g.bind(@Sql.sql_client())
-    g.bind(
-      sql.execute_with("INSERT INTO items VALUES (?, ?, ?, ?, ?, ?, ?)", [
-        7, 9007199254740993L, 9.5, true, "moonbit", b"\xca\xfe", opt_missing,
-      ]),
-    )
-    let _streamed = g.bind(
-      sql
+    let sql = @Sql.sql_client().bind(g)
+    sql
+    .execute_with("INSERT INTO items VALUES (?, ?, ?, ?, ?, ?, ?)", [
+      7, 9007199254740993L, 9.5, true, "moonbit", b"\xca\xfe", opt_missing,
+    ])
+    .bind(g)
+    let _streamed = sql
       .stream_with("SELECT * FROM items WHERE note = ?", [opt_note])
-      .run_collect(),
-    )
-    g.bind(
-      sql.query_with("SELECT * FROM items WHERE id = ? AND note = ?", [
-        7, opt_note,
-      ]),
-    )
+      .run_collect()
+      .bind(g)
+    sql
+    .query_with("SELECT * FROM items WHERE id = ? AND note = ?", [7, opt_note])
+    .bind(g)
   })
 
   let rows = prog.provide_layer(raw_layer) |> @Async.wait

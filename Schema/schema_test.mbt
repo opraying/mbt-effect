@@ -170,12 +170,9 @@ suberror AppError {
 ///|
 test "decode inside a gen block: SchemaError adapted with bind_map" {
   let e : @Effect.Effect[String, AppError, @Effect.NoEnv] = @Effect.gen(g => {
-    let user = g.bind_map(
-      @Schema.from_json_string(user_schema()).decode(
-        "{\"id\":7,\"name\":\"Mo\"}",
-      ),
-      e => Bad(e.to_string()),
-    )
+    let user = @Schema.from_json_string(user_schema())
+      .decode("{\"id\":7,\"name\":\"Mo\"}")
+      .bind_map(g, e => Bad(e.to_string()))
     user.name
   })
   assert_eq(e.run_sync(), "Mo")

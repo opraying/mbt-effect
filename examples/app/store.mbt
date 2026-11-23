@@ -37,26 +37,24 @@ fn[R : @FileSystem.HasFileSystem + @Effect.HasScope] open_store(
   log : (String) -> Unit,
 ) -> @Effect.Effect[Store, AppError, R] {
   @Effect.gen(g => {
-    let fs = g.bind(@FileSystem.file_system())
+    let fs = @FileSystem.file_system().bind(g)
     let lock = dir + "/session.lock"
-    g.bind(
-      @Effect.acquire_release(
+    @Effect.acquire_release(
+      fs
+      .make_directory(dir, recursive=true)
+      .flat_map(_ => fs.write_file_string(lock, "open"))
+      .map_error(storage)
+      .map(_ => {
+        log("session: opened, lock taken")
+        Store::{ dir, busy, attempts: 0, }
+      }),
+      fn(_) {
         fs
-        .make_directory(dir, recursive=true)
-        .flat_map(_ => fs.write_file_string(lock, "open"))
-        .map_error(storage)
-        .map(_ => {
-          log("session: opened, lock taken")
-          Store::{ dir, busy, attempts: 0, }
-        }),
-        fn(_) {
-          fs
-          .remove(lock, force=true)
-          .catch_(fn(_) { @Effect.succeed(()) })
-          .map(_ => log("session: closed, lock released"))
-        },
-      ),
-    )
+        .remove(lock, force=true)
+        .or_else_succeed(fn() { () })
+        .map(_ => log("session: closed, lock released"))
+      },
+    ).bind(g)
   })
 }
 
@@ -66,14 +64,14 @@ fn[R : @FileSystem.HasFileSystem] Store::load(
 ) -> @Effect.Effect[Saved, AppError, R] {
   let path = self.dir + "/notes.json"
   @Effect.gen(g => {
-    let fs = g.bind(@FileSystem.file_system())
-    if !g.bind_map(fs.exists(path), storage) {
+    let fs = @FileSystem.file_system().bind(g)
+    if !fs.exists(path).bind_map(g, storage) {
       return Saved::{ version: 1, filter: All, notes: [], }
     }
-    let text = g.bind_map(fs.read_file_string(path), storage)
-    g.bind_map(@Schema.from_json_string(saved_schema()).decode(text), e => {
-      Corrupt(e.to_string())
-    })
+    let text = fs.read_file_string(path).bind_map(g, storage)
+    @Schema.from_json_string(saved_schema())
+    .decode(text)
+    .bind_map(g, e => Corrupt(e.to_string()))
   })
 }
 
@@ -90,13 +88,12 @@ fn[R : @FileSystem.HasFileSystem] Store::save(
       self.busy -= 1
       raise Busy
     }
-    let fs = g.bind(@FileSystem.file_system())
-    let text = g.bind_map(
-      @Schema.from_json_string(saved_schema()).encode(saved),
-      e => Corrupt(e.to_string()),
-    )
-    g.bind_map(fs.write_file_string(path + ".tmp", text), storage)
-    g.bind_map(fs.rename(path + ".tmp", path), storage)
+    let fs = @FileSystem.file_system().bind(g)
+    let text = @Schema.from_json_string(saved_schema())
+      .encode(saved)
+      .bind_map(g, e => Corrupt(e.to_string()))
+    fs.write_file_string(path + ".tmp", text).bind_map(g, storage)
+    fs.rename(path + ".tmp", path).bind_map(g, storage)
   })
 }
 
@@ -105,15 +102,13 @@ fn[R : @FileSystem.HasFileSystem] Store::journal(
   self : Store,
 ) -> @Effect.Effect[Array[Change], AppError, R] {
   @Effect.gen(g => {
-    let fs = g.bind(@FileSystem.file_system())
-    let text = g.bind_map(
-      fs.read_file_string(self.dir + "/journal.json"),
-      storage,
-    )
-    g.bind_map(
-      @Schema.from_json_string(@Schema.array_of(change_schema())).decode(text),
-      e => Corrupt(e.to_string()),
-    )
+    let fs = @FileSystem.file_system().bind(g)
+    let text = fs
+      .read_file_string(self.dir + "/journal.json")
+      .bind_map(g, storage)
+    @Schema.from_json_string(@Schema.array_of(change_schema()))
+    .decode(text)
+    .bind_map(g, e => Corrupt(e.to_string()))
   })
 }
 

@@ -58,19 +58,19 @@ async test "Rpc: typed unary & streaming procedures over Schema codecs via RpcTe
     Error,
     TestRpcEnv,
   ] = @Effect.gen(g => {
-    let client = g.bind(@Rpc.RpcClient::make_test(group))
-    let ok_res = g.bind(client.call_result(get_user, 7))
+    let client = @Rpc.RpcClient::make_test(group).bind(g)
+    let ok_res = client.call_result(get_user, 7).bind(g)
     let ok_user = match ok_res {
       Ok(u) => u
       Err(_) => "unexpected"
     }
-    let err_res = g.bind(client.call_result(get_user, -1))
+    let err_res = client.call_result(get_user, -1).bind(g)
     let err_user = match err_res {
       Err(@Rpc.Domain(msg)) => msg
       Err(@Rpc.Transport(msg)) => msg
       Ok(u) => u
     }
-    let streamed = g.bind(client.call_stream(count_up, 4).run_collect())
+    let streamed = client.call_stream(count_up, 4).run_collect().bind(g)
     (ok_user, err_user, streamed)
   })
   let runnable = session

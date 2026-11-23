@@ -34,8 +34,8 @@ async test "SqlD1: typed layer_db executes queries against mock D1Database and d
     @Sql.SqlError,
     @Effect.Provided[@Sql.SqlClient],
   ] = @Effect.gen(g => {
-    let sql = g.bind(@Sql.sql_client())
-    let rows = g.bind(sql.query_with("SELECT ? AS x", [42]))
+    let sql = @Sql.sql_client().bind(g)
+    let rows = sql.query_with("SELECT ? AS x", [42]).bind(g)
     (rows[0].string("sql"), rows[0].int("count"))
   })
   assert_eq(prog.provide_layer(layer) |> @Async.wait, ("SELECT ? AS x", 1))

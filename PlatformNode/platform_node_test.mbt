@@ -5,12 +5,12 @@ async test "PlatformNode: path_layer resolves paths and converts file URLs on No
     @FileSystem.PlatformError,
     @Effect.Provided[@Path.Path],
   ] = @Effect.gen(g => {
-    let p = g.bind(@Path.path())
+    let p = @Path.path().bind(g)
     let joined = p.join(["tmp", "a", "..", "b.txt"])
     let dir = p.dirname("/a/b/c.txt")
     let base = p.basename("/a/b/c.txt", suffix=".txt")
-    let url = g.bind(p.to_file_url("/tmp/hello world.txt"))
-    let roundtrip = g.bind(p.from_file_url(url))
+    let url = p.to_file_url("/tmp/hello world.txt").bind(g)
+    let roundtrip = p.from_file_url(url).bind(g)
     [joined, dir, base, roundtrip]
   })
   let res = program.provide_layer(@PlatformNode.path_layer()) |> @Async.wait
@@ -24,16 +24,16 @@ async test "PlatformNode: fs_path_layer writes, reads, stats, and removes temp f
     @FileSystem.PlatformError,
     @PlatformNode.FsPathEnv,
   ] = @Effect.gen(g => {
-    let fs = g.bind(@FileSystem.file_system())
-    let p = g.bind(@Path.path())
-    let tmp_dir = g.bind(fs.make_temp_directory(prefix="mbt-plat-node-"))
+    let fs = @FileSystem.file_system().bind(g)
+    let p = @Path.path().bind(g)
+    let tmp_dir = fs.make_temp_directory(prefix="mbt-plat-node-").bind(g)
     let file_path = p.join([tmp_dir, "hello.txt"])
-    g.bind(fs.write_file_string(file_path, "hello node ✓"))
-    let exists = g.bind(fs.exists(file_path))
-    let content = g.bind(fs.read_file_string(file_path))
-    let info = g.bind(fs.stat(file_path))
-    let entries = g.bind(fs.read_directory(tmp_dir))
-    g.bind(fs.remove(tmp_dir, recursive=true, force=true))
+    fs.write_file_string(file_path, "hello node ✓").bind(g)
+    let exists = fs.exists(file_path).bind(g)
+    let content = fs.read_file_string(file_path).bind(g)
+    let info = fs.stat(file_path).bind(g)
+    let entries = fs.read_directory(tmp_dir).bind(g)
+    fs.remove(tmp_dir, recursive=true, force=true).bind(g)
     (exists, content, info.is_file(), Array::from_fixed_array(entries))
   })
   let (exists, content, is_file, entries) = program.provide_layer(
@@ -53,12 +53,12 @@ async test "PlatformNode: node_services_layer provides PlatformServices bundle o
     @FileSystem.PlatformError,
     @Providers.PlatformServices,
   ] = @Effect.gen(g => {
-    let fs = g.bind(@FileSystem.file_system())
-    let p = g.bind(@Path.path())
-    let _spawner = g.bind(@Process.child_process_spawner())
-    let io = g.bind(@Providers.stdio())
-    let args : Array[String] = g.bind(io.args().map_error(fn(e) { e }))
-    let cwd_exists = g.bind(fs.exists("."))
+    let fs = @FileSystem.file_system().bind(g)
+    let p = @Path.path().bind(g)
+    let _spawner = @Process.child_process_spawner().bind(g)
+    let io = @Providers.stdio().bind(g)
+    let args : Array[String] = io.args().map_error(fn(e) { e }).bind(g)
+    let cwd_exists = fs.exists(".").bind(g)
     (p.sep(), cwd_exists, args.length())
   })
   let (sep, cwd_exists, argc) = program.provide_layer(
@@ -77,8 +77,8 @@ async test "PlatformNode: crypto_services_layer computes SHA-256 and random byte
     @Crypto.CryptoError,
     @Crypto.CryptoServices,
   ] = @Effect.gen(g => {
-    let hex = g.bind(@Crypto.sha256_hex(b"hello"))
-    let rnd = g.bind(@Crypto.random_bytes(16))
+    let hex = @Crypto.sha256_hex(b"hello").bind(g)
+    let rnd = @Crypto.random_bytes(16).bind(g)
     (hex, rnd.length())
   })
   let (hex, rnd_len) = program.provide_layer(

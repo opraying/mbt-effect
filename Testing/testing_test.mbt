@@ -128,13 +128,13 @@ test "Testing: synchronous with_test_console isolates captured log and error lin
     @Effect.NoError,
     @Effect.NoEnv,
   ] = @Effect.gen(g => {
-      g.bind(@Testing.console_log("first"))
-      g.bind(@Testing.console_log("second"))
-      g.bind(@Testing.console_error("boom"))
-      g.bind(@Testing.console_warn("careful"))
-      let logs = g.bind(@Testing.log_lines())
-      let errs = g.bind(@Testing.error_lines())
-      let warns = g.bind(@Testing.warn_lines())
+      @Testing.console_log("first").bind(g)
+      @Testing.console_log("second").bind(g)
+      @Testing.console_error("boom").bind(g)
+      @Testing.console_warn("careful").bind(g)
+      let logs = @Testing.log_lines().bind(g)
+      let errs = @Testing.error_lines().bind(g)
+      let warns = @Testing.warn_lines().bind(g)
       (logs, errs, warns)
     })
     |> @Testing.with_test_console
@@ -151,10 +151,10 @@ async test "Testing: test_console_layer_async and DevTools socket/websocket laye
     @Effect.NoError,
     @Effect.NoEnv,
   ] = @Effect.gen(g => {
-    g.bind(@Testing.console_log("layer-log"))
-    g.bind(@Testing.console_error("layer-err"))
-    let logs = g.bind(@Testing.log_lines())
-    let errs = g.bind(@Testing.error_lines())
+    @Testing.console_log("layer-log").bind(g)
+    @Testing.console_error("layer-err").bind(g)
+    let logs = @Testing.log_lines().bind(g)
+    let errs = @Testing.error_lines().bind(g)
     (logs, errs)
   })
   let async_tc = async_tc_inner.provide_layer(

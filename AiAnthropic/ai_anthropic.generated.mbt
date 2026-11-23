@@ -149,15 +149,24 @@ pub type Tag
 pub type With
 
 ///|
-extern "js" fn ffi_svc_anthropic_client_stream_request(self_ : @ffi.Js, schema : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_anthropic_client_stream_request(
+  self_ : @ffi.Js,
+  schema : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, schema) => self_.streamRequest(schema)
 
 ///|
-extern "js" fn ffi_svc_anthropic_client_create_message(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_anthropic_client_create_message(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, options) => self_.createMessage(options)
 
 ///|
-extern "js" fn ffi_svc_anthropic_client_create_message_stream(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_anthropic_client_create_message_stream(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, options) => self_.createMessageStream(options)
 
 ///|
@@ -169,31 +178,49 @@ extern "js" fn ffi_anthropic_client_layer_load(options : @ffi.Js) -> @ffi.Js =
   #| (options) => import("@effect/ai-anthropic/AnthropicClient").then((m) => m.layer(options))
 
 ///|
-extern "js" fn ffi_anthropic_client_layer_config_load(options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_anthropic_client_layer_config_load(
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (options) => import("@effect/ai-anthropic/AnthropicClient").then((m) => m.layerConfig(options))
 
 ///|
-extern "js" fn ffi_anthropic_config_with_client_transform_run(self_ : @ffi.Js, transform : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_anthropic_config_with_client_transform_run(
+  self_ : @ffi.Js,
+  transform : @ffi.Js,
+) -> @ffi.Js =
   #| (arg_self, transform) => import("@effect/ai-anthropic/AnthropicConfig").then((m) => m.withClientTransform(arg_self, transform))
 
 ///|
-extern "js" fn ffi_anthropic_language_model_model_load(model : @ffi.Js, config : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_anthropic_language_model_model_load(
+  model : @ffi.Js,
+  config : @ffi.Js,
+) -> @ffi.Js =
   #| (model, config) => import("@effect/ai-anthropic/AnthropicLanguageModel").then((m) => m.model(model, config))
 
 ///|
-extern "js" fn ffi_anthropic_language_model_make_run(args_0 : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_anthropic_language_model_make_run(
+  args_0 : @ffi.Js,
+) -> @ffi.Js =
   #| (args_0) => import("@effect/ai-anthropic/AnthropicLanguageModel").then((m) => m.make(args_0))
 
 ///|
-extern "js" fn ffi_anthropic_language_model_layer_load(options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_anthropic_language_model_layer_load(
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (options) => import("@effect/ai-anthropic/AnthropicLanguageModel").then((m) => m.layer(options))
 
 ///|
-extern "js" fn ffi_anthropic_language_model_with_config_override_run(self_ : @ffi.Js, overrides : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_anthropic_language_model_with_config_override_run(
+  self_ : @ffi.Js,
+  overrides : @ffi.Js,
+) -> @ffi.Js =
   #| (arg_self, overrides) => import("@effect/ai-anthropic/AnthropicLanguageModel").then((m) => m.withConfigOverride(arg_self, overrides))
 
 ///|
-extern "js" fn ffi_anthropic_telemetry_add_gen_ai_annotations_run(span : @ffi.Js, options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_anthropic_telemetry_add_gen_ai_annotations_run(
+  span : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (span, options) => import("@effect/ai-anthropic/AnthropicTelemetry").then((m) => m.addGenAIAnnotations(span, options))
 
 ///|
@@ -209,75 +236,114 @@ extern "js" fn ffi_anthropic_tool_bash_20250124_run(args : @ffi.Js) -> @ffi.Js =
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.Bash_20250124(args))
 
 ///|
-extern "js" fn ffi_anthropic_tool_code_execution_20250522_run(args : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_anthropic_tool_code_execution_20250522_run(
+  args : @ffi.Js,
+) -> @ffi.Js =
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.CodeExecution_20250522(args))
 
 ///|
-extern "js" fn ffi_anthropic_tool_code_execution_20250825_run(args : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_anthropic_tool_code_execution_20250825_run(
+  args : @ffi.Js,
+) -> @ffi.Js =
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.CodeExecution_20250825(args))
 
 ///|
-extern "js" fn ffi_anthropic_tool_computer_use_20241022_run(args : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_anthropic_tool_computer_use_20241022_run(
+  args : @ffi.Js,
+) -> @ffi.Js =
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.ComputerUse_20241022(args))
 
 ///|
-extern "js" fn ffi_anthropic_tool_computer_use_20250124_run(args : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_anthropic_tool_computer_use_20250124_run(
+  args : @ffi.Js,
+) -> @ffi.Js =
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.ComputerUse_20250124(args))
 
 ///|
-extern "js" fn ffi_anthropic_tool_computer_use_20251124_run(args : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_anthropic_tool_computer_use_20251124_run(
+  args : @ffi.Js,
+) -> @ffi.Js =
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.ComputerUse_20251124(args))
 
 ///|
-extern "js" fn ffi_anthropic_tool_memory_20250818_run(args : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_anthropic_tool_memory_20250818_run(
+  args : @ffi.Js,
+) -> @ffi.Js =
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.Memory_20250818(args))
 
 ///|
-extern "js" fn ffi_anthropic_tool_text_editor_20241022_run(args : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_anthropic_tool_text_editor_20241022_run(
+  args : @ffi.Js,
+) -> @ffi.Js =
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.TextEditor_20241022(args))
 
 ///|
-extern "js" fn ffi_anthropic_tool_text_editor_20250124_run(args : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_anthropic_tool_text_editor_20250124_run(
+  args : @ffi.Js,
+) -> @ffi.Js =
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.TextEditor_20250124(args))
 
 ///|
-extern "js" fn ffi_anthropic_tool_text_editor_20250429_run(args : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_anthropic_tool_text_editor_20250429_run(
+  args : @ffi.Js,
+) -> @ffi.Js =
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.TextEditor_20250429(args))
 
 ///|
-extern "js" fn ffi_anthropic_tool_text_editor_20250728_run(args : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_anthropic_tool_text_editor_20250728_run(
+  args : @ffi.Js,
+) -> @ffi.Js =
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.TextEditor_20250728(args))
 
 ///|
-extern "js" fn ffi_anthropic_tool_web_search_20250305_run(args : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_anthropic_tool_web_search_20250305_run(
+  args : @ffi.Js,
+) -> @ffi.Js =
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.WebSearch_20250305(args))
 
 ///|
-extern "js" fn ffi_anthropic_tool_web_fetch_20250910_run(args : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_anthropic_tool_web_fetch_20250910_run(
+  args : @ffi.Js,
+) -> @ffi.Js =
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.WebFetch_20250910(args))
 
 ///|
-extern "js" fn ffi_anthropic_tool_tool_search_regex_20251119_run(args : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_anthropic_tool_tool_search_regex_20251119_run(
+  args : @ffi.Js,
+) -> @ffi.Js =
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.ToolSearchRegex_20251119(args))
 
 ///|
-extern "js" fn ffi_anthropic_tool_tool_search_bm25_20251119_run(args : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_anthropic_tool_tool_search_bm25_20251119_run(
+  args : @ffi.Js,
+) -> @ffi.Js =
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.ToolSearchBM25_20251119(args))
 
 ///|
-extern "js" fn ffi_anthropic_workload_identity_make_run(options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_anthropic_workload_identity_make_run(
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (options) => import("@effect/ai-anthropic/AnthropicWorkloadIdentity").then((m) => m.make(options))
 
 ///|
-extern "js" fn ffi_anthropic_workload_identity_layer_load(options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_anthropic_workload_identity_layer_load(
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (options) => import("@effect/ai-anthropic/AnthropicWorkloadIdentity").then((m) => m.layer(options))
 
 ///|
-extern "js" fn ffi_generated_make_run(http_client : @ffi.Js, options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_generated_make_run(
+  http_client : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (httpClient, options) => import("@effect/ai-anthropic/Generated").then((m) => m.make(httpClient, options))
 
 ///|
-extern "js" fn ffi_generated_anthropic_client_error_run(tag : @ffi.Js, cause : @ffi.Js, response : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_generated_anthropic_client_error_run(
+  tag : @ffi.Js,
+  cause : @ffi.Js,
+  response : @ffi.Js,
+) -> @ffi.Js =
   #| (tag, cause, response) => import("@effect/ai-anthropic/Generated").then((m) => m.AnthropicClientError(tag, cause, response))
 
 ///|
@@ -299,13 +365,19 @@ pub(open) trait HasAnthropicClient {
 }
 
 ///|
-pub impl HasAnthropicClient for @Effect.Provided[AnthropicClient] with fn anthropic_client_cap(self) {
+pub impl HasAnthropicClient for @Effect.Provided[AnthropicClient] with fn anthropic_client_cap(
+  self,
+) {
   self
 }
 
 ///|
 /// Retrieve `AnthropicClient` from the Effect environment.
-pub fn[E, R : HasAnthropicClient] anthropic_client() -> @Effect.Effect[AnthropicClient, E, R] {
+pub fn[E, R : HasAnthropicClient] anthropic_client() -> @Effect.Effect[
+  AnthropicClient,
+  E,
+  R,
+] {
   let _cap : (R) -> @Effect.Provided[AnthropicClient] = HasAnthropicClient::anthropic_client_cap
   ignore(_cap)
   @Effect.service(HasAnthropicClient::anthropic_client_cap)
@@ -313,44 +385,89 @@ pub fn[E, R : HasAnthropicClient] anthropic_client() -> @Effect.Effect[Anthropic
 
 ///|
 /// `AnthropicClient.streamRequest`: Executes a low-level streaming HTTP request and decodes the Server-Sent Events response using the provided schema.
-pub fn AnthropicClient::stream_request(self : AnthropicClient, schema : @Schema.Unknown) -> AnthropicClientStreamRequestOut {
+pub fn AnthropicClient::stream_request(
+  self : AnthropicClient,
+  schema : @Schema.Unknown,
+) -> AnthropicClientStreamRequestOut {
   ffi_svc_anthropic_client_stream_request(@ffi.js(self), @ffi.js(schema)).cast()
 }
 
 ///|
 /// `AnthropicClient.createMessage`: Creates a message using the Anthropic Messages API and maps all errors to the unified `AiError` type.
-pub fn[E, R] AnthropicClient::create_message(self : AnthropicClient, options? : AnthropicClientCreateMessageOptions) -> @Effect.Effect[AnthropicClientCreateMessageResult, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_anthropic_client_create_message(@ffi.js(self), match options { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }))
+pub fn[E, R] AnthropicClient::create_message(
+  self : AnthropicClient,
+  options? : AnthropicClientCreateMessageOptions,
+) -> @Effect.Effect[AnthropicClientCreateMessageResult, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_anthropic_client_create_message(
+      @ffi.js(self),
+      match options {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
 /// `AnthropicClient.createMessageStream`: Creates a streaming message using the Anthropic Messages API and maps all errors to the unified `AiError` type.
-pub fn[E, R] AnthropicClient::create_message_stream(self : AnthropicClient, options? : AnthropicClientCreateMessageStreamOptions) -> @Effect.Effect[AnthropicClientCreateMessageStreamResult, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_anthropic_client_create_message_stream(@ffi.js(self), match options { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }))
+pub fn[E, R] AnthropicClient::create_message_stream(
+  self : AnthropicClient,
+  options? : AnthropicClientCreateMessageStreamOptions,
+) -> @Effect.Effect[AnthropicClientCreateMessageStreamResult, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_anthropic_client_create_message_stream(
+      @ffi.js(self),
+      match options {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicClient.make`: Creates an Anthropic client service with the given options.
-pub fn[E, R : @Http.HasHttpClient] anthropic_client_make(options : Options) -> @Effect.Effect[Service, E, R] {
+pub fn[E, R : @Http.HasHttpClient] anthropic_client_make(
+  options : Options,
+) -> @Effect.Effect[Service, E, R] {
   let _cap_http_client : (R) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_anthropic_client_make_run(@ffi.js(options)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() { ffi_anthropic_client_make_run(@ffi.js(options)) }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicClient.layer`: Creates a layer for the Anthropic client with the given options.
-pub fn[E, RIn : @Http.HasHttpClient] anthropic_client_layer(options : Options) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+pub fn[E, RIn : @Http.HasHttpClient] anthropic_client_layer(
+  options : Options,
+) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_anthropic_client_layer_load(@ffi.js(options)) })
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_anthropic_client_layer_load(@ffi.js(options))
+  })
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicClient.layerConfig`: Creates a layer for the Anthropic client, loading the requisite configuration
-pub fn[E, RIn : @Http.HasHttpClient] anthropic_client_layer_config(options? : AnthropicClientOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+pub fn[E, RIn : @Http.HasHttpClient] anthropic_client_layer_config(
+  options? : AnthropicClientOptions,
+) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_anthropic_client_layer_config_load(match options { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) })
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_anthropic_client_layer_config_load(
+      match options {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    )
+  })
 }
 
 ///|
@@ -372,13 +489,19 @@ pub(open) trait HasAnthropicConfig {
 }
 
 ///|
-pub impl HasAnthropicConfig for @Effect.Provided[AnthropicConfig] with fn anthropic_config_cap(self) {
+pub impl HasAnthropicConfig for @Effect.Provided[AnthropicConfig] with fn anthropic_config_cap(
+  self,
+) {
   self
 }
 
 ///|
 /// Retrieve `AnthropicConfig` from the Effect environment.
-pub fn[E, R : HasAnthropicConfig] anthropic_config() -> @Effect.Effect[AnthropicConfig, E, R] {
+pub fn[E, R : HasAnthropicConfig] anthropic_config() -> @Effect.Effect[
+  AnthropicConfig,
+  E,
+  R,
+] {
   let _cap : (R) -> @Effect.Provided[AnthropicConfig] = HasAnthropicConfig::anthropic_config_cap
   ignore(_cap)
   @Effect.service(HasAnthropicConfig::anthropic_config_cap)
@@ -386,8 +509,21 @@ pub fn[E, R : HasAnthropicConfig] anthropic_config() -> @Effect.Effect[Anthropic
 
 ///|
 /// `@effect/ai-anthropic/AnthropicConfig.withClientTransform`: Runs an effect with an `AnthropicConfig` override that transforms the underlying `HttpClient` used by generated Anthropic requests.
-pub fn[E, R] anthropic_config_with_client_transform(self_ : AiAnthropicEffect, transform : AnthropicConfigTransform) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_anthropic_config_with_client_transform_run(@ffi.js(self_), @ffi.js(transform)) }), fn(eff) { eff }))
+pub fn[E, R] anthropic_config_with_client_transform(
+  self_ : AiAnthropicEffect,
+  transform : AnthropicConfigTransform,
+) -> @Effect.Effect[@Schema.Unknown, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_anthropic_config_with_client_transform_run(
+          @ffi.js(self_),
+          @ffi.js(transform),
+        )
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
@@ -409,13 +545,19 @@ pub(open) trait HasAiAnthropicConfig {
 }
 
 ///|
-pub impl HasAiAnthropicConfig for @Effect.Provided[AiAnthropicConfig] with fn ai_anthropic_config_cap(self) {
+pub impl HasAiAnthropicConfig for @Effect.Provided[AiAnthropicConfig] with fn ai_anthropic_config_cap(
+  self,
+) {
   self
 }
 
 ///|
 /// Retrieve `AiAnthropicConfig` from the Effect environment.
-pub fn[E, R : HasAiAnthropicConfig] ai_anthropic_config() -> @Effect.Effect[AiAnthropicConfig, E, R] {
+pub fn[E, R : HasAiAnthropicConfig] ai_anthropic_config() -> @Effect.Effect[
+  AiAnthropicConfig,
+  E,
+  R,
+] {
   let _cap : (R) -> @Effect.Provided[AiAnthropicConfig] = HasAiAnthropicConfig::ai_anthropic_config_cap
   ignore(_cap)
   @Effect.service(HasAiAnthropicConfig::ai_anthropic_config_cap)
@@ -423,32 +565,92 @@ pub fn[E, R : HasAiAnthropicConfig] ai_anthropic_config() -> @Effect.Effect[AiAn
 
 ///|
 /// `@effect/ai-anthropic/AnthropicLanguageModel.model`: Creates an Anthropic model descriptor that can be provided with `Effect.provide`.
-pub fn[E, RIn] anthropic_language_model_model(model : AnthropicLanguageModelModel, config? : AnthropicLanguageModelConfig) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_anthropic_language_model_model_load(@ffi.js(model), match config { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) })
+pub fn[E, RIn] anthropic_language_model_model(
+  model : AnthropicLanguageModelModel,
+  config? : AnthropicLanguageModelConfig,
+) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_anthropic_language_model_model_load(
+      @ffi.js(model),
+      match config {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    )
+  })
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicLanguageModel.make`: Creates an Anthropic `LanguageModel` service from a model identifier and optional request defaults.
-pub fn[E, R] anthropic_language_model_make(args_0? : AnthropicLanguageModelArgs0) -> @Effect.Effect[@Ai.LanguageModel, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_anthropic_language_model_make_run(match args_0 { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }), fn(eff) { eff }))
+pub fn[E, R] anthropic_language_model_make(
+  args_0? : AnthropicLanguageModelArgs0,
+) -> @Effect.Effect[@Ai.LanguageModel, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_anthropic_language_model_make_run(
+          match args_0 {
+            Some(v) => @ffi.js(v)
+            None => @ffi.ffi_undefined()
+          },
+        )
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicLanguageModel.layer`: Creates a layer for the Anthropic language model.
-pub fn[E, RIn] anthropic_language_model_layer(options? : AnthropicLanguageModelOptions) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_anthropic_language_model_layer_load(match options { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) })
+pub fn[E, RIn] anthropic_language_model_layer(
+  options? : AnthropicLanguageModelOptions,
+) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_anthropic_language_model_layer_load(
+      match options {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    )
+  })
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicLanguageModel.withConfigOverride`: Provides config overrides for Anthropic language model operations.
-pub fn[E, R] anthropic_language_model_with_config_override(self_ : AiAnthropicEffect, overrides? : AnthropicLanguageModelOverrides) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_anthropic_language_model_with_config_override_run(@ffi.js(self_), match overrides { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }), fn(eff) { eff }))
+pub fn[E, R] anthropic_language_model_with_config_override(
+  self_ : AiAnthropicEffect,
+  overrides? : AnthropicLanguageModelOverrides,
+) -> @Effect.Effect[@Schema.Unknown, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_anthropic_language_model_with_config_override_run(
+          @ffi.js(self_),
+          match overrides {
+            Some(v) => @ffi.js(v)
+            None => @ffi.ffi_undefined()
+          },
+        )
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicTelemetry.addGenAIAnnotations`: Applies the specified Anthropic GenAI telemetry attributes to the provided
-pub fn[E, R] anthropic_telemetry_add_gen_ai_annotations(span : Span, options : AnthropicTelemetryAttributeOptions) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_anthropic_telemetry_add_gen_ai_annotations_run(@ffi.js(span), @ffi.js(options)) }))
+pub fn[E, R] anthropic_telemetry_add_gen_ai_annotations(
+  span : Span,
+  options : AnthropicTelemetryAttributeOptions,
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_anthropic_telemetry_add_gen_ai_annotations_run(
+        @ffi.js(span),
+        @ffi.js(options),
+      )
+    }),
+  )
 }
 
 ///|
@@ -470,13 +672,19 @@ pub(open) trait HasDeferLoading {
 }
 
 ///|
-pub impl HasDeferLoading for @Effect.Provided[DeferLoading] with fn defer_loading_cap(self) {
+pub impl HasDeferLoading for @Effect.Provided[DeferLoading] with fn defer_loading_cap(
+  self,
+) {
   self
 }
 
 ///|
 /// Retrieve `DeferLoading` from the Effect environment.
-pub fn[E, R : HasDeferLoading] defer_loading() -> @Effect.Effect[DeferLoading, E, R] {
+pub fn[E, R : HasDeferLoading] defer_loading() -> @Effect.Effect[
+  DeferLoading,
+  E,
+  R,
+] {
   let _cap : (R) -> @Effect.Provided[DeferLoading] = HasDeferLoading::defer_loading_cap
   ignore(_cap)
   @Effect.service(HasDeferLoading::defer_loading_cap)
@@ -490,124 +698,318 @@ pub fn DeferLoading::value_of(self : DeferLoading) -> Bool {
 
 ///|
 /// `@effect/ai-anthropic/AnthropicTool.Bash_20241022`: Defines the Anthropic Bash tool (2024-10-22 version).
-pub fn[E, R] anthropic_tool_bash_20241022(args? : AnthropicToolArgs) -> @Effect.Effect[ProviderDefined, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_anthropic_tool_bash_20241022_run(match args { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] anthropic_tool_bash_20241022(
+  args? : AnthropicToolArgs,
+) -> @Effect.Effect[ProviderDefined, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_anthropic_tool_bash_20241022_run(
+        match args {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicTool.Bash_20250124`: Defines the Anthropic Bash tool (2025-01-24 version).
-pub fn[E, R] anthropic_tool_bash_20250124(args? : AnthropicToolArgs) -> @Effect.Effect[ProviderDefined, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_anthropic_tool_bash_20250124_run(match args { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] anthropic_tool_bash_20250124(
+  args? : AnthropicToolArgs,
+) -> @Effect.Effect[ProviderDefined, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_anthropic_tool_bash_20250124_run(
+        match args {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicTool.CodeExecution_20250522`: Defines the Anthropic Code Execution tool (2025-05-22 version).
-pub fn[E, R] anthropic_tool_code_execution_20250522(args : Unit) -> @Effect.Effect[AnthropicToolCodeExecution20250522Out, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_anthropic_tool_code_execution_20250522_run(@ffi.js(args)) }))
+pub fn[E, R] anthropic_tool_code_execution_20250522(
+  args : Unit,
+) -> @Effect.Effect[AnthropicToolCodeExecution20250522Out, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_anthropic_tool_code_execution_20250522_run(@ffi.js(args))
+    }),
+  )
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicTool.CodeExecution_20250825`: Defines the Anthropic Code Execution tool (2025-08-25 version).
-pub fn[E, R] anthropic_tool_code_execution_20250825(args : Unit) -> @Effect.Effect[AnthropicToolCodeExecution20250825Out, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_anthropic_tool_code_execution_20250825_run(@ffi.js(args)) }))
+pub fn[E, R] anthropic_tool_code_execution_20250825(
+  args : Unit,
+) -> @Effect.Effect[AnthropicToolCodeExecution20250825Out, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_anthropic_tool_code_execution_20250825_run(@ffi.js(args))
+    }),
+  )
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicTool.ComputerUse_20241022`: Defines the deprecated computer-use tool for Claude 3.5 Sonnet v2.
-pub fn[E, R] anthropic_tool_computer_use_20241022(args? : AnthropicToolArgs) -> @Effect.Effect[AnthropicToolComputerUse20241022Out, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_anthropic_tool_computer_use_20241022_run(match args { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] anthropic_tool_computer_use_20241022(
+  args? : AnthropicToolArgs,
+) -> @Effect.Effect[AnthropicToolComputerUse20241022Out, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_anthropic_tool_computer_use_20241022_run(
+        match args {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicTool.ComputerUse_20250124`: Defines the computer-use tool for Claude 4 models and Claude Sonnet 3.7.
-pub fn[E, R] anthropic_tool_computer_use_20250124(args? : AnthropicToolArgs) -> @Effect.Effect[AnthropicToolComputerUse20250124Out, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_anthropic_tool_computer_use_20250124_run(match args { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] anthropic_tool_computer_use_20250124(
+  args? : AnthropicToolArgs,
+) -> @Effect.Effect[AnthropicToolComputerUse20250124Out, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_anthropic_tool_computer_use_20250124_run(
+        match args {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicTool.ComputerUse_20251124`: Defines the computer-use tool for Claude Opus 4.5 only.
-pub fn[E, R] anthropic_tool_computer_use_20251124(args? : AnthropicToolArgs) -> @Effect.Effect[AnthropicToolComputerUse20251124Out, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_anthropic_tool_computer_use_20251124_run(match args { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] anthropic_tool_computer_use_20251124(
+  args? : AnthropicToolArgs,
+) -> @Effect.Effect[AnthropicToolComputerUse20251124Out, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_anthropic_tool_computer_use_20251124_run(
+        match args {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicTool.Memory_20250818`: Defines the memory tool for persistent file operations across conversations.
-pub fn[E, R] anthropic_tool_memory_20250818(args? : AnthropicToolArgs) -> @Effect.Effect[AnthropicToolMemory20250818Out, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_anthropic_tool_memory_20250818_run(match args { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] anthropic_tool_memory_20250818(
+  args? : AnthropicToolArgs,
+) -> @Effect.Effect[AnthropicToolMemory20250818Out, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_anthropic_tool_memory_20250818_run(
+        match args {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicTool.TextEditor_20241022`: Defines the deprecated text editor tool for Claude 3.5 Sonnet.
-pub fn[E, R] anthropic_tool_text_editor_20241022(args? : AnthropicToolArgs) -> @Effect.Effect[AnthropicToolTextEditor20241022Out, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_anthropic_tool_text_editor_20241022_run(match args { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] anthropic_tool_text_editor_20241022(
+  args? : AnthropicToolArgs,
+) -> @Effect.Effect[AnthropicToolTextEditor20241022Out, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_anthropic_tool_text_editor_20241022_run(
+        match args {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicTool.TextEditor_20250124`: Defines the text editor tool for deprecated Claude Sonnet 3.7.
-pub fn[E, R] anthropic_tool_text_editor_20250124(args? : AnthropicToolArgs) -> @Effect.Effect[AnthropicToolTextEditor20250124Out, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_anthropic_tool_text_editor_20250124_run(match args { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] anthropic_tool_text_editor_20250124(
+  args? : AnthropicToolArgs,
+) -> @Effect.Effect[AnthropicToolTextEditor20250124Out, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_anthropic_tool_text_editor_20250124_run(
+        match args {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicTool.TextEditor_20250429`: Defines the text editor tool for Claude 4 models using Anthropic's `str_replace_based_edit_tool`.
-pub fn[E, R] anthropic_tool_text_editor_20250429(args? : AnthropicToolArgs) -> @Effect.Effect[AnthropicToolTextEditor20250429Out, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_anthropic_tool_text_editor_20250429_run(match args { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] anthropic_tool_text_editor_20250429(
+  args? : AnthropicToolArgs,
+) -> @Effect.Effect[AnthropicToolTextEditor20250429Out, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_anthropic_tool_text_editor_20250429_run(
+        match args {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicTool.TextEditor_20250728`: Defines the text editor tool for Claude 4 models.
-pub fn[E, R] anthropic_tool_text_editor_20250728(args? : AnthropicToolArgs) -> @Effect.Effect[AnthropicToolTextEditor20250728Out, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_anthropic_tool_text_editor_20250728_run(match args { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] anthropic_tool_text_editor_20250728(
+  args? : AnthropicToolArgs,
+) -> @Effect.Effect[AnthropicToolTextEditor20250728Out, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_anthropic_tool_text_editor_20250728_run(
+        match args {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicTool.WebSearch_20250305`: Defines the web search tool for Claude models.
-pub fn[E, R] anthropic_tool_web_search_20250305(args? : AnthropicToolArgs) -> @Effect.Effect[AnthropicToolWebSearch20250305Out, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_anthropic_tool_web_search_20250305_run(match args { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] anthropic_tool_web_search_20250305(
+  args? : AnthropicToolArgs,
+) -> @Effect.Effect[AnthropicToolWebSearch20250305Out, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_anthropic_tool_web_search_20250305_run(
+        match args {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicTool.WebFetch_20250910`: Defines the web fetch tool for Claude models.
-pub fn[E, R] anthropic_tool_web_fetch_20250910(args? : AnthropicToolArgs) -> @Effect.Effect[AnthropicToolWebFetch20250910Out, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_anthropic_tool_web_fetch_20250910_run(match args { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] anthropic_tool_web_fetch_20250910(
+  args? : AnthropicToolArgs,
+) -> @Effect.Effect[AnthropicToolWebFetch20250910Out, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_anthropic_tool_web_fetch_20250910_run(
+        match args {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicTool.ToolSearchRegex_20251119`: Defines regex-based tool search for Claude models.
-pub fn[E, R] anthropic_tool_tool_search_regex_20251119(args : Unit) -> @Effect.Effect[ProviderDefined, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_anthropic_tool_tool_search_regex_20251119_run(@ffi.js(args)) }))
+pub fn[E, R] anthropic_tool_tool_search_regex_20251119(
+  args : Unit,
+) -> @Effect.Effect[ProviderDefined, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_anthropic_tool_tool_search_regex_20251119_run(@ffi.js(args))
+    }),
+  )
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicTool.ToolSearchBM25_20251119`: Defines BM25/natural language tool search for Claude models.
-pub fn[E, R] anthropic_tool_tool_search_bm25_20251119(args : Unit) -> @Effect.Effect[ProviderDefined, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_anthropic_tool_tool_search_bm25_20251119_run(@ffi.js(args)) }))
+pub fn[E, R] anthropic_tool_tool_search_bm25_20251119(
+  args : Unit,
+) -> @Effect.Effect[ProviderDefined, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_anthropic_tool_tool_search_bm25_20251119_run(@ffi.js(args))
+    }),
+  )
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicWorkloadIdentity.make`: Creates an `HttpClient` transform that authenticates Anthropic requests with
-pub fn[E, R : @Http.HasHttpClient] anthropic_workload_identity_make(options : Options) -> @Effect.Effect[AnthropicWorkloadIdentityMakeResult, E, R] {
+pub fn[E, R : @Http.HasHttpClient] anthropic_workload_identity_make(
+  options : Options,
+) -> @Effect.Effect[AnthropicWorkloadIdentityMakeResult, E, R] {
   let _cap_http_client : (R) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_anthropic_workload_identity_make_run(@ffi.js(options)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_anthropic_workload_identity_make_run(@ffi.js(options))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/ai-anthropic/AnthropicWorkloadIdentity.layer`: Provides the current `HttpClient` authenticated with workload identity federation.
-pub fn[E, RIn : @Http.HasHttpClient] anthropic_workload_identity_layer(options : Options) -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn] {
+pub fn[E, RIn : @Http.HasHttpClient] anthropic_workload_identity_layer(
+  options : Options,
+) -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_anthropic_workload_identity_layer_load(@ffi.js(options)) })
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_anthropic_workload_identity_layer_load(@ffi.js(options))
+  })
 }
 
 ///|
 /// `@effect/ai-anthropic/Generated.make`.
-pub fn[E, R] generated_make(http_client : With, options? : GeneratedOptions) -> @Effect.Effect[AnthropicClient, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_generated_make_run(@ffi.js(http_client), match options { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] generated_make(
+  http_client : With,
+  options? : GeneratedOptions,
+) -> @Effect.Effect[AnthropicClient, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_generated_make_run(
+        @ffi.js(http_client),
+        match options {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/ai-anthropic/Generated.AnthropicClientError`.
-pub fn[E, R] generated_anthropic_client_error(tag : Tag, cause : @Schema.Unknown, response : HttpClientResponse) -> @Effect.Effect[AnthropicClientError, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_generated_anthropic_client_error_run(@ffi.js(tag), @ffi.js(cause), @ffi.js(response)) }))
+pub fn[E, R] generated_anthropic_client_error(
+  tag : Tag,
+  cause : @Schema.Unknown,
+  response : HttpClientResponse,
+) -> @Effect.Effect[AnthropicClientError, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_generated_anthropic_client_error_run(
+        @ffi.js(tag),
+        @ffi.js(cause),
+        @ffi.js(response),
+      )
+    }),
+  )
 }

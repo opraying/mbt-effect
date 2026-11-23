@@ -104,8 +104,8 @@ struct TwoDbs {
 ///|
 test "newtypes: two services of the same shape do not mix" {
   let both : @Effect.Effect[String, AppError, TwoDbs] = @Effect.gen(g => {
-    let p = g.bind(@Effect.service(fn(r : TwoDbs) { r.primary }))
-    let r = g.bind(@Effect.service(fn(r : TwoDbs) { r.replica }))
+    let p = @Effect.service(fn(r : TwoDbs) { r.primary }).bind(g)
+    let r = @Effect.service(fn(r : TwoDbs) { r.replica }).bind(g)
     "\{p.0.users.length()}/\{r.0.users.length()}"
   })
   let layer : @Effect.Layer[TwoDbs, AppError, @Effect.NoEnv] = @Effect.Layer::merge2(
@@ -132,7 +132,7 @@ test "layer: built once per provide, shared by every use" {
     fn(db, log) -> AppDeps { { db, log, } },
   )
   let e : @Effect.Effect[String, AppError, AppDeps] = @Effect.gen(g => {
-    g.bind(find_user(1)) + g.bind(find_user(2))
+    find_user(1).bind(g) + find_user(2).bind(g)
   })
   let run : @Effect.Effect[String, AppError, @Effect.NoEnv] = e.provide_layer(
     layer,
@@ -164,8 +164,8 @@ fn[E, R0] db_layer() -> @Effect.Layer[DbOnly, E, R0] {
 ///|
 test "Layer::provide feeds a dependency; provide_layer_some keeps the rest" {
   let e : @Effect.Effect[Array[String], AppError, AppDeps] = @Effect.gen(g => {
-    g.bind(log("hello"))
-    g.bind(@Effect.service(HasLog::log_cap)).lines
+    log("hello").bind(g)
+    @Effect.service(HasLog::log_cap).bind(g).lines
   })
   // Log comes from the layer (built from the Db), the Db stays required...
   let partial : @Effect.Effect[Array[String], AppError, DbOnly] = e.provide_layer_some(
@@ -195,10 +195,10 @@ test "acquire_release: released when the scope closes, in reverse order" {
   }
 
   let ok : @Effect.Effect[String, AppError, @Effect.NoEnv] = @Effect.gen(g => {
-    let a = g.bind(resource("a"))
-    let b = g.bind(resource("b"))
-    g.bind(
-      @Effect.add_finalizer(@Effect.sync(fn() { events.push("finalizer") })),
+    let a = resource("a").bind(g)
+    let b = resource("b").bind(g)
+    @Effect.add_finalizer(@Effect.sync(fn() { events.push("finalizer") })).bind(
+      g,
     )
     events.push("use")
     a + b
@@ -209,7 +209,7 @@ test "acquire_release: released when the scope closes, in reverse order" {
   ])
   events.clear()
   let failing : @Effect.Effect[String, AppError, @Effect.NoEnv] = @Effect.gen(g => {
-    let a = g.bind(resource("a"))
+    let a = resource("a").bind(g)
     guard a == "never" else { raise Invalid(1) }
     a
   }).scoped()
@@ -221,16 +221,13 @@ test "acquire_release: released when the scope closes, in reverse order" {
 async test "interrupting a gen block runs the finalizers of its scope" {
   let events : Array[String] = []
   let block : @Effect.Effect[Int32, AppError, @Effect.ScopeOnly] = @Effect.gen(g => {
-    let _ = g.bind(
-      @Effect.acquire_release(@Effect.sync(fn() { events.push("acquire") }), fn(
-        _,
-      ) {
-        @Effect.sync(fn() { events.push("release") })
-      }),
-    )
+    let _ = @Effect.acquire_release(
+      @Effect.sync(fn() { events.push("acquire") }),
+      fn(_) { @Effect.sync(fn() { events.push("release") }) },
+    ).bind(g)
     events.push("waiting")
     // The fiber is interrupted here: the body is never resumed ...
-    g.bind(@Effect.sleep(5000))
+    @Effect.sleep(5000).bind(g)
     events.push("unreachable")
     1
   })
@@ -317,8 +314,8 @@ test "from_infallible / bind_ok: effects that cannot fail, in a failing block" {
     3,
   )
   let e : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = @Effect.gen(g => {
-    let a = g.bind(count.from_infallible())
-    let b = g.bind_ok(count)
+    let a = count.from_infallible().bind(g)
+    let b = count.bind_ok(g)
     guard a == b else { raise Invalid(a) }
     a + b
   })
@@ -364,14 +361,11 @@ async test "pipeline: gen |> scoped |> timeout infers without annotations" {
   let events : Array[String] = []
   let r : Int32? = @Effect.gen(g => {
       // An E-polymorphic first bind: a method chain after gen would not infer.
-      let _ = g.bind(
-        @Effect.acquire_release(@Effect.sync(fn() { events.push("open") }), fn(
-          _,
-        ) {
-          @Effect.sync(fn() { events.push("close") })
-        }),
-      )
-      g.bind(@Effect.sleep(5000))
+      let _ = @Effect.acquire_release(
+        @Effect.sync(fn() { events.push("open") }),
+        fn(_) { @Effect.sync(fn() { events.push("close") }) },
+      ).bind(g)
+      @Effect.sleep(5000).bind(g)
       guard events.length() > 5 else { raise Invalid(0) }
       1
     })
@@ -465,8 +459,8 @@ test "relax: what needs nothing fits any environment" {
     1,
   )
   let scoped : @Effect.Effect[String, AppError, @Effect.ScopeOnly] = @Effect.gen(g => {
-      let n = g.bind(ready.relax())
-      g.bind(find_user(n).provide_layer(layer.relax()))
+      let n = ready.relax().bind(g)
+      find_user(n).provide_layer(layer.relax()).bind(g)
     },
   )
   assert_eq(scoped.scoped().run_sync(), "ada")
@@ -535,9 +529,9 @@ test "ReferenceTag: default value without env proof, scoped override" {
     },
   )
   let program : @Effect.Effect[Array[String], AppError, @Effect.NoEnv] = @Effect.gen(g => {
-      let a = g.bind(read_id)
-      let b = g.bind(read_id.provide_reference(RequestId("req-42")))
-      let c = g.bind(read_id)
+      let a = read_id.bind(g)
+      let b = read_id.provide_reference(RequestId("req-42")).bind(g)
+      let c = read_id.bind(g)
       [a, b, c]
     },
   )

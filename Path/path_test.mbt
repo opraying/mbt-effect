@@ -15,12 +15,12 @@ test "Path service: generated POSIX operations, resolve_within, parse/format, fi
     @FileSystem.PlatformError,
     PathEnv,
   ] = @Effect.gen(g => {
-    let p = g.bind(@Path.path())
+    let p = @Path.path().bind(g)
     let parsed = p.parse("/home/ada/notes/todo.md")
     let safe_ok = p.resolve_within("/workspace", "sub/file.mbt")
     let safe_bad = p.resolve_within("/workspace", "../secret")
-    let url = g.bind(p.to_file_url("/home/ada/hello world.txt"))
-    let roundtrip = g.bind(p.from_file_url(url))
+    let url = p.to_file_url("/home/ada/hello world.txt").bind(g)
+    let roundtrip = p.from_file_url(url).bind(g)
     [
       p.sep(),
       p.join(["home", "ada", "..", "grace", "doc.txt"]),

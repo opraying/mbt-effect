@@ -71,23 +71,23 @@ async test "HttpApi: Schema-backed endpoints, OpenAPI 3.1 generation, and full W
   ])
 
   let e2e : @Effect.Effect[(String, String), Error, @Effect.ScopeOnly] = @Effect.gen(g => {
-      let web_client = g.bind(api.to_web_client(grp_layer))
+      let web_client = api.to_web_client(grp_layer).bind(g)
       let call_both : @Effect.Effect[(String, String), Error, ApiHttpEnv] = @Effect.gen(g2 => {
-          let client = g2.bind(
-            @HttpApi.ApiClient::make(api, base_url="http://local.test"),
-          )
-          let a = g2.bind(client.call("items", get_item, params={ id: "42", }))
-          let b = g2.bind(
-            client.call("items", create_item, payload={ title: "MoonBit", }),
-          )
+          let client = @HttpApi.ApiClient::make(
+            api,
+            base_url="http://local.test",
+          ).bind(g2)
+          let a = client.call("items", get_item, params={ id: "42", }).bind(g2)
+          let b = client
+            .call("items", create_item, payload={ title: "MoonBit", })
+            .bind(g2)
           (a.title, "\{b.id}:\{b.title}")
         },
       )
-      g.bind(
-        call_both
-        .provide_service(web_client, fn(http) -> ApiHttpEnv { { http, } })
-        .relax(),
-      )
+      call_both
+      .provide_service(web_client, fn(http) -> ApiHttpEnv { { http, } })
+      .relax()
+      .bind(g)
     },
   )
   assert_eq(e2e.scoped() |> @Async.wait, ("Found-42", "new-1:MoonBit"))

@@ -28,8 +28,8 @@ test "SqlMssql: typed layer_server constructs lazily and discharges HasSqlClient
     @Sql.SqlError,
     @Effect.Provided[@Sql.SqlClient],
   ] = @Effect.gen(g => {
-    let sql = g.bind(@Sql.sql_client())
-    g.bind(sql.query("SELECT 1"))
+    let sql = @Sql.sql_client().bind(g)
+    sql.query("SELECT 1").bind(g)
   })
   let _discharged : @Effect.Effect[
     Array[@Sql.Row],

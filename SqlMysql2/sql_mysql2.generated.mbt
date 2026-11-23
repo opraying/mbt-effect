@@ -157,71 +157,128 @@ pub type SqlMysql2Stream
 pub type TemplateStringsArray
 
 ///|
-extern "js" fn ffi_svc_mysql_client_unsafe_(self_ : @ffi.Js, sql : @ffi.Js, params : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_mysql_client_unsafe_(
+  self_ : @ffi.Js,
+  sql : @ffi.Js,
+  params : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, sql, params) => self_.unsafe(sql, params)
 
 ///|
-extern "js" fn ffi_svc_mysql_client_literal(self_ : @ffi.Js, sql : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_mysql_client_literal(
+  self_ : @ffi.Js,
+  sql : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, sql) => self_.literal(sql)
 
 ///|
-extern "js" fn ffi_svc_mysql_client_in_(self_ : @ffi.Js, value : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_mysql_client_in_(
+  self_ : @ffi.Js,
+  value : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, value) => self_.in(value)
 
 ///|
-extern "js" fn ffi_svc_mysql_client_insert(self_ : @ffi.Js, value : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_mysql_client_insert(
+  self_ : @ffi.Js,
+  value : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, value) => self_.insert(value)
 
 ///|
-extern "js" fn ffi_svc_mysql_client_update(self_ : @ffi.Js, value : @ffi.Js, omit : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_mysql_client_update(
+  self_ : @ffi.Js,
+  value : @ffi.Js,
+  omit : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, value, omit) => self_.update(value, omit)
 
 ///|
-extern "js" fn ffi_svc_mysql_client_update_values(self_ : @ffi.Js, value : @ffi.Js, alias_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_mysql_client_update_values(
+  self_ : @ffi.Js,
+  value : @ffi.Js,
+  alias_ : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, value, arg_alias) => self_.updateValues(value, arg_alias)
 
 ///|
-extern "js" fn ffi_svc_mysql_client_and_(self_ : @ffi.Js, clauses : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_mysql_client_and_(
+  self_ : @ffi.Js,
+  clauses : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, clauses) => self_.and(clauses)
 
 ///|
-extern "js" fn ffi_svc_mysql_client_or_(self_ : @ffi.Js, clauses : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_mysql_client_or_(
+  self_ : @ffi.Js,
+  clauses : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, clauses) => self_.or(clauses)
 
 ///|
-extern "js" fn ffi_svc_mysql_client_csv(self_ : @ffi.Js, values : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_mysql_client_csv(
+  self_ : @ffi.Js,
+  values : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, values) => self_.csv(values)
 
 ///|
-extern "js" fn ffi_svc_mysql_client_join(self_ : @ffi.Js, literal : @ffi.Js, add_parens : @ffi.Js, fallback : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_mysql_client_join(
+  self_ : @ffi.Js,
+  literal : @ffi.Js,
+  add_parens : @ffi.Js,
+  fallback : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, literal, addParens, fallback) => self_.join(literal, addParens, fallback)
 
 ///|
-extern "js" fn ffi_svc_mysql_client_on_dialect(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_mysql_client_on_dialect(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, options) => self_.onDialect(options)
 
 ///|
-extern "js" fn ffi_svc_mysql_client_on_dialect_or_else(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_mysql_client_on_dialect_or_else(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, options) => self_.onDialectOrElse(options)
 
 ///|
-extern "js" fn ffi_svc_mysql_client_without_transforms(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_mysql_client_without_transforms(
+  self_ : @ffi.Js,
+) -> @ffi.Js =
   #| (self_) => self_.withoutTransforms()
 
 ///|
-extern "js" fn ffi_svc_mysql_client_with_transaction(self_ : @ffi.Js, self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_mysql_client_with_transaction(
+  self_ : @ffi.Js,
+  self_ : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, arg_self) => self_.withTransaction(arg_self)
 
 ///|
-extern "js" fn ffi_svc_mysql_client_after_commit(self_ : @ffi.Js, effect : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_mysql_client_after_commit(
+  self_ : @ffi.Js,
+  effect : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, effect) => self_.afterCommit(effect)
 
 ///|
-extern "js" fn ffi_svc_mysql_client_reactive(self_ : @ffi.Js, keys : @ffi.Js, effect : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_mysql_client_reactive(
+  self_ : @ffi.Js,
+  keys : @ffi.Js,
+  effect : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactive(keys, effect)
 
 ///|
-extern "js" fn ffi_svc_mysql_client_reactive_mailbox(self_ : @ffi.Js, keys : @ffi.Js, effect : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_mysql_client_reactive_mailbox(
+  self_ : @ffi.Js,
+  keys : @ffi.Js,
+  effect : @ffi.Js,
+) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactiveMailbox(keys, effect)
 
 ///|
@@ -237,7 +294,9 @@ extern "js" fn ffi_mysql_client_layer_load(config : @ffi.Js) -> @ffi.Js =
   #| (config) => import("@effect/sql-mysql2/MysqlClient").then((m) => m.layer(config))
 
 ///|
-extern "js" fn ffi_mysql_client_make_compiler_run(transform : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_mysql_client_make_compiler_run(
+  transform : @ffi.Js,
+) -> @ffi.Js =
   #| (transform) => import("@effect/sql-mysql2/MysqlClient").then((m) => m.makeCompiler(transform))
 
 ///|
@@ -245,19 +304,27 @@ extern "js" fn ffi_mysql_migrator_make_run(p_0 : @ffi.Js) -> @ffi.Js =
   #| (__0) => import("@effect/sql-mysql2/MysqlMigrator").then((m) => m.make(__0))
 
 ///|
-extern "js" fn ffi_mysql_migrator_from_glob_run(migrations : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_mysql_migrator_from_glob_run(
+  migrations : @ffi.Js,
+) -> @ffi.Js =
   #| (migrations) => import("@effect/sql-mysql2/MysqlMigrator").then((m) => m.fromGlob(migrations))
 
 ///|
-extern "js" fn ffi_mysql_migrator_from_babel_glob_run(migrations : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_mysql_migrator_from_babel_glob_run(
+  migrations : @ffi.Js,
+) -> @ffi.Js =
   #| (migrations) => import("@effect/sql-mysql2/MysqlMigrator").then((m) => m.fromBabelGlob(migrations))
 
 ///|
-extern "js" fn ffi_mysql_migrator_from_record_run(migrations : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_mysql_migrator_from_record_run(
+  migrations : @ffi.Js,
+) -> @ffi.Js =
   #| (migrations) => import("@effect/sql-mysql2/MysqlMigrator").then((m) => m.fromRecord(migrations))
 
 ///|
-extern "js" fn ffi_mysql_migrator_from_file_system_run(directory : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_mysql_migrator_from_file_system_run(
+  directory : @ffi.Js,
+) -> @ffi.Js =
   #| (directory) => import("@effect/sql-mysql2/MysqlMigrator").then((m) => m.fromFileSystem(directory))
 
 ///|
@@ -287,13 +354,19 @@ pub(open) trait HasMysqlClient {
 }
 
 ///|
-pub impl HasMysqlClient for @Effect.Provided[MysqlClient] with fn mysql_client_cap(self) {
+pub impl HasMysqlClient for @Effect.Provided[MysqlClient] with fn mysql_client_cap(
+  self,
+) {
   self
 }
 
 ///|
 /// Retrieve `MysqlClient` from the Effect environment.
-pub fn[E, R : HasMysqlClient] mysql_client() -> @Effect.Effect[MysqlClient, E, R] {
+pub fn[E, R : HasMysqlClient] mysql_client() -> @Effect.Effect[
+  MysqlClient,
+  E,
+  R,
+] {
   let _cap : (R) -> @Effect.Provided[MysqlClient] = HasMysqlClient::mysql_client_cap
   ignore(_cap)
   @Effect.service(HasMysqlClient::mysql_client_cap)
@@ -301,8 +374,21 @@ pub fn[E, R : HasMysqlClient] mysql_client() -> @Effect.Effect[MysqlClient, E, R
 
 ///|
 /// `MysqlClient.unsafe`: Create unsafe SQL query
-pub fn[E, R] MysqlClient::unsafe_(self : MysqlClient, sql : String, params? : MysqlClientUnsafeParams) -> @Effect.Effect[MysqlClientUnsafeResult, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_mysql_client_unsafe_(@ffi.js(self), @ffi.js(sql), match params { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }))
+pub fn[E, R] MysqlClient::unsafe_(
+  self : MysqlClient,
+  sql : String,
+  params? : MysqlClientUnsafeParams,
+) -> @Effect.Effect[MysqlClientUnsafeResult, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_mysql_client_unsafe_(
+      @ffi.js(self),
+      @ffi.js(sql),
+      match params {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -313,168 +399,345 @@ pub fn MysqlClient::literal(self : MysqlClient, sql : String) -> Fragment {
 
 ///|
 /// `MysqlClient.in`.
-pub fn MysqlClient::in_(self : MysqlClient, value : MysqlClientInValue) -> ArrayHelper {
+pub fn MysqlClient::in_(
+  self : MysqlClient,
+  value : MysqlClientInValue,
+) -> ArrayHelper {
   ffi_svc_mysql_client_in_(@ffi.js(self), @ffi.js(value)).cast()
 }
 
 ///|
 /// `MysqlClient.insert`.
-pub fn MysqlClient::insert(self : MysqlClient, value : MysqlClientInsertValue) -> RecordInsertHelper {
+pub fn MysqlClient::insert(
+  self : MysqlClient,
+  value : MysqlClientInsertValue,
+) -> RecordInsertHelper {
   ffi_svc_mysql_client_insert(@ffi.js(self), @ffi.js(value)).cast()
 }
 
 ///|
 /// `MysqlClient.update`: Update a single row
-pub fn MysqlClient::update(self : MysqlClient, value : @Schema.Unknown, omit? : MysqlClientUpdateOmit) -> RecordUpdateHelperSingle {
-  ffi_svc_mysql_client_update(@ffi.js(self), @ffi.js(value), match omit { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn MysqlClient::update(
+  self : MysqlClient,
+  value : @Schema.Unknown,
+  omit? : MysqlClientUpdateOmit,
+) -> RecordUpdateHelperSingle {
+  ffi_svc_mysql_client_update(
+    @ffi.js(self),
+    @ffi.js(value),
+    match omit {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `MysqlClient.updateValues`: Update multiple rows.
-pub fn MysqlClient::update_values(self : MysqlClient, value : MysqlClientUpdateValuesValue, alias_ : String) -> RecordUpdateHelper {
-  ffi_svc_mysql_client_update_values(@ffi.js(self), @ffi.js(value), @ffi.js(alias_)).cast()
+pub fn MysqlClient::update_values(
+  self : MysqlClient,
+  value : MysqlClientUpdateValuesValue,
+  alias_ : String,
+) -> RecordUpdateHelper {
+  ffi_svc_mysql_client_update_values(
+    @ffi.js(self),
+    @ffi.js(value),
+    @ffi.js(alias_),
+  ).cast()
 }
 
 ///|
 /// `MysqlClient.and`: Create an `AND` chain for a where clause
-pub fn MysqlClient::and_(self : MysqlClient, clauses : MysqlClientAndClauses) -> Fragment {
+pub fn MysqlClient::and_(
+  self : MysqlClient,
+  clauses : MysqlClientAndClauses,
+) -> Fragment {
   ffi_svc_mysql_client_and_(@ffi.js(self), @ffi.js(clauses)).cast()
 }
 
 ///|
 /// `MysqlClient.or`: Create an `OR` chain for a where clause
-pub fn MysqlClient::or_(self : MysqlClient, clauses : MysqlClientOrClauses) -> Fragment {
+pub fn MysqlClient::or_(
+  self : MysqlClient,
+  clauses : MysqlClientOrClauses,
+) -> Fragment {
   ffi_svc_mysql_client_or_(@ffi.js(self), @ffi.js(clauses)).cast()
 }
 
 ///|
 /// `MysqlClient.csv`: Create comma seperated values, with an optional prefix.
-pub fn MysqlClient::csv(self : MysqlClient, values : MysqlClientCsvValues) -> Fragment {
+pub fn MysqlClient::csv(
+  self : MysqlClient,
+  values : MysqlClientCsvValues,
+) -> Fragment {
   ffi_svc_mysql_client_csv(@ffi.js(self), @ffi.js(values)).cast()
 }
 
 ///|
 /// `MysqlClient.join`.
-pub fn MysqlClient::join(self : MysqlClient, literal : String, add_parens? : Bool, fallback? : String) -> MysqlClientJoinOut {
-  ffi_svc_mysql_client_join(@ffi.js(self), @ffi.js(literal), match add_parens { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }, match fallback { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn MysqlClient::join(
+  self : MysqlClient,
+  literal : String,
+  add_parens? : Bool,
+  fallback? : String,
+) -> MysqlClientJoinOut {
+  ffi_svc_mysql_client_join(
+    @ffi.js(self),
+    @ffi.js(literal),
+    match add_parens {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+    match fallback {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `MysqlClient.onDialect`.
-pub fn MysqlClient::on_dialect(self : MysqlClient, options : MysqlClientOnDialectOptions) -> MysqlClientOnDialectOut {
+pub fn MysqlClient::on_dialect(
+  self : MysqlClient,
+  options : MysqlClientOnDialectOptions,
+) -> MysqlClientOnDialectOut {
   ffi_svc_mysql_client_on_dialect(@ffi.js(self), @ffi.js(options)).cast()
 }
 
 ///|
 /// `MysqlClient.onDialectOrElse`.
-pub fn MysqlClient::on_dialect_or_else(self : MysqlClient, options? : MysqlClientOnDialectOrElseOptions) -> MysqlClientOnDialectOrElseOut {
-  ffi_svc_mysql_client_on_dialect_or_else(@ffi.js(self), match options { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }).cast()
+pub fn MysqlClient::on_dialect_or_else(
+  self : MysqlClient,
+  options? : MysqlClientOnDialectOrElseOptions,
+) -> MysqlClientOnDialectOrElseOut {
+  ffi_svc_mysql_client_on_dialect_or_else(
+    @ffi.js(self),
+    match options {
+      Some(v) => @ffi.js(v)
+      None => @ffi.ffi_undefined()
+    },
+  ).cast()
 }
 
 ///|
 /// `MysqlClient.withoutTransforms`: Copy of the client without transformations.
-pub fn MysqlClient::without_transforms(self : MysqlClient) -> MysqlClientWithoutTransformsOut {
+pub fn MysqlClient::without_transforms(
+  self : MysqlClient,
+) -> MysqlClientWithoutTransformsOut {
   ffi_svc_mysql_client_without_transforms(@ffi.js(self)).cast()
 }
 
 ///|
 /// `MysqlClient.withTransaction`: With the given effect, ensure all sql queries are run in a transaction.
-pub fn[E, R] MysqlClient::with_transaction(self : MysqlClient, self_ : SqlMysql2Effect) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_mysql_client_with_transaction(@ffi.js(self), @ffi.js(self_)))
+pub fn[E, R] MysqlClient::with_transaction(
+  self : MysqlClient,
+  self_ : SqlMysql2Effect,
+) -> @Effect.Effect[@Schema.Unknown, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_mysql_client_with_transaction(@ffi.js(self), @ffi.js(self_)),
+  )
 }
 
 ///|
 /// `MysqlClient.afterCommit`: Runs `effect` once the outermost transaction of this client commits, or
-pub fn[E, R] MysqlClient::after_commit(self : MysqlClient, effect : SqlMysql2Effect) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_mysql_client_after_commit(@ffi.js(self), @ffi.js(effect)))
+pub fn[E, R] MysqlClient::after_commit(
+  self : MysqlClient,
+  effect : SqlMysql2Effect,
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_svc_mysql_client_after_commit(@ffi.js(self), @ffi.js(effect)),
+  )
 }
 
 ///|
 /// `MysqlClient.reactive`: Use the Reactivity service to create a reactive query.
-pub fn MysqlClient::reactive(self : MysqlClient, keys : MysqlClientReactiveKeys, effect : SqlMysql2Effect) -> SqlMysql2Stream {
+pub fn MysqlClient::reactive(
+  self : MysqlClient,
+  keys : MysqlClientReactiveKeys,
+  effect : SqlMysql2Effect,
+) -> SqlMysql2Stream {
   ffi_svc_mysql_client_reactive(@ffi.js(self), @ffi.js(keys), @ffi.js(effect)).cast()
 }
 
 ///|
 /// `MysqlClient.reactiveMailbox`: Use the Reactivity service to create a reactive
-pub fn[E, R : @Effect.HasScope] MysqlClient::reactive_mailbox(self : MysqlClient, keys : MysqlClientReactiveMailboxKeys, effect : SqlMysql2Effect) -> @Effect.Effect[Dequeue, E, R] {
+pub fn[E, R : @Effect.HasScope] MysqlClient::reactive_mailbox(
+  self : MysqlClient,
+  keys : MysqlClientReactiveMailboxKeys,
+  effect : SqlMysql2Effect,
+) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_svc_mysql_client_reactive_mailbox(@ffi.js(self), @ffi.js(keys), @ffi.js(effect)))
+  @Effect.unsafe_from_js(
+    ffi_svc_mysql_client_reactive_mailbox(
+      @ffi.js(self),
+      @ffi.js(keys),
+      @ffi.js(effect),
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-mysql2/MysqlClient.make`: Creates a scoped MySQL client backed by a managed mysql2 pool, verifying connectivity and supporting streaming queries through mysql2 query streams.
-pub fn[E, R : @Effect.HasScope] mysql_client_make(options : MysqlClientConfig) -> @Effect.Effect[MysqlClientMakeResult, E, R] {
+pub fn[E, R : @Effect.HasScope] mysql_client_make(
+  options : MysqlClientConfig,
+) -> @Effect.Effect[MysqlClientMakeResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_mysql_client_make_run(@ffi.js(options)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() { ffi_mysql_client_make_run(@ffi.js(options)) }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-mysql2/MysqlClient.layerConfig`: Creates a layer from a `Config`-wrapped MySQL client configuration, providing both `MysqlClient` and `SqlClient`.
-pub fn[E, RIn] mysql_client_layer_config(config? : MysqlClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_mysql_client_layer_config_load(match config { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) })
+pub fn[E, RIn] mysql_client_layer_config(
+  config? : MysqlClientConfig,
+) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_mysql_client_layer_config_load(
+      match config {
+        Some(v) => @ffi.js(v)
+        None => @ffi.ffi_undefined()
+      },
+    )
+  })
 }
 
 ///|
 /// `@effect/sql-mysql2/MysqlClient.layer`: Creates a layer from a concrete MySQL client configuration, providing both `MysqlClient` and `SqlClient`.
-pub fn[E, RIn] mysql_client_layer(config : MysqlClientConfig) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_mysql_client_layer_load(@ffi.js(config)) })
+pub fn[E, RIn] mysql_client_layer(
+  config : MysqlClientConfig,
+) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_mysql_client_layer_load(@ffi.js(config))
+  })
 }
 
 ///|
 /// `@effect/sql-mysql2/MysqlClient.makeCompiler`: Creates the MySQL statement compiler, using `?` placeholders and backtick-escaped identifiers.
-pub fn[E, R] mysql_client_make_compiler(transform? : MysqlClientTransform) -> @Effect.Effect[Compiler, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_mysql_client_make_compiler_run(match transform { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] mysql_client_make_compiler(
+  transform? : MysqlClientTransform,
+) -> @Effect.Effect[Compiler, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_mysql_client_make_compiler_run(
+        match transform {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-mysql2/MysqlMigrator.make`: Creates a migrator that ensures the migrations table exists, runs pending
-pub fn[E, R] mysql_migrator_make(p_0? : MysqlMigratorT0) -> @Effect.Effect[MysqlMigratorMakeOut, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_mysql_migrator_make_run(match p_0 { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }) }))
+pub fn[E, R] mysql_migrator_make(
+  p_0? : MysqlMigratorT0,
+) -> @Effect.Effect[MysqlMigratorMakeOut, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_promise(fn() {
+      ffi_mysql_migrator_make_run(
+        match p_0 {
+          Some(v) => @ffi.js(v)
+          None => @ffi.ffi_undefined()
+        },
+      )
+    }),
+  )
 }
 
 ///|
 /// `@effect/sql-mysql2/MysqlMigrator.fromGlob`: Creates a migration loader from a glob record of dynamic import functions,
-pub fn[E, R] mysql_migrator_from_glob(migrations : MysqlMigratorMigrations) -> @Effect.Effect[MysqlMigratorFromGlobResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_mysql_migrator_from_glob_run(@ffi.js(migrations)) }), fn(eff) { eff }))
+pub fn[E, R] mysql_migrator_from_glob(
+  migrations : MysqlMigratorMigrations,
+) -> @Effect.Effect[MysqlMigratorFromGlobResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_mysql_migrator_from_glob_run(@ffi.js(migrations))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-mysql2/MysqlMigrator.fromBabelGlob`: Creates a migration loader from a Babel-style glob record, parsing keys such
-pub fn[E, R] mysql_migrator_from_babel_glob(migrations : MysqlMigratorMigrations) -> @Effect.Effect[MysqlMigratorFromBabelGlobResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_mysql_migrator_from_babel_glob_run(@ffi.js(migrations)) }), fn(eff) { eff }))
+pub fn[E, R] mysql_migrator_from_babel_glob(
+  migrations : MysqlMigratorMigrations,
+) -> @Effect.Effect[MysqlMigratorFromBabelGlobResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_mysql_migrator_from_babel_glob_run(@ffi.js(migrations))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-mysql2/MysqlMigrator.fromRecord`: Creates a migration loader from a record of migration effects keyed by
-pub fn[E, R] mysql_migrator_from_record(migrations : MysqlMigratorMigrations) -> @Effect.Effect[MysqlMigratorFromRecordResult, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_mysql_migrator_from_record_run(@ffi.js(migrations)) }), fn(eff) { eff }))
+pub fn[E, R] mysql_migrator_from_record(
+  migrations : MysqlMigratorMigrations,
+) -> @Effect.Effect[MysqlMigratorFromRecordResult, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_mysql_migrator_from_record_run(@ffi.js(migrations))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-mysql2/MysqlMigrator.fromFileSystem`.
-pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] mysql_migrator_from_file_system(directory : String) -> @Effect.Effect[MysqlMigratorFromFileSystemResult, E, R] {
+pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] mysql_migrator_from_file_system(
+  directory : String,
+) -> @Effect.Effect[MysqlMigratorFromFileSystemResult, E, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   let _cap_path : (R) -> @Effect.Provided[@Path.Path] = @Path.HasPath::path_cap
   ignore(_cap_path)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_mysql_migrator_from_file_system_run(@ffi.js(directory)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_mysql_migrator_from_file_system_run(@ffi.js(directory))
+      }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-mysql2/MysqlMigrator.run`: Runs SQL migrations using the configured `SqlClient`, returning the migrations that were applied.
-pub fn[E, R : @Sql.HasSqlClient] mysql_migrator_run(p_0 : MigratorOptions) -> @Effect.Effect[MysqlMigratorRunResult, E, R] {
+pub fn[E, R : @Sql.HasSqlClient] mysql_migrator_run(
+  p_0 : MigratorOptions,
+) -> @Effect.Effect[MysqlMigratorRunResult, E, R] {
   let _cap_sql_client : (R) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
-  @Effect.unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ffi_mysql_migrator_run_run(@ffi.js(p_0)) }), fn(eff) { eff }))
+  @Effect.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() { ffi_mysql_migrator_run_run(@ffi.js(p_0)) }),
+      fn(eff) { eff },
+    ),
+  )
 }
 
 ///|
 /// `@effect/sql-mysql2/MysqlMigrator.layer`: Creates a layer that runs the configured SQL migrations during layer construction.
-pub fn[E, RIn : @Sql.HasSqlClient] mysql_migrator_layer(options : MigratorOptions) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+pub fn[E, RIn : @Sql.HasSqlClient] mysql_migrator_layer(
+  options : MigratorOptions,
+) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_sql_client : (RIn) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
-  @Effect.Layer::unsafe_from_promise(fn() { ffi_mysql_migrator_layer_load(@ffi.js(options)) })
+  @Effect.Layer::unsafe_from_promise(fn() {
+    ffi_mysql_migrator_layer_load(@ffi.js(options))
+  })
 }

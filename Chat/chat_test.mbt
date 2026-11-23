@@ -20,7 +20,7 @@ test "Chat: ServiceTag IDs, thread builders, interaction text, and error guard" 
 ///|
 test "Chat: Effect.run_sync with ChatTest.layer" {
   let eff : @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] = @Effect.gen(g => {
-      ignore(g.bind(@Effect.succeed(1)))
+      ignore(@Effect.succeed(1).bind(g))
       "chat-ready"
     },
   )

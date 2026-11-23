@@ -257,16 +257,16 @@ fn repo_call(
 ///|
 test "decode_error: a TypeScript tagged union is matched exhaustively" {
   let program : @Effect.Effect[String, AppError, @Effect.NoEnv] = @Effect.gen(g => {
-    let a = g.bind_other(repo_call(js_object("RateLimited", 30))) catch {
+    let a = repo_call(js_object("RateLimited", 30)).bind_other(g) catch {
       RateLimited(retry_after~, ..) => retry_after
       RepoDown(..) => -1
     }
-    let b = g.bind_other(repo_call(js_object("RepoDown", 0))) catch {
+    let b = repo_call(js_object("RepoDown", 0)).bind_other(g) catch {
       RateLimited(retry_after~, ..) => retry_after
       RepoDown(..) => -1
     }
     // bind_map: adapt the foreign error to the error of the block.
-    let c = g.bind_map(repo_call(js_object("RateLimited", 5)), e => {
+    let c = repo_call(js_object("RateLimited", 5)).bind_map(g, e => {
       match e {
         RateLimited(retry_after~, ..) => Invalid(retry_after)
         RepoDown(..) => NotFound("repo")

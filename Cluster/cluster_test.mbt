@@ -43,12 +43,12 @@ async test "stateful virtual actor Entity isolates state per entity_id" {
     },
   )
   let prog : @Effect.Effect[(String, String, String), Error, ShardingScopeEnv] = @Effect.gen(g => {
-      let client_for = g.bind(counter.make_test_client(entity_layer))
-      let c_a = g.bind(client_for("actor-a"))
-      let c_b = g.bind(client_for("actor-b"))
-      let a1 = g.bind(c_a.call_infallible(add_rpc, 10))
-      let a2 = g.bind(c_a.call_infallible(add_rpc, 5))
-      let b1 = g.bind(c_b.call_infallible(add_rpc, 100))
+      let client_for = counter.make_test_client(entity_layer).bind(g)
+      let c_a = client_for("actor-a").bind(g)
+      let c_b = client_for("actor-b").bind(g)
+      let a1 = c_a.call_infallible(add_rpc, 10).bind(g)
+      let a2 = c_a.call_infallible(add_rpc, 5).bind(g)
+      let b1 = c_b.call_infallible(add_rpc, 100).bind(g)
       (a1, a2, b1)
     },
   )

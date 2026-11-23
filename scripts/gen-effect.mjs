@@ -55,7 +55,7 @@ const RESERVED_IDENT = new Set([
   "lxor", "shl", "shr", "final", "unsafe", "mod", "throws", "extends",
   "virtual", "override", "synchronized", "volatile", "transient", "debugger",
   "native", "become", "box", "macro", "dyn", "move", "operator",
-  "constructor",
+  "constructor", "assert",
 ])
 
 const RESERVED_TYPE_NAMES = new Set([

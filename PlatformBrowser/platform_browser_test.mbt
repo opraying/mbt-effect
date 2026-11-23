@@ -79,14 +79,12 @@ test "PlatformBrowser: typed Layer and Effect construction is lazy" {
   ignore(rt)
 
   let program : @Effect.Effect[String, @Effect.NoError, BrowserEnv] = @Effect.gen(g => {
-      let _http = g.bind(@Http.http_client())
-      let _kvs = g.bind(@Persistence.key_value_store())
-      let _ws = g.bind(
-        @Effect.service(
-          @Socket.HasWebSocketConstructor::web_socket_constructor_cap,
-        ),
-      )
-      let _digest = g.bind(@Effect.service(@Crypto.HasDigest::digest_cap))
+      let _http = @Http.http_client().bind(g)
+      let _kvs = @Persistence.key_value_store().bind(g)
+      let _ws = @Effect.service(
+        @Socket.HasWebSocketConstructor::web_socket_constructor_cap,
+      ).bind(g)
+      let _digest = @Effect.service(@Crypto.HasDigest::digest_cap).bind(g)
       "browser-lazy-ok"
     },
   )

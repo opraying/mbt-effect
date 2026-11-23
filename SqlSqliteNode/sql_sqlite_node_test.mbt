@@ -11,36 +11,33 @@ async test "SqlSqliteNode: real :memory: SQLite queries, transactions, and HasSq
     @Sql.SqlError,
     @Effect.Provided[@Sql.SqlClient],
   ] = @Effect.gen(g => {
-    let sql = g.bind(@Sql.sql_client())
-    g.bind(
-      sql.execute(
-        "CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT NOT NULL)",
-      ),
+    let sql = @Sql.sql_client().bind(g)
+    sql
+    .execute("CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT NOT NULL)")
+    .bind(g)
+    sql
+    .with_transaction(
+      sql.execute_with("INSERT INTO items (id, name) VALUES (?, ?)", [
+        1, "alpha",
+      ]),
     )
-    g.bind(
-      sql.with_transaction(
-        sql.execute_with("INSERT INTO items (id, name) VALUES (?, ?)", [
-          1, "alpha",
-        ]),
-      ),
-    )
-    let rollback_exit : @Effect.Exit[Unit, @Sql.SqlError] = g.bind(
-      sql
+    .bind(g)
+    let rollback_exit : @Effect.Exit[Unit, @Sql.SqlError] = sql
       .with_transaction(
         @Effect.gen(tx => {
-          tx.bind(
-            sql.execute_with("INSERT INTO items (id, name) VALUES (?, ?)", [
-              2, "beta",
-            ]),
-          )
-          tx.bind(
-            @Effect.fail(@Sql.SqlError(kind=@Sql.Unknown, message="abort tx")),
+          sql
+          .execute_with("INSERT INTO items (id, name) VALUES (?, ?)", [
+            2, "beta",
+          ])
+          .bind(tx)
+          @Effect.fail(@Sql.SqlError(kind=@Sql.Unknown, message="abort tx")).bind(
+            tx,
           )
         }),
       )
-      .exit(),
-    )
-    let rows = g.bind(sql.query("SELECT id, name FROM items ORDER BY id"))
+      .exit()
+      .bind(g)
+    let rows = sql.query("SELECT id, name FROM items ORDER BY id").bind(g)
     (
       rows[0].string("name"),
       rows.length(),

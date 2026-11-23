@@ -14,40 +14,12 @@
 import { execFile, spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
+import { ALL_MBT_PACKAGES } from "./effect-manifest.mjs"
 
 // The library packages a case may use (all are imported; unused ones are not reported).
-const libraries = [
-  "Effect",
-  "Schedule",
-  "Stream",
-  "State",
-  "Schema",
-  "Atom",
-  "FileSystem",
-  "Config",
-  "Observe",
-  "Path",
-  "Process",
-  "Persistence",
-  "Http",
-  "Rpc",
-  "HttpApi",
-  "Sql",
-  "Ai",
-  "Providers",
-  "Workflow",
-  "EventLog",
-  "Cluster",
-  "Mcp",
-  "Cli",
-  "Encoding",
-  "Crypto",
-  "Socket",
-  "GraphQL",
-  "Protobuf",
-  "Testing",
-  "Data",
-].filter((p) => existsSync(join(p, "moon.pkg")))
+const libraries = ALL_MBT_PACKAGES.filter(
+  (p) => p !== "Async" && p !== "Interop" && existsSync(join(p, "moon.pkg")),
+)
 const root = "tests/inference"
 const gen = join(root, "_gen")
 const prelude = readFileSync(join(root, "prelude.mbt"), "utf8")

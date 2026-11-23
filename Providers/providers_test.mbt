@@ -26,8 +26,8 @@ test "Providers: Redacted secrets, Stdio test layer, and PlatformServices bundle
   assert_eq(@Providers.Redacted::make("abc").key_hint(), "…")
 
   let read_args : @Effect.Effect[Array[String], @Effect.NoError, StdioEnv] = @Effect.gen(g => {
-      let io = g.bind(@Providers.stdio())
-      g.bind(io.args())
+      let io = @Providers.stdio().bind(g)
+      io.args().bind(g)
     },
   )
   let layer = @Providers.Stdio::test_layer(args=["--port", "8080"]).prove(fn(

@@ -191,7 +191,7 @@ extern "js" fn ffi_expect_type_of_run(actual : @ffi.Js) -> @ffi.Js =
   #| (actual) => import("@effect/vitest").then((m) => m.expectTypeOf(actual))
 
 ///|
-extern "js" fn ffi_assert_run(
+extern "js" fn ffi_assert__run(
   expression : @ffi.Js,
   message : @ffi.Js,
 ) -> @ffi.Js =
@@ -448,7 +448,7 @@ pub fn[E, R] assert_(
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
-      ffi_assert_run(
+      ffi_assert__run(
         @ffi.js(expression),
         match message {
           Some(v) => @ffi.js(v)

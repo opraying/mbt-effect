@@ -49,20 +49,14 @@ async test "EventGroup + EventLog writes, projects handlers, and records journal
     Error,
     LogOnly,
   ] = @Effect.gen(g => {
-    let c1 = g.bind(
-      group.write_infallible(note_added, NoteAdded::{
-        id: "n1",
-        title: "First",
-      }),
-    )
-    let c2 = g.bind(
-      group.write_infallible(note_added, NoteAdded::{
-        id: "n2",
-        title: "Second",
-      }),
-    )
-    let log = g.bind(@EventLog.event_log())
-    let entries = g.bind(log.entries())
+    let c1 = group
+      .write_infallible(note_added, NoteAdded::{ id: "n1", title: "First", })
+      .bind(g)
+    let c2 = group
+      .write_infallible(note_added, NoteAdded::{ id: "n2", title: "Second", })
+      .bind(g)
+    let log = @EventLog.event_log().bind(g)
+    let entries = log.entries().bind(g)
     (c1, c2, entries)
   })
   assert_eq(

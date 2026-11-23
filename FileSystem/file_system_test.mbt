@@ -31,36 +31,36 @@ extern "js" fn is_uint8array(bytes : Bytes) -> Bool =
 test "generated methods on the in-memory file system" {
   let fs = @FileSystem.memory(files={ "/etc/app/config.json": "{}" })
   let program : @Effect.Effect[Array[String], @FileSystem.PlatformError, Env] = @Effect.gen(g => {
-      let fs = g.bind(@FileSystem.file_system())
+      let fs = @FileSystem.file_system().bind(g)
       let log = []
-      log.push("config=" + g.bind(fs.read_file_string("/etc/app/config.json")))
+      log.push("config=" + fs.read_file_string("/etc/app/config.json").bind(g))
       // Labelled optional arguments are the keys of the options object.
-      g.bind(fs.make_directory("/data/notes/2026", recursive=true))
-      g.bind(fs.write_file_string("/data/notes/2026/a.txt", "héllo ✓"))
-      g.bind(fs.write_file("/data/notes/b.bin", b"\x00\x01\x02"))
-      let bytes = g.bind(fs.read_file("/data/notes/b.bin"))
+      fs.make_directory("/data/notes/2026", recursive=true).bind(g)
+      fs.write_file_string("/data/notes/2026/a.txt", "héllo ✓").bind(g)
+      fs.write_file("/data/notes/b.bin", b"\x00\x01\x02").bind(g)
+      let bytes = fs.read_file("/data/notes/b.bin").bind(g)
       log.push("bytes=\{bytes.length()} uint8array=\{is_uint8array(bytes)}")
       // Text is stored as UTF-8.
-      let raw = g.bind(fs.read_file("/data/notes/2026/a.txt"))
+      let raw = fs.read_file("/data/notes/2026/a.txt").bind(g)
       log.push("utf8=\{raw.length()}")
-      log.push("text=" + g.bind(fs.read_file_string("/data/notes/2026/a.txt")))
-      g.bind(fs.copy_file("/data/notes/2026/a.txt", "/data/notes/c.txt"))
-      g.bind(fs.rename("/data/notes/2026", "/data/notes/old"))
-      let top = g.bind(fs.read_directory("/data/notes"))
+      log.push("text=" + fs.read_file_string("/data/notes/2026/a.txt").bind(g))
+      fs.copy_file("/data/notes/2026/a.txt", "/data/notes/c.txt").bind(g)
+      fs.rename("/data/notes/2026", "/data/notes/old").bind(g)
+      let top = fs.read_directory("/data/notes").bind(g)
       log.push("top=" + Array::from_fixed_array(top).join(","))
-      let all = g.bind(fs.read_directory("/data", recursive=true))
+      let all = fs.read_directory("/data", recursive=true).bind(g)
       log.push("all=" + Array::from_fixed_array(all).join(","))
-      let info = g.bind(fs.stat("/data/notes/c.txt"))
-      let dir = g.bind(fs.stat("/data"))
+      let info = fs.stat("/data/notes/c.txt").bind(g)
+      let dir = fs.stat("/data").bind(g)
       log.push("stat=\{info.kind()} \{info.size()} dir=\{dir.is_directory()}")
-      let moved = g.bind(fs.exists("/data/notes/old/a.txt"))
-      let gone = g.bind(fs.exists("/data/notes/2026"))
+      let moved = fs.exists("/data/notes/old/a.txt").bind(g)
+      let gone = fs.exists("/data/notes/2026").bind(g)
       log.push("exists=\{moved},\{gone}")
-      g.bind(fs.remove("/data/notes", recursive=true))
-      g.bind(fs.remove("/data/nothing", force=true))
+      fs.remove("/data/notes", recursive=true).bind(g)
+      fs.remove("/data/nothing", force=true).bind(g)
       log.push(
         "after=" +
-        Array::from_fixed_array(g.bind(fs.read_directory("/data"))).join(","),
+        Array::from_fixed_array(fs.read_directory("/data").bind(g)).join(","),
       )
       log
     },
@@ -80,8 +80,8 @@ fn[R : @FileSystem.HasFileSystem] read_missing() -> @Effect.Effect[
   R,
 ] {
   @Effect.gen(g => {
-    let fs = g.bind(@FileSystem.file_system())
-    g.bind(fs.read_file_string("/missing.txt"))
+    let fs = @FileSystem.file_system().bind(g)
+    fs.read_file_string("/missing.txt").bind(g)
   })
 }
 
@@ -98,8 +98,8 @@ test "failures are PlatformErrors, decoded: match on the reason" {
   assert_true(message.contains("No such file or directory"))
   // A missing parent directory, like on a real file system.
   let write : @Effect.Effect[Unit, @FileSystem.PlatformError, Env] = @Effect.gen(g => {
-      let fs = g.bind(@FileSystem.file_system())
-      g.bind(fs.write_file_string("/no/such/dir/a.txt", "x"))
+      let fs = @FileSystem.file_system().bind(g)
+      fs.write_file_string("/no/such/dir/a.txt", "x").bind(g)
     },
   )
   assert_true(
@@ -107,7 +107,7 @@ test "failures are PlatformErrors, decoded: match on the reason" {
   )
   // Recover by reason.
   let or_default : @Effect.Effect[String, @FileSystem.PlatformError, Env] = @Effect.gen(g => {
-      g.bind(read_missing()) catch {
+      read_missing().bind(g) catch {
         @FileSystem.PlatformError(reason=NotFound, ..) => "default"
         other => raise other
       }
@@ -132,13 +132,13 @@ test "a member that returns Effect<_, _, Scope> needs HasScope" {
 test "one store: two layers of the same value see the same files" {
   let fs = @FileSystem.memory()
   let write : @Effect.Effect[Unit, @FileSystem.PlatformError, Env] = @Effect.gen(g => {
-      let fs = g.bind(@FileSystem.file_system())
-      g.bind(fs.write_file_string("/state.json", "[1]"))
+      let fs = @FileSystem.file_system().bind(g)
+      fs.write_file_string("/state.json", "[1]").bind(g)
     },
   )
   let read : @Effect.Effect[String, @FileSystem.PlatformError, Env] = @Effect.gen(g => {
-      let fs = g.bind(@FileSystem.file_system())
-      g.bind(fs.read_file_string("/state.json"))
+      let fs = @FileSystem.file_system().bind(g)
+      fs.read_file_string("/state.json").bind(g)
     },
   )
   assert_true(run(fs, write) is Success(_))
@@ -150,13 +150,12 @@ test "one store: two layers of the same value see the same files" {
 test "generated stream and utimes on the in-memory file system" {
   let fs = @FileSystem.memory(files={ "/blob.txt": "abcdefgh" })
   let program : @Effect.Effect[Array[Int32], @FileSystem.PlatformError, Env] = @Effect.gen(g => {
-      let fs = g.bind(@FileSystem.file_system())
-      g.bind(fs.utimes("/blob.txt", 1000.0, 2000.0))
-      let chunks = g.bind(
-        fs
+      let fs = @FileSystem.file_system().bind(g)
+      fs.utimes("/blob.txt", 1000.0, 2000.0).bind(g)
+      let chunks = fs
         .stream("/blob.txt", offset=1, bytes_to_read=5, chunk_size=2)
-        .run_collect(),
-      )
+        .run_collect()
+        .bind(g)
       chunks.map(fn(b) { b.length() })
     },
   )
@@ -167,13 +166,13 @@ test "generated stream and utimes on the in-memory file system" {
 test "generated sink writes streamed chunks into the in-memory file system" {
   let fs = @FileSystem.memory(files={ "/dir/seed": "" })
   let program : @Effect.Effect[String, @FileSystem.PlatformError, Env] = @Effect.gen(g => {
-      let fs = g.bind(@FileSystem.file_system())
+      let fs = @FileSystem.file_system().bind(g)
       let chunks : @Stream.Stream[Bytes, @FileSystem.PlatformError, Env] = @Stream.Stream::from_array([
           b"hello ", b"world",
         ],
       )
-      g.bind(chunks.run(fs.sink("/dir/out.txt")))
-      g.bind(fs.read_file_string("/dir/out.txt"))
+      chunks.run(fs.sink("/dir/out.txt")).bind(g)
+      fs.read_file_string("/dir/out.txt").bind(g)
     },
   )
   assert_true(run(fs, program) is Success("hello world"))
