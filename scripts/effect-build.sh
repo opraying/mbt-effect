@@ -99,7 +99,16 @@ case "${cmd}" in
   generated)
     need_npm
     node scripts/gen-mbt.mjs effect/FileSystem FileSystem/file_system.generated.mbt \
-      --service FileSystem --error PlatformError=decode_platform_error --opaque File.Info=FileInfo "$@"
+      --service FileSystem --error PlatformError=decode_platform_error \
+      --opaque File.Info=FileInfo --opaque WatchEvent=WatchEvent "$@"
+    node scripts/gen-mbt.mjs effect/Path Path/path.generated.mbt \
+      --service Path --error BadArgument:@FileSystem.PlatformError=decode_platform_error \
+      --opaque Path.Parsed=ParsedPath --opaque URL=FileUrl "$@"
+    node scripts/gen-mbt.mjs effect/process/ChildProcessSpawner Process/spawner.generated.mbt \
+      --service ChildProcessSpawner --error PlatformError.PlatformError:@FileSystem.PlatformError=decode_platform_error \
+      --opaque Command=Command --opaque ChildProcessHandle=ChildProcessHandle "$@"
+    node scripts/gen-mbt.mjs effect/persistence/KeyValueStore Persistence/kvs.generated.mbt \
+      --service KeyValueStore --error KeyValueStoreError=decode_kvs_error "$@"
     for pkg in tests/schema_derive examples/app examples/module; do
       node scripts/gen-schema.mjs "${pkg}" "$@"
     done

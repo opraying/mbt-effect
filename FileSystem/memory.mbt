@@ -32,8 +32,10 @@ extern "js" fn ffi_handlers(
   rename : (String, String) -> @ffi.Js,
   copy_file : (String, String) -> @ffi.Js,
   stat : (String) -> @ffi.Js,
+  stream : (String, Int32, Int32, Int32) -> @ffi.Js,
+  utimes : (String) -> @ffi.Js,
 ) -> @ffi.Js =
-  #| (access, exists, readFile, readFileString, writeFile, writeFileString, makeDirectory, readDirectory, remove, rename, copyFile, stat) => ({
+  #| (access, exists, readFile, readFileString, writeFile, writeFileString, makeDirectory, readDirectory, remove, rename, copyFile, stat, stream, utimes) => ({
   #|   access: (path) => access(path),
   #|   exists: (path) => exists(path),
   #|   readFile: (path) => readFile(path),
@@ -47,6 +49,8 @@ extern "js" fn ffi_handlers(
   #|   copyFile: (fromPath, toPath) => copyFile(fromPath, toPath),
   #|   stat: (path) => stat(path),
   #|   lstat: (path) => stat(path),
+  #|   stream: (path, options) => stream(path, Number(options?.offset ?? 0) | 0, Number(options?.bytesToRead ?? -1) | 0, Number(options?.chunkSize ?? 65536) | 0),
+  #|   utimes: (path) => utimes(path),
   #| })
 
 ///|
@@ -388,6 +392,52 @@ pub fn memory(files~ : Map[String, String] = {}) -> FileSystem {
             )
           } else {
             failure(NotFound, "stat", path, "No such file or directory")
+          }
+        })
+      },
+      fn(path, offset, bytes_to_read, chunk_size) {
+        let eff = lazy_(fn() {
+          match m.take("stream", normalize(path)) {
+            Ok(data) => {
+              let start = if offset < 0 {
+                0
+              } else if offset > data.length() {
+                data.length()
+              } else {
+                offset
+              }
+              let end = if bytes_to_read < 0 ||
+                start + bytes_to_read > data.length() {
+                data.length()
+              } else {
+                start + bytes_to_read
+              }
+              let step = if chunk_size <= 0 { 65536 } else { chunk_size }
+              let chunks : Array[@ffi.Js] = []
+              let mut pos = start
+              while pos < end {
+                let next = if pos + step > end { end } else { pos + step }
+                let slice = Bytes::makei(next - pos, fn(i) { data[pos + i] })
+                chunks.push(@ffi.js(slice))
+                pos = next
+              }
+              @ffi.ffi_succeed(@ffi.js(FixedArray::from_array(chunks)))
+            }
+            Err(e) => e
+          }
+        })
+        @ffi.ffi_stream_flat_map(
+          @ffi.ffi_stream_from_effect(eff),
+          fn(chunks) { @ffi.ffi_stream_from_array(chunks.cast()) },
+        )
+      },
+      fn(path) {
+        lazy_(fn() {
+          let path = normalize(path)
+          if known(path) {
+            done()
+          } else {
+            failure(NotFound, "utimes", path, "No such file or directory")
           }
         })
       },

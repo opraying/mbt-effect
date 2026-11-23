@@ -145,3 +145,18 @@ test "one store: two layers of the same value see the same files" {
   assert_true(run(fs, read) is Success("[1]"))
   assert_true(run(@FileSystem.memory(), read) is Failure(_))
 }
+
+///|
+test "generated stream and utimes on the in-memory file system" {
+  let fs = @FileSystem.memory(files={ "/blob.txt": "abcdefgh" })
+  let program : @Effect.Effect[Array[Int32], @FileSystem.PlatformError, Env] = @Effect.gen(g => {
+      let fs = g.bind(@FileSystem.file_system())
+      g.bind(fs.utimes("/blob.txt", 1000.0, 2000.0))
+      let chunks = g.bind(
+        fs.stream("/blob.txt", offset=1, bytes_to_read=5, chunk_size=2).run_collect(),
+      )
+      chunks.map(fn(b) { b.length() })
+    },
+  )
+  assert_true(run(fs, program) is Success([2, 2, 1]))
+}

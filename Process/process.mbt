@@ -1,0 +1,361 @@
+///|
+extern "js" fn ffi_proc_err_reason(error : @ffi.Js) -> String =
+  #| (error) => (error && error.reason && typeof error.reason._tag === "string") ? error.reason._tag : (error && error._tag === "BadArgument") ? "BadArgument" : "Unknown"
+
+///|
+extern "js" fn ffi_proc_err_op(error : @ffi.Js) -> String =
+  #| (error) => (error && error.reason && error.reason.module) ? error.reason.module + "." + error.reason.method : "ChildProcess"
+
+///|
+extern "js" fn ffi_proc_err_msg(error : @ffi.Js) -> String =
+  #| (error) => (error && typeof error.message === "string") ? error.message : String(error)
+
+///|
+fn decode_platform_error(error : @ffi.Js) -> @ffi.Js {
+  @ffi.js(
+    @FileSystem.PlatformError(
+      reason=@FileSystem.Reason::from_name(ffi_proc_err_reason(error)),
+      operation=ffi_proc_err_op(error),
+      path=None,
+      message=ffi_proc_err_msg(error),
+    ),
+  )
+}
+
+// ---- Command --------------------------------------------------------------------
+
+///|
+#module("effect/process/ChildProcess")
+extern "js" fn ffi_cmd_make(
+  command : String,
+  args : FixedArray[String],
+  options : @ffi.Js,
+) -> @ffi.Js = "make"
+
+///|
+#module("effect/process/ChildProcess")
+extern "js" fn ffi_cmd_pipe_to(self_ : @ffi.Js, into : @ffi.Js) -> @ffi.Js = "pipeTo"
+
+///|
+#module("effect/process/ChildProcess")
+extern "js" fn ffi_cmd_set_cwd(self_ : @ffi.Js, cwd : String) -> @ffi.Js = "setCwd"
+
+///|
+#module("effect/process/ChildProcess")
+extern "js" fn ffi_cmd_set_env(self_ : @ffi.Js, env : @ffi.Js) -> @ffi.Js = "setEnv"
+
+///|
+extern "js" fn ffi_cmd_options(
+  cwd : String?,
+  env_pairs : FixedArray[@ffi.Js],
+  has_env : Bool,
+  shell : Bool,
+) -> @ffi.Js =
+  #| (cwd, envPairs, hasEnv, shell) => {
+  #|   const opts = {};
+  #|   if (cwd !== undefined) opts.cwd = cwd;
+  #|   if (hasEnv) opts.env = Object.fromEntries(envPairs);
+  #|   if (shell) opts.shell = true;
+  #|   return opts;
+  #| }
+
+///|
+extern "js" fn ffi_env_record(pairs : FixedArray[@ffi.Js]) -> @ffi.Js =
+  #| (pairs) => Object.fromEntries(pairs)
+
+///|
+/// Build a `ChildProcess.Command` in array form (`ChildProcess.make(program, args, options)`).
+pub fn Command::make(
+  program : String,
+  args~ : Array[String] = [],
+  cwd? : String,
+  env? : Map[String, String],
+  shell~ : Bool = false,
+) -> Command {
+  let pairs : Array[@ffi.Js] = []
+  let has_env = match env {
+    Some(m) => {
+      for k, v in m {
+        pairs.push(@ffi.ffi_pair(@ffi.js(k), @ffi.js(v)))
+      }
+      true
+    }
+    None => false
+  }
+  ffi_cmd_make(
+    program,
+    FixedArray::from_array(args),
+    ffi_cmd_options(cwd, FixedArray::from_array(pairs), has_env, shell),
+  ).cast()
+}
+
+///|
+pub fn Command::program(self : Command) -> String {
+  @ffi.ffi_get(@ffi.js(self), "command").cast()
+}
+
+///|
+pub fn Command::args(self : Command) -> Array[String] {
+  let raw : FixedArray[String] = @ffi.ffi_get(@ffi.js(self), "args").cast()
+  Array::from_fixed_array(raw)
+}
+
+///|
+pub fn Command::pipe_to(self : Command, into : Command) -> Command {
+  ffi_cmd_pipe_to(@ffi.js(self), @ffi.js(into)).cast()
+}
+
+///|
+pub fn Command::set_cwd(self : Command, cwd : String) -> Command {
+  ffi_cmd_set_cwd(@ffi.js(self), cwd).cast()
+}
+
+///|
+pub fn Command::set_env(self : Command, env : Map[String, String]) -> Command {
+  let pairs : Array[@ffi.Js] = []
+  for k, v in env {
+    pairs.push(@ffi.ffi_pair(@ffi.js(k), @ffi.js(v)))
+  }
+  ffi_cmd_set_env(@ffi.js(self), ffi_env_record(FixedArray::from_array(pairs))).cast()
+}
+
+// ---- ChildProcessHandle ---------------------------------------------------------
+
+///|
+extern "js" fn ffi_handle_pid(h : @ffi.Js) -> Int32 =
+  #| (h) => h.pid | 0
+
+///|
+extern "js" fn ffi_handle_exit_code(h : @ffi.Js) -> @ffi.Js =
+  #| (h) => h.exitCode
+
+///|
+extern "js" fn ffi_handle_is_running(h : @ffi.Js) -> @ffi.Js =
+  #| (h) => h.isRunning
+
+///|
+extern "js" fn ffi_handle_kill(h : @ffi.Js, signal : String?) -> @ffi.Js =
+  #| (h, signal) => signal === undefined ? h.kill() : h.kill({ killSignal: signal })
+
+///|
+extern "js" fn ffi_handle_stream(h : @ffi.Js, field : String) -> @ffi.Js =
+  #| (h, field) => h[field]
+
+///|
+pub fn ChildProcessHandle::pid(self : ChildProcessHandle) -> Int32 {
+  ffi_handle_pid(@ffi.js(self))
+}
+
+///|
+pub fn[R] ChildProcessHandle::exit_code(
+  self : ChildProcessHandle,
+) -> @Effect.Effect[Int32, @FileSystem.PlatformError, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(
+      @ffi.ffi_map_error(
+        ffi_handle_exit_code(@ffi.js(self)),
+        decode_platform_error,
+      ),
+      fn(code) {
+        let n : Double = code.cast()
+        @ffi.js(n.to_int())
+      },
+    ),
+  )
+}
+
+///|
+pub fn[R] ChildProcessHandle::is_running(
+  self : ChildProcessHandle,
+) -> @Effect.Effect[Bool, @FileSystem.PlatformError, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map_error(
+      ffi_handle_is_running(@ffi.js(self)),
+      decode_platform_error,
+    ),
+  )
+}
+
+///|
+pub fn[R] ChildProcessHandle::kill(
+  self : ChildProcessHandle,
+  signal? : String,
+) -> @Effect.Effect[Unit, @FileSystem.PlatformError, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(
+      @ffi.ffi_map_error(
+        ffi_handle_kill(@ffi.js(self), signal),
+        decode_platform_error,
+      ),
+      fn(_) { @ffi.js(()) },
+    ),
+  )
+}
+
+///|
+pub fn[R] ChildProcessHandle::stdout(
+  self : ChildProcessHandle,
+) -> @Stream.Stream[Bytes, @FileSystem.PlatformError, R] {
+  @Stream.unsafe_from_js(
+    @ffi.ffi_stream_map_error(
+      ffi_handle_stream(@ffi.js(self), "stdout"),
+      decode_platform_error,
+    ),
+  )
+}
+
+///|
+pub fn[R] ChildProcessHandle::stderr(
+  self : ChildProcessHandle,
+) -> @Stream.Stream[Bytes, @FileSystem.PlatformError, R] {
+  @Stream.unsafe_from_js(
+    @ffi.ffi_stream_map_error(
+      ffi_handle_stream(@ffi.js(self), "stderr"),
+      decode_platform_error,
+    ),
+  )
+}
+
+///|
+pub fn[R] ChildProcessHandle::all(
+  self : ChildProcessHandle,
+) -> @Stream.Stream[Bytes, @FileSystem.PlatformError, R] {
+  @Stream.unsafe_from_js(
+    @ffi.ffi_stream_map_error(
+      ffi_handle_stream(@ffi.js(self), "all"),
+      decode_platform_error,
+    ),
+  )
+}
+
+// ---- Deterministic mock spawner (for tests & sandboxed hosts) -------------------
+
+///|
+pub(all) struct MockOutput {
+  pid : Int32
+  exit_code : Int32
+  stdout : String
+  stderr : String
+}
+
+///|
+#module("effect/process/ChildProcessSpawner")
+extern "js" fn ffi_spawner_make(spawn : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "make"
+
+///|
+#module("effect/process/ChildProcessSpawner")
+extern "js" fn ffi_spawner_make_handle(params : @ffi.Js) -> @ffi.Js = "makeHandle"
+
+///|
+#module("effect/Sink")
+extern "js" fn ffi_sink_for_each(
+  input : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "forEach"
+
+///|
+#module("effect/PlatformError")
+extern "js" fn ffi_proc_system_error(options : @ffi.Js) -> @ffi.Js = "systemError"
+
+///|
+extern "js" fn ffi_proc_error_opts(
+  reason : String,
+  operation : String,
+  description : String,
+) -> @ffi.Js =
+  #| (reason, operation, description) => ({ _tag: reason, module: "ChildProcess", method: operation, pathOrDescriptor: "", description })
+
+///|
+extern "js" fn ffi_handle_params(
+  pid : Int32,
+  exit_code : @ffi.Js,
+  is_running : @ffi.Js,
+  kill : () -> @ffi.Js,
+  stdin : @ffi.Js,
+  stdout : @ffi.Js,
+  stderr : @ffi.Js,
+  all : @ffi.Js,
+  empty_stream : @ffi.Js,
+  unref : @ffi.Js,
+) -> @ffi.Js =
+  #| (pid, exitCode, isRunning, kill, stdin, stdout, stderr, all, emptyStream, unref) => ({
+  #|   pid,
+  #|   exitCode,
+  #|   isRunning,
+  #|   kill: () => kill(),
+  #|   stdin,
+  #|   stdout,
+  #|   stderr,
+  #|   all,
+  #|   getInputFd: () => stdin,
+  #|   getOutputFd: () => emptyStream,
+  #|   unref,
+  #| })
+
+///|
+/// Build an in-memory `ChildProcessSpawner` from a command handler. Derives
+/// `string`, `lines`, `stream_string`, `stream_lines`, and `exit_code` through
+/// Effect's `ChildProcessSpawner.make`.
+pub fn mock_spawner(
+  handler : (Command) -> Result[MockOutput, @FileSystem.PlatformError],
+) -> ChildProcessSpawner {
+  let drain_sink = ffi_sink_for_each(fn(_) { @ffi.ffi_succeed(@ffi.js(())) })
+  let empty_stream = @ffi.ffi_stream_from_array([])
+  let noop_eff = @ffi.ffi_succeed(@ffi.js(()))
+  let unref_eff = @ffi.ffi_succeed(noop_eff)
+  ffi_spawner_make(fn(raw_cmd) {
+    @ffi.ffi_suspend(fn() {
+      match handler(raw_cmd.cast()) {
+        Ok(out) => {
+          let out_bytes = @utf8.encode(out.stdout)
+          let err_bytes = @utf8.encode(out.stderr)
+          let stdout = if out_bytes.length() == 0 {
+            empty_stream
+          } else {
+            @ffi.ffi_stream_from_array([@ffi.js(out_bytes)])
+          }
+          let stderr = if err_bytes.length() == 0 {
+            empty_stream
+          } else {
+            @ffi.ffi_stream_from_array([@ffi.js(err_bytes)])
+          }
+          let both : Array[@ffi.Js] = []
+          if out_bytes.length() > 0 {
+            both.push(@ffi.js(out_bytes))
+          }
+          if err_bytes.length() > 0 {
+            both.push(@ffi.js(err_bytes))
+          }
+          let all = @ffi.ffi_stream_from_array(FixedArray::from_array(both))
+          let handle = ffi_spawner_make_handle(
+            ffi_handle_params(
+              out.pid,
+              @ffi.ffi_succeed(@ffi.js(out.exit_code)),
+              @ffi.ffi_succeed(@ffi.js(false)),
+              fn() { noop_eff },
+              drain_sink,
+              stdout,
+              stderr,
+              all,
+              empty_stream,
+              unref_eff,
+            ),
+          )
+          @ffi.ffi_succeed(handle)
+        }
+        Err(@FileSystem.PlatformError(reason~, operation~, message~, ..)) =>
+          @ffi.ffi_fail(
+            ffi_proc_system_error(
+              ffi_proc_error_opts(reason.name(), operation, message),
+            ),
+          )
+      }
+    })
+  }).cast()
+}
+
+///|
+pub fn[E, RIn] spawner_layer(
+  spawner : ChildProcessSpawner,
+) -> @Effect.Layer[@Effect.Provided[ChildProcessSpawner], E, RIn] {
+  @Effect.Layer::succeed(spawner)
+}

@@ -1,0 +1,17 @@
+// Rpc: Schema-backed RPC definitions, groups, server handler layers, and typed
+// clients (effect/rpc/*).
+
+import {
+  "opraying/effect/internal/ffi",
+  "opraying/effect/Effect",
+  "opraying/effect/Stream",
+  "opraying/effect/Schema",
+  "opraying/effect/Http",
+}
+
+supported_targets = "js"
+
+import {
+  "moonbitlang/async",
+  "opraying/effect/Async",
+} for "test"

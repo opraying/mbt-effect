@@ -204,6 +204,53 @@ pub fn[A, E, R] timeout(
 }
 
 ///|
+/// Delay execution of `self` by `millis`.
+pub fn[A, E, R] Effect::delay(
+  self : Effect[A, E, R],
+  millis : Int32,
+) -> Effect[A, E, R] {
+  @ffi.ffi_delay(@ffi.js(self), millis).cast()
+}
+
+///|
+pub fn[A, E, R] delay(
+  effect : Effect[A, E, R],
+  millis : Int32,
+) -> Effect[A, E, R] {
+  effect.delay(millis)
+}
+
+///|
+/// Race two effects; the loser is interrupted cleanly.
+pub fn[A, E, R] Effect::race(
+  self : Effect[A, E, R],
+  that : Effect[A, E, R],
+) -> Effect[A, E, R] {
+  @ffi.ffi_race(@ffi.js(self), @ffi.js(that)).cast()
+}
+
+///|
+pub fn[A, E, R] race(
+  self_ : Effect[A, E, R],
+  that : Effect[A, E, R],
+) -> Effect[A, E, R] {
+  self_.race(that)
+}
+
+///|
+/// Run `self` then `that` and pair their results.
+pub fn[A, B, E, R] Effect::zip(
+  self : Effect[A, E, R],
+  that : Effect[B, E, R],
+) -> Effect[(A, B), E, R] {
+  @ffi.ffi_map(@ffi.ffi_zip(@ffi.js(self), @ffi.js(that)), fn(pair) {
+    let xs : FixedArray[@ffi.Js] = pair.cast()
+    let out : (A, B) = (xs[0].cast(), xs[1].cast())
+    @ffi.js(out)
+  }).cast()
+}
+
+///|
 /// An effect that cannot fail, at any error type. Identity: `NoError` has
 /// no value, so nothing can be mis-typed.
 pub fn[A, E, R] Effect::from_infallible(

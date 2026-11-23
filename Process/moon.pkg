@@ -1,0 +1,18 @@
+// Process: Effect child process commands and ChildProcessSpawner service.
+// spawner.generated.mbt is written by scripts/gen-mbt.mjs from
+// effect/process/ChildProcessSpawner.
+
+import {
+  "opraying/effect/internal/ffi",
+  "opraying/effect/Effect",
+  "opraying/effect/Stream",
+  "opraying/effect/FileSystem",
+  "moonbitlang/core/encoding/utf8",
+}
+
+supported_targets = "js"
+
+import {
+  "moonbitlang/async",
+  "opraying/effect/Async",
+} for "test"

@@ -31,13 +31,24 @@ save(notes) |> @Schedule.retry(@Schedule.Schedule::recurs(3).while_input(e => e 
 
 | Package | What |
 | --- | --- |
-| `Effect` | `Effect[A, E, R]`, `gen` (direct style on `async fn`), `Exit`, services (`ServiceTag`, `Provided[S]`), `Layer`, `Scope`, `ManagedRuntime`. No dependency on `moonbitlang/async` |
+| `Effect` | `Effect[A, E, R]`, `gen` (direct style on `async fn`), `Exit`, services & references (`ServiceTag`, `ReferenceTag`, `Provided[S]`), `Layer` (`merge`..`merge5`), `Scope`, `ManagedRuntime`. No dependency on `moonbitlang/async` |
 | `Schema` | `Schema[T, Enc]` built in MoonBit: primitives, `array`, `nullable`, `struct1..12`, `tagged_union`, `from_json_string`, JSON Schema |
 | `Schedule` | `Schedule[Out, In, E, R]`; `retry`, `retry_times`, `repeat` |
 | `State` | `Ref`, `Deferred`, `Queue`, `SubscriptionRef`, `SynchronizedRef` |
-| `Stream` | `Stream[A, E, R]`, `to_pull` for a `while` loop on the same fiber |
+| `Stream` | `Stream[A, E, R]`, `empty`, `fail`, `to_pull` for a `while` loop on the same fiber |
 | `Atom` | reactive state: `state`, `derived`, `Registry`, `runtime(layer)`, effect atoms and actions, `batch` |
-| `FileSystem` | the Effect FileSystem service (generated), `PlatformError`, an in-memory implementation |
+| `Config` | `Config[T]`, `from_schema`, `ConfigProvider` (`from_map`, `from_json`, `from_dotenv_contents`, `from_env`, `nested`, `constant_case`) |
+| `Observe` | `Clock`, `TestClock`, `Logger` & `LogLevel`, `Tracer` spans, `Metric` (`Counter`, `Gauge`, `Histogram`, `Frequency`) |
+| `FileSystem` | the Effect FileSystem service (29 generated methods incl. `stream`, `watch`, `utimes`), `PlatformError`, an in-memory implementation |
+| `Path` | the Effect Path service (13 generated methods + `format`), portable POSIX implementation |
+| `Process` | `ChildProcessSpawner` (generated), `Command`, `ChildProcessHandle`, `mock_spawner` |
+| `Persistence` | `KeyValueStore` (generated) + `SchemaStore[T]`, `CircuitBreaker`, `RateLimiter` |
+| `Http` | `HttpClient`, `HttpClientRequest`, `HttpClientResponse`, `Headers`, `UrlParams`, schema-decoded JSON bodies |
+| `Rpc` | schema-typed `Rpc[Req, Res, Err]` & `RpcStream`, `RpcGroup`, `RpcHandlers`, `RpcClient` |
+| `HttpApi` | fluent `Endpoint`, `ApiGroup`, `HttpApi` (`to_openapi_json`, `to_web_client`), `ApiClient` |
+| `Sql` | `SqlClient` (`query`, `execute`, `stream`, `with_transaction`, SQLite statement compiler mock), `SqlSchema`, `Migrator` |
+| `Ai` | `LanguageModel` (`generate_text`, `generate_text_with_tools`, `generate_object`, `stream_text`), `Prompt`, `Tool`, `Toolkit`, `ToolHandlers` |
+| `Providers` | `Redacted[T]`, `Stdio`, `Terminal`, `otlp_json_layer`, and lazy `Layer::unsafe_from_promise` adapters for `@effect/platform-node`, `@effect/platform-bun`, `@effect/sql-sqlite-*`, `@effect/ai-openai*`, `@effect/ai-anthropic` |
 | `Async` | bridge to `moonbitlang/async`: `effect |> @Async.wait`, `from_async` |
 | `Interop` | for MoonBit modules called from TypeScript: `_tag` errors (`tagged`), `JsError` |
 
@@ -57,10 +68,10 @@ Operations that live in another package than `Effect` are pipeline functions: `e
 
 | Path | Role |
 | --- | --- |
-| `Effect/`, `Schema/`, `Schedule/`, `State/`, `Stream/`, `Atom/`, `FileSystem/`, `Async/`, `Interop/` | the packages; `internal/ffi` holds the shared externs |
+| `Effect/`..`Providers/`, `Async/`, `Interop/` | the 20 public packages; `internal/ffi` holds the shared externs |
 | `examples/app` | an application in MoonBit only: schemas, files, atoms, a stream, a retried save, a scoped session |
 | `examples/module` | a MoonBit module used from TypeScript: `settings.js` + `settings.d.ts`, and `consumer.ts` |
-| `tests/inference` | 47 cases of what type inference does and does not do, each with its expected outcome |
+| `tests/inference` | 52 cases of what type inference does and does not do, each with its expected outcome |
 | `tests/schema_derive`, `tests/infer-env` | fixtures of `gen-schema` and `infer-env` |
 | `scripts/` | `effect-build.sh` (one CLI), `ci.sh`, the generators |
 

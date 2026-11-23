@@ -81,6 +81,53 @@ pub fn[A, B, C, ROut, E, RIn] Layer::merge3(
 }
 
 ///|
+/// `Layer.mergeAll(a, b, c, d)`.
+pub fn[A, B, C, D, ROut, E, RIn] Layer::merge4(
+  a : Layer[A, E, RIn],
+  b : Layer[B, E, RIn],
+  c : Layer[C, E, RIn],
+  d : Layer[D, E, RIn],
+  proof : (A, B, C, D) -> ROut,
+) -> Layer[ROut, E, RIn] {
+  ignore(proof)
+  @ffi.ffi_layer_merge4(@ffi.js(a), @ffi.js(b), @ffi.js(c), @ffi.js(d)).cast()
+}
+
+///|
+/// `Layer.mergeAll(a, b, c, d, e)`.
+pub fn[A, B, C, D, F, ROut, E, RIn] Layer::merge5(
+  a : Layer[A, E, RIn],
+  b : Layer[B, E, RIn],
+  c : Layer[C, E, RIn],
+  d : Layer[D, E, RIn],
+  f : Layer[F, E, RIn],
+  proof : (A, B, C, D, F) -> ROut,
+) -> Layer[ROut, E, RIn] {
+  ignore(proof)
+  @ffi.ffi_layer_merge5(
+    @ffi.js(a),
+    @ffi.js(b),
+    @ffi.js(c),
+    @ffi.js(d),
+    @ffi.js(f),
+  ).cast()
+}
+
+///|
+/// A layer that overrides a `Context.Reference` without adding a required
+/// service proof (`ROut` is `NoEnv`).
+pub fn[S : ReferenceTag, E, RIn] Layer::reference(
+  value : S,
+) -> Layer[NoEnv, E, RIn] {
+  @ffi.ffi_layer_succeed(
+    @ffi.ffi_reference_key_cached(S::reference_id(), fn() {
+      @ffi.js(S::default_value())
+    }),
+    @ffi.js(value),
+  ).cast()
+}
+
+///|
 /// `Layer.provide(self, dep)`: feed `dep` into the requirements of `self`.
 pub fn[ROut, E, RMid, RIn] Layer::provide(
   self : Layer[ROut, E, RMid],

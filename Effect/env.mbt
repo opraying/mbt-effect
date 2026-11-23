@@ -119,3 +119,49 @@ pub fn[A, E, R, R2, S : ServiceTag] Effect::provide_service_some(
     @ffi.js(value),
   ).cast()
 }
+
+///|
+/// A type that names a `Context.Reference` of the Effect `Context`: a context
+/// slot with a `default_value()`, readable in any environment `R` without a
+/// `Provided[S]` capability proof, and overridable locally via
+/// `Effect::provide_reference` or `Layer::reference`.
+pub(open) trait ReferenceTag {
+  fn reference_id() -> String
+  fn default_value() -> Self
+}
+
+///|
+/// Read a `Context.Reference` from the current fiber context (falling back to
+/// `S::default_value()` when not overridden). Needs no environment proof.
+pub fn[S : ReferenceTag, E, R] reference() -> Effect[S, E, R] {
+  @ffi.ffi_service(
+    @ffi.ffi_reference_key_cached(S::reference_id(), fn() {
+      @ffi.js(S::default_value())
+    }),
+  ).cast()
+}
+
+///|
+/// Locally override a `Context.Reference` for `self` and any fibers it forks.
+/// Leaves the environment type `R` unchanged.
+pub fn[A, E, R, S : ReferenceTag] Effect::provide_reference(
+  self : Effect[A, E, R],
+  value : S,
+) -> Effect[A, E, R] {
+  @ffi.ffi_provide_service(
+    @ffi.js(self),
+    @ffi.ffi_reference_key_cached(S::reference_id(), fn() {
+      @ffi.js(S::default_value())
+    }),
+    @ffi.js(value),
+  ).cast()
+}
+
+///|
+/// Pipeline form of `Effect::provide_reference`.
+pub fn[A, E, R, S : ReferenceTag] provide_reference(
+  effect : Effect[A, E, R],
+  value : S,
+) -> Effect[A, E, R] {
+  effect.provide_reference(value)
+}

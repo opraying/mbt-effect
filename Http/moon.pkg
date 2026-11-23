@@ -1,0 +1,16 @@
+// Http: Effect HTTP client, requests, responses, headers, URL params, and
+// schema-backed JSON encoding/decoding (effect/http/*).
+
+import {
+  "opraying/effect/internal/ffi",
+  "opraying/effect/Effect",
+  "opraying/effect/Stream",
+  "opraying/effect/Schema",
+}
+
+supported_targets = "js"
+
+import {
+  "moonbitlang/async",
+  "opraying/effect/Async",
+} for "test"

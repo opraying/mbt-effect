@@ -1,0 +1,441 @@
+// ---- AiError --------------------------------------------------------------------
+
+///|
+#derive(Eq, Debug)
+pub(all) enum AiErrorKind {
+  RateLimit
+  QuotaExhausted
+  Authentication
+  ContentPolicy
+  InvalidRequest
+  InvalidOutput
+  StructuredOutput
+  ToolNotFound
+  ToolParameterValidation
+  Network
+  Unknown
+}
+
+///|
+pub extend AiErrorKind with Eq::{equal, not_equal}
+
+///|
+pub extend AiErrorKind with Debug::{to_repr}
+
+///|
+pub impl Show for AiErrorKind with fn output(self, logger) {
+  let s = match self {
+    RateLimit => "RateLimitError"
+    QuotaExhausted => "QuotaExhaustedError"
+    Authentication => "AuthenticationError"
+    ContentPolicy => "ContentPolicyError"
+    InvalidRequest => "InvalidRequestError"
+    InvalidOutput => "InvalidOutputError"
+    StructuredOutput => "StructuredOutputError"
+    ToolNotFound => "ToolNotFoundError"
+    ToolParameterValidation => "ToolParameterValidationError"
+    Network => "NetworkError"
+    Unknown => "UnknownError"
+  }
+  logger.write_string(s)
+}
+
+///|
+pub extend AiErrorKind with Show::{to_string, output}
+
+///|
+pub(all) suberror AiError {
+  AiError(kind~ : AiErrorKind, message~ : String)
+}
+
+///|
+pub impl Show for AiError with fn output(self, logger) {
+  let AiError(message~, ..) = self
+  logger.write_string(message)
+}
+
+///|
+pub extend AiError with Show::{to_string, output}
+
+///|
+fn decode_ai_error_val(e : @ffi.Js) -> AiError {
+  let kind = match ffi_ai_err_reason_tag(e) {
+    "RateLimitError" => RateLimit
+    "QuotaExhaustedError" => QuotaExhausted
+    "AuthenticationError" => Authentication
+    "ContentPolicyError" => ContentPolicy
+    "InvalidRequestError" => InvalidRequest
+    "InvalidOutputError" => InvalidOutput
+    "StructuredOutputError" => StructuredOutput
+    "ToolNotFoundError" => ToolNotFound
+    "ToolParameterValidationError" => ToolParameterValidation
+    "NetworkError" => Network
+    _ => Unknown
+  }
+  AiError(kind~, message=@ffi.ffi_error_message(e))
+}
+
+///|
+fn decode_ai_error(e : @ffi.Js) -> @ffi.Js {
+  @ffi.js(decode_ai_error_val(e))
+}
+
+///|
+fn decode_ai_or_other_error(e : @ffi.Js) -> @ffi.Js {
+  let err : Error = match @ffi.ffi_error_tag(e) {
+    Some("SchemaError") => @Schema.SchemaError(message=@ffi.ffi_error_message(e))
+    _ => decode_ai_error_val(e)
+  }
+  @ffi.js(err)
+}
+
+// ---- Prompt ---------------------------------------------------------------------
+
+///|
+#external
+pub type Prompt
+
+///|
+pub fn Prompt::from_text(text : String) -> Prompt {
+  ffi_prompt_make(@ffi.js(text)).cast()
+}
+
+///|
+pub fn Prompt::system(content : String) -> Prompt {
+  let msg = ffi_prompt_system_msg(ffi_sys_msg_opts(content))
+  ffi_prompt_make(ffi_single_msg_arr(msg)).cast()
+}
+
+///|
+pub fn Prompt::user(text : String) -> Prompt {
+  let part = ffi_prompt_text_part(ffi_text_part_opts(text))
+  let msg = ffi_prompt_user_msg(ffi_parts_msg_opts(part))
+  ffi_prompt_make(ffi_single_msg_arr(msg)).cast()
+}
+
+///|
+pub fn Prompt::assistant(text : String) -> Prompt {
+  let part = ffi_prompt_text_part(ffi_text_part_opts(text))
+  let msg = ffi_prompt_assistant_msg(ffi_parts_msg_opts(part))
+  ffi_prompt_make(ffi_single_msg_arr(msg)).cast()
+}
+
+///|
+pub fn Prompt::concat(self : Prompt, next : Prompt) -> Prompt {
+  ffi_prompt_concat(@ffi.js(self), @ffi.js(next)).cast()
+}
+
+///|
+pub fn Prompt::set_system(self : Prompt, system_text : String) -> Prompt {
+  ffi_prompt_set_system(@ffi.js(self), system_text).cast()
+}
+
+// ---- Tool & Toolkit -------------------------------------------------------------
+
+///|
+/// A Schema-backed AI tool definition (`effect/ai/Tool`).
+#external
+pub type Tool[Params, Out, Err]
+
+///|
+pub fn[Params, PEnc, Out, SEnc] Tool::make(
+  name : String,
+  description~ : String,
+  parameters~ : @Schema.Schema[Params, PEnc],
+  success~ : @Schema.Schema[Out, SEnc],
+) -> Tool[Params, Out, @Effect.NoError] {
+  ffi_tool_make(
+    name,
+    ffi_tool_opts(
+      description,
+      @ffi.js(parameters),
+      @ffi.js(success),
+      @ffi.ffi_undefined(),
+    ),
+  ).cast()
+}
+
+///|
+pub fn[Params, PEnc, Out, SEnc, Err, EEnc] Tool::make_fallible(
+  name : String,
+  description~ : String,
+  parameters~ : @Schema.Schema[Params, PEnc],
+  success~ : @Schema.Schema[Out, SEnc],
+  failure~ : @Schema.Schema[Err, EEnc],
+) -> Tool[Params, Out, Err] {
+  ffi_tool_make(
+    name,
+    ffi_tool_opts(
+      description,
+      @ffi.js(parameters),
+      @ffi.js(success),
+      @ffi.js(failure),
+    ),
+  ).cast()
+}
+
+///|
+pub fn[P, O, E] Tool::name(self : Tool[P, O, E]) -> String {
+  @ffi.ffi_get(@ffi.js(self), "name").cast()
+}
+
+///|
+pub struct ToolHandler {
+  priv tool_name : String
+  priv fn_js : @ffi.Js
+}
+
+///|
+/// Bind a typed MoonBit implementation to `self`.
+pub fn[Params, Out, Err] Tool::handler(
+  self : Tool[Params, Out, Err],
+  f : (Params) -> @Effect.Effect[Out, Err, @Effect.NoEnv],
+) -> ToolHandler {
+  {
+    tool_name: self.name(),
+    fn_js: @ffi.js(fn(raw_params : @ffi.Js) -> @ffi.Js {
+      @ffi.js(f(raw_params.cast()))
+    }),
+  }
+}
+
+///|
+#external
+pub type Toolkit
+
+///|
+pub fn Toolkit::empty() -> Toolkit {
+  ffi_toolkit_make_empty().cast()
+}
+
+///|
+pub fn[P, O, E] Toolkit::add(self : Toolkit, tool : Tool[P, O, E]) -> Toolkit {
+  let one = ffi_toolkit_make(@ffi.js(tool))
+  ffi_toolkit_merge(@ffi.js(self), one).cast()
+}
+
+///|
+/// Service token representing the handlers registered for a `Toolkit`.
+#external
+pub type ToolHandlers
+
+///|
+pub(open) trait HasToolHandlers {
+  fn tool_handlers_cap(Self) -> @Effect.Provided[ToolHandlers]
+}
+
+///|
+/// Build a `Layer` implementing the tools in `self` (`toolkit.toLayer`).
+pub fn[E, RIn] Toolkit::to_layer(
+  self : Toolkit,
+  handlers : Array[ToolHandler],
+) -> @Effect.Layer[@Effect.Provided[ToolHandlers], E, RIn] {
+  let pairs = handlers.map(fn(h) {
+    @ffi.ffi_pair(@ffi.js(h.tool_name), h.fn_js)
+  })
+  @Effect.unsafe_layer_from_js(
+    ffi_toolkit_to_layer(@ffi.js(self), FixedArray::from_array(pairs)),
+  )
+}
+
+// ---- LanguageModel Service ------------------------------------------------------
+
+///|
+#external
+pub type LanguageModel
+
+///|
+pub impl @Effect.ServiceTag for LanguageModel with fn service_id() {
+  "effect/ai/LanguageModel"
+}
+
+///|
+pub extend LanguageModel with @Effect.ServiceTag::{service_id}
+
+///|
+pub(open) trait HasLanguageModel {
+  fn language_model_cap(Self) -> @Effect.Provided[LanguageModel]
+}
+
+///|
+pub fn[E, R : HasLanguageModel] language_model() -> @Effect.Effect[
+  LanguageModel,
+  E,
+  R,
+] {
+  @Effect.service(HasLanguageModel::language_model_cap)
+}
+
+///|
+pub(all) struct TextResponse {
+  text : String
+  /// `(tool_call_id, tool_name)` pairs requested by the model.
+  tool_calls : Array[(String, String)]
+  finish_reason : String
+}
+
+///|
+#derive(Eq, Debug)
+pub(all) enum StreamChunk {
+  TextDelta(String)
+  ToolCall(id~ : String, name~ : String)
+  Finish(String)
+  Other(String)
+}
+
+///|
+pub extend StreamChunk with Eq::{equal, not_equal}
+
+///|
+pub extend StreamChunk with Debug::{to_repr}
+
+///|
+fn decode_text_response(res : @ffi.Js) -> TextResponse {
+  let calls = Array::from_fixed_array(ffi_res_tool_calls(res)).map(fn(pair) {
+    (pair[0], pair[1])
+  })
+  {
+    text: @ffi.ffi_get(res, "text").cast(),
+    tool_calls: calls,
+    finish_reason: ffi_res_finish_reason(res),
+  }
+}
+
+///|
+/// Generate text from the active `LanguageModel`.
+pub fn[R : HasLanguageModel] generate_text(
+  prompt : Prompt,
+  tool_choice? : String,
+) -> @Effect.Effect[TextResponse, AiError, R] {
+  let _lm : (R) -> @Effect.Provided[LanguageModel] = HasLanguageModel::language_model_cap
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(
+      @ffi.ffi_map_error(
+        ffi_lm_generate_text(
+          ffi_gen_text_opts(@ffi.js(prompt), @ffi.ffi_undefined(), tool_choice),
+        ),
+        decode_ai_error,
+      ),
+      fn(res) { @ffi.js(decode_text_response(res)) },
+    ),
+  )
+}
+
+///|
+/// Generate text with automatic tool execution through `toolkit` (`R` must
+/// provide both `LanguageModel` and `ToolHandlers`).
+pub fn[R : HasLanguageModel + HasToolHandlers] generate_text_with_tools(
+  prompt : Prompt,
+  toolkit~ : Toolkit,
+  tool_choice? : String,
+) -> @Effect.Effect[TextResponse, Error, R] {
+  let _lm : (R) -> @Effect.Provided[LanguageModel] = HasLanguageModel::language_model_cap
+  let _th : (R) -> @Effect.Provided[ToolHandlers] = HasToolHandlers::tool_handlers_cap
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(
+      @ffi.ffi_map_error(
+        ffi_lm_generate_text(
+          ffi_gen_text_opts(@ffi.js(prompt), @ffi.js(toolkit), tool_choice),
+        ),
+        decode_ai_or_other_error,
+      ),
+      fn(res) { @ffi.js(decode_text_response(res)) },
+    ),
+  )
+}
+
+///|
+/// Generate a Schema-validated structured MoonBit value (`LanguageModel.generateObject`).
+pub fn[T, Enc, R : HasLanguageModel] generate_object(
+  prompt : Prompt,
+  schema~ : @Schema.Schema[T, Enc],
+  object_name? : String,
+) -> @Effect.Effect[T, Error, R] {
+  let _lm : (R) -> @Effect.Provided[LanguageModel] = HasLanguageModel::language_model_cap
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(
+      @ffi.ffi_map_error(
+        ffi_lm_generate_object(
+          ffi_gen_obj_opts(@ffi.js(prompt), @ffi.js(schema), object_name),
+        ),
+        decode_ai_or_other_error,
+      ),
+      fn(res) { @ffi.ffi_get(res, "value") },
+    ),
+  )
+}
+
+///|
+/// Stream incremental `StreamChunk` events from the active `LanguageModel`.
+pub fn[R : HasLanguageModel] stream_text(
+  prompt : Prompt,
+) -> @Stream.Stream[StreamChunk, AiError, R] {
+  let _lm : (R) -> @Effect.Provided[LanguageModel] = HasLanguageModel::language_model_cap
+  let raw = ffi_lm_stream_text(
+    ffi_gen_text_opts(@ffi.js(prompt), @ffi.ffi_undefined(), None),
+  )
+  @Stream.unsafe_from_js(
+    @ffi.ffi_stream_map(
+      @ffi.ffi_stream_map_error(raw, decode_ai_error),
+      fn(part) {
+        let kind : String = @ffi.ffi_get(part, "type").cast()
+        let chunk : StreamChunk = match kind {
+          "text-delta" => TextDelta(@ffi.ffi_get(part, "delta").cast())
+          "tool-call" =>
+            ToolCall(
+              id=@ffi.ffi_get(part, "id").cast(),
+              name=@ffi.ffi_get(part, "name").cast(),
+            )
+          "finish" => Finish(@ffi.ffi_get(part, "reason").cast())
+          other => Other(other)
+        }
+        @ffi.js(chunk)
+      },
+    ),
+  )
+}
+
+// ---- Deterministic Mock LanguageModel Layer -------------------------------------
+
+///|
+pub(all) enum MockPart {
+  Text(String)
+  ToolCallJson(id~ : String, name~ : String, params_json~ : String)
+}
+
+///|
+/// Build a deterministic `LanguageModel` layer (`LanguageModel.make`) for tests
+/// and offline agent workflows. `on_generate` receives the list of tool names
+/// available on that request.
+pub fn[E, RIn] LanguageModel::mock_layer(
+  on_generate : (Array[String]) -> Array[MockPart],
+  on_stream~ : () -> Array[String] = fn() { [] },
+) -> @Effect.Layer[@Effect.Provided[LanguageModel], E, RIn] {
+  let build : @Effect.Effect[LanguageModel, E, RIn] = @Effect.unsafe_from_js(
+    ffi_lm_make(
+      ffi_mock_lm_params(
+        fn(opts) {
+          @ffi.ffi_suspend(fn() {
+            let tools = Array::from_fixed_array(ffi_opts_tool_names(opts))
+            let parts = on_generate(tools).map(fn(p) {
+              match p {
+                Text(t) => ffi_mock_part_text(t)
+                ToolCallJson(id~, name~, params_json~) =>
+                  ffi_mock_part_tool_call(id, name, params_json)
+              }
+            })
+            @ffi.ffi_succeed(@ffi.js(FixedArray::from_array(parts)))
+          })
+        },
+        fn(_opts) {
+          let chunks = on_stream().mapi(fn(i, delta) {
+            ffi_mock_stream_delta("s-\{i}", delta)
+          })
+          chunks.push(ffi_mock_stream_finish("stop"))
+          @ffi.ffi_stream_from_array(FixedArray::from_array(chunks))
+        },
+      ),
+    ),
+  )
+  @Effect.Layer::effect(build)
+}

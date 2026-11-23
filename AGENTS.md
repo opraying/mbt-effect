@@ -11,11 +11,16 @@ Sibling conventions (flake, one unified script, forced recipes, 0-warning check)
 | Path | Role |
 | --- | --- |
 | `internal/ffi/ffi.mbt` | The shared `extern "js"` declarations (`pub`, visible inside this module only) and the `Js` type. `#module("effect/Effect")` imports are tree-shakable named ESM imports |
-| `Effect/` | `effect.mbt` (constructors, combinators, `relax`), `gen.mbt` (`gen`, `Gen::bind*`), `exit.mbt`, `env.mbt` (`ServiceTag`, `Provided[S]`, `service`, `provide_service*`), `layer.mbt`, `scope.mbt`, `runtime.mbt`. **No import of `moonbitlang/async` outside its test files** |
+| `Effect/` | `effect.mbt` (constructors, combinators, `delay`, `race`, `zip`, `relax`), `gen.mbt` (`gen`, `Gen::bind*`), `exit.mbt`, `env.mbt` (`ServiceTag`, `ReferenceTag`, `Provided[S]`, `service`, `reference`, `provide_service*`, `provide_reference`), `layer.mbt` (`merge`..`merge5`), `scope.mbt`, `runtime.mbt`. **No import of `moonbitlang/async` outside its test files** |
 | `Schema/` | `schema.mbt` (`Schema[T, Enc]`, `SchemaWith`, primitives, containers, decode / encode), `records.mbt` (`field`, `slot`, `struct1..12`, `variant0..6`, `tagged_union`), `ffi.mbt` |
-| `Schedule/`, `State/`, `Stream/` | `Schedule` + `retry` / `repeat`; `Ref`, `Deferred`, `Queue`, `SubscriptionRef`, `SynchronizedRef`; `Stream` + `to_pull` |
+| `Schedule/`, `State/`, `Stream/` | `Schedule` + `retry` / `repeat`; `Ref`, `Deferred`, `Queue`, `SubscriptionRef`, `SynchronizedRef`; `Stream` (`empty`, `fail`, `to_pull`) |
 | `Atom/` | `atom.mbt` (`Atom[A, W]`, `state`, `derived`, `effect`, `AsyncResult`, `AtomRuntime`), `registry.mbt` (`Registry`, `batch`, `HasRegistry`), `ffi.mbt` |
-| `FileSystem/` | `file_system.generated.mbt` (by `gen-mbt`), `error.mbt` (`PlatformError`, `Reason`, `FileInfo`), `memory.mbt` (the in-memory implementation, `layer`) |
+| `Config/`, `Observe/` | `Config[T]` + `ConfigProvider` (`from_map`, `from_json`, `from_dotenv_contents`, `from_env`); `Clock`, `TestClock`, `Logger`, `LogLevel`, `Tracer`, `Metric` (`Counter`, `Gauge`, `Histogram`, `Frequency`) |
+| `FileSystem/`, `Path/`, `Process/` | `file_system.generated.mbt` (29 generated members incl. `stream`, `watch`, `utimes`), `memory.mbt`; `path.generated.mbt` + portable POSIX `Path`; `spawner.generated.mbt` (`ChildProcessSpawner`, `Command`, `mock_spawner`) |
+| `Persistence/` | `kvs.generated.mbt` (`KeyValueStore`, `SchemaStore[T]`, `memory_layer`, `file_system_layer`), `CircuitBreaker`, `RateLimiter` |
+| `Http/`, `Rpc/`, `HttpApi/` | `HttpClient`, `HttpClientRequest`, `HttpClientResponse`, `Headers`, `UrlParams`; schema-typed `Rpc` / `RpcStream` / `RpcGroup` / `RpcClient`; fluent `Endpoint`, `ApiGroup`, `HttpApi` (`to_openapi_json`, `to_web_client`), `ApiClient` |
+| `Sql/`, `Ai/` | `SqlClient` (`query`, `execute`, `stream`, `with_transaction`, `mock_layer_async`), `SqlSchema`, `Migrator`; `LanguageModel` (`generate_text`, `generate_text_with_tools`, `generate_object`, `stream_text`, `mock_layer`), `Prompt`, `Tool`, `Toolkit`, `ToolHandlers` |
+| `Providers/` | `Redacted[T]`, `Stdio`, `Terminal`, `PlatformServices`, `otlp_json_layer`, and zero-glue `Layer::unsafe_from_promise` adapters for `@effect/platform-node`, `@effect/platform-bun`, `@effect/sql-sqlite-*`, `@effect/ai-openai*`, `@effect/ai-anthropic` |
 | `Async/` | `wait`, `wait_on`, `from_async`, `ready`, `dispose`: the only package that imports `moonbitlang/async` |
 | `Interop/` | `TaggedError`, `tagged` / `tagged_plain`, `JsError`, `decode_error` / `encode_error`: only for MoonBit modules called from TypeScript |
 | `examples/app/` | 100% MoonBit application; `expected.txt` is its output |
@@ -67,7 +72,7 @@ Sibling conventions (flake, one unified script, forced recipes, 0-warning check)
 ## Do not
 
 - Do not judge several failing packages with one `moon check`: it stops scheduling packages after the first failures. `check-inference.mjs` takes the plan from `moon check --dry-run` and runs each `moonc check` itself.
-- Do not make `Effect` (or `Schema`, `Schedule`, `State`, `Stream`, `Atom`, `FileSystem`) import `moonbitlang/async` or `Async` outside test files, and do not make `examples/app` import `Async` or `Interop`.
+- Do not make any library package other than `Async` import `moonbitlang/async` or `Async` outside test files, and do not make `examples/app` import `Async` or `Interop`.
 - Do not hand-edit `*.generated.mbt`, `examples/*/dist/` or `pkg.generated.mbti`.
 - Do not claim the Hermes bytecode was executed: the kit has a compiler, not a VM. The gate validates the header and runs the same bundle in a bare `vm` context.
 - Do not depend on `opraying/js` yet: it is not on a registry this repo can resolve.

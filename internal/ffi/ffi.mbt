@@ -89,6 +89,18 @@ pub extern "js" fn ffi_sleep(millis : Int32) -> Js = "sleep"
 pub extern "js" fn ffi_timeout_option(eff : Js, millis : Int32) -> Js = "timeoutOption"
 
 ///|
+#module("effect/Effect")
+pub extern "js" fn ffi_delay(eff : Js, millis : Int32) -> Js = "delay"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_race(self_ : Js, that : Js) -> Js = "race"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_zip(self_ : Js, that : Js) -> Js = "zip"
+
+///|
 /// `Option<A>` of Effect -> MoonBit-friendly `{ some, value }`.
 pub extern "js" fn ffi_option_is_some(o : Js) -> Bool =
   #| (o) => o._tag === "Some"
@@ -156,6 +168,36 @@ pub fn ffi_service_key_cached(id : String) -> Js {
 }
 
 ///|
+#module("effect/Context")
+pub extern "js" fn ffi_reference_key(id : String, options : Js) -> Js = "Reference"
+
+///|
+pub extern "js" fn ffi_reference_options(default_value : () -> Js) -> Js =
+  #| (defaultValue) => ({ defaultValue })
+
+///|
+/// One `Context.Reference` key object per id.
+pub extern "js" fn ffi_reference_key_cache(
+  id : String,
+  default_value : () -> Js,
+  make : (String, Js) -> Js,
+  opts : (() -> Js) -> Js,
+) -> Js =
+  #| (id, defaultValue, make, opts) => {
+  #|   const cache = (globalThis[Symbol.for("opraying/effect/refs")] ??= new Map());
+  #|   let key = cache.get(id);
+  #|   if (key === undefined) cache.set(id, key = make(id, opts(defaultValue)));
+  #|   return key;
+  #| }
+
+///|
+pub fn ffi_reference_key_cached(id : String, default_value : () -> Js) -> Js {
+  ffi_reference_key_cache(
+    id, default_value, ffi_reference_key, ffi_reference_options,
+  )
+}
+
+///|
 /// Exit -> 0 success | 1 typed failure | 2 defect | 3 interrupted.
 pub extern "js" fn ffi_exit_kind(exit : Js) -> Int32 =
   #| (exit) => {
@@ -204,6 +246,20 @@ pub extern "js" fn ffi_layer_merge2(a : Js, b : Js) -> Js = "mergeAll"
 ///|
 #module("effect/Layer")
 pub extern "js" fn ffi_layer_merge3(a : Js, b : Js, c : Js) -> Js = "mergeAll"
+
+///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_merge4(a : Js, b : Js, c : Js, d : Js) -> Js = "mergeAll"
+
+///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_merge5(
+  a : Js,
+  b : Js,
+  c : Js,
+  d : Js,
+  e : Js,
+) -> Js = "mergeAll"
 
 ///|
 #module("effect/Effect")
@@ -333,6 +389,10 @@ pub extern "js" fn ffi_retry_options(times : Int32, while_ : Js) -> Js =
 ///|
 pub extern "js" fn ffi_undefined() -> Js =
   #| () => undefined
+
+///|
+pub extern "js" fn ffi_is_undefined(v : Js) -> Bool =
+  #| (v) => v === undefined
 
 ///|
 #module("effect/Schedule")
@@ -552,3 +612,7 @@ pub extern "js" fn ffi_runtime_dispose_effect(runtime : Js) -> Js =
 ///|
 #module("effect/Stream")
 pub extern "js" fn ffi_stream_map_error(stream : Js, f : (Js) -> Js) -> Js = "mapError"
+
+///|
+#module("effect/Stream")
+pub extern "js" fn ffi_stream_fail(error : Js) -> Js = "fail"

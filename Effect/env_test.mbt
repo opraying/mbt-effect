@@ -512,3 +512,34 @@ async test "a layer that is a module constant: loaded by a dynamic import" {
   let provided = found.provide_layer(layer.prove(fn(p) { RegEnv::{ reg: p, } }))
   assert_true(provided |> @Async.wait)
 }
+
+///|
+struct RequestId(String)
+
+///|
+impl @Effect.ReferenceTag for RequestId with fn reference_id() {
+  "test/RequestId"
+}
+
+///|
+impl @Effect.ReferenceTag for RequestId with fn default_value() {
+  RequestId("anonymous")
+}
+
+///|
+test "ReferenceTag: default value without env proof, scoped override" {
+  let read_id : @Effect.Effect[String, AppError, @Effect.NoEnv] = @Effect.reference().map(fn(
+      id : RequestId,
+    ) {
+      id.0
+    },
+  )
+  let program : @Effect.Effect[Array[String], AppError, @Effect.NoEnv] = @Effect.gen(g => {
+      let a = g.bind(read_id)
+      let b = g.bind(read_id.provide_reference(RequestId("req-42")))
+      let c = g.bind(read_id)
+      [a, b, c]
+    },
+  )
+  assert_eq(program.run_sync(), ["anonymous", "req-42", "anonymous"])
+}

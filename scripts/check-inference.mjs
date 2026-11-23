@@ -16,7 +16,26 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync,
 import { dirname, join } from "node:path"
 
 // The library packages a case may use (all are imported; unused ones are not reported).
-const libraries = ["Effect", "Schedule", "Stream", "State", "Schema", "Atom", "FileSystem"].filter((p) => existsSync(join(p, "moon.pkg")))
+const libraries = [
+  "Effect",
+  "Schedule",
+  "Stream",
+  "State",
+  "Schema",
+  "Atom",
+  "FileSystem",
+  "Config",
+  "Observe",
+  "Path",
+  "Process",
+  "Persistence",
+  "Http",
+  "Rpc",
+  "HttpApi",
+  "Sql",
+  "Ai",
+  "Providers",
+].filter((p) => existsSync(join(p, "moon.pkg")))
 const root = "tests/inference"
 const gen = join(root, "_gen")
 const prelude = readFileSync(join(root, "prelude.mbt"), "utf8")

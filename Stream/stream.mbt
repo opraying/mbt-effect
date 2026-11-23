@@ -4,6 +4,21 @@
 pub type Stream[A, E, R]
 
 ///|
+/// View a JavaScript value as a `Stream`. Unchecked: how a binding states the
+/// type of a `Stream` produced by TypeScript code.
+pub fn[V, A, E, R] unsafe_from_js(value : V) -> Stream[A, E, R] = "%identity"
+
+///|
+pub fn[A, E, R] Stream::empty() -> Stream[A, E, R] {
+  @ffi.ffi_stream_from_array([]).cast()
+}
+
+///|
+pub fn[A, E, R] Stream::fail(error : E) -> Stream[A, E, R] {
+  @ffi.ffi_stream_fail(@ffi.js(error)).cast()
+}
+
+///|
 pub fn[A, E, R] Stream::from_array(values : Array[A]) -> Stream[A, E, R] {
   let xs : FixedArray[@ffi.Js] = FixedArray::makei(values.length(), fn(i) {
     @ffi.js(values[i])

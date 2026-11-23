@@ -1,0 +1,11 @@
+// Path: the Effect Path service. path.generated.mbt is written by scripts/gen-mbt.mjs
+// from effect/Path; ParsedPath, FileUrl, format and the synchronous POSIX layer are
+// written by hand.
+
+import {
+  "opraying/effect/internal/ffi",
+  "opraying/effect/Effect",
+  "opraying/effect/FileSystem",
+}
+
+supported_targets = "js"

@@ -1,0 +1,159 @@
+///|
+struct KvsOnly {
+  kvs : @Effect.Provided[@Persistence.KeyValueStore]
+}
+
+///|
+impl @Persistence.HasKeyValueStore for KvsOnly with fn key_value_store_cap(
+  self,
+) {
+  self.kvs
+}
+
+///|
+struct FsAndPath {
+  fs : @Effect.Provided[@FileSystem.FileSystem]
+  path : @Effect.Provided[@Path.Path]
+}
+
+///|
+impl @FileSystem.HasFileSystem for FsAndPath with fn file_system_cap(self) {
+  self.fs
+}
+
+///|
+impl @Path.HasPath for FsAndPath with fn path_cap(self) {
+  self.path
+}
+
+///|
+struct CbOnly {
+  cb : @Effect.Provided[@Persistence.CircuitBreaker]
+}
+
+///|
+impl @Persistence.HasCircuitBreaker for CbOnly with fn circuit_breaker_cap(
+  self,
+) {
+  self.cb
+}
+
+///|
+suberror BizError {
+  Boom(String)
+}
+
+///|
+test "KeyValueStore & SchemaStore: memory layer, prefix, and file_system_layer over MoonBit FS + Path" {
+  let kvs_prog : @Effect.Effect[
+    (String?, String?, Int32),
+    @Persistence.KeyValueStoreError,
+    KvsOnly,
+  ] = @Effect.gen(g => {
+    let store = g.bind(@Persistence.key_value_store())
+    let ns = store.prefix("users:")
+    g.bind(ns.set("ada", "1"))
+    let modified = g.bind(ns.modify("ada", fn(v) { v + "+1" }))
+    let raw_key = g.bind(store.get("users:ada"))
+    let sz = g.bind(ns.size())
+    (modified, raw_key, sz.to_int())
+  })
+  let mem = @Persistence.KeyValueStore::memory_layer().prove(fn(kvs) {
+    KvsOnly::{ kvs, }
+  })
+  assert_eq(kvs_prog.provide_layer(mem).run_sync(), (
+    Some("1+1"),
+    Some("1+1"),
+    1,
+  ))
+
+  // FileSystem + Path backed KeyValueStore + SchemaStore[Array[Int32]]
+  let fs = @FileSystem.memory()
+  let base_layer : @Effect.Layer[
+    FsAndPath,
+    @FileSystem.PlatformError,
+    @Effect.NoEnv,
+  ] = @Effect.Layer::merge2(
+    @FileSystem.layer(fs),
+    @Path.posix_layer(),
+    fn(fs, path) -> FsAndPath { { fs, path } },
+  )
+  let fs_kvs_layer = @Persistence.KeyValueStore::file_system_layer("/kv")
+    .provide(base_layer)
+    .prove(fn(kvs) { KvsOnly::{ kvs, } })
+    .widen()
+  let schema_prog : @Effect.Effect[Array[Int32]?, Error, KvsOnly] = @Effect.gen(g => {
+      let store = g.bind(@Persistence.key_value_store())
+      let typed = store.to_schema_store(@Schema.array_of(@Schema.int()))
+      g.bind(typed.set("scores", [10, 20, 30]))
+      g.bind(typed.get("scores"))
+    },
+  )
+  assert_eq(schema_prog.provide_layer(fs_kvs_layer).run_sync(), Some([10, 20, 30]))
+}
+
+///|
+test "CircuitBreaker: consecutive failures open the circuit and block subsequent calls" {
+  let cb_layer = @Persistence.CircuitBreaker::memory_layer(
+    trip_policy=@Persistence.TripPolicy::consecutive(2),
+    open_millis=60_000,
+  ).prove(fn(cb) { CbOnly::{ cb, } })
+  let prog : @Effect.Effect[
+    (@Persistence.BreakerState, @Persistence.BreakerState, Bool),
+    Error,
+    CbOnly,
+  ] = @Effect.gen(g => {
+    let cb = g.bind(@Persistence.circuit_breaker())
+    let s0 = g.bind(cb.state("api").widen())
+    let failing : @Effect.Effect[Int32, BizError, CbOnly] = @Effect.fail(
+      Boom("503"),
+    )
+    let _ = g.bind(cb.execute_widen(failing, key="api").exit())
+    let _ = g.bind(cb.execute_widen(failing, key="api").exit())
+    let s1 = g.bind(cb.state("api").widen())
+    let blocked = g.bind(cb.execute(@Effect.succeed(42), key="api").exit())
+    let is_open_err = match blocked {
+      Failure(Fail(@Persistence.CircuitOpen(key="api", ..))) => true
+      _ => false
+    }
+    (s0, s1, is_open_err)
+  })
+  let (s0, s1, is_open_err) = prog.provide_layer(cb_layer).run_sync()
+  assert_eq(s0, @Persistence.Closed)
+  assert_eq(s1, @Persistence.Open)
+  assert_eq(is_open_err, true)
+}
+
+///|
+struct RlOnly {
+  rl : @Effect.Provided[@Persistence.RateLimiter]
+}
+
+///|
+impl @Persistence.HasRateLimiter for RlOnly with fn rate_limiter_cap(self) {
+  self.rl
+}
+
+///|
+async test "RateLimiter: fixed-window quota enforcement" {
+  let rl_layer = @Persistence.RateLimiter::memory_layer_async().prove(fn(rl) {
+    RlOnly::{ rl, }
+  })
+  let prog : @Effect.Effect[
+    (Int32, Int32, Bool),
+    @Persistence.RateLimiterError,
+    RlOnly,
+  ] = @Effect.gen(g => {
+    let rl = g.bind(@Persistence.rate_limiter())
+    let r1 = g.bind(rl.consume(key="u1", limit=2, window_millis=60_000))
+    let r2 = g.bind(rl.consume(key="u1", limit=2, window_millis=60_000))
+    let r3 = g.bind(rl.consume(key="u1", limit=2, window_millis=60_000).exit())
+    let exceeded = match r3 {
+      Failure(Fail(@Persistence.RateLimitExceeded(key="u1", limit=2, ..))) =>
+        true
+      _ => false
+    }
+    (r1.remaining, r2.remaining, exceeded)
+  })
+  assert_eq(prog.provide_layer(rl_layer) |> @Async.wait, (1, 0, true))
+}

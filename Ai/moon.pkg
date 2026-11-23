@@ -1,0 +1,16 @@
+// Ai: Effect AI primitives — Prompt, Tool, Toolkit, structured output,
+// streaming responses, and LanguageModel service (effect/ai/*).
+
+import {
+  "opraying/effect/internal/ffi",
+  "opraying/effect/Effect",
+  "opraying/effect/Stream",
+  "opraying/effect/Schema",
+}
+
+supported_targets = "js"
+
+import {
+  "moonbitlang/async",
+  "opraying/effect/Async",
+} for "test"

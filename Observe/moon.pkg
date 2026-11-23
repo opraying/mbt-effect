@@ -1,0 +1,14 @@
+// Observe: Effect observability & time primitives — Clock & TestClock,
+// Logger & LogLevel, Tracer & Span, and Metric (Counter, Gauge, Histogram, Frequency).
+
+import {
+  "opraying/effect/internal/ffi",
+  "opraying/effect/Effect",
+}
+
+supported_targets = "js"
+
+import {
+  "moonbitlang/async",
+  "opraying/effect/Async",
+} for "test"

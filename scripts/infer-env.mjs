@@ -25,7 +25,7 @@
 // Usage: infer-env.mjs [--prune] [--structs] [--dry-run] [path ...]
 //   path   limit `moon check` to these packages (default: the whole module)
 import { spawnSync } from "node:child_process"
-import { readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 
 const argv = process.argv.slice(2)
@@ -110,8 +110,17 @@ function removeBound(src, loc) {
 
 // What a capability trait proves: `trait HasLog { log_cap(Self) -> @Effect.Provided[Log] }`.
 function capability(trait, nearFile) {
-  if (written(trait) === "@Effect.HasScope") return { method: "scope_cap", proof: "@Effect.Provided[@Effect.Scope]" }
-  if (trait.startsWith("@")) return undefined
+  const short = written(trait)
+  if (short === "@Effect.HasScope") return { method: "scope_cap", proof: "@Effect.Provided[@Effect.Scope]" }
+  if (short.startsWith("@")) {
+    const [, pkg, traitName] = /^@(\w+)\.(\w+)$/.exec(short) ?? []
+    if (!pkg || !existsSync(pkg)) return undefined
+    for (const f of readdirSync(pkg).filter((n) => n.endsWith(".mbt"))) {
+      const m = new RegExp(`trait ${traitName} \\{\\s*(?:fn )?(\\w+)\\(Self\\) -> @Effect\\.Provided\\[(\\w+)\\]\\s*\\}`).exec(readFileSync(join(pkg, f), "utf8"))
+      if (m) return { method: m[1], proof: `@Effect.Provided[@${pkg}.${m[2]}]` }
+    }
+    return undefined
+  }
   const dir = dirname(nearFile)
   for (const f of readdirSync(dir).filter((n) => n.endsWith(".mbt"))) {
     const m = new RegExp(`trait ${trait} \\{\\s*(?:fn )?(\\w+)\\(Self\\) -> (@?[\\w.]*Provided\\[.*\\])\\s*\\}`).exec(readFileSync(join(dir, f), "utf8"))

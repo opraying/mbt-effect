@@ -1,0 +1,10 @@
+// Config: typed configuration extraction (effect/Config) and configuration
+// providers (effect/ConfigProvider).
+
+import {
+  "opraying/effect/internal/ffi",
+  "opraying/effect/Effect",
+  "opraying/effect/Schema",
+}
+
+supported_targets = "js"

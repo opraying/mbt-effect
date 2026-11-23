@@ -1,0 +1,80 @@
+///|
+test "Observe: Clock, Logger filtering, Tracer spans, and Metrics" {
+  // 1. Constant Clock + Logger + MinimumLogLevel
+  let entries : Array[String] = []
+  let logger = @Observe.Logger::make(fn(e) {
+    entries.push("\{e.level.name()}:\{e.message}@\{e.timestamp_ms.to_int()}")
+  })
+  let log_eff : @Effect.Effect[Double, @Effect.NoError, @Effect.NoEnv] = @Effect.gen(g => {
+      g.bind(@Observe.log_info("filtered"))
+      g.bind(@Observe.log_warn("kept-warn"))
+      g.bind(@Observe.log_error("kept-err"))
+      g.bind(@Observe.current_time_millis())
+    },
+  )
+  |> @Observe.with_minimum_log_level(@Observe.Warn)
+  |> @Observe.with_clock(@Observe.Clock::constant(1700.0))
+  let log_prog = log_eff.provide_layer(@Observe.Logger::layer([logger]))
+  assert_eq(log_prog.run_sync(), 1700.0)
+  assert_eq(entries, ["Warn:kept-warn@1700", "Error:kept-err@1700"])
+
+  // 2. Tracer collector & Span attributes
+  let (tracer, read_spans) = @Observe.Tracer::collector()
+  let traced : @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] = (@Effect.gen(g => {
+      g.bind(@Observe.annotate_current_span("user", "ada"))
+      "done"
+    },
+  )
+  |> @Observe.with_span(
+    "fetch-profile",
+    kind=@Observe.Client,
+    attributes={ "http.method": "GET" },
+  )
+  |> @Observe.with_tracer(tracer))
+  assert_eq(traced.run_sync(), "done")
+  let spans = read_spans()
+  assert_eq(spans.length(), 1)
+  assert_eq(spans[0].name, "fetch-profile")
+  assert_eq(spans[0].kind, @Observe.Client)
+  assert_eq(spans[0].attributes.get("http.method"), Some("GET"))
+  assert_eq(spans[0].attributes.get("user"), Some("ada"))
+
+  // 4. Metrics in an isolated registry
+  let reqs = @Observe.Counter::make("requests", incremental=true)
+  let cpu = @Observe.Gauge::make("cpu")
+  let lat = @Observe.Histogram::make("latency", [10.0, 50.0, 100.0])
+  let codes = @Observe.Frequency::make("status")
+  let metrics_prog : @Effect.Effect[
+    (Double, Double, Double, Int32),
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @Effect.gen(g => {
+    g.bind(reqs.increment())
+    g.bind(reqs.add(4.0))
+    g.bind(cpu.set(40.0))
+    g.bind(cpu.modify(2.5))
+    g.bind(lat.observe(12.0))
+    g.bind(lat.observe(48.0))
+    g.bind(codes.record("200"))
+    g.bind(codes.record("200"))
+    g.bind(codes.record("404"))
+    let c = g.bind(reqs.count())
+    let gv = g.bind(cpu.value())
+    let hs = g.bind(lat.state())
+    let ok200 = g.bind(codes.occurrences("200"))
+    (c, gv, hs.sum, ok200)
+  }) |> @Observe.with_fresh_metrics
+  assert_eq(metrics_prog.run_sync(), (5.0, 42.5, 60.0, 2))
+}
+
+///|
+async test "Observe: TestClock advances 60s sleep deterministically without waiting" {
+  let sleep_eff : @Effect.Effect[Bool, @Effect.NoError, @Effect.NoEnv] = @Effect.gen(g => {
+      let fiber = g.bind(@Effect.sleep(60_000).map(fn(_) { true }).fork())
+      g.bind(@Observe.test_clock_adjust(60_000))
+      g.bind(fiber.join())
+    },
+  )
+  let done = sleep_eff.provide_layer(@Observe.test_clock_layer()) |> @Async.wait
+  assert_eq(done, true)
+}

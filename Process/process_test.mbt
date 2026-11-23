@@ -1,0 +1,106 @@
+///|
+struct ProcEnv {
+  spawner : @Effect.Provided[@Process.ChildProcessSpawner]
+  scope : @Effect.Provided[@Effect.Scope]
+}
+
+///|
+impl @Process.HasChildProcessSpawner for ProcEnv with fn child_process_spawner_cap(
+  self,
+) {
+  self.spawner
+}
+
+///|
+impl @Effect.HasScope for ProcEnv with fn scope_cap(self) {
+  self.scope
+}
+
+///|
+struct SpawnerOnly {
+  spawner : @Effect.Provided[@Process.ChildProcessSpawner]
+}
+
+///|
+impl @Process.HasChildProcessSpawner for SpawnerOnly with fn child_process_spawner_cap(
+  self,
+) {
+  self.spawner
+}
+
+///|
+async test "Process: Command builder and generated ChildProcessSpawner methods" {
+  let spawner = @Process.mock_spawner(fn(cmd) {
+    match cmd.program() {
+      "echo" =>
+        Ok({
+          pid: 101,
+          exit_code: 0,
+          stdout: cmd.args().join(" ") + "\nline2\n",
+          stderr: "warn\n",
+        })
+      other =>
+        Err(
+          @FileSystem.PlatformError(
+            reason=@FileSystem.NotFound,
+            operation="spawn",
+            path=Some(other),
+            message="command not found: " + other,
+          ),
+        )
+    }
+  })
+  let layer = @Process.spawner_layer(spawner).prove(fn(spawner) {
+    SpawnerOnly::{ spawner, }
+  })
+  let cmd = @Process.Command::make("echo", args=["hello", "effect"], cwd="/tmp")
+  let run_lines : @Effect.Effect[
+    Array[String],
+    @FileSystem.PlatformError,
+    SpawnerOnly,
+  ] = @Effect.gen(g => {
+    let s = g.bind(@Process.child_process_spawner())
+    let lines = g.bind(s.lines(cmd))
+    let streamed = g.bind(s.stream_lines(cmd, include_stderr=true).run_collect())
+    let code = g.bind(s.exit_code(cmd))
+    [Array::from_fixed_array(lines).join("|"), streamed.join("|"), code.to_string()]
+  })
+  assert_eq(run_lines.provide_layer(layer) |> @Async.wait, [
+    "hello effect|line2", "hello effect|line2|warn", "0",
+  ])
+
+  // Scoped spawn handle
+  let scoped_spawn : @Effect.Effect[
+    String,
+    @FileSystem.PlatformError,
+    ProcEnv,
+  ] = @Effect.gen(g => {
+    let s = g.bind(@Process.child_process_spawner())
+    let h = g.bind(s.spawn(cmd))
+    let code = g.bind(h.exit_code())
+    "\{h.pid()}:\{code}"
+  })
+  let run_handle : @Effect.Effect[
+    String,
+    @FileSystem.PlatformError,
+    SpawnerOnly,
+  ] = scoped_spawn.scoped_some(fn(rest : SpawnerOnly, scope) -> ProcEnv {
+    { spawner: rest.spawner, scope }
+  })
+  assert_eq(run_handle.provide_layer(layer) |> @Async.wait, "101:0")
+
+  // Missing command -> typed PlatformError(reason=NotFound)
+  let bad : @Effect.Effect[String, @FileSystem.PlatformError, SpawnerOnly] = @Effect.gen(g => {
+      let s = g.bind(@Process.child_process_spawner())
+      g.bind(s.string(@Process.Command::make("nope")))
+    },
+  )
+  let failed = try {
+    let _ = @Async.wait(bad.provide_layer(layer))
+    false
+  } catch {
+    @FileSystem.PlatformError(reason=NotFound, ..) => true
+    _ => false
+  }
+  assert_true(failed)
+}

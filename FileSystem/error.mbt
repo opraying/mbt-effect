@@ -35,7 +35,7 @@ pub fn Reason::name(self : Reason) -> String {
 }
 
 ///|
-fn Reason::from_name(name : String) -> Reason {
+pub fn Reason::from_name(name : String) -> Reason {
   match name {
     "AlreadyExists" => AlreadyExists
     "BadResource" => BadResource
@@ -171,4 +171,25 @@ pub fn FileInfo::is_directory(self : FileInfo) -> Bool {
 /// Size in bytes.
 pub fn FileInfo::size(self : FileInfo) -> Double {
   ffi_number(ffi_byte_size_to_bigint(ffi_info_size(@ffi.js(self))))
+}
+
+// ---- WatchEvent ------------------------------------------------------------------
+
+///|
+extern "js" fn ffi_watch_tag(ev : @ffi.Js) -> String =
+  #| (ev) => ev._tag
+
+///|
+extern "js" fn ffi_watch_path(ev : @ffi.Js) -> String =
+  #| (ev) => ev.path
+
+///|
+/// `"Create"`, `"Update"`, or `"Remove"`.
+pub fn WatchEvent::kind(self : WatchEvent) -> String {
+  ffi_watch_tag(@ffi.js(self))
+}
+
+///|
+pub fn WatchEvent::path(self : WatchEvent) -> String {
+  ffi_watch_path(@ffi.js(self))
 }
