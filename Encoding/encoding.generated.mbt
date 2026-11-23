@@ -306,7 +306,7 @@ pub fn json_array_is_json_array_error(u : @Schema.Unknown) -> Bool {
 pub fn json_array_decode_string(options? : DecodeOptions) -> Channel {
   ffi_json_array_decode_string(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -317,7 +317,7 @@ pub fn json_array_decode_string(options? : DecodeOptions) -> Channel {
 pub fn json_array_decode(options? : DecodeOptions) -> Channel {
   ffi_json_array_decode(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -376,7 +376,7 @@ pub fn schema_binary_to_codec(
   ffi_schema_binary_to_codec(
     @ffi.js(schema),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -391,7 +391,7 @@ pub fn schema_binary_parser(
   ffi_schema_binary_parser(
     @ffi.js(schema),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -406,7 +406,7 @@ pub fn schema_binary_encoder(
   ffi_schema_binary_encoder(
     @ffi.js(schema),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -421,7 +421,7 @@ pub fn schema_binary_encode(
   ffi_schema_binary_encode(
     @ffi.js(schema),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -436,7 +436,7 @@ pub fn schema_binary_decode(
   ffi_schema_binary_decode(
     @ffi.js(schema),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -451,7 +451,7 @@ pub fn schema_binary_duplex(
   ffi_schema_binary_duplex(
     @ffi.js(self_),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -480,7 +480,7 @@ pub fn tar_file(
     @ffi.js(path),
     @ffi.js(content),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -499,7 +499,7 @@ pub fn tar_file_stream(
     @ffi.js(size),
     @ffi.js(body),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -511,7 +511,7 @@ pub fn tar_directory(path : String, options? : EntryOptions) -> Entry {
   ffi_tar_directory(
     @ffi.js(path),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -528,7 +528,7 @@ pub fn tar_symlink(
     @ffi.js(path),
     @ffi.js(target),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -545,7 +545,7 @@ pub fn tar_hardlink(
     @ffi.js(path),
     @ffi.js(target),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -574,7 +574,7 @@ pub fn xml_is_xml_error(u : @Schema.Unknown) -> Bool {
 pub fn xml_decode_string(options? : DecodeOptions) -> Channel {
   ffi_xml_decode_string(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -585,7 +585,7 @@ pub fn xml_decode_string(options? : DecodeOptions) -> Channel {
 pub fn xml_decode(options? : DecodeOptions) -> Channel {
   ffi_xml_decode(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -597,7 +597,7 @@ pub fn xml_elements(path : XmlPath, options? : ElementsOptions) -> Channel {
   ffi_xml_elements(
     @ffi.js(path),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -638,7 +638,7 @@ pub fn zip_file(
     @ffi.js(path),
     @ffi.js(content),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -655,7 +655,7 @@ pub fn zip_file_stream(
     @ffi.js(path),
     @ffi.js(body),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -667,7 +667,7 @@ pub fn zip_directory(path : String, options? : EntryOptions) -> ContentEntry {
   ffi_zip_directory(
     @ffi.js(path),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()

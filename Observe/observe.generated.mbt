@@ -252,7 +252,7 @@ pub fn[E, R : @Effect.HasScope] otlp_exporter_make(
   @Effect.unsafe_from_js(
     ffi_otlp_exporter_make(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -269,7 +269,7 @@ pub fn[E, R : @Effect.HasScope] otlp_logger_make(
   @Effect.unsafe_from_js(
     ffi_otlp_logger_make(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -284,7 +284,7 @@ pub fn[E, RIn] otlp_logger_layer(
   @Effect.unsafe_layer_from_js(
     ffi_otlp_logger_layer(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -299,7 +299,7 @@ pub fn[E, RIn] otlp_logger_layer_from_config(
   @Effect.unsafe_layer_from_js(
     ffi_otlp_logger_layer_from_config(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -316,7 +316,7 @@ pub fn[E, R : @Effect.HasScope] otlp_metrics_make(
   @Effect.unsafe_from_js(
     ffi_otlp_metrics_make(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -331,7 +331,7 @@ pub fn[E, RIn] otlp_metrics_layer(
   @Effect.unsafe_layer_from_js(
     ffi_otlp_metrics_layer(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -346,7 +346,7 @@ pub fn[E, RIn] otlp_metrics_layer_from_config(
   @Effect.unsafe_layer_from_js(
     ffi_otlp_metrics_layer_from_config(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -361,7 +361,7 @@ pub fn[E, R] otlp_proxy_make(
   @Effect.unsafe_from_js(
     ffi_otlp_proxy_make(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -376,7 +376,7 @@ pub fn[E, RIn] otlp_proxy_layer(
   @Effect.unsafe_layer_from_js(
     ffi_otlp_proxy_layer(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -391,7 +391,7 @@ pub fn[E, RIn] otlp_proxy_layer_from_config(
   @Effect.unsafe_layer_from_js(
     ffi_otlp_proxy_layer_from_config(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -403,7 +403,7 @@ pub fn[E, RIn] otlp_proxy_layer_from_config(
 pub fn otlp_resource_make(options? : OtlpResourceOptions) -> Resource {
   ffi_otlp_resource_make(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -417,7 +417,7 @@ pub fn[E, R] otlp_resource_from_config(
   @Effect.unsafe_from_js(
     ffi_otlp_resource_from_config(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -540,7 +540,7 @@ pub fn[E, R : @Effect.HasScope] otlp_tracer_make(
   @Effect.unsafe_from_js(
     ffi_otlp_tracer_make(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -555,7 +555,7 @@ pub fn[E, RIn] otlp_tracer_layer(
   @Effect.unsafe_layer_from_js(
     ffi_otlp_tracer_layer(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -570,7 +570,7 @@ pub fn[E, RIn] otlp_tracer_layer_from_config(
   @Effect.unsafe_layer_from_js(
     ffi_otlp_tracer_layer_from_config(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),

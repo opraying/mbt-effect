@@ -67,6 +67,12 @@ pub fn[A, E : TaggedError, R] tagged(
 }
 
 ///|
+/// Recover the underlying MoonBit error type `E` from `Tagged[E]` (identity at run time).
+pub fn[A, E, R] untag(
+  effect : @Effect.Effect[A, Tagged[E], R],
+) -> @Effect.Effect[A, E, R] = "%identity"
+
+///|
 /// A plain copy of an `E`: `{ _tag, ...fields }` with own properties and
 /// nothing of MoonBit in it. It is not a MoonBit value any more and cannot
 /// be handed back as an `E`.
@@ -104,6 +110,23 @@ pub fn JsError::tag(self : JsError) -> String? {
 /// Read a property. Unchecked: the caller states its type.
 pub fn[T] JsError::unsafe_get(self : JsError, field : String) -> T {
   @ffi.ffi_get(@ffi.js(self), field).cast()
+}
+
+///|
+/// The `_tag` of the nested `reason` property on compound Effect errors (if any).
+pub fn JsError::reason_tag(self : JsError) -> String? {
+  @ffi.ffi_reason_tag(@ffi.js(self))
+}
+
+///|
+/// The nested `reason` object on compound Effect errors (if present).
+pub fn JsError::reason(self : JsError) -> JsError? {
+  let r = @ffi.ffi_reason_value(@ffi.js(self))
+  if @ffi.ffi_is_undefined(r) {
+    None
+  } else {
+    Some(r.cast())
+  }
 }
 
 ///|

@@ -168,7 +168,7 @@ pub fn[E, R] hooks_use_atom_set(
       ffi_hooks_use_atom_set_run(
         @ffi.js(atom),
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -197,7 +197,7 @@ pub fn[E, R] hooks_use_atom(
       ffi_hooks_use_atom_run(
         @ffi.js(atom),
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -218,7 +218,7 @@ pub fn[E, R] hooks_use_atom_subscribe(
         @ffi.js(atom),
         @ffi.js(f),
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -237,7 +237,7 @@ pub fn[E, R] hooks_use_atom_resource(
       ffi_hooks_use_atom_resource_run(
         @ffi.js(atom),
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -290,7 +290,7 @@ pub fn[E, R] registry_context_registry_provider(
     @ffi.ffi_promise(fn() {
       ffi_registry_context_registry_provider_run(
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )

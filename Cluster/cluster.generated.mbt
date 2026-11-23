@@ -18,10 +18,6 @@ pub type ClusterHttpApi
 
 ///|
 #external
-pub type ClusterOption
-
-///|
-#external
 pub type Codec
 
 ///|
@@ -1542,7 +1538,7 @@ pub fn[E, RIn : HasSharding] cron_make(
   @Effect.unsafe_layer_from_js(
     ffi_cron_make(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2249,7 +2245,7 @@ pub fn[E, R : @Effect.HasScope + HasSharding] entity_resource_make(
   @Effect.unsafe_from_js(
     ffi_entity_resource_make(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2270,7 +2266,7 @@ pub fn[E, R : @Effect.HasScope + HasSharding] entity_resource_make_k8s_pod(
     ffi_entity_resource_make_k8s_pod(
       @ffi.js(spec),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2294,7 +2290,7 @@ pub fn envelope_is_envelope(u : @Schema.Unknown) -> Bool {
 pub fn envelope_make_request(options? : EnvelopeOptions) -> Request {
   ffi_envelope_make_request(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2322,7 +2318,7 @@ pub fn[E, RIn : @Http.HasHttpClient] http_runner_layer_client_protocol_http(
   @Effect.unsafe_layer_from_js(
     ffi_http_runner_layer_client_protocol_http(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2355,7 +2351,7 @@ pub fn[E, RIn : @Socket.HasWebSocketConstructor] http_runner_layer_client_protoc
   @Effect.unsafe_layer_from_js(
     ffi_http_runner_layer_client_protocol_websocket(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2564,7 +2560,7 @@ pub fn[E, R] K8sHttpClient::get(
       @ffi.js(self),
       @ffi.js(url),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2583,7 +2579,7 @@ pub fn[E, R] K8sHttpClient::query(
       @ffi.js(self),
       @ffi.js(url),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2602,7 +2598,7 @@ pub fn[E, R] K8sHttpClient::head(
       @ffi.js(self),
       @ffi.js(url),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2621,7 +2617,7 @@ pub fn[E, R] K8sHttpClient::post(
       @ffi.js(self),
       @ffi.js(url),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2640,7 +2636,7 @@ pub fn[E, R] K8sHttpClient::patch(
       @ffi.js(self),
       @ffi.js(url),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2659,7 +2655,7 @@ pub fn[E, R] K8sHttpClient::put(
       @ffi.js(self),
       @ffi.js(url),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2678,7 +2674,7 @@ pub fn[E, R] K8sHttpClient::del(
       @ffi.js(self),
       @ffi.js(url),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2697,7 +2693,7 @@ pub fn[E, R] K8sHttpClient::options(
       @ffi.js(self),
       @ffi.js(url),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2732,7 +2728,7 @@ pub fn[E, R] k8s_http_client_make_get_pods(
   @Effect.unsafe_from_js(
     ffi_k8s_http_client_make_get_pods(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2807,7 +2803,7 @@ pub fn[E, RIn : HasSharding] message_retention_make(
   @Effect.unsafe_layer_from_js(
     ffi_message_retention_make(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2896,7 +2892,7 @@ pub fn[E, R] MessageStorage::clear_replies(
       @ffi.js(self),
       @ffi.js(request_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2933,11 +2929,24 @@ pub fn[E, R] MessageStorage::replies_for_unfiltered(
 pub fn[E, R] MessageStorage::request_id_for_primary_key(
   self : MessageStorage,
   options : MessageStorageRequestIdForPrimaryKeyOptions,
-) -> @Effect.Effect[ClusterOption, E, R] {
+) -> @Effect.Effect[Snowflake?, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_message_storage_request_id_for_primary_key(
-      @ffi.js(self),
-      @ffi.js(options),
+    @ffi.ffi_map(
+      ffi_svc_message_storage_request_id_for_primary_key(
+        @ffi.js(self),
+        @ffi.js(options),
+      ),
+      fn(_ev) {
+        let _ec : Snowflake? = {
+          let _jo0 = _ev
+          if @ffi.ffi_option_is_some(_jo0) {
+            Some(@ffi.ffi_option_value(_jo0).cast())
+          } else {
+            None
+          }
+        }
+        @ffi.js(_ec)
+      },
     ),
   )
 }
@@ -2968,7 +2977,7 @@ pub fn[E, R] MessageStorage::unregister_reply_handler(
       @ffi.js(self),
       @ffi.js(request_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2987,7 +2996,7 @@ pub fn[E, R] MessageStorage::unregister_shard_reply_handlers(
       @ffi.js(self),
       @ffi.js(shard_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3006,7 +3015,7 @@ pub fn[E, R] MessageStorage::unprocessed_messages(
       @ffi.js(self),
       @ffi.js(shard_ids),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3259,9 +3268,22 @@ pub fn[E, R] reply_serialize_or_defect(
 pub fn[E, R] reply_serialize_last_received(
   self_ : OutgoingRequest,
   codec_for : CodecFor,
-) -> @Effect.Effect[ClusterOption, E, R] {
+) -> @Effect.Effect[Encoded?, E, R] {
   @Effect.unsafe_from_js(
-    ffi_reply_serialize_last_received(@ffi.js(self_), @ffi.js(codec_for)),
+    @ffi.ffi_map(
+      ffi_reply_serialize_last_received(@ffi.js(self_), @ffi.js(codec_for)),
+      fn(_ev) {
+        let _ec : Encoded? = {
+          let _jo0 = _ev
+          if @ffi.ffi_option_is_some(_jo0) {
+            Some(@ffi.ffi_option_value(_jo0).cast())
+          } else {
+            None
+          }
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -3353,7 +3375,7 @@ pub fn[E, R] runner_health_make_k8s(
   @Effect.unsafe_from_js(
     ffi_runner_health_make_k8s(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3368,7 +3390,7 @@ pub fn[E, RIn] runner_health_layer_k8s(
   @Effect.unsafe_layer_from_js(
     ffi_runner_health_layer_k8s(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3657,7 +3679,7 @@ pub fn[E, R] Runners::notify_local(
     ffi_svc_runners_notify_local(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3841,7 +3863,7 @@ pub fn[E, RIn] sharding_config_layer(
   @Effect.unsafe_layer_from_js(
     ffi_sharding_config_layer(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3866,7 +3888,7 @@ pub fn[E, RIn] sharding_config_layer_from_env(
   @Effect.unsafe_layer_from_js(
     ffi_sharding_config_layer_from_env(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3916,7 +3938,7 @@ pub fn[E, RIn : @Sql.HasSqlClient] single_runner_layer(
   @Effect.unsafe_layer_from_js(
     ffi_single_runner_layer(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3937,7 +3959,7 @@ pub fn[E, RIn : HasSharding] singleton_make(
       @ffi.js(name),
       @ffi.js(run),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -4076,7 +4098,7 @@ pub fn[E, R : @Sql.HasSqlClient] sql_message_storage_make_encoded(
   @Effect.unsafe_from_js(
     ffi_sql_message_storage_make_encoded(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -4093,7 +4115,7 @@ pub fn[E, R : @Sql.HasSqlClient] sql_message_storage_make_encoded_storage(
   @Effect.unsafe_from_js(
     ffi_sql_message_storage_make_encoded_storage(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -4110,7 +4132,7 @@ pub fn[E, R : @Sql.HasSqlClient] sql_message_storage_make(
   @Effect.unsafe_from_js(
     ffi_sql_message_storage_make(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -4125,7 +4147,7 @@ pub fn[E, R] sql_message_storage_migrations(
   @Effect.unsafe_from_js(
     ffi_sql_message_storage_migrations(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -4142,7 +4164,7 @@ pub fn[E, RIn : @Sql.HasSqlClient] sql_message_storage_layer_migrations(
   @Effect.unsafe_layer_from_js(
     ffi_sql_message_storage_layer_migrations(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -4159,7 +4181,7 @@ pub fn[E, RIn : @Sql.HasSqlClient] sql_message_storage_layer_storage(
   @Effect.unsafe_layer_from_js(
     ffi_sql_message_storage_layer_storage(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -4176,7 +4198,7 @@ pub fn[E, RIn : @Sql.HasSqlClient] sql_message_storage_layer_with(
   @Effect.unsafe_layer_from_js(
     ffi_sql_message_storage_layer_with(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -4207,7 +4229,7 @@ pub fn[E, R : @Effect.HasScope + @Sql.HasSqlClient] sql_runner_storage_make(
   @Effect.unsafe_from_js(
     ffi_sql_runner_storage_make(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -4222,7 +4244,7 @@ pub fn[E, R] sql_runner_storage_migrations(
   @Effect.unsafe_from_js(
     ffi_sql_runner_storage_migrations(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -4239,7 +4261,7 @@ pub fn[E, RIn : @Sql.HasSqlClient] sql_runner_storage_layer_migrations(
   @Effect.unsafe_layer_from_js(
     ffi_sql_runner_storage_layer_migrations(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -4256,7 +4278,7 @@ pub fn[E, RIn : @Sql.HasSqlClient] sql_runner_storage_layer_storage(
   @Effect.unsafe_layer_from_js(
     ffi_sql_runner_storage_layer_storage(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -4273,7 +4295,7 @@ pub fn[RIn : @Sql.HasSqlClient] sql_runner_storage_layer_with(
   @Effect.unsafe_layer_from_js(
     ffi_sql_runner_storage_layer_with(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),

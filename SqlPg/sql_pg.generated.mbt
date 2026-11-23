@@ -6,7 +6,15 @@ pub type ArrayHelper
 
 ///|
 #external
+pub type AuthError
+
+///|
+#external
 pub type Codec
+
+///|
+#external
+pub type CodecError
 
 ///|
 #external
@@ -15,6 +23,14 @@ pub type Compiler
 ///|
 #external
 pub type Dequeue
+
+///|
+#external
+pub type EncodeError
+
+///|
+#external
+pub type FieldReader
 
 ///|
 #external
@@ -34,11 +50,23 @@ pub type Parameter
 
 ///|
 #external
+pub type ParseError
+
+///|
+#external
 pub type Parser
 
 ///|
 #external
 pub type PgAuthOptions
+
+///|
+#external
+pub type PgAuthScramContinueOutOk
+
+///|
+#external
+pub type PgAuthScramInitOutOk
 
 ///|
 #external
@@ -203,6 +231,10 @@ pub type PgProtocolWriteParameter
 ///|
 #external
 pub type PgTypesColumns
+
+///|
+#external
+pub type PgTypesEncodeParameterOutOk
 
 ///|
 #external
@@ -812,9 +844,22 @@ extern "js" fn ffi_pg_types_array_run(
 /// `@effect/sql-pg/PgAuth.md5Password`: Computes the legacy PostgreSQL MD5 password response.
 pub fn[E, R] pg_auth_md5_password(
   options : PgAuthOptions,
-) -> @Effect.Effect[SqlPgResult, E, R] {
+) -> @Effect.Effect[Result[String, AuthError], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_auth_md5_password_run(@ffi.js(options)) }),
+    @ffi.ffi_map(
+      @ffi.ffi_promise(fn() { ffi_pg_auth_md5_password_run(@ffi.js(options)) }),
+      fn(_ev) {
+        let _ec : Result[String, AuthError] = {
+          let _jr0 = _ev
+          if @ffi.ffi_result_is_ok(_jr0) {
+            Ok(@ffi.ffi_result_ok(_jr0).cast())
+          } else {
+            Err(@ffi.ffi_result_err(_jr0).cast())
+          }
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -822,9 +867,22 @@ pub fn[E, R] pg_auth_md5_password(
 /// `@effect/sql-pg/PgAuth.scramInit`: Creates the first SCRAM-SHA-256 client message.
 pub fn[E, R] pg_auth_scram_init(
   options : PgAuthOptions,
-) -> @Effect.Effect[SqlPgResult, E, R] {
+) -> @Effect.Effect[Result[PgAuthScramInitOutOk, AuthError], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_auth_scram_init_run(@ffi.js(options)) }),
+    @ffi.ffi_map(
+      @ffi.ffi_promise(fn() { ffi_pg_auth_scram_init_run(@ffi.js(options)) }),
+      fn(_ev) {
+        let _ec : Result[PgAuthScramInitOutOk, AuthError] = {
+          let _jr0 = _ev
+          if @ffi.ffi_result_is_ok(_jr0) {
+            Ok(@ffi.ffi_result_ok(_jr0).cast())
+          } else {
+            Err(@ffi.ffi_result_err(_jr0).cast())
+          }
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -833,11 +891,24 @@ pub fn[E, R] pg_auth_scram_init(
 pub fn[E, R] pg_auth_scram_continue(
   state : ScramFirst,
   challenge : Uint8Array,
-) -> @Effect.Effect[SqlPgResult, E, R] {
+) -> @Effect.Effect[Result[PgAuthScramContinueOutOk, AuthError], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_pg_auth_scram_continue_run(@ffi.js(state), @ffi.js(challenge))
-    }),
+    @ffi.ffi_map(
+      @ffi.ffi_promise(fn() {
+        ffi_pg_auth_scram_continue_run(@ffi.js(state), @ffi.js(challenge))
+      }),
+      fn(_ev) {
+        let _ec : Result[PgAuthScramContinueOutOk, AuthError] = {
+          let _jr0 = _ev
+          if @ffi.ffi_result_is_ok(_jr0) {
+            Ok(@ffi.ffi_result_ok(_jr0).cast())
+          } else {
+            Err(@ffi.ffi_result_err(_jr0).cast())
+          }
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -846,11 +917,24 @@ pub fn[E, R] pg_auth_scram_continue(
 pub fn[E, R] pg_auth_scram_finish(
   state : ScramFinal,
   challenge : Uint8Array,
-) -> @Effect.Effect[SqlPgResult, E, R] {
+) -> @Effect.Effect[Result[Unit, AuthError], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_pg_auth_scram_finish_run(@ffi.js(state), @ffi.js(challenge))
-    }),
+    @ffi.ffi_map(
+      @ffi.ffi_promise(fn() {
+        ffi_pg_auth_scram_finish_run(@ffi.js(state), @ffi.js(challenge))
+      }),
+      fn(_ev) {
+        let _ec : Result[Unit, AuthError] = {
+          let _jr0 = _ev
+          if @ffi.ffi_result_is_ok(_jr0) {
+            Ok(ignore(@ffi.ffi_result_ok(_jr0)))
+          } else {
+            Err(@ffi.ffi_result_err(_jr0).cast())
+          }
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -936,7 +1020,7 @@ pub fn[E, R] PgClient::unsafe_(
       @ffi.js(self),
       @ffi.js(sql),
       match params {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -975,7 +1059,7 @@ pub fn PgClient::update(
     @ffi.js(self),
     @ffi.js(value),
     match omit {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1028,11 +1112,11 @@ pub fn PgClient::join(
     @ffi.js(self),
     @ffi.js(literal),
     match add_parens {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match fallback {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1056,7 +1140,7 @@ pub fn PgClient::on_dialect_or_else(
   ffi_svc_pg_client_on_dialect_or_else(
     @ffi.js(self),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1139,7 +1223,7 @@ pub fn[E, R : @Effect.HasScope] pg_client_make_client(
       @ffi.ffi_promise(fn() {
         ffi_pg_client_make_client_run(
           match options {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -1167,7 +1251,7 @@ pub fn[E, RIn] pg_client_layer_config(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_pg_client_layer_config_load(
       match config {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -1194,11 +1278,11 @@ pub fn[E, R] pg_client_make_compiler(
     @ffi.ffi_promise(fn() {
       ffi_pg_client_make_compiler_run(
         match transform {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
         match transform_json {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -1256,11 +1340,11 @@ pub fn[E, R] PgConnection::query(
       @ffi.js(self),
       @ffi.js(sql),
       match params {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
       match prepare {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1280,11 +1364,11 @@ pub fn[E, R] PgConnection::query_values(
       @ffi.js(self),
       @ffi.js(sql),
       match params {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
       match prepare {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1302,7 +1386,7 @@ pub fn PgConnection::stream(
     @ffi.js(self),
     @ffi.js(sql),
     match params {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1345,7 +1429,7 @@ pub fn[E, R] pg_migrator_make(
     @ffi.ffi_promise(fn() {
       ffi_pg_migrator_make_run(
         match p_0 {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -1541,7 +1625,7 @@ pub fn[E, R] pg_protocol_make_parser(
     @ffi.ffi_promise(fn() {
       ffi_pg_protocol_make_parser_run(
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -1553,9 +1637,24 @@ pub fn[E, R] pg_protocol_make_parser(
 /// `@effect/sql-pg/PgProtocol.encodeParse`: Encodes a `Parse` message.
 pub fn[E, R] pg_protocol_encode_parse(
   options : PgProtocolOptions,
-) -> @Effect.Effect[SqlPgResult, E, R] {
+) -> @Effect.Effect[Result[Uint8Array, EncodeError], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_protocol_encode_parse_run(@ffi.js(options)) }),
+    @ffi.ffi_map(
+      @ffi.ffi_promise(fn() {
+        ffi_pg_protocol_encode_parse_run(@ffi.js(options))
+      }),
+      fn(_ev) {
+        let _ec : Result[Uint8Array, EncodeError] = {
+          let _jr0 = _ev
+          if @ffi.ffi_result_is_ok(_jr0) {
+            Ok(@ffi.ffi_result_ok(_jr0).cast())
+          } else {
+            Err(@ffi.ffi_result_err(_jr0).cast())
+          }
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -1563,9 +1662,24 @@ pub fn[E, R] pg_protocol_encode_parse(
 /// `@effect/sql-pg/PgProtocol.encodeBind`: Encodes a `Bind` message.
 pub fn[E, R] pg_protocol_encode_bind(
   options : PgProtocolOptions,
-) -> @Effect.Effect[SqlPgResult, E, R] {
+) -> @Effect.Effect[Result[Uint8Array, EncodeError], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_protocol_encode_bind_run(@ffi.js(options)) }),
+    @ffi.ffi_map(
+      @ffi.ffi_promise(fn() {
+        ffi_pg_protocol_encode_bind_run(@ffi.js(options))
+      }),
+      fn(_ev) {
+        let _ec : Result[Uint8Array, EncodeError] = {
+          let _jr0 = _ev
+          if @ffi.ffi_result_is_ok(_jr0) {
+            Ok(@ffi.ffi_result_ok(_jr0).cast())
+          } else {
+            Err(@ffi.ffi_result_err(_jr0).cast())
+          }
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -1580,7 +1694,7 @@ pub fn[E, R] pg_protocol_make_bind_encoder(
       ffi_pg_protocol_make_bind_encoder_run(
         @ffi.js(write_parameter),
         match text_format {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -1686,9 +1800,22 @@ pub fn[E, R] pg_protocol_encode_sasl_response(
 /// `@effect/sql-pg/PgProtocol.encode`: Encodes any frontend message.
 pub fn[E, R] pg_protocol_encode(
   message : FrontendMessage,
-) -> @Effect.Effect[SqlPgResult, E, R] {
+) -> @Effect.Effect[Result[Uint8Array, EncodeError], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_protocol_encode_run(@ffi.js(message)) }),
+    @ffi.ffi_map(
+      @ffi.ffi_promise(fn() { ffi_pg_protocol_encode_run(@ffi.js(message)) }),
+      fn(_ev) {
+        let _ec : Result[Uint8Array, EncodeError] = {
+          let _jr0 = _ev
+          if @ffi.ffi_result_is_ok(_jr0) {
+            Ok(@ffi.ffi_result_ok(_jr0).cast())
+          } else {
+            Err(@ffi.ffi_result_err(_jr0).cast())
+          }
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -1708,11 +1835,24 @@ pub fn[E, R] pg_protocol_encode_ssl_request() -> @Effect.Effect[
 /// `@effect/sql-pg/PgProtocol.decodeSslResponse`: Decodes the single byte the server sends in reply to an `SSLRequest`. `"S"`
 pub fn[E, R] pg_protocol_decode_ssl_response(
   byte : Int32,
-) -> @Effect.Effect[SqlPgResult, E, R] {
+) -> @Effect.Effect[Result[String, ParseError], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_pg_protocol_decode_ssl_response_run(@ffi.js(byte))
-    }),
+    @ffi.ffi_map(
+      @ffi.ffi_promise(fn() {
+        ffi_pg_protocol_decode_ssl_response_run(@ffi.js(byte))
+      }),
+      fn(_ev) {
+        let _ec : Result[String, ParseError] = {
+          let _jr0 = _ev
+          if @ffi.ffi_result_is_ok(_jr0) {
+            Ok(@ffi.ffi_result_ok(_jr0).cast())
+          } else {
+            Err(@ffi.ffi_result_err(_jr0).cast())
+          }
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -1751,7 +1891,7 @@ pub fn[E, R] pg_types_array_oid_for(
       ffi_pg_types_array_oid_for_run(
         @ffi.js(element_oid),
         match registry {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -1793,17 +1933,30 @@ pub fn[E, R] pg_types_unregister(oid : Int32) -> @Effect.Effect[Unit, E, R] {
 pub fn[E, R] pg_types_make_field_reader(
   columns : PgTypesColumns,
   registry? : Registry,
-) -> @Effect.Effect[SqlPgResult, E, R] {
+) -> @Effect.Effect[Result[FieldReader, CodecError], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_pg_types_make_field_reader_run(
-        @ffi.js(columns),
-        match registry {
-          Some(v) => @ffi.js(v)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+    @ffi.ffi_map(
+      @ffi.ffi_promise(fn() {
+        ffi_pg_types_make_field_reader_run(
+          @ffi.js(columns),
+          match registry {
+            Some(_pv) => @ffi.js(_pv)
+            None => @ffi.ffi_undefined()
+          },
+        )
+      }),
+      fn(_ev) {
+        let _ec : Result[FieldReader, CodecError] = {
+          let _jr0 = _ev
+          if @ffi.ffi_result_is_ok(_jr0) {
+            Ok(@ffi.ffi_result_ok(_jr0).cast())
+          } else {
+            Err(@ffi.ffi_result_err(_jr0).cast())
+          }
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -1813,18 +1966,31 @@ pub fn[E, R] pg_types_encode(
   value : @Schema.Unknown,
   oid : Int32,
   registry? : Registry,
-) -> @Effect.Effect[SqlPgResult, E, R] {
+) -> @Effect.Effect[Result[Uint8Array, CodecError], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_pg_types_encode_run(
-        @ffi.js(value),
-        @ffi.js(oid),
-        match registry {
-          Some(v) => @ffi.js(v)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+    @ffi.ffi_map(
+      @ffi.ffi_promise(fn() {
+        ffi_pg_types_encode_run(
+          @ffi.js(value),
+          @ffi.js(oid),
+          match registry {
+            Some(_pv) => @ffi.js(_pv)
+            None => @ffi.ffi_undefined()
+          },
+        )
+      }),
+      fn(_ev) {
+        let _ec : Result[Uint8Array, CodecError] = {
+          let _jr0 = _ev
+          if @ffi.ffi_result_is_ok(_jr0) {
+            Ok(@ffi.ffi_result_ok(_jr0).cast())
+          } else {
+            Err(@ffi.ffi_result_err(_jr0).cast())
+          }
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -1835,19 +2001,32 @@ pub fn[E, R] pg_types_decode(
   oid : Int32,
   format : Int32,
   registry? : Registry,
-) -> @Effect.Effect[SqlPgResult, E, R] {
+) -> @Effect.Effect[Result[@Schema.Unknown, CodecError], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_pg_types_decode_run(
-        @ffi.js(bytes),
-        @ffi.js(oid),
-        @ffi.js(format),
-        match registry {
-          Some(v) => @ffi.js(v)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+    @ffi.ffi_map(
+      @ffi.ffi_promise(fn() {
+        ffi_pg_types_decode_run(
+          @ffi.js(bytes),
+          @ffi.js(oid),
+          @ffi.js(format),
+          match registry {
+            Some(_pv) => @ffi.js(_pv)
+            None => @ffi.ffi_undefined()
+          },
+        )
+      }),
+      fn(_ev) {
+        let _ec : Result[@Schema.Unknown, CodecError] = {
+          let _jr0 = _ev
+          if @ffi.ffi_result_is_ok(_jr0) {
+            Ok(@ffi.ffi_result_ok(_jr0).cast())
+          } else {
+            Err(@ffi.ffi_result_err(_jr0).cast())
+          }
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -1866,17 +2045,30 @@ pub fn[E, R] pg_types_is_parameter(
 pub fn[E, R] pg_types_encode_parameter(
   parameter : Parameter,
   registry? : Registry,
-) -> @Effect.Effect[SqlPgResult, E, R] {
+) -> @Effect.Effect[Result[PgTypesEncodeParameterOutOk, CodecError], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_pg_types_encode_parameter_run(
-        @ffi.js(parameter),
-        match registry {
-          Some(v) => @ffi.js(v)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+    @ffi.ffi_map(
+      @ffi.ffi_promise(fn() {
+        ffi_pg_types_encode_parameter_run(
+          @ffi.js(parameter),
+          match registry {
+            Some(_pv) => @ffi.js(_pv)
+            None => @ffi.ffi_undefined()
+          },
+        )
+      }),
+      fn(_ev) {
+        let _ec : Result[PgTypesEncodeParameterOutOk, CodecError] = {
+          let _jr0 = _ev
+          if @ffi.ffi_result_is_ok(_jr0) {
+            Ok(@ffi.ffi_result_ok(_jr0).cast())
+          } else {
+            Err(@ffi.ffi_result_err(_jr0).cast())
+          }
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -1898,18 +2090,31 @@ pub fn[E, R] pg_types_write_parameter(
   sink : ValueSink,
   parameter : Parameter,
   registry? : Registry,
-) -> @Effect.Effect[SqlPgResult, E, R] {
+) -> @Effect.Effect[Result[Unit, CodecError], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_pg_types_write_parameter_run(
-        @ffi.js(sink),
-        @ffi.js(parameter),
-        match registry {
-          Some(v) => @ffi.js(v)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+    @ffi.ffi_map(
+      @ffi.ffi_promise(fn() {
+        ffi_pg_types_write_parameter_run(
+          @ffi.js(sink),
+          @ffi.js(parameter),
+          match registry {
+            Some(_pv) => @ffi.js(_pv)
+            None => @ffi.ffi_undefined()
+          },
+        )
+      }),
+      fn(_ev) {
+        let _ec : Result[Unit, CodecError] = {
+          let _jr0 = _ev
+          if @ffi.ffi_result_is_ok(_jr0) {
+            Ok(ignore(@ffi.ffi_result_ok(_jr0)))
+          } else {
+            Err(@ffi.ffi_result_err(_jr0).cast())
+          }
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -2159,17 +2364,30 @@ pub fn[E, R] pg_types_array(
   values : PgTypesValues,
   element_oid : Int32,
   registry? : Registry,
-) -> @Effect.Effect[SqlPgResult, E, R] {
+) -> @Effect.Effect[Result[Parameter, CodecError], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_pg_types_array_run(
-        @ffi.js(values),
-        @ffi.js(element_oid),
-        match registry {
-          Some(v) => @ffi.js(v)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+    @ffi.ffi_map(
+      @ffi.ffi_promise(fn() {
+        ffi_pg_types_array_run(
+          @ffi.js(values),
+          @ffi.js(element_oid),
+          match registry {
+            Some(_pv) => @ffi.js(_pv)
+            None => @ffi.ffi_undefined()
+          },
+        )
+      }),
+      fn(_ev) {
+        let _ec : Result[Parameter, CodecError] = {
+          let _jr0 = _ev
+          if @ffi.ffi_result_is_ok(_jr0) {
+            Ok(@ffi.ffi_result_ok(_jr0).cast())
+          } else {
+            Err(@ffi.ffi_result_err(_jr0).cast())
+          }
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }

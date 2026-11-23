@@ -2263,7 +2263,7 @@ pub fn[E, RIn] cluster_http_layer(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_cluster_http_layer_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -2308,7 +2308,7 @@ pub fn[E, RIn] cluster_socket_layer(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_cluster_socket_layer_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -2429,7 +2429,7 @@ pub fn[E, R] datagram_socket_make(
       @ffi.ffi_promise(fn() {
         ffi_datagram_socket_make_run(
           match options {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -2451,7 +2451,7 @@ pub fn[E, R] datagram_socket_from_socket(
         ffi_datagram_socket_from_socket_run(
           @ffi.js(acquire),
           match options {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -2469,7 +2469,7 @@ pub fn[E, RIn] datagram_socket_layer(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_datagram_socket_layer_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -2490,7 +2490,7 @@ pub fn[E, RIn] dns_layer_config(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_dns_layer_config_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -2509,7 +2509,7 @@ pub fn[E, R : @Effect.HasScope] dns_make(
       @ffi.ffi_promise(fn() {
         ffi_dns_make_run(
           match options {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -2653,7 +2653,7 @@ pub fn Dispatcher::listener_count(
     @ffi.js(self),
     @ffi.js(event_name),
     match listener {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2904,7 +2904,7 @@ pub fn Dispatcher::remove_all_listeners(
   ffi_svc_dispatcher_remove_all_listeners(
     @ffi.js(self),
     match event_name {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3011,7 +3011,7 @@ pub fn[E, R : @Effect.HasScope] http_client_make_dispatcher_options(
       @ffi.ffi_promise(fn() {
         ffi_http_client_make_dispatcher_options_run(
           match options {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -3029,7 +3029,7 @@ pub fn[E, RIn] http_client_layer_dispatcher_options(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_http_client_layer_dispatcher_options_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -3084,7 +3084,7 @@ pub fn[E, RIn] http_client_layer_undici_options(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_http_client_layer_undici_options_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -3103,7 +3103,7 @@ pub fn[E, R : @Effect.HasScope] http_client_make_agent(
       @ffi.ffi_promise(fn() {
         ffi_http_client_make_agent_run(
           match options {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -3121,7 +3121,7 @@ pub fn[E, RIn] http_client_layer_agent_options(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_http_client_layer_agent_options_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -3162,7 +3162,7 @@ pub fn[E, RIn] http_client_layer_node_http_options(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_http_client_layer_node_http_options_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -3205,7 +3205,7 @@ pub fn[E, R] http_server_make_handler(
         ffi_http_server_make_handler_run(
           @ffi.js(http_effect),
           match options {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -3229,7 +3229,7 @@ pub fn[E, R] http_server_make_upgrade_handler(
           @ffi.js(lazy_wss),
           @ffi.js(http_effect),
           match options {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -3281,7 +3281,7 @@ pub fn[E, RIn] http_server_layer_config(
     ffi_http_server_layer_config_load(
       @ffi.js(evaluate),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -3453,7 +3453,7 @@ pub fn[E, RIn] redis_layer(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_redis_layer_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -3468,7 +3468,7 @@ pub fn[E, RIn] redis_layer_config(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_redis_layer_config_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -3486,7 +3486,7 @@ pub fn[E, R] runtime_run_main(
       ffi_runtime_run_main_run(
         @ffi.js(effect),
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -3509,7 +3509,7 @@ pub fn[E, R] sink_from_writable(
     @ffi.ffi_promise(fn() {
       ffi_sink_from_writable_run(
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -3526,7 +3526,7 @@ pub fn[E, R] sink_from_writable_channel(
     @ffi.ffi_promise(fn() {
       ffi_sink_from_writable_channel_run(
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -3544,7 +3544,7 @@ pub fn[E, R] sink_pull_into_writable(
       @ffi.ffi_promise(fn() {
         ffi_sink_pull_into_writable_run(
           match options {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -3625,7 +3625,7 @@ pub fn NetSocket::write(
     @ffi.js(self),
     @ffi.js(buffer),
     match cb {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3642,7 +3642,7 @@ pub fn NetSocket::connect(
     @ffi.js(self),
     @ffi.js(options),
     match connection_listener {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3657,7 +3657,7 @@ pub fn NetSocket::set_encoding(
   ffi_svc_net_socket_set_encoding(
     @ffi.js(self),
     match encoding {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3692,7 +3692,7 @@ pub fn NetSocket::set_timeout(
     @ffi.js(self),
     @ffi.js(timeout),
     match callback {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3707,7 +3707,7 @@ pub fn NetSocket::set_no_delay(
   ffi_svc_net_socket_set_no_delay(
     @ffi.js(self),
     match no_delay {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3764,7 +3764,7 @@ pub fn NetSocket::end(
   ffi_svc_net_socket_end(
     @ffi.js(self),
     match callback {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3795,7 +3795,7 @@ pub fn NetSocket::listener_count(
     @ffi.js(self),
     @ffi.js(event_name),
     match listener {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3886,7 +3886,7 @@ pub fn NetSocket::remove_all_listeners(
   ffi_svc_net_socket_remove_all_listeners(
     @ffi.js(self),
     match event_name {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3927,7 +3927,7 @@ pub fn NetSocket::unpipe(
   ffi_svc_net_socket_unpipe(
     @ffi.js(self),
     match destination {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3945,7 +3945,7 @@ pub fn NetSocket::unshift(
       @ffi.js(self),
       @ffi.js(chunk),
       match encoding {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3972,7 +3972,7 @@ pub fn NetSocket::push(
     @ffi.js(self),
     @ffi.js(chunk),
     match encoding {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3989,7 +3989,7 @@ pub fn NetSocket::pipe(
     @ffi.js(self),
     @ffi.js(destination),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4006,7 +4006,7 @@ pub fn NetSocket::compose(
     @ffi.js(self),
     @ffi.js(stream),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4021,7 +4021,7 @@ pub fn NetSocket::iterator(
   ffi_svc_net_socket_iterator(
     @ffi.js(self),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4037,11 +4037,11 @@ pub fn NetSocket::map(
   ffi_svc_net_socket_map(
     @ffi.js(self),
     match fn_ {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4057,11 +4057,11 @@ pub fn NetSocket::filter(
   ffi_svc_net_socket_filter(
     @ffi.js(self),
     match fn_ {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4077,11 +4077,11 @@ pub fn NetSocket::for_each(
   ffi_svc_net_socket_for_each(
     @ffi.js(self),
     match fn_ {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4096,7 +4096,7 @@ pub fn NetSocket::to_array(
   ffi_svc_net_socket_to_array(
     @ffi.js(self),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4112,11 +4112,11 @@ pub fn NetSocket::some(
   ffi_svc_net_socket_some(
     @ffi.js(self),
     match fn_ {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4132,11 +4132,11 @@ pub fn NetSocket::find(
   ffi_svc_net_socket_find(
     @ffi.js(self),
     match fn_ {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4152,11 +4152,11 @@ pub fn NetSocket::every(
   ffi_svc_net_socket_every(
     @ffi.js(self),
     match fn_ {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4172,11 +4172,11 @@ pub fn NetSocket::flat_map(
   ffi_svc_net_socket_flat_map(
     @ffi.js(self),
     match fn_ {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4193,7 +4193,7 @@ pub fn NetSocket::drop(
     @ffi.js(self),
     @ffi.js(limit),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4210,7 +4210,7 @@ pub fn NetSocket::take(
     @ffi.js(self),
     @ffi.js(limit),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4225,7 +4225,7 @@ pub fn NetSocket::reduce(
   ffi_svc_net_socket_reduce(
     @ffi.js(self),
     match fn_ {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4243,7 +4243,7 @@ pub fn NetSocket::destroy(
       @ffi.js(self),
       @ffi.js(error),
       match callback {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -4284,7 +4284,7 @@ pub fn NetSocket::final_(
     ffi_svc_net_socket_final_(
       @ffi.js(self),
       match callback {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -4322,7 +4322,7 @@ pub fn[E, R] socket_make_net(
       @ffi.ffi_promise(fn() {
         ffi_socket_make_net_run(
           match options {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -4344,7 +4344,7 @@ pub fn[E, R] socket_from_duplex(
         ffi_socket_from_duplex_run(
           @ffi.js(open_),
           match options {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -4363,7 +4363,7 @@ pub fn[E, R] socket_make_net_channel(
     @ffi.ffi_promise(fn() {
       ffi_socket_make_net_channel_run(
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -4379,7 +4379,7 @@ pub fn[E, RIn] socket_layer_net(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_socket_layer_net_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -4396,7 +4396,7 @@ pub fn[E, R] socket_make_tls(
       @ffi.ffi_promise(fn() {
         ffi_socket_make_tls_run(
           match options {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -4415,7 +4415,7 @@ pub fn[E, R] socket_make_tls_channel(
     @ffi.ffi_promise(fn() {
       ffi_socket_make_tls_channel_run(
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -4431,7 +4431,7 @@ pub fn[E, RIn] socket_layer_tls(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_socket_layer_tls_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -4458,7 +4458,7 @@ pub fn[E, RIn] socket_layer_web_socket(
     ffi_socket_layer_web_socket_load(
       @ffi.js(url),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -4513,7 +4513,7 @@ pub fn IncomingMessage::set_timeout(
     @ffi.js(self),
     @ffi.js(msecs),
     match callback {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4528,7 +4528,7 @@ pub fn IncomingMessage::destroy(
   ffi_svc_incoming_message_destroy(
     @ffi.js(self),
     match error {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4559,7 +4559,7 @@ pub fn IncomingMessage::listener_count(
     @ffi.js(self),
     @ffi.js(event_name),
     match listener {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4662,7 +4662,7 @@ pub fn IncomingMessage::remove_all_listeners(
   ffi_svc_incoming_message_remove_all_listeners(
     @ffi.js(self),
     match event_name {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4716,7 +4716,7 @@ pub fn IncomingMessage::pipe(
     @ffi.js(self),
     @ffi.js(destination),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4764,7 +4764,7 @@ pub fn IncomingMessage::unpipe(
   ffi_svc_incoming_message_unpipe(
     @ffi.js(self),
     match destination {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4782,7 +4782,7 @@ pub fn IncomingMessage::unshift(
       @ffi.js(self),
       @ffi.js(chunk),
       match encoding {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -4809,7 +4809,7 @@ pub fn IncomingMessage::push(
     @ffi.js(self),
     @ffi.js(chunk),
     match encoding {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4826,7 +4826,7 @@ pub fn IncomingMessage::compose(
     @ffi.js(self),
     @ffi.js(stream),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4841,7 +4841,7 @@ pub fn IncomingMessage::iterator(
   ffi_svc_incoming_message_iterator(
     @ffi.js(self),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4857,11 +4857,11 @@ pub fn IncomingMessage::map(
   ffi_svc_incoming_message_map(
     @ffi.js(self),
     match fn_ {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4877,11 +4877,11 @@ pub fn IncomingMessage::filter(
   ffi_svc_incoming_message_filter(
     @ffi.js(self),
     match fn_ {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4897,11 +4897,11 @@ pub fn IncomingMessage::for_each(
   ffi_svc_incoming_message_for_each(
     @ffi.js(self),
     match fn_ {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4916,7 +4916,7 @@ pub fn IncomingMessage::to_array(
   ffi_svc_incoming_message_to_array(
     @ffi.js(self),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4932,11 +4932,11 @@ pub fn IncomingMessage::some(
   ffi_svc_incoming_message_some(
     @ffi.js(self),
     match fn_ {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4952,11 +4952,11 @@ pub fn IncomingMessage::find(
   ffi_svc_incoming_message_find(
     @ffi.js(self),
     match fn_ {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4972,11 +4972,11 @@ pub fn IncomingMessage::every(
   ffi_svc_incoming_message_every(
     @ffi.js(self),
     match fn_ {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4992,11 +4992,11 @@ pub fn IncomingMessage::flat_map(
   ffi_svc_incoming_message_flat_map(
     @ffi.js(self),
     match fn_ {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -5013,7 +5013,7 @@ pub fn IncomingMessage::drop(
     @ffi.js(self),
     @ffi.js(limit),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -5030,7 +5030,7 @@ pub fn IncomingMessage::take(
     @ffi.js(self),
     @ffi.js(limit),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -5045,7 +5045,7 @@ pub fn IncomingMessage::reduce(
   ffi_svc_incoming_message_reduce(
     @ffi.js(self),
     match fn_ {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -5171,7 +5171,7 @@ pub fn[E, R] stream_from_readable(
     @ffi.ffi_promise(fn() {
       ffi_stream_from_readable_run(
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -5188,7 +5188,7 @@ pub fn[E, R] stream_from_readable_channel(
     @ffi.ffi_promise(fn() {
       ffi_stream_from_readable_channel_run(
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -5205,7 +5205,7 @@ pub fn[E, R] stream_from_duplex(
     @ffi.ffi_promise(fn() {
       ffi_stream_from_duplex_run(
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -5224,7 +5224,7 @@ pub fn[E, R] stream_pipe_through_duplex(
       ffi_stream_pipe_through_duplex_run(
         @ffi.js(self_),
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -5280,7 +5280,7 @@ pub fn[E, R] stream_to_string(
         ffi_stream_to_string_run(
           @ffi.js(readable),
           match options {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -5302,7 +5302,7 @@ pub fn[E, R] stream_to_array_buffer(
         ffi_stream_to_array_buffer_run(
           @ffi.js(readable),
           match options {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -5324,7 +5324,7 @@ pub fn[E, R] stream_to_uint8_array(
         ffi_stream_to_uint8_array_run(
           @ffi.js(readable),
           match options {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -5346,7 +5346,7 @@ pub fn[E, R : @Effect.HasScope] terminal_make(
       @ffi.ffi_promise(fn() {
         ffi_terminal_make_run(
           match should_quit {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -5377,7 +5377,7 @@ pub fn[E, R] ws_create_web_socket_stream(
       ffi_ws_create_web_socket_stream_run(
         @ffi.js(websocket),
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -5428,7 +5428,7 @@ pub fn[E, R] undici_fetch(
       ffi_undici_fetch_run(
         @ffi.js(input),
         match init_ {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -5449,7 +5449,7 @@ pub fn[E, R] undici_delete_cookie(
         @ffi.js(headers),
         @ffi.js(name),
         match attributes {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -5511,7 +5511,7 @@ pub fn[E, R] undici_ping(
       ffi_undici_ping_run(
         @ffi.js(ws),
         match body {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -5550,7 +5550,7 @@ pub fn[E, R] undici_build_connector(
     @ffi.ffi_promise(fn() {
       ffi_undici_build_connector_run(
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -5569,7 +5569,7 @@ pub fn[E, R] undici_request(
       ffi_undici_request_run(
         @ffi.js(url),
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -5589,7 +5589,7 @@ pub fn[E, R] undici_stream(
       ffi_undici_stream_run(
         @ffi.js(url),
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
         @ffi.js(factory),
@@ -5610,7 +5610,7 @@ pub fn[E, R] undici_pipeline(
       ffi_undici_pipeline_run(
         @ffi.js(url),
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
         @ffi.js(handler),
@@ -5630,7 +5630,7 @@ pub fn[E, R] undici_connect(
       ffi_undici_connect_run(
         @ffi.js(url),
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -5649,7 +5649,7 @@ pub fn[E, R] undici_upgrade(
       ffi_undici_upgrade_run(
         @ffi.js(url),
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -5686,7 +5686,7 @@ pub fn[E, R] undici_set_global_origin(
     @ffi.ffi_promise(fn() {
       ffi_undici_set_global_origin_run(
         match origin {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )

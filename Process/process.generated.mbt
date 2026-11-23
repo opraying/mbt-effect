@@ -2,15 +2,15 @@
 
 ///|
 #external
+pub type CommandLineError
+
+///|
+#external
 pub type CommandLineOptions
 
 ///|
 #external
 pub type CommandLineWords
-
-///|
-#external
-pub type ProcessResult
 
 ///|
 #external
@@ -34,14 +34,22 @@ extern "js" fn ffi_display(words : @ffi.Js, options : @ffi.Js) -> @ffi.Js = "dis
 
 ///|
 /// `effect/process/CommandLine.quote`: Quotes one argument so that a program reading the given format sees it as
-pub fn quote(word : Word, options? : CommandLineOptions) -> ProcessResult {
-  ffi_quote(
+pub fn quote(
+  word : Word,
+  options? : CommandLineOptions,
+) -> Result[String, CommandLineError] {
+  let _jr0 = ffi_quote(
     @ffi.js(word),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -49,14 +57,19 @@ pub fn quote(word : Word, options? : CommandLineOptions) -> ProcessResult {
 pub fn join(
   words : CommandLineWords,
   options? : CommandLineOptions,
-) -> ProcessResult {
-  ffi_join(
+) -> Result[String, CommandLineError] {
+  let _jr0 = ffi_join(
     @ffi.js(words),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -68,7 +81,7 @@ pub fn display(
   ffi_display(
     @ffi.js(words),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()

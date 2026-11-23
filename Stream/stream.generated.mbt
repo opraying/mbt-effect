@@ -142,6 +142,10 @@ pub type Dequeue
 
 ///|
 #external
+pub type Done
+
+///|
+#external
 pub type Filter
 
 ///|
@@ -166,7 +170,15 @@ pub type NoInfer
 
 ///|
 #external
+pub type Only
+
+///|
+#external
 pub type OutDone
+
+///|
+#external
+pub type OutElem
 
 ///|
 #external
@@ -191,6 +203,10 @@ pub type PullDoneExitFromCauseResult
 ///|
 #external
 pub type PullF
+
+///|
+#external
+pub type PullFilterDoneLeftoverOutOk
 
 ///|
 #external
@@ -223,14 +239,6 @@ pub type SpanOptions
 ///|
 #external
 pub type StreamEffect
-
-///|
-#external
-pub type StreamOption
-
-///|
-#external
-pub type StreamResult
 
 ///|
 #external
@@ -1201,7 +1209,7 @@ pub fn channel_callback(f : ChannelF, options? : ChannelOptions) -> Channel {
   ffi_channel_callback(
     @ffi.js(f),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1216,7 +1224,7 @@ pub fn channel_callback_array(
   ffi_channel_callback_array(
     @ffi.js(f),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1278,7 +1286,7 @@ pub fn channel_from_iterator_array(
   ffi_channel_from_iterator_array(
     @ffi.js(iterator),
     match chunk_size {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1299,7 +1307,7 @@ pub fn channel_from_iterable_array(
   ffi_channel_from_iterable_array(
     @ffi.js(iterable),
     match chunk_size {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1442,7 +1450,7 @@ pub fn channel_from_schedule(schedule : StreamSchedule) -> Channel {
 pub fn channel_from_readable_stream(options? : ChannelOptions) -> Channel {
   ffi_channel_from_readable_stream(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1453,7 +1461,7 @@ pub fn channel_from_readable_stream(options? : ChannelOptions) -> Channel {
 pub fn channel_from_writable_stream(options? : ChannelOptions) -> Channel {
   ffi_channel_from_writable_stream(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1464,7 +1472,7 @@ pub fn channel_from_writable_stream(options? : ChannelOptions) -> Channel {
 pub fn channel_from_transform_stream(options? : ChannelOptions) -> Channel {
   ffi_channel_from_transform_stream(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1517,7 +1525,7 @@ pub fn channel_map_effect(
     @ffi.js(self_),
     @ffi.js(f),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1546,7 +1554,7 @@ pub fn channel_tap(
     @ffi.js(self_),
     @ffi.js(f),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1563,7 +1571,7 @@ pub fn channel_flat_map(
     @ffi.js(self_),
     @ffi.js(f),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1716,7 +1724,7 @@ pub fn channel_map_accum(
     @ffi.js(initial),
     @ffi.js(f),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1805,7 +1813,7 @@ pub fn channel_catch_if(
     @ffi.js(refinement),
     @ffi.js(f),
     match or_else {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1824,7 +1832,7 @@ pub fn channel_catch_filter(
     @ffi.js(filter),
     @ffi.js(f),
     match or_else {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1843,7 +1851,7 @@ pub fn channel_catch_tag(
     @ffi.js(k),
     @ffi.js(f),
     match or_else {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1864,7 +1872,7 @@ pub fn channel_catch_reason(
     @ffi.js(reason_tag),
     @ffi.js(f),
     match or_else {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1883,7 +1891,7 @@ pub fn channel_catch_reasons(
     @ffi.js(error_tag),
     @ffi.js(cases),
     match or_else {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1919,7 +1927,7 @@ pub fn channel_ignore(
   ffi_channel_ignore(
     @ffi.js(self_or_options),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1934,7 +1942,7 @@ pub fn channel_ignore_cause(
   ffi_channel_ignore_cause(
     @ffi.js(self_or_options),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1957,7 +1965,7 @@ pub fn channel_switch_map(
     @ffi.js(self_),
     @ffi.js(f),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1972,7 +1980,7 @@ pub fn channel_merge_all(
   ffi_channel_merge_all(
     @ffi.js(channels),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1989,7 +1997,7 @@ pub fn channel_merge(
     @ffi.js(left),
     @ffi.js(right),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2015,11 +2023,11 @@ pub fn channel_decode_text(
 ) -> Channel {
   ffi_channel_decode_text(
     match encoding {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2067,7 +2075,7 @@ pub fn channel_buffer(self_ : Channel, options? : ChannelOptions) -> Channel {
   ffi_channel_buffer(
     @ffi.js(self_),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2082,7 +2090,7 @@ pub fn channel_buffer_array(
   ffi_channel_buffer_array(
     @ffi.js(self_),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2192,7 +2200,7 @@ pub fn channel_provide(
     @ffi.js(self_),
     @ffi.js(layer),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2225,7 +2233,7 @@ pub fn channel_with_span(
     @ffi.js(self_),
     @ffi.js(name),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2254,7 +2262,7 @@ pub fn channel_bind(
     @ffi.js(name),
     @ffi.js(f),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2320,16 +2328,40 @@ pub fn[E, R] channel_run_collect(
 /// `effect/Channel.runHead`: Runs a channel until the first output element is available, returning it in
 pub fn[E, R] channel_run_head(
   self_ : Channel,
-) -> @Effect.Effect[StreamOption, E, R] {
-  @Effect.unsafe_from_js(ffi_channel_run_head(@ffi.js(self_)))
+) -> @Effect.Effect[OutElem?, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_channel_run_head(@ffi.js(self_)), fn(_ev) {
+      let _ec : OutElem? = {
+        let _jo0 = _ev
+        if @ffi.ffi_option_is_some(_jo0) {
+          Some(@ffi.ffi_option_value(_jo0).cast())
+        } else {
+          None
+        }
+      }
+      @ffi.js(_ec)
+    }),
+  )
 }
 
 ///|
 /// `effect/Channel.runLast`: Runs a channel to completion and returns the last output element in an
 pub fn[E, R] channel_run_last(
   self_ : Channel,
-) -> @Effect.Effect[StreamOption, E, R] {
-  @Effect.unsafe_from_js(ffi_channel_run_last(@ffi.js(self_)))
+) -> @Effect.Effect[OutElem?, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_channel_run_last(@ffi.js(self_)), fn(_ev) {
+      let _ec : OutElem? = {
+        let _jo0 = _ev
+        if @ffi.ffi_option_is_some(_jo0) {
+          Some(@ffi.ffi_option_value(_jo0).cast())
+        } else {
+          None
+        }
+      }
+      @ffi.js(_ec)
+    }),
+  )
 }
 
 ///|
@@ -2411,7 +2443,7 @@ pub fn[E, R : @Effect.HasScope] channel_to_queue(
     ffi_channel_to_queue(
       @ffi.js(self_),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2430,7 +2462,7 @@ pub fn[E, R : @Effect.HasScope] channel_to_queue_array(
     ffi_channel_to_queue_array(
       @ffi.js(self_),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2449,7 +2481,7 @@ pub fn[E, R : @Effect.HasScope] channel_to_pub_sub(
     ffi_channel_to_pub_sub(
       @ffi.js(self_),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2468,7 +2500,7 @@ pub fn[E, R] channel_run_into_pub_sub(
       @ffi.js(self_),
       @ffi.js(pubsub),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2487,7 +2519,7 @@ pub fn[E, R : @Effect.HasScope] channel_to_pub_sub_array(
     ffi_channel_to_pub_sub_array(
       @ffi.js(self_),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2506,7 +2538,7 @@ pub fn[E, R] channel_run_into_pub_sub_array(
       @ffi.js(self_),
       @ffi.js(pubsub),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2525,7 +2557,7 @@ pub fn[E, R : @Effect.HasScope] channel_to_pub_sub_take(
     ffi_channel_to_pub_sub_take(
       @ffi.js(self_),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2555,26 +2587,48 @@ pub fn pull_is_done_failure(failure : Reason) -> Bool {
 
 ///|
 /// `effect/Pull.filterDone`: Finds a `Cause.Done` failure in a `Cause`.
-pub fn pull_filter_done(input : Cause) -> StreamResult {
-  ffi_pull_filter_done(@ffi.js(input)).cast()
+pub fn pull_filter_done(input : Cause) -> Result[Only, Cause] {
+  let _jr0 = ffi_pull_filter_done(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
 /// `effect/Pull.filterDoneVoid`: Finds a `Cause.Done` failure in a cause whose done value is not used.
-pub fn pull_filter_done_void(input : Cause) -> StreamResult {
-  ffi_pull_filter_done_void(@ffi.js(input)).cast()
+pub fn pull_filter_done_void(input : Cause) -> Result[Done, Cause] {
+  let _jr0 = ffi_pull_filter_done_void(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
 /// `effect/Pull.filterNoDone`: Keeps a `Cause` only when it contains no `Cause.Done` failures.
-pub fn pull_filter_no_done(input : Cause) -> StreamResult {
-  ffi_pull_filter_no_done(@ffi.js(input)).cast()
+pub fn pull_filter_no_done(input : Cause) -> Result[Cause, Cause] {
+  let _jr0 = ffi_pull_filter_no_done(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
 /// `effect/Pull.filterDoneLeftover`: Filters a Cause to extract the leftover value from done errors.
-pub fn pull_filter_done_leftover(cause : Cause) -> StreamResult {
-  ffi_pull_filter_done_leftover(@ffi.js(cause)).cast()
+pub fn pull_filter_done_leftover(
+  cause : Cause,
+) -> Result[PullFilterDoneLeftoverOutOk, Cause] {
+  let _jr0 = ffi_pull_filter_done_leftover(@ffi.js(cause))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|

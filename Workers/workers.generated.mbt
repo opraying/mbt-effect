@@ -344,7 +344,7 @@ pub fn[E, R : HasSpawner] spawner() -> @Effect.Effect[Spawner, E, R] {
 pub fn worker_make_unsafe(options? : WorkerOptions) -> Worker {
   ffi_worker_make_unsafe(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()

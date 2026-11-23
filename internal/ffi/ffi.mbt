@@ -103,11 +103,19 @@ pub extern "js" fn ffi_zip(self_ : Js, that : Js) -> Js = "zip"
 ///|
 /// `Option<A>` of Effect -> MoonBit-friendly `{ some, value }`.
 pub extern "js" fn ffi_option_is_some(o : Js) -> Bool =
-  #| (o) => o._tag === "Some"
+  #| (o) => o !== null && typeof o === "object" && o._tag === "Some"
 
 ///|
 pub extern "js" fn ffi_option_value(o : Js) -> Js =
   #| (o) => o.value
+
+///|
+#module("effect/Option")
+pub extern "js" fn ffi_option_none() -> Js = "none"
+
+///|
+#module("effect/Option")
+pub extern "js" fn ffi_option_some(value : Js) -> Js = "some"
 
 ///|
 #module("effect/Effect")
@@ -808,7 +816,7 @@ pub extern "js" fn ffi_result(eff : Js) -> Js = "result"
 
 ///|
 pub extern "js" fn ffi_result_is_ok(r : Js) -> Bool =
-  #| (r) => r._tag === "Success"
+  #| (r) => r !== null && typeof r === "object" && r._tag === "Success"
 
 ///|
 pub extern "js" fn ffi_result_ok(r : Js) -> Js =
@@ -817,6 +825,14 @@ pub extern "js" fn ffi_result_ok(r : Js) -> Js =
 ///|
 pub extern "js" fn ffi_result_err(r : Js) -> Js =
   #| (r) => r.failure
+
+///|
+#module("effect/Result")
+pub extern "js" fn ffi_result_succeed(value : Js) -> Js = "succeed"
+
+///|
+#module("effect/Result")
+pub extern "js" fn ffi_result_fail(error : Js) -> Js = "fail"
 
 ///|
 #module("effect/Effect")
@@ -844,3 +860,193 @@ pub extern "js" fn ffi_timeout_or_else_opts(
   on_timeout : () -> Js,
 ) -> Js =
   #| (duration, onTimeout) => ({ duration, onTimeout })
+
+// ---- Phase 6: Cause, Tagged Errors, Pattern Matching, Layer & MemoMap ---------
+
+///|
+/// Cause -> 1 typed failure | 2 defect | 3 interrupted.
+pub extern "js" fn ffi_cause_kind(cause : Js) -> Int32 =
+  #| (cause) => {
+  #|   const rs = cause.reasons;
+  #|   if (rs.some((r) => r._tag === "Fail")) return 1;
+  #|   if (rs.some((r) => r._tag === "Die")) return 2;
+  #|   return 3;
+  #| }
+
+///|
+pub extern "js" fn ffi_cause_payload(cause : Js) -> Js =
+  #| (cause) => {
+  #|   const rs = cause.reasons;
+  #|   const f = rs.find((r) => r._tag === "Fail");
+  #|   if (f) return f.error;
+  #|   const d = rs.find((r) => r._tag === "Die");
+  #|   return d ? d.defect : undefined;
+  #| }
+
+///|
+#module("effect/Cause")
+pub extern "js" fn ffi_cause_fail(error : Js) -> Js = "fail"
+
+///|
+#module("effect/Cause")
+pub extern "js" fn ffi_cause_die(defect : Js) -> Js = "die"
+
+///|
+#module("effect/Cause")
+pub extern "js" fn ffi_cause_interrupt() -> Js = "interrupt"
+
+///|
+#module("effect/Cause")
+pub extern "js" fn ffi_cause_pretty(cause : Js) -> String = "pretty"
+
+///|
+pub extern "js" fn ffi_reason_tag(e : Js) -> String? =
+  #| (e) => (e !== null && typeof e === "object" && e.reason !== null && typeof e.reason === "object" && typeof e.reason._tag === "string") ? e.reason._tag : undefined
+
+///|
+pub extern "js" fn ffi_reason_value(e : Js) -> Js =
+  #| (e) => (e !== null && typeof e === "object") ? e.reason : undefined
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_fail_cause(cause : Js) -> Js = "failCause"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_match(eff : Js, handlers : Js) -> Js = "match"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_match_cause(eff : Js, handlers : Js) -> Js = "matchCause"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_match_cause_effect(eff : Js, handlers : Js) -> Js = "matchCauseEffect"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_catch_cause(eff : Js, f : (Js) -> Js) -> Js = "catchCause"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_catch_defect(eff : Js, f : (Js) -> Js) -> Js = "catchDefect"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_tap_cause(eff : Js, f : (Js) -> Js) -> Js = "tapCause"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_tap_defect(eff : Js, f : (Js) -> Js) -> Js = "tapDefect"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_ignore_cause(eff : Js) -> Js = "ignoreCause"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_catch_tag(eff : Js, tag : String, f : (Js) -> Js) -> Js = "catchTag"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_catch_tags(eff : Js, handlers : Js) -> Js = "catchTags"
+
+///|
+pub extern "js" fn ffi_make_tag_handlers(
+  tags : FixedArray[String],
+  fns : FixedArray[(Js) -> Js],
+) -> Js =
+  #| (tags, fns) => {
+  #|   const o = {};
+  #|   for (let i = 0; i < tags.length; i++) o[tags[i]] = fns[i];
+  #|   return o;
+  #| }
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_catch_reason(
+  eff : Js,
+  error_tag : String,
+  reason_tag : String,
+  f : (Js) -> Js,
+) -> Js = "catchReason"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_unwrap_reason(eff : Js, error_tag : String) -> Js = "unwrapReason"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_tap_error_tag(
+  eff : Js,
+  tag : String,
+  f : (Js) -> Js,
+) -> Js = "tapErrorTag"
+
+///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_effect_discard(eff : Js) -> Js = "effectDiscard"
+
+///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_fresh(layer : Js) -> Js = "fresh"
+
+///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_or_die(layer : Js) -> Js = "orDie"
+
+///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_catch_tag(
+  layer : Js,
+  tag : String,
+  f : (Js) -> Js,
+) -> Js = "catchTag"
+
+///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_catch_cause(layer : Js, f : (Js) -> Js) -> Js = "catchCause"
+
+///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_tap(layer : Js, f : (Js) -> Js) -> Js = "tap"
+
+///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_tap_error(layer : Js, f : (Js) -> Js) -> Js = "tapError"
+
+///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_tap_cause(layer : Js, f : (Js) -> Js) -> Js = "tapCause"
+
+///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_launch(layer : Js) -> Js = "launch"
+
+///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_mock(key : Js, partial : Js) -> Js = "mock"
+
+///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_make_memo_map_unsafe() -> Js = "makeMemoMapUnsafe"
+
+///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_fork_memo_map(parent : Js) -> Js = "forkMemoMap"
+
+///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_build_with_memo_map(
+  layer : Js,
+  memo_map : Js,
+  scope : Js,
+) -> Js = "buildWithMemoMap"
+
+///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_from_build_memo(build : (Js, Js) -> Js) -> Js = "fromBuildMemo"
+
+///|
+#module("effect/Context")
+pub extern "js" fn ffi_context_get(ctx : Js, key : Js) -> Js = "get"

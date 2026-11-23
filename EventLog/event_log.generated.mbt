@@ -826,7 +826,7 @@ pub fn[E, R : @Effect.HasScope] EventLogRemote::changes(
     ffi_svc_event_log_remote_changes(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -904,7 +904,7 @@ pub fn[E, R] EventLogRemoteClient::event_log_authenticate(
       @ffi.js(self),
       @ffi.js(input),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -922,7 +922,7 @@ pub fn EventLogRemoteClient::event_log_changes(
     @ffi.js(self),
     @ffi.js(input),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -940,7 +940,7 @@ pub fn[E, R] EventLogRemoteClient::event_log_hello(
       @ffi.js(self),
       @ffi.js(input),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -958,11 +958,11 @@ pub fn[E, R] EventLogRemoteClient::event_log_write_chunked(
     ffi_svc_event_log_remote_client_event_log_write_chunked(
       @ffi.js(self),
       match input {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -981,7 +981,7 @@ pub fn[E, R] EventLogRemoteClient::event_log_write_single(
       @ffi.js(self),
       @ffi.js(input),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1008,7 +1008,7 @@ pub fn[E, R : @Effect.HasScope] remote_make_encrypted_with(
   @Effect.unsafe_from_js(
     ffi_remote_make_encrypted_with(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1023,7 +1023,7 @@ pub fn[E, RIn] remote_layer_encrypted_with(
   @Effect.unsafe_layer_from_js(
     ffi_remote_layer_encrypted_with(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1403,7 +1403,7 @@ pub fn[E, RIn] server_layer_rpc_handlers(
   @Effect.unsafe_layer_from_js(
     ffi_server_layer_rpc_handlers(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1533,7 +1533,7 @@ pub fn[E, R] server_encrypted_make_compaction_config(
   @Effect.unsafe_from_js(
     ffi_server_encrypted_make_compaction_config(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1550,7 +1550,7 @@ pub fn[E, R : @Effect.HasScope] server_encrypted_make_storage_memory_with(
   @Effect.unsafe_from_js(
     ffi_server_encrypted_make_storage_memory_with(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1575,7 +1575,7 @@ pub fn[E, RIn] server_encrypted_layer_storage_memory_with(
   @Effect.unsafe_layer_from_js(
     ffi_server_encrypted_layer_storage_memory_with(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1714,7 +1714,7 @@ pub fn[E, R] EventLogServerAuthorization::authorize_identity(
     ffi_svc_event_log_server_authorization_authorize_identity(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1950,7 +1950,7 @@ pub fn[E, R] sql_event_journal_make(
   @Effect.unsafe_from_js(
     ffi_sql_event_journal_make(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1965,7 +1965,7 @@ pub fn[E, RIn] sql_event_journal_layer(
   @Effect.unsafe_layer_from_js(
     ffi_sql_event_journal_layer(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1982,7 +1982,7 @@ pub fn[E, R : @Effect.HasScope] sql_event_log_server_encrypted_make_storage(
   @Effect.unsafe_from_js(
     ffi_sql_event_log_server_encrypted_make_storage(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1997,7 +1997,7 @@ pub fn[E, RIn] sql_event_log_server_encrypted_layer_storage(
   @Effect.unsafe_layer_from_js(
     ffi_sql_event_log_server_encrypted_layer_storage(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2012,7 +2012,7 @@ pub fn[E, RIn] sql_event_log_server_encrypted_layer_storage_subtle(
   @Effect.unsafe_layer_from_js(
     ffi_sql_event_log_server_encrypted_layer_storage_subtle(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2029,7 +2029,7 @@ pub fn[E, R : @Effect.HasScope] sql_event_log_server_unencrypted_make_storage(
   @Effect.unsafe_from_js(
     ffi_sql_event_log_server_unencrypted_make_storage(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2044,7 +2044,7 @@ pub fn[E, RIn] sql_event_log_server_unencrypted_layer_storage(
   @Effect.unsafe_layer_from_js(
     ffi_sql_event_log_server_unencrypted_layer_storage(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),

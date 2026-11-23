@@ -384,7 +384,7 @@ pub fn[E, R] MysqlClient::unsafe_(
       @ffi.js(self),
       @ffi.js(sql),
       match params {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -426,7 +426,7 @@ pub fn MysqlClient::update(
     @ffi.js(self),
     @ffi.js(value),
     match omit {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -485,11 +485,11 @@ pub fn MysqlClient::join(
     @ffi.js(self),
     @ffi.js(literal),
     match add_parens {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match fallback {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -513,7 +513,7 @@ pub fn MysqlClient::on_dialect_or_else(
   ffi_svc_mysql_client_on_dialect_or_else(
     @ffi.js(self),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -600,7 +600,7 @@ pub fn[E, RIn] mysql_client_layer_config(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_mysql_client_layer_config_load(
       match config {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -626,7 +626,7 @@ pub fn[E, R] mysql_client_make_compiler(
     @ffi.ffi_promise(fn() {
       ffi_mysql_client_make_compiler_run(
         match transform {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -643,7 +643,7 @@ pub fn[E, R] mysql_migrator_make(
     @ffi.ffi_promise(fn() {
       ffi_mysql_migrator_make_run(
         match p_0 {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )

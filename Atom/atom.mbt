@@ -255,6 +255,77 @@ pub fn[A, E] AsyncResult::value(self : AsyncResult[A, E]) -> A? {
   }
 }
 
+///|
+pub fn[A, E] AsyncResult::is_initial(self : AsyncResult[A, E]) -> Bool {
+  self.view() is Initial
+}
+
+///|
+pub fn[A, E] AsyncResult::is_success(self : AsyncResult[A, E]) -> Bool {
+  self.view() is Success(_)
+}
+
+///|
+pub fn[A, E] AsyncResult::is_failure(self : AsyncResult[A, E]) -> Bool {
+  self.view() is Failure(_, previous=_)
+}
+
+///|
+/// The current success value, ignoring stale `previous` values after failure.
+pub fn[A, E] AsyncResult::to_option(self : AsyncResult[A, E]) -> A? {
+  match self.view() {
+    Success(a) => Some(a)
+    _ => None
+  }
+}
+
+///|
+/// The failure cause if in `Failure` state.
+pub fn[A, E] AsyncResult::cause_option(
+  self : AsyncResult[A, E],
+) -> @Effect.Cause[E]? {
+  match self.view() {
+    Failure(cause, previous=_) => Some(cause)
+    _ => None
+  }
+}
+
+///|
+/// The typed error if in `Failure(Fail(e))` state.
+pub fn[A, E] AsyncResult::error_option(self : AsyncResult[A, E]) -> E? {
+  match self.view() {
+    Failure(Fail(e), previous=_) => Some(e)
+    _ => None
+  }
+}
+
+///|
+/// Unwrap the value or compute a fallback from `on_none()`.
+pub fn[A, E] AsyncResult::get_or_else(
+  self : AsyncResult[A, E],
+  on_none : () -> A,
+) -> A {
+  match self.value() {
+    Some(a) => a
+    None => on_none()
+  }
+}
+
+///|
+/// Match all three states (`Initial`, `Success`, `Failure`) into `B`.
+pub fn[A, E, B] AsyncResult::match_(
+  self : AsyncResult[A, E],
+  on_initial~ : () -> B,
+  on_failure~ : (@Effect.Cause[E], A?) -> B,
+  on_success~ : (A) -> B,
+) -> B {
+  match self.view() {
+    Initial => on_initial()
+    Success(a) => on_success(a)
+    Failure(cause, previous~) => on_failure(cause, previous)
+  }
+}
+
 // ---- runtime: atoms whose effects need services --------------------------------
 
 ///|

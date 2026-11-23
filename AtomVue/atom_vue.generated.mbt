@@ -68,7 +68,7 @@ pub fn[E, R] use_atom(
       ffi_use_atom_run(
         @ffi.js(atom),
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -97,7 +97,7 @@ pub fn[E, R] use_atom_set(
       ffi_use_atom_set_run(
         @ffi.js(atom),
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )

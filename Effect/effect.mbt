@@ -681,3 +681,206 @@ pub fn[A, E, R] unless(
 ) -> Effect[A?, E, R] {
   when(!cond, effect)
 }
+
+// ---- Phase 6: Cause, Defect, Pattern Matching & _tag Combinators --------------
+
+///|
+/// Fail with a full `Cause[E]` (`Effect.failCause`).
+pub fn[A, E, R] fail_cause(cause : Cause[E]) -> Effect[A, E, R] {
+  @ffi.ffi_fail_cause(encode_cause(cause)).cast()
+}
+
+///|
+/// Lift `A?` into `Effect[A, NoSuchElementError, R]` (`Effect.fromOption`).
+pub fn[A, R] from_some(opt : A?) -> Effect[A, NoSuchElementError, R] {
+  from_option(opt, fn() { NoSuchElementError })
+}
+
+///|
+/// Fold both success and typed failure purely into `B` (`Effect.match`).
+pub fn[A, B, E, E2, R] Effect::match_(
+  self : Effect[A, E, R],
+  on_failure~ : (E) -> B,
+  on_success~ : (A) -> B,
+) -> Effect[B, E2, R] {
+  @ffi.ffi_match(
+    @ffi.js(self),
+    @ffi.ffi_match_handlers(fn(e) { @ffi.js(on_failure(e.cast())) }, fn(a) {
+      @ffi.js(on_success(a.cast()))
+    }),
+  ).cast()
+}
+
+///|
+/// Fold both success and typed failure with effectful handlers (`Effect.matchEffect`).
+pub fn[A, B, E, E2, R] Effect::match_effect(
+  self : Effect[A, E, R],
+  on_failure~ : (E) -> Effect[B, E2, R],
+  on_success~ : (A) -> Effect[B, E2, R],
+) -> Effect[B, E2, R] {
+  @ffi.ffi_match_effect(
+    @ffi.js(self),
+    @ffi.ffi_match_handlers(fn(e) { @ffi.js(on_failure(e.cast())) }, fn(a) {
+      @ffi.js(on_success(a.cast()))
+    }),
+  ).cast()
+}
+
+///|
+/// Fold success and full failure `Cause[E]` purely into `B` (`Effect.matchCause`).
+pub fn[A, B, E, E2, R] Effect::match_cause(
+  self : Effect[A, E, R],
+  on_failure~ : (Cause[E]) -> B,
+  on_success~ : (A) -> B,
+) -> Effect[B, E2, R] {
+  @ffi.ffi_match_cause(
+    @ffi.js(self),
+    @ffi.ffi_match_handlers(fn(c) { @ffi.js(on_failure(decode_cause(c))) }, fn(
+      a,
+    ) {
+      @ffi.js(on_success(a.cast()))
+    }),
+  ).cast()
+}
+
+///|
+/// Fold success and full failure `Cause[E]` with effectful handlers (`Effect.matchCauseEffect`).
+pub fn[A, B, E, E2, R] Effect::match_cause_effect(
+  self : Effect[A, E, R],
+  on_failure~ : (Cause[E]) -> Effect[B, E2, R],
+  on_success~ : (A) -> Effect[B, E2, R],
+) -> Effect[B, E2, R] {
+  @ffi.ffi_match_cause_effect(
+    @ffi.js(self),
+    @ffi.ffi_match_handlers(fn(c) { @ffi.js(on_failure(decode_cause(c))) }, fn(
+      a,
+    ) {
+      @ffi.js(on_success(a.cast()))
+    }),
+  ).cast()
+}
+
+///|
+/// Recover from any failure `Cause[E]` (typed failure, defect, or interruption)
+/// (`Effect.catchCause`).
+pub fn[A, E, E2, R] Effect::catch_cause(
+  self : Effect[A, E, R],
+  f : (Cause[E]) -> Effect[A, E2, R],
+) -> Effect[A, E2, R] {
+  @ffi.ffi_catch_cause(@ffi.js(self), fn(c) { @ffi.js(f(decode_cause(c))) }).cast()
+}
+
+///|
+/// Recover from defects (`Effect.die` / thrown JS exceptions) without catching typed
+/// errors or interruption (`Effect.catchDefect`).
+pub fn[A, E, R] Effect::catch_defect(
+  self : Effect[A, E, R],
+  f : (Defect) -> Effect[A, E, R],
+) -> Effect[A, E, R] {
+  @ffi.ffi_catch_defect(@ffi.js(self), fn(d) { @ffi.js(f(d.cast())) }).cast()
+}
+
+///|
+/// Observe full failure causes without recovering (`Effect.tapCause`).
+pub fn[A, B, E, R] Effect::tap_cause(
+  self : Effect[A, E, R],
+  f : (Cause[E]) -> Effect[B, E, R],
+) -> Effect[A, E, R] {
+  @ffi.ffi_tap_cause(@ffi.js(self), fn(c) { @ffi.js(f(decode_cause(c))) }).cast()
+}
+
+///|
+/// Observe defects without recovering (`Effect.tapDefect`).
+pub fn[A, B, E, R] Effect::tap_defect(
+  self : Effect[A, E, R],
+  f : (Defect) -> Effect[B, E, R],
+) -> Effect[A, E, R] {
+  @ffi.ffi_tap_defect(@ffi.js(self), fn(d) { @ffi.js(f(d.cast())) }).cast()
+}
+
+///|
+/// Discard all failures including defects (`Effect.ignoreCause`).
+pub fn[A, E, E2, R] Effect::ignore_cause(
+  self : Effect[A, E, R],
+) -> Effect[Unit, E2, R] {
+  @ffi.ffi_map(@ffi.ffi_ignore_cause(@ffi.js(self)), fn(_) { @ffi.js(()) }).cast()
+}
+
+///|
+/// Recover from a `NoSuchElementError` as `None` (`Effect.catchNoSuchElement`).
+pub fn[A, E2, R] Effect::catch_no_such_element(
+  self : Effect[A, NoSuchElementError, R],
+) -> Effect[A?, E2, R] {
+  self.map(fn(a) { Some(a) }).catch_(fn(_) { succeed(None) })
+}
+
+///|
+/// Catch a typed JS/Effect error whose `_tag` property equals `tag` (`Effect.catchTag`).
+/// Works seamlessly with `@Interop.tagged` errors and generated Effect ADTs.
+pub fn[A, E, R] Effect::catch_tag(
+  self : Effect[A, E, R],
+  tag : String,
+  f : (E) -> Effect[A, E, R],
+) -> Effect[A, E, R] {
+  @ffi.ffi_catch_tag(@ffi.js(self), tag, fn(e) { @ffi.js(f(e.cast())) }).cast()
+}
+
+///|
+/// Catch multiple `_tag`-discriminated errors in one pass (`Effect.catchTags`).
+pub fn[A, E, R] Effect::catch_tags(
+  self : Effect[A, E, R],
+  handlers : Array[(String, (E) -> Effect[A, E, R])],
+) -> Effect[A, E, R] {
+  let tags = FixedArray::makei(handlers.length(), fn(i) { handlers[i].0 })
+  let fns = FixedArray::makei(handlers.length(), fn(i) {
+    let h = handlers[i].1
+    fn(e : @ffi.Js) -> @ffi.Js { @ffi.js(h(e.cast())) }
+  })
+  @ffi.ffi_catch_tags(@ffi.js(self), @ffi.ffi_make_tag_handlers(tags, fns)).cast()
+}
+
+///|
+/// Catch a nested `reason._tag` inside a container error with `_tag == error_tag`
+/// (`Effect.catchReason`, e.g. `AiError` / `PlatformError` / `HttpClientError`).
+pub fn[A, E, Reason, R] Effect::catch_reason(
+  self : Effect[A, E, R],
+  error_tag : String,
+  reason_tag : String,
+  f : (Reason) -> Effect[A, E, R],
+) -> Effect[A, E, R] {
+  @ffi.ffi_catch_reason(@ffi.js(self), error_tag, reason_tag, fn(reason) {
+    @ffi.js(f(reason.cast()))
+  }).cast()
+}
+
+///|
+/// Promote `error.reason` into the error channel when `error._tag == error_tag`
+/// (`Effect.unwrapReason`).
+pub fn[A, E, Reason, R] Effect::unwrap_reason(
+  self : Effect[A, E, R],
+  error_tag : String,
+) -> Effect[A, Reason, R] {
+  @ffi.ffi_unwrap_reason(@ffi.js(self), error_tag).cast()
+}
+
+///|
+/// Observe typed failures matching `_tag == tag` without recovering (`Effect.tapErrorTag`).
+pub fn[A, B, E, R] Effect::tap_error_tag(
+  self : Effect[A, E, R],
+  tag : String,
+  f : (E) -> Effect[B, E, R],
+) -> Effect[A, E, R] {
+  @ffi.ffi_tap_error_tag(@ffi.js(self), tag, fn(e) { @ffi.js(f(e.cast())) }).cast()
+}
+
+///|
+/// Read the `_tag` discriminator string of any Effect/JS tagged value or error.
+pub fn[V] tag_of(value : V) -> String? {
+  @ffi.ffi_error_tag(@ffi.js(value))
+}
+
+///|
+/// Read the nested `reason._tag` discriminator string of a compound Effect error.
+pub fn[V] reason_tag_of(value : V) -> String? {
+  @ffi.ffi_reason_tag(@ffi.js(value))
+}

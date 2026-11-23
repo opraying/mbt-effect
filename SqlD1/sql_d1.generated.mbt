@@ -300,7 +300,7 @@ pub fn[E, R] D1Client::unsafe_(
       @ffi.js(self),
       @ffi.js(sql),
       match params {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -339,7 +339,7 @@ pub fn D1Client::update(
     @ffi.js(self),
     @ffi.js(value),
     match omit {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -378,11 +378,11 @@ pub fn D1Client::join(
     @ffi.js(self),
     @ffi.js(literal),
     match add_parens {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match fallback {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -406,7 +406,7 @@ pub fn D1Client::on_dialect_or_else(
   ffi_svc_d1_client_on_dialect_or_else(
     @ffi.js(self),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()

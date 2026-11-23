@@ -186,10 +186,6 @@ pub type SqlMssqlEffect
 
 ///|
 #external
-pub type SqlMssqlResult
-
-///|
-#external
 pub type SqlMssqlStream
 
 ///|
@@ -469,7 +465,7 @@ pub fn MssqlClient::param(
     @ffi.js(type_),
     @ffi.js(value),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -480,9 +476,21 @@ pub fn MssqlClient::param(
 pub fn[E, R] MssqlClient::call(
   self : MssqlClient,
   procedure : ProcedureWithValues,
-) -> @Effect.Effect[SqlMssqlResult, E, R] {
+) -> @Effect.Effect[Result[@Schema.Unknown, @Schema.Unknown], E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_mssql_client_call(@ffi.js(self), @ffi.js(procedure)),
+    @ffi.ffi_map(ffi_svc_mssql_client_call(@ffi.js(self), @ffi.js(procedure)), fn(
+      _ev,
+    ) {
+      let _ec : Result[@Schema.Unknown, @Schema.Unknown] = {
+        let _jr0 = _ev
+        if @ffi.ffi_result_is_ok(_jr0) {
+          Ok(@ffi.ffi_result_ok(_jr0).cast())
+        } else {
+          Err(@ffi.ffi_result_err(_jr0).cast())
+        }
+      }
+      @ffi.js(_ec)
+    }),
   )
 }
 
@@ -498,7 +506,7 @@ pub fn[E, R] MssqlClient::unsafe_(
       @ffi.js(self),
       @ffi.js(sql),
       match params {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -540,7 +548,7 @@ pub fn MssqlClient::update(
     @ffi.js(self),
     @ffi.js(value),
     match omit {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -599,11 +607,11 @@ pub fn MssqlClient::join(
     @ffi.js(self),
     @ffi.js(literal),
     match add_parens {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match fallback {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -627,7 +635,7 @@ pub fn MssqlClient::on_dialect_or_else(
   ffi_svc_mssql_client_on_dialect_or_else(
     @ffi.js(self),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -714,7 +722,7 @@ pub fn[E, RIn] mssql_client_layer_config(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_mssql_client_layer_config_load(
       match config {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -740,7 +748,7 @@ pub fn[E, R] mssql_client_make_compiler(
     @ffi.ffi_promise(fn() {
       ffi_mssql_client_make_compiler_run(
         match transform {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -757,7 +765,7 @@ pub fn[E, R] mssql_migrator_make(
     @ffi.ffi_promise(fn() {
       ffi_mssql_migrator_make_run(
         match p_0 {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -869,7 +877,7 @@ pub fn[E, R] parameter_make(
         @ffi.js(name),
         @ffi.js(type_),
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )

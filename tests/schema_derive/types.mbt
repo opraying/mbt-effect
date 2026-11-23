@@ -51,3 +51,11 @@ pub(all) struct TelemetryPacket {
   meta : Json
   sample : (Int32, String, Bool, Double)
 }
+
+///|
+/// @schema
+pub(all) suberror ApiError {
+  NotFound(resource~ : String, id~ : Int32)
+  RateLimited(retry_after_ms~ : Int32)
+  Maintenance
+}

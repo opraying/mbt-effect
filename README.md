@@ -87,8 +87,8 @@ Operations that live in another package than `Effect` are pipeline functions: `e
 | `examples/app` | an application in MoonBit only: schemas, files, atoms, a stream, a retried save, a scoped session |
 | `examples/workbench` | a 16-package pure-MoonBit Holt rehearsal app (Config, TOML/NDJSON, KVS + CircuitBreaker, SQL, TxRef/Cache/PubSub, RPC, AI + MCP, Atom, Observe) bundled to Hermes bytecode |
 | `examples/module` | a MoonBit module used from TypeScript: `settings.js` + `settings.d.ts` (12 multi-service exports), and `consumer.ts` |
-| `tests/inference` | 75 cases of what type inference does and does not do, each with its expected outcome |
-| `tests/schema_derive`, `tests/infer-env` | fixtures of `gen-schema` and of the infer-env self-test |
+| `tests/inference` | 80 cases of what type inference does and does not do, each with its expected outcome |
+| `tests/schema_derive`, `tests/infer-env` | fixtures of `gen-schema` (`struct`, `enum`, `suberror`) and of the infer-env self-test |
 | `scripts/` | `effect-build.sh` (one CLI), `ci.sh`, `tsrs-ir.mjs`, `gen-effect.mjs`, `check-parity.mjs`, and the generators |
 | `BUILD.md` | build, codegen, TypeScript parity audit, and MoonBit DX / type-conversion guide |
 

@@ -4845,7 +4845,7 @@ pub fn[E, R] generated_make(
       ffi_generated_make_run(
         @ffi.js(http_client),
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -4918,7 +4918,7 @@ pub fn[E, R] OpenAiSocket::create_response_stream(
     ffi_svc_open_ai_socket_create_response_stream(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -4962,7 +4962,7 @@ pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_layer_config(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_open_ai_client_layer_config_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -5051,7 +5051,7 @@ pub fn[E, R] OpenAiClientGenerated::list_assistants(
     ffi_svc_open_ai_client_generated_list_assistants(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5068,7 +5068,7 @@ pub fn[E, R] OpenAiClientGenerated::create_assistant(
     ffi_svc_open_ai_client_generated_create_assistant(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5103,7 +5103,7 @@ pub fn[E, R] OpenAiClientGenerated::modify_assistant(
       @ffi.js(self),
       @ffi.js(assistant_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5136,7 +5136,7 @@ pub fn[E, R] OpenAiClientGenerated::create_speech(
     ffi_svc_open_ai_client_generated_create_speech(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5152,7 +5152,7 @@ pub fn OpenAiClientGenerated::create_speech_sse(
   ffi_svc_open_ai_client_generated_create_speech_sse(
     @ffi.js(self),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -5167,7 +5167,7 @@ pub fn OpenAiClientGenerated::create_speech_stream(
   ffi_svc_open_ai_client_generated_create_speech_stream(
     @ffi.js(self),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -5183,7 +5183,7 @@ pub fn[E, R] OpenAiClientGenerated::create_transcription(
     ffi_svc_open_ai_client_generated_create_transcription(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5199,7 +5199,7 @@ pub fn OpenAiClientGenerated::create_transcription_sse(
   ffi_svc_open_ai_client_generated_create_transcription_sse(
     @ffi.js(self),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -5215,7 +5215,7 @@ pub fn[E, R] OpenAiClientGenerated::create_translation(
     ffi_svc_open_ai_client_generated_create_translation(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5232,7 +5232,7 @@ pub fn[E, R] OpenAiClientGenerated::list_voice_consents(
     ffi_svc_open_ai_client_generated_list_voice_consents(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5311,7 +5311,7 @@ pub fn[E, R] OpenAiClientGenerated::create_voice(
     ffi_svc_open_ai_client_generated_create_voice(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5328,7 +5328,7 @@ pub fn[E, R] OpenAiClientGenerated::list_batches(
     ffi_svc_open_ai_client_generated_list_batches(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5391,7 +5391,7 @@ pub fn[E, R] OpenAiClientGenerated::list_chat_completions(
     ffi_svc_open_ai_client_generated_list_chat_completions(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5408,7 +5408,7 @@ pub fn[E, R] OpenAiClientGenerated::create_chat_completion(
     ffi_svc_open_ai_client_generated_create_chat_completion(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5424,7 +5424,7 @@ pub fn OpenAiClientGenerated::create_chat_completion_sse(
   ffi_svc_open_ai_client_generated_create_chat_completion_sse(
     @ffi.js(self),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -5490,7 +5490,7 @@ pub fn[E, R] OpenAiClientGenerated::get_chat_completion_messages(
       @ffi.js(self),
       @ffi.js(completion_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5507,7 +5507,7 @@ pub fn[E, R] OpenAiClientGenerated::create_completion(
     ffi_svc_open_ai_client_generated_create_completion(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5524,7 +5524,7 @@ pub fn[E, R] OpenAiClientGenerated::list_containers(
     ffi_svc_open_ai_client_generated_list_containers(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5541,7 +5541,7 @@ pub fn[E, R] OpenAiClientGenerated::create_container(
     ffi_svc_open_ai_client_generated_create_container(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5592,7 +5592,7 @@ pub fn[E, R] OpenAiClientGenerated::list_container_files(
       @ffi.js(self),
       @ffi.js(container_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5611,7 +5611,7 @@ pub fn[E, R] OpenAiClientGenerated::create_container_file(
       @ffi.js(self),
       @ffi.js(container_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5698,7 +5698,7 @@ pub fn[E, R] OpenAiClientGenerated::list_conversation_items(
       @ffi.js(self),
       @ffi.js(conversation_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5767,7 +5767,7 @@ pub fn[E, R] OpenAiClientGenerated::create_embedding(
     ffi_svc_open_ai_client_generated_create_embedding(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5784,7 +5784,7 @@ pub fn[E, R] OpenAiClientGenerated::list_evals(
     ffi_svc_open_ai_client_generated_list_evals(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5801,7 +5801,7 @@ pub fn[E, R] OpenAiClientGenerated::create_eval(
     ffi_svc_open_ai_client_generated_create_eval(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5836,7 +5836,7 @@ pub fn[E, R] OpenAiClientGenerated::update_eval(
       @ffi.js(self),
       @ffi.js(eval_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5871,7 +5871,7 @@ pub fn[E, R] OpenAiClientGenerated::get_eval_runs(
       @ffi.js(self),
       @ffi.js(eval_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5890,7 +5890,7 @@ pub fn[E, R] OpenAiClientGenerated::create_eval_run(
       @ffi.js(self),
       @ffi.js(eval_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -5965,7 +5965,7 @@ pub fn[E, R] OpenAiClientGenerated::get_eval_run_output_items(
       @ffi.js(eval_id),
       @ffi.js(run_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6002,7 +6002,7 @@ pub fn[E, R] OpenAiClientGenerated::list_files(
     ffi_svc_open_ai_client_generated_list_files(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6019,7 +6019,7 @@ pub fn[E, R] OpenAiClientGenerated::create_file(
     ffi_svc_open_ai_client_generated_create_file(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6096,7 +6096,7 @@ pub fn[E, R] OpenAiClientGenerated::run_grader(
     ffi_svc_open_ai_client_generated_run_grader(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6129,7 +6129,7 @@ pub fn[E, R] OpenAiClientGenerated::list_fine_tuning_checkpoint_permissions(
       @ffi.js(self),
       @ffi.js(fine_tuned_model_checkpoint),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6180,7 +6180,7 @@ pub fn[E, R] OpenAiClientGenerated::list_paginated_fine_tuning_jobs(
     ffi_svc_open_ai_client_generated_list_paginated_fine_tuning_jobs(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6197,7 +6197,7 @@ pub fn[E, R] OpenAiClientGenerated::create_fine_tuning_job(
     ffi_svc_open_ai_client_generated_create_fine_tuning_job(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6248,7 +6248,7 @@ pub fn[E, R] OpenAiClientGenerated::list_fine_tuning_job_checkpoints(
       @ffi.js(self),
       @ffi.js(fine_tuning_job_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6267,7 +6267,7 @@ pub fn[E, R] OpenAiClientGenerated::list_fine_tuning_events(
       @ffi.js(self),
       @ffi.js(fine_tuning_job_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6316,7 +6316,7 @@ pub fn[E, R] OpenAiClientGenerated::create_image_edit(
     ffi_svc_open_ai_client_generated_create_image_edit(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6332,7 +6332,7 @@ pub fn OpenAiClientGenerated::create_image_edit_sse(
   ffi_svc_open_ai_client_generated_create_image_edit_sse(
     @ffi.js(self),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -6348,7 +6348,7 @@ pub fn[E, R] OpenAiClientGenerated::create_image(
     ffi_svc_open_ai_client_generated_create_image(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6364,7 +6364,7 @@ pub fn OpenAiClientGenerated::create_image_sse(
   ffi_svc_open_ai_client_generated_create_image_sse(
     @ffi.js(self),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -6380,7 +6380,7 @@ pub fn[E, R] OpenAiClientGenerated::create_image_variation(
     ffi_svc_open_ai_client_generated_create_image_variation(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6429,7 +6429,7 @@ pub fn[E, R] OpenAiClientGenerated::fork_live_session(
       @ffi.js(self),
       @ffi.js(session_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6540,7 +6540,7 @@ pub fn[E, R] OpenAiClientGenerated::create_moderation(
     ffi_svc_open_ai_client_generated_create_moderation(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6557,7 +6557,7 @@ pub fn[E, R] OpenAiClientGenerated::admin_api_keys_list(
     ffi_svc_open_ai_client_generated_admin_api_keys_list(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6574,7 +6574,7 @@ pub fn[E, R] OpenAiClientGenerated::admin_api_keys_create(
     ffi_svc_open_ai_client_generated_admin_api_keys_create(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6623,7 +6623,7 @@ pub fn[E, R] OpenAiClientGenerated::list_audit_logs(
     ffi_svc_open_ai_client_generated_list_audit_logs(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6640,7 +6640,7 @@ pub fn[E, R] OpenAiClientGenerated::list_organization_certificates(
     ffi_svc_open_ai_client_generated_list_organization_certificates(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6657,7 +6657,7 @@ pub fn[E, R] OpenAiClientGenerated::upload_certificate(
     ffi_svc_open_ai_client_generated_upload_certificate(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6704,7 +6704,7 @@ pub fn[E, R] OpenAiClientGenerated::get_certificate(
       @ffi.js(self),
       @ffi.js(certificate_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6723,7 +6723,7 @@ pub fn[E, R] OpenAiClientGenerated::modify_certificate(
       @ffi.js(self),
       @ffi.js(certificate_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6756,7 +6756,7 @@ pub fn[E, R] OpenAiClientGenerated::usage_costs(
     ffi_svc_open_ai_client_generated_usage_costs(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6801,7 +6801,7 @@ pub fn[E, R] OpenAiClientGenerated::list_groups(
     ffi_svc_open_ai_client_generated_list_groups(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6882,7 +6882,7 @@ pub fn[E, R] OpenAiClientGenerated::list_group_role_assignments(
       @ffi.js(self),
       @ffi.js(group_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -6953,7 +6953,7 @@ pub fn[E, R] OpenAiClientGenerated::list_group_users(
       @ffi.js(self),
       @ffi.js(group_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7022,7 +7022,7 @@ pub fn[E, R] OpenAiClientGenerated::list_invites(
     ffi_svc_open_ai_client_generated_list_invites(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7039,7 +7039,7 @@ pub fn[E, R] OpenAiClientGenerated::invite_user(
     ffi_svc_open_ai_client_generated_invite_user(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7088,7 +7088,7 @@ pub fn[E, R] OpenAiClientGenerated::list_projects(
     ffi_svc_open_ai_client_generated_list_projects(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7105,7 +7105,7 @@ pub fn[E, R] OpenAiClientGenerated::create_project(
     ffi_svc_open_ai_client_generated_create_project(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7140,7 +7140,7 @@ pub fn[E, R] OpenAiClientGenerated::modify_project(
       @ffi.js(self),
       @ffi.js(project_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7159,7 +7159,7 @@ pub fn[E, R] OpenAiClientGenerated::list_project_api_keys(
       @ffi.js(self),
       @ffi.js(project_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7230,7 +7230,7 @@ pub fn[E, R] OpenAiClientGenerated::list_project_certificates(
       @ffi.js(self),
       @ffi.js(project_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7313,7 +7313,7 @@ pub fn[E, R] OpenAiClientGenerated::list_project_groups(
       @ffi.js(self),
       @ffi.js(project_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7350,7 +7350,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project_group(
       @ffi.js(project_id),
       @ffi.js(group_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7403,7 +7403,7 @@ pub fn[E, R] OpenAiClientGenerated::update_project_hosted_tool_permissions(
       @ffi.js(self),
       @ffi.js(project_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7470,7 +7470,7 @@ pub fn[E, R] OpenAiClientGenerated::list_project_rate_limits(
       @ffi.js(self),
       @ffi.js(project_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7491,7 +7491,7 @@ pub fn[E, R] OpenAiClientGenerated::update_project_rate_limits(
       @ffi.js(project_id),
       @ffi.js(rate_limit_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7510,7 +7510,7 @@ pub fn[E, R] OpenAiClientGenerated::list_project_service_accounts(
       @ffi.js(self),
       @ffi.js(project_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7529,7 +7529,7 @@ pub fn[E, R] OpenAiClientGenerated::create_project_service_account(
       @ffi.js(self),
       @ffi.js(project_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7568,7 +7568,7 @@ pub fn[E, R] OpenAiClientGenerated::update_project_service_account(
       @ffi.js(project_id),
       @ffi.js(service_account_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7605,7 +7605,7 @@ pub fn[E, R] OpenAiClientGenerated::list_project_spend_alerts(
       @ffi.js(self),
       @ffi.js(project_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7624,7 +7624,7 @@ pub fn[E, R] OpenAiClientGenerated::create_project_spend_alert(
       @ffi.js(self),
       @ffi.js(project_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7663,7 +7663,7 @@ pub fn[E, R] OpenAiClientGenerated::update_project_spend_alert(
       @ffi.js(project_id),
       @ffi.js(alert_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7700,7 +7700,7 @@ pub fn[E, R] OpenAiClientGenerated::list_project_users(
       @ffi.js(self),
       @ffi.js(project_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7719,7 +7719,7 @@ pub fn[E, R] OpenAiClientGenerated::create_project_user(
       @ffi.js(self),
       @ffi.js(project_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7758,7 +7758,7 @@ pub fn[E, R] OpenAiClientGenerated::modify_project_user(
       @ffi.js(project_id),
       @ffi.js(user_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7793,7 +7793,7 @@ pub fn[E, R] OpenAiClientGenerated::list_roles(
     ffi_svc_open_ai_client_generated_list_roles(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7810,7 +7810,7 @@ pub fn[E, R] OpenAiClientGenerated::create_role(
     ffi_svc_open_ai_client_generated_create_role(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7845,7 +7845,7 @@ pub fn[E, R] OpenAiClientGenerated::update_role(
       @ffi.js(self),
       @ffi.js(role_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7878,7 +7878,7 @@ pub fn[E, R] OpenAiClientGenerated::list_organization_spend_alerts(
     ffi_svc_open_ai_client_generated_list_organization_spend_alerts(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7895,7 +7895,7 @@ pub fn[E, R] OpenAiClientGenerated::create_organization_spend_alert(
     ffi_svc_open_ai_client_generated_create_organization_spend_alert(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7930,7 +7930,7 @@ pub fn[E, R] OpenAiClientGenerated::update_organization_spend_alert(
       @ffi.js(self),
       @ffi.js(alert_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7963,7 +7963,7 @@ pub fn[E, R] OpenAiClientGenerated::usage_audio_speeches(
     ffi_svc_open_ai_client_generated_usage_audio_speeches(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7980,7 +7980,7 @@ pub fn[E, R] OpenAiClientGenerated::usage_audio_transcriptions(
     ffi_svc_open_ai_client_generated_usage_audio_transcriptions(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -7997,7 +7997,7 @@ pub fn[E, R] OpenAiClientGenerated::usage_code_interpreter_sessions(
     ffi_svc_open_ai_client_generated_usage_code_interpreter_sessions(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8014,7 +8014,7 @@ pub fn[E, R] OpenAiClientGenerated::usage_completions(
     ffi_svc_open_ai_client_generated_usage_completions(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8031,7 +8031,7 @@ pub fn[E, R] OpenAiClientGenerated::usage_embeddings(
     ffi_svc_open_ai_client_generated_usage_embeddings(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8048,7 +8048,7 @@ pub fn[E, R] OpenAiClientGenerated::usage_file_search_calls(
     ffi_svc_open_ai_client_generated_usage_file_search_calls(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8065,7 +8065,7 @@ pub fn[E, R] OpenAiClientGenerated::usage_images(
     ffi_svc_open_ai_client_generated_usage_images(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8082,7 +8082,7 @@ pub fn[E, R] OpenAiClientGenerated::usage_moderations(
     ffi_svc_open_ai_client_generated_usage_moderations(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8099,7 +8099,7 @@ pub fn[E, R] OpenAiClientGenerated::usage_vector_stores(
     ffi_svc_open_ai_client_generated_usage_vector_stores(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8116,7 +8116,7 @@ pub fn[E, R] OpenAiClientGenerated::usage_web_search_calls(
     ffi_svc_open_ai_client_generated_usage_web_search_calls(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8133,7 +8133,7 @@ pub fn[E, R] OpenAiClientGenerated::list_users(
     ffi_svc_open_ai_client_generated_list_users(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8168,7 +8168,7 @@ pub fn[E, R] OpenAiClientGenerated::modify_user(
       @ffi.js(self),
       @ffi.js(user_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8203,7 +8203,7 @@ pub fn[E, R] OpenAiClientGenerated::list_user_role_assignments(
       @ffi.js(self),
       @ffi.js(user_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8276,7 +8276,7 @@ pub fn[E, R] OpenAiClientGenerated::list_project_group_role_assignments(
       @ffi.js(project_id),
       @ffi.js(group_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8353,7 +8353,7 @@ pub fn[E, R] OpenAiClientGenerated::list_project_roles(
       @ffi.js(self),
       @ffi.js(project_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8372,7 +8372,7 @@ pub fn[E, R] OpenAiClientGenerated::create_project_role(
       @ffi.js(self),
       @ffi.js(project_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8411,7 +8411,7 @@ pub fn[E, R] OpenAiClientGenerated::update_project_role(
       @ffi.js(project_id),
       @ffi.js(role_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8450,7 +8450,7 @@ pub fn[E, R] OpenAiClientGenerated::list_project_user_role_assignments(
       @ffi.js(project_id),
       @ffi.js(user_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8525,7 +8525,7 @@ pub fn[E, R] OpenAiClientGenerated::create_realtime_call(
     ffi_svc_open_ai_client_generated_create_realtime_call(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8544,7 +8544,7 @@ pub fn[E, R] OpenAiClientGenerated::accept_realtime_call(
       @ffi.js(self),
       @ffi.js(call_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8595,7 +8595,7 @@ pub fn[E, R] OpenAiClientGenerated::reject_realtime_call(
       @ffi.js(self),
       @ffi.js(call_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8612,7 +8612,7 @@ pub fn[E, R] OpenAiClientGenerated::create_realtime_client_secret(
     ffi_svc_open_ai_client_generated_create_realtime_client_secret(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8629,7 +8629,7 @@ pub fn[E, R] OpenAiClientGenerated::create_realtime_session(
     ffi_svc_open_ai_client_generated_create_realtime_session(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8646,7 +8646,7 @@ pub fn[E, R] OpenAiClientGenerated::create_realtime_transcription_session(
     ffi_svc_open_ai_client_generated_create_realtime_transcription_session(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8663,7 +8663,7 @@ pub fn[E, R] OpenAiClientGenerated::create_realtime_translation_client_secret(
     ffi_svc_open_ai_client_generated_create_realtime_translation_client_secret(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8680,7 +8680,7 @@ pub fn[E, R] OpenAiClientGenerated::create_response(
     ffi_svc_open_ai_client_generated_create_response(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8696,7 +8696,7 @@ pub fn OpenAiClientGenerated::create_response_sse(
   ffi_svc_open_ai_client_generated_create_response_sse(
     @ffi.js(self),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -8762,7 +8762,7 @@ pub fn[E, R] OpenAiClientGenerated::list_input_items(
       @ffi.js(self),
       @ffi.js(response_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8779,7 +8779,7 @@ pub fn[E, R] OpenAiClientGenerated::create_thread(
     ffi_svc_open_ai_client_generated_create_thread(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8796,7 +8796,7 @@ pub fn[E, R] OpenAiClientGenerated::create_thread_and_run(
     ffi_svc_open_ai_client_generated_create_thread_and_run(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8812,7 +8812,7 @@ pub fn OpenAiClientGenerated::create_thread_and_run_sse(
   ffi_svc_open_ai_client_generated_create_thread_and_run_sse(
     @ffi.js(self),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -8846,7 +8846,7 @@ pub fn[E, R] OpenAiClientGenerated::modify_thread(
       @ffi.js(self),
       @ffi.js(thread_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8881,7 +8881,7 @@ pub fn[E, R] OpenAiClientGenerated::list_messages(
       @ffi.js(self),
       @ffi.js(thread_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8900,7 +8900,7 @@ pub fn[E, R] OpenAiClientGenerated::create_message(
       @ffi.js(self),
       @ffi.js(thread_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8939,7 +8939,7 @@ pub fn[E, R] OpenAiClientGenerated::modify_message(
       @ffi.js(thread_id),
       @ffi.js(message_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8976,7 +8976,7 @@ pub fn[E, R] OpenAiClientGenerated::list_runs(
       @ffi.js(self),
       @ffi.js(thread_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -8995,7 +8995,7 @@ pub fn[E, R] OpenAiClientGenerated::create_run(
       @ffi.js(self),
       @ffi.js(thread_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -9013,7 +9013,7 @@ pub fn OpenAiClientGenerated::create_run_sse(
     @ffi.js(self),
     @ffi.js(thread_id),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -9051,7 +9051,7 @@ pub fn[E, R] OpenAiClientGenerated::modify_run(
       @ffi.js(thread_id),
       @ffi.js(run_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -9090,7 +9090,7 @@ pub fn[E, R] OpenAiClientGenerated::list_run_steps(
       @ffi.js(thread_id),
       @ffi.js(run_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -9113,7 +9113,7 @@ pub fn[E, R] OpenAiClientGenerated::get_run_step(
       @ffi.js(run_id),
       @ffi.js(step_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -9134,7 +9134,7 @@ pub fn[E, R] OpenAiClientGenerated::submit_tool_ouputs_to_run(
       @ffi.js(thread_id),
       @ffi.js(run_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -9154,7 +9154,7 @@ pub fn OpenAiClientGenerated::submit_tool_ouputs_to_run_sse(
     @ffi.js(thread_id),
     @ffi.js(run_id),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -9170,7 +9170,7 @@ pub fn[E, R] OpenAiClientGenerated::create_upload(
     ffi_svc_open_ai_client_generated_create_upload(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -9205,7 +9205,7 @@ pub fn[E, R] OpenAiClientGenerated::complete_upload(
       @ffi.js(self),
       @ffi.js(upload_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -9238,7 +9238,7 @@ pub fn[E, R] OpenAiClientGenerated::list_vector_stores(
     ffi_svc_open_ai_client_generated_list_vector_stores(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -9255,7 +9255,7 @@ pub fn[E, R] OpenAiClientGenerated::create_vector_store(
     ffi_svc_open_ai_client_generated_create_vector_store(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -9290,7 +9290,7 @@ pub fn[E, R] OpenAiClientGenerated::modify_vector_store(
       @ffi.js(self),
       @ffi.js(vector_store_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -9325,7 +9325,7 @@ pub fn[E, R] OpenAiClientGenerated::create_vector_store_file_batch(
       @ffi.js(self),
       @ffi.js(vector_store_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -9382,7 +9382,7 @@ pub fn[E, R] OpenAiClientGenerated::list_files_in_vector_store_batch(
       @ffi.js(vector_store_id),
       @ffi.js(batch_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -9401,7 +9401,7 @@ pub fn[E, R] OpenAiClientGenerated::list_vector_store_files(
       @ffi.js(self),
       @ffi.js(vector_store_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -9420,7 +9420,7 @@ pub fn[E, R] OpenAiClientGenerated::create_vector_store_file(
       @ffi.js(self),
       @ffi.js(vector_store_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -9511,7 +9511,7 @@ pub fn[E, R] OpenAiClientGenerated::search_vector_store(
       @ffi.js(self),
       @ffi.js(vector_store_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -9528,7 +9528,7 @@ pub fn[E, R] OpenAiClientGenerated::create_conversation(
     ffi_svc_open_ai_client_generated_create_conversation(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -9653,7 +9653,7 @@ pub fn[E, R] OpenAiClientGenerated::organization_decisionsusage(
     ffi_svc_open_ai_client_generated_organization_decisionsusage(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -9670,7 +9670,7 @@ pub fn[E, R] OpenAiClientGenerated::listexternalstorageconfigurations(
     ffi_svc_open_ai_client_generated_listexternalstorageconfigurations(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -9843,7 +9843,7 @@ pub fn[E, R] OpenAiClientGenerated::createan_ap_ikeyforaserviceaccount(
       @ffi.js(project_id),
       @ffi.js(service_account_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -9874,7 +9874,7 @@ pub fn[E, R] OpenAiClientGenerated::list_videos(
     ffi_svc_open_ai_client_generated_list_videos(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -9891,7 +9891,7 @@ pub fn[E, R] OpenAiClientGenerated::create_video(
     ffi_svc_open_ai_client_generated_create_video(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10000,7 +10000,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_video_content(
       @ffi.js(self),
       @ffi.js(video_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10018,7 +10018,7 @@ pub fn OpenAiClientGenerated::retrieve_video_content_stream(
     @ffi.js(self),
     @ffi.js(video_id),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -10050,7 +10050,7 @@ pub fn[E, R] OpenAiClientGenerated::getinputtokencounts(
     ffi_svc_open_ai_client_generated_getinputtokencounts(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10081,7 +10081,7 @@ pub fn[E, R] OpenAiClientGenerated::list_skills(
     ffi_svc_open_ai_client_generated_list_skills(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10190,7 +10190,7 @@ pub fn[E, R] OpenAiClientGenerated::list_skill_versions(
       @ffi.js(self),
       @ffi.js(skill_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10209,7 +10209,7 @@ pub fn[E, R] OpenAiClientGenerated::create_skill_version(
       @ffi.js(self),
       @ffi.js(skill_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10310,7 +10310,7 @@ pub fn[E, R] OpenAiClientGenerated::create_chat_session_method(
     ffi_svc_open_ai_client_generated_create_chat_session_method(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10329,7 +10329,7 @@ pub fn[E, R] OpenAiClientGenerated::list_thread_items_method(
       @ffi.js(self),
       @ffi.js(thread_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10378,7 +10378,7 @@ pub fn[E, R] OpenAiClientGenerated::list_threads_method(
     ffi_svc_open_ai_client_generated_list_threads_method(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10395,7 +10395,7 @@ pub fn[E, R] OpenAiClientGenerated::create_decision(
     ffi_svc_open_ai_client_generated_create_decision(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10412,7 +10412,7 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_environments(
     ffi_svc_open_ai_client_generated_list_agent_environments(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10429,7 +10429,7 @@ pub fn[E, R] OpenAiClientGenerated::create_agent_environment(
     ffi_svc_open_ai_client_generated_create_agent_environment(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10464,7 +10464,7 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_environment_files(
       @ffi.js(self),
       @ffi.js(environment_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10499,7 +10499,7 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_subagents(
       @ffi.js(self),
       @ffi.js(session_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10538,7 +10538,7 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_subagent_items(
       @ffi.js(session_id),
       @ffi.js(subagent_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10559,7 +10559,7 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_subagent_turns(
       @ffi.js(session_id),
       @ffi.js(subagent_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10602,7 +10602,7 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_subagent_turn_items(
       @ffi.js(subagent_id),
       @ffi.js(turn_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10619,7 +10619,7 @@ pub fn[E, R] OpenAiClientGenerated::list_agents(
     ffi_svc_open_ai_client_generated_list_agents(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10636,7 +10636,7 @@ pub fn[E, R] OpenAiClientGenerated::create_agent(
     ffi_svc_open_ai_client_generated_create_agent(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10671,7 +10671,7 @@ pub fn[E, R] OpenAiClientGenerated::update_agent(
       @ffi.js(self),
       @ffi.js(agent_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10704,7 +10704,7 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_environment_templates(
     ffi_svc_open_ai_client_generated_list_agent_environment_templates(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10721,7 +10721,7 @@ pub fn[E, R] OpenAiClientGenerated::create_agent_environment_template(
     ffi_svc_open_ai_client_generated_create_agent_environment_template(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10756,7 +10756,7 @@ pub fn[E, R] OpenAiClientGenerated::update_agent_environment_template(
       @ffi.js(self),
       @ffi.js(environment_template_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10789,7 +10789,7 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_sessions(
     ffi_svc_open_ai_client_generated_list_agent_sessions(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10806,7 +10806,7 @@ pub fn[E, R] OpenAiClientGenerated::create_agent_session(
     ffi_svc_open_ai_client_generated_create_agent_session(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10822,7 +10822,7 @@ pub fn OpenAiClientGenerated::create_agent_session_sse(
   ffi_svc_open_ai_client_generated_create_agent_session_sse(
     @ffi.js(self),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -10856,7 +10856,7 @@ pub fn[E, R] OpenAiClientGenerated::update_agent_session(
       @ffi.js(self),
       @ffi.js(session_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -10891,7 +10891,7 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_artifacts(
       @ffi.js(self),
       @ffi.js(session_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -11006,7 +11006,7 @@ pub fn[E, R] OpenAiClientGenerated::create_agent_session_events(
       @ffi.js(self),
       @ffi.js(session_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -11025,7 +11025,7 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_items(
       @ffi.js(self),
       @ffi.js(session_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -11044,7 +11044,7 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_traces(
       @ffi.js(self),
       @ffi.js(session_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -11063,7 +11063,7 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_turns(
       @ffi.js(self),
       @ffi.js(session_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -11102,7 +11102,7 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_turn_items(
       @ffi.js(session_id),
       @ffi.js(turn_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -11119,7 +11119,7 @@ pub fn[E, R] OpenAiClientGenerated::list_vaults(
     ffi_svc_open_ai_client_generated_list_vaults(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -11136,7 +11136,7 @@ pub fn[E, R] OpenAiClientGenerated::create_vault(
     ffi_svc_open_ai_client_generated_create_vault(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -11171,7 +11171,7 @@ pub fn[E, R] OpenAiClientGenerated::update_vault(
       @ffi.js(self),
       @ffi.js(vault_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -11206,7 +11206,7 @@ pub fn[E, R] OpenAiClientGenerated::list_vault_credentials(
       @ffi.js(self),
       @ffi.js(vault_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -11225,7 +11225,7 @@ pub fn[E, R] OpenAiClientGenerated::create_vault_credential(
       @ffi.js(self),
       @ffi.js(vault_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -11264,7 +11264,7 @@ pub fn[E, R] OpenAiClientGenerated::rotate_vault_credential(
       @ffi.js(vault_id),
       @ffi.js(credential_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -11299,7 +11299,7 @@ pub fn[E, R] OpenAiClientGenerated::list_webhook_endpoints(
     ffi_svc_open_ai_client_generated_list_webhook_endpoints(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -11348,7 +11348,7 @@ pub fn[E, R] OpenAiClientGenerated::update_webhook_endpoint(
       @ffi.js(self),
       @ffi.js(webhook_endpoint_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -11383,7 +11383,7 @@ pub fn[E, R] OpenAiClientGenerated::rotate_webhook_endpoint_signing_secret(
       @ffi.js(self),
       @ffi.js(webhook_endpoint_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -11430,7 +11430,7 @@ pub fn[E, R] OpenAiClientGenerated::beta_create_response(
     ffi_svc_open_ai_client_generated_beta_create_response(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -11446,7 +11446,7 @@ pub fn OpenAiClientGenerated::beta_create_response_sse(
   ffi_svc_open_ai_client_generated_beta_create_response_sse(
     @ffi.js(self),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -11480,7 +11480,7 @@ pub fn[E, R] OpenAiClientGenerated::beta_delete_response(
       @ffi.js(self),
       @ffi.js(response_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -11499,7 +11499,7 @@ pub fn[E, R] OpenAiClientGenerated::beta_cancel_response(
       @ffi.js(self),
       @ffi.js(response_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -11516,7 +11516,7 @@ pub fn[E, R] OpenAiClientGenerated::beta_compactconversation(
     ffi_svc_open_ai_client_generated_beta_compactconversation(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -11535,7 +11535,7 @@ pub fn[E, R] OpenAiClientGenerated::beta_list_input_items(
       @ffi.js(self),
       @ffi.js(response_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -11552,7 +11552,7 @@ pub fn[E, R] OpenAiClientGenerated::beta_getinputtokencounts(
     ffi_svc_open_ai_client_generated_beta_getinputtokencounts(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -11598,7 +11598,7 @@ pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_generated_layer_config(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_open_ai_client_generated_layer_config_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -11743,7 +11743,7 @@ pub fn[E, RIn] open_ai_embedding_model_model(
     ffi_open_ai_embedding_model_model_load(
       @ffi.js(model),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -11760,7 +11760,7 @@ pub fn[E, R] open_ai_embedding_model_make(
       @ffi.ffi_promise(fn() {
         ffi_open_ai_embedding_model_make_run(
           match args_0 {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -11778,7 +11778,7 @@ pub fn[E, RIn] open_ai_embedding_model_layer(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_open_ai_embedding_model_layer_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -11797,7 +11797,7 @@ pub fn[E, R] open_ai_embedding_model_with_config_override(
         ffi_open_ai_embedding_model_with_config_override_run(
           @ffi.js(self_),
           match overrides {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -11817,7 +11817,7 @@ pub fn[E, RIn] open_ai_language_model_model(
     ffi_open_ai_language_model_model_load(
       @ffi.js(model),
       match config {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -11834,7 +11834,7 @@ pub fn[E, R] open_ai_language_model_make(
       @ffi.ffi_promise(fn() {
         ffi_open_ai_language_model_make_run(
           match args_0 {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -11852,7 +11852,7 @@ pub fn[E, RIn] open_ai_language_model_layer(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_open_ai_language_model_layer_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -11871,7 +11871,7 @@ pub fn[E, R] open_ai_language_model_with_config_override(
         ffi_open_ai_language_model_with_config_override_run(
           @ffi.js(self_),
           match overrides {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -11906,7 +11906,7 @@ pub fn[E, R] open_ai_tool_apply_patch(
     @ffi.ffi_promise(fn() {
       ffi_open_ai_tool_apply_patch_run(
         match args {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -11923,7 +11923,7 @@ pub fn[E, R] open_ai_tool_code_interpreter(
     @ffi.ffi_promise(fn() {
       ffi_open_ai_tool_code_interpreter_run(
         match args {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -11940,7 +11940,7 @@ pub fn[E, R] open_ai_tool_file_search(
     @ffi.ffi_promise(fn() {
       ffi_open_ai_tool_file_search_run(
         match args {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -11957,7 +11957,7 @@ pub fn[E, R] open_ai_tool_image_generation(
     @ffi.ffi_promise(fn() {
       ffi_open_ai_tool_image_generation_run(
         match args {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -11974,7 +11974,7 @@ pub fn[E, R] open_ai_tool_local_shell(
     @ffi.ffi_promise(fn() {
       ffi_open_ai_tool_local_shell_run(
         match args {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -11991,7 +11991,7 @@ pub fn[E, R] open_ai_tool_mcp(
     @ffi.ffi_promise(fn() {
       ffi_open_ai_tool_mcp_run(
         match args {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -12008,7 +12008,7 @@ pub fn[E, R] open_ai_tool_shell(
     @ffi.ffi_promise(fn() {
       ffi_open_ai_tool_shell_run(
         match args {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -12025,7 +12025,7 @@ pub fn[E, R] open_ai_tool_web_search(
     @ffi.ffi_promise(fn() {
       ffi_open_ai_tool_web_search_run(
         match args {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -12042,7 +12042,7 @@ pub fn[E, R] open_ai_tool_web_search_preview(
     @ffi.ffi_promise(fn() {
       ffi_open_ai_tool_web_search_preview_run(
         match args {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )

@@ -176,7 +176,7 @@ pub fn[E, R] generated_make(
       ffi_generated_make_run(
         @ffi.js(http_client),
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -241,7 +241,7 @@ pub fn[E, RIn : @Http.HasHttpClient] open_router_client_layer_config(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_open_router_client_layer_config_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -351,7 +351,7 @@ pub fn[E, RIn] open_router_decision_model_model(
     ffi_open_router_decision_model_model_load(
       @ffi.js(model),
       match config {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -393,7 +393,7 @@ pub fn[E, RIn] open_router_language_model_model(
     ffi_open_router_language_model_model_load(
       @ffi.js(model),
       match config {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -410,7 +410,7 @@ pub fn[E, R] open_router_language_model_make(
       @ffi.ffi_promise(fn() {
         ffi_open_router_language_model_make_run(
           match args_0 {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -428,7 +428,7 @@ pub fn[E, RIn] open_router_language_model_layer(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_open_router_language_model_layer_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -447,7 +447,7 @@ pub fn[E, R] open_router_language_model_with_config_override(
         ffi_open_router_language_model_with_config_override_run(
           @ffi.js(self_),
           match overrides {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )

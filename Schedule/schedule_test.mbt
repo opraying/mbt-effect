@@ -228,3 +228,39 @@ async test "Schedule combinators: forever, once, count, elapsed, passthrough, up
   assert_true(up_to_ticks >= 2 && up_to_ticks <= 6)
   assert_true(total_elapsed.to_millis() >= 8.0)
 }
+
+///|
+struct LayerRetrySvc {
+  attempt : Int32
+}
+
+///|
+impl @Effect.ServiceTag for LayerRetrySvc with fn service_id() {
+  "schedule_test/LayerRetrySvc"
+}
+
+///|
+test "retry_layer: retries failing layer build according to schedule" {
+  let mut attempts = 0
+  let flaky_layer : @Effect.Layer[
+    @Effect.Provided[LayerRetrySvc],
+    AppError,
+    @Effect.NoEnv,
+  ] = @Effect.Layer::gen(_ => {
+    attempts += 1
+    if attempts < 3 {
+      raise Invalid(attempts)
+    }
+    { attempt: attempts, }
+  })
+  let retried = flaky_layer
+    |> @Schedule.retry_layer(@Schedule.Schedule::recurs(4))
+  let svc_eff : @Effect.Effect[Int32, AppError, @Effect.Provided[LayerRetrySvc]] = @Effect.service(fn(
+      p : @Effect.Provided[LayerRetrySvc],
+    ) {
+      p
+    },
+  ).map(s => s.attempt)
+  assert_eq(svc_eff.provide_layer(retried).run_sync(), 3)
+  assert_eq(attempts, 3)
+}

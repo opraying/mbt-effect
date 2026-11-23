@@ -203,7 +203,7 @@ pub fn[E, RIn] node_sdk_layer_tracer_provider(
     ffi_node_sdk_layer_tracer_provider_load(
       @ffi.js(processor),
       match config {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -283,7 +283,7 @@ pub fn[E, RIn] otel_logger_layer(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_otel_logger_layer_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -300,7 +300,7 @@ pub fn[E, RIn] otel_logger_layer_logger_provider(
     ffi_otel_logger_layer_logger_provider_load(
       @ffi.js(processor),
       match config {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -317,7 +317,7 @@ pub fn[E, R] otel_metrics_make_producer(
       @ffi.ffi_promise(fn() {
         ffi_otel_metrics_make_producer_run(
           match temporality {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -343,7 +343,7 @@ pub fn[E, R : @Effect.HasScope] otel_metrics_register_producer(
           @ffi.js(self_),
           @ffi.js(metric_reader),
           match options {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -363,7 +363,7 @@ pub fn[E, RIn] otel_metrics_layer(
     ffi_otel_metrics_layer_load(
       @ffi.js(evaluate),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -523,7 +523,7 @@ pub fn[E, R] otel_tracer_make_external_span(
     @ffi.ffi_promise(fn() {
       ffi_otel_tracer_make_external_span_run(
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -645,7 +645,7 @@ pub fn[E, RIn] resource_layer(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_resource_layer_load(
       match config {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -661,7 +661,7 @@ pub fn[E, R] resource_config_to_attributes(
     @ffi.ffi_promise(fn() {
       ffi_resource_config_to_attributes_run(
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -695,7 +695,7 @@ pub fn[E, RIn] web_sdk_layer_tracer_provider(
     ffi_web_sdk_layer_tracer_provider_load(
       @ffi.js(processor),
       match config {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )

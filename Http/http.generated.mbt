@@ -46,6 +46,10 @@ pub type Cookies
 
 ///|
 #external
+pub type CookiesError
+
+///|
+#external
 pub type CookiesHeaders
 
 ///|
@@ -79,6 +83,10 @@ pub type Etag
 ///|
 #external
 pub type Exit
+
+///|
+#external
+pub type ExternalSpan
 
 ///|
 #external
@@ -286,10 +294,6 @@ pub type HttpObject
 
 ///|
 #external
-pub type HttpOption
-
-///|
-#external
 pub type HttpPlatformCompressionTransformWebOut
 
 ///|
@@ -311,10 +315,6 @@ pub type HttpPlatformMakeResult
 ///|
 #external
 pub type HttpPlatformOptions
-
-///|
-#external
-pub type HttpResult
 
 ///|
 #external
@@ -371,6 +371,10 @@ pub type HttpStatusFromLiteralOut
 ///|
 #external
 pub type HttpStream
+
+///|
+#external
+pub type IllegalArgumentError
 
 ///|
 #external
@@ -446,11 +450,19 @@ pub type ReadonlyRecord
 
 ///|
 #external
+pub type ReadonlySet
+
+///|
+#external
 pub type RedactedSecret
 
 ///|
 #external
 pub type Request
+
+///|
+#external
+pub type RequestError
 
 ///|
 #external
@@ -487,6 +499,10 @@ pub type Uint8Array
 ///|
 #external
 pub type UrlBase
+
+///|
+#external
+pub type UrlError
 
 ///|
 #external
@@ -1840,15 +1856,20 @@ pub fn cookies_make_cookie(
   name : String,
   value : String,
   options? : CookiesOptions,
-) -> HttpResult {
-  ffi_cookies_make_cookie(
+) -> Result[Cookie, CookiesError] {
+  let _jr0 = ffi_cookies_make_cookie(
     @ffi.js(name),
     @ffi.js(value),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1862,7 +1883,7 @@ pub fn cookies_make_cookie_unsafe(
     @ffi.js(name),
     @ffi.js(value),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1894,14 +1915,24 @@ pub fn cookies_remove(self_ : Cookies, name : String) -> Cookies {
 
 ///|
 /// `effect/http/Cookies.get`: Gets a cookie from a Cookies object safely.
-pub fn cookies_get(self_ : Cookies, name : String) -> HttpOption {
-  ffi_cookies_get(@ffi.js(self_), @ffi.js(name)).cast()
+pub fn cookies_get(self_ : Cookies, name : String) -> Cookie? {
+  let _jo0 = ffi_cookies_get(@ffi.js(self_), @ffi.js(name))
+  if @ffi.ffi_option_is_some(_jo0) {
+    Some(@ffi.ffi_option_value(_jo0).cast())
+  } else {
+    None
+  }
 }
 
 ///|
 /// `effect/http/Cookies.getValue`: Gets the decoded value of a cookie by name safely.
-pub fn cookies_get_value(self_ : Cookies, name : String) -> HttpOption {
-  ffi_cookies_get_value(@ffi.js(self_), @ffi.js(name)).cast()
+pub fn cookies_get_value(self_ : Cookies, name : String) -> String? {
+  let _jo0 = ffi_cookies_get_value(@ffi.js(self_), @ffi.js(name))
+  if @ffi.ffi_option_is_some(_jo0) {
+    Some(@ffi.ffi_option_value(_jo0).cast())
+  } else {
+    None
+  }
 }
 
 ///|
@@ -1911,16 +1942,21 @@ pub fn cookies_set(
   name : String,
   value : String,
   options? : CookiesOptions,
-) -> HttpResult {
-  ffi_cookies_set(
+) -> Result[Cookies, CookiesError] {
+  let _jr0 = ffi_cookies_set(
     @ffi.js(self_),
     @ffi.js(name),
     @ffi.js(value),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1936,7 +1972,7 @@ pub fn cookies_set_unsafe(
     @ffi.js(name),
     @ffi.js(value),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1948,15 +1984,20 @@ pub fn cookies_expire_cookie(
   self_ : Cookies,
   name : String,
   options? : CookiesOptions,
-) -> HttpResult {
-  ffi_cookies_expire_cookie(
+) -> Result[Cookies, CookiesError] {
+  let _jr0 = ffi_cookies_expire_cookie(
     @ffi.js(self_),
     @ffi.js(name),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1970,7 +2011,7 @@ pub fn cookies_expire_cookie_unsafe(
     @ffi.js(self_),
     @ffi.js(name),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1978,14 +2019,22 @@ pub fn cookies_expire_cookie_unsafe(
 
 ///|
 /// `effect/http/Cookies.setAll`: Creates and adds multiple cookies safely from name/value/options tuples.
-pub fn cookies_set_all(self_ : Cookies, cookies? : Iterable) -> HttpResult {
-  ffi_cookies_set_all(
+pub fn cookies_set_all(
+  self_ : Cookies,
+  cookies? : Iterable,
+) -> Result[Cookies, CookiesError] {
+  let _jr0 = ffi_cookies_set_all(
     @ffi.js(self_),
     match cookies {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1994,7 +2043,7 @@ pub fn cookies_set_all_unsafe(self_ : Cookies, cookies? : Iterable) -> Cookies {
   ffi_cookies_set_all_unsafe(
     @ffi.js(self_),
     match cookies {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2140,7 +2189,7 @@ pub fn[E, RIn] etag_layer_weak() -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
 pub fn find_my_way_make(options? : FindMyWayOptions) -> Router {
   ffi_find_my_way_make(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2164,7 +2213,7 @@ pub fn body_raw(body : @Schema.Unknown, options? : HttpBodyOptions) -> Raw {
   ffi_body_raw(
     @ffi.js(body),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2176,7 +2225,7 @@ pub fn body_uint8_array(body : Uint8Array, content_type? : String) -> Bytes {
   ffi_body_uint8_array(
     @ffi.js(body),
     match content_type {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2188,7 +2237,7 @@ pub fn body_text(body : String, content_type? : String) -> Bytes {
   ffi_body_text(
     @ffi.js(body),
     match content_type {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2203,7 +2252,7 @@ pub fn body_json_unsafe(
   ffi_body_json_unsafe(
     @ffi.js(body),
     match content_type {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2219,7 +2268,7 @@ pub fn[E, R] body_json(
     ffi_body_json(
       @ffi.js(body),
       match content_type {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2235,7 +2284,7 @@ pub fn body_json_schema(
   ffi_body_json_schema(
     @ffi.js(schema),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2250,7 +2299,7 @@ pub fn[D : @Effect.ToDuration] body_url_params(
   ffi_body_url_params(
     @ffi.js(url_params.to_duration()),
     match content_type {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2278,11 +2327,11 @@ pub fn body_stream(
   ffi_body_stream(
     @ffi.js(body),
     match content_type {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match content_length {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2300,7 +2349,7 @@ pub fn[E, R : @FileSystem.HasFileSystem] body_file(
     ffi_body_file(
       @ffi.js(path),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2321,7 +2370,7 @@ pub fn[E, R : @FileSystem.HasFileSystem] body_file_from_info(
       @ffi.js(path),
       @ffi.js(info),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2340,7 +2389,7 @@ pub fn[E, R] effect_to_handled(
       @ffi.js(self_),
       @ffi.js(handle_response),
       match middleware {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2413,7 +2462,7 @@ pub fn effect_to_web_handler(
   ffi_effect_to_web_handler(
     @ffi.js(self_),
     match middleware {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2428,7 +2477,7 @@ pub fn effect_to_web_handler_layer_with(
   ffi_effect_to_web_handler_layer_with(
     @ffi.js(layer),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2445,7 +2494,7 @@ pub fn effect_to_web_handler_layer(
     @ffi.js(self_),
     @ffi.js(layer),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2511,7 +2560,7 @@ pub fn incoming_message_schema_body_json(
   ffi_incoming_message_schema_body_json(
     @ffi.js(schema),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2526,7 +2575,7 @@ pub fn incoming_message_schema_body_url_params(
   ffi_incoming_message_schema_body_url_params(
     @ffi.js(schema),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2541,7 +2590,7 @@ pub fn incoming_message_schema_headers(
   ffi_incoming_message_schema_headers(
     @ffi.js(schema),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2742,7 +2791,7 @@ pub fn middleware_cors(
 ) -> HttpMiddlewareCorsOut {
   ffi_middleware_cors(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2755,7 +2804,7 @@ pub fn middleware_compression(
 ) -> HttpMiddlewareCompressionOut {
   ffi_middleware_compression(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2768,7 +2817,7 @@ pub fn middleware_decompression(
 ) -> HttpMiddlewareDecompressionOut {
   ffi_middleware_decompression(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2823,7 +2872,7 @@ pub fn[E, R] HttpPlatform::file_response(
       @ffi.js(self),
       @ffi.js(path),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2842,7 +2891,7 @@ pub fn[E, R] HttpPlatform::file_web_response(
       @ffi.js(self),
       @ffi.js(file),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2859,7 +2908,7 @@ pub fn[E, R : @FileSystem.HasFileSystem] platform_make(
   @Effect.unsafe_from_js(
     ffi_platform_make(
       match impl_ {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2893,7 +2942,7 @@ pub fn platform_make_compression_web(
 ) -> Compression {
   ffi_platform_make_compression_web(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3037,7 +3086,7 @@ pub fn[E, R] HttpServerRequest::upgrade_with(
     ffi_svc_http_server_request_upgrade_with(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3053,7 +3102,7 @@ pub fn HttpServerRequest::modify(
   ffi_svc_http_server_request_modify(
     @ffi.js(self),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3118,7 +3167,7 @@ pub fn[E, R] server_request_schema_cookies(
     ffi_server_request_schema_cookies(
       @ffi.js(schema),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3135,7 +3184,7 @@ pub fn[E, R] server_request_schema_headers(
     ffi_server_request_schema_headers(
       @ffi.js(schema),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3152,7 +3201,7 @@ pub fn[E, R] server_request_schema_search_params(
     ffi_server_request_schema_search_params(
       @ffi.js(schema),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3169,7 +3218,7 @@ pub fn[E, R] server_request_schema_body_json(
     ffi_server_request_schema_body_json(
       @ffi.js(schema),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3192,7 +3241,7 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] serv
     ffi_server_request_schema_body_form(
       @ffi.js(schema),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3209,7 +3258,7 @@ pub fn[E, R] server_request_schema_body_url_params(
     ffi_server_request_schema_body_url_params(
       @ffi.js(schema),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3232,7 +3281,7 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] serv
     ffi_server_request_schema_body_multipart(
       @ffi.js(schema),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3248,7 +3297,7 @@ pub fn server_request_schema_body_form_json(
   ffi_server_request_schema_body_form_json(
     @ffi.js(schema),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3278,8 +3327,13 @@ pub fn server_request_to_client_request(
 
 ///|
 /// `effect/http/HttpServerRequest.toURL`: Attempts to construct an absolute `URL` for a server request safely.
-pub fn server_request_to_url(self_ : HttpServerRequest) -> HttpOption {
-  ffi_server_request_to_url(@ffi.js(self_)).cast()
+pub fn server_request_to_url(self_ : HttpServerRequest) -> String? {
+  let _jo0 = ffi_server_request_to_url(@ffi.js(self_))
+  if @ffi.ffi_option_is_some(_jo0) {
+    Some(@ffi.ffi_option_value(_jo0).cast())
+  } else {
+    None
+  }
 }
 
 ///|
@@ -3287,14 +3341,19 @@ pub fn server_request_to_url(self_ : HttpServerRequest) -> HttpOption {
 pub fn server_request_to_web_result(
   self_ : HttpServerRequest,
   options? : HttpServerRequestOptions,
-) -> HttpResult {
-  ffi_server_request_to_web_result(
+) -> Result[Request, RequestError] {
+  let _jr0 = ffi_server_request_to_web_result(
     @ffi.js(self_),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -3307,7 +3366,7 @@ pub fn[E, R] server_request_to_web(
     ffi_server_request_to_web(
       @ffi.js(self_),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3364,7 +3423,7 @@ pub fn server_response_is_http_server_response(u : @Schema.Unknown) -> Bool {
 pub fn server_response_empty(options? : WithContent) -> HttpServerResponse {
   ffi_server_response_empty(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3379,7 +3438,7 @@ pub fn server_response_redirect(
   ffi_server_response_redirect(
     @ffi.js(location),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3394,7 +3453,7 @@ pub fn server_response_uint8_array(
   ffi_server_response_uint8_array(
     @ffi.js(body),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3409,7 +3468,7 @@ pub fn server_response_text(
   ffi_server_response_text(
     @ffi.js(body),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3425,7 +3484,7 @@ pub fn[E, R] server_response_json(
     ffi_server_response_json(
       @ffi.js(body),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3441,7 +3500,7 @@ pub fn server_response_schema_json(
   ffi_server_response_schema_json(
     @ffi.js(schema),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3456,7 +3515,7 @@ pub fn server_response_json_unsafe(
   ffi_server_response_json_unsafe(
     @ffi.js(body),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3471,7 +3530,7 @@ pub fn[D : @Effect.ToDuration] server_response_url_params(
   ffi_server_response_url_params(
     @ffi.js(body.to_duration()),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3486,7 +3545,7 @@ pub fn server_response_raw(
   ffi_server_response_raw(
     @ffi.js(body),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3501,7 +3560,7 @@ pub fn server_response_form_data(
   ffi_server_response_form_data(
     @ffi.js(body),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3516,7 +3575,7 @@ pub fn server_response_stream(
   ffi_server_response_stream(
     @ffi.js(body),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3532,7 +3591,7 @@ pub fn[E, R] server_response_file(
     ffi_server_response_file(
       @ffi.js(path),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3549,7 +3608,7 @@ pub fn[E, R] server_response_file_web(
     ffi_server_response_file_web(
       @ffi.js(file),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3616,7 +3675,7 @@ pub fn[E, R] server_response_set_cookie(
       @ffi.js(name),
       @ffi.js(value),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3635,7 +3694,7 @@ pub fn[E, R] server_response_expire_cookie(
       @ffi.js(self_),
       @ffi.js(name),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3655,7 +3714,7 @@ pub fn server_response_set_cookie_unsafe(
     @ffi.js(name),
     @ffi.js(value),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3672,7 +3731,7 @@ pub fn server_response_expire_cookie_unsafe(
     @ffi.js(self_),
     @ffi.js(name),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3706,7 +3765,7 @@ pub fn[E, R] server_response_set_cookies(
     ffi_server_response_set_cookies(
       @ffi.js(self_),
       match cookies {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3722,7 +3781,7 @@ pub fn server_response_set_cookies_unsafe(
   ffi_server_response_set_cookies_unsafe(
     @ffi.js(self_),
     match cookies {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3748,7 +3807,7 @@ pub fn server_response_set_status(
     @ffi.js(self_),
     @ffi.js(status),
     match status_text {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3763,7 +3822,7 @@ pub fn server_response_omits_body(
   ffi_server_response_omits_body(
     @ffi.js(response),
     match without_body {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3778,7 +3837,7 @@ pub fn server_response_to_web(
   ffi_server_response_to_web(
     @ffi.js(response),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3793,7 +3852,7 @@ pub fn server_response_to_client_response(
   ffi_server_response_to_client_response(
     @ffi.js(response),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3825,7 +3884,7 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] static_server_make(
   @Effect.unsafe_from_js(
     ffi_static_server_make(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3844,7 +3903,7 @@ pub fn[E, RIn : @FileSystem.HasFileSystem + @Path.HasPath] static_server_layer(
   @Effect.unsafe_layer_from_js(
     ffi_static_server_layer(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3867,44 +3926,79 @@ pub fn trace_context_to_headers(span : Span) -> Headers {
 
 ///|
 /// `effect/http/HttpTraceContext.fromHeaders`: Decodes an external span safely from HTTP trace propagation headers.
-pub fn trace_context_from_headers(headers : Headers) -> HttpOption {
-  ffi_trace_context_from_headers(@ffi.js(headers)).cast()
+pub fn trace_context_from_headers(headers : Headers) -> ExternalSpan? {
+  let _jo0 = ffi_trace_context_from_headers(@ffi.js(headers))
+  if @ffi.ffi_option_is_some(_jo0) {
+    Some(@ffi.ffi_option_value(_jo0).cast())
+  } else {
+    None
+  }
 }
 
 ///|
 /// `effect/http/HttpTraceContext.b3`: Decodes an external span safely from the compact B3 `b3` header.
-pub fn trace_context_b3(headers : Headers) -> HttpOption {
-  ffi_trace_context_b3(@ffi.js(headers)).cast()
+pub fn trace_context_b3(headers : Headers) -> ExternalSpan? {
+  let _jo0 = ffi_trace_context_b3(@ffi.js(headers))
+  if @ffi.ffi_option_is_some(_jo0) {
+    Some(@ffi.ffi_option_value(_jo0).cast())
+  } else {
+    None
+  }
 }
 
 ///|
 /// `effect/http/HttpTraceContext.xb3`: Decodes an external span safely from multi-header B3 propagation headers.
-pub fn trace_context_xb3(headers : Headers) -> HttpOption {
-  ffi_trace_context_xb3(@ffi.js(headers)).cast()
+pub fn trace_context_xb3(headers : Headers) -> ExternalSpan? {
+  let _jo0 = ffi_trace_context_xb3(@ffi.js(headers))
+  if @ffi.ffi_option_is_some(_jo0) {
+    Some(@ffi.ffi_option_value(_jo0).cast())
+  } else {
+    None
+  }
 }
 
 ///|
 /// `effect/http/HttpTraceContext.w3c`: Decodes an external span safely from the W3C `traceparent` header.
-pub fn trace_context_w3c(headers : Headers) -> HttpOption {
-  ffi_trace_context_w3c(@ffi.js(headers)).cast()
+pub fn trace_context_w3c(headers : Headers) -> ExternalSpan? {
+  let _jo0 = ffi_trace_context_w3c(@ffi.js(headers))
+  if @ffi.ffi_option_is_some(_jo0) {
+    Some(@ffi.ffi_option_value(_jo0).cast())
+  } else {
+    None
+  }
 }
 
 ///|
 /// `effect/http/Mime.getType`: Returns the standard MIME type associated with a file name or extension.
-pub fn mime_get_type(path : String) -> HttpOption {
-  ffi_mime_get_type(@ffi.js(path)).cast()
+pub fn mime_get_type(path : String) -> String? {
+  let _jo0 = ffi_mime_get_type(@ffi.js(path))
+  if @ffi.ffi_option_is_some(_jo0) {
+    Some(@ffi.ffi_option_value(_jo0).cast())
+  } else {
+    None
+  }
 }
 
 ///|
 /// `effect/http/Mime.getExtension`: Returns the default file extension associated with a standard MIME type.
-pub fn mime_get_extension(type_ : String) -> HttpOption {
-  ffi_mime_get_extension(@ffi.js(type_)).cast()
+pub fn mime_get_extension(type_ : String) -> String? {
+  let _jo0 = ffi_mime_get_extension(@ffi.js(type_))
+  if @ffi.ffi_option_is_some(_jo0) {
+    Some(@ffi.ffi_option_value(_jo0).cast())
+  } else {
+    None
+  }
 }
 
 ///|
 /// `effect/http/Mime.getAllExtensions`: Returns every file extension associated with a standard MIME type.
-pub fn mime_get_all_extensions(type_ : String) -> HttpOption {
-  ffi_mime_get_all_extensions(@ffi.js(type_)).cast()
+pub fn mime_get_all_extensions(type_ : String) -> ReadonlySet? {
+  let _jo0 = ffi_mime_get_all_extensions(@ffi.js(type_))
+  if @ffi.ffi_option_is_some(_jo0) {
+    Some(@ffi.ffi_option_value(_jo0).cast())
+  } else {
+    None
+  }
 }
 
 ///|
@@ -3981,7 +4075,7 @@ pub fn MaxFieldSize::to_string(self : MaxFieldSize, radix? : Int32) -> String {
   ffi_svc_max_field_size_to_string(
     @ffi.js(self),
     match radix {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3998,7 +4092,7 @@ pub fn MaxFieldSize::to_locale_string(
     @ffi.js(self),
     @ffi.js(locales),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4105,7 +4199,7 @@ pub fn FieldMimeTypes::join(
   ffi_svc_field_mime_types_join(
     @ffi.js(self),
     match separator {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4121,11 +4215,11 @@ pub fn FieldMimeTypes::slice(
   ffi_svc_field_mime_types_slice(
     @ffi.js(self),
     match start {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match end {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4142,7 +4236,7 @@ pub fn FieldMimeTypes::index_of(
     @ffi.js(self),
     @ffi.js(search_element),
     match from_index {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4159,7 +4253,7 @@ pub fn FieldMimeTypes::last_index_of(
     @ffi.js(self),
     @ffi.js(search_element),
     match from_index {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4320,7 +4414,7 @@ pub fn FieldMimeTypes::includes(
     @ffi.js(self),
     @ffi.js(search_element),
     match from_index {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4337,7 +4431,7 @@ pub fn FieldMimeTypes::flat_map(
     @ffi.js(self),
     @ffi.js(callback),
     match this_arg {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4352,7 +4446,7 @@ pub fn FieldMimeTypes::flat(
   ffi_svc_field_mime_types_flat(
     @ffi.js(self),
     match depth {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4409,7 +4503,7 @@ pub fn FieldMimeTypes::to_sorted(
   ffi_svc_field_mime_types_to_sorted(
     @ffi.js(self),
     match compare_fn {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4478,7 +4572,7 @@ pub fn multipart_schema_json(
   ffi_multipart_schema_json(
     @ffi.js(schema),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4522,7 +4616,7 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] mult
     ffi_multipart_to_persisted(
       @ffi.js(stream),
       match write_file {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -4534,7 +4628,7 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] mult
 pub fn multipart_limits_services(options? : MultipartOptions) -> Context {
   ffi_multipart_limits_services(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -4571,27 +4665,44 @@ pub fn problem_details_to_response(
 
 ///|
 /// `effect/http/Url.make`: Creates a `URL` safely by appending `UrlParams` and an optional hash to a URL string.
-pub fn url_make(url : String, params : UrlParams, hash? : String) -> HttpResult {
-  ffi_url_make(
+pub fn url_make(
+  url : String,
+  params : UrlParams,
+  hash? : String,
+) -> Result[String, UrlError] {
+  let _jr0 = ffi_url_make(
     @ffi.js(url),
     @ffi.js(params),
     match hash {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
 /// `effect/http/Url.fromString`: Parses a URL string safely into a `URL` object, returning a `Result` type for
-pub fn url_from_string(url : String, base? : UrlBase) -> HttpResult {
-  ffi_url_from_string(
+pub fn url_from_string(
+  url : String,
+  base? : UrlBase,
+) -> Result[String, IllegalArgumentError] {
+  let _jr0 = ffi_url_from_string(
     @ffi.js(url),
     match base {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|

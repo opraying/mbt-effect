@@ -315,3 +315,63 @@ test "catch_some: recover part of the failures, keep E" {
   assert_eq(recover(7).run_sync(), "nobody")
   assert_true(recover(503).run_sync_exit() is Failure(Fail(Unavailable)))
 }
+
+///|
+extern "js" fn js_nested_reason(
+  outer_tag : String,
+  reason_tag : String,
+  retry_after : Int32,
+) -> JsAny =
+  #| (outerTag, reasonTag, retryAfter) => ({ _tag: outerTag, reason: { _tag: reasonTag, retryAfter } })
+
+///|
+test "Phase 6: Effect::catch_tag, catch_tags, tap_error_tag, catch_reason, unwrap_reason" {
+  let seen_tags : Array[String] = []
+  let handled = @Interop.tagged(user(7))
+    .tap_error_tag("UserNotFound", _ => {
+      @Effect.sync(fn() { seen_tags.push("UserNotFound") })
+    })
+    .catch_tag("UserNotFound", e => {
+      match e.inner() {
+        UserNotFound(id~) => @Effect.succeed("recovered:\{id}")
+        _ => @Effect.succeed("other")
+      }
+    })
+    |> @Interop.untag
+  assert_eq(handled.run_sync(), "recovered:7")
+  assert_eq(seen_tags, ["UserNotFound"])
+
+  let multi = @Interop.tagged(user(503)).catch_tags([
+      ("UserNotFound", _ => @Effect.succeed("nf")),
+      ("Unavailable", _ => @Effect.succeed("down")),
+    ])
+    |> @Interop.untag
+  assert_eq(multi.run_sync(), "down")
+
+  // catch_reason, unwrap_reason, JsError::reason_tag, @Effect.reason_tag_of
+  let nested : @Interop.JsError = from_js(
+    js_nested_reason("AiError", "RateLimit", 15),
+  )
+  assert_eq(nested.tag(), Some("AiError"))
+  assert_eq(nested.reason_tag(), Some("RateLimit"))
+  assert_eq(@Effect.reason_tag_of(nested), Some("RateLimit"))
+  let nested_eff : @Effect.Effect[String, @Interop.JsError, @Effect.NoEnv] = @Effect.fail(
+    nested,
+  )
+  let by_reason = nested_eff.catch_reason("AiError", "RateLimit", fn(
+    r : @Interop.JsError,
+  ) {
+    let n : Int32 = r.unsafe_get("retryAfter")
+    @Effect.succeed("wait:\{n}")
+  })
+  guard by_reason.run_sync_exit() is Success("wait:15") else {
+    abort("expected catch_reason recovery")
+  }
+  let unwrapped : @Effect.Effect[String, @Interop.JsError, @Effect.NoEnv] = nested_eff.unwrap_reason(
+    "AiError",
+  )
+  guard unwrapped.run_sync_exit() is Failure(Fail(inner_err)) else {
+    abort("expected unwrapped reason failure")
+  }
+  assert_eq(inner_err.tag(), Some("RateLimit"))
+}

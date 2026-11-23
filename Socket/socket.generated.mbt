@@ -99,7 +99,7 @@ pub fn[E, R] datagram_socket_make_from_backing_socket(
     ffi_datagram_socket_make_from_backing_socket(
       @ffi.js(open_),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),

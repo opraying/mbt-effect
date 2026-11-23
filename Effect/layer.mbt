@@ -239,3 +239,230 @@ pub fn[V, ROut, E, RIn] Layer::unsafe_from_promise(
 ) -> Layer[ROut, E, RIn] {
   @ffi.ffi_layer_unwrap(@ffi.ffi_promise(fn() { @ffi.js(load()) })).cast()
 }
+
+// ---- Phase 6: Layer Constructors, Error Recovery, Launch, Mock & MemoMap ------
+
+///|
+/// Build service `S` from a synchronous thunk (`Layer.sync`).
+pub fn[S : ServiceTag, E, RIn] Layer::sync(
+  f : () -> S,
+) -> Layer[Provided[S], E, RIn] {
+  Layer::effect(sync(f))
+}
+
+///|
+/// Build service `S` using a direct-style `@Effect.gen` block (`Layer.effect(Effect.gen(...))`).
+pub fn[S : ServiceTag, E : Error, RIn] Layer::gen(
+  body : async (Gen[E, RIn]) -> S raise E,
+) -> Layer[Provided[S], E, RIn] {
+  Layer::effect(gen(body))
+}
+
+///|
+/// Build scoped service `S` using `@Effect.gen`, discharging `Scope` via `proof`.
+pub fn[S : ServiceTag, E : Error, R, RIn] Layer::scoped_gen(
+  body : async (Gen[E, R]) -> S raise E,
+  proof : (RIn, Provided[Scope]) -> R,
+) -> Layer[Provided[S], E, RIn] {
+  Layer::scoped(gen(body), proof)
+}
+
+///|
+/// Build scoped service `S` using `@Effect.gen` when only `Provided[Scope]` is required.
+pub fn[S : ServiceTag, E : Error, RIn] Layer::scoped_gen_1(
+  body : async (Gen[E, Provided[Scope]]) -> S raise E,
+) -> Layer[Provided[S], E, RIn] {
+  Layer::scoped_1(gen(body))
+}
+
+///|
+/// Empty layer providing no services (`Layer.empty`).
+pub fn[E, RIn] Layer::empty() -> Layer[NoEnv, E, RIn] {
+  @ffi.ffi_layer_effect_discard(@ffi.ffi_succeed(@ffi.js(()))).cast()
+}
+
+///|
+/// Run `effect` purely for side effects / finalizers without adding services (`Layer.effectDiscard`).
+pub fn[A, E, RIn] Layer::effect_discard(
+  effect : Effect[A, E, RIn],
+) -> Layer[NoEnv, E, RIn] {
+  @ffi.ffi_layer_effect_discard(@ffi.js(effect)).cast()
+}
+
+///|
+/// A layer that immediately fails with typed error `error` (`Layer.fail`).
+pub fn[ROut, E, RIn] Layer::fail(error : E) -> Layer[ROut, E, RIn] {
+  @ffi.ffi_layer_unwrap(@ffi.ffi_fail(@ffi.js(error))).cast()
+}
+
+///|
+/// A layer that fails with `cause` (`Layer.failCause`).
+pub fn[ROut, E, RIn] Layer::fail_cause(cause : Cause[E]) -> Layer[ROut, E, RIn] {
+  @ffi.ffi_layer_unwrap(@ffi.ffi_fail_cause(encode_cause(cause))).cast()
+}
+
+///|
+/// A layer that fails with a defect (`Layer.die`).
+pub fn[ROut, E, RIn] Layer::die(message : String) -> Layer[ROut, E, RIn] {
+  @ffi.ffi_layer_unwrap(@ffi.ffi_die(@ffi.ffi_new_error(message))).cast()
+}
+
+///|
+/// Build a layer dynamically from an effect returning a `Layer` (`Layer.unwrap`).
+pub fn[ROut, E, RIn] Layer::unwrap(
+  effect : Effect[Layer[ROut, E, RIn], E, RIn],
+) -> Layer[ROut, E, RIn] {
+  @ffi.ffi_layer_unwrap(@ffi.js(effect)).cast()
+}
+
+///|
+/// Create a partial service mock layer (`Layer.mock`).
+/// Missing methods throw Effect's `UnimplementedError` defect when called.
+pub fn[S : ServiceTag, Partial, E, RIn] Layer::mock(
+  partial : Partial,
+) -> Layer[Provided[S], E, RIn] {
+  @ffi.ffi_layer_mock(
+    @ffi.ffi_service_key_cached(S::service_id()),
+    @ffi.js(partial),
+  ).cast()
+}
+
+///|
+/// Opt out of layer memoization so each consumer builds a distinct instance (`Layer.fresh`).
+pub fn[ROut, E, RIn] Layer::fresh(
+  self : Layer[ROut, E, RIn],
+) -> Layer[ROut, E, RIn] {
+  @ffi.ffi_layer_fresh(@ffi.js(self)).cast()
+}
+
+///|
+/// Observe the service produced by a single-service layer without changing it (`Layer.tap`).
+pub fn[S : ServiceTag, X, E, RIn] Layer::tap(
+  self : Layer[Provided[S], E, RIn],
+  f : (S) -> Effect[X, E, RIn],
+) -> Layer[Provided[S], E, RIn] {
+  let key = @ffi.ffi_service_key_cached(S::service_id())
+  @ffi.ffi_layer_tap(@ffi.js(self), fn(ctx) {
+    let svc : S = @ffi.ffi_context_get(ctx, key).cast()
+    @ffi.js(f(svc))
+  }).cast()
+}
+
+///|
+/// Observe typed errors during layer construction (`Layer.tapError`).
+pub fn[ROut, X, E, RIn] Layer::tap_error(
+  self : Layer[ROut, E, RIn],
+  f : (E) -> Effect[X, E, RIn],
+) -> Layer[ROut, E, RIn] {
+  @ffi.ffi_layer_tap_error(@ffi.js(self), fn(e) { @ffi.js(f(e.cast())) }).cast()
+}
+
+///|
+/// Observe full failure causes during layer construction (`Layer.tapCause`).
+pub fn[ROut, X, E, RIn] Layer::tap_cause(
+  self : Layer[ROut, E, RIn],
+  f : (Cause[E]) -> Effect[X, E, RIn],
+) -> Layer[ROut, E, RIn] {
+  @ffi.ffi_layer_tap_cause(@ffi.js(self), fn(c) { @ffi.js(f(decode_cause(c))) }).cast()
+}
+
+///|
+/// Recover from typed layer construction errors by switching to another layer (`Layer.catch`).
+pub fn[ROut, E, E2, RIn] Layer::catch_(
+  self : Layer[ROut, E, RIn],
+  f : (E) -> Layer[ROut, E2, RIn],
+) -> Layer[ROut, E2, RIn] {
+  @ffi.ffi_layer_catch(@ffi.js(self), fn(e) { @ffi.js(f(e.cast())) }).cast()
+}
+
+///|
+/// Recover from a `_tag`-discriminated layer construction error (`Layer.catchTag`).
+pub fn[ROut, E, RIn] Layer::catch_tag(
+  self : Layer[ROut, E, RIn],
+  tag : String,
+  f : (E) -> Layer[ROut, E, RIn],
+) -> Layer[ROut, E, RIn] {
+  @ffi.ffi_layer_catch_tag(@ffi.js(self), tag, fn(e) { @ffi.js(f(e.cast())) }).cast()
+}
+
+///|
+/// Recover from any `Cause[E]` during layer construction by switching to a fallback layer
+/// (`Layer.catchCause`).
+pub fn[ROut, E, E2, RIn] Layer::catch_cause(
+  self : Layer[ROut, E, RIn],
+  f : (Cause[E]) -> Layer[ROut, E2, RIn],
+) -> Layer[ROut, E2, RIn] {
+  @ffi.ffi_layer_catch_cause(@ffi.js(self), fn(c) {
+    @ffi.js(f(decode_cause(c)))
+  }).cast()
+}
+
+///|
+/// Switch to `fallback()` when building `self` fails (`Layer.orElse`).
+pub fn[ROut, E, E2, RIn] Layer::or_else(
+  self : Layer[ROut, E, RIn],
+  fallback : () -> Layer[ROut, E2, RIn],
+) -> Layer[ROut, E2, RIn] {
+  self.catch_(fn(_) { fallback() })
+}
+
+///|
+/// Convert typed layer build failures into defects (`Layer.orDie`).
+pub fn[ROut, E, E2, RIn] Layer::or_die(
+  self : Layer[ROut, E, RIn],
+) -> Layer[ROut, E2, RIn] {
+  @ffi.ffi_layer_or_die(@ffi.js(self)).cast()
+}
+
+///|
+/// Build this layer and keep it alive until interrupted (`Layer.launch`).
+pub fn[ROut, B, E, RIn] Layer::launch(
+  self : Layer[ROut, E, RIn],
+) -> Effect[B, E, RIn] {
+  @ffi.ffi_layer_launch(@ffi.js(self)).cast()
+}
+
+///|
+/// Explicit layer memoization cache (`Layer.MemoMap`).
+#external
+pub type MemoMap
+
+///|
+/// Synchronously create an empty `MemoMap` (`Layer.makeMemoMapUnsafe`).
+pub fn MemoMap::make_unsafe() -> MemoMap {
+  @ffi.ffi_layer_make_memo_map_unsafe().cast()
+}
+
+///|
+/// Create an empty `MemoMap` inside an `Effect` (`Layer.makeMemoMap`).
+pub fn[E, R] MemoMap::make() -> Effect[MemoMap, E, R] {
+  sync(MemoMap::make_unsafe)
+}
+
+///|
+/// Create a child `MemoMap` inheriting already-memoized entries (`Layer.forkMemoMap`).
+pub fn[E, R] MemoMap::fork(self : MemoMap) -> Effect[MemoMap, E, R] {
+  @ffi.ffi_layer_fork_memo_map(@ffi.js(self)).cast()
+}
+
+///|
+/// Build a single-service layer within `HasScope` using an explicit `MemoMap`
+/// (`Layer.buildWithMemoMap`).
+pub fn[S : ServiceTag, E, R : HasScope] Layer::build_with_memo_map(
+  self : Layer[Provided[S], E, NoEnv],
+  memo_map : MemoMap,
+) -> Effect[S, E, R] {
+  let _cap : (R) -> Provided[Scope] = HasScope::scope_cap
+  ignore(_cap)
+  let key = @ffi.ffi_service_key_cached(S::service_id())
+  service(HasScope::scope_cap).flat_map(fn(s) {
+    @ffi.ffi_map(
+      @ffi.ffi_layer_build_with_memo_map(
+        @ffi.js(self),
+        @ffi.js(memo_map),
+        @ffi.js(s),
+      ),
+      fn(ctx) { @ffi.ffi_context_get(ctx, key) },
+    ).cast()
+  })
+}

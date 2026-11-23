@@ -98,6 +98,14 @@ pub type InetAddressInput
 
 ///|
 #external
+pub type InetAddressV4
+
+///|
+#external
+pub type InetAddressV6
+
+///|
+#external
 pub type IpAddress
 
 ///|
@@ -134,7 +142,15 @@ pub type Ipv4AddressInput
 
 ///|
 #external
+pub type Ipv4Interface
+
+///|
+#external
 pub type Ipv4InterfaceInput
+
+///|
+#external
+pub type Ipv4Network
 
 ///|
 #external
@@ -150,7 +166,15 @@ pub type Ipv6AddressInput
 
 ///|
 #external
+pub type Ipv6Interface
+
+///|
+#external
 pub type Ipv6InterfaceInput
+
+///|
+#external
+pub type Ipv6Network
 
 ///|
 #external
@@ -175,6 +199,10 @@ pub type MakeOptions
 ///|
 #external
 pub type NetAddressAddresses
+
+///|
+#external
+pub type NetAddressError
 
 ///|
 #external
@@ -226,14 +254,6 @@ pub type NetMap
 
 ///|
 #external
-pub type NetOption
-
-///|
-#external
-pub type NetResult
-
-///|
-#external
 pub type ParseOptions
 
 ///|
@@ -247,6 +267,10 @@ pub type RecordFields
 ///|
 #external
 pub type RecordFor
+
+///|
+#external
+pub type ScopedIpv6Literal
 
 ///|
 #external
@@ -1123,11 +1147,11 @@ pub fn address_resolver_make(
 ) -> AddressResolverMakeOut {
   ffi_address_resolver_make(
     match dns {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1141,7 +1165,7 @@ pub fn[E, RIn] address_resolver_layer(
   @Effect.unsafe_layer_from_js(
     ffi_address_resolver_layer(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1229,8 +1253,13 @@ pub fn dns_is_dns_record(u : @Schema.Unknown) -> Bool {
 pub fn dns_make_record(
   type_ : @Schema.Unknown,
   fields : RecordFields,
-) -> NetResult {
-  ffi_dns_make_record(@ffi.js(type_), @ffi.js(fields)).cast()
+) -> Result[RecordFor, NetAddressError] {
+  let _jr0 = ffi_dns_make_record(@ffi.js(type_), @ffi.js(fields))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1256,14 +1285,28 @@ pub fn dns_reverse_name(address : IpAddress) -> DomainName {
 
 ///|
 /// `effect/net/Dns.nameServerFromString`: Parses the address of a name server: an IP address, which uses port 53, or
-pub fn dns_name_server_from_string(input : String) -> NetResult {
-  ffi_dns_name_server_from_string(@ffi.js(input)).cast()
+pub fn dns_name_server_from_string(
+  input : String,
+) -> Result[InetAddress, NetAddressError] {
+  let _jr0 = ffi_dns_name_server_from_string(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
 /// `effect/net/Dns.nameServerFromInput`: Converts a name server to the internet address to query. Strings are parsed
-pub fn dns_name_server_from_input(input : DnsInput) -> NetResult {
-  ffi_dns_name_server_from_input(@ffi.js(input)).cast()
+pub fn dns_name_server_from_input(
+  input : DnsInput,
+) -> Result[InetAddress, NetAddressError] {
+  let _jr0 = ffi_dns_name_server_from_input(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1271,7 +1314,7 @@ pub fn dns_name_server_from_input(input : DnsInput) -> NetResult {
 pub fn dns_make(impl_? : DnsImpl) -> DnsMakeOut {
   ffi_dns_make(
     match impl_ {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1311,8 +1354,15 @@ pub fn host_is_host_port(u : @Schema.Unknown) -> Bool {
 
 ///|
 /// `effect/net/Host.domainNameFromString`: Parses and normalizes a domain name.
-pub fn host_domain_name_from_string(input : String) -> NetResult {
-  ffi_host_domain_name_from_string(@ffi.js(input)).cast()
+pub fn host_domain_name_from_string(
+  input : String,
+) -> Result[DomainName, NetAddressError] {
+  let _jr0 = ffi_host_domain_name_from_string(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1323,8 +1373,15 @@ pub fn host_domain_name_from_string_unsafe(input : String) -> DomainName {
 
 ///|
 /// `effect/net/Host.domainNameFromInput`: Converts a `DomainNameInput` to a domain name, parsing and normalizing it like
-pub fn host_domain_name_from_input(input : DomainNameInput) -> NetResult {
-  ffi_host_domain_name_from_input(@ffi.js(input)).cast()
+pub fn host_domain_name_from_input(
+  input : DomainNameInput,
+) -> Result[DomainName, NetAddressError] {
+  let _jr0 = ffi_host_domain_name_from_input(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1337,8 +1394,13 @@ pub fn host_domain_name_from_input_unsafe(
 
 ///|
 /// `effect/net/Host.hostFromString`: Parses a host as a numeric IP address, a scoped IPv6 literal, or a domain
-pub fn host_from_string(input : String) -> NetResult {
-  ffi_host_from_string(@ffi.js(input)).cast()
+pub fn host_from_string(input : String) -> Result[Host, NetAddressError] {
+  let _jr0 = ffi_host_from_string(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1349,8 +1411,13 @@ pub fn host_from_string_unsafe(input : String) -> Host {
 
 ///|
 /// `effect/net/Host.hostFromInput`: Converts a `HostInput` to a host, parsing strings like `hostFromString` and
-pub fn host_from_input(input : HostInput) -> NetResult {
-  ffi_host_from_input(@ffi.js(input)).cast()
+pub fn host_from_input(input : HostInput) -> Result[Host, NetAddressError] {
+  let _jr0 = ffi_host_from_input(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1385,8 +1452,16 @@ pub fn host_to_relative(self_ : DomainName) -> DomainName {
 
 ///|
 /// `effect/net/Host.hostPort`: Creates a checked host and port.
-pub fn host_port(host : Host, port : Int32) -> NetResult {
-  ffi_host_port(@ffi.js(host), @ffi.js(port)).cast()
+pub fn host_port(
+  host : Host,
+  port : Int32,
+) -> Result[HostPort, NetAddressError] {
+  let _jr0 = ffi_host_port(@ffi.js(host), @ffi.js(port))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1397,8 +1472,15 @@ pub fn host_port_unsafe(host : Host, port : Int32) -> HostPort {
 
 ///|
 /// `effect/net/Host.hostPortFromString`: Parses `host:port`, `[IPv6]:port`, or `[IPv6%zone]:port`.
-pub fn host_port_from_string(input : String) -> NetResult {
-  ffi_host_port_from_string(@ffi.js(input)).cast()
+pub fn host_port_from_string(
+  input : String,
+) -> Result[HostPort, NetAddressError] {
+  let _jr0 = ffi_host_port_from_string(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1409,8 +1491,15 @@ pub fn host_port_from_string_unsafe(input : String) -> HostPort {
 
 ///|
 /// `effect/net/Host.hostPortFromInput`: Converts a `HostPortInput` to an endpoint, parsing strings like
-pub fn host_port_from_input(input : HostPortInput) -> NetResult {
-  ffi_host_port_from_input(@ffi.js(input)).cast()
+pub fn host_port_from_input(
+  input : HostPortInput,
+) -> Result[HostPort, NetAddressError] {
+  let _jr0 = ffi_host_port_from_input(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1454,8 +1543,13 @@ pub fn ip_interface_is_ip_interface(u : @Schema.Unknown) -> Bool {
 pub fn ip_interface_make(
   address : @Schema.Unknown,
   prefix_length : Int32,
-) -> NetResult {
-  ffi_ip_interface_make(@ffi.js(address), @ffi.js(prefix_length)).cast()
+) -> Result[IpInterface, NetAddressError] {
+  let _jr0 = ffi_ip_interface_make(@ffi.js(address), @ffi.js(prefix_length))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1463,14 +1557,19 @@ pub fn ip_interface_make(
 pub fn ip_interface_ipv4_from_string(
   input : String,
   options? : ParseOptions,
-) -> NetResult {
-  ffi_ip_interface_ipv4_from_string(
+) -> Result[Ipv4Interface, NetAddressError] {
+  let _jr0 = ffi_ip_interface_ipv4_from_string(
     @ffi.js(input),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1478,14 +1577,19 @@ pub fn ip_interface_ipv4_from_string(
 pub fn ip_interface_ipv6_from_string(
   input : String,
   options? : ParseOptions,
-) -> NetResult {
-  ffi_ip_interface_ipv6_from_string(
+) -> Result[Ipv6Interface, NetAddressError] {
+  let _jr0 = ffi_ip_interface_ipv6_from_string(
     @ffi.js(input),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1493,14 +1597,19 @@ pub fn ip_interface_ipv6_from_string(
 pub fn ip_interface_from_string(
   input : String,
   options? : ParseOptions,
-) -> NetResult {
-  ffi_ip_interface_from_string(
+) -> Result[IpInterface, NetAddressError] {
+  let _jr0 = ffi_ip_interface_from_string(
     @ffi.js(input),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1508,14 +1617,19 @@ pub fn ip_interface_from_string(
 pub fn ip_interface_ipv4_from_input(
   input : Ipv4InterfaceInput,
   options? : ParseOptions,
-) -> NetResult {
-  ffi_ip_interface_ipv4_from_input(
+) -> Result[Ipv4Interface, NetAddressError] {
+  let _jr0 = ffi_ip_interface_ipv4_from_input(
     @ffi.js(input),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1523,14 +1637,19 @@ pub fn ip_interface_ipv4_from_input(
 pub fn ip_interface_ipv6_from_input(
   input : Ipv6InterfaceInput,
   options? : ParseOptions,
-) -> NetResult {
-  ffi_ip_interface_ipv6_from_input(
+) -> Result[Ipv6Interface, NetAddressError] {
+  let _jr0 = ffi_ip_interface_ipv6_from_input(
     @ffi.js(input),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1538,14 +1657,19 @@ pub fn ip_interface_ipv6_from_input(
 pub fn ip_interface_from_input(
   input : IpInterfaceInput,
   options? : ParseOptions,
-) -> NetResult {
-  ffi_ip_interface_from_input(
+) -> Result[IpInterface, NetAddressError] {
+  let _jr0 = ffi_ip_interface_from_input(
     @ffi.js(input),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1557,7 +1681,7 @@ pub fn ip_interface_from_input_unsafe(
   ffi_ip_interface_from_input_unsafe(
     @ffi.js(input),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1581,7 +1705,7 @@ pub fn ip_interface_from_string_unsafe(
   ffi_ip_interface_from_string_unsafe(
     @ffi.js(input),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1616,8 +1740,13 @@ pub fn ip_network_is_ip_network(u : @Schema.Unknown) -> Bool {
 pub fn ip_network_make(
   address : @Schema.Unknown,
   prefix_length : Int32,
-) -> NetResult {
-  ffi_ip_network_make(@ffi.js(address), @ffi.js(prefix_length)).cast()
+) -> Result[IpNetwork, NetAddressError] {
+  let _jr0 = ffi_ip_network_make(@ffi.js(address), @ffi.js(prefix_length))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1625,8 +1754,16 @@ pub fn ip_network_make(
 pub fn ip_network_from_address(
   address : @Schema.Unknown,
   prefix_length : Int32,
-) -> NetResult {
-  ffi_ip_network_from_address(@ffi.js(address), @ffi.js(prefix_length)).cast()
+) -> Result[IpNetwork, NetAddressError] {
+  let _jr0 = ffi_ip_network_from_address(
+    @ffi.js(address),
+    @ffi.js(prefix_length),
+  )
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1637,38 +1774,80 @@ pub fn ip_network_from_interface(self_ : IpInterface) -> IpNetwork {
 
 ///|
 /// `effect/net/IpNetwork.ipv4FromString`: Parses a strict IPv4 network prefix in CIDR notation.
-pub fn ip_network_ipv4_from_string(input : String) -> NetResult {
-  ffi_ip_network_ipv4_from_string(@ffi.js(input)).cast()
+pub fn ip_network_ipv4_from_string(
+  input : String,
+) -> Result[Ipv4Network, NetAddressError] {
+  let _jr0 = ffi_ip_network_ipv4_from_string(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
 /// `effect/net/IpNetwork.ipv6FromString`: Parses a strict IPv6 network prefix in CIDR notation.
-pub fn ip_network_ipv6_from_string(input : String) -> NetResult {
-  ffi_ip_network_ipv6_from_string(@ffi.js(input)).cast()
+pub fn ip_network_ipv6_from_string(
+  input : String,
+) -> Result[Ipv6Network, NetAddressError] {
+  let _jr0 = ffi_ip_network_ipv6_from_string(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
 /// `effect/net/IpNetwork.fromString`: Parses a strict IPv4 or IPv6 network prefix in CIDR notation.
-pub fn ip_network_from_string(input : String) -> NetResult {
-  ffi_ip_network_from_string(@ffi.js(input)).cast()
+pub fn ip_network_from_string(
+  input : String,
+) -> Result[IpNetwork, NetAddressError] {
+  let _jr0 = ffi_ip_network_from_string(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
 /// `effect/net/IpNetwork.ipv4FromInput`: Converts an `Ipv4NetworkInput` to an IPv4 network prefix, parsing strings
-pub fn ip_network_ipv4_from_input(input : Ipv4NetworkInput) -> NetResult {
-  ffi_ip_network_ipv4_from_input(@ffi.js(input)).cast()
+pub fn ip_network_ipv4_from_input(
+  input : Ipv4NetworkInput,
+) -> Result[Ipv4Network, NetAddressError] {
+  let _jr0 = ffi_ip_network_ipv4_from_input(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
 /// `effect/net/IpNetwork.ipv6FromInput`: Converts an `Ipv6NetworkInput` to an IPv6 network prefix, parsing strings
-pub fn ip_network_ipv6_from_input(input : Ipv6NetworkInput) -> NetResult {
-  ffi_ip_network_ipv6_from_input(@ffi.js(input)).cast()
+pub fn ip_network_ipv6_from_input(
+  input : Ipv6NetworkInput,
+) -> Result[Ipv6Network, NetAddressError] {
+  let _jr0 = ffi_ip_network_ipv6_from_input(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
 /// `effect/net/IpNetwork.fromInput`: Converts an `IpNetworkInput` to a network prefix, parsing strings like
-pub fn ip_network_from_input(input : IpNetworkInput) -> NetResult {
-  ffi_ip_network_from_input(@ffi.js(input)).cast()
+pub fn ip_network_from_input(
+  input : IpNetworkInput,
+) -> Result[IpNetwork, NetAddressError] {
+  let _jr0 = ffi_ip_network_from_input(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1832,26 +2011,54 @@ pub fn address_ipv6_from_bytes_unsafe(bytes : Uint8Array) -> Ipv6Address {
 
 ///|
 /// `effect/net/NetAddress.ipv4FromOctets`: Creates an IPv4 address from four checked octets.
-pub fn address_ipv4_from_octets(octets : NetAddressOctets) -> NetResult {
-  ffi_address_ipv4_from_octets(@ffi.js(octets)).cast()
+pub fn address_ipv4_from_octets(
+  octets : NetAddressOctets,
+) -> Result[Ipv4Address, NetAddressError] {
+  let _jr0 = ffi_address_ipv4_from_octets(@ffi.js(octets))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
 /// `effect/net/NetAddress.ipv6FromSegments`: Creates an IPv6 address from eight checked 16-bit segments.
-pub fn address_ipv6_from_segments(segments : NetAddressSegments) -> NetResult {
-  ffi_address_ipv6_from_segments(@ffi.js(segments)).cast()
+pub fn address_ipv6_from_segments(
+  segments : NetAddressSegments,
+) -> Result[Ipv6Address, NetAddressError] {
+  let _jr0 = ffi_address_ipv6_from_segments(@ffi.js(segments))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
 /// `effect/net/NetAddress.macAddressFromOctets`: Creates a MAC address from six checked octets.
-pub fn address_mac_address_from_octets(octets : NetAddressOctets) -> NetResult {
-  ffi_address_mac_address_from_octets(@ffi.js(octets)).cast()
+pub fn address_mac_address_from_octets(
+  octets : NetAddressOctets,
+) -> Result[MacAddress, NetAddressError] {
+  let _jr0 = ffi_address_mac_address_from_octets(@ffi.js(octets))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
 /// `effect/net/NetAddress.macAddressFromString`: Parses a colon-separated MAC address containing six two-digit hexadecimal octets.
-pub fn address_mac_address_from_string(input : String) -> NetResult {
-  ffi_address_mac_address_from_string(@ffi.js(input)).cast()
+pub fn address_mac_address_from_string(
+  input : String,
+) -> Result[MacAddress, NetAddressError] {
+  let _jr0 = ffi_address_mac_address_from_string(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1862,8 +2069,15 @@ pub fn address_mac_address_from_string_unsafe(input : String) -> MacAddress {
 
 ///|
 /// `effect/net/NetAddress.macAddressFromInput`: Converts a `MacAddressInput` to a MAC address, parsing strings like
-pub fn address_mac_address_from_input(input : MacAddressInput) -> NetResult {
-  ffi_address_mac_address_from_input(@ffi.js(input)).cast()
+pub fn address_mac_address_from_input(
+  input : MacAddressInput,
+) -> Result[MacAddress, NetAddressError] {
+  let _jr0 = ffi_address_mac_address_from_input(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1876,20 +2090,41 @@ pub fn address_mac_address_from_input_unsafe(
 
 ///|
 /// `effect/net/NetAddress.ipv4FromString`: Parses a strict dotted-decimal IPv4 address.
-pub fn address_ipv4_from_string(input : String) -> NetResult {
-  ffi_address_ipv4_from_string(@ffi.js(input)).cast()
+pub fn address_ipv4_from_string(
+  input : String,
+) -> Result[Ipv4Address, NetAddressError] {
+  let _jr0 = ffi_address_ipv4_from_string(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
 /// `effect/net/NetAddress.ipv6FromString`: Parses an IPv6 address with optional compression and trailing embedded IPv4.
-pub fn address_ipv6_from_string(input : String) -> NetResult {
-  ffi_address_ipv6_from_string(@ffi.js(input)).cast()
+pub fn address_ipv6_from_string(
+  input : String,
+) -> Result[Ipv6Address, NetAddressError] {
+  let _jr0 = ffi_address_ipv6_from_string(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
 /// `effect/net/NetAddress.ipFromString`: Parses a bare numeric IPv4 or IPv6 address.
-pub fn address_ip_from_string(input : String) -> NetResult {
-  ffi_address_ip_from_string(@ffi.js(input)).cast()
+pub fn address_ip_from_string(
+  input : String,
+) -> Result[IpAddress, NetAddressError] {
+  let _jr0 = ffi_address_ip_from_string(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1900,8 +2135,15 @@ pub fn address_ip_from_string_unsafe(input : String) -> IpAddress {
 
 ///|
 /// `effect/net/NetAddress.ipFromInput`: Converts an `IpAddressInput` to an IP address, returning IP addresses
-pub fn address_ip_from_input(input : IpAddressInput) -> NetResult {
-  ffi_address_ip_from_input(@ffi.js(input)).cast()
+pub fn address_ip_from_input(
+  input : IpAddressInput,
+) -> Result[IpAddress, NetAddressError] {
+  let _jr0 = ffi_address_ip_from_input(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1912,14 +2154,28 @@ pub fn address_ip_from_input_unsafe(input : IpAddressInput) -> IpAddress {
 
 ///|
 /// `effect/net/NetAddress.ipv4FromInput`: Converts an `Ipv4AddressInput` to an IPv4 address, parsing strings like
-pub fn address_ipv4_from_input(input : Ipv4AddressInput) -> NetResult {
-  ffi_address_ipv4_from_input(@ffi.js(input)).cast()
+pub fn address_ipv4_from_input(
+  input : Ipv4AddressInput,
+) -> Result[Ipv4Address, NetAddressError] {
+  let _jr0 = ffi_address_ipv4_from_input(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
 /// `effect/net/NetAddress.ipv6FromInput`: Converts an `Ipv6AddressInput` to an IPv6 address, parsing strings like
-pub fn address_ipv6_from_input(input : Ipv6AddressInput) -> NetResult {
-  ffi_address_ipv6_from_input(@ffi.js(input)).cast()
+pub fn address_ipv6_from_input(
+  input : Ipv6AddressInput,
+) -> Result[Ipv6Address, NetAddressError] {
+  let _jr0 = ffi_address_ipv6_from_input(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -1930,16 +2186,28 @@ pub fn address_is_scoped_ipv6_literal(u : @Schema.Unknown) -> Bool {
 
 ///|
 /// `effect/net/NetAddress.scopedIpv6LiteralFromString`: Parses an IPv6 literal with a numeric or named zone, such as `fe80::1%eth0`.
-pub fn address_scoped_ipv6_literal_from_string(input : String) -> NetResult {
-  ffi_address_scoped_ipv6_literal_from_string(@ffi.js(input)).cast()
+pub fn address_scoped_ipv6_literal_from_string(
+  input : String,
+) -> Result[ScopedIpv6Literal, NetAddressError] {
+  let _jr0 = ffi_address_scoped_ipv6_literal_from_string(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
 /// `effect/net/NetAddress.scopedIpv6LiteralFromInput`: Converts a `ScopedIpv6LiteralInput` to a scoped IPv6 literal, parsing it
 pub fn address_scoped_ipv6_literal_from_input(
   input : ScopedIpv6LiteralInput,
-) -> NetResult {
-  ffi_address_scoped_ipv6_literal_from_input(@ffi.js(input)).cast()
+) -> Result[ScopedIpv6Literal, NetAddressError] {
+  let _jr0 = ffi_address_scoped_ipv6_literal_from_input(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -2083,8 +2351,13 @@ pub fn address_to_ipv4_mapped(self_ : Ipv4Address) -> Ipv6Address {
 
 ///|
 /// `effect/net/NetAddress.fromIpv4Mapped`: Extracts the IPv4 value from an IPv4-mapped IPv6 address.
-pub fn address_from_ipv4_mapped(self_ : Ipv6Address) -> NetOption {
-  ffi_address_from_ipv4_mapped(@ffi.js(self_)).cast()
+pub fn address_from_ipv4_mapped(self_ : Ipv6Address) -> Ipv4Address? {
+  let _jo0 = ffi_address_from_ipv4_mapped(@ffi.js(self_))
+  if @ffi.ffi_option_is_some(_jo0) {
+    Some(@ffi.ffi_option_value(_jo0).cast())
+  } else {
+    None
+  }
 }
 
 ///|
@@ -2098,8 +2371,13 @@ pub fn address_to_canonical(self_ : IpAddress) -> IpAddress {
 pub fn address_inet_address_v4(
   address : Ipv4Address,
   port : Int32,
-) -> NetResult {
-  ffi_address_inet_address_v4(@ffi.js(address), @ffi.js(port)).cast()
+) -> Result[InetAddressV4, NetAddressError] {
+  let _jr0 = ffi_address_inet_address_v4(@ffi.js(address), @ffi.js(port))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -2108,21 +2386,34 @@ pub fn address_inet_address_v6(
   address : Ipv6Address,
   port : Int32,
   options? : NetAddressOptions,
-) -> NetResult {
-  ffi_address_inet_address_v6(
+) -> Result[InetAddressV6, NetAddressError] {
+  let _jr0 = ffi_address_inet_address_v6(
     @ffi.js(address),
     @ffi.js(port),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
 /// `effect/net/NetAddress.inetAddress`: Creates a checked internet address for an IP address and port.
-pub fn address_inet_address(address : IpAddress, port : Int32) -> NetResult {
-  ffi_address_inet_address(@ffi.js(address), @ffi.js(port)).cast()
+pub fn address_inet_address(
+  address : IpAddress,
+  port : Int32,
+) -> Result[InetAddress, NetAddressError] {
+  let _jr0 = ffi_address_inet_address(@ffi.js(address), @ffi.js(port))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -2139,8 +2430,16 @@ pub fn address_inet_address_unsafe(
 pub fn address_inet_address_from_ip_string(
   address : String,
   port : Int32,
-) -> NetResult {
-  ffi_address_inet_address_from_ip_string(@ffi.js(address), @ffi.js(port)).cast()
+) -> Result[InetAddress, NetAddressError] {
+  let _jr0 = ffi_address_inet_address_from_ip_string(
+    @ffi.js(address),
+    @ffi.js(port),
+  )
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -2166,7 +2465,7 @@ pub fn address_inet_address_from_native_unsafe(
     @ffi.js(host),
     @ffi.js(port),
     match scope_ids {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2178,28 +2477,38 @@ pub fn address_inet_address_from_host_string(
   host : String,
   port : Int32,
   scope_ids? : ReadonlyMap,
-) -> NetResult {
-  ffi_address_inet_address_from_host_string(
+) -> Result[InetAddress, NetAddressError] {
+  let _jr0 = ffi_address_inet_address_from_host_string(
     @ffi.js(host),
     @ffi.js(port),
     match scope_ids {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
 /// `effect/net/NetAddress.scopeIdFromInterface`: Returns the IPv6 scope ID of a network interface from its addresses.
 pub fn address_scope_id_from_interface(
   addresses? : NetAddressAddresses,
-) -> NetOption {
-  ffi_address_scope_id_from_interface(
+) -> Double? {
+  let _jo0 = ffi_address_scope_id_from_interface(
     match addresses {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
+  if @ffi.ffi_option_is_some(_jo0) {
+    Some(@ffi.ffi_option_value(_jo0).cast())
+  } else {
+    None
+  }
 }
 
 ///|
@@ -2207,7 +2516,7 @@ pub fn address_scope_id_from_interface(
 pub fn address_scope_ids_from_interfaces(interfaces? : Iterable) -> NetMap {
   ffi_address_scope_ids_from_interfaces(
     match interfaces {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2215,8 +2524,15 @@ pub fn address_scope_ids_from_interfaces(interfaces? : Iterable) -> NetMap {
 
 ///|
 /// `effect/net/NetAddress.inetAddressFromString`: Parses `IPv4:port` or `[IPv6]:port` without DNS resolution.
-pub fn address_inet_address_from_string(input : String) -> NetResult {
-  ffi_address_inet_address_from_string(@ffi.js(input)).cast()
+pub fn address_inet_address_from_string(
+  input : String,
+) -> Result[InetAddress, NetAddressError] {
+  let _jr0 = ffi_address_inet_address_from_string(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -2227,8 +2543,15 @@ pub fn address_inet_address_from_string_unsafe(input : String) -> InetAddress {
 
 ///|
 /// `effect/net/NetAddress.inetAddressFromInput`: Converts an `InetAddressInput` to an internet address, parsing strings like
-pub fn address_inet_address_from_input(input : InetAddressInput) -> NetResult {
-  ffi_address_inet_address_from_input(@ffi.js(input)).cast()
+pub fn address_inet_address_from_input(
+  input : InetAddressInput,
+) -> Result[InetAddress, NetAddressError] {
+  let _jr0 = ffi_address_inet_address_from_input(@ffi.js(input))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -2256,7 +2579,7 @@ pub fn address_format_native_host(
     @ffi.js(self_),
     @ffi.js(scope_ids),
     match platform {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2273,7 +2596,7 @@ pub fn address_format_multicast_interface(
     @ffi.js(network_interface),
     @ffi.js(scope_ids),
     match platform {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2293,14 +2616,22 @@ pub fn address_format_url_host(self_ : IpAddress) -> String {
 
 ///|
 /// `effect/net/NetAddress.toUrl`: Converts an IP address or internet socket address to a WHATWG `URL`.
-pub fn address_to_url(self_ : NetAddressSelf, scheme? : String) -> NetResult {
-  ffi_address_to_url(
+pub fn address_to_url(
+  self_ : NetAddressSelf,
+  scheme? : String,
+) -> Result[String, NetAddressError] {
+  let _jr0 = ffi_address_to_url(
     @ffi.js(self_),
     match scheme {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -2308,14 +2639,19 @@ pub fn address_to_url(self_ : NetAddressSelf, scheme? : String) -> NetResult {
 pub fn address_format_url(
   self_ : NetAddressSelf,
   scheme? : String,
-) -> NetResult {
-  ffi_address_format_url(
+) -> Result[String, NetAddressError] {
+  let _jr0 = ffi_address_format_url(
     @ffi.js(self_),
     match scheme {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -2327,7 +2663,7 @@ pub fn address_format_url_unsafe(
   ffi_address_format_url_unsafe(
     @ffi.js(self_),
     match scheme {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2355,8 +2691,13 @@ pub fn address_format_unix_path(self_ : UnixPathAddress) -> String {
 /// `effect/net/NetAddress.socketAddressFromInput`: Converts a `SocketAddress.Input` to a concrete socket address.
 pub fn[D : @Effect.ToDuration] address_socket_address_from_input(
   input : D,
-) -> NetResult {
-  ffi_address_socket_address_from_input(@ffi.js(input.to_duration())).cast()
+) -> Result[SocketAddress, NetAddressError] {
+  let _jr0 = ffi_address_socket_address_from_input(@ffi.js(input.to_duration()))
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|

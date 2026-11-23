@@ -372,7 +372,7 @@ pub fn[E, R] SqliteClient::unsafe_(
       @ffi.js(self),
       @ffi.js(sql),
       match params {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -414,7 +414,7 @@ pub fn SqliteClient::update(
     @ffi.js(self),
     @ffi.js(value),
     match omit {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -459,11 +459,11 @@ pub fn SqliteClient::join(
     @ffi.js(self),
     @ffi.js(literal),
     match add_parens {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match fallback {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -487,7 +487,7 @@ pub fn SqliteClient::on_dialect_or_else(
   ffi_svc_sqlite_client_on_dialect_or_else(
     @ffi.js(self),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -574,7 +574,7 @@ pub fn[E, RIn] sqlite_client_layer_config(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_sqlite_client_layer_config_load(
       match config {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -600,7 +600,7 @@ pub fn[E, R] sqlite_migrator_make(
     @ffi.ffi_promise(fn() {
       ffi_sqlite_migrator_make_run(
         match p_0 {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )

@@ -289,7 +289,7 @@ pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_layer_config(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_open_ai_client_layer_config_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -399,7 +399,7 @@ pub fn[E, RIn] open_ai_embedding_model_model(
     ffi_open_ai_embedding_model_model_load(
       @ffi.js(model),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -416,7 +416,7 @@ pub fn[E, R] open_ai_embedding_model_make(
       @ffi.ffi_promise(fn() {
         ffi_open_ai_embedding_model_make_run(
           match args_0 {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -434,7 +434,7 @@ pub fn[E, RIn] open_ai_embedding_model_layer(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_open_ai_embedding_model_layer_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -453,7 +453,7 @@ pub fn[E, R] open_ai_embedding_model_with_config_override(
         ffi_open_ai_embedding_model_with_config_override_run(
           @ffi.js(self_),
           match overrides {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -473,7 +473,7 @@ pub fn[E, RIn] open_ai_language_model_model(
     ffi_open_ai_language_model_model_load(
       @ffi.js(model),
       match config {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -490,7 +490,7 @@ pub fn[E, R] open_ai_language_model_make(
       @ffi.ffi_promise(fn() {
         ffi_open_ai_language_model_make_run(
           match args_0 {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -508,7 +508,7 @@ pub fn[E, RIn] open_ai_language_model_layer(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_open_ai_language_model_layer_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -527,7 +527,7 @@ pub fn[E, R] open_ai_language_model_with_config_override(
         ffi_open_ai_language_model_with_config_override_run(
           @ffi.js(self_),
           match overrides {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )

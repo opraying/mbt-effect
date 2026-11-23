@@ -458,7 +458,7 @@ pub fn[E, R] Kdf::derive_(
       @ffi.js(algorithm),
       @ffi.js(secret),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -482,7 +482,7 @@ pub fn kdf_pbkdf2(options : KdfOptions) -> Pbkdf2 {
 pub fn kdf_argon2id(options? : KdfOptions) -> Argon2id {
   ffi_kdf_argon2id(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -985,7 +985,7 @@ pub fn[E, R : HasAead + HasSecureRandom] jwe_encrypt(
       @ffi.js(plaintext),
       @ffi.js(key),
       match header {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1004,7 +1004,7 @@ pub fn[E, R : HasAead] jwe_decrypt(
     ffi_jwe_decrypt(
       @ffi.js(token),
       match key {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1103,7 +1103,7 @@ pub fn[E, R] jws_sign(
       @ffi.js(payload),
       @ffi.js(key),
       match header {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),

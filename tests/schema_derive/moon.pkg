@@ -2,10 +2,12 @@
 
 import {
   "opraying/effect/Schema",
+  "opraying/effect/Interop",
 }
 
 supported_targets = "js"
 
 import {
   "opraying/effect/Effect",
+  "opraying/effect/Interop",
 } for "test"

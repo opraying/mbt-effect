@@ -457,3 +457,283 @@ async test "Duration, ToDuration, provide_one, scoped_1, combinators, and Gen DX
   })
   assert_true(none_fail.run_sync_exit() is Failure(Fail(NotFound("empty"))))
 }
+
+///|
+test "Phase 6: match_, match_effect, match_cause, match_cause_effect, catch_cause, catch_defect, Exit & Cause" {
+  // 1. Effect::match_ & Effect::match_effect
+  let ok_eff : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = @Effect.succeed(
+    21,
+  )
+  let err_eff : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = @Effect.fail(
+    NotFound("k"),
+  )
+  let m1 : @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] = ok_eff.match_(
+    on_failure=_ => "err",
+    on_success=v => "ok:\{v * 2}",
+  )
+  let m2 : @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] = err_eff.match_(
+    on_failure=e => {
+      match e {
+        NotFound(k) => "missing:\{k}"
+        Invalid(n) => "invalid:\{n}"
+      }
+    },
+    on_success=v => "ok:\{v}",
+  )
+  assert_eq(m1.run_sync(), "ok:42")
+  assert_eq(m2.run_sync(), "missing:k")
+
+  let me : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = err_eff.match_effect(
+    on_failure=_ => @Effect.succeed(99),
+    on_success=v => @Effect.succeed(v),
+  )
+  assert_eq(me.run_sync(), 99)
+
+  // 2. match_cause, match_cause_effect, catch_cause, catch_defect, tap_cause, tap_defect
+  let die_eff : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = @Effect.die(
+    "kaboom",
+  )
+  let mc : @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] = die_eff.match_cause(
+    on_failure=c => {
+      c.match_(on_fail=_ => "fail", on_die=d => "die:" + d.message(), on_interrupt=() => {
+        "interrupt"
+      })
+    },
+    on_success=v => "ok:\{v}",
+  )
+  assert_eq(mc.run_sync(), "die:kaboom")
+
+  let tapped_causes : Array[String] = []
+  let mut tapped_defect = ""
+  let rec : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = die_eff
+    .tap_cause(c => {
+      @Effect.sync(fn() {
+        tapped_causes.push(c.die_option().unwrap().message())
+      })
+    })
+    .tap_defect(d => @Effect.sync(fn() { tapped_defect = d.message() }))
+    .catch_defect(d => @Effect.succeed(d.message().length()))
+  assert_eq(rec.run_sync(), 6)
+  assert_eq(tapped_causes, ["kaboom"])
+  assert_eq(tapped_defect, "kaboom")
+
+  let cc : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = @Effect.fail_cause(
+    Fail(Invalid(7)),
+  ).catch_cause(c => {
+    match c {
+      Fail(Invalid(n)) => @Effect.succeed(n * 10)
+      _ => @Effect.succeed(-1)
+    }
+  })
+  assert_eq(cc.run_sync(), 70)
+
+  let mce : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = die_eff.match_cause_effect(
+    on_failure=c => {
+      if c.is_die() {
+        @Effect.succeed(7)
+      } else {
+        @Effect.succeed(0)
+      }
+    },
+    on_success=v => @Effect.succeed(v),
+  )
+  assert_eq(mce.run_sync(), 7)
+
+  // 3. Exit & Cause helpers
+  let s : @Effect.Exit[Int32, AppError] = @Effect.Exit::succeed(10)
+  assert_true(s.is_success())
+  assert_false(s.is_failure())
+  assert_eq(s.to_option(), Some(10))
+  assert_eq(s.map(x => x + 5).to_option(), Some(15))
+  assert_eq(s.match_(on_failure=_ => -1, on_success=x => x + 1), 11)
+  let f : @Effect.Exit[Int32, AppError] = @Effect.Exit::fail(Invalid(3))
+  assert_true(f.is_failure())
+  assert_eq(f.to_option(), None)
+  assert_true(f.cause_option() is Some(Fail(Invalid(3))))
+  assert_true(f.to_result() is Err(Fail(Invalid(3))))
+}
+
+///|
+test "Phase 6: option_gen, result_gen, and Option/Result/Exit inside @Effect.gen" {
+  // option_gen: happy path & short-circuit
+  let o1 = @Effect.option_gen(g => {
+    let a = Some(20) |> @Effect.bind_opt(g)
+    let b = g[Some(22)]
+    a + b
+  })
+  assert_eq(o1, Some(42))
+
+  let o2 = @Effect.option_gen(g => {
+    let a = g[Some(1)]
+    let b : Int32 = g[(None : Int32?)]
+    a + b
+  })
+  assert_eq(o2, None)
+
+  // result_gen: happy path, error adaptation, and short-circuit
+  let r1 : Result[Int32, AppError] = @Effect.result_gen(g => {
+    let a : Int32 = (Ok(10) : Result[Int32, AppError]) |> @Effect.bind_res(g)
+    let b : Int32 = (Ok(32) : Result[Int32, OtherError])
+      |> @Effect.bind_res_map(g, _ => NotFound("other"))
+    a + b
+  })
+  assert_true(r1 is Ok(42))
+
+  let r2 : Result[Int32, AppError] = @Effect.result_gen(g => {
+    let a = g[(Ok(10) : Result[Int32, AppError])]
+    let b = (Err(Other) : Result[Int32, OtherError])
+      |> @Effect.bind_res_map(g, _ => Invalid(99))
+    a + b
+  })
+  assert_true(r2 is Err(Invalid(99)))
+
+  // Yielding Result, Option, Exit inside @Effect.gen
+  let eff : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = @Effect.gen(g => {
+    let a = (Ok(20) : Result[Int32, AppError]) |> @Effect.bind_result(g)
+    let b = Some(12) |> @Effect.bind_option(g, fn() { NotFound("b") })
+    let c = @Effect.Exit::succeed(10) |> @Effect.bind_exit(g)
+    a + b + c
+  })
+  assert_eq(eff.run_sync(), 42)
+
+  let no_elem : @Effect.Effect[Int32?, @Effect.NoError, @Effect.NoEnv] = @Effect.gen(g => {
+      (None : Int32?) |> @Effect.bind_some(g)
+    },
+  ).catch_no_such_element()
+  assert_eq(no_elem.run_sync(), None)
+}
+
+///|
+impl HasDb for @Effect.Provided[Db] with fn db_cap(self) {
+  self
+}
+
+///|
+struct MockSvc {
+  ok : () -> @Effect.Effect[Int32, AppError, @Effect.NoEnv]
+  unimpl : () -> @Effect.Effect[Int32, AppError, @Effect.NoEnv]
+}
+
+///|
+impl @Effect.ServiceTag for MockSvc with fn service_id() {
+  "test/MockSvc"
+}
+
+///|
+trait HasMockSvc {
+  fn mock_svc_cap(Self) -> @Effect.Provided[MockSvc]
+}
+
+///|
+impl HasMockSvc for @Effect.Provided[MockSvc] with fn mock_svc_cap(self) {
+  self
+}
+
+///|
+#warnings("-unused_field")
+struct MockPartial {
+  ok : () -> @Effect.Effect[Int32, AppError, @Effect.NoEnv]
+}
+
+///|
+async test "Phase 6: Layer::{sync, gen, scoped_gen_1, unwrap, fresh, tap, catch_, launch, mock} & MemoMap" {
+  let mut builds = 0
+  let mut tapped_n = 0
+  let base_layer : @Effect.Layer[@Effect.Provided[Db], AppError, @Effect.NoEnv] = @Effect.Layer::gen(g => {
+      let n = @Effect.sync(fn() {
+        builds += 1
+        builds
+      }).bind(g)
+      { users: { 1: "build-\{n}" }, }
+    },
+  )
+  let counter_layer = base_layer.tap(d => {
+    @Effect.sync(fn() { tapped_n = d.users.length() })
+  })
+
+  // Shared memoization within a build vs Layer::fresh
+  let memo = @Effect.MemoMap::make_unsafe()
+  let first_ctx : @Effect.Effect[
+    (String, String),
+    AppError,
+    @Effect.Provided[@Effect.Scope],
+  ] = @Effect.gen(g => {
+    let a = counter_layer.build_with_memo_map(memo).bind(g)
+    let b = counter_layer.build_with_memo_map(memo).bind(g)
+    let fresh_memo : @Effect.MemoMap = @Effect.MemoMap::make().bind(g)
+    let child_memo : @Effect.MemoMap = fresh_memo.fork().bind(g)
+    ignore(child_memo)
+    (a.users.get(1).unwrap_or(""), b.users.get(1).unwrap_or(""))
+  })
+  assert_eq(first_ctx.scoped_1().run_sync(), ("build-1", "build-1"))
+  assert_eq(builds, 1)
+  assert_eq(tapped_n, 1)
+
+  let fresh_db : @Effect.Effect[String, AppError, @Effect.NoEnv] = db()
+    .map(d => d.users.get(1).unwrap_or(""))
+    .provide_layer(counter_layer.fresh())
+  assert_eq(fresh_db.run_sync(), "build-2")
+
+  // Layer::catch_ and Layer::unwrap
+  let mut err_seen = false
+  let recovered_layer : @Effect.Layer[
+    @Effect.Provided[Db],
+    AppError,
+    @Effect.NoEnv,
+  ] = @Effect.Layer::unwrap(
+      @Effect.succeed(@Effect.Layer::fail(Invalid(1))).map(l => l),
+    )
+    .tap_error(_ => @Effect.sync(fn() { err_seen = true }))
+    .catch_(_ => @Effect.Layer::succeed({ users: { 1: "fallback" }, }))
+
+  let got = db()
+    .map(d => d.users.get(1).unwrap_or(""))
+    .provide_layer(recovered_layer)
+    .run_sync()
+  assert_eq(got, "fallback")
+  assert_true(err_seen)
+
+  // Layer::scoped_gen_1 + Layer::launch + interruption cleanup
+  let mut daemon_started = false
+  let mut daemon_cleaned = false
+  let daemon_layer : @Effect.Layer[
+    @Effect.Provided[Log],
+    AppError,
+    @Effect.NoEnv,
+  ] = @Effect.Layer::scoped_gen_1(g => {
+    daemon_started = true
+    @Effect.add_finalizer(@Effect.sync(fn() { daemon_cleaned = true })).bind(g)
+    { lines: [], }
+  })
+  let launched_test : @Effect.Effect[Unit, AppError, @Effect.NoEnv] = @Effect.gen(g => {
+      let fiber : @Effect.Fiber[Unit, AppError] = daemon_layer
+        .launch()
+        .fork()
+        .bind(g)
+      @Effect.sleep(10).bind(g)
+      fiber.interrupt().bind(g)
+    },
+  )
+  launched_test |> @Async.wait
+  assert_true(daemon_started)
+  assert_true(daemon_cleaned)
+
+  // Layer::mock: implemented method succeeds, unimplemented method dies
+  let mock_partial : MockPartial = { ok: fn() { @Effect.succeed(42) }, }
+  let mock_layer : @Effect.Layer[
+    @Effect.Provided[MockSvc],
+    AppError,
+    @Effect.NoEnv,
+  ] = @Effect.Layer::mock(mock_partial)
+  let mock_ok : @Effect.Effect[Int32, AppError, @Effect.Provided[MockSvc]] = @Effect.service(
+    HasMockSvc::mock_svc_cap,
+  ).flat_map(s => (s.ok)().relax())
+  assert_eq(mock_ok.provide_layer(mock_layer).run_sync(), 42)
+
+  let mock_missing : @Effect.Effect[Int32, AppError, @Effect.Provided[MockSvc]] = @Effect.service(
+    HasMockSvc::mock_svc_cap,
+  ).flat_map(s => (s.unimpl)().relax())
+  assert_true(
+    mock_missing.provide_layer(mock_layer).run_sync_exit() is Failure(Die(_)),
+  )
+}

@@ -45,6 +45,7 @@ const outFile = join(pkgDir, "schemas.generated.mbt")
 const files = readdirSync(pkgDir).filter((f) => f.endsWith(".mbt") && !f.endsWith("_test.mbt") && !f.endsWith(".generated.mbt")).sort()
 const pkg = readFileSync(join(pkgDir, "moon.pkg"), "utf8")
 if (!/"[^"]*\/Schema"/.test(pkg)) fail(pkgDir + "/moon.pkg must import the Schema package (\"opraying/effect/Schema\")")
+const hasInterop = /"[^"]*\/Interop"/.test(pkg)
 
 const snake = (s) => s.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase()
 
@@ -71,10 +72,10 @@ for (const file of files) {
   const text = readFileSync(join(pkgDir, file), "utf8")
   for (const block of text.split(/^\/\/\/\|$/m)) {
     const lines = block.split("\n")
-    const at = lines.findIndex((l) => /^(?:pub(?:\(all\))? |priv )?(?:struct|enum) \w+/.test(l))
+    const at = lines.findIndex((l) => /^(?:pub(?:\(all\))? |priv )?(?:struct|enum|suberror) \w+/.test(l))
     if (at < 0) continue
     if (!lines.slice(0, at).some((l) => l.trim() === "/// @schema")) continue
-    const head = /^(pub(?:\(all\))? |priv )?(struct|enum) (\w+)(\[.*\])? \{$/.exec(lines[at])
+    const head = /^(pub(?:\(all\))? |priv )?(struct|enum|suberror) (\w+)(\[.*\])? \{$/.exec(lines[at])
     if (!head) fail(file + ": cannot read the declaration \"" + lines[at] + "\" (generic and tuple types are not supported)")
     if (head[4]) fail(file + ": " + head[3] + " is generic; @schema needs a concrete type")
     const end = lines.findIndex((l, i) => i > at && l === "}")
@@ -115,7 +116,7 @@ for (const file of files) {
     decls.push(decl)
   }
 }
-if (decls.length === 0) fail("no \"/// @schema\" struct or enum in " + pkgDir)
+if (decls.length === 0) fail("no \"/// @schema\" struct, enum, or suberror in " + pkgDir)
 const derived = new Map(decls.map((d) => [d.name, d]))
 
 // ---- MoonBit type -> schema expression -----------------------------------------
@@ -169,8 +170,9 @@ for (const d of decls) {
     blocks.push("/// The schema of " + "\x60" + d.name + "\x60" + " (" + d.file + "): a record with the keys " + d.members.map((f) => "\x60" + f.key + "\x60").join(", ") + ".\n" + head + "\n  @Schema.struct" + d.members.length + "(\n    fn(" + d.members.map((_, i) => "a" + i).join(", ") + ") { " + d.name + "::{ " + d.members.map((f, i) => f.name + ": a" + i).join(", ") + " } },\n" + fields.join("\n") + "\n  )\n}")
   } else {
     const single = d.members.length === 1
+    const qualifyCtor = (cname) => (d.kind === "suberror" ? cname : d.name + "::" + cname)
     const variants = d.members.map((c) => {
-      const ctor = d.name + "::" + c.name
+      const ctor = qualifyCtor(c.name)
       if (c.fields.length === 0) return "    @Schema.variant0(\"" + c.key + "\", " + ctor + ", fn(v : " + d.name + ") { v is " + ctor + " }),"
       if (c.fields.length > 6) fail(d.name + "::" + c.name + ": a derived constructor has at most 6 payload fields")
       const names = c.fields.map((f) => f.name)
@@ -186,6 +188,17 @@ for (const d of decls) {
       return "    @Schema.variant" + c.fields.length + "(\n      \"" + c.key + "\",\n      fn(" + names.map((_, i) => "a" + i).join(", ") + ") { " + ctor + "(" + names.map((n, i) => n + "=a" + i).join(", ") + ") },\n      " + project + ",\n" + slots.join("\n") + "\n    ),"
     })
     blocks.push("/// The schema of " + "\x60" + d.name + "\x60" + " (" + d.file + "): a tagged union with the tags " + d.members.map((c) => "\x60" + c.key + "\x60").join(", ") + ".\n" + head + "\n  @Schema.tagged_union([\n" + variants.join("\n") + "\n  ])\n}")
+    if (d.kind === "suberror" && d.isPub && hasInterop) {
+      const arms = d.members.map((c) => {
+        if (c.fields.length === 0) {
+          return "    " + c.name + " => @Interop.ErrorTag::new(\"" + c.key + "\")"
+        }
+        const pats = c.fields.map((f) => f.name + "=_").join(", ")
+        const fkeys = c.fields.map((f) => "\"" + f.key + "\"").join(", ")
+        return "    " + c.name + "(" + pats + ") => @Interop.ErrorTag::new(\"" + c.key + "\", fields=[" + fkeys + "])"
+      })
+      blocks.push("pub impl @Interop.TaggedError for " + d.name + " with fn error_tag(self) {\n  match self {\n" + arms.join("\n") + "\n  }\n}\n\n///|\npub extend " + d.name + " with @Interop.TaggedError::{error_tag}")
+    }
   }
 }
 

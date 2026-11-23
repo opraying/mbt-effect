@@ -896,11 +896,11 @@ extern "js" fn ffi_workload_identity_make(options : @ffi.Js) -> @ffi.Js = "make"
 pub fn ag_ui_to_prompt(input? : AgUiInput, options? : AgUiOptions) -> Prompt {
   ffi_ag_ui_to_prompt(
     match input {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -960,7 +960,7 @@ pub fn ag_ui_server_endpoint(name : Name, path : @Path.Path) -> HttpApiEndpoint 
 pub fn ag_ui_server_handler(run? : AgUiServerRun) -> AgUiServerHandlerOut {
   ffi_ag_ui_server_handler(
     match run {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -991,7 +991,7 @@ pub fn[E, R] ag_ui_server_agent_handler(
 pub fn ag_ui_server_agent(options? : AgUiServerOptions) -> Agent {
   ffi_ag_ui_server_agent(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1124,7 +1124,7 @@ pub fn ProviderName::index_of(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1141,7 +1141,7 @@ pub fn ProviderName::last_index_of(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1198,11 +1198,11 @@ pub fn ProviderName::slice(
   ffi_svc_provider_name_slice(
     @ffi.js(self),
     match start {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match end {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1219,7 +1219,7 @@ pub fn ProviderName::split(
     @ffi.js(self),
     @ffi.js(separator),
     match limit {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1236,7 +1236,7 @@ pub fn ProviderName::substring(
     @ffi.js(self),
     @ffi.js(start),
     match end {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1257,7 +1257,7 @@ pub fn ProviderName::to_locale_lower_case(
   ffi_svc_provider_name_to_locale_lower_case(
     @ffi.js(self),
     match locales {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1278,7 +1278,7 @@ pub fn ProviderName::to_locale_upper_case(
   ffi_svc_provider_name_to_locale_upper_case(
     @ffi.js(self),
     match locales {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1301,7 +1301,7 @@ pub fn ProviderName::substr(
     @ffi.js(self),
     @ffi.js(from),
     match length {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1330,7 +1330,7 @@ pub fn ProviderName::includes(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1347,7 +1347,7 @@ pub fn ProviderName::ends_with(
     @ffi.js(self),
     @ffi.js(search_string),
     match end_position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1376,7 +1376,7 @@ pub fn ProviderName::starts_with(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1479,7 +1479,7 @@ pub fn ProviderName::pad_start(
     @ffi.js(self),
     @ffi.js(target_length),
     match pad_string {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1496,7 +1496,7 @@ pub fn ProviderName::pad_end(
     @ffi.js(self),
     @ffi.js(target_length),
     match pad_string {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1629,7 +1629,7 @@ pub fn ModelName::index_of(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1646,7 +1646,7 @@ pub fn ModelName::last_index_of(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1700,11 +1700,11 @@ pub fn ModelName::slice(
   ffi_svc_model_name_slice(
     @ffi.js(self),
     match start {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match end {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1721,7 +1721,7 @@ pub fn ModelName::split(
     @ffi.js(self),
     @ffi.js(separator),
     match limit {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1738,7 +1738,7 @@ pub fn ModelName::substring(
     @ffi.js(self),
     @ffi.js(start),
     match end {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1759,7 +1759,7 @@ pub fn ModelName::to_locale_lower_case(
   ffi_svc_model_name_to_locale_lower_case(
     @ffi.js(self),
     match locales {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1780,7 +1780,7 @@ pub fn ModelName::to_locale_upper_case(
   ffi_svc_model_name_to_locale_upper_case(
     @ffi.js(self),
     match locales {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1803,7 +1803,7 @@ pub fn ModelName::substr(
     @ffi.js(self),
     @ffi.js(from),
     match length {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1832,7 +1832,7 @@ pub fn ModelName::includes(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1849,7 +1849,7 @@ pub fn ModelName::ends_with(
     @ffi.js(self),
     @ffi.js(search_string),
     match end_position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1878,7 +1878,7 @@ pub fn ModelName::starts_with(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1979,7 +1979,7 @@ pub fn ModelName::pad_start(
     @ffi.js(self),
     @ffi.js(target_length),
     match pad_string {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1996,7 +1996,7 @@ pub fn ModelName::pad_end(
     @ffi.js(self),
     @ffi.js(target_length),
     match pad_string {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2208,7 +2208,7 @@ pub fn[E, R : @Http.HasHttpClient] workload_identity_make(
   @Effect.unsafe_from_js(
     ffi_workload_identity_make(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),

@@ -258,7 +258,7 @@ pub fn[E, R] Connection::execute(
       @ffi.js(sql),
       @ffi.js(params),
       match transform_rows {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -290,7 +290,7 @@ pub fn Connection::execute_stream(
     @ffi.js(sql),
     @ffi.js(params),
     match transform_rows {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -342,7 +342,7 @@ pub fn[E, R] Connection::execute_unprepared(
       @ffi.js(sql),
       @ffi.js(params),
       match transform_rows {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -361,7 +361,7 @@ pub fn[E, R : HasSqlClient] model_make_repository(
     ffi_model_make_repository(
       @ffi.js(model),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -382,7 +382,7 @@ pub fn[E, R : @Effect.HasScope + HasSqlClient] model_make_resolvers(
     ffi_model_make_resolvers(
       @ffi.js(model),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -439,7 +439,7 @@ pub fn stream_async_pause_resume(
   ffi_stream_async_pause_resume(
     @ffi.js(register),
     match buffer_size {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()

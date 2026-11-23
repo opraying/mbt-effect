@@ -46,6 +46,10 @@ pub type ChatInteractionCommand
 
 ///|
 #external
+pub type ChatInteractionDecodeValueOutValue
+
+///|
+#external
 pub type ChatInteractionDeferOut
 
 ///|
@@ -79,10 +83,6 @@ pub type ChatMarkdownThread
 ///|
 #external
 pub type ChatMessageMessage
-
-///|
-#external
-pub type ChatOption
 
 ///|
 #external
@@ -143,6 +143,10 @@ pub type ChatServiceHistoryOptions
 ///|
 #external
 pub type ChatServiceHistoryThread
+
+///|
+#external
+pub type ChatServiceOpenerResultValue
 
 ///|
 #external
@@ -287,6 +291,10 @@ pub type ChatTestUserPostsResult
 ///|
 #external
 pub type ChatTestUserPostsThread
+
+///|
+#external
+pub type ChatThreadFromStringOutValue
 
 ///|
 #external
@@ -883,7 +891,7 @@ pub fn[E, R] ChatService::post(
       @ffi.js(self),
       @ffi.js(thread),
       match content {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -904,7 +912,7 @@ pub fn[E, R] ChatService::edit(
       @ffi.js(thread),
       @ffi.js(message_id),
       match content {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -954,7 +962,7 @@ pub fn ChatService::history(
     @ffi.js(self),
     @ffi.js(thread),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -972,7 +980,7 @@ pub fn ChatService::download(
     @ffi.js(self),
     @ffi.js(thread),
     match attachment {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     @ffi.js(options),
@@ -993,7 +1001,7 @@ pub fn[E, R] ChatService::start_thread(
       @ffi.js(thread),
       @ffi.js(message_id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1016,9 +1024,21 @@ pub fn[E, R] ChatService::get_thread(
 pub fn[E, R] ChatService::opener(
   self : ChatService,
   thread : ChatServiceOpenerThread,
-) -> @Effect.Effect[ChatOption, E, R] {
+) -> @Effect.Effect[ChatServiceOpenerResultValue?, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_chat_service_opener(@ffi.js(self), @ffi.js(thread)),
+    @ffi.ffi_map(ffi_svc_chat_service_opener(@ffi.js(self), @ffi.js(thread)), fn(
+      _ev,
+    ) {
+      let _ec : ChatServiceOpenerResultValue? = {
+        let _jo0 = _ev
+        if @ffi.ffi_option_is_some(_jo0) {
+          Some(@ffi.ffi_option_value(_jo0).cast())
+        } else {
+          None
+        }
+      }
+      @ffi.js(_ec)
+    }),
   )
 }
 
@@ -1034,7 +1054,7 @@ pub fn[E, R] ChatService::follow_up(
       @ffi.js(self),
       @ffi.js(deferred),
       match content {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1055,7 +1075,7 @@ pub fn[E, R] ChatService::get_user(
       @ffi.js(platform),
       @ffi.js(id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1160,7 +1180,7 @@ pub fn[E, R] adapter_check_message_length(
       @ffi.js(op),
       @ffi.js(markdown),
       match actions {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1245,7 +1265,7 @@ pub fn[E, RIn] handler_layer(
     ffi_handler_layer(
       @ffi.js(handle),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1302,7 +1322,7 @@ pub fn[E, R] Handler::submit(
     ffi_svc_handler_submit(
       @ffi.js(self),
       match event {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1343,7 +1363,7 @@ pub fn interaction_respond(
 ) -> ChatInteractionRespondOut {
   ffi_interaction_respond(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1358,7 +1378,7 @@ pub fn interaction_defer_(
   ffi_interaction_defer_(
     @ffi.js(command),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1378,8 +1398,13 @@ pub fn interaction_encode_value(
 pub fn interaction_decode_value(
   schema : @Schema.Unknown,
   encoded : String,
-) -> ChatOption {
-  ffi_interaction_decode_value(@ffi.js(schema), @ffi.js(encoded)).cast()
+) -> ChatInteractionDecodeValueOutValue? {
+  let _jo0 = ffi_interaction_decode_value(@ffi.js(schema), @ffi.js(encoded))
+  if @ffi.ffi_option_is_some(_jo0) {
+    Some(@ffi.ffi_option_value(_jo0).cast())
+  } else {
+    None
+  }
 }
 
 ///|
@@ -1388,7 +1413,7 @@ pub fn interaction_button(id : Id, options? : ChatInteractionOptions) -> Button 
   ffi_interaction_button(
     @ffi.js(id),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1400,7 +1425,7 @@ pub fn interaction_select(id : Id, options? : ChatInteractionOptions) -> Select 
   ffi_interaction_select(
     @ffi.js(id),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1411,7 +1436,7 @@ pub fn interaction_select(id : Id, options? : ChatInteractionOptions) -> Select 
 pub fn interaction_text_input(options? : ChatInteractionOptions) -> TextInput {
   ffi_interaction_text_input(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1422,7 +1447,7 @@ pub fn interaction_text_input(options? : ChatInteractionOptions) -> TextInput {
 pub fn interaction_choice(options? : ChatInteractionOptions) -> Choice {
   ffi_interaction_choice(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1435,7 +1460,7 @@ pub fn interaction_select_input(
 ) -> SelectInput {
   ffi_interaction_select_input(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1453,7 +1478,7 @@ pub fn interaction_modal(id : Id, options? : ChatInteractionOptions) -> Modal {
   ffi_interaction_modal(
     @ffi.js(id),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1468,7 +1493,7 @@ pub fn interaction_command(
   ffi_interaction_command(
     @ffi.js(id),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1493,7 +1518,7 @@ pub fn[E, RIn] interaction_layer(
   @Effect.unsafe_layer_from_js(
     ffi_interaction_layer(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1512,7 +1537,7 @@ pub fn[E, R] markdown_post(
       @ffi.js(thread),
       @ffi.js(markdown),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1531,7 +1556,7 @@ pub fn[E, R] markdown_stream(
       @ffi.js(thread),
       @ffi.js(deltas),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1543,7 +1568,7 @@ pub fn[E, R] markdown_stream(
 pub fn message_mentions_self(message? : ChatMessageMessage) -> Bool {
   ffi_message_mentions_self(
     match message {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1554,7 +1579,7 @@ pub fn message_mentions_self(message? : ChatMessageMessage) -> Bool {
 pub fn message_replies_to_self(message? : ChatMessageMessage) -> Bool {
   ffi_message_replies_to_self(
     match message {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1601,7 +1626,7 @@ pub fn[E, R] ChatTest::make_thread(
     ffi_svc_chat_test_make_thread(
       @ffi.js(self),
       match kind {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1620,7 +1645,7 @@ pub fn[E, R] ChatTest::user_posts(
       @ffi.js(self),
       @ffi.js(thread),
       match message {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1663,7 +1688,7 @@ pub fn[E, R] ChatTest::fail_next(
       @ffi.js(op),
       @ffi.js(reason),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1680,7 +1705,7 @@ pub fn[E, R] ChatTest::refuse_files(
     ffi_svc_chat_test_refuse_files(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1723,7 +1748,7 @@ pub fn[E, R] ChatTest::click(
       @ffi.js(message_id),
       @ffi.js(id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1744,7 +1769,7 @@ pub fn[E, R] ChatTest::command(
       @ffi.js(thread),
       @ffi.js(id),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1765,12 +1790,12 @@ pub fn[E, R] ChatTest::submit(
       @ffi.js(self),
       @ffi.js(from),
       match opened {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
       @ffi.js(values),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1796,7 +1821,7 @@ pub fn[E, RIn] test_layer(
   @Effect.unsafe_layer_from_js(
     ffi_test_layer(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1808,11 +1833,11 @@ pub fn[E, RIn] test_layer(
 pub fn test_same_message(a? : ChatTestA, b? : ChatTestB) -> Bool {
   ffi_test_same_message(
     match a {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match b {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1827,7 +1852,7 @@ pub fn[E, R] test_check_message(
   @Effect.unsafe_from_js(
     ffi_test_check_message(
       match message {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
       @ffi.js(options),
@@ -1860,7 +1885,7 @@ pub fn[E, R] test_check_interaction(
 pub fn test_conformance(options? : ChatTestOptions) -> ChatTestConformanceOut {
   ffi_test_conformance(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1886,8 +1911,13 @@ pub fn thread_to_string(thread : ChatThreadThread) -> String {
 
 ///|
 /// `effect/chat/ChatThread.fromString`: Parses a `{platform}:{id}` string into a thread address.
-pub fn thread_from_string(value : String) -> ChatOption {
-  ffi_thread_from_string(@ffi.js(value)).cast()
+pub fn thread_from_string(value : String) -> ChatThreadFromStringOutValue? {
+  let _jo0 = ffi_thread_from_string(@ffi.js(value))
+  if @ffi.ffi_option_is_some(_jo0) {
+    Some(@ffi.ffi_option_value(_jo0).cast())
+  } else {
+    None
+  }
 }
 
 ///|

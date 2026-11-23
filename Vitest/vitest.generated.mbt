@@ -130,19 +130,11 @@ pub type VitestName
 
 ///|
 #external
-pub type VitestOption
-
-///|
-#external
 pub type VitestOptions
 
 ///|
 #external
 pub type VitestRecordArtifactOut
-
-///|
-#external
-pub type VitestResult
 
 ///|
 #external
@@ -327,7 +319,7 @@ pub fn[E, R] after_all(
       ffi_after_all_run(
         @ffi.js(fn_),
         match timeout {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -346,7 +338,7 @@ pub fn[E, R] after_each(
       ffi_after_each_run(
         @ffi.js(fn_),
         match timeout {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -365,7 +357,7 @@ pub fn[E, R] around_all(
       ffi_around_all_run(
         @ffi.js(fn_),
         match timeout {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -384,7 +376,7 @@ pub fn[E, R] around_each(
       ffi_around_each_run(
         @ffi.js(fn_),
         match timeout {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -403,7 +395,7 @@ pub fn[E, R] on_test_failed(
       ffi_on_test_failed_run(
         @ffi.js(fn_),
         match timeout {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -422,7 +414,7 @@ pub fn[E, R] on_test_finished(
       ffi_on_test_finished_run(
         @ffi.js(fn_),
         match timeout {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -451,7 +443,7 @@ pub fn[E, R] assert_(
       ffi_assert__run(
         @ffi.js(expression),
         match message {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -476,7 +468,7 @@ pub fn[E, R] create_expect(
     @ffi.ffi_promise(fn() {
       ffi_create_expect_run(
         match test_ {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -496,11 +488,11 @@ pub fn[E, R] describe(
       ffi_describe_run(
         @ffi.js(name),
         match fn_ {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -519,7 +511,7 @@ pub fn[E, R] expect(
       ffi_expect_run(
         @ffi.js(val),
         match message {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -568,11 +560,11 @@ pub fn[E, R] suite(
       ffi_suite_run(
         @ffi.js(name),
         match fn_ {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -592,11 +584,11 @@ pub fn[E, R] test_(
       ffi_test__run(
         @ffi.js(name),
         match fn_ {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -623,7 +615,7 @@ pub fn[E, R] before_all(
       ffi_before_all_run(
         @ffi.js(fn_),
         match timeout {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -642,7 +634,7 @@ pub fn[E, R] before_each(
       ffi_before_each_run(
         @ffi.js(fn_),
         match timeout {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -663,7 +655,7 @@ pub fn[E, R] effect(
         @ffi.js(name),
         @ffi.js(self_),
         match timeout {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -684,7 +676,7 @@ pub fn[E, R] live(
         @ffi.js(name),
         @ffi.js(self_),
         match timeout {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -703,7 +695,7 @@ pub fn[E, R] layer(
       ffi_layer_run(
         @ffi.js(layer),
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -748,7 +740,7 @@ pub fn[E, R] prop(
         @ffi.js(arbitraries),
         @ffi.js(self_),
         match timeout {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -768,11 +760,11 @@ pub fn[E, R] it(
       ffi_it_run(
         @ffi.js(name),
         match fn_ {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )

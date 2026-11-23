@@ -162,7 +162,7 @@ pub fn[E, R] AmazonBedrockClient::converse(
     ffi_svc_amazon_bedrock_client_converse(
       @ffi.js(self),
       match request {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -178,7 +178,7 @@ pub fn AmazonBedrockClient::converse_stream(
   ffi_svc_amazon_bedrock_client_converse_stream(
     @ffi.js(self),
     match request {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -235,7 +235,7 @@ pub fn[E, RIn : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_amazon_bedrock_client_layer_config_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -345,7 +345,7 @@ pub fn[E, RIn] amazon_bedrock_language_model_model(
     ffi_amazon_bedrock_language_model_model_load(
       @ffi.js(model),
       match config {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -362,7 +362,7 @@ pub fn[E, R] amazon_bedrock_language_model_make(
       @ffi.ffi_promise(fn() {
         ffi_amazon_bedrock_language_model_make_run(
           match args_0 {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -380,7 +380,7 @@ pub fn[E, RIn] amazon_bedrock_language_model_layer(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_amazon_bedrock_language_model_layer_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -399,7 +399,7 @@ pub fn[E, R] amazon_bedrock_language_model_with_config_override(
         ffi_amazon_bedrock_language_model_with_config_override_run(
           @ffi.js(self_),
           match overrides {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )

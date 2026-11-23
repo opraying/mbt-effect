@@ -114,7 +114,7 @@ extern "js" fn ffi_proxy_server_layer_rpc_handlers(
 pub fn durable_queue_make(options? : DurableQueueOptions) -> DurableQueue {
   ffi_durable_queue_make(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -134,7 +134,7 @@ pub fn[E, R : HasWorkflowEngine] durable_queue_process(
       @ffi.js(self_),
       @ffi.js(payload),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -155,7 +155,7 @@ pub fn[E, R : HasWorkflowEngine] durable_queue_make_worker(
       @ffi.js(self_),
       @ffi.js(f),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -176,7 +176,7 @@ pub fn[E, RIn : HasWorkflowEngine] durable_queue_worker(
       @ffi.js(self_),
       @ffi.js(f),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -192,7 +192,7 @@ pub fn proxy_to_rpc_group(
   ffi_proxy_to_rpc_group(
     @ffi.js(workflows),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -237,7 +237,7 @@ pub fn[E, RIn : HasWorkflowEngine] proxy_server_layer_rpc_handlers(
     ffi_proxy_server_layer_rpc_handlers(
       @ffi.js(workflows),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),

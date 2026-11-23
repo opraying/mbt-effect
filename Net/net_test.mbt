@@ -64,3 +64,19 @@ test "Net: IpNetwork CIDR, Dns helpers, and Effect.run_sync" {
   )
   assert_eq(eff.run_sync(), "10.0.0.1")
 }
+
+///|
+test "Net: dns_name_server_from_string returns native Result[InetAddress, NetAddressError]" {
+  let ok_res = @Net.dns_name_server_from_string("8.8.8.8")
+  let formatted = match ok_res {
+    Ok(inet) => @Net.address_format_inet(inet)
+    Err(_) => "err"
+  }
+  assert_eq(formatted, "8.8.8.8:53")
+
+  let bad_res = @Net.dns_name_server_from_string("not-a-valid-ip")
+  match bad_res {
+    Ok(_) => abort("expected invalid IP error")
+    Err(e) => assert_true(@Effect.tag_of(e) is Some(_))
+  }
+}

@@ -809,7 +809,7 @@ pub fn[E, R] ClickhouseClient::insert_query(
     ffi_svc_clickhouse_client_insert_query(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -844,7 +844,7 @@ pub fn[E, R] ClickhouseClient::with_clickhouse_settings(
       @ffi.js(self),
       @ffi.js(effect),
       match settings {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -863,7 +863,7 @@ pub fn[E, R] ClickhouseClient::unsafe_(
       @ffi.js(self),
       @ffi.js(sql),
       match params {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -908,7 +908,7 @@ pub fn ClickhouseClient::update(
     @ffi.js(self),
     @ffi.js(value),
     match omit {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -967,11 +967,11 @@ pub fn ClickhouseClient::join(
     @ffi.js(self),
     @ffi.js(literal),
     match add_parens {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match fallback {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -995,7 +995,7 @@ pub fn ClickhouseClient::on_dialect_or_else(
   ffi_svc_clickhouse_client_on_dialect_or_else(
     @ffi.js(self),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1129,7 +1129,7 @@ pub fn ClientMethod::index_of(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1146,7 +1146,7 @@ pub fn ClientMethod::last_index_of(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1203,11 +1203,11 @@ pub fn ClientMethod::slice(
   ffi_svc_client_method_slice(
     @ffi.js(self),
     match start {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match end {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1224,7 +1224,7 @@ pub fn ClientMethod::split(
     @ffi.js(self),
     @ffi.js(separator),
     match limit {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1241,7 +1241,7 @@ pub fn ClientMethod::substring(
     @ffi.js(self),
     @ffi.js(start),
     match end {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1262,7 +1262,7 @@ pub fn ClientMethod::to_locale_lower_case(
   ffi_svc_client_method_to_locale_lower_case(
     @ffi.js(self),
     match locales {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1283,7 +1283,7 @@ pub fn ClientMethod::to_locale_upper_case(
   ffi_svc_client_method_to_locale_upper_case(
     @ffi.js(self),
     match locales {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1306,7 +1306,7 @@ pub fn ClientMethod::substr(
     @ffi.js(self),
     @ffi.js(from),
     match length {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1335,7 +1335,7 @@ pub fn ClientMethod::includes(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1352,7 +1352,7 @@ pub fn ClientMethod::ends_with(
     @ffi.js(self),
     @ffi.js(search_string),
     match end_position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1381,7 +1381,7 @@ pub fn ClientMethod::starts_with(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1484,7 +1484,7 @@ pub fn ClientMethod::pad_start(
     @ffi.js(self),
     @ffi.js(target_length),
     match pad_string {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1501,7 +1501,7 @@ pub fn ClientMethod::pad_end(
     @ffi.js(self),
     @ffi.js(target_length),
     match pad_string {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1663,7 +1663,7 @@ pub fn[E, RIn] clickhouse_client_layer_config(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_clickhouse_client_layer_config_load(
       match config {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -1689,7 +1689,7 @@ pub fn[E, R] clickhouse_client_make_compiler(
     @ffi.ffi_promise(fn() {
       ffi_clickhouse_client_make_compiler_run(
         match transform {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -1706,7 +1706,7 @@ pub fn[E, R] clickhouse_migrator_make(
     @ffi.ffi_promise(fn() {
       ffi_clickhouse_migrator_make_run(
         match p_0 {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )

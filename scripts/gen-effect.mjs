@@ -264,11 +264,48 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       if (unionParts.includes("Date") && unionParts.includes("number")) return { mbt: "Double" }
     }
 
+    const mOpt = /^(?:Option\.)?Option<([\s\S]+)>$/.exec(s)
+    if (mOpt) {
+      const inner = mapCoreType(mOpt[1].trim(), pos, `${fallbackHint}Value`)
+      if (!inner) return undefined
+      return {
+        mbt: `${inner.mbt}?`,
+        isEffectOption: true,
+        needsConversion: true,
+        innerMapped: inner,
+      }
+    }
+    const mRes = /^(?:Result\.)?Result<([\s\S]+)>$/.exec(s)
+    if (mRes) {
+      const parts = splitTop(mRes[1], ",")
+      if (parts.length === 1 || parts.length === 2) {
+        const okMapped = mapCoreType(parts[0].trim(), pos, `${fallbackHint}Ok`)
+        const errRaw = parts.length === 2 ? parts[1].trim() : "never"
+        const errMapped = errRaw === "never"
+          ? { mbt: `${effPfx}NoError` }
+          : mapCoreType(errRaw, pos, `${fallbackHint}Error`)
+        if (okMapped && errMapped) {
+          return {
+            mbt: `Result[${okMapped.mbt}, ${errMapped.mbt}]`,
+            isEffectResult: true,
+            needsConversion: true,
+            okMapped,
+            errMapped,
+          }
+        }
+      }
+    }
+
     const mArr = /^(?:ReadonlyArray|Array)<([\s\S]+)>$/.exec(s)
     if (mArr) {
       const inner = mapCoreType(mArr[1].trim(), pos, `${fallbackHint}Item`)
       if (!inner) return undefined
-      return { mbt: `Array[${inner.mbt}]`, isArray: true }
+      return {
+        mbt: `Array[${inner.mbt}]`,
+        isArray: true,
+        innerMapped: inner,
+        needsConversion: Boolean(inner.needsConversion),
+      }
     }
     const mRed = /^Redacted(?:<|\.)(?:[\w.]*\.)?Redacted<([\s\S]+)>$|^Redacted<([\s\S]+)>$/.exec(s)
     if (mRed) {
@@ -295,7 +332,40 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     const base = mapCoreType(inner, pos, fallbackHandleHint)
     if (!base) return undefined
     if (optional && (base.mbt === "Double" || base.mbt === "Int64")) return base
-    return optional ? { ...base, mbt: `${base.mbt}?`, optional: true } : base
+    return optional ? { ...base, mbt: `${base.mbt}?`, optional: true, baseMapped: base } : base
+  }
+
+  const toJsExpr = (mbtExpr, mapped, depth = 0) => {
+    if (!mapped || !mapped.needsConversion) {
+      if (mapped?.isArray) {
+        return `@ffi.js(FixedArray::from_array(${mbtExpr}.map(fn(_av${depth}) { @ffi.js(_av${depth}) })))`
+      }
+      return `@ffi.js(${mbtExpr})`
+    }
+    if (mapped.isEffectOption) {
+      return `match ${mbtExpr} { Some(_ov${depth}) => @ffi.ffi_option_some(${toJsExpr(`_ov${depth}`, mapped.innerMapped, depth + 1)}); None => @ffi.ffi_option_none() }`
+    }
+    if (mapped.isEffectResult) {
+      return `match ${mbtExpr} { Ok(_rv${depth}) => @ffi.ffi_result_succeed(${toJsExpr(`_rv${depth}`, mapped.okMapped, depth + 1)}); Err(_re${depth}) => @ffi.ffi_result_fail(${toJsExpr(`_re${depth}`, mapped.errMapped, depth + 1)}) }`
+    }
+    if (mapped.isArray) {
+      return `@ffi.js(FixedArray::from_array(${mbtExpr}.map(fn(_av${depth}) { ${toJsExpr(`_av${depth}`, mapped.innerMapped, depth + 1)} })))`
+    }
+    return `@ffi.js(${mbtExpr})`
+  }
+
+  const fromJsExpr = (jsExpr, mapped, depth = 0) => {
+    if (!mapped || mapped.mbt === "Unit") return `ignore(${jsExpr})`
+    if (mapped.isEffectOption) {
+      return `{ let _jo${depth} = ${jsExpr}; if @ffi.ffi_option_is_some(_jo${depth}) { Some(${fromJsExpr(`@ffi.ffi_option_value(_jo${depth})`, mapped.innerMapped, depth + 1)}) } else { None } }`
+    }
+    if (mapped.isEffectResult) {
+      return `{ let _jr${depth} = ${jsExpr}; if @ffi.ffi_result_is_ok(_jr${depth}) { Ok(${fromJsExpr(`@ffi.ffi_result_ok(_jr${depth})`, mapped.okMapped, depth + 1)}) } else { Err(${fromJsExpr(`@ffi.ffi_result_err(_jr${depth})`, mapped.errMapped, depth + 1)}) } }`
+    }
+    if (mapped.isArray && mapped.needsConversion) {
+      return `{ let _ja${depth} : FixedArray[@ffi.Js] = (${jsExpr}).cast(); Array::from_fixed_array(_ja${depth}).map(fn(_jx${depth}) { ${fromJsExpr(`_jx${depth}`, mapped.innerMapped, depth + 1)} }) }`
+    }
+    return `(${jsExpr}).cast()`
   }
 
   const buildParams = (params, modShort) => {
@@ -331,20 +401,25 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           callExprs.push(`@ffi.js(${pn}.to_duration())`)
         }
       } else if (p.optional) {
-        mbtParams.push(`${pn}? : ${mapped.mbt.replace(/\?$/, "")}`)
+        const optBase = mapped.baseMapped ?? mapped
+        mbtParams.push(`${pn}? : ${optBase.mbt}`)
         ffiParams.push(`${pn} : @ffi.Js`)
         jsArgNames.push(rawJsName)
-        callExprs.push(`match ${pn} { Some(v) => @ffi.js(v); None => @ffi.ffi_undefined() }`)
+        callExprs.push(`match ${pn} { Some(_pv) => ${toJsExpr("_pv", optBase)}; None => @ffi.ffi_undefined() }`)
       } else if (mapped.isArray) {
         mbtParams.push(`${pn} : ${mapped.mbt}`)
         ffiParams.push(`${pn} : FixedArray[@ffi.Js]`)
         jsArgNames.push(rawJsName)
-        callExprs.push(`FixedArray::from_array(${pn}.map(fn(x) { @ffi.js(x) }))`)
+        callExprs.push(
+          mapped.needsConversion
+            ? `FixedArray::from_array(${pn}.map(fn(_av0) { ${toJsExpr("_av0", mapped.innerMapped, 1)} }))`
+            : `FixedArray::from_array(${pn}.map(fn(x) { @ffi.js(x) }))`,
+        )
       } else {
         mbtParams.push(`${pn} : ${mapped.mbt}`)
         ffiParams.push(`${pn} : @ffi.Js`)
         jsArgNames.push(rawJsName)
-        callExprs.push(`@ffi.js(${pn})`)
+        callExprs.push(toJsExpr(pn, mapped))
       }
     }
     return { mbtParams, ffiParams, jsArgNames, callExprs, durTparams }
@@ -493,14 +568,18 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         usedFnNames.add(methodKey)
         ffiBlocks.push(`extern "js" fn ${ffiName}(${allFfiParams.join(", ")}) -> @ffi.Js =\n  #| (${allJsArgs.join(", ")}) => self_.${m.name}(${jsArgNames.join(", ")})`)
         if (m.returnShape?.kind === "effect") {
-          const retA = mapType(m.returnShape.a ?? "unknown", "out", `${svcName}${pascal(m.name)}Result`)?.mbt ?? mapUnknown(`${svcName}Result`).mbt
+          const retAMapped = mapType(m.returnShape.a ?? "unknown", "out", `${svcName}${pascal(m.name)}Result`) ?? mapUnknown(`${svcName}Result`)
           const { reqConstraint, capLines } = collectReqs(m.returnShape.r, "R")
           const tparams = ["E", reqConstraint, ...durTparams]
-          pubBlocks.push(`/// \`${svcName}.${m.name}\`${m.doc ? `: ${m.doc}` : "."}\npub fn[${tparams.join(", ")}] ${methodKey}(${allMbtParams.join(", ")}) -> ${effPfx}Effect[${retA}, E, R] {\n${capLines}  ${effPfx}unsafe_from_js(${ffiName}(${allCalls.join(", ")}))\n}`)
+          const rawEff = `${ffiName}(${allCalls.join(", ")})`
+          const wrappedEff = retAMapped.needsConversion
+            ? `@ffi.ffi_map(${rawEff}, fn(_ev) { let _ec : ${retAMapped.mbt} = ${fromJsExpr("_ev", retAMapped)}; @ffi.js(_ec) })`
+            : rawEff
+          pubBlocks.push(`/// \`${svcName}.${m.name}\`${m.doc ? `: ${m.doc}` : "."}\npub fn[${tparams.join(", ")}] ${methodKey}(${allMbtParams.join(", ")}) -> ${effPfx}Effect[${retAMapped.mbt}, E, R] {\n${capLines}  ${effPfx}unsafe_from_js(${wrappedEff})\n}`)
         } else {
           const retMapped = mapType(m.returnType ?? "void", "out", `${svcName}${pascal(m.name)}Out`) ?? mapUnknown(`${svcName}Out`)
           const tp = durTparams.length ? `[${durTparams.join(", ")}]` : ""
-          const bodyCall = retMapped.mbt === "Unit" ? `ignore(${ffiName}(${allCalls.join(", ")}))` : `${ffiName}(${allCalls.join(", ")}).cast()`
+          const bodyCall = fromJsExpr(`${ffiName}(${allCalls.join(", ")})`, retMapped)
           pubBlocks.push(`/// \`${svcName}.${m.name}\`${m.doc ? `: ${m.doc}` : "."}\npub fn${tp} ${methodKey}(${allMbtParams.join(", ")}) -> ${retMapped.mbt} {\n  ${bodyCall}\n}`)
         }
       }
@@ -550,16 +629,24 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         const { mbtParams, ffiParams, jsArgNames, callExprs, durTparams } = bp
         const fnName = allocFnName(modSpec, exp.name)
         const ffiName = allocFfiName(`ffi_${fnName}`)
-        const retA = mapType(exp.returnShape.a ?? "unknown", "out", `${modShort}${pascal(exp.name)}Result`)?.mbt ?? mapUnknown(`${modShort}Result`).mbt
+        const retAMapped = mapType(exp.returnShape.a ?? "unknown", "out", `${modShort}${pascal(exp.name)}Result`) ?? mapUnknown(`${modShort}Result`)
         const { reqConstraint, capLines } = collectReqs(exp.returnShape.r, "R")
         const tparams = ["E", reqConstraint, ...durTparams]
 
         if (isAtEffectPkg) {
           ffiBlocks.push(`extern "js" fn ${ffiName}_run(${ffiParams.join(", ")}) -> @ffi.Js =\n  #| (${jsArgNames.join(", ")}) => import("${modSpec}").then((m) => m.${exp.name}(${jsArgNames.join(", ")}))`)
-          pubBlocks.push(`/// \`${modSpec}.${exp.name}\`${exp.doc ? `: ${exp.doc}` : "."}\npub fn[${tparams.join(", ")}] ${fnName}(${mbtParams.join(", ")}) -> ${effPfx}Effect[${retA}, E, R] {\n${capLines}  ${effPfx}unsafe_from_js(@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ${ffiName}_run(${callExprs.join(", ")}) }), fn(eff) { eff }))\n}`)
+          const rawEff = `@ffi.ffi_flat_map(@ffi.ffi_promise(fn() { ${ffiName}_run(${callExprs.join(", ")}) }), fn(eff) { eff })`
+          const wrappedEff = retAMapped.needsConversion
+            ? `@ffi.ffi_map(${rawEff}, fn(_ev) { let _ec : ${retAMapped.mbt} = ${fromJsExpr("_ev", retAMapped)}; @ffi.js(_ec) })`
+            : rawEff
+          pubBlocks.push(`/// \`${modSpec}.${exp.name}\`${exp.doc ? `: ${exp.doc}` : "."}\npub fn[${tparams.join(", ")}] ${fnName}(${mbtParams.join(", ")}) -> ${effPfx}Effect[${retAMapped.mbt}, E, R] {\n${capLines}  ${effPfx}unsafe_from_js(${wrappedEff})\n}`)
         } else {
           ffiBlocks.push(`#module("${modSpec}")\nextern "js" fn ${ffiName}(${ffiParams.join(", ")}) -> @ffi.Js = "${exp.name}"`)
-          pubBlocks.push(`/// \`${modSpec}.${exp.name}\`${exp.doc ? `: ${exp.doc}` : "."}\npub fn[${tparams.join(", ")}] ${fnName}(${mbtParams.join(", ")}) -> ${effPfx}Effect[${retA}, E, R] {\n${capLines}  ${effPfx}unsafe_from_js(${ffiName}(${callExprs.join(", ")}))\n}`)
+          const rawEff = `${ffiName}(${callExprs.join(", ")})`
+          const wrappedEff = retAMapped.needsConversion
+            ? `@ffi.ffi_map(${rawEff}, fn(_ev) { let _ec : ${retAMapped.mbt} = ${fromJsExpr("_ev", retAMapped)}; @ffi.js(_ec) })`
+            : rawEff
+          pubBlocks.push(`/// \`${modSpec}.${exp.name}\`${exp.doc ? `: ${exp.doc}` : "."}\npub fn[${tparams.join(", ")}] ${fnName}(${mbtParams.join(", ")}) -> ${effPfx}Effect[${retAMapped.mbt}, E, R] {\n${capLines}  ${effPfx}unsafe_from_js(${wrappedEff})\n}`)
         }
       } else if (exp.kind === "fn") {
         const bp = buildParams(exp.params, modShort)
@@ -573,11 +660,15 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         if (isAtEffectPkg) {
           const tparams = ["E", "R", ...durTparams]
           ffiBlocks.push(`extern "js" fn ${ffiName}_run(${ffiParams.join(", ")}) -> @ffi.Js =\n  #| (${jsArgNames.join(", ")}) => import("${modSpec}").then((m) => m.${exp.name}(${jsArgNames.join(", ")}))`)
-          pubBlocks.push(`/// \`${modSpec}.${exp.name}\`${exp.doc ? `: ${exp.doc}` : "."}\npub fn[${tparams.join(", ")}] ${fnName}(${mbtParams.join(", ")}) -> ${effPfx}Effect[${retMapped.mbt}, E, R] {\n  ${effPfx}unsafe_from_js(@ffi.ffi_promise(fn() { ${ffiName}_run(${callExprs.join(", ")}) }))\n}`)
+          const rawEff = `@ffi.ffi_promise(fn() { ${ffiName}_run(${callExprs.join(", ")}) })`
+          const wrappedEff = retMapped.needsConversion
+            ? `@ffi.ffi_map(${rawEff}, fn(_ev) { let _ec : ${retMapped.mbt} = ${fromJsExpr("_ev", retMapped)}; @ffi.js(_ec) })`
+            : rawEff
+          pubBlocks.push(`/// \`${modSpec}.${exp.name}\`${exp.doc ? `: ${exp.doc}` : "."}\npub fn[${tparams.join(", ")}] ${fnName}(${mbtParams.join(", ")}) -> ${effPfx}Effect[${retMapped.mbt}, E, R] {\n  ${effPfx}unsafe_from_js(${wrappedEff})\n}`)
         } else {
           const tp = durTparams.length ? `[${durTparams.join(", ")}]` : ""
           ffiBlocks.push(`#module("${modSpec}")\nextern "js" fn ${ffiName}(${ffiParams.join(", ")}) -> @ffi.Js = "${exp.name}"`)
-          const bodyCall = retMapped.mbt === "Unit" ? `ignore(${ffiName}(${callExprs.join(", ")}))` : `${ffiName}(${callExprs.join(", ")}).cast()`
+          const bodyCall = fromJsExpr(`${ffiName}(${callExprs.join(", ")})`, retMapped)
           pubBlocks.push(`/// \`${modSpec}.${exp.name}\`${exp.doc ? `: ${exp.doc}` : "."}\npub fn${tp} ${fnName}(${mbtParams.join(", ")}) -> ${retMapped.mbt} {\n  ${bodyCall}\n}`)
         }
       }

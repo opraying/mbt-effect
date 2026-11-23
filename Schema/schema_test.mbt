@@ -294,4 +294,22 @@ test "json, int64 bounds, bytes_base64, bytes_hex, tuple4, and sync/json helpers
   assert_eq(@Schema.int().is_valid(4.2), false)
   assert_eq(@Schema.int().decode_option(42), Some(42))
   assert_eq(@Schema.int().decode_option("nope"), None)
+
+  // 6. tagged_struct0 & tagged_struct2
+  let unit_tag = @Schema.tagged_struct0("Ping", Ping)
+  assert_eq(unit_tag.encode_json_sync(Ping), "{\"_tag\":\"Ping\"}")
+  assert_true(unit_tag.decode_json_sync("{\"_tag\":\"Ping\"}") is Ping)
+  let point_tagged = @Schema.tagged_struct2(
+    "UserTag",
+    fn(id, name) { User::{ id, name, score: None, } },
+    @Schema.field("id", @Schema.int(), u => u.id),
+    @Schema.field("name", @Schema.string(), u => u.name),
+  )
+  let pt_json = point_tagged.encode_json_sync({
+    id: 3,
+    name: "Lin",
+    score: None,
+  })
+  assert_eq(pt_json, "{\"_tag\":\"UserTag\",\"id\":3,\"name\":\"Lin\"}")
+  assert_eq(point_tagged.decode_json_sync(pt_json).name, "Lin")
 }

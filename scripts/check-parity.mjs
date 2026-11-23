@@ -477,28 +477,40 @@ const SEMANTIC_EQUIV = {
     logTrace: "@Observe.log_trace",
     retry: ["Effect::retry_n", "@Schedule.retry", "@Schedule.retry_times"],
     repeat: ["Effect::repeat_n", "@Schedule.repeat"],
+    match: "Effect::match_",
+    fromOption: ["from_option", "from_some"],
+    gen: ["gen", "option_gen", "result_gen"],
   },
   "effect/Layer": {
     mergeAll: ["Layer::merge2", "Layer::merge3", "Layer::merge4", "Layer::merge5"],
     merge: "Layer::merge2",
-    unwrap: "Layer::unsafe_from_promise",
-    catch: "Layer::map_error",
+    unwrap: ["Layer::unwrap", "Layer::unsafe_from_promise"],
+    catch: ["Layer::catch_", "Layer::map_error"],
+    makeMemoMap: "MemoMap::make",
+    makeMemoMapUnsafe: "MemoMap::make_unsafe",
+    forkMemoMap: "MemoMap::fork",
   },
   "effect/Scope": {
     addFinalizer: "add_finalizer",
     use: ["scoped", "Effect::scoped"],
   },
   "effect/Exit": {
-    succeed: "Exit::Success",
-    fail: "Exit::Failure",
-    failCause: "Exit::Failure",
-    die: "Cause::Die",
+    succeed: ["Exit::succeed", "Exit::Success"],
+    fail: ["Exit::fail", "Exit::Failure"],
+    failCause: ["Exit::fail_cause", "Exit::Failure"],
+    die: ["Exit::die", "Cause::Die"],
     interrupt: "Cause::Interrupt",
+    match: "Exit::match_",
   },
   "effect/Cause": {
     fail: "Cause::Fail",
     die: "Cause::Die",
     interrupt: "Cause::Interrupt",
+    findErrorOption: "Cause::failure_option",
+    findDefect: "Cause::die_option",
+    hasFails: "Cause::is_fail",
+    hasDies: "Cause::is_die",
+    hasInterrupts: "Cause::is_interrupted",
   },
   "effect/Context": {
     Service: "ServiceTag",
@@ -1374,7 +1386,7 @@ const totalNativeMembers = moduleReports.reduce((s, r) => s + r.nativeMbt.length
 const totalUnboundMembers = moduleReports.reduce((s, r) => s + r.unbound.length, 0)
 const totalActionable = totalBoundMembers + totalNativeMembers + totalUnboundMembers
 const totalMbtPubFns = [...mbtCountsByPkg.values()].reduce((a, b) => a + b, 0)
-const MIN_BOUND_RATCHET = 2100
+const MIN_BOUND_RATCHET = 2200
 
 // Audit all 24 official @effect/* packages via tsrs IR (no runtime import() of optional peers).
 const ir = await loadTsrsIR()

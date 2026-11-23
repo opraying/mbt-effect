@@ -1016,7 +1016,7 @@ pub fn CurrentXHRResponseType::index_of(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1033,7 +1033,7 @@ pub fn CurrentXHRResponseType::last_index_of(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1090,11 +1090,11 @@ pub fn CurrentXHRResponseType::slice(
   ffi_svc_current_xhr_response_type_slice(
     @ffi.js(self),
     match start {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match end {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1111,7 +1111,7 @@ pub fn CurrentXHRResponseType::split(
     @ffi.js(self),
     @ffi.js(separator),
     match limit {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1128,7 +1128,7 @@ pub fn CurrentXHRResponseType::substring(
     @ffi.js(self),
     @ffi.js(start),
     match end {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1151,7 +1151,7 @@ pub fn CurrentXHRResponseType::to_locale_lower_case(
   ffi_svc_current_xhr_response_type_to_locale_lower_case(
     @ffi.js(self),
     match locales {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1174,7 +1174,7 @@ pub fn CurrentXHRResponseType::to_locale_upper_case(
   ffi_svc_current_xhr_response_type_to_locale_upper_case(
     @ffi.js(self),
     match locales {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1197,7 +1197,7 @@ pub fn CurrentXHRResponseType::substr(
     @ffi.js(self),
     @ffi.js(from),
     match length {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1231,7 +1231,7 @@ pub fn CurrentXHRResponseType::includes(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1248,7 +1248,7 @@ pub fn CurrentXHRResponseType::ends_with(
     @ffi.js(self),
     @ffi.js(search_string),
     match end_position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1283,7 +1283,7 @@ pub fn CurrentXHRResponseType::starts_with(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1398,7 +1398,7 @@ pub fn CurrentXHRResponseType::pad_start(
     @ffi.js(self),
     @ffi.js(target_length),
     match pad_string {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1415,7 +1415,7 @@ pub fn CurrentXHRResponseType::pad_end(
     @ffi.js(self),
     @ffi.js(target_length),
     match pad_string {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1601,7 +1601,7 @@ pub fn[E, RIn] key_value_store_layer_indexed_db(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_key_value_store_layer_indexed_db_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -1616,7 +1616,7 @@ pub fn[E, RIn] persistence_layer_backing_indexed_db(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_persistence_layer_backing_indexed_db_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -1631,7 +1631,7 @@ pub fn[E, RIn] persistence_layer_indexed_db(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_persistence_layer_indexed_db_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -1649,7 +1649,7 @@ pub fn[E, R] runtime_run_main(
       ffi_runtime_run_main_run(
         @ffi.js(effect),
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -1667,7 +1667,7 @@ pub fn[E, RIn] socket_layer_web_socket(
     ffi_socket_layer_web_socket_load(
       @ffi.js(url),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -1695,7 +1695,7 @@ pub fn[E, R] stream_from_event_listener_window(
       ffi_stream_from_event_listener_window_run(
         @ffi.js(type_),
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -1714,7 +1714,7 @@ pub fn[E, R] stream_from_event_listener_document(
       ffi_stream_from_event_listener_document_run(
         @ffi.js(type_),
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -1887,7 +1887,7 @@ pub fn[E, R] Geolocation::get_current_position(
     ffi_svc_geolocation_get_current_position(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1903,7 +1903,7 @@ pub fn Geolocation::watch_position(
   ffi_svc_geolocation_watch_position(
     @ffi.js(self),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1924,7 +1924,7 @@ pub fn[E, R] geolocation_watch_position(
     @ffi.ffi_promise(fn() {
       ffi_geolocation_watch_position_run(
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -2109,7 +2109,7 @@ pub fn IndexedDbTransaction::add_event_listener(
       @ffi.js(type_),
       @ffi.js(listener),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2130,7 +2130,7 @@ pub fn IndexedDbTransaction::remove_event_listener(
       @ffi.js(type_),
       @ffi.js(listener),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -2155,7 +2155,7 @@ pub fn[E, R] indexed_db_query_builder_make(
     @ffi.ffi_promise(fn() {
       ffi_indexed_db_query_builder_make_run(
         match p_0 {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -2172,7 +2172,7 @@ pub fn[E, R] indexed_db_table_make(
     @ffi.ffi_promise(fn() {
       ffi_indexed_db_table_make_run(
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )

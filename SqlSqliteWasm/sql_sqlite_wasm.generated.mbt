@@ -723,7 +723,7 @@ pub fn[E, R] SqliteClient::unsafe_(
       @ffi.js(self),
       @ffi.js(sql),
       match params {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -765,7 +765,7 @@ pub fn SqliteClient::update(
     @ffi.js(self),
     @ffi.js(value),
     match omit {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -810,11 +810,11 @@ pub fn SqliteClient::join(
     @ffi.js(self),
     @ffi.js(literal),
     match add_parens {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match fallback {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -838,7 +838,7 @@ pub fn SqliteClient::on_dialect_or_else(
   ffi_svc_sqlite_client_on_dialect_or_else(
     @ffi.js(self),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -957,7 +957,7 @@ pub fn Transferables::join(self : Transferables, separator? : String) -> String 
   ffi_svc_transferables_join(
     @ffi.js(self),
     match separator {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -973,11 +973,11 @@ pub fn Transferables::slice(
   ffi_svc_transferables_slice(
     @ffi.js(self),
     match start {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match end {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -994,7 +994,7 @@ pub fn Transferables::index_of(
     @ffi.js(self),
     @ffi.js(search_element),
     match from_index {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1011,7 +1011,7 @@ pub fn Transferables::last_index_of(
     @ffi.js(self),
     @ffi.js(search_element),
     match from_index {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1172,7 +1172,7 @@ pub fn Transferables::includes(
     @ffi.js(self),
     @ffi.js(search_element),
     match from_index {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1189,7 +1189,7 @@ pub fn Transferables::flat_map(
     @ffi.js(self),
     @ffi.js(callback),
     match this_arg {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1204,7 +1204,7 @@ pub fn Transferables::flat(
   ffi_svc_transferables_flat(
     @ffi.js(self),
     match depth {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1261,7 +1261,7 @@ pub fn Transferables::to_sorted(
   ffi_svc_transferables_to_sorted(
     @ffi.js(self),
     match compare_fn {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1329,7 +1329,7 @@ pub fn[E, RIn] sqlite_client_layer_memory_config(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_sqlite_client_layer_memory_config_load(
       match config {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -1364,7 +1364,7 @@ pub fn[E, RIn] sqlite_client_layer_config(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_sqlite_client_layer_config_load(
       match config {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -1380,7 +1380,7 @@ pub fn[E, R] sqlite_migrator_make(
     @ffi.ffi_promise(fn() {
       ffi_sqlite_migrator_make_run(
         match p_0 {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )

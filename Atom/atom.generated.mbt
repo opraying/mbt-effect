@@ -75,7 +75,7 @@ pub fn hydration_dehydrate(
   ffi_hydration_dehydrate(
     @ffi.js(registry),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()

@@ -1811,7 +1811,7 @@ pub fn Summary::index_of(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1828,7 +1828,7 @@ pub fn Summary::last_index_of(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1875,11 +1875,11 @@ pub fn Summary::slice(self : Summary, start? : Int32, end? : Int32) -> String {
   ffi_svc_summary_slice(
     @ffi.js(self),
     match start {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match end {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1896,7 +1896,7 @@ pub fn Summary::split(
     @ffi.js(self),
     @ffi.js(separator),
     match limit {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1913,7 +1913,7 @@ pub fn Summary::substring(
     @ffi.js(self),
     @ffi.js(start),
     match end {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1934,7 +1934,7 @@ pub fn Summary::to_locale_lower_case(
   ffi_svc_summary_to_locale_lower_case(
     @ffi.js(self),
     match locales {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1955,7 +1955,7 @@ pub fn Summary::to_locale_upper_case(
   ffi_svc_summary_to_locale_upper_case(
     @ffi.js(self),
     match locales {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1974,7 +1974,7 @@ pub fn Summary::substr(self : Summary, from : Int32, length? : Int32) -> String 
     @ffi.js(self),
     @ffi.js(from),
     match length {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2003,7 +2003,7 @@ pub fn Summary::includes(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2020,7 +2020,7 @@ pub fn Summary::ends_with(
     @ffi.js(self),
     @ffi.js(search_string),
     match end_position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2049,7 +2049,7 @@ pub fn Summary::starts_with(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2150,7 +2150,7 @@ pub fn Summary::pad_start(
     @ffi.js(self),
     @ffi.js(target_length),
     match pad_string {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2167,7 +2167,7 @@ pub fn Summary::pad_end(
     @ffi.js(self),
     @ffi.js(target_length),
     match pad_string {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2300,7 +2300,7 @@ pub fn Description::index_of(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2317,7 +2317,7 @@ pub fn Description::last_index_of(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2371,11 +2371,11 @@ pub fn Description::slice(
   ffi_svc_description_slice(
     @ffi.js(self),
     match start {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match end {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2392,7 +2392,7 @@ pub fn Description::split(
     @ffi.js(self),
     @ffi.js(separator),
     match limit {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2409,7 +2409,7 @@ pub fn Description::substring(
     @ffi.js(self),
     @ffi.js(start),
     match end {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2430,7 +2430,7 @@ pub fn Description::to_locale_lower_case(
   ffi_svc_description_to_locale_lower_case(
     @ffi.js(self),
     match locales {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2451,7 +2451,7 @@ pub fn Description::to_locale_upper_case(
   ffi_svc_description_to_locale_upper_case(
     @ffi.js(self),
     match locales {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2474,7 +2474,7 @@ pub fn Description::substr(
     @ffi.js(self),
     @ffi.js(from),
     match length {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2503,7 +2503,7 @@ pub fn Description::includes(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2520,7 +2520,7 @@ pub fn Description::ends_with(
     @ffi.js(self),
     @ffi.js(search_string),
     match end_position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2549,7 +2549,7 @@ pub fn Description::starts_with(
     @ffi.js(self),
     @ffi.js(search_string),
     match position {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2652,7 +2652,7 @@ pub fn Description::pad_start(
     @ffi.js(self),
     @ffi.js(target_length),
     match pad_string {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2669,7 +2669,7 @@ pub fn Description::pad_end(
     @ffi.js(self),
     @ffi.js(target_length),
     match pad_string {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2789,7 +2789,7 @@ pub fn Tags::join(self : Tags, separator? : String) -> String {
   ffi_svc_tags_join(
     @ffi.js(self),
     match separator {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2801,11 +2801,11 @@ pub fn Tags::slice(self : Tags, start? : Int32, end? : Int32) -> TagsSliceOut {
   ffi_svc_tags_slice(
     @ffi.js(self),
     match start {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match end {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2822,7 +2822,7 @@ pub fn Tags::index_of(
     @ffi.js(self),
     @ffi.js(search_element),
     match from_index {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2839,7 +2839,7 @@ pub fn Tags::last_index_of(
     @ffi.js(self),
     @ffi.js(search_element),
     match from_index {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2970,7 +2970,7 @@ pub fn Tags::includes(
     @ffi.js(self),
     @ffi.js(search_element),
     match from_index {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2987,7 +2987,7 @@ pub fn Tags::flat_map(
     @ffi.js(self),
     @ffi.js(callback),
     match this_arg {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -2999,7 +2999,7 @@ pub fn Tags::flat(self : Tags, depth? : @Schema.Unknown) -> TagsFlatOut {
   ffi_svc_tags_flat(
     @ffi.js(self),
     match depth {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3050,7 +3050,7 @@ pub fn Tags::to_sorted(
   ffi_svc_tags_to_sorted(
     @ffi.js(self),
     match compare_fn {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3115,7 +3115,7 @@ pub fn Examples::join(self : Examples, separator? : String) -> String {
   ffi_svc_examples_join(
     @ffi.js(self),
     match separator {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3131,11 +3131,11 @@ pub fn Examples::slice(
   ffi_svc_examples_slice(
     @ffi.js(self),
     match start {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match end {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3152,7 +3152,7 @@ pub fn Examples::index_of(
     @ffi.js(self),
     @ffi.js(search_element),
     match from_index {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3169,7 +3169,7 @@ pub fn Examples::last_index_of(
     @ffi.js(self),
     @ffi.js(search_element),
     match from_index {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3308,7 +3308,7 @@ pub fn Examples::includes(
     @ffi.js(self),
     @ffi.js(search_element),
     match from_index {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3325,7 +3325,7 @@ pub fn Examples::flat_map(
     @ffi.js(self),
     @ffi.js(callback),
     match this_arg {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3340,7 +3340,7 @@ pub fn Examples::flat(
   ffi_svc_examples_flat(
     @ffi.js(self),
     match depth {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3395,7 +3395,7 @@ pub fn Examples::to_sorted(
   ffi_svc_examples_to_sorted(
     @ffi.js(self),
     match compare_fn {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3536,7 +3536,7 @@ pub fn Errors::join(self : Errors, separator? : String) -> String {
   ffi_svc_errors_join(
     @ffi.js(self),
     match separator {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3552,11 +3552,11 @@ pub fn Errors::slice(
   ffi_svc_errors_slice(
     @ffi.js(self),
     match start {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
     match end {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3573,7 +3573,7 @@ pub fn Errors::index_of(
     @ffi.js(self),
     @ffi.js(search_element),
     match from_index {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3590,7 +3590,7 @@ pub fn Errors::last_index_of(
     @ffi.js(self),
     @ffi.js(search_element),
     match from_index {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3729,7 +3729,7 @@ pub fn Errors::includes(
     @ffi.js(self),
     @ffi.js(search_element),
     match from_index {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3746,7 +3746,7 @@ pub fn Errors::flat_map(
     @ffi.js(self),
     @ffi.js(callback),
     match this_arg {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3758,7 +3758,7 @@ pub fn Errors::flat(self : Errors, depth? : @Schema.Unknown) -> ErrorsFlatOut {
   ffi_svc_errors_flat(
     @ffi.js(self),
     match depth {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3809,7 +3809,7 @@ pub fn Errors::to_sorted(
   ffi_svc_errors_to_sorted(
     @ffi.js(self),
     match compare_fn {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3840,7 +3840,7 @@ pub fn open_rpc_from_rpc_group(
   ffi_open_rpc_from_rpc_group(
     @ffi.js(group),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -3917,7 +3917,7 @@ pub fn[E, R] Protocol::send(
       @ffi.js(client_id),
       @ffi.js(response),
       match transferables {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3953,7 +3953,7 @@ pub fn[E, R : @Effect.HasScope] server_make_no_serialization(
     ffi_server_make_no_serialization(
       @ffi.js(group),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3970,7 +3970,7 @@ pub fn[E, R] server_make(
     ffi_server_make(
       @ffi.js(group),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -3987,7 +3987,7 @@ pub fn[E, RIn] server_layer(
     ffi_server_layer(
       @ffi.js(group),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -4002,7 +4002,7 @@ pub fn[E, RIn] server_layer_http(
   @Effect.unsafe_layer_from_js(
     ffi_server_layer_http(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -4045,7 +4045,7 @@ pub fn[E, R] server_make_protocol_with_http_effect(
   @Effect.unsafe_from_js(
     ffi_server_make_protocol_with_http_effect(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -4060,7 +4060,7 @@ pub fn[E, R] server_make_protocol_http(
   @Effect.unsafe_from_js(
     ffi_server_make_protocol_http(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -4075,7 +4075,7 @@ pub fn[E, RIn] server_layer_protocol_http(
   @Effect.unsafe_layer_from_js(
     ffi_server_layer_protocol_http(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -4094,7 +4094,7 @@ pub fn[E, R : @Effect.HasScope] server_to_http_effect(
     ffi_server_to_http_effect(
       @ffi.js(group),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -4113,7 +4113,7 @@ pub fn[E, R : @Effect.HasScope] server_to_http_effect_websocket(
     ffi_server_to_http_effect_websocket(
       @ffi.js(group),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),

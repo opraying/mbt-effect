@@ -395,7 +395,7 @@ pub fn[E, RIn] middleware_layer_problem_details(
   @Effect.unsafe_layer_from_js(
     ffi_middleware_layer_problem_details(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -423,7 +423,7 @@ pub fn[E, RIn] scalar_layer(
     ffi_scalar_layer(
       @ffi.js(api),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -440,7 +440,7 @@ pub fn[E, RIn] scalar_layer_cdn(
     ffi_scalar_layer_cdn(
       @ffi.js(api),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -474,7 +474,7 @@ pub fn schema_as_problem(
 ) -> HttpApiSchemaAsProblemOut {
   ffi_schema_as_problem(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -485,7 +485,7 @@ pub fn schema_as_problem(
 pub fn schema_stream_sse(options? : HttpApiSchemaOptions) -> StreamSse {
   ffi_schema_stream_sse(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -498,7 +498,7 @@ pub fn schema_stream_uint8_array(
 ) -> StreamUint8Array {
   ffi_schema_stream_uint8_array(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -509,7 +509,7 @@ pub fn schema_stream_uint8_array(
 pub fn schema_stream_ndjson(options? : HttpApiSchemaOptions) -> StreamNdjson {
   ffi_schema_stream_ndjson(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -556,7 +556,7 @@ pub fn schema_encode_to_with_headers(
 pub fn schema_as_multipart(options? : Options) -> HttpApiSchemaAsMultipartOut {
   ffi_schema_as_multipart(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -569,7 +569,7 @@ pub fn schema_as_multipart_stream(
 ) -> HttpApiSchemaAsMultipartStreamOut {
   ffi_schema_as_multipart_stream(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -582,7 +582,7 @@ pub fn schema_as_json(
 ) -> HttpApiSchemaAsJsonOut {
   ffi_schema_as_json(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -595,7 +595,7 @@ pub fn schema_as_form_url_encoded(
 ) -> HttpApiSchemaAsFormUrlEncodedOut {
   ffi_schema_as_form_url_encoded(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -608,7 +608,7 @@ pub fn schema_as_text(
 ) -> HttpApiSchemaAsTextOut {
   ffi_schema_as_text(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -621,7 +621,7 @@ pub fn schema_as_uint8_array(
 ) -> HttpApiSchemaAsUint8ArrayOut {
   ffi_schema_as_uint8_array(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -660,7 +660,7 @@ pub fn security_http(options : HttpApiSecurityOptions) -> HttpApiHttp {
 pub fn security_api_key(options? : HttpApiSecurityOptions) -> ApiKey {
   ffi_security_api_key(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -695,7 +695,7 @@ pub fn[E, RIn] swagger_layer(
     ffi_swagger_layer(
       @ffi.js(api),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -720,7 +720,7 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] test
       @ffi.js(api),
       @ffi.js(group_identifiers),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),

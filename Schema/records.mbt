@@ -976,3 +976,128 @@ pub fn[T, A, B, C, D, E, F] variant6(
     ),
   )
 }
+
+///|
+/// A single tagged unit record `{ _tag }` (`Schema.TaggedStruct(tag, {})`).
+pub fn[T] tagged_struct0(tag : String, value : T) -> Schema[T, Wire] {
+  make_schema(
+    record(
+      ["_tag"],
+      [ffi_literal(tag)],
+      fn(_) { true },
+      fn(_) { @ffi.js(value) },
+      fn(_) { [@ffi.js(tag)] },
+    ),
+  )
+}
+
+///|
+/// A single 1-field tagged record `{ _tag, ... }` (`Schema.TaggedStruct(tag, { a })`).
+pub fn[T, A] tagged_struct1(
+  tag : String,
+  make : (A) -> T,
+  a : Field[T, A],
+) -> Schema[T, Wire] {
+  make_schema(
+    record(
+      ["_tag", a.name],
+      [ffi_literal(tag), a.schema],
+      fn(_) { true },
+      fn(o) { @ffi.js(make((a.read)(ffi_field(o, a.name)))) },
+      fn(t) {
+        let t : T = t.cast()
+        [@ffi.js(tag), (a.write)(t)]
+      },
+    ),
+  )
+}
+
+///|
+/// A single 2-field tagged record `{ _tag, a, b }`.
+pub fn[T, A, B] tagged_struct2(
+  tag : String,
+  make : (A, B) -> T,
+  a : Field[T, A],
+  b : Field[T, B],
+) -> Schema[T, Wire] {
+  make_schema(
+    record(
+      ["_tag", a.name, b.name],
+      [ffi_literal(tag), a.schema, b.schema],
+      fn(_) { true },
+      fn(o) {
+        @ffi.js(
+          make((a.read)(ffi_field(o, a.name)), (b.read)(ffi_field(o, b.name))),
+        )
+      },
+      fn(t) {
+        let t : T = t.cast()
+        [@ffi.js(tag), (a.write)(t), (b.write)(t)]
+      },
+    ),
+  )
+}
+
+///|
+/// A single 3-field tagged record `{ _tag, a, b, c }`.
+pub fn[T, A, B, C] tagged_struct3(
+  tag : String,
+  make : (A, B, C) -> T,
+  a : Field[T, A],
+  b : Field[T, B],
+  c : Field[T, C],
+) -> Schema[T, Wire] {
+  make_schema(
+    record(
+      ["_tag", a.name, b.name, c.name],
+      [ffi_literal(tag), a.schema, b.schema, c.schema],
+      fn(_) { true },
+      fn(o) {
+        @ffi.js(
+          make(
+            (a.read)(ffi_field(o, a.name)),
+            (b.read)(ffi_field(o, b.name)),
+            (c.read)(ffi_field(o, c.name)),
+          ),
+        )
+      },
+      fn(t) {
+        let t : T = t.cast()
+        [@ffi.js(tag), (a.write)(t), (b.write)(t), (c.write)(t)]
+      },
+    ),
+  )
+}
+
+///|
+/// A single 4-field tagged record `{ _tag, a, b, c, d }`.
+pub fn[T, A, B, C, D] tagged_struct4(
+  tag : String,
+  make : (A, B, C, D) -> T,
+  a : Field[T, A],
+  b : Field[T, B],
+  c : Field[T, C],
+  d : Field[T, D],
+) -> Schema[T, Wire] {
+  make_schema(
+    record(
+      ["_tag", a.name, b.name, c.name, d.name],
+      [ffi_literal(tag), a.schema, b.schema, c.schema, d.schema],
+      fn(_) { true },
+      fn(o) {
+        @ffi.js(
+          make(
+            (a.read)(ffi_field(o, a.name)),
+            (b.read)(ffi_field(o, b.name)),
+            (c.read)(ffi_field(o, c.name)),
+            (d.read)(ffi_field(o, d.name)),
+          ),
+        )
+      },
+      fn(t) {
+        let t : T = t.cast()
+        [@ffi.js(tag), (a.write)(t), (b.write)(t), (c.write)(t), (d.write)(t)]
+      },
+    ),
+  )
+}

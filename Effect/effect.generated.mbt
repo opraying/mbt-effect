@@ -30,14 +30,6 @@ pub type EffectLayer
 
 ///|
 #external
-pub type EffectOption
-
-///|
-#external
-pub type EffectResult
-
-///|
-#external
 pub type EffectSchedule
 
 ///|
@@ -122,6 +114,10 @@ pub type RcMap
 
 ///|
 #external
+pub type RcMapGetOptionResultValue
+
+///|
+#external
 pub type RcMapGetResult
 
 ///|
@@ -179,6 +175,10 @@ pub type RequestResolverRunAll
 ///|
 #external
 pub type RequestResolverU
+
+///|
+#external
+pub type RequestResultOk
 
 ///|
 #external
@@ -662,7 +662,7 @@ pub fn fiber_handle_set_unsafe(
       @ffi.js(self_),
       @ffi.js(fiber),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -681,7 +681,7 @@ pub fn[E, R] fiber_handle_set(
       @ffi.js(self_),
       @ffi.js(fiber),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -690,16 +690,33 @@ pub fn[E, R] fiber_handle_set(
 
 ///|
 /// `effect/FiberHandle.getUnsafe`: Retrieves the fiber from the FiberHandle synchronously.
-pub fn fiber_handle_get_unsafe(self_ : FiberHandle) -> EffectOption {
-  ffi_fiber_handle_get_unsafe(@ffi.js(self_)).cast()
+pub fn fiber_handle_get_unsafe(self_ : FiberHandle) -> EffectFiber? {
+  let _jo0 = ffi_fiber_handle_get_unsafe(@ffi.js(self_))
+  if @ffi.ffi_option_is_some(_jo0) {
+    Some(@ffi.ffi_option_value(_jo0).cast())
+  } else {
+    None
+  }
 }
 
 ///|
 /// `effect/FiberHandle.get`: Retrieves the fiber from the FiberHandle effectfully.
 pub fn[E, R] fiber_handle_get(
   self_ : FiberHandle,
-) -> Effect[EffectOption, E, R] {
-  unsafe_from_js(ffi_fiber_handle_get(@ffi.js(self_)))
+) -> Effect[EffectFiber?, E, R] {
+  unsafe_from_js(
+    @ffi.ffi_map(ffi_fiber_handle_get(@ffi.js(self_)), fn(_ev) {
+      let _ec : EffectFiber? = {
+        let _jo0 = _ev
+        if @ffi.ffi_option_is_some(_jo0) {
+          Some(@ffi.ffi_option_value(_jo0).cast())
+        } else {
+          None
+        }
+      }
+      @ffi.js(_ec)
+    }),
+  )
 }
 
 ///|
@@ -720,7 +737,7 @@ pub fn[E, R] fiber_handle_run(
       @ffi.js(self_),
       @ffi.js(effect),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -767,7 +784,7 @@ pub fn[E, R : HasScope] layer_map_make(
     ffi_layer_map_make(
       @ffi.js(lookup),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -786,7 +803,7 @@ pub fn[E, R : HasScope] layer_map_from_record(
     ffi_layer_map_from_record(
       @ffi.js(layers),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -811,7 +828,7 @@ pub fn[E, R : HasScope] layer_ref_make(
     ffi_layer_ref_make(
       @ffi.js(layer),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -834,7 +851,7 @@ pub fn[E, R : HasScope] rc_map_make(
   unsafe_from_js(
     ffi_rc_map_make(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -857,10 +874,22 @@ pub fn[E, R : HasScope] rc_map_get(
 pub fn[E, R : HasScope] rc_map_get_option(
   self_ : RcMap,
   key : RcMapKey,
-) -> Effect[EffectOption, E, R] {
+) -> Effect[RcMapGetOptionResultValue?, E, R] {
   let _cap_scope : (R) -> Provided[Scope] = HasScope::scope_cap
   ignore(_cap_scope)
-  unsafe_from_js(ffi_rc_map_get_option(@ffi.js(self_), @ffi.js(key)))
+  unsafe_from_js(
+    @ffi.ffi_map(ffi_rc_map_get_option(@ffi.js(self_), @ffi.js(key)), fn(_ev) {
+      let _ec : RcMapGetOptionResultValue? = {
+        let _jo0 = _ev
+        if @ffi.ffi_option_is_some(_jo0) {
+          Some(@ffi.ffi_option_value(_jo0).cast())
+        } else {
+          None
+        }
+      }
+      @ffi.js(_ec)
+    }),
+  )
 }
 
 ///|
@@ -900,7 +929,7 @@ pub fn[E, R : HasScope] rc_ref_make(
   unsafe_from_js(
     ffi_rc_ref_make(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -951,9 +980,17 @@ pub fn request_tagged_class(tag : Tag) -> RequestTaggedClassOut {
 /// `effect/Request.complete`: Completes a request entry with the provided result.
 pub fn[E, R] request_complete(
   self_ : Entry,
-  result : EffectResult,
+  result : Result[RequestResultOk, NoError],
 ) -> Effect[Unit, E, R] {
-  unsafe_from_js(ffi_request_complete(@ffi.js(self_), @ffi.js(result)))
+  unsafe_from_js(
+    ffi_request_complete(
+      @ffi.js(self_),
+      match result {
+        Ok(_rv0) => @ffi.ffi_result_succeed(@ffi.js(_rv0))
+        Err(_re0) => @ffi.ffi_result_fail(@ffi.js(_re0))
+      },
+    ),
+  )
 }
 
 ///|
@@ -1011,7 +1048,7 @@ pub fn request_resolver_make_with(
 ) -> RequestResolver {
   ffi_request_resolver_make_with(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1128,7 +1165,7 @@ pub fn request_resolver_with_span(
     @ffi.js(self_),
     @ffi.js(name),
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -1144,7 +1181,7 @@ pub fn[E, R] request_resolver_as_cache(
     ffi_request_resolver_as_cache(
       @ffi.js(self_),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1161,7 +1198,7 @@ pub fn[E, R] request_resolver_with_cache(
     ffi_request_resolver_with_cache(
       @ffi.js(self_),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1180,7 +1217,7 @@ pub fn[E, R : HasScope] request_resolver_persisted(
     ffi_request_resolver_persisted(
       @ffi.js(self_),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),

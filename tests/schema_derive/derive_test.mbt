@@ -94,3 +94,36 @@ test "derived Int64, Bytes, Json, and 4-tuple fields" {
   assert_eq(decoded.meta, meta_json)
   assert_eq(decoded.sample, (42, "cpu", true, 0.875))
 }
+
+///|
+test "derived suberror: tagged union JSON codec and automatic @Interop.TaggedError" {
+  let codec = @Schema.from_json_string(@schema_derive.api_error_schema())
+  let err_nf : @schema_derive.ApiError = NotFound(resource="repo", id=404)
+  let json = ok(codec.encode(err_nf))
+  assert_eq(json, "{\"_tag\":\"NotFound\",\"resource\":\"repo\",\"id\":404}")
+  let back = ok(codec.decode(json))
+  assert_true(back is NotFound(resource="repo", id=404))
+  let maint = ok(codec.decode("{\"_tag\":\"Maintenance\"}"))
+  assert_true(maint is Maintenance)
+
+  // Automatic @Interop.TaggedError impl allows Effect::catch_tag without extra boilerplate
+  let prog : @Effect.Effect[
+    String,
+    @Interop.Tagged[@schema_derive.ApiError],
+    @Effect.NoEnv,
+  ] = @Interop.tagged(@Effect.fail(err_nf))
+  guard prog.run_sync_exit() is Failure(Fail(te)) else {
+    abort("expected tagged failure")
+  }
+  assert_eq(@Effect.tag_of(te), Some("NotFound"))
+  let recovered = prog.catch_tag("NotFound", tagged => {
+      let inner = tagged.inner()
+      match inner {
+        NotFound(resource~, id~) => @Effect.succeed("\{resource}:\{id}")
+        _ => @Effect.succeed("other")
+      }
+    })
+    |> @Interop.untag
+  assert_eq(recovered.run_sync(), "repo:404")
+  assert_eq(@Effect.tag_of(recovered.run_sync_exit()), None)
+}

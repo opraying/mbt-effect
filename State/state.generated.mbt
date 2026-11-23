@@ -46,6 +46,10 @@ pub type PartitionedSemaphoreWithPermitResult
 
 ///|
 #external
+pub type PartitionedSemaphoreWithPermitsIfAvailableResultValue
+
+///|
+#external
 pub type PartitionedSemaphoreWithPermitsResult
 
 ///|
@@ -66,7 +70,15 @@ pub type ScopedCacheEntriesResult
 
 ///|
 #external
+pub type ScopedCacheGetOptionResultValue
+
+///|
+#external
 pub type ScopedCacheGetResult
+
+///|
+#external
+pub type ScopedCacheGetSuccessResultValue
 
 ///|
 #external
@@ -91,14 +103,6 @@ pub type ScopedCacheValuesResult
 ///|
 #external
 pub type StateEffect
-
-///|
-#external
-pub type StateOption
-
-///|
-#external
-pub type StateResult
 
 ///|
 #external
@@ -146,6 +150,22 @@ pub type TxDeferredError
 
 ///|
 #external
+pub type TxDeferredPollResultValueError
+
+///|
+#external
+pub type TxDeferredPollResultValueOk
+
+///|
+#external
+pub type TxDeferredResultError
+
+///|
+#external
+pub type TxDeferredResultOk
+
+///|
+#external
 pub type TxDeferredU
 
 ///|
@@ -174,11 +194,27 @@ pub type TxHashMapF
 
 ///|
 #external
+pub type TxHashMapFindFirstResultValue
+
+///|
+#external
+pub type TxHashMapGetHashResultValue
+
+///|
+#external
+pub type TxHashMapGetResultValue
+
+///|
+#external
 pub type TxHashMapKey
 
 ///|
 #external
 pub type TxHashMapKeysResult
+
+///|
+#external
+pub type TxHashMapModifyResultValue
 
 ///|
 #external
@@ -242,11 +278,19 @@ pub type TxPriorityQueueMakeOut
 
 ///|
 #external
+pub type TxPriorityQueuePeekOptionResultValue
+
+///|
+#external
 pub type TxPriorityQueuePeekResult
 
 ///|
 #external
 pub type TxPriorityQueueTakeAllResult
+
+///|
+#external
+pub type TxPriorityQueueTakeOptionResultValue
 
 ///|
 #external
@@ -299,6 +343,10 @@ pub type TxQueueOfferAllResult
 ///|
 #external
 pub type TxQueuePeekResult
+
+///|
+#external
+pub type TxQueuePollResultValue
 
 ///|
 #external
@@ -1603,12 +1651,29 @@ pub fn[E, R] partitioned_semaphore_with_permits_if_available(
   self_ : PartitionedSemaphore,
   permits : Int32,
   effect : StateEffect,
-) -> @Effect.Effect[StateOption, E, R] {
+) -> @Effect.Effect[
+  PartitionedSemaphoreWithPermitsIfAvailableResultValue?,
+  E,
+  R,
+] {
   @Effect.unsafe_from_js(
-    ffi_partitioned_semaphore_with_permits_if_available(
-      @ffi.js(self_),
-      @ffi.js(permits),
-      @ffi.js(effect),
+    @ffi.ffi_map(
+      ffi_partitioned_semaphore_with_permits_if_available(
+        @ffi.js(self_),
+        @ffi.js(permits),
+        @ffi.js(effect),
+      ),
+      fn(_ev) {
+        let _ec : PartitionedSemaphoreWithPermitsIfAvailableResultValue? = {
+          let _jo0 = _ev
+          if @ffi.ffi_option_is_some(_jo0) {
+            Some(@ffi.ffi_option_value(_jo0).cast())
+          } else {
+            None
+          }
+        }
+        @ffi.js(_ec)
+      },
     ),
   )
 }
@@ -1623,7 +1688,7 @@ pub fn[E, R : @Effect.HasScope] scoped_cache_make_with(
   @Effect.unsafe_from_js(
     ffi_scoped_cache_make_with(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1640,7 +1705,7 @@ pub fn[E, R : @Effect.HasScope] scoped_cache_make(
   @Effect.unsafe_from_js(
     ffi_scoped_cache_make(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -1661,9 +1726,21 @@ pub fn[E, R] scoped_cache_get(
 pub fn[E, R] scoped_cache_get_option(
   self_ : ScopedCache,
   key : Key,
-) -> @Effect.Effect[StateOption, E, R] {
+) -> @Effect.Effect[ScopedCacheGetOptionResultValue?, E, R] {
   @Effect.unsafe_from_js(
-    ffi_scoped_cache_get_option(@ffi.js(self_), @ffi.js(key)),
+    @ffi.ffi_map(ffi_scoped_cache_get_option(@ffi.js(self_), @ffi.js(key)), fn(
+      _ev,
+    ) {
+      let _ec : ScopedCacheGetOptionResultValue? = {
+        let _jo0 = _ev
+        if @ffi.ffi_option_is_some(_jo0) {
+          Some(@ffi.ffi_option_value(_jo0).cast())
+        } else {
+          None
+        }
+      }
+      @ffi.js(_ec)
+    }),
   )
 }
 
@@ -1672,9 +1749,21 @@ pub fn[E, R] scoped_cache_get_option(
 pub fn[E, R] scoped_cache_get_success(
   self_ : ScopedCache,
   key : Key,
-) -> @Effect.Effect[StateOption, E, R] {
+) -> @Effect.Effect[ScopedCacheGetSuccessResultValue?, E, R] {
   @Effect.unsafe_from_js(
-    ffi_scoped_cache_get_success(@ffi.js(self_), @ffi.js(key)),
+    @ffi.ffi_map(ffi_scoped_cache_get_success(@ffi.js(self_), @ffi.js(key)), fn(
+      _ev,
+    ) {
+      let _ec : ScopedCacheGetSuccessResultValue? = {
+        let _jo0 = _ev
+        if @ffi.ffi_option_is_some(_jo0) {
+          Some(@ffi.ffi_option_value(_jo0).cast())
+        } else {
+          None
+        }
+      }
+      @ffi.js(_ec)
+    }),
   )
 }
 
@@ -1973,17 +2062,53 @@ pub fn[E, R] tx_deferred_await_(
 /// `effect/TxDeferred.poll`: Reads the current state of the deferred without retrying. Returns `None` if
 pub fn[E, R] tx_deferred_poll(
   self_ : TxDeferred,
-) -> @Effect.Effect[StateOption, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_deferred_poll(@ffi.js(self_)))
+) -> @Effect.Effect[
+  Result[TxDeferredPollResultValueOk, TxDeferredPollResultValueError]?,
+  E,
+  R,
+] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_tx_deferred_poll(@ffi.js(self_)), fn(_ev) {
+      let _ec : Result[
+        TxDeferredPollResultValueOk,
+        TxDeferredPollResultValueError,
+      ]? = {
+        let _jo0 = _ev
+        if @ffi.ffi_option_is_some(_jo0) {
+          Some(
+            {
+              let _jr1 = @ffi.ffi_option_value(_jo0)
+              if @ffi.ffi_result_is_ok(_jr1) {
+                Ok(@ffi.ffi_result_ok(_jr1).cast())
+              } else {
+                Err(@ffi.ffi_result_err(_jr1).cast())
+              }
+            },
+          )
+        } else {
+          None
+        }
+      }
+      @ffi.js(_ec)
+    }),
+  )
 }
 
 ///|
 /// `effect/TxDeferred.done`: Completes the deferred with a `Result`. Returns `true` if this was the first
 pub fn[E, R] tx_deferred_done(
   self_ : TxDeferred,
-  result : StateResult,
+  result : Result[TxDeferredResultOk, TxDeferredResultError],
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_deferred_done(@ffi.js(self_), @ffi.js(result)))
+  @Effect.unsafe_from_js(
+    ffi_tx_deferred_done(
+      @ffi.js(self_),
+      match result {
+        Ok(_rv0) => @ffi.ffi_result_succeed(@ffi.js(_rv0))
+        Err(_re0) => @ffi.ffi_result_fail(@ffi.js(_re0))
+      },
+    ),
+  )
 }
 
 ///|
@@ -2031,8 +2156,20 @@ pub fn[E, R] tx_hash_map_from_iterable(
 pub fn[E, R] tx_hash_map_get(
   self_ : TxHashMap,
   key : TxHashMapKey,
-) -> @Effect.Effect[StateOption, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_get(@ffi.js(self_), @ffi.js(key)))
+) -> @Effect.Effect[TxHashMapGetResultValue?, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_tx_hash_map_get(@ffi.js(self_), @ffi.js(key)), fn(_ev) {
+      let _ec : TxHashMapGetResultValue? = {
+        let _jo0 = _ev
+        if @ffi.ffi_option_is_some(_jo0) {
+          Some(@ffi.ffi_option_value(_jo0).cast())
+        } else {
+          None
+        }
+      }
+      @ffi.js(_ec)
+    }),
+  )
 }
 
 ///|
@@ -2101,9 +2238,22 @@ pub fn[E, R] tx_hash_map_modify(
   self_ : TxHashMap,
   key : TxHashMapKey,
   f : TxHashMapF,
-) -> @Effect.Effect[StateOption, E, R] {
+) -> @Effect.Effect[TxHashMapModifyResultValue?, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_hash_map_modify(@ffi.js(self_), @ffi.js(key), @ffi.js(f)),
+    @ffi.ffi_map(
+      ffi_tx_hash_map_modify(@ffi.js(self_), @ffi.js(key), @ffi.js(f)),
+      fn(_ev) {
+        let _ec : TxHashMapModifyResultValue? = {
+          let _jo0 = _ev
+          if @ffi.ffi_option_is_some(_jo0) {
+            Some(@ffi.ffi_option_value(_jo0).cast())
+          } else {
+            None
+          }
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -2194,9 +2344,22 @@ pub fn[E, R] tx_hash_map_get_hash(
   self_ : TxHashMap,
   key : TxHashMapKey,
   hash : Int32,
-) -> @Effect.Effect[StateOption, E, R] {
+) -> @Effect.Effect[TxHashMapGetHashResultValue?, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_hash_map_get_hash(@ffi.js(self_), @ffi.js(key), @ffi.js(hash)),
+    @ffi.ffi_map(
+      ffi_tx_hash_map_get_hash(@ffi.js(self_), @ffi.js(key), @ffi.js(hash)),
+      fn(_ev) {
+        let _ec : TxHashMapGetHashResultValue? = {
+          let _jo0 = _ev
+          if @ffi.ffi_option_is_some(_jo0) {
+            Some(@ffi.ffi_option_value(_jo0).cast())
+          } else {
+            None
+          }
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -2269,9 +2432,22 @@ pub fn[E, R] tx_hash_map_has_by(
 pub fn[E, R] tx_hash_map_find_first(
   self_ : TxHashMap,
   predicate : TxHashMapPredicate,
-) -> @Effect.Effect[StateOption, E, R] {
+) -> @Effect.Effect[TxHashMapFindFirstResultValue?, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_hash_map_find_first(@ffi.js(self_), @ffi.js(predicate)),
+    @ffi.ffi_map(
+      ffi_tx_hash_map_find_first(@ffi.js(self_), @ffi.js(predicate)),
+      fn(_ev) {
+        let _ec : TxHashMapFindFirstResultValue? = {
+          let _jo0 = _ev
+          if @ffi.ffi_option_is_some(_jo0) {
+            Some(@ffi.ffi_option_value(_jo0).cast())
+          } else {
+            None
+          }
+        }
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -2589,8 +2765,20 @@ pub fn[E, R] tx_priority_queue_peek(
 /// `effect/TxPriorityQueue.peekOption`: Observes the smallest element without removing it, returning `None` when the
 pub fn[E, R] tx_priority_queue_peek_option(
   self_ : TxPriorityQueue,
-) -> @Effect.Effect[StateOption, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_priority_queue_peek_option(@ffi.js(self_)))
+) -> @Effect.Effect[TxPriorityQueuePeekOptionResultValue?, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_tx_priority_queue_peek_option(@ffi.js(self_)), fn(_ev) {
+      let _ec : TxPriorityQueuePeekOptionResultValue? = {
+        let _jo0 = _ev
+        if @ffi.ffi_option_is_some(_jo0) {
+          Some(@ffi.ffi_option_value(_jo0).cast())
+        } else {
+          None
+        }
+      }
+      @ffi.js(_ec)
+    }),
+  )
 }
 
 ///|
@@ -2635,8 +2823,20 @@ pub fn[E, R] tx_priority_queue_take_all(
 /// `effect/TxPriorityQueue.takeOption`: Tries to take the smallest element. Returns `None` if the queue is empty.
 pub fn[E, R] tx_priority_queue_take_option(
   self_ : TxPriorityQueue,
-) -> @Effect.Effect[StateOption, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_priority_queue_take_option(@ffi.js(self_)))
+) -> @Effect.Effect[TxPriorityQueueTakeOptionResultValue?, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_tx_priority_queue_take_option(@ffi.js(self_)), fn(_ev) {
+      let _ec : TxPriorityQueueTakeOptionResultValue? = {
+        let _jo0 = _ev
+        if @ffi.ffi_option_is_some(_jo0) {
+          Some(@ffi.ffi_option_value(_jo0).cast())
+        } else {
+          None
+        }
+      }
+      @ffi.js(_ec)
+    }),
+  )
 }
 
 ///|
@@ -2909,8 +3109,20 @@ pub fn[E, R] tx_queue_take(
 /// `effect/TxQueue.poll`: Tries to take an item from the queue without blocking.
 pub fn[E, R] tx_queue_poll(
   self_ : TxDequeue,
-) -> @Effect.Effect[StateOption, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_poll(@ffi.js(self_)))
+) -> @Effect.Effect[TxQueuePollResultValue?, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_tx_queue_poll(@ffi.js(self_)), fn(_ev) {
+      let _ec : TxQueuePollResultValue? = {
+        let _jo0 = _ev
+        if @ffi.ffi_option_is_some(_jo0) {
+          Some(@ffi.ffi_option_value(_jo0).cast())
+        } else {
+          None
+        }
+      }
+      @ffi.js(_ec)
+    }),
+  )
 }
 
 ///|

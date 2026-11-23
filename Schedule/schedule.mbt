@@ -288,3 +288,25 @@ pub fn[A, E, R, Out] repeat(
 ) -> @Effect.Effect[Out, E, R] {
   @Effect.unsafe_from_js(@ffi.ffi_repeat(@ffi.js(effect), @ffi.js(policy)))
 }
+
+///|
+/// Retry constructing `layer` whenever it fails with a typed error, according to
+/// `policy` (`Layer.retry`). Designed for pipelines:
+/// `db_layer |> @Schedule.retry_layer(@Schedule.Schedule::recurs(3))`.
+pub fn[ROut, E, RIn, Out] retry_layer(
+  layer : @Effect.Layer[ROut, E, RIn],
+  policy : Schedule[Out, E, E, RIn],
+) -> @Effect.Layer[ROut, E, RIn] {
+  @Effect.unsafe_layer_from_js(
+    @ffi.ffi_layer_from_build_memo(fn(memo_map, scope) {
+      @ffi.ffi_retry(
+        @ffi.ffi_layer_build_with_memo_map(
+          @ffi.ffi_layer_fresh(@ffi.js(layer)),
+          memo_map,
+          scope,
+        ),
+        @ffi.js(policy),
+      )
+    }),
+  )
+}

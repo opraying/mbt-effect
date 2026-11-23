@@ -74,7 +74,7 @@ pub fn DevToolsClient::send_unsafe(
     ffi_svc_dev_tools_client_send_unsafe(
       @ffi.js(self),
       match arg {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),

@@ -388,7 +388,7 @@ pub fn prompt_is_prompt(u : @Schema.Unknown) -> Bool {
 pub fn prompt_make_theme(options? : PromptOptions) -> Theme {
   ffi_prompt_make_theme(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -435,7 +435,7 @@ pub fn[E, R] prompt_file(
   @Effect.unsafe_from_js(
     ffi_prompt_file(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),

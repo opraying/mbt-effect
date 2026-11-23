@@ -148,3 +148,50 @@ pub fn telemetry_packet_schema() -> @Schema.Schema[
     ),
   )
 }
+
+///|
+/// The schema of `ApiError` (types.mbt): a tagged union with the tags `NotFound`, `RateLimited`, `Maintenance`.
+pub fn api_error_schema() -> @Schema.Schema[ApiError, @Schema.Wire] {
+  @Schema.tagged_union([
+    @Schema.variant2(
+      "NotFound",
+      fn(a0, a1) { NotFound(resource=a0, id=a1) },
+      fn(v : ApiError) {
+        match v {
+          NotFound(resource~, id~) => Some((resource, id))
+          _ => None
+        }
+      },
+      @Schema.slot("resource", @Schema.string()),
+      @Schema.slot("id", @Schema.int()),
+    ),
+    @Schema.variant1(
+      "RateLimited",
+      fn(a0) { RateLimited(retry_after_ms=a0) },
+      fn(v : ApiError) {
+        match v {
+          RateLimited(retry_after_ms~) => Some(retry_after_ms)
+          _ => None
+        }
+      },
+      @Schema.slot("retry_after_ms", @Schema.int()),
+    ),
+    @Schema.variant0("Maintenance", Maintenance, fn(v : ApiError) {
+      v is Maintenance
+    }),
+  ])
+}
+
+///|
+pub impl @Interop.TaggedError for ApiError with fn error_tag(self) {
+  match self {
+    NotFound(resource=_, id=_) =>
+      @Interop.ErrorTag::new("NotFound", fields=["resource", "id"])
+    RateLimited(retry_after_ms=_) =>
+      @Interop.ErrorTag::new("RateLimited", fields=["retry_after_ms"])
+    Maintenance => @Interop.ErrorTag::new("Maintenance")
+  }
+}
+
+///|
+pub extend ApiError with @Interop.TaggedError::{error_tag}

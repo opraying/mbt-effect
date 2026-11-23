@@ -402,7 +402,7 @@ pub fn[E, R] AnthropicClient::create_message(
     ffi_svc_anthropic_client_create_message(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -419,7 +419,7 @@ pub fn[E, R] AnthropicClient::create_message_stream(
     ffi_svc_anthropic_client_create_message_stream(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -463,7 +463,7 @@ pub fn[E, RIn : @Http.HasHttpClient] anthropic_client_layer_config(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_anthropic_client_layer_config_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -573,7 +573,7 @@ pub fn[E, RIn] anthropic_language_model_model(
     ffi_anthropic_language_model_model_load(
       @ffi.js(model),
       match config {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -590,7 +590,7 @@ pub fn[E, R] anthropic_language_model_make(
       @ffi.ffi_promise(fn() {
         ffi_anthropic_language_model_make_run(
           match args_0 {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -608,7 +608,7 @@ pub fn[E, RIn] anthropic_language_model_layer(
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_anthropic_language_model_layer_load(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     )
@@ -627,7 +627,7 @@ pub fn[E, R] anthropic_language_model_with_config_override(
         ffi_anthropic_language_model_with_config_override_run(
           @ffi.js(self_),
           match overrides {
-            Some(v) => @ffi.js(v)
+            Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
           },
         )
@@ -705,7 +705,7 @@ pub fn[E, R] anthropic_tool_bash_20241022(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_bash_20241022_run(
         match args {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -722,7 +722,7 @@ pub fn[E, R] anthropic_tool_bash_20250124(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_bash_20250124_run(
         match args {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -763,7 +763,7 @@ pub fn[E, R] anthropic_tool_computer_use_20241022(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_computer_use_20241022_run(
         match args {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -780,7 +780,7 @@ pub fn[E, R] anthropic_tool_computer_use_20250124(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_computer_use_20250124_run(
         match args {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -797,7 +797,7 @@ pub fn[E, R] anthropic_tool_computer_use_20251124(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_computer_use_20251124_run(
         match args {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -814,7 +814,7 @@ pub fn[E, R] anthropic_tool_memory_20250818(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_memory_20250818_run(
         match args {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -831,7 +831,7 @@ pub fn[E, R] anthropic_tool_text_editor_20241022(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_text_editor_20241022_run(
         match args {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -848,7 +848,7 @@ pub fn[E, R] anthropic_tool_text_editor_20250124(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_text_editor_20250124_run(
         match args {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -865,7 +865,7 @@ pub fn[E, R] anthropic_tool_text_editor_20250429(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_text_editor_20250429_run(
         match args {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -882,7 +882,7 @@ pub fn[E, R] anthropic_tool_text_editor_20250728(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_text_editor_20250728_run(
         match args {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -899,7 +899,7 @@ pub fn[E, R] anthropic_tool_web_search_20250305(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_web_search_20250305_run(
         match args {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -916,7 +916,7 @@ pub fn[E, R] anthropic_tool_web_fetch_20250910(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_web_fetch_20250910_run(
         match args {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )
@@ -988,7 +988,7 @@ pub fn[E, R] generated_make(
       ffi_generated_make_run(
         @ffi.js(http_client),
         match options {
-          Some(v) => @ffi.js(v)
+          Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
       )

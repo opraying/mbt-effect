@@ -5,6 +5,14 @@
 pub type Scope
 
 ///|
+pub impl ServiceTag for Scope with fn service_id() {
+  "effect/Scope"
+}
+
+///|
+pub extend Scope with ServiceTag::{service_id}
+
+///|
 /// The capability of an environment that has an open `Scope`.
 pub(open) trait HasScope {
   fn scope_cap(Self) -> Provided[Scope]

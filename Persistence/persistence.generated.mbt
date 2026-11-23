@@ -232,7 +232,7 @@ pub fn[E, R : @Effect.HasScope] persisted_cache_make(
     ffi_persisted_cache_make(
       @ffi.js(lookup),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -288,7 +288,7 @@ pub fn[E, R] PersistedQueueFactory::make(
     ffi_svc_persisted_queue_factory_make(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -342,7 +342,7 @@ pub fn[E, R] PersistedQueueStore::offer(
     ffi_svc_persisted_queue_store_offer(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -372,7 +372,7 @@ pub fn[E, R] PersistedQueueStore::cleanup(
     ffi_svc_persisted_queue_store_cleanup(
       @ffi.js(self),
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -387,7 +387,7 @@ pub fn[E, R] persisted_queue_make(
   @Effect.unsafe_from_js(
     ffi_persisted_queue_make(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -408,7 +408,7 @@ pub fn[E, RIn] persisted_queue_layer_cleanup(
   @Effect.unsafe_layer_from_js(
     ffi_persisted_queue_layer_cleanup(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -441,7 +441,7 @@ pub fn[E, R : @Effect.HasScope] persisted_queue_make_store_redis(
   @Effect.unsafe_from_js(
     ffi_persisted_queue_make_store_redis(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -456,7 +456,7 @@ pub fn[E, RIn] persisted_queue_layer_store_redis(
   @Effect.unsafe_layer_from_js(
     ffi_persisted_queue_layer_store_redis(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -473,7 +473,7 @@ pub fn[E, R : @Effect.HasScope] persisted_queue_make_store_sql(
   @Effect.unsafe_from_js(
     ffi_persisted_queue_make_store_sql(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -488,7 +488,7 @@ pub fn[E, RIn] persisted_queue_layer_store_sql(
   @Effect.unsafe_layer_from_js(
     ffi_persisted_queue_layer_store_sql(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -555,7 +555,7 @@ pub fn[E, R : @Effect.HasScope] redis_make(
   @Effect.unsafe_from_js(
     ffi_redis_make(
       match options {
-        Some(v) => @ffi.js(v)
+        Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -656,7 +656,7 @@ pub fn user_directories_make(
 ) -> UserDirectories {
   ffi_user_directories_make(
     match options {
-      Some(v) => @ffi.js(v)
+      Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
   ).cast()
