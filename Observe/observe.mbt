@@ -586,3 +586,12 @@ pub fn[A, E, R] with_fresh_metrics(
     ),
   )
 }
+
+///|
+/// Format all metrics in the fiber's `MetricRegistry` in Prometheus text
+/// exposition format (`effect/observability/PrometheusMetrics.format`).
+pub fn[E, R] prometheus_format(
+  prefix? : String,
+) -> @Effect.Effect[String, E, R] {
+  @Effect.unsafe_from_js(ffi_prometheus_format(ffi_prometheus_opts(prefix)))
+}

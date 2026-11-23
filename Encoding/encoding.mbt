@@ -129,6 +129,73 @@ pub fn[T, Enc, R] decode_yaml(
   }
 }
 
+///|
+pub fn parse_ini(text : String) -> @Schema.Unknown raise EncodingError {
+  let r = ffi_yaml_try_parse(ffi_ini_parse_raw, text)
+  let ok : Bool = @ffi.ffi_get(r, "ok").cast()
+  if ok {
+    @ffi.ffi_get(r, "value").cast()
+  } else {
+    let msg : String = @ffi.ffi_get(r, "error").cast()
+    raise EncodingError(message=msg)
+  }
+}
+
+///|
+pub fn[T, Enc, R] decode_ini(
+  text : String,
+  schema : @Schema.Schema[T, Enc],
+) -> @Effect.Effect[T, Error, R] {
+  try parse_ini(text) catch {
+    e => {
+      let err : Error = e
+      @Effect.fail(err)
+    }
+  } noraise {
+    raw => schema.decode_unknown(raw).widen()
+  }
+}
+
+///|
+pub fn parse_json5(text : String) -> @Schema.Unknown raise EncodingError {
+  decode_effect_result(ffi_json5_parse(text))
+}
+
+///|
+pub fn[T, Enc, R] decode_json5(
+  text : String,
+  schema : @Schema.Schema[T, Enc],
+) -> @Effect.Effect[T, Error, R] {
+  try parse_json5(text) catch {
+    e => {
+      let err : Error = e
+      @Effect.fail(err)
+    }
+  } noraise {
+    raw => schema.decode_unknown(raw).widen()
+  }
+}
+
+///|
+pub fn parse_jsonc(text : String) -> @Schema.Unknown raise EncodingError {
+  decode_effect_result(ffi_jsonc_parse(text))
+}
+
+///|
+pub fn[T, Enc, R] decode_jsonc(
+  text : String,
+  schema : @Schema.Schema[T, Enc],
+) -> @Effect.Effect[T, Error, R] {
+  try parse_jsonc(text) catch {
+    e => {
+      let err : Error = e
+      @Effect.fail(err)
+    }
+  } noraise {
+    raw => schema.decode_unknown(raw).widen()
+  }
+}
+
 // ---- Streaming Formats (Ndjson, Sse) --------------------------------------------
 
 ///|
@@ -190,4 +257,91 @@ pub fn parse_sse(chunks : Array[String]) -> Array[SseEvent] {
     ffi_sse_feed(parser, chunk)
   }
   out
+}
+
+// ---- CSV Streaming Codecs (effect/encoding/Csv) ---------------------------------
+
+///|
+fn[Out, R] pipe_csv_channel(
+  stream_js : @ffi.Js,
+  build_channel : () -> @ffi.Js,
+) -> @Stream.Stream[Out, Error, R] {
+  let built = ffi_try_make_channel(build_channel)
+  let ok : Bool = @ffi.ffi_get(built, "ok").cast()
+  if !ok {
+    let msg : String = @ffi.ffi_get(built, "error").cast()
+    let err : Error = EncodingError(message=msg)
+    return @Stream.Stream::fail(err)
+  }
+  let ch = @ffi.ffi_get(built, "value")
+  let raw = ffi_pipe_through_channel(stream_js, ch)
+  @Stream.unsafe_from_js(
+    @ffi.ffi_stream_map_error(raw, fn(e) {
+      let err : Error = EncodingError(message=@ffi.ffi_error_message(e))
+      @ffi.js(err)
+    }),
+  )
+}
+
+///|
+/// Encode a stream of string cell rows into RFC 4180 CSV text chunks (`Csv.encodeString`).
+pub fn[E, R] csv_encode_rows(
+  rows : @Stream.Stream[Array[String], E, R],
+  delimiter~ : String = ",",
+  newline~ : String = "\n",
+) -> @Stream.Stream[String, Error, R] {
+  let fixed_rows = rows.map(fn(row) { FixedArray::from_array(row) })
+  pipe_csv_channel(@ffi.js(fixed_rows), fn() {
+    ffi_csv_encode_str(ffi_csv_encode_opts(delimiter, newline, false, false))
+  })
+}
+
+///|
+/// Decode a stream of CSV text chunks into rows of string cells (`Csv.decodeString`).
+pub fn[E, R] csv_decode_rows(
+  chunks : @Stream.Stream[String, E, R],
+  delimiter~ : String = ",",
+  ignore_empty_lines~ : Bool = false,
+) -> @Stream.Stream[Array[String], Error, R] {
+  let raw : @Stream.Stream[FixedArray[String], Error, R] = pipe_csv_channel(
+    @ffi.js(chunks),
+    fn() {
+      ffi_csv_decode_str(
+        ffi_csv_decode_opts(delimiter, false, ignore_empty_lines),
+      )
+    },
+  )
+  raw.map(fn(row) { Array::from_fixed_array(row) })
+}
+
+///|
+/// Encode a stream of schema-typed records into CSV text chunks (`Csv.encodeSchemaString`).
+pub fn[T, Enc, E, R] csv_encode_schema(
+  records : @Stream.Stream[T, E, R],
+  schema : @Schema.Schema[T, Enc],
+  headers~ : Bool = true,
+  delimiter~ : String = ",",
+  newline~ : String = "\n",
+) -> @Stream.Stream[String, Error, R] {
+  pipe_csv_channel(@ffi.js(records), fn() {
+    ffi_csv_encode_schema_str(@ffi.js(schema))(
+      ffi_csv_encode_opts(delimiter, newline, headers, true),
+    )
+  })
+}
+
+///|
+/// Decode a stream of CSV text chunks into schema-typed records (`Csv.decodeSchemaString`).
+pub fn[T, Enc, E, R] csv_decode_schema(
+  chunks : @Stream.Stream[String, E, R],
+  schema : @Schema.Schema[T, Enc],
+  headers~ : Bool = true,
+  delimiter~ : String = ",",
+  ignore_empty_lines~ : Bool = false,
+) -> @Stream.Stream[T, Error, R] {
+  pipe_csv_channel(@ffi.js(chunks), fn() {
+    ffi_csv_decode_schema_str(@ffi.js(schema))(
+      ffi_csv_decode_opts(delimiter, headers, ignore_empty_lines),
+    )
+  })
 }

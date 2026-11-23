@@ -265,3 +265,11 @@ extern "js" fn ffi_new_map() -> @ffi.Js =
 ///|
 extern "js" fn ffi_map_get_int(map : @ffi.Js, key : String) -> Int32 =
   #| (map, key) => (map.get(key) ?? 0) | 0
+
+///|
+#module("effect/observability/PrometheusMetrics")
+extern "js" fn ffi_prometheus_format(options : @ffi.Js) -> @ffi.Js = "format"
+
+///|
+extern "js" fn ffi_prometheus_opts(prefix : String?) -> @ffi.Js =
+  #| (prefix) => (prefix === undefined ? undefined : { prefix })
