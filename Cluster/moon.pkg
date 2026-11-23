@@ -5,6 +5,12 @@ import {
   "opraying/effect/internal/ffi",
   "opraying/effect/Effect",
   "opraying/effect/Rpc",
+  "opraying/effect/FileSystem",
+  "opraying/effect/Http",
+  "opraying/effect/Schema",
+  "opraying/effect/Socket",
+  "opraying/effect/Sql",
+  "opraying/effect/Workflow",
 }
 
 supported_targets = "js"
