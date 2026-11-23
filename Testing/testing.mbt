@@ -23,6 +23,24 @@ pub impl Show for PropertyFailure with fn output(self, logger) {
 pub extend PropertyFailure with Show::{to_string, output}
 
 ///|
+pub fn PropertyFailure::message(self : PropertyFailure) -> String {
+  let PropertyFailure(message~, ..) = self
+  message
+}
+
+///|
+pub fn PropertyFailure::runs(self : PropertyFailure) -> Int32 {
+  let PropertyFailure(runs~, ..) = self
+  runs
+}
+
+///|
+pub fn PropertyFailure::shrinks(self : PropertyFailure) -> Int32 {
+  let PropertyFailure(shrinks~, ..) = self
+  shrinks
+}
+
+///|
 /// Typed counterexample captured by `Arbitrary::find_counterexample`.
 pub(all) struct Counterexample[A] {
   initial : A

@@ -21,6 +21,12 @@ pub impl Show for ProtobufError with fn output(self, logger) {
 pub extend ProtobufError with Show::{to_string, output}
 
 ///|
+pub fn ProtobufError::message(self : ProtobufError) -> String {
+  let ProtobufError(message~) = self
+  message
+}
+
+///|
 fn[T] unwrap_try(res : @ffi.Js) -> T raise ProtobufError {
   if ffi_pb_ok(res) {
     ffi_pb_val(res).cast()

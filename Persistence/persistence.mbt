@@ -15,6 +15,24 @@ pub impl Show for KeyValueStoreError with fn output(self, logger) {
 pub extend KeyValueStoreError with Show::{to_string, output}
 
 ///|
+pub fn KeyValueStoreError::method_(self : KeyValueStoreError) -> String {
+  let KeyValueStoreError(method_~, ..) = self
+  method_
+}
+
+///|
+pub fn KeyValueStoreError::key(self : KeyValueStoreError) -> String? {
+  let KeyValueStoreError(key~, ..) = self
+  key
+}
+
+///|
+pub fn KeyValueStoreError::message(self : KeyValueStoreError) -> String {
+  let KeyValueStoreError(message~, ..) = self
+  message
+}
+
+///|
 fn decode_kvs_error(e : @ffi.Js) -> @ffi.Js {
   @ffi.js(
     KeyValueStoreError(

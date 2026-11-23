@@ -13,6 +13,12 @@ pub impl Show for CliError with fn output(self, logger) {
 pub extend CliError with Show::{to_string, output}
 
 ///|
+pub fn CliError::message(self : CliError) -> String {
+  let CliError(message~) = self
+  message
+}
+
+///|
 /// A CLI parameter (`Flag` or `Argument`) carrying both its Effect spec and its
 /// MoonBit decoder.
 pub struct Param[A] {

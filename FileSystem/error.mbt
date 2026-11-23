@@ -74,6 +74,30 @@ pub impl Show for PlatformError with fn output(self, logger) {
 pub extend PlatformError with Show::{to_string, output}
 
 ///|
+pub fn PlatformError::reason(self : PlatformError) -> Reason {
+  let PlatformError(reason~, ..) = self
+  reason
+}
+
+///|
+pub fn PlatformError::operation(self : PlatformError) -> String {
+  let PlatformError(operation~, ..) = self
+  operation
+}
+
+///|
+pub fn PlatformError::path(self : PlatformError) -> String? {
+  let PlatformError(path~, ..) = self
+  path
+}
+
+///|
+pub fn PlatformError::message(self : PlatformError) -> String {
+  let PlatformError(message~, ..) = self
+  message
+}
+
+///|
 extern "js" fn ffi_error_reason(error : @ffi.Js) -> String =
   #| (error) => (error && error.reason && typeof error.reason._tag === "string") ? error.reason._tag : "Unknown"
 

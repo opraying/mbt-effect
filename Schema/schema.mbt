@@ -52,6 +52,12 @@ pub impl Show for SchemaError with fn output(self, logger) {
 pub extend SchemaError with Show::{to_string, output}
 
 ///|
+pub fn SchemaError::message(self : SchemaError) -> String {
+  let SchemaError(message~) = self
+  message
+}
+
+///|
 fn schema_error(e : @ffi.Js) -> @ffi.Js {
   @ffi.js(SchemaError(message=ffi_message(e)))
 }

@@ -83,6 +83,24 @@ pub fn GraphQLError::handler(
 }
 
 ///|
+pub fn GraphQLError::kind(self : GraphQLError) -> GraphQLErrorKind {
+  let GraphQLError(kind~, ..) = self
+  kind
+}
+
+///|
+pub fn GraphQLError::operation(self : GraphQLError) -> String {
+  let GraphQLError(operation~, ..) = self
+  operation
+}
+
+///|
+pub fn GraphQLError::message(self : GraphQLError) -> String {
+  let GraphQLError(message~, ..) = self
+  message
+}
+
+///|
 fn decode_gql_error(op_name : String, raw : @ffi.Js) -> @ffi.Js {
   if ffi_gql_is_boxed_err(raw) {
     ffi_gql_unbox_err(raw)

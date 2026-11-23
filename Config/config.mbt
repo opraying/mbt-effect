@@ -31,6 +31,12 @@ pub impl Show for ConfigError with fn output(self, logger) {
 pub extend ConfigError with Show::{to_string, output}
 
 ///|
+pub fn ConfigError::message(self : ConfigError) -> String {
+  let ConfigError(message~) = self
+  message
+}
+
+///|
 fn decode_config_error(e : @ffi.Js) -> @ffi.Js {
   @ffi.js(ConfigError(message=@ffi.ffi_error_message(e)))
 }

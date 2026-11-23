@@ -66,6 +66,12 @@ pub impl Show for SocketError with fn output(self, logger) {
 pub extend SocketError with Show::{to_string, output}
 
 ///|
+pub fn SocketError::message(self : SocketError) -> String {
+  let SocketError(message~) = self
+  message
+}
+
+///|
 fn decode_socket_error(e : @ffi.Js) -> @ffi.Js {
   @ffi.js(SocketError(message=@ffi.ffi_error_message(e)))
 }

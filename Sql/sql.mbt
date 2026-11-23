@@ -65,6 +65,18 @@ pub impl Show for SqlError with fn output(self, logger) {
 pub extend SqlError with Show::{to_string, output}
 
 ///|
+pub fn SqlError::kind(self : SqlError) -> SqlErrorKind {
+  let SqlError(kind~, ..) = self
+  kind
+}
+
+///|
+pub fn SqlError::message(self : SqlError) -> String {
+  let SqlError(message~, ..) = self
+  message
+}
+
+///|
 fn decode_sql_error_val(e : @ffi.Js) -> SqlError {
   let kind = match ffi_sql_err_reason_tag(e) {
     "ConnectionError" => Connection

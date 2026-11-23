@@ -20,6 +20,12 @@ pub impl Show for DataError with fn output(self, logger) {
 pub extend DataError with Show::{to_string, output}
 
 ///|
+pub fn DataError::message(self : DataError) -> String {
+  let DataError(message~) = self
+  message
+}
+
+///|
 fn[T] decode_data_result(res : @ffi.Js) -> T raise DataError {
   if ffi_result_is_success(res) {
     ffi_result_ok_val(res).cast()

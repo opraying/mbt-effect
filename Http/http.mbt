@@ -57,6 +57,18 @@ pub impl Show for HttpClientError with fn output(self, logger) {
 pub extend HttpClientError with Show::{to_string, output}
 
 ///|
+pub fn HttpClientError::reason(self : HttpClientError) -> HttpErrorReason {
+  let HttpClientError(reason~, ..) = self
+  reason
+}
+
+///|
+pub fn HttpClientError::message(self : HttpClientError) -> String {
+  let HttpClientError(message~, ..) = self
+  message
+}
+
+///|
 fn decode_http_error(e : @ffi.Js) -> @ffi.Js {
   let reason = match ffi_http_err_reason_tag(e) {
     "TransportError" => Transport

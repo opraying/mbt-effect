@@ -43,6 +43,12 @@ pub impl Show for McpError with fn output(self, logger) {
 pub extend McpError with Show::{to_string, output}
 
 ///|
+pub fn McpError::message(self : McpError) -> String {
+  let McpError(message~) = self
+  message
+}
+
+///|
 fn decode_mcp_error(e : @ffi.Js) -> @ffi.Js {
   @ffi.js(McpError(message=@ffi.ffi_error_message(e)))
 }

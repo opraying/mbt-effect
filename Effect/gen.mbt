@@ -99,6 +99,7 @@ fn Driver::next(self : Driver) -> @ffi.Js {
 
 ///|
 /// Run `effect` and return its value; a typed failure is raised.
+#alias("_[_]")
 pub async fn[A, E : Error, R] Gen::bind(
   self : Gen[E, R],
   effect : Effect[A, E, R],
@@ -209,4 +210,62 @@ pub fn[A, E : Error, R] Gen::unwrap_option(
     Some(a) => a
     None => raise on_none()
   }
+}
+
+///|
+/// Postfix counterpart of `g.bind(self)`:
+/// `client.execute(q, x).timeout("5 seconds").bind(g)`.
+pub async fn[A, E : Error, R] Effect::bind(
+  self : Effect[A, E, R],
+  g : Gen[E, R],
+) -> A raise E {
+  g.bind(self)
+}
+
+///|
+/// Postfix counterpart of `g.bind_other(self)` for heterogeneous local `catch`
+/// (`eff.bind_other(g) catch { MyErr(..) => ... }`) or open `Error` blocks.
+pub async fn[A, E, E2 : Error, R] Effect::bind_other(
+  self : Effect[A, E2, R],
+  g : Gen[E, R],
+) -> A raise E2 {
+  g.bind_other(self)
+}
+
+///|
+/// Postfix counterpart of `g.bind_ok(self)` for infallible `NoError` effects (`noraise`).
+pub async fn[A, E, R] Effect::bind_ok(
+  self : Effect[A, NoError, R],
+  g : Gen[E, R],
+) -> A noraise {
+  g.bind_ok(self)
+}
+
+///|
+/// Postfix counterpart of `g.bind_map(self, f)`, adapting error `E2 -> E` on the spot.
+pub async fn[A, E : Error, E2, R] Effect::bind_map(
+  self : Effect[A, E2, R],
+  g : Gen[E, R],
+  f : (E2) -> E,
+) -> A raise E {
+  g.bind_map(self, f)
+}
+
+///|
+/// Optional subscript/yield alias (`self[g]` / `self.yield_(g)`).
+#alias("_[_]")
+pub async fn[A, E : Error, R] Effect::yield_(
+  self : Effect[A, E, R],
+  g : Gen[E, R],
+) -> A raise E {
+  g.bind(self)
+}
+
+///|
+/// Free-function pipeline helper (`eff |> @Effect.yield_in(g)`).
+pub async fn[A, E : Error, R] yield_in(
+  effect : Effect[A, E, R],
+  g : Gen[E, R],
+) -> A raise E {
+  g.bind(effect)
 }

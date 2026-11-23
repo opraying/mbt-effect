@@ -13,6 +13,12 @@ pub impl Show for CryptoError with fn output(self, logger) {
 pub extend CryptoError with Show::{to_string, output}
 
 ///|
+pub fn CryptoError::message(self : CryptoError) -> String {
+  let CryptoError(message~) = self
+  message
+}
+
+///|
 fn decode_crypto_error(e : @ffi.Js) -> @ffi.Js {
   @ffi.js(CryptoError(message=@ffi.ffi_error_message(e)))
 }

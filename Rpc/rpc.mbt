@@ -24,6 +24,12 @@ pub impl Show for RpcTransportError with fn output(self, logger) {
 pub extend RpcTransportError with Show::{to_string, output}
 
 ///|
+pub fn RpcTransportError::message(self : RpcTransportError) -> String {
+  let RpcTransportError(message~) = self
+  message
+}
+
+///|
 /// Outcome of an RPC call whose domain error `E` is an arbitrary value (not
 /// necessarily a MoonBit `suberror`).
 pub(all) enum RpcFailure[E] {

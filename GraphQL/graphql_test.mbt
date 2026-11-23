@@ -84,10 +84,10 @@ async test "GraphQL: make_test and layer_test execute queries, mutations, and su
     Error,
     @Effect.NoEnv,
   ] = @Effect.gen(g => {
-    let v = g.bind(direct.execute(viewer, ()).widen())
-    let u = g.bind(direct.execute(get_user, 9).widen())
-    let ok = g.bind(direct.execute(rename_user, "grace").widen())
-    let ts = g.bind(direct.subscribe(ticks, 3).run_collect().widen())
+    let v = direct.execute(viewer, ()).bind_other(g)
+    let u = direct.execute(get_user, 9).bind_other(g)
+    let ok = direct.execute(rename_user, "grace").bind_other(g)
+    let ts = direct.subscribe(ticks, 3).run_collect().bind_other(g)
     (v, u, ok, ts)
   })
   assert_eq(direct_prog |> @Async.wait, ("ada", "user-9", true, [10, 20, 30]))
@@ -99,15 +99,12 @@ async test "GraphQL: make_test and layer_test execute queries, mutations, and su
     ClientEnv::{ client, }
   })
   let inner_call : @Effect.Effect[String, @GraphQL.GraphQLError, ClientEnv] = @Effect.gen(g => {
-      let c = g.bind(@GraphQL.graphql_client())
-      g.bind(c.execute(get_user, -3))
+      let c = @GraphQL.graphql_client().bind(g)
+      c.execute(get_user, -3).bind(g)
     },
   )
-  let via_layer : @Effect.Effect[String, @Effect.NoError, ClientEnv] = inner_call.catch_(fn(
-      err,
-    ) {
-      let @GraphQL.GraphQLError(kind~, operation~, message~) = err
-      @Effect.succeed("\{kind}|\{operation}|\{message}")
+  let via_layer : @Effect.Effect[String, @Effect.NoError, ClientEnv] = inner_call.catch_all_succeed(err => {
+      "\{err.kind()}|\{err.operation()}|\{err.message()}"
     },
   )
   assert_eq(
@@ -165,42 +162,27 @@ async test "GraphQL: scripted protocol validates Schema codecs, ResponseError, p
     }
   }).prove(fn(proto) { ProtoEnv::{ proto, } })
 
-  let prog : @Effect.Effect[
-    (String, String, String, Array[String], Array[String], Int32),
-    @GraphQL.GraphQLError,
-    ProtoEnv,
-  ] = @Effect.gen(g => {
-    let client = g.bind(@GraphQL.GraphQLClient::make(group))
-    let ok = g.bind(client.execute(repo_by_id, 7))
-    let resp_err = g.bind(
-      client
-      .execute(repo_by_id, 404)
-      .catch_(fn(e) {
-        let @GraphQL.GraphQLError(kind~, operation~, message~) = e
-        @Effect.succeed("\{kind}:\{operation}:\{message}")
-      }),
-    )
-    let enc_err = g.bind(
-      client
-      .execute(repo_by_id, -1)
-      .catch_(fn(e) {
-        let @GraphQL.GraphQLError(kind~, operation~, ..) = e
-        @Effect.succeed("\{kind}:\{operation}")
-      }),
-    )
-    let partial = g.bind(client.execute_partial(repo_by_id, 404))
+  let prog : @Effect.Effect[_, @GraphQL.GraphQLError, ProtoEnv] = @Effect.gen(g => {
+    let client = @GraphQL.GraphQLClient::make(group).bind(g)
+    let ok = client.execute(repo_by_id, 7).bind(g)
+    let resp_err = client.execute(repo_by_id, 404).bind(g) catch {
+        @GraphQL.GraphQLError(kind~, operation~, message~) =>
+          "\{kind}:\{operation}:\{message}"
+      }
+    let enc_err = client.execute(repo_by_id, -1).bind(g) catch {
+        @GraphQL.GraphQLError(kind~, operation~, ..) => "\{kind}:\{operation}"
+      }
+    let partial = client.execute_partial(repo_by_id, 404).bind(g)
     let resolver : @GraphQL.Resolver[Int32, String] = @GraphQL.Resolver::ordered(
       client,
       batch_nodes,
       variables=fn(ids) { ids },
       extract=fn(ns) { ns },
     )
-    let batched = g.bind(
-      @Effect.all(
-        [resolver.request(1), resolver.request(2), resolver.request(1)],
-        concurrency=0,
-      ),
-    )
+    let batched = @Effect.all(
+      [resolver.request(1), resolver.request(2), resolver.request(1)],
+      concurrency=0,
+    ).bind(g)
     (
       [ok, partial.data].join(","),
       resp_err,

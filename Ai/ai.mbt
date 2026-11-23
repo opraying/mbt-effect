@@ -58,6 +58,18 @@ pub impl Show for AiError with fn output(self, logger) {
 pub extend AiError with Show::{to_string, output}
 
 ///|
+pub fn AiError::kind(self : AiError) -> AiErrorKind {
+  let AiError(kind~, ..) = self
+  kind
+}
+
+///|
+pub fn AiError::message(self : AiError) -> String {
+  let AiError(message~, ..) = self
+  message
+}
+
+///|
 fn decode_ai_error_val(e : @ffi.Js) -> AiError {
   let kind = match ffi_ai_err_reason_tag(e) {
     "RateLimitError" => RateLimit

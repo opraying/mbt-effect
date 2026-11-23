@@ -422,6 +422,16 @@ pub fn[A, E, E2, R] Effect::or_else_succeed(
 }
 
 ///|
+/// Recover from every typed failure with a pure function `(E) -> A`
+/// (shorthand for `self.catch_(e => succeed(f(e)))`).
+pub fn[A, E, E2, R] Effect::catch_all_succeed(
+  self : Effect[A, E, R],
+  f : (E) -> A,
+) -> Effect[A, E2, R] {
+  self.catch_(fn(e) { succeed(f(e)) })
+}
+
+///|
 /// Escalate any typed failure `E : Show` into an untyped defect (`Effect.orDie`).
 pub fn[A, E : Show, E2, R] Effect::or_die(
   self : Effect[A, E, R],

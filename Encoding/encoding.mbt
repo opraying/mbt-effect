@@ -20,6 +20,12 @@ pub impl Show for EncodingError with fn output(self, logger) {
 pub extend EncodingError with Show::{to_string, output}
 
 ///|
+pub fn EncodingError::message(self : EncodingError) -> String {
+  let EncodingError(message~) = self
+  message
+}
+
+///|
 fn[T] decode_effect_result(res : @ffi.Js) -> T raise EncodingError {
   if ffi_result_is_success(res) {
     ffi_result_ok_val(res).cast()
