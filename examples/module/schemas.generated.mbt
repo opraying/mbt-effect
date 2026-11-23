@@ -25,3 +25,20 @@ pub fn settings_schema() -> @Schema.Schema[Settings, @Schema.Wire] {
     @Schema.field("editor", editor_schema(), fn(v : Settings) { v.editor }),
   )
 }
+
+///|
+/// The schema of `BackupRequest` (settings.mbt): a record with the keys `backupId`, `theme`, `fontSize`.
+fn backup_request_schema() -> @Schema.Schema[BackupRequest, @Schema.Wire] {
+  @Schema.struct3(
+    fn(a0, a1, a2) {
+      BackupRequest::{ backup_id: a0, theme: a1, font_size: a2, }
+    },
+    @Schema.field("backupId", @Schema.string(), fn(v : BackupRequest) {
+      v.backup_id
+    }),
+    @Schema.field("theme", @Schema.string(), fn(v : BackupRequest) { v.theme }),
+    @Schema.field("fontSize", @Schema.int(), fn(v : BackupRequest) {
+      v.font_size
+    }),
+  )
+}
