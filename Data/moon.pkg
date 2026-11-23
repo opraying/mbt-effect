@@ -1,0 +1,14 @@
+// Data: RFC 6902 JsonPatch & RFC 6901 JsonPointer, Cron, SemVer & SemVerRange,
+// and DateTime (Utc, Zoned, TimeZone).
+
+import {
+  "opraying/effect/internal/ffi",
+  "opraying/effect/Effect",
+  "opraying/effect/Schema",
+}
+
+supported_targets = "js"
+
+import {
+  "opraying/effect/Observe",
+} for "test"

@@ -49,6 +49,21 @@ pub fn[In, E, R] Schedule::exponential(
 }
 
 ///|
+/// Recur on a 5- or 6-field cron expression (`Schedule.cron`), yielding the
+/// `Duration` until each scheduled occurrence.
+pub fn[In, E, R] Schedule::cron(
+  expr : String,
+  tz? : String,
+) -> Schedule[Duration, In, E, R] {
+  let res = ffi_cron_parse(expr, tz)
+  if ffi_cron_ok(res) {
+    ffi_schedule_cron(ffi_cron_val(res)).cast()
+  } else {
+    ffi_schedule_from_step(@ffi.ffi_die(ffi_cron_err(res))).cast()
+  }
+}
+
+///|
 /// Continue only while the input (the failure, for `retry`) satisfies
 /// `pred`.
 pub fn[Out, In, E, R] Schedule::while_input(

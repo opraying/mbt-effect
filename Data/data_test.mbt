@@ -1,0 +1,159 @@
+///|
+#derive(Eq, Debug)
+struct Doc {
+  title : String
+  tags : Array[String]
+  views : Int32
+}
+
+///|
+fn doc_schema() -> @Schema.Schema[Doc, @Schema.Wire] {
+  @Schema.struct3(
+    fn(title, tags, views) { Doc::{ title, tags, views, } },
+    @Schema.field("title", @Schema.string(), fn(d) { d.title }),
+    @Schema.field("tags", @Schema.array_of(@Schema.string()), fn(d) { d.tags }),
+    @Schema.field("views", @Schema.int(), fn(d) { d.views }),
+  )
+}
+
+///|
+test "Data: JsonPatch diff, json serialization, apply, and Schema roundtrip" {
+  let old_json = "{\"title\":\"v1\",\"tags\":[\"a\"],\"views\":1}"
+  let new_json = "{\"title\":\"v2\",\"tags\":[\"a\",\"b\"],\"views\":5}"
+  let patch = @Data.json_diff(old_json, new_json)
+  assert_eq(patch.is_empty(), false)
+  assert_eq(patch.length(), 3)
+
+  let nop = @Data.json_diff(old_json, old_json)
+  assert_eq(nop.is_empty(), true)
+
+  let wire = patch.to_json()
+  let parsed = @Data.JsonPatch::from_json(wire)
+  let applied = parsed.apply_json(old_json)
+  assert_eq(@Data.json_diff(applied, new_json).is_empty(), true)
+
+  let bad_patch : Result[@Data.JsonPatch, @Data.DataError] = Ok(
+    @Data.JsonPatch::from_json("[{\"op\":\"bogus\",\"path\":\"/a\"}]"),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(bad_patch is Err(_))
+
+  let bad_apply : Result[String, @Data.DataError] = Ok(
+    @Data.JsonPatch::from_json(
+      "[{\"op\":\"replace\",\"path\":\"/missing\",\"value\":1}]",
+    ).apply_json("{}"),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(bad_apply is Err(_))
+
+  let d1 = Doc::{ title: "hello", tags: ["mbt"], views: 10, }
+  let d2 = Doc::{ title: "hello!", tags: ["mbt", "effect"], views: 42, }
+  let schema = doc_schema()
+  let spatch : @Data.JsonPatch = @Data.JsonPatch::diff_schema(schema, d1, d2).run_sync()
+  let d2_out : Doc = spatch.apply_schema(schema, d1).run_sync()
+  assert_eq(d2_out, d2)
+}
+
+///|
+test "Data: JsonPointer escape, unescape, format, and parse" {
+  let esc = @Data.json_pointer_escape("users/a~b")
+  assert_eq(esc, "users~1a~0b")
+  assert_eq(@Data.json_pointer_unescape(esc), "users/a~b")
+
+  let frag = @Data.json_pointer_format(["users", "a/b", "Rate%"])
+  assert_eq(frag, "#/users/a~1b/Rate%25")
+  assert_eq(@Data.json_pointer_parse(frag), ["users", "a/b", "Rate%"])
+  assert_eq(@Data.json_pointer_parse("/users/a~1b/0"), ["users", "a/b", "0"])
+  assert_eq(@Data.json_pointer_parse(""), [])
+  assert_eq(@Data.json_pointer_parse("#"), [])
+
+  let invalid : Result[Array[String], @Data.DataError] = Ok(
+    @Data.json_pointer_parse("no-leading-slash"),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(invalid is Err(_))
+}
+
+///|
+test "Data: Cron, SemVer, SemVerRange, and DateTime" {
+  // Cron (deterministic in UTC)
+  let cron = @Data.Cron::parse("*/15 9 * * 1-5", tz=@Data.TimeZone::utc())
+  assert_eq(cron.format(), "0-45/15 9 * * 1-5")
+  // 2024-01-01 is a Monday; 09:15:00Z = 1704100500000
+  assert_eq(cron.matches_millis(1704100500000.0), true)
+  assert_eq(cron.matches_millis(1704100560000.0), false)
+  assert_eq(cron.next_millis(1704100500000.0), 1704101400000.0)
+
+  let bad_cron : Result[@Data.Cron, @Data.DataError] = Ok(
+    @Data.Cron::parse("not a cron"),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(bad_cron is Err(_))
+
+  // SemVer & SemVerRange
+  let v = @Data.SemVer::parse("1.2.3")
+  assert_eq(v.major(), 1)
+  assert_eq(v.minor(), 2)
+  assert_eq(v.patch(), 3)
+  assert_eq(v.format(), "1.2.3")
+  assert_eq(v.bump_major().format(), "2.0.0")
+  assert_eq(v.bump_minor().format(), "1.3.0")
+  assert_eq(v.bump_patch().format(), "1.2.4")
+  assert_true(v.compare_to(v.bump_minor()) < 0)
+  assert_eq(v.equals(@Data.SemVer::parse("1.2.3")), true)
+
+  let bad_ver : Result[@Data.SemVer, @Data.DataError] = Ok(
+    @Data.SemVer::parse("v1.2"),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(bad_ver is Err(_))
+
+  let range = @Data.SemVerRange::parse("^1.2.0")
+  assert_eq(range.format(), "^1.2.0")
+  assert_eq(range.matches(@Data.SemVer::parse("1.9.4")), true)
+  assert_eq(range.matches(@Data.SemVer::parse("2.0.0")), false)
+
+  // DateTime (Utc, Zoned, TimeZone)
+  let fixed_now : @Effect.Effect[@Data.Utc, @Effect.NoError, @Effect.NoEnv] = @Data.DateTime::now()
+    |> @Observe.with_clock(@Observe.Clock::constant(1700000000000.0))
+  let u = fixed_now.run_sync()
+  assert_eq(u.to_epoch_millis(), 1700000000000.0)
+  assert_eq(u.format_iso(), "2023-11-14T22:13:20.000Z")
+  assert_eq(u.format_iso_date(), "2023-11-14")
+  assert_eq(u.add_millis(5000.0).format_iso(), "2023-11-14T22:13:25.000Z")
+  assert_true(
+    @Data.Utc::from_iso("2023-11-14T22:13:20.000Z") ==
+    @Data.Utc::from_epoch_millis(1700000000000.0),
+  )
+
+  let shanghai = @Data.TimeZone::named("Asia/Shanghai")
+  let z = u.to_zoned(shanghai)
+  assert_eq(z.format_iso(), "2023-11-15T06:13:20.000+08:00[Asia/Shanghai]")
+  assert_eq(z.format_iso_offset(), "2023-11-15T06:13:20.000+08:00")
+  assert_eq(z.format_iso_date(), "2023-11-15")
+  assert_true(z.to_utc() == u)
+  assert_eq(z.to_epoch_millis(), 1700000000000.0)
+  assert_eq(
+    u.to_zoned(@Data.TimeZone::utc()).format_iso(),
+    "2023-11-14T22:13:20.000+00:00",
+  )
+
+  let bad_iso : Result[@Data.Utc, @Data.DataError] = Ok(
+    @Data.Utc::from_iso("not-an-iso-date"),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(bad_iso is Err(_))
+
+  let bad_tz : Result[@Data.TimeZone, @Data.DataError] = Ok(
+    @Data.TimeZone::named("Mars/Olympus_Mons"),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(bad_tz is Err(_))
+}

@@ -47,6 +47,18 @@ extern "js" fn ffi_toml_parse(text : String) -> @ffi.Js = "parse"
 extern "js" fn ffi_yaml_parse_raw(text : String) -> @ffi.Js = "parse"
 
 ///|
+#module("effect/encoding/Ini")
+extern "js" fn ffi_ini_parse_raw(text : String) -> @ffi.Js = "parse"
+
+///|
+#module("effect/encoding/Json5")
+extern "js" fn ffi_json5_parse(text : String) -> @ffi.Js = "parse"
+
+///|
+#module("effect/encoding/Jsonc")
+extern "js" fn ffi_jsonc_parse(text : String) -> @ffi.Js = "parse"
+
+///|
 extern "js" fn ffi_yaml_try_parse(
   parse_fn : (String) -> @ffi.Js,
   text : String,
@@ -77,15 +89,11 @@ extern "js" fn ffi_pipe_through_channel(
 
 ///|
 #module("effect/encoding/Ndjson")
-extern "js" fn ffi_ndjson_encode_schema_str(
-  schema : @ffi.Js,
-) -> () -> @ffi.Js = "encodeSchemaString"
+extern "js" fn ffi_ndjson_encode_schema_str(schema : @ffi.Js) -> () -> @ffi.Js = "encodeSchemaString"
 
 ///|
 #module("effect/encoding/Ndjson")
-extern "js" fn ffi_ndjson_decode_schema_str(
-  schema : @ffi.Js,
-) -> () -> @ffi.Js = "decodeSchemaString"
+extern "js" fn ffi_ndjson_decode_schema_str(schema : @ffi.Js) -> () -> @ffi.Js = "decodeSchemaString"
 
 ///|
 #module("effect/encoding/Sse")
@@ -106,3 +114,49 @@ extern "js" fn ffi_sse_ev_data(ev : @ffi.Js) -> String =
 ///|
 extern "js" fn ffi_sse_ev_id(ev : @ffi.Js) -> String? =
   #| (ev) => (typeof ev.id === "string" ? ev.id : undefined)
+
+///|
+#module("effect/encoding/Csv")
+extern "js" fn ffi_csv_encode_str(options : @ffi.Js) -> @ffi.Js = "encodeString"
+
+///|
+#module("effect/encoding/Csv")
+extern "js" fn ffi_csv_decode_str(options : @ffi.Js) -> @ffi.Js = "decodeString"
+
+///|
+#module("effect/encoding/Csv")
+extern "js" fn ffi_csv_encode_schema_str(
+  schema : @ffi.Js,
+) -> (@ffi.Js) -> @ffi.Js = "encodeSchemaString"
+
+///|
+#module("effect/encoding/Csv")
+extern "js" fn ffi_csv_decode_schema_str(
+  schema : @ffi.Js,
+) -> (@ffi.Js) -> @ffi.Js = "decodeSchemaString"
+
+///|
+extern "js" fn ffi_csv_encode_opts(
+  delimiter : String,
+  newline : String,
+  headers : Bool,
+  include_headers : Bool,
+) -> @ffi.Js =
+  #| (delimiter, newline, headers, includeHeaders) => (
+  #|   includeHeaders ? { delimiter, newline, headers } : { delimiter, newline }
+  #| )
+
+///|
+extern "js" fn ffi_csv_decode_opts(
+  delimiter : String,
+  headers : Bool,
+  ignore_empty_lines : Bool,
+) -> @ffi.Js =
+  #| (delimiter, headers, ignoreEmptyLines) => ({ delimiter, headers, ignoreEmptyLines })
+
+///|
+extern "js" fn ffi_try_make_channel(build : () -> @ffi.Js) -> @ffi.Js =
+  #| (build) => {
+  #|   try { return { ok: true, value: build() }; }
+  #|   catch (e) { return { ok: false, error: (e && typeof e.message === "string") ? e.message : String(e) }; }
+  #| }

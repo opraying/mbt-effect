@@ -102,3 +102,30 @@ async test "retry: delays, both, narrow_input; repeat" {
   ignore(until_seven |> @Async.wait)
   assert_eq(ticks, 7)
 }
+
+///|
+test "Schedule::cron computes next recurrence duration and rejects malformed expressions as defects" {
+  let mut seen_ms = -1.0
+  let mut runs = 0
+  let eff : @Effect.Effect[@Schedule.Duration, @Effect.NoError, @Effect.NoEnv] = @Effect.sync(fn() {
+        runs += 1
+        runs
+      },
+    )
+    |> @Schedule.repeat(
+      @Schedule.Schedule::cron("*/5 * * * *", tz="UTC").while_output(fn(d) {
+        seen_ms = d.to_millis()
+        false
+      }),
+    )
+  let out = eff.run_sync()
+  assert_eq(runs, 1)
+  assert_true(seen_ms > 0.0 && seen_ms <= 300_000.0)
+  assert_eq(out.to_millis(), seen_ms)
+
+  let bad : @Effect.Effect[@Schedule.Duration, @Effect.NoError, @Effect.NoEnv] = @Effect.succeed(
+      1,
+    )
+    |> @Schedule.repeat(@Schedule.Schedule::cron("not a cron"))
+  assert_true(bad.run_sync_exit() is Failure(Die(_)))
+}
