@@ -1,0 +1,12 @@
+// Binding package SqlSqliteWasm generated from tsrs semantic IR.
+
+import {
+  "opraying/effect/Effect",
+  "opraying/effect/FileSystem",
+  "opraying/effect/Path",
+  "opraying/effect/Schema",
+  "opraying/effect/Sql",
+  "opraying/effect/internal/ffi",
+}
+
+supported_targets = "js"

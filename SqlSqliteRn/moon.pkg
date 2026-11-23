@@ -1,0 +1,11 @@
+// Binding package SqlSqliteRn generated from tsrs semantic IR.
+
+import {
+  "opraying/effect/Effect",
+  "opraying/effect/Providers",
+  "opraying/effect/Schema",
+  "opraying/effect/Sql",
+  "opraying/effect/internal/ffi",
+}
+
+supported_targets = "js"
