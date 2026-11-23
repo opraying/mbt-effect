@@ -17,8 +17,7 @@
 // Usage:
 //   node scripts/gen-effect.mjs [--pkg Name]... [--check] [--dry-run]
 import { spawnSync } from "node:child_process"
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import {
@@ -56,6 +55,7 @@ const RESERVED_IDENT = new Set([
   "lxor", "shl", "shr", "final", "unsafe", "mod", "throws", "extends",
   "virtual", "override", "synchronized", "volatile", "transient", "debugger",
   "native", "become", "box", "macro", "dyn", "move", "operator",
+  "constructor",
 ])
 
 const RESERVED_TYPE_NAMES = new Set([
@@ -112,14 +112,17 @@ export const pascal = (s) => {
 
 export function scanHandWrittenOverlay(pkgDir) {
   const types = new Set()
+  const genericTypes = new Set()
   const fns = new Set()
+  const allTopFns = new Set()
   const traits = new Set()
-  if (!existsSync(pkgDir)) return { types, fns, traits }
+  if (!existsSync(pkgDir)) return { types, genericTypes, fns, allTopFns, traits }
   for (const f of readdirSync(pkgDir)) {
     if (!f.endsWith(".mbt") || f.endsWith("_test.mbt") || f.endsWith(".generated.mbt")) continue
     const src = readFileSync(join(pkgDir, f), "utf8")
-    for (const m of src.matchAll(/^pub(?:\(all\))?\s+(?:type|struct|enum|suberror|typealias)\s+(\w+)/gm)) {
+    for (const m of src.matchAll(/^pub(?:\(all\))?\s+(?:type|struct|enum|suberror|typealias)\s+(\w+)(\s*\[)?/gm)) {
       types.add(m[1])
+      if (m[2]) genericTypes.add(m[1])
     }
     for (const m of src.matchAll(/^pub(?:\(open\))?\s+trait\s+(\w+)/gm)) {
       traits.add(m[1])
@@ -127,8 +130,11 @@ export function scanHandWrittenOverlay(pkgDir) {
     for (const m of src.matchAll(/^pub\s+(?:async\s+)?fn(?:\[[^\]]*\])?\s+(?:(\w+)::)?(\w+)\s*\(/gm)) {
       fns.add(m[1] ? `${m[1]}::${m[2]}` : m[2])
     }
+    for (const m of src.matchAll(/^(?:pub\s+)?(?:async\s+)?(?:extern\s+"js"\s+)?fn(?:\[[^\]]*\])?\s+(\w+)\s*\(/gm)) {
+      allTopFns.add(m[1])
+    }
   }
-  return { types, fns, traits }
+  return { types, genericTypes, fns, allTopFns, traits }
 }
 
 function splitTop(str, sep = ",") {
@@ -191,8 +197,9 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
 
   const ensureOpaque = (name, doc = "") => {
     let clean = pascal(name)
-    if (RESERVED_TYPE_NAMES.has(clean)) {
-      if (clean === pascal(pkgName) && emittedTypes.has(clean)) return clean
+    const isGenericHand = handOverlay.genericTypes?.has(clean)
+    if (RESERVED_TYPE_NAMES.has(clean) || isGenericHand) {
+      if (clean === pascal(pkgName) && emittedTypes.has(clean) && !isGenericHand) return clean
       clean = clean === pascal(pkgName) ? `${pascal(pkgName)}Handle` : `${pascal(pkgName)}${clean}`
     }
     if (emittedTypes.has(clean) || Object.hasOwn(KNOWN_MBT_SERVICES, clean)) return clean
@@ -204,7 +211,11 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     if (Object.hasOwn(KNOWN_MBT_SERVICES, svcName)) {
       const info = KNOWN_MBT_SERVICES[svcName]
       if (info.pkg === pkgName) {
-        return { type: svcName, trait: `Has${svcName}`, cap: info.cap }
+        return {
+          type: info.type.replace(/^@[^.]+\./, ""),
+          trait: info.trait.replace(/^@[^.]+\./, ""),
+          cap: info.cap,
+        }
       }
       if (canDependOn(pkgName, info.pkg)) {
         return info
@@ -392,6 +403,14 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
   }
 
   const usedFnNames = new Set([...emittedFns])
+  const usedFfiNames = new Set([...(handOverlay.allTopFns ?? [])])
+  const allocFfiName = (base) => {
+    let cand = base
+    let n = 2
+    while (usedFfiNames.has(cand)) cand = `${base}_${n++}`
+    usedFfiNames.add(cand)
+    return cand
+  }
   const pkgPrefix = snake(pkgName)
   const allocFnName = (modSpec, rawName) => {
     const modBase = snake(modSpec.split("/").pop() === "index" ? pkgName : modSpec.split("/").pop())
@@ -448,6 +467,9 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         emittedTraits.add(traitName)
         pubBlocks.push(`pub(open) trait ${traitName} {\n  fn ${capName}(Self) -> ${effPfx}Provided[${svcName}]\n}`)
         pubBlocks.push(`pub impl ${traitName} for ${effPfx}Provided[${svcName}] with fn ${capName}(self) {\n  self\n}`)
+        if (pkgName === "Effect") {
+          pubBlocks.push(`pub extend Provided with ${traitName}::{${capName}}`)
+        }
       }
       if (!usedFnNames.has(accName)) {
         usedFnNames.add(accName)
@@ -462,7 +484,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         const bp = buildParams(m.params, `${svcName}${pascal(m.name)}`)
         if (!bp) continue
         const { mbtParams, ffiParams, jsArgNames, callExprs, durTparams } = bp
-        const ffiName = `ffi_svc_${snake(svcName)}_${mName}`
+        const ffiName = allocFfiName(`ffi_svc_${snake(svcName)}_${mName}`)
         const allMbtParams = [`self : ${svcName}`, ...mbtParams]
         const allFfiParams = [`self_ : @ffi.Js`, ...ffiParams]
         const allJsArgs = ["self_", ...jsArgNames]
@@ -491,7 +513,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       if (exp.kind === "layer") {
         const fnName = allocFnName(modSpec, exp.name)
         const meta = resolveLayerMeta(modSpec, exp)
-        const ffiName = `ffi_${fnName}`
+        const ffiName = allocFfiName(`ffi_${fnName}`)
         const tparams = [
           ...(meta.hasFixedErr ? [] : ["E"]),
           meta.reqConstraint,
@@ -507,7 +529,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         const { mbtParams, ffiParams, jsArgNames, callExprs, durTparams } = bp
         const fnName = allocFnName(modSpec, exp.name)
         const meta = resolveLayerMeta(modSpec, exp.returnShape)
-        const ffiName = `ffi_${fnName}`
+        const ffiName = allocFfiName(`ffi_${fnName}`)
         const tparams = [
           ...(meta.hasFixedErr ? [] : ["E"]),
           meta.reqConstraint,
@@ -527,7 +549,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         if (!bp) continue
         const { mbtParams, ffiParams, jsArgNames, callExprs, durTparams } = bp
         const fnName = allocFnName(modSpec, exp.name)
-        const ffiName = `ffi_${fnName}`
+        const ffiName = allocFfiName(`ffi_${fnName}`)
         const retA = mapType(exp.returnShape.a ?? "unknown", "out", `${modShort}${pascal(exp.name)}Result`)?.mbt ?? mapUnknown(`${modShort}Result`).mbt
         const { reqConstraint, capLines } = collectReqs(exp.returnShape.r, "R")
         const tparams = ["E", reqConstraint, ...durTparams]
@@ -546,7 +568,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         const retMapped = mapType(exp.returnType ?? "void", "out", `${modShort}${pascal(exp.name)}Out`)
         if (!retMapped) continue
         const fnName = allocFnName(modSpec, exp.name)
-        const ffiName = `ffi_${fnName}`
+        const ffiName = allocFfiName(`ffi_${fnName}`)
 
         if (isAtEffectPkg) {
           const tparams = ["E", "R", ...durTparams]
@@ -588,25 +610,16 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
 }
 
 function formatWithMoonfmt(filesMap) {
-  const dir = mkdtempSync(join(tmpdir(), "gen-effect-"))
-  try {
-    const paths = []
-    for (const [key, content] of Object.entries(filesMap)) {
-      const f = join(dir, key.replace(/\//g, "__"))
-      writeFileSync(f, content)
-      paths.push([key, f])
-    }
-    const r = spawnSync("moonfmt", ["-w", ...paths.map((x) => x[1])], { encoding: "utf8" })
+  const out = {}
+  for (const [key, content] of Object.entries(filesMap)) {
+    const r = spawnSync("moonfmt", ["-"], { input: content, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
     if (r.status !== 0) {
-      console.error("gen-effect: moonfmt failed:\n" + r.stdout + r.stderr)
+      console.error(`gen-effect: moonfmt failed for ${key}:\n` + r.stdout + r.stderr)
       process.exit(1)
     }
-    const out = {}
-    for (const [key, f] of paths) out[key] = readFileSync(f, "utf8")
-    return out
-  } finally {
-    rmSync(dir, { recursive: true, force: true })
+    out[key] = r.stdout
   }
+  return out
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -6,6 +6,8 @@ import {
   "opraying/effect/Effect",
   "opraying/effect/Schema",
   "opraying/effect/Http",
+  "opraying/effect/FileSystem",
+  "opraying/effect/Path",
 }
 
 supported_targets = "js"
