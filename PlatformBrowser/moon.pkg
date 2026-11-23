@@ -1,0 +1,13 @@
+// Binding package PlatformBrowser generated from tsrs semantic IR.
+
+import {
+  "opraying/effect/Crypto",
+  "opraying/effect/Effect",
+  "opraying/effect/Http",
+  "opraying/effect/Persistence",
+  "opraying/effect/Schema",
+  "opraying/effect/Socket",
+  "opraying/effect/internal/ffi",
+}
+
+supported_targets = "js"
