@@ -283,10 +283,10 @@ test "family memoizes by MoonBit Eq + Hash; Atom::map and AtomRef local reactivi
     @Atom.state(k.row * 10 + k.col).keep_alive()
   })
   let registry = @Atom.Registry::make()
-  registry.set(cells({ row: 1, col: 2 }), 99)
+  registry.set(cells({ row: 1, col: 2, }), 99)
   // Fresh struct literal with same fields resolves to the exact same Atom!
-  assert_eq(registry.get(cells({ row: 1, col: 2 })), 99)
-  let mapped = cells({ row: 1, col: 2 }).map(n => "#\{n}")
+  assert_eq(registry.get(cells({ row: 1, col: 2, })), 99)
+  let mapped = cells({ row: 1, col: 2, }).map(n => "#\{n}")
   assert_eq(registry.get(mapped), "#99")
   registry.dispose()
 

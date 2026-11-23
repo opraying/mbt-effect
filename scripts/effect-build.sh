@@ -36,10 +36,10 @@ Commands:
   gen-mbt <spec> <out> ... An Effect module (.d.ts + .js) -> MoonBit bindings of one of its services.
   generated [--check]      Regenerate (or verify) every checked-in generated file.
   dts <pkg> <out>          A typed .d.ts for a package with link.js.exports (for TypeScript modules next to it).
-  example                  examples/app on Node (output compared), examples/module as .js + .d.ts
-                           used by a TypeScript consumer (run, then type-checked with tsc).
-  hermes                   examples/app -> one IIFE (rolldown) -> run in a bare context -> Hermes bytecode
-                           (hermesc from $HERMESC, $HERMES_KIT_DIR/bin, or PATH; skipped if there is none).
+  example                  examples/app and examples/workbench on Node (output compared), examples/module
+                           as .js + .d.ts used by a TypeScript consumer (run, then type-checked with tsc).
+  hermes                   examples/app and examples/workbench -> IIFE (rolldown) -> bare-context run ->
+                           Hermes bytecode (hermesc from $HERMESC, $HERMES_KIT_DIR/bin, or PATH).
   publish-check            Verify .moonignore archive contents and 0-warning check.
   pack [--check]           Stage consumer SDK tarball under _release/.
 EOF
@@ -111,7 +111,7 @@ case "${cmd}" in
       --opaque Command=Command --opaque ChildProcessHandle=ChildProcessHandle "$@"
     node scripts/gen-mbt.mjs effect/persistence/KeyValueStore Persistence/kvs.generated.mbt \
       --service KeyValueStore --error KeyValueStoreError=decode_kvs_error "$@"
-    for pkg in tests/schema_derive examples/app examples/module; do
+    for pkg in tests/schema_derive examples/app examples/workbench examples/module; do
       node scripts/gen-schema.mjs "${pkg}" "$@"
     done
     ;;
@@ -121,11 +121,13 @@ case "${cmd}" in
     ;;
   example)
     need_npm
-    moon build examples/app examples/module --target js --release
+    moon build examples/app examples/workbench examples/module --target js --release
     out="_build/js/release/build/examples"
-    # A pure MoonBit application: its output on Node is the expected one.
+    # Pure MoonBit applications: their output on Node is the expected one.
     node "${out}/app/app.js" | diff -u examples/app/expected.txt -
     echo "example: examples/app prints examples/app/expected.txt"
+    node "${out}/workbench/workbench.js" | diff -u examples/workbench/expected.txt -
+    echo "example: examples/workbench prints examples/workbench/expected.txt"
     # A MoonBit module among TypeScript modules: .js + .d.ts, nothing else.
     moon info --target js >/dev/null
     mkdir -p examples/module/dist
@@ -137,32 +139,37 @@ case "${cmd}" in
     ;;
   hermes)
     need_npm
-    moon build examples/app --target js --release
-    mkdir -p examples/app/dist
-    bundle="examples/app/dist/app.bundle.js"
-    node_modules/.bin/rolldown _build/js/release/build/examples/app/app.js \
-      --format iife --platform neutral --minify --file "${bundle}" >/dev/null
-    echo "hermes: ${bundle} ($(wc -c <"${bundle}" | tr -d ' ') bytes, one IIFE)"
-    node scripts/check-bundle.mjs "${bundle}" examples/app/expected.txt
+    moon build examples/app examples/workbench --target js --release
+    for app_name in app workbench; do
+      mkdir -p "examples/${app_name}/dist"
+      bundle="examples/${app_name}/dist/${app_name}.bundle.js"
+      node_modules/.bin/rolldown "_build/js/release/build/examples/${app_name}/${app_name}.js" \
+        --format iife --platform neutral --minify --file "${bundle}" >/dev/null
+      echo "hermes: ${bundle} ($(wc -c <"${bundle}" | tr -d ' ') bytes, one IIFE)"
+      node scripts/check-bundle.mjs "${bundle}" "examples/${app_name}/expected.txt"
+    done
     hermesc="$(find_hermesc)"
     if [[ -z "${hermesc}" ]]; then
       echo "hermes: SKIPPED the bytecode step: no hermesc (set HERMESC, or HERMES_KIT_DIR to a kit with bin/hermesc, or put hermesc on PATH)"
       exit 0
     fi
-    hbc="examples/app/dist/app.hbc"
-    "${hermesc}" -O -emit-binary -out "${hbc}" "${bundle}"
-    # A Hermes bytecode file starts with the magic c61fbc03c103191f, then the version (little endian).
-    header="$(od -An -tx1 -N12 "${hbc}" | tr -d ' \n')"
-    if [[ "${header:0:16}" != "c61fbc03c103191f" ]]; then
-      echo "hermes: ${hbc} is not Hermes bytecode (header ${header})" >&2
-      exit 1
-    fi
-    version=$((16#${header:22:2}${header:20:2}${header:18:2}${header:16:2}))
-    if [[ "${version}" != "100" ]]; then
-      echo "hermes: ${hbc} is bytecode version ${version}, expected 100" >&2
-      exit 1
-    fi
-    echo "hermes: ${hbc} ($(wc -c <"${hbc}" | tr -d ' ') bytes) is Hermes bytecode version ${version}"
+    for app_name in app workbench; do
+      bundle="examples/${app_name}/dist/${app_name}.bundle.js"
+      hbc="examples/${app_name}/dist/${app_name}.hbc"
+      "${hermesc}" -O -emit-binary -out "${hbc}" "${bundle}"
+      # A Hermes bytecode file starts with the magic c61fbc03c103191f, then the version (little endian).
+      header="$(od -An -tx1 -N12 "${hbc}" | tr -d ' \n')"
+      if [[ "${header:0:16}" != "c61fbc03c103191f" ]]; then
+        echo "hermes: ${hbc} is not Hermes bytecode (header ${header})" >&2
+        exit 1
+      fi
+      version=$((16#${header:22:2}${header:20:2}${header:18:2}${header:16:2}))
+      if [[ "${version}" != "100" ]]; then
+        echo "hermes: ${hbc} is bytecode version ${version}, expected 100" >&2
+        exit 1
+      fi
+      echo "hermes: ${hbc} ($(wc -c <"${hbc}" | tr -d ' ') bytes) is Hermes bytecode version ${version}"
+    done
     ;;
   publish-check)
     "$0" generated --check

@@ -170,9 +170,7 @@ pub fn[A, B, C] zip3(
 pub fn[T, R] Config::load(
   self : Config[T],
 ) -> @Effect.Effect[T, ConfigError, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_map_error(@ffi.js(self), decode_config_error),
-  )
+  @Effect.unsafe_from_js(@ffi.ffi_map_error(@ffi.js(self), decode_config_error))
 }
 
 ///|

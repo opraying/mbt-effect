@@ -97,10 +97,7 @@ pub fn[In, E, R] Sink::take(n : Int32) -> Sink[Array[In], In, E, R] {
 }
 
 ///|
-pub fn[Z, In, E, R] Sink::fold(
-  init : Z,
-  f : (Z, In) -> Z,
-) -> Sink[Z, In, E, R] {
+pub fn[Z, In, E, R] Sink::fold(init : Z, f : (Z, In) -> Z) -> Sink[Z, In, E, R] {
   ffi_sink_reduce(fn() { @ffi.js(init) }, fn(z, x) {
     @ffi.js(f(z.cast(), x.cast()))
   }).cast()
@@ -110,10 +107,9 @@ pub fn[Z, In, E, R] Sink::fold(
 pub fn[In, E, R] Sink::for_each(
   f : (In) -> @Effect.Effect[Unit, E, R],
 ) -> Sink[Unit, In, E, R] {
-  @ffi.ffi_sink_map(
-    ffi_sink_for_each(fn(x) { @ffi.js(f(x.cast())) }),
-    fn(_) { @ffi.js(()) },
-  ).cast()
+  @ffi.ffi_sink_map(ffi_sink_for_each(fn(x) { @ffi.js(f(x.cast())) }), fn(_) {
+    @ffi.js(())
+  }).cast()
 }
 
 ///|

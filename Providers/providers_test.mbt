@@ -25,14 +25,11 @@ test "Providers: Redacted secrets, Stdio test layer, and PlatformServices bundle
   assert_eq(key.value(), "sk-live-9876")
   assert_eq(@Providers.Redacted::make("abc").key_hint(), "…")
 
-  let read_args : @Effect.Effect[
-    Array[String],
-    @Effect.NoError,
-    StdioEnv,
-  ] = @Effect.gen(g => {
-    let io = g.bind(@Providers.stdio())
-    g.bind(io.args())
-  })
+  let read_args : @Effect.Effect[Array[String], @Effect.NoError, StdioEnv] = @Effect.gen(g => {
+      let io = g.bind(@Providers.stdio())
+      g.bind(io.args())
+    },
+  )
   let layer = @Providers.Stdio::test_layer(args=["--port", "8080"]).prove(fn(
     stdio,
   ) {
@@ -50,7 +47,7 @@ async test "Providers: Otlp JSON telemetry exporter layer builds over MoonBit Ht
   })
   let http_layer : @Effect.Layer[HttpOnly, @Effect.NoError, @Effect.NoEnv] = @Http.layer(
     http,
-  ).prove(fn(h) { HttpOnly::{ http: h } })
+  ).prove(fn(h) { HttpOnly::{ http: h, } })
   let otlp : @Effect.Layer[@Effect.NoEnv, @Effect.NoError, @Effect.NoEnv] = @Providers.otlp_json_layer(
     base_url="https://otel.example.test",
     service_name="mbt-effect",

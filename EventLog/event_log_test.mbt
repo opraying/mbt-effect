@@ -8,7 +8,7 @@ struct NoteAdded {
 ///|
 fn note_added_schema() -> @Schema.Schema[NoteAdded, @Schema.Wire] {
   @Schema.struct2(
-    fn(id, title) { NoteAdded::{ id, title } },
+    fn(id, title) { NoteAdded::{ id, title, } },
     @Schema.field("id", @Schema.string(), fn(n) { n.id }),
     @Schema.field("title", @Schema.string(), fn(n) { n.title }),
   )
@@ -50,16 +50,16 @@ async test "EventGroup + EventLog writes, projects handlers, and records journal
     LogOnly,
   ] = @Effect.gen(g => {
     let c1 = g.bind(
-      group.write_infallible(
-        note_added,
-        NoteAdded::{ id: "n1", title: "First" },
-      ),
+      group.write_infallible(note_added, NoteAdded::{
+        id: "n1",
+        title: "First",
+      }),
     )
     let c2 = g.bind(
-      group.write_infallible(
-        note_added,
-        NoteAdded::{ id: "n2", title: "Second" },
-      ),
+      group.write_infallible(note_added, NoteAdded::{
+        id: "n2",
+        title: "Second",
+      }),
     )
     let log = g.bind(@EventLog.event_log())
     let entries = g.bind(log.entries())
@@ -71,8 +71,8 @@ async test "EventGroup + EventLog writes, projects handlers, and records journal
       1,
       2,
       [
-        @EventLog.JournalEntry::{ event: "NoteAdded", primary_key: "n1" },
-        @EventLog.JournalEntry::{ event: "NoteAdded", primary_key: "n2" },
+        @EventLog.JournalEntry::{ event: "NoteAdded", primary_key: "n1", },
+        @EventLog.JournalEntry::{ event: "NoteAdded", primary_key: "n2", },
       ],
     ),
   )

@@ -69,7 +69,10 @@ extern "js" fn ffi_cmd_make(
 
 ///|
 #module("effect/cli/Command")
-extern "js" fn ffi_cmd_with_description(cmd : @ffi.Js, desc : String) -> @ffi.Js = "withDescription"
+extern "js" fn ffi_cmd_with_description(
+  cmd : @ffi.Js,
+  desc : String,
+) -> @ffi.Js = "withDescription"
 
 ///|
 #module("effect/cli/Command")

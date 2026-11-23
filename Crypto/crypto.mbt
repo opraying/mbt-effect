@@ -158,11 +158,7 @@ pub extend CryptoServices with HasSecureRandom::{secure_random_cap}
 ///|
 /// Unified WebCrypto layer providing `Digest`, `Mac`, `Aead`, `Signature`,
 /// and `SecureRandom`.
-pub fn[E, RIn] web_crypto_layer_async() -> @Effect.Layer[
-  CryptoServices,
-  E,
-  RIn,
-] {
+pub fn[E, RIn] web_crypto_layer_async() -> @Effect.Layer[CryptoServices, E, RIn] {
   @Effect.Layer::unsafe_from_promise(ffi_crypto_import_web_layer)
 }
 
@@ -393,7 +389,10 @@ pub fn[R : HasSecureRandom] generate_hs256_key() -> @Effect.Effect[
   @Effect.gen(g => {
     let jwk : @ffi.Js = g.bind(
       @Effect.unsafe_from_js(
-        @ffi.ffi_map_error(ffi_jwk_generate_secret("HS256"), decode_crypto_error),
+        @ffi.ffi_map_error(
+          ffi_jwk_generate_secret("HS256"),
+          decode_crypto_error,
+        ),
       ),
     )
     g.bind(

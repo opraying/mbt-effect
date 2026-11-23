@@ -77,10 +77,7 @@ pub fn[A, W] Atom::read_only(self : Atom[A, W]) -> Atom[A, ReadOnly] = "%identit
 
 ///|
 /// Map a reactive atom into a derived read-only atom (`Atom.map`).
-pub fn[A, B, W] Atom::map(
-  self : Atom[A, W],
-  f : (A) -> B,
-) -> Atom[B, ReadOnly] {
+pub fn[A, B, W] Atom::map(self : Atom[A, W], f : (A) -> B) -> Atom[B, ReadOnly] {
   ffi_atom_map(@ffi.js(self), fn(a) { @ffi.js(f(a.cast())) }).cast()
 }
 
@@ -153,10 +150,7 @@ pub fn[A, B] AtomRef::map(
 }
 
 ///|
-pub fn[A] AtomRef::subscribe(
-  self : AtomRef[A],
-  f : (A) -> Unit,
-) -> () -> Unit {
+pub fn[A] AtomRef::subscribe(self : AtomRef[A], f : (A) -> Unit) -> () -> Unit {
   ffi_atom_ref_subscribe(@ffi.js(self), fn(a) { f(a.cast()) })
 }
 

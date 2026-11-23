@@ -83,7 +83,8 @@ fn decode_ai_error(e : @ffi.Js) -> @ffi.Js {
 ///|
 fn decode_ai_or_other_error(e : @ffi.Js) -> @ffi.Js {
   let err : Error = match @ffi.ffi_error_tag(e) {
-    Some("SchemaError") => @Schema.SchemaError(message=@ffi.ffi_error_message(e))
+    Some("SchemaError") =>
+      @Schema.SchemaError(message=@ffi.ffi_error_message(e))
     _ => decode_ai_error_val(e)
   }
   @ffi.js(err)
@@ -375,23 +376,22 @@ pub fn[R : HasLanguageModel] stream_text(
     ffi_gen_text_opts(@ffi.js(prompt), @ffi.ffi_undefined(), None),
   )
   @Stream.unsafe_from_js(
-    @ffi.ffi_stream_map(
-      @ffi.ffi_stream_map_error(raw, decode_ai_error),
-      fn(part) {
-        let kind : String = @ffi.ffi_get(part, "type").cast()
-        let chunk : StreamChunk = match kind {
-          "text-delta" => TextDelta(@ffi.ffi_get(part, "delta").cast())
-          "tool-call" =>
-            ToolCall(
-              id=@ffi.ffi_get(part, "id").cast(),
-              name=@ffi.ffi_get(part, "name").cast(),
-            )
-          "finish" => Finish(@ffi.ffi_get(part, "reason").cast())
-          other => Other(other)
-        }
-        @ffi.js(chunk)
-      },
-    ),
+    @ffi.ffi_stream_map(@ffi.ffi_stream_map_error(raw, decode_ai_error), fn(
+      part,
+    ) {
+      let kind : String = @ffi.ffi_get(part, "type").cast()
+      let chunk : StreamChunk = match kind {
+        "text-delta" => TextDelta(@ffi.ffi_get(part, "delta").cast())
+        "tool-call" =>
+          ToolCall(
+            id=@ffi.ffi_get(part, "id").cast(),
+            name=@ffi.ffi_get(part, "name").cast(),
+          )
+        "finish" => Finish(@ffi.ffi_get(part, "reason").cast())
+        other => Other(other)
+      }
+      @ffi.js(chunk)
+    }),
   )
 }
 
@@ -468,7 +468,10 @@ pub fn[R] Chat::from_json(json : String) -> @Effect.Effect[Chat, Error, R] {
 ///|
 pub fn[R] Chat::export_json(self : Chat) -> @Effect.Effect[String, Error, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map_error(ffi_chat_export_json(@ffi.js(self)), decode_ai_or_other_error),
+    @ffi.ffi_map_error(
+      ffi_chat_export_json(@ffi.js(self)),
+      decode_ai_or_other_error,
+    ),
   )
 }
 
@@ -526,23 +529,22 @@ pub fn[R : HasLanguageModel] Chat::stream_text(
     ffi_gen_text_opts(@ffi.js(prompt), @ffi.ffi_undefined(), None),
   )
   @Stream.unsafe_from_js(
-    @ffi.ffi_stream_map(
-      @ffi.ffi_stream_map_error(raw, decode_ai_error),
-      fn(part) {
-        let kind : String = @ffi.ffi_get(part, "type").cast()
-        let chunk : StreamChunk = match kind {
-          "text-delta" => TextDelta(@ffi.ffi_get(part, "delta").cast())
-          "tool-call" =>
-            ToolCall(
-              id=@ffi.ffi_get(part, "id").cast(),
-              name=@ffi.ffi_get(part, "name").cast(),
-            )
-          "finish" => Finish(@ffi.ffi_get(part, "reason").cast())
-          other => Other(other)
-        }
-        @ffi.js(chunk)
-      },
-    ),
+    @ffi.ffi_stream_map(@ffi.ffi_stream_map_error(raw, decode_ai_error), fn(
+      part,
+    ) {
+      let kind : String = @ffi.ffi_get(part, "type").cast()
+      let chunk : StreamChunk = match kind {
+        "text-delta" => TextDelta(@ffi.ffi_get(part, "delta").cast())
+        "tool-call" =>
+          ToolCall(
+            id=@ffi.ffi_get(part, "id").cast(),
+            name=@ffi.ffi_get(part, "name").cast(),
+          )
+        "finish" => Finish(@ffi.ffi_get(part, "reason").cast())
+        other => Other(other)
+      }
+      @ffi.js(chunk)
+    }),
   )
 }
 

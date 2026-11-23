@@ -20,15 +20,11 @@ extern "js" fn ffi_sql_schema_find_one_opt(
 
 ///|
 #module("effect/sql/SqlSchema")
-extern "js" fn ffi_sql_schema_void(
-  options : @ffi.Js,
-) -> (@ffi.Js) -> @ffi.Js = "void"
+extern "js" fn ffi_sql_schema_void(options : @ffi.Js) -> (@ffi.Js) -> @ffi.Js = "void"
 
 ///|
 #module("effect/sql/Migrator")
-extern "js" fn ffi_migrator_make(
-  init_opts : @ffi.Js,
-) -> (@ffi.Js) -> @ffi.Js = "make"
+extern "js" fn ffi_migrator_make(init_opts : @ffi.Js) -> (@ffi.Js) -> @ffi.Js = "make"
 
 ///|
 #module("effect/sql/Migrator")
@@ -82,10 +78,7 @@ extern "js" fn ffi_sql_schema_opts(
   #| (Request, Result, execute) => Result === undefined ? { Request, execute } : { Request, Result, execute }
 
 ///|
-extern "js" fn ffi_migrator_opts(
-  loader : @ffi.Js,
-  table : String?,
-) -> @ffi.Js =
+extern "js" fn ffi_migrator_opts(loader : @ffi.Js, table : String?) -> @ffi.Js =
   #| (loader, table) => table === undefined ? { loader } : { loader, table }
 
 ///|

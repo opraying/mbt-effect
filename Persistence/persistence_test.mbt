@@ -4,9 +4,7 @@ struct KvsOnly {
 }
 
 ///|
-impl @Persistence.HasKeyValueStore for KvsOnly with fn key_value_store_cap(
-  self,
-) {
+impl @Persistence.HasKeyValueStore for KvsOnly with fn key_value_store_cap(self) {
   self.kvs
 }
 
@@ -32,9 +30,7 @@ struct CbOnly {
 }
 
 ///|
-impl @Persistence.HasCircuitBreaker for CbOnly with fn circuit_breaker_cap(
-  self,
-) {
+impl @Persistence.HasCircuitBreaker for CbOnly with fn circuit_breaker_cap(self) {
   self.cb
 }
 
@@ -61,11 +57,10 @@ test "KeyValueStore & SchemaStore: memory layer, prefix, and file_system_layer o
   let mem = @Persistence.KeyValueStore::memory_layer().prove(fn(kvs) {
     KvsOnly::{ kvs, }
   })
-  assert_eq(kvs_prog.provide_layer(mem).run_sync(), (
-    Some("1+1"),
-    Some("1+1"),
-    1,
-  ))
+  assert_eq(
+    kvs_prog.provide_layer(mem).run_sync(),
+    (Some("1+1"), Some("1+1"), 1),
+  )
 
   // FileSystem + Path backed KeyValueStore + SchemaStore[Array[Int32]]
   let fs = @FileSystem.memory()
@@ -73,11 +68,12 @@ test "KeyValueStore & SchemaStore: memory layer, prefix, and file_system_layer o
     FsAndPath,
     @FileSystem.PlatformError,
     @Effect.NoEnv,
-  ] = @Effect.Layer::merge2(
-    @FileSystem.layer(fs),
-    @Path.posix_layer(),
-    fn(fs, path) -> FsAndPath { { fs, path } },
-  )
+  ] = @Effect.Layer::merge2(@FileSystem.layer(fs), @Path.posix_layer(), fn(
+    fs,
+    path,
+  ) -> FsAndPath {
+    { fs, path, }
+  })
   let fs_kvs_layer = @Persistence.KeyValueStore::file_system_layer("/kv")
     .provide(base_layer)
     .prove(fn(kvs) { KvsOnly::{ kvs, } })
@@ -89,7 +85,10 @@ test "KeyValueStore & SchemaStore: memory layer, prefix, and file_system_layer o
       g.bind(typed.get("scores"))
     },
   )
-  assert_eq(schema_prog.provide_layer(fs_kvs_layer).run_sync(), Some([10, 20, 30]))
+  assert_eq(
+    schema_prog.provide_layer(fs_kvs_layer).run_sync(),
+    Some([10, 20, 30]),
+  )
 }
 
 ///|
@@ -168,7 +167,7 @@ struct PrefRow {
 ///|
 fn pref_row_schema() -> @Schema.Schema[PrefRow, @Schema.Wire] {
   @Schema.struct2(
-    fn(theme, font_size) { PrefRow::{ theme, font_size } },
+    fn(theme, font_size) { PrefRow::{ theme, font_size, } },
     @Schema.field("theme", @Schema.string(), fn(p) { p.theme }),
     @Schema.field("fontSize", @Schema.int(), fn(p) { p.font_size }),
   )
@@ -176,23 +175,23 @@ fn pref_row_schema() -> @Schema.Schema[PrefRow, @Schema.Wire] {
 
 ///|
 async test "kvs_atom persists writes into KeyValueStore" {
-  let kvs_layer : @Effect.Layer[KvsOnly, @Effect.NoError, @Effect.NoEnv] = @Persistence.KeyValueStore::memory_layer().prove(
-    fn(kvs) { KvsOnly::{ kvs, } },
+  let kvs_layer : @Effect.Layer[KvsOnly, @Effect.NoError, @Effect.NoEnv] = @Persistence.KeyValueStore::memory_layer().prove(fn(
+      kvs,
+    ) {
+      KvsOnly::{ kvs, }
+    },
   )
   let rt = @Atom.runtime(kvs_layer)
-  let pref = @Persistence.kvs_atom(
-    rt,
-    key="user:1",
-    schema=pref_row_schema(),
-    default_value=fn() { PrefRow::{ theme: "light", font_size: 12 } },
-  ).keep_alive()
+  let pref = @Persistence.kvs_atom(rt, key="user:1", schema=pref_row_schema(), default_value=fn() {
+    PrefRow::{ theme: "light", font_size: 12, }
+  }).keep_alive()
   let reg = @Atom.Registry::make()
   let unmount = reg.mount(pref)
   @async.sleep(15)
-  assert_eq(reg.get(pref), PrefRow::{ theme: "light", font_size: 12 })
-  reg.set(pref, PrefRow::{ theme: "solarized", font_size: 16 })
+  assert_eq(reg.get(pref), PrefRow::{ theme: "light", font_size: 12, })
+  reg.set(pref, PrefRow::{ theme: "solarized", font_size: 16, })
   @async.sleep(15)
-  assert_eq(reg.get(pref), PrefRow::{ theme: "solarized", font_size: 16 })
+  assert_eq(reg.get(pref), PrefRow::{ theme: "solarized", font_size: 16, })
   unmount()
   reg.dispose()
 }

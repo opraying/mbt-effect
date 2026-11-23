@@ -215,7 +215,9 @@ pub fn[Enc] between(
   min : Double,
   max : Double,
 ) -> Schema[Double, Enc] {
-  make(ffi_check(@ffi.js(schema), ffi_is_between(ffi_between_options(min, max))))
+  make(
+    ffi_check(@ffi.js(schema), ffi_is_between(ffi_between_options(min, max))),
+  )
 }
 
 ///|
@@ -262,10 +264,9 @@ pub fn[A, B, Enc] Schema::transform(
 ) -> Schema[B, Enc] {
   let target = ffi_declare(fn(_) { true })
   let tr = ffi_transform(
-    ffi_transform_options(
-      fn(a) { @ffi.js(decode(a.cast())) },
-      fn(b) { @ffi.js(encode(b.cast())) },
-    ),
+    ffi_transform_options(fn(a) { @ffi.js(decode(a.cast())) }, fn(b) {
+      @ffi.js(encode(b.cast()))
+    }),
   )
   make(ffi_decode_to(target, tr)(@ffi.js(self)))
 }

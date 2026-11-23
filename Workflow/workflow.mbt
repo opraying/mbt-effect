@@ -52,12 +52,9 @@ pub fn[Payload, PEnc, Ok, SEnc, Err, EEnc] Workflow::make(
 ) -> Workflow[Payload, Ok, Err] {
   ffi_wf_make(
     name,
-    ffi_wf_options(
-      @ffi.js(payload),
-      @ffi.js(success),
-      @ffi.js(error),
-      fn(p) { idempotency_key(p.cast()) },
-    ),
+    ffi_wf_options(@ffi.js(payload), @ffi.js(success), @ffi.js(error), fn(p) {
+      idempotency_key(p.cast())
+    }),
   ).cast()
 }
 
@@ -70,12 +67,11 @@ pub fn[Payload, PEnc, Ok, SEnc] Workflow::infallible(
 ) -> Workflow[Payload, Ok, @Effect.NoError] {
   ffi_wf_make(
     name,
-    ffi_wf_options(
-      @ffi.js(payload),
-      @ffi.js(success),
-      @ffi.ffi_undefined(),
-      fn(p) { idempotency_key(p.cast()) },
-    ),
+    ffi_wf_options(@ffi.js(payload), @ffi.js(success), @ffi.ffi_undefined(), fn(
+      p,
+    ) {
+      idempotency_key(p.cast())
+    }),
   ).cast()
 }
 
@@ -83,7 +79,11 @@ pub fn[Payload, PEnc, Ok, SEnc] Workflow::infallible(
 /// Register `handler` for `self` on the ambient `WorkflowEngine` (`wf.toLayer`).
 pub fn[Payload, Ok, Err, E, RIn : HasWorkflowEngine] Workflow::to_layer(
   self : Workflow[Payload, Ok, Err],
-  handler : (Payload) -> @Effect.Effect[Ok, Err, @Effect.Provided[WorkflowEngine]],
+  handler : (Payload) -> @Effect.Effect[
+    Ok,
+    Err,
+    @Effect.Provided[WorkflowEngine],
+  ],
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap : (RIn) -> @Effect.Provided[WorkflowEngine] = HasWorkflowEngine::workflow_engine_cap
   @Effect.unsafe_layer_from_js(

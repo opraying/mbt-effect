@@ -57,10 +57,11 @@ async test "McpServer toolkit + resource round-trip over JSON-RPC v2025-11-25" {
       fn(e) -> Error { e },
     )
     let uris = g.bind_map(client.list_resource_uris(), fn(e) -> Error { e })
-    let body = g.bind_map(
-      client.read_resource_text("holt://status"),
-      fn(e) -> Error { e },
-    )
+    let body = g.bind_map(client.read_resource_text("holt://status"), fn(
+      e,
+    ) -> Error {
+      e
+    })
     (tools, out, uris, body)
   })
   assert_eq(

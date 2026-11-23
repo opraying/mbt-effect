@@ -64,10 +64,7 @@ extern "js" fn ffi_api_builder_layer(api : @ffi.Js) -> @ffi.Js = "layer"
 
 ///|
 #module("effect/http-api/HttpApiClient")
-extern "js" fn ffi_api_client_make(
-  api : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js = "make"
+extern "js" fn ffi_api_client_make(api : @ffi.Js, options : @ffi.Js) -> @ffi.Js = "make"
 
 ///|
 #module("effect/http/HttpRouter")

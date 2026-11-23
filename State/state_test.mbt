@@ -160,9 +160,7 @@ async test "pubsub, latch, semaphore, fiber_set, fiber_map, cache, pool, and tx_
     )
     let tx_out = g.bind(tx_step.tx())
 
-    (
-      out1, out2, gated, had_worker, after_remove, look_count, leased, tx_out,
-    )
+    (out1, out2, gated, had_worker, after_remove, look_count, leased, tx_out)
   })
   assert_eq(
     prog |> @Effect.scoped |> @Async.wait,

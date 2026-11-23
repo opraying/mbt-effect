@@ -231,11 +231,7 @@ pub fn[E, RIn : @Http.HasHttpClient] http_protocol_layer_async(
   let ndjson : @Effect.Layer[@ffi.Js, E, RIn] = @Effect.Layer::unsafe_from_promise(
     ffi_import_ndjson_layer,
   )
-  let proto : @Effect.Layer[
-    @Effect.Provided[RpcClientProtocol],
-    E,
-    @ffi.Js,
-  ] = @Effect.unsafe_layer_from_js(
+  let proto : @Effect.Layer[@Effect.Provided[RpcClientProtocol], E, @ffi.Js] = @Effect.unsafe_layer_from_js(
     ffi_rpc_layer_protocol_http(ffi_http_proto_opts(url)),
   )
   @Effect.unsafe_layer_from_js(
@@ -274,8 +270,8 @@ pub fn[Req, Res, Err, E2, R] RpcClient::call_result(
       @ffi.ffi_match_handlers(
         fn(e) {
           let fail_val : Result[Res, RpcFailure[Err]] = if ffi_is_rpc_client_error(
-            e,
-          ) {
+              e,
+            ) {
             Err(Transport(@ffi.ffi_error_message(e)))
           } else {
             Err(Domain(e.cast()))

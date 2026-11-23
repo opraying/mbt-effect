@@ -246,7 +246,9 @@ pub fn[RIn] sqlite_node_layer(
   filename : String,
   read_only~ : Bool = false,
 ) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn] {
-  @Effect.Layer::unsafe_from_promise(ffi_import_sqlite_node(filename, read_only))
+  @Effect.Layer::unsafe_from_promise(
+    ffi_import_sqlite_node(filename, read_only),
+  )
 }
 
 // ---- @effect/ai-* Model Providers -----------------------------------------------

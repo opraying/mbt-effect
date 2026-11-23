@@ -132,7 +132,7 @@ pub fn[OldP, P, PEnc, Q, B, Res, Err] Endpoint::with_params(
   params : @Schema.Schema[P, PEnc],
 ) -> Endpoint[P, Q, B, Res, Err] {
   let s = self.spec()
-  Endpoint::of_spec({ ..s, params_js: @ffi.js(params) })
+  Endpoint::of_spec({ ..s, params_js: @ffi.js(params), })
 }
 
 ///|
@@ -141,7 +141,7 @@ pub fn[P, OldQ, Q, QEnc, B, Res, Err] Endpoint::with_query(
   query : @Schema.Schema[Q, QEnc],
 ) -> Endpoint[P, Q, B, Res, Err] {
   let s = self.spec()
-  Endpoint::of_spec({ ..s, query_js: @ffi.js(query) })
+  Endpoint::of_spec({ ..s, query_js: @ffi.js(query), })
 }
 
 ///|
@@ -150,7 +150,7 @@ pub fn[P, Q, OldB, B, BEnc, Res, Err] Endpoint::with_payload(
   payload : @Schema.Schema[B, BEnc],
 ) -> Endpoint[P, Q, B, Res, Err] {
   let s = self.spec()
-  Endpoint::of_spec({ ..s, payload_js: @ffi.js(payload) })
+  Endpoint::of_spec({ ..s, payload_js: @ffi.js(payload), })
 }
 
 ///|
@@ -159,7 +159,7 @@ pub fn[P, Q, B, Res, OldE, Err, EEnc] Endpoint::with_error(
   error : @Schema.Schema[Err, EEnc],
 ) -> Endpoint[P, Q, B, Res, Err] {
   let s = self.spec()
-  Endpoint::of_spec({ ..s, error_js: @ffi.js(error) })
+  Endpoint::of_spec({ ..s, error_js: @ffi.js(error), })
 }
 
 ///|
@@ -297,21 +297,15 @@ pub fn[E, R : @Effect.HasScope] HttpApi::to_web_client(
     @Effect.sync(fn() { ffi_router_to_web_handler(full_layer) }),
     fn(web_obj) {
       @Effect.unsafe_from_js(
-        @ffi.ffi_map(
-          ffi_dispose_web_handler(@ffi.ffi_promise, web_obj),
-          fn(_) { @ffi.js(()) },
-        ),
+        @ffi.ffi_map(ffi_dispose_web_handler(@ffi.ffi_promise, web_obj), fn(_) {
+          @ffi.js(())
+        }),
       )
     },
   ).map(fn(web_obj) {
     ffi_web_roundtrip_client(
-      ffi_hc_make,
-      ffi_hreq_to_web,
-      ffi_hres_from_web,
-      @ffi.ffi_flat_map,
-      @ffi.ffi_map,
-      @ffi.ffi_promise,
-      web_obj,
+      ffi_hc_make, ffi_hreq_to_web, ffi_hres_from_web, @ffi.ffi_flat_map, @ffi.ffi_map,
+      @ffi.ffi_promise, web_obj,
     ).cast()
   })
 }

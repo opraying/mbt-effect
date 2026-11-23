@@ -24,7 +24,9 @@ extern "js" fn ffi_mcp_make_test_client(registrations : @ffi.Js) -> @ffi.Js =
   #| ]).then(([E, MP, MT]) => MT.makeClient(registrations, { protocols: [MP.v2025_11_25] }))
 
 ///|
-extern "js" fn ffi_mcp_unwrap_promise_eff(promise_fn : () -> @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_mcp_unwrap_promise_eff(
+  promise_fn : () -> @ffi.Js,
+) -> @ffi.Js =
   #| (promiseFn) => import("effect/Effect").then((E) => promiseFn().then((eff) => eff))
 
 ///|

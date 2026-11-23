@@ -139,7 +139,7 @@ pub struct EventGroup {
 
 ///|
 pub fn EventGroup::empty() -> EventGroup {
-  { specs: [], schema_box: ffi_make_schema_box() }
+  { specs: [], schema_box: ffi_make_schema_box(), }
 }
 
 ///|
@@ -150,7 +150,7 @@ pub fn[Payload, Ok, Err] EventGroup::add(
   let repr = from_event_def(event)
   let next = self.specs.copy()
   next.push(repr.spec_js)
-  { specs: next, schema_box: self.schema_box }
+  { specs: next, schema_box: self.schema_box, }
 }
 
 ///|

@@ -29,10 +29,9 @@ async test "declarative CLI flags, aliases, optional flags, arguments, and subco
     fn() { @Effect.succeed(()) },
   ).with_subcommands([build_cmd])
 
-  root.run_with_args(
-    version="0.1.0",
-    ["build", "-t", "wasm", "--jobs", "4", "a.mbt", "b.mbt"],
-  )
+  root.run_with_args(version="0.1.0", [
+    "build", "-t", "wasm", "--jobs", "4", "a.mbt", "b.mbt",
+  ])
   |> @Async.wait
   assert_eq(seen, ["wasm:4:a.mbt,b.mbt"])
 }

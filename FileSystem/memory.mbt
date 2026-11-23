@@ -428,10 +428,9 @@ pub fn memory(files~ : Map[String, String] = {}) -> FileSystem {
             Err(e) => e
           }
         })
-        @ffi.ffi_stream_flat_map(
-          @ffi.ffi_stream_from_effect(eff),
-          fn(chunks) { @ffi.ffi_stream_from_array(chunks.cast()) },
-        )
+        @ffi.ffi_stream_flat_map(@ffi.ffi_stream_from_effect(eff), fn(chunks) {
+          @ffi.ffi_stream_from_array(chunks.cast())
+        })
       },
       fn(path) {
         let init_eff = lazy_(fn() {

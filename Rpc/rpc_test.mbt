@@ -75,12 +75,8 @@ async test "Rpc: typed unary & streaming procedures over Schema codecs via RpcTe
   })
   let runnable = session
     .scoped_some(fn(rest : HandlersOnly, scope) -> TestRpcEnv {
-      { handlers: rest.handlers, scope }
+      { handlers: rest.handlers, scope, }
     })
     .provide_layer(server_layer)
-  assert_eq(runnable |> @Async.wait, (
-    "user-7",
-    "invalid-id:-1",
-    [1, 2, 3, 4],
-  ))
+  assert_eq(runnable |> @Async.wait, ("user-7", "invalid-id:-1", [1, 2, 3, 4]))
 }

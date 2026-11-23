@@ -35,7 +35,7 @@ async test "HttpApi: Schema-backed endpoints, OpenAPI 3.1 generation, and full W
     @Schema.field("title", @Schema.string(), fn(x) { x.title }),
   )
   let item_schema : @Schema.Schema[Item, @Schema.Wire] = @Schema.struct2(
-    fn(id, title) -> Item { { id, title } },
+    fn(id, title) -> Item { { id, title, } },
     @Schema.field("id", @Schema.string(), fn(x) { x.id }),
     @Schema.field("title", @Schema.string(), fn(x) { x.title }),
   )
@@ -62,11 +62,11 @@ async test "HttpApi: Schema-backed endpoints, OpenAPI 3.1 generation, and full W
   let grp_layer = api.group_layer("items", [
     get_item.handle(fn(req) {
       let p = req.params()
-      @Effect.succeed(Item::{ id: p.id, title: "Found-" + p.id })
+      @Effect.succeed(Item::{ id: p.id, title: "Found-" + p.id, })
     }),
     create_item.handle(fn(req) {
       let body = req.payload()
-      @Effect.succeed(Item::{ id: "new-1", title: body.title })
+      @Effect.succeed(Item::{ id: "new-1", title: body.title, })
     }),
   ])
 
@@ -76,11 +76,9 @@ async test "HttpApi: Schema-backed endpoints, OpenAPI 3.1 generation, and full W
           let client = g2.bind(
             @HttpApi.ApiClient::make(api, base_url="http://local.test"),
           )
-          let a = g2.bind(
-            client.call("items", get_item, params={ id: "42" }),
-          )
+          let a = g2.bind(client.call("items", get_item, params={ id: "42", }))
           let b = g2.bind(
-            client.call("items", create_item, payload={ title: "MoonBit" }),
+            client.call("items", create_item, payload={ title: "MoonBit", }),
           )
           (a.title, "\{b.id}:\{b.title}")
         },

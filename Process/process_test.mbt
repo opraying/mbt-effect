@@ -61,31 +61,34 @@ async test "Process: Command builder and generated ChildProcessSpawner methods" 
   ] = @Effect.gen(g => {
     let s = g.bind(@Process.child_process_spawner())
     let lines = g.bind(s.lines(cmd))
-    let streamed = g.bind(s.stream_lines(cmd, include_stderr=true).run_collect())
+    let streamed = g.bind(
+      s.stream_lines(cmd, include_stderr=true).run_collect(),
+    )
     let code = g.bind(s.exit_code(cmd))
-    [Array::from_fixed_array(lines).join("|"), streamed.join("|"), code.to_string()]
+    [
+      Array::from_fixed_array(lines).join("|"),
+      streamed.join("|"),
+      code.to_string(),
+    ]
   })
   assert_eq(run_lines.provide_layer(layer) |> @Async.wait, [
     "hello effect|line2", "hello effect|line2|warn", "0",
   ])
 
   // Scoped spawn handle
-  let scoped_spawn : @Effect.Effect[
-    String,
-    @FileSystem.PlatformError,
-    ProcEnv,
-  ] = @Effect.gen(g => {
-    let s = g.bind(@Process.child_process_spawner())
-    let h = g.bind(s.spawn(cmd))
-    let code = g.bind(h.exit_code())
-    "\{h.pid()}:\{code}"
-  })
+  let scoped_spawn : @Effect.Effect[String, @FileSystem.PlatformError, ProcEnv] = @Effect.gen(g => {
+      let s = g.bind(@Process.child_process_spawner())
+      let h = g.bind(s.spawn(cmd))
+      let code = g.bind(h.exit_code())
+      "\{h.pid()}:\{code}"
+    },
+  )
   let run_handle : @Effect.Effect[
     String,
     @FileSystem.PlatformError,
     SpawnerOnly,
   ] = scoped_spawn.scoped_some(fn(rest : SpawnerOnly, scope) -> ProcEnv {
-    { spawner: rest.spawner, scope }
+    { spawner: rest.spawner, scope, }
   })
   assert_eq(run_handle.provide_layer(layer) |> @Async.wait, "101:0")
 

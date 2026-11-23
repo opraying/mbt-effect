@@ -28,7 +28,7 @@ impl @Ai.HasToolHandlers for AgentEnv with fn tool_handlers_cap(self) {
 ///|
 async test "Ai: Prompt, Tool + Toolkit execution, structured generate_object, and stream_text" {
   let add_schema : @Schema.Schema[AddInput, @Schema.Wire] = @Schema.struct2(
-    fn(a, b) -> AddInput { { a, b } },
+    fn(a, b) -> AddInput { { a, b, } },
     @Schema.field("a", @Schema.int(), fn(x) { x.a }),
     @Schema.field("b", @Schema.int(), fn(x) { x.b }),
   )
@@ -74,7 +74,7 @@ async test "Ai: Prompt, Tool + Toolkit execution, structured generate_object, an
   let env_layer : @Effect.Layer[AgentEnv, Error, @Effect.NoEnv] = @Effect.Layer::merge2(
     lm_layer,
     tools_layer,
-    fn(lm, tools) -> AgentEnv { { lm, tools } },
+    fn(lm, tools) -> AgentEnv { { lm, tools, } },
   )
 
   let prompt = @Ai.Prompt::system("You are a calculator").concat(
@@ -138,7 +138,7 @@ async test "multi-turn Chat json persistence and EmbeddingModel batching" {
   let layer : @Effect.Layer[ChatEmbEnv, Error, @Effect.NoEnv] = @Effect.Layer::merge2(
     lm_layer,
     emb_layer,
-    fn(lm, emb) { ChatEmbEnv::{ lm, emb } },
+    fn(lm, emb) { ChatEmbEnv::{ lm, emb, } },
   )
   let prog : @Effect.Effect[
     (String, String, Array[Double], Int32?),
@@ -146,10 +146,11 @@ async test "multi-turn Chat json persistence and EmbeddingModel batching" {
     ChatEmbEnv,
   ] = @Effect.gen(g => {
     let chat = g.bind(@Ai.Chat::empty())
-    let r1 = g.bind_map(
-      chat.generate_text(@Ai.Prompt::from_text("hi")),
-      fn(e) -> Error { e },
-    )
+    let r1 = g.bind_map(chat.generate_text(@Ai.Prompt::from_text("hi")), fn(
+      e,
+    ) -> Error {
+      e
+    })
     let saved = g.bind(chat.export_json())
     let restored = g.bind(@Ai.Chat::from_json(saved))
     let r2 = g.bind_map(
@@ -157,10 +158,9 @@ async test "multi-turn Chat json persistence and EmbeddingModel batching" {
       fn(e) -> Error { e },
     )
     let v1 = g.bind_map(@Ai.embed("holt"), fn(e) -> Error { e })
-    let (_vs, toks) = g.bind_map(
-      @Ai.embed_many(["a", "bb"]),
-      fn(e) -> Error { e },
-    )
+    let (_vs, toks) = g.bind_map(@Ai.embed_many(["a", "bb"]), fn(e) -> Error {
+      e
+    })
     (r1.text, r2.text, v1, toks)
   })
   assert_eq(

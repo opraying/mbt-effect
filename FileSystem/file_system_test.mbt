@@ -153,7 +153,9 @@ test "generated stream and utimes on the in-memory file system" {
       let fs = g.bind(@FileSystem.file_system())
       g.bind(fs.utimes("/blob.txt", 1000.0, 2000.0))
       let chunks = g.bind(
-        fs.stream("/blob.txt", offset=1, bytes_to_read=5, chunk_size=2).run_collect(),
+        fs
+        .stream("/blob.txt", offset=1, bytes_to_read=5, chunk_size=2)
+        .run_collect(),
       )
       chunks.map(fn(b) { b.length() })
     },
@@ -167,8 +169,7 @@ test "generated sink writes streamed chunks into the in-memory file system" {
   let program : @Effect.Effect[String, @FileSystem.PlatformError, Env] = @Effect.gen(g => {
       let fs = g.bind(@FileSystem.file_system())
       let chunks : @Stream.Stream[Bytes, @FileSystem.PlatformError, Env] = @Stream.Stream::from_array([
-          b"hello ",
-          b"world",
+          b"hello ", b"world",
         ],
       )
       g.bind(chunks.run(fs.sink("/dir/out.txt")))

@@ -87,10 +87,7 @@ extern "js" fn ffi_stream_merge(left : @ffi.Js, right : @ffi.Js) -> @ffi.Js = "m
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_stream_debounce(
-  stream : @ffi.Js,
-  millis : Int32,
-) -> @ffi.Js = "debounce"
+extern "js" fn ffi_stream_debounce(stream : @ffi.Js, millis : Int32) -> @ffi.Js = "debounce"
 
 ///|
 /// The elements published to `pubsub` while the stream runs.

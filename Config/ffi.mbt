@@ -113,17 +113,11 @@ extern "js" fn ffi_prov_from_dotenv_contents(
 
 ///|
 #module("effect/ConfigProvider")
-extern "js" fn ffi_prov_or_else(
-  self_ : @ffi.Js,
-  that : @ffi.Js,
-) -> @ffi.Js = "orElse"
+extern "js" fn ffi_prov_or_else(self_ : @ffi.Js, that : @ffi.Js) -> @ffi.Js = "orElse"
 
 ///|
 #module("effect/ConfigProvider")
-extern "js" fn ffi_prov_nested(
-  self_ : @ffi.Js,
-  prefix : String,
-) -> @ffi.Js = "nested"
+extern "js" fn ffi_prov_nested(self_ : @ffi.Js, prefix : String) -> @ffi.Js = "nested"
 
 ///|
 #module("effect/ConfigProvider")

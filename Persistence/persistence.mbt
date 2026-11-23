@@ -71,7 +71,10 @@ pub fn[R] KeyValueStore::modify(
 
 ///|
 /// Return a prefixed view of `self` (`KeyValueStore.prefix`).
-pub fn KeyValueStore::prefix(self : KeyValueStore, pfx : String) -> KeyValueStore {
+pub fn KeyValueStore::prefix(
+  self : KeyValueStore,
+  pfx : String,
+) -> KeyValueStore {
   ffi_kvs_prefix(@ffi.js(self), pfx).cast()
 }
 
@@ -101,11 +104,9 @@ pub fn[RIn : @FileSystem.HasFileSystem + @Path.HasPath] KeyValueStore::file_syst
 ] {
   let _fs : (RIn) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   let _path : (RIn) -> @Effect.Provided[@Path.Path] = @Path.HasPath::path_cap
-  let raw : @Effect.Layer[
-    @Effect.Provided[KeyValueStore],
-    @ffi.Js,
-    RIn,
-  ] = @Effect.unsafe_layer_from_js(ffi_kvs_layer_fs(directory))
+  let raw : @Effect.Layer[@Effect.Provided[KeyValueStore], @ffi.Js, RIn] = @Effect.unsafe_layer_from_js(
+    ffi_kvs_layer_fs(directory),
+  )
   raw.map_error(fn(e) {
     @FileSystem.PlatformError(
       reason=@FileSystem.Unknown,
@@ -313,7 +314,11 @@ fn decode_cb_error(e : @ffi.Js) -> CircuitBreakerError {
     ""
   } else {
     let k = @ffi.ffi_get(reason, "key")
-    if @ffi.ffi_is_undefined(k) { "" } else { k.cast() }
+    if @ffi.ffi_is_undefined(k) {
+      ""
+    } else {
+      k.cast()
+    }
   }
   match ffi_cb_reason_tag(e) {
     "CircuitOpen" => CircuitOpen(key~, message=msg)
@@ -558,7 +563,15 @@ pub fn[R] RateLimiter::consume(
   @Effect.unsafe_from_js(
     @ffi.ffi_map(
       @ffi.ffi_map_error(
-        ffi_rl_consume(@ffi.js(self), key, limit, window_millis, tokens, alg, mode),
+        ffi_rl_consume(
+          @ffi.js(self),
+          key,
+          limit,
+          window_millis,
+          tokens,
+          alg,
+          mode,
+        ),
         decode_rl_error,
       ),
       fn(r) { @ffi.js(decode_consume_result(r)) },
@@ -613,11 +626,8 @@ pub fn[T, Enc, E, R : HasKeyValueStore] kvs_atom(
 ) -> @Atom.Atom[T, T] {
   let _cap : (R) -> @Effect.Provided[KeyValueStore] = HasKeyValueStore::key_value_store_cap
   ffi_atom_kvs(
-    ffi_atom_kvs_options(
-      @ffi.js(runtime),
-      key,
-      @ffi.js(schema),
-      fn() { @ffi.js(default_value()) },
-    ),
+    ffi_atom_kvs_options(@ffi.js(runtime), key, @ffi.js(schema), fn() {
+      @ffi.js(default_value())
+    }),
   ).cast()
 }

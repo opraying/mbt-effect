@@ -43,23 +43,27 @@ async test "stateful virtual actor Entity isolates state per entity_id" {
     },
   )
   let prog : @Effect.Effect[(String, String, String), Error, ShardingScopeEnv] = @Effect.gen(g => {
-    let client_for = g.bind(counter.make_test_client(entity_layer))
-    let c_a = g.bind(client_for("actor-a"))
-    let c_b = g.bind(client_for("actor-b"))
-    let a1 = g.bind(c_a.call_infallible(add_rpc, 10))
-    let a2 = g.bind(c_a.call_infallible(add_rpc, 5))
-    let b1 = g.bind(c_b.call_infallible(add_rpc, 100))
-    (a1, a2, b1)
-  })
+      let client_for = g.bind(counter.make_test_client(entity_layer))
+      let c_a = g.bind(client_for("actor-a"))
+      let c_b = g.bind(client_for("actor-b"))
+      let a1 = g.bind(c_a.call_infallible(add_rpc, 10))
+      let a2 = g.bind(c_a.call_infallible(add_rpc, 5))
+      let b1 = g.bind(c_b.call_infallible(add_rpc, 100))
+      (a1, a2, b1)
+    },
+  )
   let scoped_prog : @Effect.Effect[
     (String, String, String),
     Error,
     ShardingOnly,
   ] = prog.scoped_some(fn(env, scope) {
-    ShardingScopeEnv::{ sharding: env.sharding, scope }
+    ShardingScopeEnv::{ sharding: env.sharding, scope, }
   })
-  let runner : @Effect.Layer[ShardingOnly, Error, @Effect.NoEnv] = @Cluster.test_runner_layer_async().prove(
-    fn(sharding) { ShardingOnly::{ sharding, } },
+  let runner : @Effect.Layer[ShardingOnly, Error, @Effect.NoEnv] = @Cluster.test_runner_layer_async().prove(fn(
+      sharding,
+    ) {
+      ShardingOnly::{ sharding, }
+    },
   )
   assert_eq(
     scoped_prog.provide_layer(runner) |> @Async.wait,

@@ -248,9 +248,7 @@ extern "js" fn ffi_spawner_make_handle(params : @ffi.Js) -> @ffi.Js = "makeHandl
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_for_each(
-  input : (@ffi.Js) -> @ffi.Js,
-) -> @ffi.Js = "forEach"
+extern "js" fn ffi_sink_for_each(input : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "forEach"
 
 ///|
 #module("effect/PlatformError")

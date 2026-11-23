@@ -94,7 +94,9 @@ pub fn[E, RIn : HasSharding] Entity::stateful_layer(
     let fns = FixedArray::makei(handlers.length(), fn(i) { handlers[i].fn_js })
     ffi_entity_handlers_obj(tags, fns)
   })
-  @Effect.unsafe_layer_from_js(ffi_entity_to_layer(@ffi.js(self), @ffi.js(build)))
+  @Effect.unsafe_layer_from_js(
+    ffi_entity_to_layer(@ffi.js(self), @ffi.js(build)),
+  )
 }
 
 ///|

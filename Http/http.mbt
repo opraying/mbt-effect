@@ -310,10 +310,9 @@ pub fn[T, Enc, R] HttpClientRequest::body_json_schema(
 ) -> @Effect.Effect[HttpClientRequest, @Schema.SchemaError, R] {
   let encode_body = ffi_req_schema_body_json(@ffi.js(schema))
   @Effect.unsafe_from_js(
-    @ffi.ffi_map_error(
-      encode_body(@ffi.js(self), @ffi.js(payload)),
-      fn(e) { @ffi.js(@Schema.SchemaError(message=@ffi.ffi_error_message(e))) },
-    ),
+    @ffi.ffi_map_error(encode_body(@ffi.js(self), @ffi.js(payload)), fn(e) {
+      @ffi.js(@Schema.SchemaError(message=@ffi.ffi_error_message(e)))
+    }),
   )
 }
 
@@ -344,10 +343,7 @@ pub fn[R] HttpClientResponse::text(
   self : HttpClientResponse,
 ) -> @Effect.Effect[String, HttpClientError, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map_error(
-      @ffi.ffi_get(@ffi.js(self), "text"),
-      decode_http_error,
-    ),
+    @ffi.ffi_map_error(@ffi.ffi_get(@ffi.js(self), "text"), decode_http_error),
   )
 }
 

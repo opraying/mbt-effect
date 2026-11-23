@@ -31,17 +31,17 @@ pub struct Flag[A] {
 
 ///|
 pub fn Flag::string(name : String) -> Flag[String] {
-  { raw: ffi_flag_string(name), decode: fn(v) { v.cast() } }
+  { raw: ffi_flag_string(name), decode: fn(v) { v.cast() }, }
 }
 
 ///|
 pub fn Flag::int(name : String) -> Flag[Int32] {
-  { raw: ffi_flag_int(name), decode: fn(v) { v.cast() } }
+  { raw: ffi_flag_int(name), decode: fn(v) { v.cast() }, }
 }
 
 ///|
 pub fn Flag::bool(name : String) -> Flag[Bool] {
-  { raw: ffi_flag_bool(name), decode: fn(v) { v.cast() } }
+  { raw: ffi_flag_bool(name), decode: fn(v) { v.cast() }, }
 }
 
 ///|
@@ -69,17 +69,17 @@ pub fn[A] Flag::optional(self : Flag[A]) -> Flag[A?] {
 
 ///|
 pub fn[A] Flag::with_alias(self : Flag[A], alias_ : String) -> Flag[A] {
-  { raw: ffi_flag_with_alias(self.raw, alias_), decode: self.decode }
+  { raw: ffi_flag_with_alias(self.raw, alias_), decode: self.decode, }
 }
 
 ///|
 pub fn[A] Flag::with_description(self : Flag[A], desc : String) -> Flag[A] {
-  { raw: ffi_flag_with_description(self.raw, desc), decode: self.decode }
+  { raw: ffi_flag_with_description(self.raw, desc), decode: self.decode, }
 }
 
 ///|
 pub fn[A] Flag::param(self : Flag[A]) -> Param[A] {
-  { raw: self.raw, decode: self.decode }
+  { raw: self.raw, decode: self.decode, }
 }
 
 // ---- Positional Arguments -------------------------------------------------------
@@ -93,12 +93,12 @@ pub struct Argument[A] {
 
 ///|
 pub fn Argument::string(name : String) -> Argument[String] {
-  { raw: ffi_arg_string(name), decode: fn(v) { v.cast() } }
+  { raw: ffi_arg_string(name), decode: fn(v) { v.cast() }, }
 }
 
 ///|
 pub fn Argument::int(name : String) -> Argument[Int32] {
-  { raw: ffi_arg_int(name), decode: fn(v) { v.cast() } }
+  { raw: ffi_arg_int(name), decode: fn(v) { v.cast() }, }
 }
 
 ///|
@@ -144,12 +144,12 @@ pub fn[A] Argument::with_description(
   self : Argument[A],
   desc : String,
 ) -> Argument[A] {
-  { raw: ffi_arg_with_description(self.raw, desc), decode: self.decode }
+  { raw: ffi_arg_with_description(self.raw, desc), decode: self.decode, }
 }
 
 ///|
 pub fn[A] Argument::param(self : Argument[A]) -> Param[A] {
-  { raw: self.raw, decode: self.decode }
+  { raw: self.raw, decode: self.decode, }
 }
 
 // ---- Commands -------------------------------------------------------------------

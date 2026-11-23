@@ -8,7 +8,7 @@ struct SessionClaims {
 ///|
 fn session_claims_schema() -> @Schema.Schema[SessionClaims, @Schema.Wire] {
   @Schema.struct2(
-    fn(sub, role) { SessionClaims::{ sub, role } },
+    fn(sub, role) { SessionClaims::{ sub, role, } },
     @Schema.field("sub", @Schema.string(), fn(c) { c.sub }),
     @Schema.field("role", @Schema.string(), fn(c) { c.role }),
   )
@@ -16,7 +16,11 @@ fn session_claims_schema() -> @Schema.Schema[SessionClaims, @Schema.Wire] {
 
 ///|
 async test "WebCrypto SHA-256, HMAC, AES-256-GCM, and schema-typed HS256 JWT" {
-  let layer : @Effect.Layer[@Crypto.CryptoServices, @Crypto.CryptoError, @Effect.NoEnv] = @Crypto.web_crypto_layer_async()
+  let layer : @Effect.Layer[
+    @Crypto.CryptoServices,
+    @Crypto.CryptoError,
+    @Effect.NoEnv,
+  ] = @Crypto.web_crypto_layer_async()
   let prog : @Effect.Effect[
     (String, Bool, Bytes, SessionClaims),
     @Crypto.CryptoError,
@@ -46,7 +50,7 @@ async test "WebCrypto SHA-256, HMAC, AES-256-GCM, and schema-typed HS256 JWT" {
     let tok = g.bind(
       @Crypto.jwt_sign(
         session_claims_schema(),
-        SessionClaims::{ sub: "u-42", role: "owner" },
+        SessionClaims::{ sub: "u-42", role: "owner", },
         jwk,
       ),
     )
@@ -66,7 +70,7 @@ async test "WebCrypto SHA-256, HMAC, AES-256-GCM, and schema-typed HS256 JWT" {
       "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
       true,
       b"holt-secret",
-      SessionClaims::{ sub: "u-42", role: "owner" },
+      SessionClaims::{ sub: "u-42", role: "owner", },
     ),
   )
 }

@@ -184,7 +184,10 @@ test "decode inside a gen block: SchemaError adapted with bind_map" {
 ///|
 test "refinements, filter, transform, tuple2/tuple3, and record_map" {
   let slug = @Schema.pattern(
-    @Schema.max_length(@Schema.min_length(@Schema.non_empty(@Schema.string()), 2), 8),
+    @Schema.max_length(
+      @Schema.min_length(@Schema.non_empty(@Schema.string()), 2),
+      8,
+    ),
     "^[a-z]+$",
   )
   assert_eq(ok(slug.decode("holt"), ""), "holt")

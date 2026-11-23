@@ -171,9 +171,7 @@ extern "js" fn ffi_array_buffer_to_bytes(ab : @ffi.Js) -> Bytes =
 
 ///|
 #module("effect/http/HttpClient")
-extern "js" fn ffi_client_make(
-  execute : (@ffi.Js) -> @ffi.Js,
-) -> @ffi.Js = "make"
+extern "js" fn ffi_client_make(execute : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "make"
 
 ///|
 #module("effect/http/HttpClient")

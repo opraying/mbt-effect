@@ -69,11 +69,7 @@ pub fn[A, E, R] Subscription::take(
 ) -> @Effect.Effect[A?, E, R] {
   @ffi.ffi_catch_if(
     @ffi.ffi_map(ffi_pubsub_take(@ffi.js(self)), fn(a) {
-      let out : A? = if @ffi.ffi_is_done(a) {
-        None
-      } else {
-        Some(a.cast())
-      }
+      let out : A? = if @ffi.ffi_is_done(a) { None } else { Some(a.cast()) }
       @ffi.js(out)
     }),
     @ffi.ffi_is_done,
@@ -318,11 +314,7 @@ pub fn[K, V, E, E2, R] Cache::make(
   ttl_millis? : Int32,
 ) -> @Effect.Effect[Cache[K, V, E], E2, R] {
   ffi_cache_make(
-    ffi_cache_options(
-      capacity,
-      fn(k) { @ffi.js(lookup(k.cast())) },
-      ttl_millis,
-    ),
+    ffi_cache_options(capacity, fn(k) { @ffi.js(lookup(k.cast())) }, ttl_millis),
   ).cast()
 }
 
@@ -348,10 +340,11 @@ pub fn[K, V, E, E2, R] Cache::set(
   key : K,
   value : V,
 ) -> @Effect.Effect[Unit, E2, R] {
-  @ffi.ffi_map(
-    ffi_cache_set(@ffi.js(self), @ffi.js(key), @ffi.js(value)),
-    fn(_) { @ffi.js(()) },
-  ).cast()
+  @ffi.ffi_map(ffi_cache_set(@ffi.js(self), @ffi.js(key), @ffi.js(value)), fn(
+    _,
+  ) {
+    @ffi.js(())
+  }).cast()
 }
 
 ///|

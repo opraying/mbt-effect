@@ -8,7 +8,7 @@ struct OrderPayload {
 ///|
 fn order_payload_schema() -> @Schema.Schema[OrderPayload, @Schema.Wire] {
   @Schema.struct2(
-    fn(order_id, amount) { OrderPayload::{ order_id, amount } },
+    fn(order_id, amount) { OrderPayload::{ order_id, amount, } },
     @Schema.field("orderId", @Schema.string(), fn(p) { p.order_id }),
     @Schema.field("amount", @Schema.int(), fn(p) { p.amount }),
   )
@@ -33,8 +33,11 @@ async test "durable workflow + activity execute idempotently by key" {
     idempotency_key=fn(p) { p.order_id },
   )
   let mut runs : Int32 = 0
-  let engine_layer : @Effect.Layer[EngineEnv, Error, @Effect.NoEnv] = @Workflow.WorkflowEngine::memory_layer_async().prove(
-    fn(engine) { EngineEnv::{ engine, } },
+  let engine_layer : @Effect.Layer[EngineEnv, Error, @Effect.NoEnv] = @Workflow.WorkflowEngine::memory_layer_async().prove(fn(
+      engine,
+    ) {
+      EngineEnv::{ engine, }
+    },
   )
   let reg_layer : @Effect.Layer[@Effect.NoEnv, Error, EngineEnv] = wf.to_layer_in(
     fn(payload) {
@@ -56,14 +59,15 @@ async test "durable workflow + activity execute idempotently by key" {
   )
   let full_layer = reg_layer.provide_merge(engine_layer, fn(_, env) { env })
   let prog : @Effect.Effect[(String, String, Int32), Error, EngineEnv] = @Effect.gen(g => {
-    let r1 = g.bind(
-      wf.execute_infallible(OrderPayload::{ order_id: "ord-1", amount: 21 }),
-    )
-    let r2 = g.bind(
-      wf.execute_infallible(OrderPayload::{ order_id: "ord-1", amount: 21 }),
-    )
-    (r1, r2, runs)
-  })
+      let r1 = g.bind(
+        wf.execute_infallible(OrderPayload::{ order_id: "ord-1", amount: 21, }),
+      )
+      let r2 = g.bind(
+        wf.execute_infallible(OrderPayload::{ order_id: "ord-1", amount: 21, }),
+      )
+      (r1, r2, runs)
+    },
+  )
   assert_eq(
     prog.provide_layer(full_layer) |> @Async.wait,
     ("ord-1:42", "ord-1:42", 1),

@@ -305,17 +305,14 @@ pub fn[A, E : Error, R] SqlClient::with_transaction_widen(
 ) -> @Effect.Effect[A, Error, R] {
   let widened = effect.widen()
   @Effect.unsafe_from_js(
-    @ffi.ffi_map_error(
-      ffi_sql_with_tx(@ffi.js(self), @ffi.js(widened)),
-      fn(e) {
-        if @ffi.ffi_error_tag(e) == Some("SqlError") {
-          let err : Error = decode_sql_error_val(e)
-          @ffi.js(err)
-        } else {
-          e
-        }
-      },
-    ),
+    @ffi.ffi_map_error(ffi_sql_with_tx(@ffi.js(self), @ffi.js(widened)), fn(e) {
+      if @ffi.ffi_error_tag(e) == Some("SqlError") {
+        let err : Error = decode_sql_error_val(e)
+        @ffi.js(err)
+      } else {
+        e
+      }
+    }),
   )
 }
 

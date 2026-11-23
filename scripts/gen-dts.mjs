@@ -198,6 +198,8 @@ const knownServices = {
   "@Crypto.SecureRandom": () => use("SecureRandom", "effect/crypto/SecureRandom") + ".SecureRandom",
   "@Socket.Socket": () => use("Socket", "effect/socket/Socket") + ".Socket",
   "@Socket.WebSocketConstructor": () => use("Socket", "effect/socket/Socket") + ".WebSocketConstructor",
+  "@GraphQL.GraphQLClient": () => use("GraphQLClient", "effect/graphql/GraphQLClient") + ".GraphQLClient",
+  "@GraphQL.GraphQLProtocol": () => use("GraphQLProtocol", "effect/graphql/GraphQLProtocol") + ".GraphQLProtocol",
 }
 const opaque = new Set() // MoonBit types TypeScript only passes around
 const dataTypes = new Set() // plain structs, emitted as readonly object types

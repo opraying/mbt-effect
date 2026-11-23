@@ -33,7 +33,7 @@ async test "Sql: SqlClient parameterized queries, transactions + rollback, and S
   }).prove(fn(sql) { @Sql.SqlClientEnv::{ sql, } })
 
   let user_schema : @Schema.Schema[UserRow, @Schema.Wire] = @Schema.struct2(
-    fn(id, name) -> UserRow { { id, name } },
+    fn(id, name) -> UserRow { { id, name, } },
     @Schema.field("id", @Schema.int(), fn(u) { u.id }),
     @Schema.field("name", @Schema.string(), fn(u) { u.name }),
   )
@@ -44,16 +44,13 @@ async test "Sql: SqlClient parameterized queries, transactions + rollback, and S
         request=@Schema.int(),
         result=user_schema,
         execute=fn(min_id) {
-          sql.query(
-            "SELECT id, name FROM users WHERE id >= ?",
-            params=[@Sql.Int(min_id)],
-          )
+          sql.query("SELECT id, name FROM users WHERE id >= ?", params=[
+            @Sql.Int(min_id),
+          ])
         },
       )
       let users = g.bind(sql.with_transaction_widen(find_users(2)))
-      let tx_fail = g.bind(
-        sql.with_transaction(sql.execute("FAIL_ME")).exit(),
-      )
+      let tx_fail = g.bind(sql.with_transaction(sql.execute("FAIL_ME")).exit())
       let rolled_back = tx_fail is Failure(Fail(@Sql.SqlError(..)))
       (users[0].name, rolled_back)
     },

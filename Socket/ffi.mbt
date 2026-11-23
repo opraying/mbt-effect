@@ -19,7 +19,10 @@ extern "js" fn ffi_frame_to_bytes(frame : @ffi.Js) -> Bytes =
   #| (frame) => frame instanceof Uint8Array ? frame : new TextEncoder().encode(String(frame))
 
 ///|
-extern "js" fn ffi_writer_write_bytes(writer : @ffi.Js, data : Bytes) -> @ffi.Js =
+extern "js" fn ffi_writer_write_bytes(
+  writer : @ffi.Js,
+  data : Bytes,
+) -> @ffi.Js =
   #| (writer, data) => writer.write(data)
 
 ///|

@@ -643,6 +643,4 @@ pub extern "js" fn ffi_sink_unwrap(eff : Js) -> Js = "unwrap"
 
 ///|
 #module("effect/Sink")
-pub extern "js" fn ffi_sink_for_each_array(
-  f : (FixedArray[Bytes]) -> Js,
-) -> Js = "forEachArray"
+pub extern "js" fn ffi_sink_for_each_array(f : (FixedArray[Bytes]) -> Js) -> Js = "forEachArray"
