@@ -1,6 +1,5 @@
-// Providers: Redacted secrets, Stdio & Terminal services, OTLP JSON telemetry
-// export, and zero-glue @effect/* adapter layers (@effect/platform-node,
-// @effect/platform-bun, @effect/sql-sqlite-*, @effect/ai-openai*, @effect/ai-anthropic).
+// Providers: Redacted secrets, Stdio & Terminal services, and PlatformServices bundle
+// (effect/Redacted, effect/Stdio, effect/Terminal).
 
 import {
   "opraying/effect/internal/ffi",
@@ -8,15 +7,7 @@ import {
   "opraying/effect/FileSystem",
   "opraying/effect/Path",
   "opraying/effect/Process",
-  "opraying/effect/Http",
-  "opraying/effect/Sql",
-  "opraying/effect/Ai",
+  "opraying/effect/Schema",
 }
 
 supported_targets = "js"
-
-import {
-  "moonbitlang/async",
-  "opraying/effect/Async",
-  "opraying/effect/Observe",
-} for "test"

@@ -98,18 +98,24 @@ fn parse_i64_decimal(s : String) -> Int64? {
 
 ///|
 /// Convert a JSON-like `@Schema.Unknown` value into MoonBit's native `Json`.
+///
+/// - **Extension**: MoonBit typed Schema codec / constructor helper in `opraying/effect/Schema`.
 pub fn unknown_to_json(v : Unknown) -> Json {
   js_to_json(@ffi.js(v))
 }
 
 ///|
 /// Convert a MoonBit `Json` value into `@Schema.Unknown` (its plain JavaScript representation).
+///
+/// - **Extension**: MoonBit typed Schema codec / constructor helper in `opraying/effect/Schema`.
 pub fn json_to_unknown(j : Json) -> Unknown {
   json_to_js(j).cast()
 }
 
 ///|
 /// Parse a JSON string directly into MoonBit's built-in `Json` value, raising `SchemaError` on invalid JSON.
+///
+/// - **Extension**: MoonBit typed Schema codec / constructor helper in `opraying/effect/Schema`.
 pub fn parse_json(json_text : String) -> Json raise SchemaError {
   let res = ffi_json_parse_try(json_text)
   if ffi_sync_ok(res) {
@@ -121,6 +127,8 @@ pub fn parse_json(json_text : String) -> Json raise SchemaError {
 
 ///|
 /// Serialize a MoonBit `Json` value into a JSON string (compact by default, or indented when `indent` is given).
+///
+/// - **Extension**: MoonBit typed Schema codec / constructor helper in `opraying/effect/Schema`.
 pub fn stringify_json(value : Json, indent? : Int32) -> String {
   match indent {
     None => value.stringify()
@@ -130,6 +138,10 @@ pub fn stringify_json(value : Json, indent? : Int32) -> String {
 
 ///|
 /// Schema for MoonBit's built-in `Json` type (`Null | True | False | Number | String | Array | Object`).
+///
+/// - **Upstream**: `effect/Schema.Json`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Json
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L19098
 pub fn json() -> Schema[Json, Unknown] {
   let base = unknown().filter(fn(u) {
     if ffi_is_json_wire(@ffi.js(u)) {
@@ -145,6 +157,8 @@ pub fn json() -> Schema[Json, Unknown] {
 
 ///|
 /// Lossless 64-bit signed integer (`Int64`) encoded as a decimal `String` on JSON wires.
+///
+/// - **Extension**: MoonBit typed Schema codec / constructor helper in `opraying/effect/Schema`.
 pub fn int64() -> Schema[Int64, String] {
   let checked = string().filter(fn(s) {
     match parse_i64_decimal(s) {
@@ -165,6 +179,10 @@ pub fn int64() -> Schema[Int64, String] {
 
 ///|
 /// Binary `Bytes` encoded as standard Base64 `String` on JSON wires.
+///
+/// - **Upstream**: `effect/Schema.Uint8ArrayFromBase64`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Uint8ArrayFromBase64
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L10743
 pub fn bytes_base64() -> Schema[Bytes, String] {
   let checked = string().filter(fn(s) {
     let res = ffi_b64_decode_try(s)
@@ -183,6 +201,10 @@ pub fn bytes_base64() -> Schema[Bytes, String] {
 
 ///|
 /// Binary `Bytes` encoded as lowercase hexadecimal `String` on JSON wires.
+///
+/// - **Upstream**: `effect/Schema.Uint8ArrayFromHex`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Uint8ArrayFromHex
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L10806
 pub fn bytes_hex() -> Schema[Bytes, String] {
   let checked = string().filter(fn(s) {
     let res = ffi_hex_decode_try(s)
@@ -201,6 +223,10 @@ pub fn bytes_hex() -> Schema[Bytes, String] {
 
 ///|
 /// Fixed-length 4-element tuple on the wire (`[EA, EB, EC, ED]`), `(A, B, C, D)` in MoonBit.
+///
+/// - **Upstream**: `effect/Schema.Tuple`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Tuple
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L4296
 pub fn[A, EA, B, EB, C, EC, D, ED] tuple4(
   first : Schema[A, EA],
   second : Schema[B, EB],
@@ -242,6 +268,10 @@ pub fn[A, EA, B, EB, C, EC, D, ED] tuple4(
 
 ///|
 /// Synchronously validate and decode an unknown input (`Schema.decodeUnknownSync`).
+///
+/// - **Upstream**: `effect/Schema.decodeUnknownSync`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownSync
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1884
 pub fn[T, Enc, X] Schema::decode_unknown_sync(
   self : Schema[T, Enc],
   input : X,
@@ -258,6 +288,10 @@ pub fn[T, Enc, X] Schema::decode_unknown_sync(
 
 ///|
 /// Synchronously decode an `Enc` value (`Schema.decodeSync`).
+///
+/// - **Upstream**: `effect/Schema.decodeUnknownSync`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownSync
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1884
 pub fn[T, Enc] Schema::decode_sync(
   self : Schema[T, Enc],
   input : Enc,
@@ -267,6 +301,10 @@ pub fn[T, Enc] Schema::decode_sync(
 
 ///|
 /// Synchronously validate and encode `value` (`Schema.encodeSync`).
+///
+/// - **Upstream**: `effect/Schema.encodeUnknownSync`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeUnknownSync
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2288
 pub fn[T, Enc] Schema::encode_sync(
   self : Schema[T, Enc],
   value : T,
@@ -283,6 +321,10 @@ pub fn[T, Enc] Schema::encode_sync(
 
 ///|
 /// Decode `input` into `Some(t)` or `None` without raising (`Schema.decodeUnknownOption`).
+///
+/// - **Upstream**: `effect/Schema.decodeUnknownSync`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownSync
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1884
 pub fn[T, Enc, X] Schema::decode_option(self : Schema[T, Enc], input : X) -> T? {
   let res = ffi_try_sync(fn() {
     ffi_decode_unknown_sync(@ffi.js(self))(@ffi.js(input))
@@ -296,12 +338,20 @@ pub fn[T, Enc, X] Schema::decode_option(self : Schema[T, Enc], input : X) -> T? 
 
 ///|
 /// Check whether `value` conforms to the decoded side of `self` (`Schema.is`).
+///
+/// - **Upstream**: `effect/Schema.is`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#is
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1462
 pub fn[T, Enc, X] Schema::is_valid(self : Schema[T, Enc], value : X) -> Bool {
   ffi_is_schema(@ffi.js(self))(@ffi.js(value))
 }
 
 ///|
 /// Decode directly from a JSON text string without wrapping `from_json_string(self)`.
+///
+/// - **Upstream**: `effect/Schema.fromJsonString`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#fromJsonString
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L9895
 pub fn[T, Enc, R] Schema::decode_json(
   self : Schema[T, Enc],
   json_text : String,
@@ -311,6 +361,10 @@ pub fn[T, Enc, R] Schema::decode_json(
 
 ///|
 /// Encode directly to a JSON text string without wrapping `from_json_string(self)`.
+///
+/// - **Upstream**: `effect/Schema.fromJsonString`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#fromJsonString
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L9895
 pub fn[T, Enc, R] Schema::encode_json(
   self : Schema[T, Enc],
   value : T,
@@ -320,6 +374,10 @@ pub fn[T, Enc, R] Schema::encode_json(
 
 ///|
 /// Synchronously parse and decode a JSON text string.
+///
+/// - **Upstream**: `effect/Schema.decodeUnknownSync`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownSync
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1884
 pub fn[T, Enc] Schema::decode_json_sync(
   self : Schema[T, Enc],
   json_text : String,
@@ -329,6 +387,10 @@ pub fn[T, Enc] Schema::decode_json_sync(
 
 ///|
 /// Synchronously encode `value` into a JSON text string (with optional `indent`).
+///
+/// - **Upstream**: `effect/Schema.encodeUnknownSync`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeUnknownSync
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2288
 pub fn[T, Enc] Schema::encode_json_sync(
   self : Schema[T, Enc],
   value : T,
@@ -345,6 +407,10 @@ pub fn[T, Enc] Schema::encode_json_sync(
 
 ///|
 /// Decode directly from a MoonBit `Json` value.
+///
+/// - **Upstream**: `effect/Schema.decodeUnknownEffect`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownEffect
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1536
 pub fn[T, Enc, R] Schema::decode_json_value(
   self : Schema[T, Enc],
   value : Json,
@@ -354,6 +420,10 @@ pub fn[T, Enc, R] Schema::decode_json_value(
 
 ///|
 /// Synchronously decode from a MoonBit `Json` value.
+///
+/// - **Upstream**: `effect/Schema.decodeUnknownSync`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownSync
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1884
 pub fn[T, Enc] Schema::decode_json_value_sync(
   self : Schema[T, Enc],
   value : Json,
@@ -363,6 +433,10 @@ pub fn[T, Enc] Schema::decode_json_value_sync(
 
 ///|
 /// Encode `value` into a MoonBit `Json` value.
+///
+/// - **Upstream**: `effect/Schema.encodeUnknownEffect`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeUnknownEffect
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1953
 pub fn[T, Enc, R] Schema::encode_json_value(
   self : Schema[T, Enc],
   value : T,
@@ -372,6 +446,10 @@ pub fn[T, Enc, R] Schema::encode_json_value(
 
 ///|
 /// Synchronously encode `value` into a MoonBit `Json` value.
+///
+/// - **Upstream**: `effect/Schema.encodeUnknownSync`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeUnknownSync
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2288
 pub fn[T, Enc] Schema::encode_json_value_sync(
   self : Schema[T, Enc],
   value : T,

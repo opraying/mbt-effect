@@ -20,6 +20,7 @@ pub impl Show for DataError with fn output(self, logger) {
 pub extend DataError with Show::{to_string, output}
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn DataError::message(self : DataError) -> String {
   let DataError(message~) = self
   message
@@ -43,6 +44,10 @@ pub type JsonPatch
 
 ///|
 /// Compute a deterministic RFC 6902 JSON Patch transforming `old_json` into `new_json`.
+///
+/// - **Upstream**: `effect/JsonPatch.get`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/JsonPatch#get
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/JsonPatch.ts#L184
 pub fn json_diff(
   old_json : String,
   new_json : String,
@@ -59,12 +64,16 @@ pub fn json_diff(
 
 ///|
 /// Serialize a `JsonPatch` document as JSON text.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Data`.
 pub fn JsonPatch::to_json(self : JsonPatch) -> String {
   ffi_json_stringify(@ffi.js(self))
 }
 
 ///|
 /// Parse and validate an RFC 6902 `JsonPatch` document from JSON text.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Data`.
 pub fn JsonPatch::from_json(json : String) -> JsonPatch raise DataError {
   let r = ffi_json_patch_parse(json)
   if ffi_try_ok(r) {
@@ -76,18 +85,26 @@ pub fn JsonPatch::from_json(json : String) -> JsonPatch raise DataError {
 
 ///|
 /// Return `true` when this patch contains no operations.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Data`.
 pub fn JsonPatch::is_empty(self : JsonPatch) -> Bool {
   ffi_json_patch_is_empty(@ffi.js(self))
 }
 
 ///|
 /// Number of operations in this patch.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Data`.
 pub fn JsonPatch::length(self : JsonPatch) -> Int32 {
   ffi_json_patch_len(@ffi.js(self))
 }
 
 ///|
 /// Apply this `JsonPatch` to a JSON document string and return the resulting JSON string.
+///
+/// - **Upstream**: `effect/JsonPatch.apply`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/JsonPatch#apply
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/JsonPatch.ts#L287
 pub fn JsonPatch::apply_json(
   self : JsonPatch,
   doc_json : String,
@@ -106,6 +123,10 @@ pub fn JsonPatch::apply_json(
 
 ///|
 /// Compute a deterministic RFC 6902 `JsonPatch` between two MoonBit `Json` values.
+///
+/// - **Upstream**: `effect/JsonPatch.get`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/JsonPatch#get
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/JsonPatch.ts#L184
 pub fn JsonPatch::diff_value(old_doc : Json, new_doc : Json) -> JsonPatch {
   ffi_json_patch_get(
     @ffi.js(@Schema.json_to_unknown(old_doc)),
@@ -115,6 +136,8 @@ pub fn JsonPatch::diff_value(old_doc : Json, new_doc : Json) -> JsonPatch {
 
 ///|
 /// Apply this `JsonPatch` to a MoonBit `Json` value and return the patched `Json`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Data`.
 pub fn JsonPatch::apply_value(
   self : JsonPatch,
   doc : Json,
@@ -133,12 +156,16 @@ pub fn JsonPatch::apply_value(
 
 ///|
 /// Convert this `JsonPatch` into its MoonBit `Json` array representation.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Data`.
 pub fn JsonPatch::to_json_value(self : JsonPatch) -> Json {
   @Schema.unknown_to_json(@Schema.Unknown::from(self))
 }
 
 ///|
 /// Validate and construct a `JsonPatch` from a MoonBit `Json` value.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Data`.
 pub fn JsonPatch::from_json_value(raw : Json) -> JsonPatch raise DataError {
   let r = ffi_json_patch_validate(@ffi.js(@Schema.json_to_unknown(raw)))
   if ffi_try_ok(r) {
@@ -150,6 +177,10 @@ pub fn JsonPatch::from_json_value(raw : Json) -> JsonPatch raise DataError {
 
 ///|
 /// Encode `old_val` and `new_val` with `schema` and compute their structural `JsonPatch`.
+///
+/// - **Upstream**: `effect/JsonPatch.get`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/JsonPatch#get
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/JsonPatch.ts#L184
 pub fn[T, Enc, R] JsonPatch::diff_schema(
   schema : @Schema.Schema[T, Enc],
   old_val : T,
@@ -170,6 +201,10 @@ pub fn[T, Enc, R] JsonPatch::diff_schema(
 
 ///|
 /// Encode `val` with `schema`, apply this `JsonPatch`, and decode back through `schema`.
+///
+/// - **Upstream**: `effect/JsonPatch.apply`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/JsonPatch#apply
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/JsonPatch.ts#L287
 pub fn[T, Enc, R] JsonPatch::apply_schema(
   self : JsonPatch,
   schema : @Schema.Schema[T, Enc],
@@ -196,12 +231,20 @@ pub fn[T, Enc, R] JsonPatch::apply_schema(
 
 ///|
 /// Escape a single RFC 6901 JSON Pointer reference token (`~` -> `~0`, `/` -> `~1`).
+///
+/// - **Upstream**: `effect/JsonPointer.escapeToken`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/JsonPointer#escapeToken
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/JsonPointer.ts#L44
 pub fn json_pointer_escape(token : String) -> String {
   ffi_jp_escape(token)
 }
 
 ///|
 /// Unescape a single RFC 6901 JSON Pointer reference token (`~1` -> `/`, `~0` -> `~`).
+///
+/// - **Upstream**: `effect/JsonPointer.unescapeToken`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/JsonPointer#unescapeToken
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/JsonPointer.ts#L81
 pub fn json_pointer_unescape(token : String) -> String {
   ffi_jp_unescape(token)
 }
@@ -209,6 +252,10 @@ pub fn json_pointer_unescape(token : String) -> String {
 ///|
 /// Parse an RFC 6901 JSON Pointer (`"/a/b"` or URI fragment `"#/a/b"` / `""` / `"#"`)
 /// into decoded path tokens.
+///
+/// - **Upstream**: `effect/JsonPointer.parseUriFragment`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/JsonPointer#parseUriFragment
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/JsonPointer.ts#L139
 pub fn json_pointer_parse(ptr : String) -> Array[String] raise DataError {
   let raw = ffi_jp_parse_any(ptr, ffi_jp_parse_uri, ffi_jp_unescape)
   if @ffi.ffi_is_undefined(raw) {
@@ -221,6 +268,10 @@ pub fn json_pointer_parse(ptr : String) -> Array[String] raise DataError {
 
 ///|
 /// Format path tokens as an RFC 6901 JSON Pointer URI fragment (`JsonPointer.formatUriFragment`).
+///
+/// - **Upstream**: `effect/JsonPointer.formatUriFragment`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/JsonPointer#formatUriFragment
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/JsonPointer.ts#L173
 pub fn json_pointer_format(tokens : Array[String]) -> String {
   ffi_jp_format_uri(FixedArray::from_array(tokens))
 }
@@ -233,6 +284,9 @@ pub fn json_pointer_format(tokens : Array[String]) -> String {
 pub type Cron
 
 ///|
+/// - **Upstream**: `effect/Cron.parse`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Cron#parse
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cron.ts#L614
 pub fn Cron::parse(expr : String, tz? : TimeZone) -> Cron raise DataError {
   let tz_js = match tz {
     Some(z) => @ffi.js(z)
@@ -242,21 +296,33 @@ pub fn Cron::parse(expr : String, tz? : TimeZone) -> Cron raise DataError {
 }
 
 ///|
+/// - **Upstream**: `effect/Cron.format`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Cron#format
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cron.ts#L719
 pub fn Cron::format(self : Cron) -> String {
   ffi_cron_format(@ffi.js(self))
 }
 
 ///|
+/// - **Upstream**: `effect/Cron.match`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Cron#match
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cron.ts#L791
 pub fn Cron::matches_millis(self : Cron, epoch_millis : Double) -> Bool {
   ffi_cron_match(@ffi.js(self), epoch_millis)
 }
 
 ///|
+/// - **Upstream**: `effect/Cron.next`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Cron#next
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cron.ts#L869
 pub fn Cron::next_millis(self : Cron, after_epoch_millis : Double) -> Double {
   ffi_date_millis(ffi_cron_next(@ffi.js(self), after_epoch_millis))
 }
 
 ///|
+/// - **Upstream**: `effect/Cron.equals`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Cron#equals
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cron.ts#L1326
 pub fn Cron::equals(self : Cron, other : Cron) -> Bool {
   ffi_cron_equals(@ffi.js(self), @ffi.js(other))
 }
@@ -285,51 +351,75 @@ pub extend Cron with Show::{to_string, output}
 pub type SemVer
 
 ///|
+/// - **Upstream**: `effect/SemVer.parse`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#parse
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L373
 pub fn SemVer::parse(s : String) -> SemVer raise DataError {
   decode_data_result(ffi_semver_parse(s))
 }
 
 ///|
+/// - **Upstream**: `effect/SemVer.format`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#format
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L436
 pub fn SemVer::format(self : SemVer) -> String {
   ffi_semver_format(@ffi.js(self))
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Data`.
 pub fn SemVer::major(self : SemVer) -> Int32 {
   ffi_semver_major(@ffi.js(self))
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Data`.
 pub fn SemVer::minor(self : SemVer) -> Int32 {
   ffi_semver_minor(@ffi.js(self))
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Data`.
 pub fn SemVer::patch(self : SemVer) -> Int32 {
   ffi_semver_patch(@ffi.js(self))
 }
 
 ///|
+/// - **Upstream**: `effect/SemVer.bumpMajor`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#bumpMajor
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L914
 pub fn SemVer::bump_major(self : SemVer) -> SemVer {
   ffi_semver_bump_major(@ffi.js(self)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/SemVer.bumpMinor`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#bumpMinor
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L936
 pub fn SemVer::bump_minor(self : SemVer) -> SemVer {
   ffi_semver_bump_minor(@ffi.js(self)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/SemVer.bumpPatch`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#bumpPatch
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L958
 pub fn SemVer::bump_patch(self : SemVer) -> SemVer {
   ffi_semver_bump_patch(@ffi.js(self)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/SemVer.Order`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#Order
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L512
 pub fn SemVer::compare_to(self : SemVer, other : SemVer) -> Int32 {
   ffi_semver_order(@ffi.js(self), @ffi.js(other))
 }
 
 ///|
+/// - **Upstream**: `effect/SemVer.equals`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#equals
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L540
 pub fn SemVer::equals(self : SemVer, other : SemVer) -> Bool {
   ffi_semver_equals(@ffi.js(self), @ffi.js(other))
 }
@@ -364,16 +454,25 @@ pub extend SemVer with Show::{to_string, output}
 pub type SemVerRange
 
 ///|
+/// - **Upstream**: `effect/SemVerRange.parse`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVerRange#parse
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVerRange.ts#L228
 pub fn SemVerRange::parse(s : String) -> SemVerRange raise DataError {
   decode_data_result(ffi_semver_range_parse(s))
 }
 
 ///|
+/// - **Upstream**: `effect/SemVerRange.format`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVerRange#format
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVerRange.ts#L455
 pub fn SemVerRange::format(self : SemVerRange) -> String {
   ffi_semver_range_format(@ffi.js(self))
 }
 
 ///|
+/// - **Upstream**: `effect/SemVerRange.matches`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVerRange#matches
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVerRange.ts#L623
 pub fn SemVerRange::matches(self : SemVerRange, ver : SemVer) -> Bool {
   ffi_semver_range_matches(@ffi.js(self), @ffi.js(ver))
 }
@@ -410,6 +509,10 @@ pub type TimeZone
 
 ///|
 /// Read the current `Utc` instant from the fiber's `Clock` (`DateTime.now`).
+///
+/// - **Upstream**: `effect/Clock.clockWith`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Clock#clockWith
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Clock.ts#L232
 pub fn[E, R] DateTime::now() -> @Effect.Effect[Utc, E, R] {
   @Effect.unsafe_from_js(
     ffi_clock_with(fn(clock) {
@@ -419,11 +522,17 @@ pub fn[E, R] DateTime::now() -> @Effect.Effect[Utc, E, R] {
 }
 
 ///|
+/// - **Upstream**: `effect/DateTime.makeUnsafe`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#makeUnsafe
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L734
 pub fn Utc::from_epoch_millis(ms : Double) -> Utc {
   ffi_dt_make_unsafe(@ffi.js(ms)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/DateTime.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L878
 pub fn Utc::from_iso(iso : String) -> Utc raise DataError {
   let opt = ffi_dt_make(@ffi.js(iso))
   if @ffi.ffi_option_is_some(opt) {
@@ -434,26 +543,41 @@ pub fn Utc::from_iso(iso : String) -> Utc raise DataError {
 }
 
 ///|
+/// - **Upstream**: `effect/DateTime.toEpochMillis`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#toEpochMillis
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2264
 pub fn Utc::to_epoch_millis(self : Utc) -> Double {
   ffi_dt_to_epoch_millis(@ffi.js(self))
 }
 
 ///|
+/// - **Upstream**: `effect/DateTime.formatIso`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#formatIso
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L4569
 pub fn Utc::format_iso(self : Utc) -> String {
   ffi_dt_format_iso(@ffi.js(self))
 }
 
 ///|
+/// - **Upstream**: `effect/DateTime.formatIsoDateUtc`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#formatIsoDateUtc
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L4623
 pub fn Utc::format_iso_date(self : Utc) -> String {
   ffi_dt_format_iso_date_utc(@ffi.js(self))
 }
 
 ///|
+/// - **Upstream**: `effect/DateTime.add`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#add
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3737
 pub fn Utc::add_millis(self : Utc, delta_ms : Double) -> Utc {
   ffi_dt_add(@ffi.js(self), ffi_dt_millis_parts(delta_ms)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/DateTime.setZone`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#setZone
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L1027
 pub fn Utc::to_zoned(self : Utc, tz : TimeZone) -> Zoned {
   ffi_dt_set_zone(@ffi.js(self), @ffi.js(tz)).cast()
 }
@@ -483,11 +607,17 @@ pub impl Show for Utc with fn output(self, logger) {
 pub extend Utc with Show::{to_string, output}
 
 ///|
+/// - **Upstream**: `effect/DateTime.zoneMakeOffset`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#zoneMakeOffset
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L1223
 pub fn TimeZone::utc() -> TimeZone {
   ffi_tz_make_offset(0).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/DateTime.zoneMakeNamed`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#zoneMakeNamed
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L1247
 pub fn TimeZone::named(iana : String) -> TimeZone raise DataError {
   let opt = ffi_tz_make_named(iana)
   if @ffi.ffi_option_is_some(opt) {
@@ -507,28 +637,46 @@ pub extend TimeZone with Show::{to_string, output}
 
 ///|
 /// Format as ISO-8601 with offset and bracketed IANA zone (`DateTime.formatIsoZoned`).
+///
+/// - **Upstream**: `effect/DateTime.formatIsoZoned`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#formatIsoZoned
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L4684
 pub fn Zoned::format_iso(self : Zoned) -> String {
   ffi_dt_format_iso_zoned(@ffi.js(self))
 }
 
 ///|
 /// Format as ISO-8601 with numeric offset (`DateTime.formatIsoOffset`).
+///
+/// - **Upstream**: `effect/DateTime.formatIsoOffset`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#formatIsoOffset
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L4651
 pub fn Zoned::format_iso_offset(self : Zoned) -> String {
   ffi_dt_format_iso_offset(@ffi.js(self))
 }
 
 ///|
 /// Format the wall-clock `YYYY-MM-DD` date in this `Zoned` time zone.
+///
+/// - **Upstream**: `effect/DateTime.formatIsoDate`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#formatIsoDate
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L4596
 pub fn Zoned::format_iso_date(self : Zoned) -> String {
   ffi_dt_format_iso_date(@ffi.js(self))
 }
 
 ///|
+/// - **Upstream**: `effect/DateTime.toEpochMillis`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#toEpochMillis
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2264
 pub fn Zoned::to_epoch_millis(self : Zoned) -> Double {
   ffi_dt_to_epoch_millis(@ffi.js(self))
 }
 
 ///|
+/// - **Upstream**: `effect/DateTime.toUtc`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#toUtc
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L1007
 pub fn Zoned::to_utc(self : Zoned) -> Utc {
   ffi_dt_to_utc(@ffi.js(self)).cast()
 }

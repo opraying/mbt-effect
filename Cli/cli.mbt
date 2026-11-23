@@ -13,6 +13,7 @@ pub impl Show for CliError with fn output(self, logger) {
 pub extend CliError with Show::{to_string, output}
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn CliError::message(self : CliError) -> String {
   let CliError(message~) = self
   message
@@ -36,21 +37,33 @@ pub struct Flag[A] {
 }
 
 ///|
+/// - **Upstream**: `effect/cli/Flag.String`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#String
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L62
 pub fn Flag::string(name : String) -> Flag[String] {
   { raw: ffi_flag_string(name), decode: fn(v) { v.cast() }, }
 }
 
 ///|
+/// - **Upstream**: `effect/cli/Flag.Int`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#Int
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L101
 pub fn Flag::int(name : String) -> Flag[Int32] {
   { raw: ffi_flag_int(name), decode: fn(v) { v.cast() }, }
 }
 
 ///|
+/// - **Upstream**: `effect/cli/Flag.Boolean`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#Boolean
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L82
 pub fn Flag::bool(name : String) -> Flag[Bool] {
   { raw: ffi_flag_bool(name), decode: fn(v) { v.cast() }, }
 }
 
 ///|
+/// - **Upstream**: `effect/cli/Flag.withDefault`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withDefault
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L1145
 pub fn[A] Flag::with_default(self : Flag[A], default_value : A) -> Flag[A] {
   {
     raw: ffi_flag_with_default(self.raw, @ffi.js(default_value)),
@@ -59,6 +72,9 @@ pub fn[A] Flag::with_default(self : Flag[A], default_value : A) -> Flag[A] {
 }
 
 ///|
+/// - **Upstream**: `effect/cli/Flag.optional`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#optional
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L1119
 pub fn[A] Flag::optional(self : Flag[A]) -> Flag[A?] {
   let dec = self.decode
   {
@@ -74,16 +90,23 @@ pub fn[A] Flag::optional(self : Flag[A]) -> Flag[A?] {
 }
 
 ///|
+/// - **Upstream**: `effect/cli/Flag.withAlias`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withAlias
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L483
 pub fn[A] Flag::with_alias(self : Flag[A], alias_ : String) -> Flag[A] {
   { raw: ffi_flag_with_alias(self.raw, alias_), decode: self.decode, }
 }
 
 ///|
+/// - **Upstream**: `effect/cli/Flag.withDescription`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withDescription
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L568
 pub fn[A] Flag::with_description(self : Flag[A], desc : String) -> Flag[A] {
   { raw: ffi_flag_with_description(self.raw, desc), decode: self.decode, }
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Cli`.
 pub fn[A] Flag::param(self : Flag[A]) -> Param[A] {
   { raw: self.raw, decode: self.decode, }
 }
@@ -98,16 +121,25 @@ pub struct Argument[A] {
 }
 
 ///|
+/// - **Upstream**: `effect/cli/Argument.String`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#String
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L64
 pub fn Argument::string(name : String) -> Argument[String] {
   { raw: ffi_arg_string(name), decode: fn(v) { v.cast() }, }
 }
 
 ///|
+/// - **Upstream**: `effect/cli/Argument.Int`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#Int
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L82
 pub fn Argument::int(name : String) -> Argument[Int32] {
   { raw: ffi_arg_int(name), decode: fn(v) { v.cast() }, }
 }
 
 ///|
+/// - **Upstream**: `effect/cli/Argument.withDefault`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#withDefault
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L409
 pub fn[A] Argument::with_default(
   self : Argument[A],
   default_value : A,
@@ -119,6 +151,9 @@ pub fn[A] Argument::with_default(
 }
 
 ///|
+/// - **Upstream**: `effect/cli/Argument.optional`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#optional
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L332
 pub fn[A] Argument::optional(self : Argument[A]) -> Argument[A?] {
   let dec = self.decode
   {
@@ -134,6 +169,9 @@ pub fn[A] Argument::optional(self : Argument[A]) -> Argument[A?] {
 }
 
 ///|
+/// - **Upstream**: `effect/cli/Argument.variadic`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#variadic
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L613
 pub fn[A] Argument::variadic(self : Argument[A]) -> Argument[Array[A]] {
   let dec = self.decode
   {
@@ -146,6 +184,9 @@ pub fn[A] Argument::variadic(self : Argument[A]) -> Argument[Array[A]] {
 }
 
 ///|
+/// - **Upstream**: `effect/cli/Argument.withDescription`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#withDescription
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L352
 pub fn[A] Argument::with_description(
   self : Argument[A],
   desc : String,
@@ -154,6 +195,7 @@ pub fn[A] Argument::with_description(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Cli`.
 pub fn[A] Argument::param(self : Argument[A]) -> Param[A] {
   { raw: self.raw, decode: self.decode, }
 }
@@ -166,6 +208,9 @@ pub fn[A] Argument::param(self : Argument[A]) -> Param[A] {
 pub type Command[E, R]
 
 ///|
+/// - **Upstream**: `effect/cli/Command.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L650
 pub fn[E, R] Command::make0(
   name : String,
   handler : () -> @Effect.Effect[Unit, E, R],
@@ -175,6 +220,9 @@ pub fn[E, R] Command::make0(
 }
 
 ///|
+/// - **Upstream**: `effect/cli/Command.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L650
 pub fn[A, E, R] Command::make1(
   name : String,
   p0 : Param[A],
@@ -188,6 +236,9 @@ pub fn[A, E, R] Command::make1(
 }
 
 ///|
+/// - **Upstream**: `effect/cli/Command.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L650
 pub fn[A, B, E, R] Command::make2(
   name : String,
   p0 : Param[A],
@@ -203,6 +254,9 @@ pub fn[A, B, E, R] Command::make2(
 }
 
 ///|
+/// - **Upstream**: `effect/cli/Command.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L650
 pub fn[A, B, C, E, R] Command::make3(
   name : String,
   p0 : Param[A],
@@ -220,6 +274,9 @@ pub fn[A, B, C, E, R] Command::make3(
 }
 
 ///|
+/// - **Upstream**: `effect/cli/Command.withDescription`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#withDescription
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L2230
 pub fn[E, R] Command::with_description(
   self : Command[E, R],
   desc : String,
@@ -228,6 +285,9 @@ pub fn[E, R] Command::with_description(
 }
 
 ///|
+/// - **Upstream**: `effect/cli/Command.withSubcommands`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#withSubcommands
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L1728
 pub fn[E, R] Command::with_subcommands(
   self : Command[E, R],
   subcommands : Array[Command[E, R]],
@@ -240,6 +300,10 @@ pub fn[E, R] Command::with_subcommands(
 
 ///|
 /// Parse `args` and execute `self` under Effect's default `CliConfig` layer.
+///
+/// - **Upstream**: `effect/cli/Command.runWith`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#runWith
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L3636
 pub fn[E, R] Command::run_with_args(
   self : Command[E, R],
   version~ : String,

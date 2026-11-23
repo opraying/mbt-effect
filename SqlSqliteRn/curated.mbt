@@ -27,6 +27,8 @@ extern "js" fn ffi_curated_sqlite_rn_layer(config : @ffi.Js) -> () -> @ffi.Js =
 
 ///|
 /// Build a typed `SqliteClientConfig` for `@effect/sql-sqlite-react-native`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/SqlSqliteRn`.
 pub fn sqlite_config(
   filename : String,
   location? : String,
@@ -41,6 +43,10 @@ pub fn sqlite_config(
 
 ///|
 /// Build a lazy `@effect/sql-sqlite-react-native/SqliteClient.layer` for `filename`.
+///
+/// - **Upstream**: `@effect/sql-sqlite-react-native/SqliteClient.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-react-native/SqliteClient#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-react-native/src/SqliteClient.ts#L287
 pub fn[RIn] layer_filename(
   filename : String,
   location? : String,

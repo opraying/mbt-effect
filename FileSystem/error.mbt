@@ -17,6 +17,7 @@ pub(all) enum Reason {
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/FileSystem`.
 pub fn Reason::name(self : Reason) -> String {
   match self {
     AlreadyExists => "AlreadyExists"
@@ -35,6 +36,7 @@ pub fn Reason::name(self : Reason) -> String {
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/FileSystem`.
 pub fn Reason::from_name(name : String) -> Reason {
   match name {
     "AlreadyExists" => AlreadyExists
@@ -74,24 +76,30 @@ pub impl Show for PlatformError with fn output(self, logger) {
 pub extend PlatformError with Show::{to_string, output}
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn PlatformError::reason(self : PlatformError) -> Reason {
   let PlatformError(reason~, ..) = self
   reason
 }
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn PlatformError::operation(self : PlatformError) -> String {
   let PlatformError(operation~, ..) = self
   operation
 }
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn PlatformError::path(self : PlatformError) -> String? {
   let PlatformError(path~, ..) = self
   path
 }
 
 ///|
+/// - **Upstream**: `effect/PlatformError.systemError`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/PlatformError#systemError
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PlatformError.ts#L230
 pub fn PlatformError::message(self : PlatformError) -> String {
   let PlatformError(message~, ..) = self
   message
@@ -177,22 +185,32 @@ extern "js" fn ffi_number(value : @ffi.Js) -> Double =
 
 ///|
 /// "File", "Directory", "SymbolicLink", ...
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/FileSystem`.
 pub fn FileInfo::kind(self : FileInfo) -> String {
   ffi_info_type(@ffi.js(self))
 }
 
 ///|
+/// - **Upstream**: `effect/FileSystem.isFile`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/FileSystem#isFile
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FileSystem.ts#L890
 pub fn FileInfo::is_file(self : FileInfo) -> Bool {
   self.kind() == "File"
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/FileSystem`.
 pub fn FileInfo::is_directory(self : FileInfo) -> Bool {
   self.kind() == "Directory"
 }
 
 ///|
 /// Size in bytes.
+///
+/// - **Upstream**: `effect/ByteSize.toBigInt`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#toBigInt
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L490
 pub fn FileInfo::size(self : FileInfo) -> Double {
   ffi_number(ffi_byte_size_to_bigint(ffi_info_size(@ffi.js(self))))
 }
@@ -209,11 +227,14 @@ extern "js" fn ffi_watch_path(ev : @ffi.Js) -> String =
 
 ///|
 /// `"Create"`, `"Update"`, or `"Remove"`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/FileSystem`.
 pub fn WatchEvent::kind(self : WatchEvent) -> String {
   ffi_watch_tag(@ffi.js(self))
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/FileSystem`.
 pub fn WatchEvent::path(self : WatchEvent) -> String {
   ffi_watch_path(@ffi.js(self))
 }

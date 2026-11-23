@@ -26,6 +26,8 @@ extern "js" fn ffi_curated_sqlite_memory_layer(
 
 ///|
 /// Build a typed `SqliteClientMemoryConfig` for `@effect/sql-sqlite-wasm`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/SqlSqliteWasm`.
 pub fn sqlite_memory_config(
   install_reactivity_hooks? : Bool,
 ) -> SqliteClientMemoryConfig {
@@ -34,6 +36,10 @@ pub fn sqlite_memory_config(
 
 ///|
 /// Build a lazy in-memory `@effect/sql-sqlite-wasm/SqliteClient.layerMemory`.
+///
+/// - **Upstream**: `@effect/sql-sqlite-wasm/SqliteClient.layerMemory`
+/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#layerMemory
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L539
 pub fn[RIn] layer_memory(
   install_reactivity_hooks? : Bool,
 ) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn] {

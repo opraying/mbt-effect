@@ -1,11 +1,7 @@
 // expect: error 4018 NoEnv does not implement trait @opraying/effect/Http.HasHttpClient
-// Provider model layers (`openai_layer`, `anthropic_layer`, `otlp_json_layer`) require `@Http.HasHttpClient` in `RIn` rather than opening a hidden transport.
+// OTLP JSON telemetry layer (`@Observe.otlp_json_layer`) requires `@Http.HasHttpClient` in `RIn`.
 
 ///|
-fn case() -> @Effect.Layer[
-  @Effect.Provided[@Ai.LanguageModel],
-  @Effect.NoError,
-  @Effect.NoEnv,
-] {
-  @Providers.openai_layer(model="gpt-5.4-mini")
+fn case() -> @Effect.Layer[@Effect.NoEnv, @Effect.NoError, @Effect.NoEnv] {
+  @Observe.otlp_json_layer(base_url="https://otel.example.test")
 }

@@ -6,28 +6,6 @@ struct Pair {
 }
 
 ///|
-struct SockEnv {
-  sock : @Effect.Provided[@Socket.Socket]
-}
-
-///|
-impl @Socket.HasSocket for SockEnv with fn socket_cap(self) {
-  self.sock
-}
-
-///|
-struct WsCtorEnv {
-  ws : @Effect.Provided[@Socket.WebSocketConstructor]
-}
-
-///|
-impl @Socket.HasWebSocketConstructor for WsCtorEnv with fn web_socket_constructor_cap(
-  self,
-) {
-  self.ws
-}
-
-///|
 async test "Testing: Arbitrary sampling, combinators, struct schemas, and shrinking" {
   let bounded = @Testing.Arbitrary::from_schema(
     @Schema.int() |> @Schema.int_between(10, 20),
@@ -161,36 +139,17 @@ async test "Testing: test_console_layer_async and DevTools socket/websocket laye
     @Testing.test_console_layer_async(),
   )
   assert_eq(async_tc |> @Async.wait, (["layer-log"], ["layer-err"]))
+}
 
-  // DevTools over an in-memory mock Socket installs the delegating DevTools Tracer
-  let (collector, read_spans) = @Observe.Tracer::collector()
-  let sock_eff : @Effect.Effect[@Socket.Socket, @Effect.NoError, @Effect.NoEnv] = @Socket.Socket::mock_duplex(
-    ["{\"_tag\":\"Pong\"}\n"],
-    fn(_) { () },
-  )
-  let sock_layer = @Effect.Layer::effect(sock_eff).prove(fn(sock) {
-    SockEnv::{ sock, }
-  })
-  let dt_layer = @Testing.devtools_socket_layer_async().provide(sock_layer)
-  let base_traced : @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] = @Effect.succeed(
-      "ok",
-    )
-    |> @Observe.with_span("devtools-span")
-  let traced = base_traced.provide_layer(dt_layer)
-    |> @Observe.with_tracer(collector)
-  assert_eq(traced |> @Async.wait, "ok")
-  let spans = read_spans()
-  assert_eq(spans.length(), 1)
-  assert_eq(spans[0].name, "devtools-span")
-
-  // Typecheck & construct devtools_websocket_layer wired with global WebSocketConstructor
-  let ws_ctor : @Effect.Layer[WsCtorEnv, @Effect.NoError, @Effect.NoEnv] = @Socket.global_websocket_constructor_layer_async().prove(fn(
-      ws,
-    ) {
-      WsCtorEnv::{ ws, }
+///|
+async test "Testing: TestClock advances 60s sleep deterministically without waiting" {
+  let sleep_eff : @Effect.Effect[Bool, @Effect.NoError, @Effect.NoEnv] = @Effect.gen(g => {
+      let fiber = @Effect.sleep("60 seconds").map(fn(_) { true }).fork().bind(g)
+      @Testing.test_clock_adjust(@Effect.seconds(30)).bind(g)
+      @Testing.test_clock_adjust("30 seconds").bind(g)
+      fiber.join().bind(g)
     },
   )
-  let _ws_dt : @Effect.Layer[@Effect.NoEnv, @Effect.NoError, @Effect.NoEnv] = @Testing.devtools_websocket_layer(
-    url="ws://127.0.0.1:34437",
-  ).provide(ws_ctor)
+  let done = sleep_eff.provide_layer(@Testing.test_clock_layer()) |> @Async.wait
+  assert_eq(done, true)
 }

@@ -91,6 +91,8 @@ extern "js" fn ffi_curated_pg_layer(config : @ffi.Js) -> () -> @ffi.Js =
 
 ///|
 /// Build a typed `PgPoolConfig` from a redacted connection URL.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/SqlPg`.
 pub fn pg_config_url(
   url : @Providers.Redacted[String],
   ssl? : Bool,
@@ -119,6 +121,10 @@ pub fn pg_config_url(
 
 ///|
 /// Build a lazy `@effect/sql-pg/PgClient.layer` from a redacted PostgreSQL URL.
+///
+/// - **Upstream**: `@effect/sql-pg/PgClient.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgClient#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L496
 pub fn[RIn] layer_url(
   url : @Providers.Redacted[String],
   ssl? : Bool,
@@ -148,6 +154,10 @@ pub fn[RIn] layer_url(
 
 ///|
 /// Build a lazy `@effect/sql-pg/PgClient.layer` from host/port/credentials.
+///
+/// - **Upstream**: `@effect/sql-pg/PgClient.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgClient#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L496
 pub fn[RIn] layer_host(
   host~ : String = "localhost",
   port~ : Int32 = 5432,

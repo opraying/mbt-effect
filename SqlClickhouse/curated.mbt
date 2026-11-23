@@ -47,6 +47,8 @@ fn unwrap_opt_redacted(v : @Providers.Redacted[String]?) -> String? {
 
 ///|
 /// Build a typed `ClickhouseClientConfig`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/SqlClickhouse`.
 pub fn clickhouse_config(
   url : String,
   database? : String,
@@ -73,6 +75,10 @@ pub fn clickhouse_config(
 
 ///|
 /// Build a lazy `@effect/sql-clickhouse/ClickhouseClient.layer` from a ClickHouse URL.
+///
+/// - **Upstream**: `@effect/sql-clickhouse/ClickhouseClient.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L529
 pub fn[RIn] layer_url(
   url : String,
   database? : String,
@@ -100,6 +106,8 @@ pub fn[RIn] layer_url(
 
 ///|
 /// Build a lazy `@effect/sql-clickhouse/ClickhouseClient.layer` with a `ToDuration` request timeout.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/SqlClickhouse`.
 pub fn[D : @Effect.ToDuration, RIn] layer_url_timeout(
   url : String,
   request_timeout : D,

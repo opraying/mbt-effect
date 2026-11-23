@@ -12,7 +12,7 @@ impl @Crypto.HasMac for MacOnly with mac_cap(self) {
 
 ///|
 fn missing_signature_for_jwt(
-  key : @Crypto.JwtSecretKey,
+  key : @Jose.JwtSecretKey,
 ) -> @Effect.Effect[@Providers.Redacted[String], @Crypto.CryptoError, MacOnly] {
-  @Crypto.jwt_sign(@Schema.string(), "claims", key)
+  @Jose.jwt_sign(@Schema.string(), "claims", key)
 }

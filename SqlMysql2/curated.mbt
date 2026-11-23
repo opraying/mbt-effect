@@ -67,6 +67,8 @@ extern "js" fn ffi_curated_mysql_layer(config : @ffi.Js) -> () -> @ffi.Js =
 
 ///|
 /// Build a typed `MysqlClientConfig` from a redacted MySQL connection URI.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/SqlMysql2`.
 pub fn mysql_config_url(
   url : @Providers.Redacted[String],
   max_connections? : Int32,
@@ -83,6 +85,10 @@ pub fn mysql_config_url(
 
 ///|
 /// Build a lazy `@effect/sql-mysql2/MysqlClient.layer` from a redacted connection URI.
+///
+/// - **Upstream**: `@effect/sql-mysql2/MysqlClient.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/sql-mysql2/MysqlClient#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L501
 pub fn[RIn] layer_url(
   url : @Providers.Redacted[String],
   max_connections? : Int32,
@@ -100,6 +106,10 @@ pub fn[RIn] layer_url(
 
 ///|
 /// Build a lazy `@effect/sql-mysql2/MysqlClient.layer` from host/port/credentials.
+///
+/// - **Upstream**: `@effect/sql-mysql2/MysqlClient.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/sql-mysql2/MysqlClient#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L501
 pub fn[RIn] layer_host(
   host~ : String = "localhost",
   port~ : Int32 = 3306,

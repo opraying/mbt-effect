@@ -5,6 +5,10 @@ import {
   "opraying/effect/internal/ffi",
   "opraying/effect/Effect",
   "opraying/effect/Ai",
+  "opraying/effect/Http",
+  "opraying/effect/Process",
+  "opraying/effect/Providers",
+  "opraying/effect/Schema",
 }
 
 supported_targets = "js"

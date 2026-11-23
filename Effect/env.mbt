@@ -57,6 +57,10 @@ pub type Provided[S]
 ///|
 /// Read the service `S` from the fiber context (`Effect.service(key)`).
 /// `cap` shows that the environment `R` contains `S`; it is not called.
+///
+/// - **Upstream**: `effect/Effect.service`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#service
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L13159
 pub fn[S : ServiceTag, E, R] service(
   cap : (R) -> Provided[S],
 ) -> Effect[S, E, R] {
@@ -67,6 +71,8 @@ pub fn[S : ServiceTag, E, R] service(
 ///|
 /// State that an effect made elsewhere (TypeScript) needs the service `S`.
 /// Identity at run time.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, E, R, S] Effect::requiring(
   self : Effect[A, E, R],
   cap : (R) -> Provided[S],
@@ -78,6 +84,10 @@ pub fn[A, E, R, S] Effect::requiring(
 ///|
 /// Provide the sole service an effect requires when its environment is
 /// `Provided[S]` directly (no wrapper struct or proof closure needed).
+///
+/// - **Upstream**: `effect/Effect.provide`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#provide
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L12615
 pub fn[A, E, R0, S : ServiceTag] Effect::provide_one(
   self : Effect[A, E, Provided[S]],
   value : S,
@@ -91,6 +101,8 @@ pub fn[A, E, R0, S : ServiceTag] Effect::provide_one(
 
 ///|
 /// Pipeline form of `Effect::provide_one`.
+///
+/// - **Extension**: MoonBit row-polymorphic capability environment combinator.
 pub fn[A, E, R0, S : ServiceTag] provide_one(
   effect : Effect[A, E, Provided[S]],
   value : S,
@@ -102,6 +114,10 @@ pub fn[A, E, R0, S : ServiceTag] provide_one(
 /// Provide the only service an effect needs. `proof` builds the inner
 /// environment `R` from the proof of `S`; it is type-checked and never
 /// called.
+///
+/// - **Upstream**: `effect/Effect.provideService`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#provideService
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L13578
 pub fn[A, E, R, R0, S : ServiceTag] Effect::provide_service(
   self : Effect[A, E, R],
   value : S,
@@ -130,6 +146,8 @@ pub fn[A, E, R, R0, S : ServiceTag] Effect::provide_service(
 ///   })
 /// }
 /// ```
+///
+/// - **Extension**: MoonBit row-polymorphic capability environment combinator.
 pub fn[A, E, R, R2, S : ServiceTag] Effect::provide_service_some(
   self : Effect[A, E, R],
   value : S,
@@ -156,6 +174,10 @@ pub(open) trait ReferenceTag {
 ///|
 /// Read a `Context.Reference` from the current fiber context (falling back to
 /// `S::default_value()` when not overridden). Needs no environment proof.
+///
+/// - **Upstream**: `effect/Context.Reference`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Context#Reference
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Context.ts#L497
 pub fn[S : ReferenceTag, E, R] reference() -> Effect[S, E, R] {
   @ffi.ffi_service(
     @ffi.ffi_reference_key_cached(S::reference_id(), fn() {
@@ -167,6 +189,8 @@ pub fn[S : ReferenceTag, E, R] reference() -> Effect[S, E, R] {
 ///|
 /// Locally override a `Context.Reference` for `self` and any fibers it forks.
 /// Leaves the environment type `R` unchanged.
+///
+/// - **Extension**: MoonBit row-polymorphic capability environment combinator.
 pub fn[A, E, R, S : ReferenceTag] Effect::provide_reference(
   self : Effect[A, E, R],
   value : S,
@@ -182,6 +206,8 @@ pub fn[A, E, R, S : ReferenceTag] Effect::provide_reference(
 
 ///|
 /// Pipeline form of `Effect::provide_reference`.
+///
+/// - **Extension**: MoonBit row-polymorphic capability environment combinator.
 pub fn[A, E, R, S : ReferenceTag] provide_reference(
   effect : Effect[A, E, R],
   value : S,

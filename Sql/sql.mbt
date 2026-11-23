@@ -65,12 +65,14 @@ pub impl Show for SqlError with fn output(self, logger) {
 pub extend SqlError with Show::{to_string, output}
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn SqlError::kind(self : SqlError) -> SqlErrorKind {
   let SqlError(kind~, ..) = self
   kind
 }
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn SqlError::message(self : SqlError) -> String {
   let SqlError(message~, ..) = self
   message
@@ -277,6 +279,7 @@ fn SqlParam::from_js(v : @ffi.Js) -> SqlParam {
 pub type Row
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Sql`.
 pub fn Row::from_map(cols : Map[String, SqlParam]) -> Row {
   let pairs : Array[@ffi.Js] = []
   for k, v in cols {
@@ -286,27 +289,32 @@ pub fn Row::from_map(cols : Map[String, SqlParam]) -> Row {
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Sql`.
 pub fn Row::string(self : Row, column : String) -> String {
   @ffi.ffi_get(@ffi.js(self), column).cast()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Sql`.
 pub fn Row::int(self : Row, column : String) -> Int32 {
   let n : Double = @ffi.ffi_get(@ffi.js(self), column).cast()
   n.to_int()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Sql`.
 pub fn Row::double(self : Row, column : String) -> Double {
   @ffi.ffi_get(@ffi.js(self), column).cast()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Sql`.
 pub fn Row::bool(self : Row, column : String) -> Bool {
   @ffi.ffi_get(@ffi.js(self), column).cast()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Sql`.
 pub fn Row::opt_string(self : Row, column : String) -> String? {
   let v = @ffi.ffi_get(@ffi.js(self), column)
   if ffi_is_null_or_undef(v) {
@@ -317,6 +325,7 @@ pub fn Row::opt_string(self : Row, column : String) -> String? {
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Sql`.
 pub fn Row::opt_int(self : Row, column : String) -> Int32? {
   let v = @ffi.ffi_get(@ffi.js(self), column)
   if ffi_is_null_or_undef(v) {
@@ -328,11 +337,13 @@ pub fn Row::opt_int(self : Row, column : String) -> Int32? {
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Sql`.
 pub fn Row::bytes(self : Row, column : String) -> Bytes {
   @ffi.ffi_get(@ffi.js(self), column).cast()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Sql`.
 pub fn Row::opt_bytes(self : Row, column : String) -> Bytes? {
   let v = @ffi.ffi_get(@ffi.js(self), column)
   if ffi_is_null_or_undef(v) {
@@ -343,6 +354,7 @@ pub fn Row::opt_bytes(self : Row, column : String) -> Bytes? {
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Sql`.
 pub fn Row::opt_double(self : Row, column : String) -> Double? {
   let v = @ffi.ffi_get(@ffi.js(self), column)
   if ffi_is_null_or_undef(v) {
@@ -353,6 +365,7 @@ pub fn Row::opt_double(self : Row, column : String) -> Double? {
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Sql`.
 pub fn Row::opt_bool(self : Row, column : String) -> Bool? {
   let v = @ffi.ffi_get(@ffi.js(self), column)
   if ffi_is_null_or_undef(v) {
@@ -363,17 +376,21 @@ pub fn Row::opt_bool(self : Row, column : String) -> Bool? {
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Sql`.
 pub fn Row::has(self : Row, col : String) -> Bool {
   ffi_row_has(@ffi.js(self), col)
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Sql`.
 pub fn Row::keys(self : Row) -> Array[String] {
   Array::from_fixed_array(ffi_row_keys(@ffi.js(self)))
 }
 
 ///|
 /// Index a column value as a `SqlParam` (`row["title"]`), returning `Null` when absent.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Sql`.
 #alias("_[_]")
 pub fn Row::get(self : Row, col : String) -> SqlParam {
   SqlParam::from_js(@ffi.ffi_get(@ffi.js(self), col))
@@ -406,17 +423,25 @@ pub impl HasSqlClient for @Effect.Provided[SqlClient] with fn sql_client_cap(
 }
 
 ///|
+/// - **Upstream**: `effect/sql/SqlClient.SqlClient`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlClient#SqlClient
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlClient.ts#L212
 pub fn[E, R : HasSqlClient] sql_client() -> @Effect.Effect[SqlClient, E, R] {
   @Effect.service(HasSqlClient::sql_client_cap)
 }
 
 ///|
+/// - **Upstream**: `effect/sql/SqlClient.SqlClient.driver`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlClient#SqlClient
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlClient.ts#L74
 pub fn SqlClient::driver(self : SqlClient) -> String {
   @ffi.ffi_get(@ffi.js(self), "driver").cast()
 }
 
 ///|
 /// Execute a parameterized SQL query and collect all returned rows.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Sql`.
 pub fn[R] SqlClient::query(
   self : SqlClient,
   sql : String,
@@ -439,6 +464,8 @@ pub fn[R] SqlClient::query(
 
 ///|
 /// Execute a parameterized SQL statement and discard its result.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Sql`.
 pub fn[R] SqlClient::execute(
   self : SqlClient,
   sql : String,
@@ -458,6 +485,8 @@ pub fn[R] SqlClient::execute(
 
 ///|
 /// Stream rows from a parameterized SQL query.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Sql`.
 pub fn[R] SqlClient::stream(
   self : SqlClient,
   sql : String,
@@ -472,6 +501,8 @@ pub fn[R] SqlClient::stream(
 
 ///|
 /// Execute a parameterized SQL query using heterogeneous `ToSqlParam` values.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Sql`.
 pub fn[R] SqlClient::query_with(
   self : SqlClient,
   sql : String,
@@ -482,6 +513,8 @@ pub fn[R] SqlClient::query_with(
 
 ///|
 /// Execute a parameterized SQL statement using heterogeneous `ToSqlParam` values.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Sql`.
 pub fn[R] SqlClient::execute_with(
   self : SqlClient,
   sql : String,
@@ -492,6 +525,8 @@ pub fn[R] SqlClient::execute_with(
 
 ///|
 /// Stream rows from a parameterized SQL query using heterogeneous `ToSqlParam` values.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Sql`.
 pub fn[R] SqlClient::stream_with(
   self : SqlClient,
   sql : String,
@@ -502,6 +537,10 @@ pub fn[R] SqlClient::stream_with(
 
 ///|
 /// Run `effect` inside a transaction (`BEGIN` / `SAVEPOINT` / `COMMIT` / `ROLLBACK`).
+///
+/// - **Upstream**: `effect/sql/SqlClient.makeWithTransaction`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlClient#makeWithTransaction
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlClient.ts#L643
 pub fn[A, R] SqlClient::with_transaction(
   self : SqlClient,
   effect : @Effect.Effect[A, SqlError, R],
@@ -519,6 +558,10 @@ pub fn[A, R] SqlClient::with_transaction(
 
 ///|
 /// Run any `E : Error` effect inside a transaction, widening `E | SqlError` into `Error`.
+///
+/// - **Upstream**: `effect/sql/SqlClient.makeWithTransaction`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlClient#makeWithTransaction
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlClient.ts#L643
 pub fn[A, E : Error, R] SqlClient::with_transaction_widen(
   self : SqlClient,
   effect : @Effect.Effect[A, E, R],
@@ -539,6 +582,10 @@ pub fn[A, E : Error, R] SqlClient::with_transaction_widen(
 ///|
 /// Override the `BEGIN` statement for top-level transactions in `effect`
 /// (`SqlClient.BeginTransaction` reference).
+///
+/// - **Upstream**: `effect/sql/SqlClient.BeginTransaction`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlClient#BeginTransaction
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlClient.ts#L929
 pub fn[A, E, R] with_begin_transaction(
   effect : @Effect.Effect[A, E, R],
   statement : String,
@@ -556,6 +603,10 @@ pub fn[A, E, R] with_begin_transaction(
 
 ///|
 /// Build a Schema-validated query returning all decoded rows (`SqlSchema.findAll`).
+///
+/// - **Upstream**: `effect/sql/SqlSchema.findAll`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlSchema#findAll
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlSchema.ts#L35
 pub fn[Req, REnc, Res, OutEnc, R] find_all(
   request~ : @Schema.Schema[Req, REnc],
   result~ : @Schema.Schema[Res, OutEnc],
@@ -584,6 +635,10 @@ pub fn[Req, REnc, Res, OutEnc, R] find_all(
 
 ///|
 /// Build a Schema-validated query returning `Some(first_row)` or `None` (`SqlSchema.findOneOption`).
+///
+/// - **Upstream**: `effect/sql/SqlSchema.findOneOption`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlSchema#findOneOption
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlSchema.ts#L157
 pub fn[Req, REnc, Res, OutEnc, R] find_one_option(
   request~ : @Schema.Schema[Req, REnc],
   result~ : @Schema.Schema[Res, OutEnc],
@@ -616,6 +671,10 @@ pub fn[Req, REnc, Res, OutEnc, R] find_one_option(
 
 ///|
 /// Build a Schema-validated write statement discarding its result (`SqlSchema.void`).
+///
+/// - **Upstream**: `effect/sql/SqlSchema.void`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlSchema#void
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlSchema.ts
 pub fn[Req, REnc, R] execute_schema(
   request~ : @Schema.Schema[Req, REnc],
   execute~ : (REnc) -> @Effect.Effect[Unit, SqlError, R],
@@ -653,6 +712,10 @@ pub extend SqlClientEnv with HasSqlClient::{sql_client_cap}
 ///|
 /// Run SQL migrations keyed as `"<id>_<name>"` (`0001_create_users`, etc.)
 /// inside a transaction, returning the `(id, name)` pairs applied in this run.
+///
+/// - **Upstream**: `effect/sql/Migrator.fromRecord`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Migrator#fromRecord
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Migrator.ts#L447
 pub fn[R : HasSqlClient] run_migrations(
   migrations : Map[String, @Effect.Effect[Unit, SqlError, SqlClientEnv]],
   table? : String,
@@ -691,6 +754,8 @@ pub fn[R : HasSqlClient] run_migrations(
 /// Build a real Effect `SqlClient` layer backed by a MoonBit callback, running
 /// full statement compilation, transaction `BEGIN` / `SAVEPOINT` / `COMMIT` /
 /// `ROLLBACK`, `SqlSchema`, and `Migrator`.
+///
+/// - **Extension**: MoonBit testing / mock convenience helper in `opraying/effect/Sql`.
 pub fn[E, RIn] SqlClient::mock_layer_async(
   handler : (String, Array[SqlParam]) -> Result[Array[Row], String],
 ) -> @Effect.Layer[@Effect.Provided[SqlClient], E, RIn] {

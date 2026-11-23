@@ -177,6 +177,10 @@ fn by_code_units(a : String, b : String) -> Int32 {
 /// directory is `NotFound`), so code tested on it meets the same failures.
 /// Not implemented: links, permissions, temporary files, `open`, streams
 /// (those are the defaults of `FileSystem.makeNoop`: they die).
+///
+/// - **Upstream**: `effect/FileSystem.makeNoop`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/FileSystem#makeNoop
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FileSystem.ts#L712
 pub fn memory(files~ : Map[String, String] = {}) -> FileSystem {
   let m : Memory = { files: {}, dirs: { "/": () }, }
   for path, text in files {
@@ -482,6 +486,8 @@ pub fn memory(files~ : Map[String, String] = {}) -> FileSystem {
 
 ///|
 /// A layer that provides this FileSystem.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/FileSystem`.
 pub fn[E, RIn] layer(
   file_system : FileSystem,
 ) -> @Effect.Layer[@Effect.Provided[FileSystem], E, RIn] {

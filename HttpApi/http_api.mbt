@@ -34,6 +34,7 @@ fn[P, Q, B, Res, Err] Endpoint::spec(
 pub type EndpointRequest[Params, Query, Payload]
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/HttpApi`.
 pub fn[Params, Query, Payload] EndpointRequest::params(
   self : EndpointRequest[Params, Query, Payload],
 ) -> Params {
@@ -41,6 +42,9 @@ pub fn[Params, Query, Payload] EndpointRequest::params(
 }
 
 ///|
+/// - **Upstream**: `effect/http-api/HttpApiEndpoint.query`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiEndpoint#query
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiEndpoint.ts#L1685
 pub fn[Params, Query, Payload] EndpointRequest::query(
   self : EndpointRequest[Params, Query, Payload],
 ) -> Query {
@@ -48,6 +52,7 @@ pub fn[Params, Query, Payload] EndpointRequest::query(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/HttpApi`.
 pub fn[Params, Query, Payload] EndpointRequest::payload(
   self : EndpointRequest[Params, Query, Payload],
 ) -> Payload {
@@ -55,6 +60,7 @@ pub fn[Params, Query, Payload] EndpointRequest::payload(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/HttpApi`.
 pub fn[P, Q, B, Res, Err] Endpoint::name(
   self : Endpoint[P, Q, B, Res, Err],
 ) -> String {
@@ -82,6 +88,9 @@ fn[Res, REnc] make_endpoint(
 }
 
 ///|
+/// - **Upstream**: `effect/http-api/HttpApiEndpoint.get`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiEndpoint#get
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiEndpoint.ts#L1676
 pub fn[Res, REnc] Endpoint::get(
   name : String,
   path : String,
@@ -91,6 +100,9 @@ pub fn[Res, REnc] Endpoint::get(
 }
 
 ///|
+/// - **Upstream**: `effect/http-api/HttpApiEndpoint.post`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiEndpoint#post
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiEndpoint.ts#L1694
 pub fn[Res, REnc] Endpoint::post(
   name : String,
   path : String,
@@ -100,6 +112,9 @@ pub fn[Res, REnc] Endpoint::post(
 }
 
 ///|
+/// - **Upstream**: `effect/http-api/HttpApiEndpoint.put`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiEndpoint#put
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiEndpoint.ts#L1703
 pub fn[Res, REnc] Endpoint::put(
   name : String,
   path : String,
@@ -109,6 +124,9 @@ pub fn[Res, REnc] Endpoint::put(
 }
 
 ///|
+/// - **Upstream**: `effect/http-api/HttpApiEndpoint.patch`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiEndpoint#patch
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiEndpoint.ts#L1712
 pub fn[Res, REnc] Endpoint::patch(
   name : String,
   path : String,
@@ -118,6 +136,9 @@ pub fn[Res, REnc] Endpoint::patch(
 }
 
 ///|
+/// - **Upstream**: `effect/http-api/HttpApiEndpoint.delete`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiEndpoint#delete
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiEndpoint.ts
 pub fn[Res, REnc] Endpoint::del(
   name : String,
   path : String,
@@ -127,6 +148,7 @@ pub fn[Res, REnc] Endpoint::del(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/HttpApi`.
 pub fn[OldP, P, PEnc, Q, B, Res, Err] Endpoint::with_params(
   self : Endpoint[OldP, Q, B, Res, Err],
   params : @Schema.Schema[P, PEnc],
@@ -136,6 +158,9 @@ pub fn[OldP, P, PEnc, Q, B, Res, Err] Endpoint::with_params(
 }
 
 ///|
+/// - **Upstream**: `effect/http-api/HttpApiEndpoint.query`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiEndpoint#query
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiEndpoint.ts#L1685
 pub fn[P, OldQ, Q, QEnc, B, Res, Err] Endpoint::with_query(
   self : Endpoint[P, OldQ, B, Res, Err],
   query : @Schema.Schema[Q, QEnc],
@@ -145,6 +170,7 @@ pub fn[P, OldQ, Q, QEnc, B, Res, Err] Endpoint::with_query(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/HttpApi`.
 pub fn[P, Q, OldB, B, BEnc, Res, Err] Endpoint::with_payload(
   self : Endpoint[P, Q, OldB, Res, Err],
   payload : @Schema.Schema[B, BEnc],
@@ -154,6 +180,9 @@ pub fn[P, Q, OldB, B, BEnc, Res, Err] Endpoint::with_payload(
 }
 
 ///|
+/// - **Upstream**: `effect/http-api/HttpApiEndpoint.post`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiEndpoint#post
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiEndpoint.ts#L1694
 pub fn[P, Q, B, Res, OldE, Err, EEnc] Endpoint::with_error(
   self : Endpoint[P, Q, B, Res, OldE],
   error : @Schema.Schema[Err, EEnc],
@@ -190,16 +219,21 @@ fn[P, Q, B, Res, Err] Endpoint::to_js(
 pub type ApiGroup
 
 ///|
+/// - **Upstream**: `effect/http-api/HttpApiGroup.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiGroup#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiGroup.ts#L415
 pub fn ApiGroup::make(name : String) -> ApiGroup {
   ffi_api_group_make(name).cast()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/HttpApi`.
 pub fn ApiGroup::name(self : ApiGroup) -> String {
   @ffi.ffi_get(@ffi.js(self), "identifier").cast()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/HttpApi`.
 pub fn[P, Q, B, Res, Err] ApiGroup::add(
   self : ApiGroup,
   endpoint : Endpoint[P, Q, B, Res, Err],
@@ -212,17 +246,25 @@ pub fn[P, Q, B, Res, Err] ApiGroup::add(
 pub type HttpApi
 
 ///|
+/// - **Upstream**: `effect/http-api/HttpApi.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApi#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApi.ts#L236
 pub fn HttpApi::make(name : String) -> HttpApi {
   ffi_api_make(name).cast()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/HttpApi`.
 pub fn HttpApi::add_group(self : HttpApi, group : ApiGroup) -> HttpApi {
   ffi_api_add_group(@ffi.js(self), @ffi.js(group)).cast()
 }
 
 ///|
 /// Generate the OpenAPI 3.1 document for `self` as JSON text (`OpenApi.fromApi`).
+///
+/// - **Upstream**: `effect/http-api/OpenApi.fromApi`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#fromApi
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L312
 pub fn HttpApi::to_openapi_json(self : HttpApi) -> String {
   ffi_json_stringify(ffi_openapi_from_api(@ffi.js(self)))
 }
@@ -237,6 +279,8 @@ pub struct EndpointHandler {
 
 ///|
 /// Implement `self` with a typed server handler receiving decoded `EndpointRequest`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/HttpApi`.
 pub fn[P, Q, B, Res, Err] Endpoint::handle(
   self : Endpoint[P, Q, B, Res, Err],
   f : (EndpointRequest[P, Q, B]) -> @Effect.Effect[Res, Err, @Effect.NoEnv],
@@ -253,6 +297,10 @@ pub type ApiGroupService
 
 ///|
 /// Implement all endpoints in `group_name` of `api` (`HttpApiBuilder.group`).
+///
+/// - **Upstream**: `effect/http-api/HttpApiBuilder.group`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiBuilder#group
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiBuilder.ts#L148
 pub fn[E, RIn] HttpApi::group_layer(
   self : HttpApi,
   group_name : String,
@@ -273,6 +321,10 @@ pub fn[E, RIn] HttpApi::group_layer(
 /// Turn `self` and its `group_layer` into a scoped in-memory `@Http.HttpClient`
 /// backed by Effect's `HttpRouter.toWebHandler` (disposed automatically when
 /// `Scope` closes).
+///
+/// - **Upstream**: `effect/Layer.provideMerge`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#provideMerge
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L2486
 pub fn[E, R : @Effect.HasScope] HttpApi::to_web_client(
   self : HttpApi,
   group_layer : @Effect.Layer[
@@ -316,6 +368,10 @@ pub type ApiClient
 
 ///|
 /// Construct a typed `ApiClient` for `api` using `@Http.HttpClient` from `R`.
+///
+/// - **Upstream**: `effect/http-api/HttpApiClient.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiClient#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiClient.ts#L625
 pub fn[E, R : @Http.HasHttpClient] ApiClient::make(
   api : HttpApi,
   base_url? : String,
@@ -328,6 +384,8 @@ pub fn[E, R : @Http.HasHttpClient] ApiClient::make(
 
 ///|
 /// Type-safe client call to `endpoint` inside `group_name`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/HttpApi`.
 pub fn[P, Q, B, Res, Err, R] ApiClient::call(
   self : ApiClient,
   group_name : String,

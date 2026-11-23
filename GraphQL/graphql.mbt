@@ -67,6 +67,7 @@ pub impl Show for GraphQLError with fn output(self, logger) {
 pub extend GraphQLError with Show::{to_string, output}
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn GraphQLError::response(
   operation~ : String,
   message~ : String,
@@ -75,6 +76,7 @@ pub fn GraphQLError::response(
 }
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn GraphQLError::handler(
   operation~ : String,
   message~ : String,
@@ -83,18 +85,23 @@ pub fn GraphQLError::handler(
 }
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn GraphQLError::kind(self : GraphQLError) -> GraphQLErrorKind {
   let GraphQLError(kind~, ..) = self
   kind
 }
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn GraphQLError::operation(self : GraphQLError) -> String {
   let GraphQLError(operation~, ..) = self
   operation
 }
 
 ///|
+/// - **Upstream**: `effect/graphql/GraphQLClientError.isGraphQLClientError`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLClientError#isGraphQLClientError
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLClientError.ts#L528
 pub fn GraphQLError::message(self : GraphQLError) -> String {
   let GraphQLError(message~, ..) = self
   message
@@ -142,6 +149,10 @@ pub type Subscription[Vars, Item]
 
 ///|
 /// Define a typed GraphQL query (`GraphQL.query`).
+///
+/// - **Upstream**: `effect/graphql/GraphQL.query`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQL#query
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQL.ts#L317
 pub fn[Vars, VEnc, Res, REnc] query(
   name : String,
   document~ : String,
@@ -156,6 +167,10 @@ pub fn[Vars, VEnc, Res, REnc] query(
 
 ///|
 /// Define a typed GraphQL query with no input variables (`Vars = Unit`).
+///
+/// - **Upstream**: `effect/graphql/GraphQL.query`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQL#query
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQL.ts#L317
 pub fn[Res, REnc] query_no_vars(
   name : String,
   document~ : String,
@@ -171,6 +186,10 @@ pub fn[Res, REnc] query_no_vars(
 
 ///|
 /// Define a typed GraphQL mutation (`GraphQL.mutation`).
+///
+/// - **Upstream**: `effect/graphql/GraphQL.mutation`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQL#mutation
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQL.ts#L353
 pub fn[Vars, VEnc, Res, REnc] mutation(
   name : String,
   document~ : String,
@@ -185,6 +204,10 @@ pub fn[Vars, VEnc, Res, REnc] mutation(
 
 ///|
 /// Define a typed GraphQL mutation with no input variables (`Vars = Unit`).
+///
+/// - **Upstream**: `effect/graphql/GraphQL.mutation`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQL#mutation
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQL.ts#L353
 pub fn[Res, REnc] mutation_no_vars(
   name : String,
   document~ : String,
@@ -200,6 +223,10 @@ pub fn[Res, REnc] mutation_no_vars(
 
 ///|
 /// Define a typed GraphQL subscription (`GraphQL.subscription`).
+///
+/// - **Upstream**: `effect/graphql/GraphQL.subscription`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQL#subscription
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQL.ts#L394
 pub fn[Vars, VEnc, Item, IEnc] subscription(
   name : String,
   document~ : String,
@@ -213,21 +240,25 @@ pub fn[Vars, VEnc, Item, IEnc] subscription(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/GraphQL`.
 pub fn[Vars, Res] Operation::name(self : Operation[Vars, Res]) -> String {
   @ffi.ffi_get(@ffi.js(self), "name").cast()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/GraphQL`.
 pub fn[Vars, Res] Operation::kind(self : Operation[Vars, Res]) -> String {
   @ffi.ffi_get(@ffi.js(self), "kind").cast()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/GraphQL`.
 pub fn[Vars, Res] Operation::document(self : Operation[Vars, Res]) -> String {
   @ffi.ffi_get(@ffi.js(self), "document").cast()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/GraphQL`.
 pub fn[Vars, Item] Subscription::name(
   self : Subscription[Vars, Item],
 ) -> String {
@@ -235,6 +266,7 @@ pub fn[Vars, Item] Subscription::name(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/GraphQL`.
 pub fn[Vars, Item] Subscription::document(
   self : Subscription[Vars, Item],
 ) -> String {
@@ -252,6 +284,8 @@ pub struct HandlerEntry {
 
 ///|
 /// Bind a typed query or mutation handler for `GraphQLClient::make_test` / `layer_test`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/GraphQL`.
 pub fn[Vars, Res] Operation::handler(
   self : Operation[Vars, Res],
   f : (Vars) -> @Effect.Effect[Res, GraphQLError, @Effect.NoEnv],
@@ -268,6 +302,8 @@ pub fn[Vars, Res] Operation::handler(
 
 ///|
 /// Bind a typed subscription stream handler for `GraphQLClient::make_test` / `layer_test`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/GraphQL`.
 pub fn[Vars, Item] Subscription::handler(
   self : Subscription[Vars, Item],
   f : (Vars) -> @Stream.Stream[Item, GraphQLError, @Effect.NoEnv],
@@ -286,11 +322,17 @@ pub fn[Vars, Item] Subscription::handler(
 pub type GraphQLGroup
 
 ///|
+/// - **Upstream**: `effect/graphql/GraphQLGroup.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLGroup#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLGroup.ts#L115
 pub fn GraphQLGroup::empty() -> GraphQLGroup {
   ffi_gql_group_empty().cast()
 }
 
 ///|
+/// - **Upstream**: `effect/graphql/GraphQLGroup.merge`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLGroup#merge
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLGroup.ts#L153
 pub fn[Vars, Res] GraphQLGroup::add(
   self : GraphQLGroup,
   op : Operation[Vars, Res],
@@ -299,6 +341,9 @@ pub fn[Vars, Res] GraphQLGroup::add(
 }
 
 ///|
+/// - **Upstream**: `effect/graphql/GraphQLGroup.merge`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLGroup#merge
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLGroup.ts#L153
 pub fn[Vars, Item] GraphQLGroup::add_subscription(
   self : GraphQLGroup,
   sub : Subscription[Vars, Item],
@@ -307,6 +352,9 @@ pub fn[Vars, Item] GraphQLGroup::add_subscription(
 }
 
 ///|
+/// - **Upstream**: `effect/graphql/GraphQLGroup.merge`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLGroup#merge
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLGroup.ts#L153
 pub fn GraphQLGroup::merge(
   self : GraphQLGroup,
   other : GraphQLGroup,
@@ -315,6 +363,7 @@ pub fn GraphQLGroup::merge(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/GraphQL`.
 pub fn GraphQLGroup::operation_names(self : GraphQLGroup) -> Array[String] {
   Array::from_fixed_array(ffi_gql_group_op_names(@ffi.js(self)))
 }
@@ -348,6 +397,10 @@ pub impl HasGraphQLProtocol for @Effect.Provided[GraphQLProtocol] with fn graphq
 
 ///|
 /// HTTP GraphQL transport layer (`GraphQLProtocol.layerHttp`).
+///
+/// - **Upstream**: `effect/graphql/GraphQLProtocol.layerHttp`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLProtocol#layerHttp
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLProtocol.ts#L713
 pub fn[E, RIn : @Http.HasHttpClient] http_protocol_layer(
   url : String,
   query_get~ : Bool = false,
@@ -360,6 +413,10 @@ pub fn[E, RIn : @Http.HasHttpClient] http_protocol_layer(
 
 ///|
 /// `graphql-transport-ws` WebSocket protocol layer (`GraphQLProtocol.layerWebSocket`).
+///
+/// - **Upstream**: `effect/graphql/GraphQLProtocol.layerWebSocket`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLProtocol#layerWebSocket
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLProtocol.ts#L1542
 pub fn[E, RIn : @Socket.HasWebSocketConstructor] websocket_protocol_layer(
   url : String,
 ) -> @Effect.Layer[@Effect.Provided[GraphQLProtocol], E, RIn] {
@@ -379,6 +436,8 @@ pub(all) struct GraphQLRequestView {
 ///|
 /// Build an in-memory `GraphQLProtocol` layer answering raw JSON GraphQL envelopes
 /// (ideal for testing Schema encoding/decoding, `ResponseError`, and `Resolver` batching).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/GraphQL`.
 pub fn[E, RIn] scripted_protocol_layer(
   execute : (GraphQLRequestView) -> @Effect.Effect[
     String,
@@ -433,6 +492,7 @@ pub impl HasGraphQLClient for @Effect.Provided[GraphQLClient] with fn graphql_cl
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/GraphQL`.
 pub fn[E, R : HasGraphQLClient] graphql_client() -> @Effect.Effect[
   GraphQLClient,
   E,
@@ -451,6 +511,10 @@ fn entries_object(entries : Array[HandlerEntry]) -> @ffi.Js {
 
 ///|
 /// Construct a protocol-backed `GraphQLClient` (`GraphQLClient.make`).
+///
+/// - **Upstream**: `effect/graphql/GraphQLClient.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLClient#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLClient.ts#L274
 pub fn[E, R : HasGraphQLProtocol] GraphQLClient::make(
   group : GraphQLGroup,
 ) -> @Effect.Effect[GraphQLClient, E, R] {
@@ -460,6 +524,10 @@ pub fn[E, R : HasGraphQLProtocol] GraphQLClient::make(
 
 ///|
 /// Construct an in-memory mock `GraphQLClient` directly from typed `HandlerEntry` stubs (`GraphQLClient.makeTest`).
+///
+/// - **Upstream**: `effect/graphql/GraphQLClient.makeTest`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLClient#makeTest
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLClient.ts#L841
 pub fn GraphQLClient::make_test(
   group : GraphQLGroup,
   handlers : Array[HandlerEntry],
@@ -469,6 +537,10 @@ pub fn GraphQLClient::make_test(
 
 ///|
 /// Build a `Layer` providing `GraphQLClient` backed by typed test handlers (`GraphQLClient.layerTest`).
+///
+/// - **Upstream**: `effect/graphql/GraphQLClient.layerTest`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLClient#layerTest
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLClient.ts#L892
 pub fn[E, RIn] GraphQLClient::layer_test(
   group : GraphQLGroup,
   handlers : Array[HandlerEntry],
@@ -481,6 +553,8 @@ pub fn[E, RIn] GraphQLClient::layer_test(
 
 ///|
 /// Execute a typed query or mutation against `self`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/GraphQL`.
 pub fn[Vars, Res, R] GraphQLClient::execute(
   self : GraphQLClient,
   op : Operation[Vars, Res],
@@ -504,6 +578,8 @@ pub fn[Vars, Res, R] GraphQLClient::execute(
 ///|
 /// Execute a typed query or mutation with `{ partial: true }`, returning decoded
 /// `data` alongside any field-level GraphQL `errors`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/GraphQL`.
 pub fn[Vars, Res, R] GraphQLClient::execute_partial(
   self : GraphQLClient,
   op : Operation[Vars, Res],
@@ -532,6 +608,8 @@ pub fn[Vars, Res, R] GraphQLClient::execute_partial(
 
 ///|
 /// Subscribe to a typed GraphQL `Subscription` stream on `self`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/GraphQL`.
 pub fn[Vars, Item, R] GraphQLClient::subscribe(
   self : GraphQLClient,
   sub : Subscription[Vars, Item],
@@ -556,6 +634,10 @@ pub type Resolver[Key, Item]
 ///|
 /// Create a positional batch `Resolver` (`GraphQLResolver.ordered`) that coalesces
 /// concurrent lookups and deduplicates identical keys per batch.
+///
+/// - **Upstream**: `effect/graphql/GraphQLResolver.ordered`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLResolver#ordered
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLResolver.ts#L341
 pub fn[Key, Vars, Res, Item] Resolver::ordered(
   client : GraphQLClient,
   op : Operation[Vars, Res],
@@ -581,6 +663,10 @@ pub fn[Key, Vars, Res, Item] Resolver::ordered(
 ///|
 /// Request a single `key` through `self` (`GraphQLResolver.request`), batching
 /// concurrent fiber calls automatically.
+///
+/// - **Upstream**: `effect/graphql/GraphQLResolver.request`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLResolver#request
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLResolver.ts#L130
 pub fn[Key, Item, R] Resolver::request(
   self : Resolver[Key, Item],
   key : Key,

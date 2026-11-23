@@ -15,18 +15,21 @@ pub impl Show for KeyValueStoreError with fn output(self, logger) {
 pub extend KeyValueStoreError with Show::{to_string, output}
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn KeyValueStoreError::method_(self : KeyValueStoreError) -> String {
   let KeyValueStoreError(method_~, ..) = self
   method_
 }
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn KeyValueStoreError::key(self : KeyValueStoreError) -> String? {
   let KeyValueStoreError(key~, ..) = self
   key
 }
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn KeyValueStoreError::message(self : KeyValueStoreError) -> String {
   let KeyValueStoreError(message~, ..) = self
   message
@@ -52,6 +55,9 @@ fn decode_kvs_or_schema_error(e : @ffi.Js) -> @ffi.Js {
 }
 
 ///|
+/// - **Upstream**: `effect/persistence/KeyValueStore.KeyValueStore.set`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/KeyValueStore#KeyValueStore
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/KeyValueStore.ts#L55
 pub fn[R] KeyValueStore::set(
   self : KeyValueStore,
   key : String,
@@ -61,6 +67,7 @@ pub fn[R] KeyValueStore::set(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Persistence`.
 pub fn[R] KeyValueStore::set_bytes(
   self : KeyValueStore,
   key : String,
@@ -70,6 +77,9 @@ pub fn[R] KeyValueStore::set_bytes(
 }
 
 ///|
+/// - **Upstream**: `effect/persistence/KeyValueStore.KeyValueStore.modify`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/KeyValueStore#KeyValueStore
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/KeyValueStore.ts#L85
 pub fn[R] KeyValueStore::modify(
   self : KeyValueStore,
   key : String,
@@ -89,6 +99,10 @@ pub fn[R] KeyValueStore::modify(
 
 ///|
 /// Return a prefixed view of `self` (`KeyValueStore.prefix`).
+///
+/// - **Upstream**: `effect/persistence/KeyValueStore.prefix`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/KeyValueStore#prefix
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/KeyValueStore.ts#L344
 pub fn KeyValueStore::prefix(
   self : KeyValueStore,
   pfx : String,
@@ -98,6 +112,10 @@ pub fn KeyValueStore::prefix(
 
 ///|
 /// Synchronous in-memory `KeyValueStore` layer (each build gets an isolated `Map`).
+///
+/// - **Upstream**: `effect/persistence/KeyValueStore.layerMemory`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/KeyValueStore#layerMemory
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/KeyValueStore.ts#L406
 pub fn[E, RIn] KeyValueStore::memory_layer() -> @Effect.Layer[
   @Effect.Provided[KeyValueStore],
   E,
@@ -113,6 +131,10 @@ pub fn[E, RIn] KeyValueStore::memory_layer() -> @Effect.Layer[
 ///|
 /// File-system-backed `KeyValueStore` layer (`KeyValueStore.layerFileSystem`),
 /// requiring `FileSystem` and `Path` in `RIn`.
+///
+/// - **Upstream**: `effect/persistence/KeyValueStore.layerFileSystem`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/KeyValueStore#layerFileSystem
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/KeyValueStore.ts#L451
 pub fn[RIn : @FileSystem.HasFileSystem + @Path.HasPath] KeyValueStore::file_system_layer(
   directory : String,
 ) -> @Effect.Layer[
@@ -143,6 +165,9 @@ pub fn[RIn : @FileSystem.HasFileSystem + @Path.HasPath] KeyValueStore::file_syst
 pub type SchemaStore[T]
 
 ///|
+/// - **Upstream**: `effect/persistence/KeyValueStore.toSchemaStore`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/KeyValueStore#toSchemaStore
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/KeyValueStore.ts#L960
 pub fn[T, Enc] KeyValueStore::to_schema_store(
   self : KeyValueStore,
   schema : @Schema.Schema[T, Enc],
@@ -151,6 +176,7 @@ pub fn[T, Enc] KeyValueStore::to_schema_store(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Persistence`.
 pub fn[T, R] SchemaStore::get(
   self : SchemaStore[T],
   key : String,
@@ -174,6 +200,7 @@ pub fn[T, R] SchemaStore::get(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Persistence`.
 pub fn[T, R] SchemaStore::set(
   self : SchemaStore[T],
   key : String,
@@ -191,6 +218,7 @@ pub fn[T, R] SchemaStore::set(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Persistence`.
 pub fn[T, R] SchemaStore::remove(
   self : SchemaStore[T],
   key : String,
@@ -199,6 +227,7 @@ pub fn[T, R] SchemaStore::remove(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Persistence`.
 pub fn[T, R] SchemaStore::has(
   self : SchemaStore[T],
   key : String,
@@ -233,6 +262,9 @@ pub impl HasCircuitBreaker for @Effect.Provided[CircuitBreaker] with fn circuit_
 }
 
 ///|
+/// - **Upstream**: `effect/persistence/CircuitBreaker.CircuitBreaker`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/CircuitBreaker#CircuitBreaker
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/CircuitBreaker.ts#L381
 pub fn[E, R : HasCircuitBreaker] circuit_breaker() -> @Effect.Effect[
   CircuitBreaker,
   E,
@@ -270,11 +302,17 @@ pub impl HasCircuitBreakerStore for @Effect.Provided[CircuitBreakerStore] with f
 pub type TripPolicy
 
 ///|
+/// - **Upstream**: `effect/persistence/CircuitBreaker.consecutive`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/CircuitBreaker#consecutive
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/CircuitBreaker.ts#L688
 pub fn TripPolicy::consecutive(failures : Int32) -> TripPolicy {
   ffi_cb_consecutive(failures).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/persistence/CircuitBreaker.rate`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/CircuitBreaker#rate
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/CircuitBreaker.ts#L715
 pub fn TripPolicy::rate(
   threshold~ : Double = 0.5,
   size~ : Int32 = 100,
@@ -360,6 +398,9 @@ fn decode_cb_error(e : @ffi.Js) -> CircuitBreakerError {
 }
 
 ///|
+/// - **Upstream**: `effect/persistence/CircuitBreaker.CircuitBreaker.state`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/CircuitBreaker#CircuitBreaker
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/CircuitBreaker.ts#L400
 pub fn[R] CircuitBreaker::state(
   self : CircuitBreaker,
   key : String,
@@ -379,6 +420,10 @@ pub fn[R] CircuitBreaker::state(
 
 ///|
 /// Execute an effect whose error type is `CircuitBreakerError` under `self`.
+///
+/// - **Upstream**: `effect/persistence/CircuitBreaker.CircuitBreaker.execute`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/CircuitBreaker#CircuitBreaker
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/CircuitBreaker.ts#L384
 pub fn[A, R] CircuitBreaker::execute(
   self : CircuitBreaker,
   effect : @Effect.Effect[A, CircuitBreakerError, R],
@@ -400,6 +445,8 @@ pub fn[A, R] CircuitBreaker::execute(
 ///|
 /// Execute any `E : Error` effect under `self`, widening the combined failure
 /// channel `E | CircuitBreakerError` to open `Error`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Persistence`.
 pub fn[A, E : Error, R] CircuitBreaker::execute_widen(
   self : CircuitBreaker,
   effect : @Effect.Effect[A, E, R],
@@ -422,6 +469,10 @@ pub fn[A, E : Error, R] CircuitBreaker::execute_widen(
 
 ///|
 /// Stream of `(key, from_state, to_state)` transitions emitted by `self`.
+///
+/// - **Upstream**: `effect/persistence/CircuitBreaker.CircuitBreaker.transitions`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/CircuitBreaker#CircuitBreaker
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/CircuitBreaker.ts#L402
 pub fn[E, R] CircuitBreaker::transitions(
   self : CircuitBreaker,
 ) -> @Stream.Stream[(String, BreakerState, BreakerState), E, R] {
@@ -441,6 +492,9 @@ pub fn[E, R] CircuitBreaker::transitions(
 }
 
 ///|
+/// - **Upstream**: `effect/persistence/CircuitBreaker.layerStoreMemory`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/CircuitBreaker#layerStoreMemory
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/CircuitBreaker.ts#L1119
 pub fn[E, RIn] CircuitBreaker::memory_store_layer() -> @Effect.Layer[
   @Effect.Provided[CircuitBreakerStore],
   E,
@@ -450,6 +504,9 @@ pub fn[E, RIn] CircuitBreaker::memory_store_layer() -> @Effect.Layer[
 }
 
 ///|
+/// - **Upstream**: `effect/persistence/CircuitBreaker.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/CircuitBreaker#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/CircuitBreaker.ts#L597
 pub fn[E, RIn : HasCircuitBreakerStore] CircuitBreaker::layer(
   trip_policy~ : TripPolicy,
   open_millis~ : Int32,
@@ -474,6 +531,8 @@ impl HasCircuitBreakerStore for CbStoreOnly with fn circuit_breaker_store_cap(
 
 ///|
 /// Ready-to-use in-memory `CircuitBreaker` layer (`CircuitBreaker.layer` + `layerStoreMemory`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Persistence`.
 pub fn[E, RIn] CircuitBreaker::memory_layer(
   trip_policy~ : TripPolicy,
   open_millis~ : Int32,
@@ -515,6 +574,9 @@ pub impl HasRateLimiter for @Effect.Provided[RateLimiter] with fn rate_limiter_c
 }
 
 ///|
+/// - **Upstream**: `effect/persistence/RateLimiter.RateLimiter`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/RateLimiter#RateLimiter
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/RateLimiter.ts#L52
 pub fn[E, R : HasRateLimiter] rate_limiter() -> @Effect.Effect[
   RateLimiter,
   E,
@@ -588,6 +650,9 @@ fn decode_consume_result(r : @ffi.Js) -> ConsumeResult {
 }
 
 ///|
+/// - **Upstream**: `effect/persistence/RateLimiter.RateLimiter.consume`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/RateLimiter#RateLimiter
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/RateLimiter.ts#L55
 pub fn[R] RateLimiter::consume(
   self : RateLimiter,
   key~ : String,
@@ -619,6 +684,9 @@ pub fn[R] RateLimiter::consume(
 }
 
 ///|
+/// - **Upstream**: `effect/persistence/RateLimiter.sleep`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/RateLimiter#sleep
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/RateLimiter.ts#L330
 pub fn[R] RateLimiter::sleep(
   self : RateLimiter,
   key~ : String,
@@ -645,6 +713,10 @@ pub fn[R] RateLimiter::sleep(
 ///|
 /// Load `RateLimiter.layer` backed by `RateLimiter.layerStoreMemory` (module
 /// constants loaded via `Layer::unsafe_from_promise`).
+///
+/// - **Upstream**: `effect/persistence/RateLimiter.layerStoreMemory`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/RateLimiter#layerStoreMemory
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/RateLimiter.ts#L1002
 pub fn[E, RIn] RateLimiter::memory_layer_async() -> @Effect.Layer[
   @Effect.Provided[RateLimiter],
   E,
@@ -657,6 +729,10 @@ pub fn[E, RIn] RateLimiter::memory_layer_async() -> @Effect.Layer[
 
 ///|
 /// Writable atom persisted through the `KeyValueStore` of `runtime` (`Atom.kvs`).
+///
+/// - **Upstream**: `effect/reactivity/Atom.kvs`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#kvs
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L2844
 pub fn[T, Enc, E, R : HasKeyValueStore] kvs_atom(
   runtime : @Atom.AtomRuntime[R, E],
   key~ : String,

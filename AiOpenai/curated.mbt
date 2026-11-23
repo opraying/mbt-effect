@@ -59,6 +59,10 @@ pub impl HasOpenAiClient for @Effect.Provided[OpenAiClient] with fn open_ai_clie
 
 ///|
 /// Retrieve `OpenAiClient` from the Effect environment.
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiClient.OpenAiClient`
+/// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClient#OpenAiClient
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClient.ts#L122
 pub fn[E, R : HasOpenAiClient] open_ai_client() -> @Effect.Effect[
   OpenAiClient,
   E,
@@ -99,6 +103,10 @@ extern "js" fn ffi_curated_open_ai_client_create_decisions(
 
 ///|
 /// `OpenAiClient.createResponse`: Create a response using the OpenAI responses endpoint.
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiClient.OpenAiClient.createResponse`
+/// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClient#OpenAiClient
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClient.ts#L67
 pub fn[E, R] OpenAiClient::create_response(
   self : OpenAiClient,
   options? : OpenAiClientCreateResponseOptions,
@@ -116,6 +124,10 @@ pub fn[E, R] OpenAiClient::create_response(
 
 ///|
 /// `OpenAiClient.createResponseStream`: Create a streaming response using the OpenAI responses endpoint.
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiClient.OpenAiClient.createResponseStream`
+/// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClient#OpenAiClient
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClient.ts#L77
 pub fn[E, R] OpenAiClient::create_response_stream(
   self : OpenAiClient,
   options? : OpenAiClientCreateResponseStreamOptions,
@@ -133,6 +145,10 @@ pub fn[E, R] OpenAiClient::create_response_stream(
 
 ///|
 /// `OpenAiClient.createEmbedding`: Create embeddings using the OpenAI embeddings endpoint.
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiClient.OpenAiClient.createEmbedding`
+/// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClient#OpenAiClient
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClient.ts#L90
 pub fn[E, R] OpenAiClient::create_embedding(
   self : OpenAiClient,
   options? : OpenAiClientCreateEmbeddingOptions,
@@ -150,6 +166,10 @@ pub fn[E, R] OpenAiClient::create_embedding(
 
 ///|
 /// `OpenAiClient.createDecisions`: Answer decision questions using the OpenAI decisions endpoint.
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiLanguageModel.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiLanguageModel#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiLanguageModel.ts#L802
 pub fn[E, R] OpenAiClient::create_decisions(
   self : OpenAiClient,
   options : OpenAiClientCreateDecisionsOptions,
@@ -201,6 +221,8 @@ extern "js" fn ffi_curated_embedding_model_layer(
 ///|
 /// Typed `@effect/ai-openai/OpenAiClient.layer` requiring `@Http.HasHttpClient` in `RIn`
 /// and providing `OpenAiClient`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/AiOpenai`.
 pub fn[E, RIn : @Http.HasHttpClient] client_layer(
   api_key? : @Providers.Redacted[String],
   api_url? : String,
@@ -221,6 +243,10 @@ pub fn[E, RIn : @Http.HasHttpClient] client_layer(
 
 ///|
 /// `@effect/ai-openai/OpenAiLanguageModel.layer` requiring `HasOpenAiClient` in `RIn`.
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiLanguageModel.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiLanguageModel#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiLanguageModel.ts#L802
 pub fn[E, RIn : HasOpenAiClient] language_model_layer(
   model : String,
 ) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
@@ -231,6 +257,8 @@ pub fn[E, RIn : HasOpenAiClient] language_model_layer(
 
 ///|
 /// Combined `@Ai.LanguageModel` layer backed by `@Http.HasHttpClient` in `RIn`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/AiOpenai`.
 pub fn[E, RIn : @Http.HasHttpClient] model_layer(
   model : String,
   api_key? : @Providers.Redacted[String],
@@ -245,6 +273,10 @@ pub fn[E, RIn : @Http.HasHttpClient] model_layer(
 
 ///|
 /// `@effect/ai-openai/OpenAiEmbeddingModel.layer` requiring `HasOpenAiClient` in `RIn`.
+///
+/// - **Upstream**: `@effect/ai-openai/OpenAiEmbeddingModel.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiEmbeddingModel#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiEmbeddingModel.ts#L179
 pub fn[E, RIn : HasOpenAiClient] embedding_model_layer(
   model : String,
 ) -> @Effect.Layer[@Effect.Provided[@Ai.EmbeddingModel], E, RIn] {
@@ -255,6 +287,8 @@ pub fn[E, RIn : HasOpenAiClient] embedding_model_layer(
 
 ///|
 /// Combined `@Ai.EmbeddingModel` layer backed by `@Http.HasHttpClient` in `RIn`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/AiOpenai`.
 pub fn[E, RIn : @Http.HasHttpClient] embedding_layer(
   model : String,
   api_key? : @Providers.Redacted[String],

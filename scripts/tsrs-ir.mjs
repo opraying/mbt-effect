@@ -16,8 +16,259 @@ import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
-const IR_SCHEMA_VERSION = 1
+const IR_SCHEMA_VERSION = 2
 const CACHE_PATH = "_build/tsrs-ir.json"
+
+const pkgMetaCache = new Map()
+
+function readPackageMeta(pkgName, repoRoot) {
+  const key = `${repoRoot}::${pkgName}`
+  if (pkgMetaCache.has(key)) return pkgMetaCache.get(key)
+  const pkgJsonPath = join(repoRoot, "node_modules", pkgName, "package.json")
+  let version = "4.1.5"
+  let repoDirectory = pkgName === "effect" ? "packages/effect" : undefined
+  if (existsSync(pkgJsonPath)) {
+    try {
+      const pj = JSON.parse(readFileSync(pkgJsonPath, "utf8"))
+      if (pj.version) version = pj.version
+      if (pj.repository?.directory) repoDirectory = pj.repository.directory
+    } catch {
+      // ignore malformed package.json
+    }
+  }
+  const meta = { pkgName, version, repoDirectory }
+  pkgMetaCache.set(key, meta)
+  return meta
+}
+
+export function resolveUpstreamMeta(pkgName, spec, repoRoot = process.cwd()) {
+  const pkgMeta = readPackageMeta(pkgName, repoRoot)
+  const isIndex = spec === pkgName
+  const subpath = isIndex ? "" : spec.slice(pkgName.length + 1)
+  const pkgDir = join(repoRoot, "node_modules", pkgName)
+  const srcCandidates = isIndex
+    ? ["src/index.ts", "src/index.tsx"]
+    : [`src/${subpath}.ts`, `src/${subpath}.tsx`, `src/${subpath}/index.ts`]
+  let srcRelFile = srcCandidates[0]
+  let srcPath = join(pkgDir, srcRelFile)
+  for (const cand of srcCandidates) {
+    const p = join(pkgDir, cand)
+    if (existsSync(p)) {
+      srcRelFile = cand
+      srcPath = p
+      break
+    }
+  }
+  const apiSlug = pkgName === "effect" ? "effect" : pkgName.replace(/^@effect\//, "")
+  const apiBaseUrl = subpath
+    ? `https://effect.website/docs/v4/api/${apiSlug}/${subpath}`
+    : `https://effect.website/docs/v4/api/${apiSlug}`
+  const sourceBaseUrl =
+    pkgMeta.repoDirectory && existsSync(srcPath)
+      ? `https://github.com/Effect-TS/effect/blob/main/${pkgMeta.repoDirectory}/${srcRelFile}`
+      : undefined
+  return {
+    pkgName,
+    version: pkgMeta.version,
+    repoDirectory: pkgMeta.repoDirectory,
+    subpath,
+    srcRelFile,
+    srcPath: existsSync(srcPath) ? resolve(srcPath) : undefined,
+    apiBaseUrl,
+    sourceBaseUrl,
+  }
+}
+
+function parseJsDocComment(rawComment) {
+  // rawComment is lines inside `/** ... */`
+  const rawLines = rawComment
+    .replace(/^\/\*\*\s*/, "")
+    .replace(/\s*\*\/$/, "")
+    .split("\n")
+    .map((l) => l.replace(/^\s*\*\s?/, ""))
+
+  let since
+  let category
+  let stability
+  const bodyLines = []
+  let inCodeFence = false
+  let skipExampleSection = false
+
+  for (const line of rawLines) {
+    const trimmed = line.trim()
+    if (trimmed.startsWith("```")) {
+      inCodeFence = !inCodeFence
+      continue
+    }
+    if (inCodeFence) continue
+
+    const tagMatch = /^@([a-zA-Z0-9_-]+)(?:\s+(.*))?$/.exec(trimmed)
+    if (tagMatch) {
+      const tag = tagMatch[1]
+      const val = (tagMatch[2] ?? "").trim()
+      if (tag === "example") {
+        skipExampleSection = true
+        continue
+      }
+      skipExampleSection = false
+      if (tag === "since" && val && !since) since = val
+      else if (tag === "category" && val && !category) category = val
+      else if (tag === "stability" && val && !stability) stability = val
+      continue
+    }
+    if (skipExampleSection) continue
+    if (/^\*\*Example\*\*$/i.test(trimmed)) {
+      skipExampleSection = true
+      continue
+    }
+    bodyLines.push(line.replace(/\s+$/, ""))
+  }
+
+  // Collapse leading/trailing blank lines and limit to 12 prose lines
+  while (bodyLines.length > 0 && bodyLines[0].trim() === "") bodyLines.shift()
+  while (bodyLines.length > 0 && bodyLines[bodyLines.length - 1].trim() === "") bodyLines.pop()
+
+  const compacted = []
+  let lastBlank = false
+  for (const l of bodyLines) {
+    const isBlank = l.trim() === ""
+    if (isBlank && lastBlank) continue
+    compacted.push(l)
+    lastBlank = isBlank
+    if (compacted.length >= 12) break
+  }
+  while (compacted.length > 0 && compacted[compacted.length - 1].trim() === "") compacted.pop()
+
+  const firstPara = []
+  for (const l of compacted) {
+    if (l.trim() === "") break
+    firstPara.push(l.trim())
+  }
+  const summary = firstPara.join(" ").replace(/\s+/g, " ").trim()
+  return {
+    doc: summary,
+    docBody: compacted,
+    since,
+    category,
+    stability,
+  }
+}
+
+export function scanSourceDocs(srcPath, dtsPath) {
+  const targetPath = srcPath && existsSync(srcPath) ? srcPath : dtsPath && existsSync(dtsPath) ? dtsPath : undefined
+  const topExports = new Map()
+  const memberDocs = new Map()
+  if (!targetPath) return { topExports, memberDocs, targetPath: undefined }
+
+  const text = readFileSync(targetPath, "utf8")
+  const lines = text.split("\n")
+
+  // First pass: track top-level JSDoc blocks attached to declarations, and interface/class member docs
+  let pendingDoc = null
+  let inComment = false
+  let commentBuf = []
+  let activeInterface = null
+  let braceDepth = 0
+
+  for (let i = 0; i < lines.length; i++) {
+    const lineNum = i + 1
+    const line = lines[i]
+    const trimmed = line.trim()
+
+    if (!inComment && trimmed.startsWith("/**")) {
+      commentBuf = [line]
+      if (trimmed.includes("*/") && trimmed.indexOf("*/") > trimmed.indexOf("/**") + 2) {
+        pendingDoc = parseJsDocComment(commentBuf.join("\n"))
+      } else {
+        inComment = true
+      }
+      continue
+    }
+    if (inComment) {
+      commentBuf.push(line)
+      if (trimmed.includes("*/")) {
+        inComment = false
+        pendingDoc = parseJsDocComment(commentBuf.join("\n"))
+      }
+      continue
+    }
+    if (!trimmed || trimmed.startsWith("//")) continue
+
+    if (braceDepth === 0) {
+      const mExp =
+        /^export\s+(?:declare\s+)?(?:abstract\s+)?(?:async\s+)?(?:function\*?|const|let|var|class|interface|type|enum|namespace)\s+([A-Za-z_$][\w$]*)\b/.exec(
+          trimmed,
+        )
+      if (mExp) {
+        const name = mExp[1]
+        if (!topExports.has(name)) {
+          topExports.set(name, {
+            sourceLine: lineNum,
+            ...(pendingDoc ?? { doc: "", docBody: [] }),
+          })
+        } else if (pendingDoc && !topExports.get(name).doc && pendingDoc.doc) {
+          const prev = topExports.get(name)
+          topExports.set(name, { ...prev, ...pendingDoc })
+        }
+        if (/^export\s+(?:declare\s+)?interface\s+([A-Za-z_$][\w$]*)\b/.test(trimmed) && trimmed.includes("{")) {
+          activeInterface = name
+        }
+        pendingDoc = null
+      } else if (/^export\s*\{([^}]+)\}/.test(trimmed)) {
+        const inner = /^export\s*\{([^}]+)\}/.exec(trimmed)[1]
+        for (const item of inner.split(",")) {
+          const cleaned = item.trim().replace(/^type\s+/, "")
+          if (!cleaned) continue
+          const asMatch = /([A-Za-z_$][\w$]*)\s+as\s+([A-Za-z_$][\w$]*)/.exec(cleaned)
+          const expName = asMatch ? asMatch[2] : cleaned.split(/\s+/)[0]
+          if (expName && !topExports.has(expName)) {
+            topExports.set(expName, {
+              sourceLine: lineNum,
+              ...(pendingDoc ?? { doc: "", docBody: [] }),
+            })
+          }
+        }
+        pendingDoc = null
+      } else {
+        // Record non-exported helper decls in case they are re-exported later via `export { ... }`
+        const mLocal = /^(?:const|function\*?|class|interface)\s+([A-Za-z_$][\w$]*)\b/.exec(trimmed)
+        if (mLocal && !topExports.has(`__local__:${mLocal[1]}`)) {
+          topExports.set(`__local__:${mLocal[1]}`, {
+            sourceLine: lineNum,
+            ...(pendingDoc ?? { doc: "", docBody: [] }),
+          })
+        }
+        pendingDoc = null
+      }
+    } else if (activeInterface && braceDepth === 1) {
+      const mMem = /^(?:readonly\s+)?([A-Za-z_$][\w$]*)\s*[?:(]/.exec(trimmed)
+      if (mMem) {
+        const memName = mMem[1]
+        if (!memberDocs.has(memName)) {
+          memberDocs.set(memName, {
+            sourceLine: lineNum,
+            ...(pendingDoc ?? { doc: "", docBody: [] }),
+          })
+        }
+      }
+      pendingDoc = null
+    } else {
+      pendingDoc = null
+    }
+
+    // Approximate brace depth tracking (sufficient for Effect TS top-level vs interface members)
+    for (let k = 0; k < line.length; k++) {
+      const ch = line[k]
+      if (ch === "{") braceDepth++
+      else if (ch === "}") {
+        braceDepth = Math.max(0, braceDepth - 1)
+        if (braceDepth === 0) activeInterface = null
+      }
+    }
+  }
+
+  return { topExports, memberDocs, targetPath }
+}
 
 function walkDistFiles(distDir, rel = "", includeIndex = false) {
   const out = []
@@ -128,7 +379,7 @@ function splitUnionTop(str) {
   return parts
 }
 
-function classifyTypeShape(checker, Sync, ty, serviceKeys) {
+function classifyTypeShape(checker, Sync, ty, serviceKeys, srcDocs) {
   const tStr = checker.typeToString(ty)
 
   if (checker.getPropertyOfType(ty, "~effect/Effect")) {
@@ -140,7 +391,7 @@ function classifyTypeShape(checker, Sync, ty, serviceKeys) {
       const idSym = checker.getPropertyOfType(ty, "Identifier")
       const svcSym = checker.getPropertyOfType(ty, "Service")
       const svcType = svcSym ? checker.getTypeOfSymbol(svcSym) : undefined
-      const methods = svcType ? extractServiceMembers(checker, Sync, svcType) : []
+      const methods = svcType ? extractServiceMembers(checker, Sync, svcType, srcDocs) : []
       return {
         kind: "service",
         typeStr: tStr,
@@ -254,7 +505,19 @@ function extractLayerArgsFallback(tStr) {
   return { rOut: args[0] ?? "never", e: args[1] ?? "never", rIn: args[2] ?? "never" }
 }
 
-function extractServiceMembers(checker, Sync, svcType) {
+function collapseWs(s) {
+  return String(s ?? "").replace(/\s+/g, " ").trim()
+}
+
+function formatTsSig(name, sigInfo) {
+  const tp = sigInfo.typeParams?.length ? `<${sigInfo.typeParams.join(", ")}>` : ""
+  const ps = (sigInfo.params ?? [])
+    .map((p) => `${p.isRest ? "..." : ""}${p.name}${p.optional && !p.isRest ? "?" : ""}: ${collapseWs(p.typeStr)}`)
+    .join(", ")
+  return `${name}${tp}(${ps}): ${collapseWs(sigInfo.returnType)}`
+}
+
+function extractServiceMembers(checker, Sync, svcType, srcDocs) {
   const out = []
   const props = checker.getPropertiesOfType(svcType)
   for (const p of props) {
@@ -262,24 +525,40 @@ function extractServiceMembers(checker, Sync, svcType) {
     const pt = checker.getTypeOfSymbol(p)
     const sigs = checker.getSignaturesOfType(pt, Sync.SignatureKind.Call)
     const doc = formatDoc(p.getDocumentationComment(checker))
+    const meta = srcDocs?.memberDocs?.get(p.name)
     if (sigs.length > 0) {
       const sig = pickDataFirstSignature(checker, Sync, sigs)
+      const sigInfo = serializeSignature(checker, Sync, sig)
       out.push({
         name: p.name,
         kind: "method",
-        doc,
-        ...serializeSignature(checker, Sync, sig),
+        doc: meta?.doc || doc,
+        docBody: meta?.docBody ?? [],
+        since: meta?.since,
+        category: meta?.category,
+        stability: meta?.stability,
+        sourceLine: meta?.sourceLine,
+        tsSig: formatTsSig(p.name, sigInfo),
+        ...sigInfo,
       })
     } else {
+      const typeStr = checker.typeToString(pt)
       out.push({
         name: p.name,
         kind: "property",
-        doc,
-        typeStr: checker.typeToString(pt),
+        doc: meta?.doc || doc,
+        docBody: meta?.docBody ?? [],
+        since: meta?.since,
+        category: meta?.category,
+        stability: meta?.stability,
+        sourceLine: meta?.sourceLine,
+        tsSig: `${p.name}: ${collapseWs(typeStr)}`,
+        typeStr,
         retShape: classifyTypeShape(checker, Sync, pt, {}),
       })
     }
   }
+  out.sort((a, b) => (a.sourceLine ?? 999999) - (b.sourceLine ?? 999999))
   return out
 }
 
@@ -402,6 +681,8 @@ export async function loadTsrsIR(opts = {}) {
       const sf = proj.program.getSourceFile(mod.dtsPath)
       if (!sf) continue
       const jsMeta = scanJsMetadata(mod.jsPath)
+      const upMeta = resolveUpstreamMeta(mod.pkgName, mod.spec, repoRoot)
+      const srcDocs = scanSourceDocs(upMeta.srcPath, mod.dtsPath)
       const modSym = chk.getSymbolAtLocation(sf)
       const expSyms = modSym ? chk.getExportsOfModule(modSym) : []
       const exportsList = []
@@ -419,7 +700,17 @@ export async function loadTsrsIR(opts = {}) {
 
         exportedNames.push(name)
         const sigs = chk.getSignaturesOfType(ty, Sync.SignatureKind.Call)
-        const doc = formatDoc(s.getDocumentationComment?.(chk))
+        const chkDoc = formatDoc(s.getDocumentationComment?.(chk))
+        const srcMeta = srcDocs.topExports.get(name) ?? srcDocs.topExports.get(`__local__:${name}`)
+        const doc = srcMeta?.doc || chkDoc
+        const docBody = srcMeta?.docBody?.length ? srcMeta.docBody : doc ? [doc] : []
+        const sourceLine = srcMeta?.sourceLine
+        const apiUrl = `${upMeta.apiBaseUrl}#${name}`
+        const sourceUrl = upMeta.sourceBaseUrl
+          ? sourceLine
+            ? `${upMeta.sourceBaseUrl}#L${sourceLine}`
+            : upMeta.sourceBaseUrl
+          : undefined
 
         if (sigs.length > 0) {
           const picked = pickDataFirstSignature(chk, Sync, sigs)
@@ -429,11 +720,19 @@ export async function loadTsrsIR(opts = {}) {
             kind: "fn",
             overloadCount: sigs.length,
             doc,
+            docBody,
+            since: srcMeta?.since,
+            category: srcMeta?.category,
+            stability: srcMeta?.stability,
+            sourceLine,
+            apiUrl,
+            sourceUrl,
+            tsSig: formatTsSig(name, sigInfo),
             serviceKey: jsMeta.serviceKeys[name],
             ...sigInfo,
           })
         } else {
-          const shape = classifyTypeShape(chk, Sync, ty, jsMeta.serviceKeys)
+          const shape = classifyTypeShape(chk, Sync, ty, jsMeta.serviceKeys, srcDocs)
           const identId =
             typeof shape.identifier === "string" && /^"[^"]+"$/.test(shape.identifier)
               ? shape.identifier.slice(1, -1)
@@ -448,6 +747,14 @@ export async function loadTsrsIR(opts = {}) {
             name,
             kind: shape.kind,
             doc,
+            docBody,
+            since: srcMeta?.since,
+            category: srcMeta?.category,
+            stability: srcMeta?.stability,
+            sourceLine,
+            apiUrl,
+            sourceUrl,
+            tsSig: `${name}: ${collapseWs(shape.typeStr)}`,
             serviceKey,
             typeStr: shape.typeStr,
             ...(shape.kind === "service"
@@ -461,13 +768,15 @@ export async function loadTsrsIR(opts = {}) {
         }
       }
 
+      exportsList.sort((a, b) => (a.sourceLine ?? 999999) - (b.sourceLine ?? 999999))
+
       const ifaceMembers = {}
       const localName = mod.spec.split("/").pop()
       for (const s of expSyms) {
         if (s.flags & Sync.SymbolFlags.Interface || s.name === localName || s.name === "Service") {
           const dt = chk.getDeclaredTypeOfSymbol?.(s)
           if (dt) {
-            const members = extractServiceMembers(chk, Sync, dt)
+            const members = extractServiceMembers(chk, Sync, dt, srcDocs)
             if (members.length > 0) ifaceMembers[s.name] = members
           }
         }
@@ -477,8 +786,13 @@ export async function loadTsrsIR(opts = {}) {
         pkgName: mod.pkgName,
         spec: mod.spec,
         isIndex: mod.isIndex,
+        version: upMeta.version,
+        repoDirectory: upMeta.repoDirectory,
+        srcRel: upMeta.srcPath ? upMeta.srcPath.replace(repoRoot + "/", "") : undefined,
         dtsRel: mod.dtsPath.replace(repoRoot + "/", ""),
         jsRel: mod.jsPath.replace(repoRoot + "/", ""),
+        apiBaseUrl: upMeta.apiBaseUrl,
+        sourceBaseUrl: upMeta.sourceBaseUrl,
         runtimeExports: [...jsMeta.runtimeExports].sort(),
         serviceKeys: jsMeta.serviceKeys,
         exports: exportsList,

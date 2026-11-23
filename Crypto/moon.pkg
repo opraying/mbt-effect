@@ -1,12 +1,11 @@
-// Crypto: WebCrypto Digest, HMAC Mac, AES-GCM Aead, Signature, SecureRandom,
-// and schema-typed JOSE/JWT signing & verification (effect/crypto/*, effect/jose/*).
+// Crypto: WebCrypto Digest, HMAC Mac, AES-GCM Aead, Signature, and SecureRandom
+// (effect/crypto/*).
 
 import {
   "opraying/effect/internal/ffi",
   "opraying/effect/Effect",
   "opraying/effect/Schema",
   "opraying/effect/Providers",
-  "opraying/effect/Http",
 }
 
 supported_targets = "js"

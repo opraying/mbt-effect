@@ -10,6 +10,9 @@ pub type PubSub[A]
 pub type Subscription[A]
 
 ///|
+/// - **Upstream**: `effect/PubSub.bounded`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#bounded
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L380
 pub fn[A, E, R] PubSub::bounded(
   capacity : Int32,
 ) -> @Effect.Effect[PubSub[A], E, R] {
@@ -17,11 +20,17 @@ pub fn[A, E, R] PubSub::bounded(
 }
 
 ///|
+/// - **Upstream**: `effect/PubSub.unbounded`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#unbounded
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L520
 pub fn[A, E, R] PubSub::unbounded() -> @Effect.Effect[PubSub[A], E, R] {
   ffi_pubsub_unbounded().cast()
 }
 
 ///|
+/// - **Upstream**: `effect/PubSub.sliding`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#sliding
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L479
 pub fn[A, E, R] PubSub::sliding(
   capacity : Int32,
 ) -> @Effect.Effect[PubSub[A], E, R] {
@@ -29,6 +38,9 @@ pub fn[A, E, R] PubSub::sliding(
 }
 
 ///|
+/// - **Upstream**: `effect/PubSub.dropping`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#dropping
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L430
 pub fn[A, E, R] PubSub::dropping(
   capacity : Int32,
 ) -> @Effect.Effect[PubSub[A], E, R] {
@@ -36,6 +48,9 @@ pub fn[A, E, R] PubSub::dropping(
 }
 
 ///|
+/// - **Upstream**: `effect/PubSub.publish`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#publish
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1223
 pub fn[A, E, R] PubSub::publish(
   self : PubSub[A],
   value : A,
@@ -44,6 +59,9 @@ pub fn[A, E, R] PubSub::publish(
 }
 
 ///|
+/// - **Upstream**: `effect/PubSub.publishAll`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#publishAll
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1485
 pub fn[A, E, R] PubSub::publish_all(
   self : PubSub[A],
   values : Array[A],
@@ -55,6 +73,9 @@ pub fn[A, E, R] PubSub::publish_all(
 }
 
 ///|
+/// - **Upstream**: `effect/PubSub.subscribe`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#subscribe
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1631
 pub fn[A, E, R : @Effect.HasScope] PubSub::subscribe(
   self : PubSub[A],
 ) -> @Effect.Effect[Subscription[A], E, R] {
@@ -64,6 +85,10 @@ pub fn[A, E, R : @Effect.HasScope] PubSub::subscribe(
 
 ///|
 /// Take the next message for this subscriber, or `None` once the `PubSub` ends.
+///
+/// - **Upstream**: `effect/PubSub.take`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#take
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1699
 pub fn[A, E, R] Subscription::take(
   self : Subscription[A],
 ) -> @Effect.Effect[A?, E, R] {
@@ -81,11 +106,17 @@ pub fn[A, E, R] Subscription::take(
 }
 
 ///|
+/// - **Upstream**: `effect/PubSub.size`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#size
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L672
 pub fn[A, E, R] PubSub::size(self : PubSub[A]) -> @Effect.Effect[Int32, E, R] {
   ffi_pubsub_size(@ffi.js(self)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/PubSub.end`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#end
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L893
 pub fn[A, E, R] PubSub::end(self : PubSub[A]) -> @Effect.Effect[Unit, E, R] {
   @ffi.ffi_map(ffi_pubsub_end(@ffi.js(self), ffi_cause_done()), fn(_) {
     @ffi.js(())
@@ -93,6 +124,9 @@ pub fn[A, E, R] PubSub::end(self : PubSub[A]) -> @Effect.Effect[Unit, E, R] {
 }
 
 ///|
+/// - **Upstream**: `effect/PubSub.shutdown`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#shutdown
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L822
 pub fn[A, E, R] PubSub::shutdown(
   self : PubSub[A],
 ) -> @Effect.Effect[Unit, E, R] {
@@ -107,26 +141,41 @@ pub fn[A, E, R] PubSub::shutdown(
 pub type Latch
 
 ///|
+/// - **Upstream**: `effect/Latch.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Latch#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Latch.ts#L200
 pub fn[E, R] Latch::make(open~ : Bool = false) -> @Effect.Effect[Latch, E, R] {
   ffi_latch_make(open).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/Latch.open`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Latch#open
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Latch.ts#L221
 pub fn[E, R] Latch::open(self : Latch) -> @Effect.Effect[Bool, E, R] {
   ffi_latch_open(@ffi.js(self)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/Latch.close`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Latch#close
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Latch.ts#L321
 pub fn[E, R] Latch::close(self : Latch) -> @Effect.Effect[Bool, E, R] {
   ffi_latch_close(@ffi.js(self)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/Latch.await`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Latch#await
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Latch.ts
 pub fn[E, R] Latch::wait(self : Latch) -> @Effect.Effect[Unit, E, R] {
   @ffi.ffi_map(ffi_latch_await(@ffi.js(self)), fn(_) { @ffi.js(()) }).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/Latch.whenOpen`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Latch#whenOpen
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Latch.ts#L371
 pub fn[A, E, R] Latch::when_open(
   self : Latch,
   effect : @Effect.Effect[A, E, R],
@@ -135,6 +184,9 @@ pub fn[A, E, R] Latch::when_open(
 }
 
 ///|
+/// - **Upstream**: `effect/Latch.isOpen`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Latch#isOpen
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Latch.ts#L440
 pub fn[E, R] Latch::is_open(self : Latch) -> @Effect.Effect[Bool, E, R] {
   ffi_latch_is_open(@ffi.js(self)).cast()
 }
@@ -145,6 +197,9 @@ pub fn[E, R] Latch::is_open(self : Latch) -> @Effect.Effect[Bool, E, R] {
 pub type Semaphore
 
 ///|
+/// - **Upstream**: `effect/Semaphore.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Semaphore#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Semaphore.ts#L438
 pub fn[E, R] Semaphore::make(
   permits : Int32,
 ) -> @Effect.Effect[Semaphore, E, R] {
@@ -152,6 +207,9 @@ pub fn[E, R] Semaphore::make(
 }
 
 ///|
+/// - **Upstream**: `effect/Semaphore.withPermits`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Semaphore#withPermits
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Semaphore.ts#L531
 pub fn[A, E, R] Semaphore::with_permit(
   self : Semaphore,
   effect : @Effect.Effect[A, E, R],
@@ -160,6 +218,9 @@ pub fn[A, E, R] Semaphore::with_permit(
 }
 
 ///|
+/// - **Upstream**: `effect/Semaphore.withPermits`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Semaphore#withPermits
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Semaphore.ts#L531
 pub fn[A, E, R] Semaphore::with_permits(
   self : Semaphore,
   permits : Int32,
@@ -176,6 +237,9 @@ pub fn[A, E, R] Semaphore::with_permits(
 pub type FiberSet[A, E]
 
 ///|
+/// - **Upstream**: `effect/FiberSet.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberSet#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberSet.ts#L161
 pub fn[A, E, E2, R : @Effect.HasScope] FiberSet::make() -> @Effect.Effect[
   FiberSet[A, E],
   E2,
@@ -186,6 +250,9 @@ pub fn[A, E, E2, R : @Effect.HasScope] FiberSet::make() -> @Effect.Effect[
 }
 
 ///|
+/// - **Upstream**: `effect/FiberSet.run`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberSet#run
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberSet.ts#L659
 pub fn[A, E, E2, R] FiberSet::run(
   self : FiberSet[A, E],
   effect : @Effect.Effect[A, E, R],
@@ -196,6 +263,9 @@ pub fn[A, E, E2, R] FiberSet::run(
 }
 
 ///|
+/// - **Upstream**: `effect/FiberSet.size`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberSet#size
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberSet.ts#L970
 pub fn[A, E, E2, R] FiberSet::size(
   self : FiberSet[A, E],
 ) -> @Effect.Effect[Int32, E2, R] {
@@ -203,6 +273,9 @@ pub fn[A, E, E2, R] FiberSet::size(
 }
 
 ///|
+/// - **Upstream**: `effect/FiberSet.clear`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberSet#clear
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberSet.ts#L594
 pub fn[A, E, E2, R] FiberSet::clear(
   self : FiberSet[A, E],
 ) -> @Effect.Effect[Unit, E2, R] {
@@ -210,6 +283,9 @@ pub fn[A, E, E2, R] FiberSet::clear(
 }
 
 ///|
+/// - **Upstream**: `effect/FiberSet.awaitEmpty`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberSet#awaitEmpty
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberSet.ts#L1038
 pub fn[A, E, E2, R] FiberSet::await_empty(
   self : FiberSet[A, E],
 ) -> @Effect.Effect[Unit, E2, R] {
@@ -217,6 +293,9 @@ pub fn[A, E, E2, R] FiberSet::await_empty(
 }
 
 ///|
+/// - **Upstream**: `effect/FiberSet.join`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberSet#join
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberSet.ts#L1007
 pub fn[A, E, R] FiberSet::join(
   self : FiberSet[A, E],
 ) -> @Effect.Effect[Unit, E, R] {
@@ -231,6 +310,9 @@ pub fn[A, E, R] FiberSet::join(
 pub type FiberMap[K, A, E]
 
 ///|
+/// - **Upstream**: `effect/FiberMap.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberMap#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberMap.ts#L171
 pub fn[K, A, E, E2, R : @Effect.HasScope] FiberMap::make() -> @Effect.Effect[
   FiberMap[K, A, E],
   E2,
@@ -241,6 +323,9 @@ pub fn[K, A, E, E2, R : @Effect.HasScope] FiberMap::make() -> @Effect.Effect[
 }
 
 ///|
+/// - **Upstream**: `effect/FiberMap.run`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberMap#run
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberMap.ts#L1289
 pub fn[K, A, E, E2, R] FiberMap::run(
   self : FiberMap[K, A, E],
   key : K,
@@ -254,6 +339,9 @@ pub fn[K, A, E, E2, R] FiberMap::run(
 }
 
 ///|
+/// - **Upstream**: `effect/FiberMap.has`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberMap#has
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberMap.ts#L1007
 pub fn[K, A, E, E2, R] FiberMap::has(
   self : FiberMap[K, A, E],
   key : K,
@@ -262,6 +350,9 @@ pub fn[K, A, E, E2, R] FiberMap::has(
 }
 
 ///|
+/// - **Upstream**: `effect/FiberMap.remove`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberMap#remove
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberMap.ts#L1100
 pub fn[K, A, E, E2, R] FiberMap::remove(
   self : FiberMap[K, A, E],
   key : K,
@@ -272,6 +363,9 @@ pub fn[K, A, E, E2, R] FiberMap::remove(
 }
 
 ///|
+/// - **Upstream**: `effect/FiberMap.clear`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberMap#clear
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberMap.ts#L1217
 pub fn[K, A, E, E2, R] FiberMap::clear(
   self : FiberMap[K, A, E],
 ) -> @Effect.Effect[Unit, E2, R] {
@@ -279,6 +373,9 @@ pub fn[K, A, E, E2, R] FiberMap::clear(
 }
 
 ///|
+/// - **Upstream**: `effect/FiberMap.size`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberMap#size
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberMap.ts#L1639
 pub fn[K, A, E, E2, R] FiberMap::size(
   self : FiberMap[K, A, E],
 ) -> @Effect.Effect[Int32, E2, R] {
@@ -286,6 +383,9 @@ pub fn[K, A, E, E2, R] FiberMap::size(
 }
 
 ///|
+/// - **Upstream**: `effect/FiberMap.awaitEmpty`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberMap#awaitEmpty
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberMap.ts#L1708
 pub fn[K, A, E, E2, R] FiberMap::await_empty(
   self : FiberMap[K, A, E],
 ) -> @Effect.Effect[Unit, E2, R] {
@@ -293,6 +393,9 @@ pub fn[K, A, E, E2, R] FiberMap::await_empty(
 }
 
 ///|
+/// - **Upstream**: `effect/FiberMap.join`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberMap#join
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberMap.ts#L1676
 pub fn[K, A, E, R] FiberMap::join(
   self : FiberMap[K, A, E],
 ) -> @Effect.Effect[Unit, E, R] {
@@ -308,6 +411,9 @@ pub fn[K, A, E, R] FiberMap::join(
 pub type Cache[K, V, E]
 
 ///|
+/// - **Upstream**: `effect/Cache.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L297
 pub fn[K, V, E, E2, R] Cache::make(
   capacity~ : Int32,
   lookup : (K) -> @Effect.Effect[V, E, @Effect.NoEnv],
@@ -320,6 +426,10 @@ pub fn[K, V, E, E2, R] Cache::make(
 
 ///|
 /// Build a `Cache` with any `D : @Effect.ToDuration` time-to-live (`Cache.make`).
+///
+/// - **Upstream**: `effect/Cache.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L297
 pub fn[K, V, E, E2, R, D : @Effect.ToDuration] Cache::make_with_ttl(
   capacity~ : Int32,
   ttl~ : D,
@@ -336,6 +446,9 @@ pub fn[K, V, E, E2, R, D : @Effect.ToDuration] Cache::make_with_ttl(
 }
 
 ///|
+/// - **Upstream**: `effect/Cache.get`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#get
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L430
 pub fn[K, V, E, R] Cache::get(
   self : Cache[K, V, E],
   key : K,
@@ -344,6 +457,9 @@ pub fn[K, V, E, R] Cache::get(
 }
 
 ///|
+/// - **Upstream**: `effect/Cache.has`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#has
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L1587
 pub fn[K, V, E, E2, R] Cache::has(
   self : Cache[K, V, E],
   key : K,
@@ -352,6 +468,9 @@ pub fn[K, V, E, E2, R] Cache::has(
 }
 
 ///|
+/// - **Upstream**: `effect/Cache.set`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#set
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L1244
 pub fn[K, V, E, E2, R] Cache::set(
   self : Cache[K, V, E],
   key : K,
@@ -365,6 +484,9 @@ pub fn[K, V, E, E2, R] Cache::set(
 }
 
 ///|
+/// - **Upstream**: `effect/Cache.invalidate`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#invalidate
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L1845
 pub fn[K, V, E, E2, R] Cache::invalidate(
   self : Cache[K, V, E],
   key : K,
@@ -375,6 +497,9 @@ pub fn[K, V, E, E2, R] Cache::invalidate(
 }
 
 ///|
+/// - **Upstream**: `effect/Cache.invalidateAll`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#invalidateAll
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L2568
 pub fn[K, V, E, E2, R] Cache::invalidate_all(
   self : Cache[K, V, E],
 ) -> @Effect.Effect[Unit, E2, R] {
@@ -382,6 +507,9 @@ pub fn[K, V, E, E2, R] Cache::invalidate_all(
 }
 
 ///|
+/// - **Upstream**: `effect/Cache.size`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#size
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L2615
 pub fn[K, V, E, E2, R] Cache::size(
   self : Cache[K, V, E],
 ) -> @Effect.Effect[Int32, E2, R] {
@@ -394,6 +522,9 @@ pub fn[K, V, E, E2, R] Cache::size(
 pub type Pool[A, E]
 
 ///|
+/// - **Upstream**: `effect/Pool.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Pool#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pool.ts#L264
 pub fn[A, E, E2, R : @Effect.HasScope] Pool::make(
   size~ : Int32,
   acquire : @Effect.Effect[A, E, @Effect.ScopeOnly],
@@ -403,6 +534,9 @@ pub fn[A, E, E2, R : @Effect.HasScope] Pool::make(
 }
 
 ///|
+/// - **Upstream**: `effect/Pool.get`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Pool#get
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pool.ts#L485
 pub fn[A, E, R : @Effect.HasScope] Pool::get(
   self : Pool[A, E],
 ) -> @Effect.Effect[A, E, R] {
@@ -411,6 +545,9 @@ pub fn[A, E, R : @Effect.HasScope] Pool::get(
 }
 
 ///|
+/// - **Upstream**: `effect/Pool.invalidate`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Pool#invalidate
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pool.ts#L918
 pub fn[A, E, E2, R] Pool::invalidate(
   self : Pool[A, E],
   item : A,
@@ -429,16 +566,25 @@ pub fn[A, E, E2, R] Pool::invalidate(
 pub type TxRef[A]
 
 ///|
+/// - **Upstream**: `effect/TxRef.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/TxRef#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxRef.ts#L105
 pub fn[A, E, R] TxRef::make(value : A) -> @Effect.Effect[TxRef[A], E, R] {
   ffi_tx_ref_make(@ffi.js(value)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/TxRef.get`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/TxRef#get
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxRef.ts#L388
 pub fn[A, E, R] TxRef::get(self : TxRef[A]) -> @Effect.Effect[A, E, R] {
   ffi_tx_ref_get(@ffi.js(self)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/TxRef.set`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/TxRef#set
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxRef.ts#L424
 pub fn[A, E, R] TxRef::set(
   self : TxRef[A],
   value : A,
@@ -449,6 +595,9 @@ pub fn[A, E, R] TxRef::set(
 }
 
 ///|
+/// - **Upstream**: `effect/TxRef.update`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/TxRef#update
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxRef.ts#L290
 pub fn[A, E, R] TxRef::update(
   self : TxRef[A],
   f : (A) -> A,
@@ -460,6 +609,7 @@ pub fn[A, E, R] TxRef::update(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/State`.
 pub fn[A, E, R] TxRef::get_and_update(
   self : TxRef[A],
   f : (A) -> A,
@@ -468,6 +618,9 @@ pub fn[A, E, R] TxRef::get_and_update(
 }
 
 ///|
+/// - **Upstream**: `effect/TxRef.modify`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/TxRef#modify
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxRef.ts#L182
 pub fn[A, B, E, R] TxRef::modify(
   self : TxRef[A],
   f : (A) -> (B, A),

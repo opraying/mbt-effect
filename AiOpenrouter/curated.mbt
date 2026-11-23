@@ -51,6 +51,10 @@ pub impl HasOpenRouterClient for @Effect.Provided[OpenRouterClient] with fn open
 
 ///|
 /// Retrieve `OpenRouterClient` from the Effect environment.
+///
+/// - **Upstream**: `@effect/ai-openrouter/OpenRouterClient.OpenRouterClient`
+/// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/OpenRouterClient#OpenRouterClient
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/OpenRouterClient.ts#L106
 pub fn[E, R : HasOpenRouterClient] open_router_client() -> @Effect.Effect[
   OpenRouterClient,
   E,
@@ -84,6 +88,10 @@ extern "js" fn ffi_curated_open_router_client_create_chat_completion_stream(
 
 ///|
 /// `OpenRouterClient.createDecisions`.
+///
+/// - **Upstream**: `@effect/ai-openrouter/OpenRouterClient.OpenRouterClient.createDecisions`
+/// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/OpenRouterClient#OpenRouterClient
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/OpenRouterClient.ts#L47
 pub fn[E, R] OpenRouterClient::create_decisions(
   self : OpenRouterClient,
   options? : OpenRouterClientCreateDecisionsOptions,
@@ -101,6 +109,10 @@ pub fn[E, R] OpenRouterClient::create_decisions(
 
 ///|
 /// `OpenRouterClient.createChatCompletion`.
+///
+/// - **Upstream**: `@effect/ai-openrouter/OpenRouterClient.OpenRouterClient.createChatCompletion`
+/// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/OpenRouterClient#OpenRouterClient
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/OpenRouterClient.ts#L54
 pub fn[E, R] OpenRouterClient::create_chat_completion(
   self : OpenRouterClient,
   options? : OpenRouterClientCreateChatCompletionOptions,
@@ -118,6 +130,10 @@ pub fn[E, R] OpenRouterClient::create_chat_completion(
 
 ///|
 /// `OpenRouterClient.createChatCompletionStream`.
+///
+/// - **Upstream**: `@effect/ai-openrouter/OpenRouterLanguageModel.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/OpenRouterLanguageModel#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/OpenRouterLanguageModel.ts#L658
 pub fn[E, R] OpenRouterClient::create_chat_completion_stream(
   self : OpenRouterClient,
   options? : OpenRouterClientCreateChatCompletionStreamOptions,
@@ -168,6 +184,8 @@ extern "js" fn ffi_curated_language_model_layer(
 ///|
 /// Typed `@effect/ai-openrouter/OpenRouterClient.layer` requiring `@Http.HasHttpClient` in `RIn`
 /// and providing `OpenRouterClient`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/AiOpenrouter`.
 pub fn[E, RIn : @Http.HasHttpClient] client_layer(
   api_key? : @Providers.Redacted[String],
   api_url? : String,
@@ -188,6 +206,10 @@ pub fn[E, RIn : @Http.HasHttpClient] client_layer(
 
 ///|
 /// `@effect/ai-openrouter/OpenRouterLanguageModel.layer` requiring `HasOpenRouterClient` in `RIn`.
+///
+/// - **Upstream**: `@effect/ai-openrouter/OpenRouterLanguageModel.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/OpenRouterLanguageModel#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/OpenRouterLanguageModel.ts#L658
 pub fn[E, RIn : HasOpenRouterClient] language_model_layer(
   model : String,
 ) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
@@ -198,6 +220,8 @@ pub fn[E, RIn : HasOpenRouterClient] language_model_layer(
 
 ///|
 /// Combined `@Ai.LanguageModel` layer backed by `@Http.HasHttpClient` in `RIn`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/AiOpenrouter`.
 pub fn[E, RIn : @Http.HasHttpClient] model_layer(
   model : String,
   api_key? : @Providers.Redacted[String],

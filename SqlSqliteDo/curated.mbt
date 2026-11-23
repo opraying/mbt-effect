@@ -26,12 +26,16 @@ extern "js" fn ffi_curated_sqlite_do_layer(config : @ffi.Js) -> () -> @ffi.Js =
 
 ///|
 /// Build a typed `SqliteClientConfig` from a Durable Object `SqlStorage` handle.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/SqlSqliteDo`.
 pub fn sqlite_config_db(db : SqlStorage) -> SqliteClientConfig {
   ffi_curated_sqlite_do_config_db(@ffi.js(db)).cast()
 }
 
 ///|
 /// Build a typed `SqliteClientConfig` from a `DurableObjectStorage` handle.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/SqlSqliteDo`.
 pub fn sqlite_config_storage(
   storage : DurableObjectStorage,
 ) -> SqliteClientConfig {
@@ -40,6 +44,10 @@ pub fn sqlite_config_storage(
 
 ///|
 /// Build a lazy `@effect/sql-sqlite-do/SqliteClient.layer` from `SqlStorage`.
+///
+/// - **Upstream**: `@effect/sql-sqlite-do/SqliteClient.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-do/SqliteClient#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-do/src/SqliteClient.ts#L372
 pub fn[RIn] layer_db(
   db : SqlStorage,
 ) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn] {
@@ -49,6 +57,10 @@ pub fn[RIn] layer_db(
 
 ///|
 /// Build a lazy `@effect/sql-sqlite-do/SqliteClient.layer` from `DurableObjectStorage`.
+///
+/// - **Upstream**: `@effect/sql-sqlite-do/SqliteClient.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-do/SqliteClient#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-do/src/SqliteClient.ts#L372
 pub fn[RIn] layer_storage(
   storage : DurableObjectStorage,
 ) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn] {

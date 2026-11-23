@@ -32,6 +32,8 @@ extern "js" fn ffi_curated_d1_layer(config : @ffi.Js) -> () -> @ffi.Js =
 
 ///|
 /// Build a typed `D1ClientConfig` from a `D1Database` binding.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/SqlD1`.
 pub fn d1_config(
   db : D1Database,
   prepare_cache_size? : Int32,
@@ -46,6 +48,10 @@ pub fn d1_config(
 
 ///|
 /// Build a lazy `@effect/sql-d1/D1Client.layer` from a `D1Database` binding.
+///
+/// - **Upstream**: `@effect/sql-d1/D1Client.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/sql-d1/D1Client#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/d1/src/D1Client.ts#L421
 pub fn[RIn] layer_db(
   db : D1Database,
   prepare_cache_size? : Int32,

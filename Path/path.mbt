@@ -25,36 +25,43 @@ fn decode_platform_error(error : @ffi.Js) -> @ffi.Js {
 // ---- ParsedPath & FileUrl -------------------------------------------------------
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Path`.
 pub fn ParsedPath::root(self : ParsedPath) -> String {
   @ffi.ffi_get(@ffi.js(self), "root").cast()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Path`.
 pub fn ParsedPath::dir(self : ParsedPath) -> String {
   @ffi.ffi_get(@ffi.js(self), "dir").cast()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Path`.
 pub fn ParsedPath::base(self : ParsedPath) -> String {
   @ffi.ffi_get(@ffi.js(self), "base").cast()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Path`.
 pub fn ParsedPath::ext(self : ParsedPath) -> String {
   @ffi.ffi_get(@ffi.js(self), "ext").cast()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Path`.
 pub fn ParsedPath::name(self : ParsedPath) -> String {
   @ffi.ffi_get(@ffi.js(self), "name").cast()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Path`.
 pub fn FileUrl::href(self : FileUrl) -> String {
   @ffi.ffi_get(@ffi.js(self), "href").cast()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Path`.
 pub fn FileUrl::pathname(self : FileUrl) -> String {
   @ffi.ffi_get(@ffi.js(self), "pathname").cast()
 }
@@ -72,6 +79,10 @@ extern "js" fn ffi_format_path(
 
 ///|
 /// Format a path from components (`Path.format`).
+///
+/// - **Upstream**: `effect/Path.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Path#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Path.ts#L293
 pub fn Path::format(
   self : Path,
   root? : String,
@@ -204,6 +215,10 @@ extern "js" fn ffi_posix_impl(
 
 ///|
 /// Portable synchronous POSIX `Path` service (works in `run_sync` and bare Hermes VMs).
+///
+/// - **Upstream**: `effect/Path.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Path#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Path.ts#L293
 pub fn posix() -> Path {
   ffi_path_make(
     ffi_posix_impl(@ffi.ffi_succeed, @ffi.ffi_fail, ffi_bad_argument),
@@ -212,6 +227,8 @@ pub fn posix() -> Path {
 
 ///|
 /// Layer providing the synchronous POSIX `Path` service.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Path`.
 pub fn[E, RIn] posix_layer() -> @Effect.Layer[@Effect.Provided[Path], E, RIn] {
   @Effect.Layer::succeed(posix())
 }

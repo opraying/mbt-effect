@@ -17,12 +17,20 @@ pub type Duration = @Effect.Duration
 
 ///|
 /// At most `times` recurrences, without delay. The output is the count.
+///
+/// - **Upstream**: `effect/Schedule.recurs`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#recurs
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L1497
 pub fn[In, E, R] Schedule::recurs(times : Int32) -> Schedule[Int32, In, E, R] {
   @ffi.ffi_schedule_recurs(times).cast()
 }
 
 ///|
 /// Recur forever, `duration` apart (`Int` millis, `Duration`, or `"5 seconds"`).
+///
+/// - **Upstream**: `effect/Schedule.spaced`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#spaced
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L1527
 pub fn[D : @Effect.ToDuration, In, E, R] Schedule::spaced(
   duration : D,
 ) -> Schedule[Int32, In, E, R] {
@@ -32,6 +40,10 @@ pub fn[D : @Effect.ToDuration, In, E, R] Schedule::spaced(
 
 ///|
 /// Recur forever on a fixed interval of `duration`.
+///
+/// - **Upstream**: `effect/Schedule.fixed`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#fixed
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L1144
 pub fn[D : @Effect.ToDuration, In, E, R] Schedule::fixed(
   duration : D,
 ) -> Schedule[Int32, In, E, R] {
@@ -41,6 +53,10 @@ pub fn[D : @Effect.ToDuration, In, E, R] Schedule::fixed(
 
 ///|
 /// Recur forever with delays `base * factor^n`.
+///
+/// - **Upstream**: `effect/Schedule.exponential`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#exponential
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L1059
 pub fn[D : @Effect.ToDuration, In, E, R] Schedule::exponential(
   base : D,
   factor~ : Double = 2.0,
@@ -52,6 +68,10 @@ pub fn[D : @Effect.ToDuration, In, E, R] Schedule::exponential(
 ///|
 /// Recur on a 5- or 6-field cron expression (`Schedule.cron`), yielding the
 /// `Duration` until each scheduled occurrence.
+///
+/// - **Upstream**: `effect/Cron.parse`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Cron#parse
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cron.ts#L614
 pub fn[In, E, R] Schedule::cron(
   expr : String,
   tz? : String,
@@ -67,6 +87,10 @@ pub fn[In, E, R] Schedule::cron(
 ///|
 /// Continue only while the input (the failure, for `retry`) satisfies
 /// `pred`.
+///
+/// - **Upstream**: `effect/Schedule.while`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#while
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts
 pub fn[Out, In, E, R] Schedule::while_input(
   self : Schedule[Out, In, E, R],
   pred : (In) -> Bool,
@@ -78,6 +102,10 @@ pub fn[Out, In, E, R] Schedule::while_input(
 
 ///|
 /// Continue only while the output of the schedule satisfies `pred`.
+///
+/// - **Upstream**: `effect/Schedule.while`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#while
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts
 pub fn[Out, In, E, R] Schedule::while_output(
   self : Schedule[Out, In, E, R],
   pred : (Out) -> Bool,
@@ -90,6 +118,10 @@ pub fn[Out, In, E, R] Schedule::while_output(
 ///|
 /// Continue while both continue, with the longer of the two delays
 /// (`Schedule.max`): `recurs(5).both(exponential(10))`.
+///
+/// - **Upstream**: `effect/Schedule.max`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#max
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L764
 pub fn[Out, Out2, In, E, R] Schedule::both(
   self : Schedule[Out, In, E, R],
   other : Schedule[Out2, In, E, R],
@@ -100,6 +132,10 @@ pub fn[Out, Out2, In, E, R] Schedule::both(
 ///|
 /// Continue while either continues, with the shorter of the two delays
 /// (`Schedule.min`).
+///
+/// - **Upstream**: `effect/Schedule.min`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#min
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L991
 pub fn[Out, Out2, In, E, R] Schedule::either(
   self : Schedule[Out, In, E, R],
   other : Schedule[Out2, In, E, R],
@@ -109,6 +145,10 @@ pub fn[Out, Out2, In, E, R] Schedule::either(
 
 ///|
 /// Add random jitter to the delays.
+///
+/// - **Upstream**: `effect/Schedule.jittered`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#jittered
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L1419
 pub fn[Out, In, E, R] Schedule::jittered(
   self : Schedule[Out, In, E, R],
 ) -> Schedule[Out, In, E, R] {
@@ -118,12 +158,20 @@ pub fn[Out, In, E, R] Schedule::jittered(
 ///|
 /// Recur forever without delay, outputting the repetition count `0, 1, 2, ...`
 /// (`Schedule.forever`).
+///
+/// - **Upstream**: `effect/Schedule.forever`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#forever
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L1941
 pub fn[In, E, R] Schedule::forever() -> Schedule[Int32, In, E, R] {
   Schedule::spaced(@Effect.Duration::zero())
 }
 
 ///|
 /// Recur once immediately and then stop, outputting `()` (`Schedule.once`).
+///
+/// - **Upstream**: `effect/Schedule.once`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#once
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L1956
 pub fn[In, E, R] Schedule::once() -> Schedule[Unit, In, E, R] {
   Schedule::recurs(1).as_(())
 }
@@ -131,6 +179,8 @@ pub fn[In, E, R] Schedule::once() -> Schedule[Unit, In, E, R] {
 ///|
 /// Recur forever without delay, outputting the recurrence count `0, 1, 2, ...`
 /// (`Schedule.count`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Schedule`.
 pub fn[In, E, R] Schedule::count() -> Schedule[Int32, In, E, R] {
   Schedule::forever()
 }
@@ -138,6 +188,10 @@ pub fn[In, E, R] Schedule::count() -> Schedule[Int32, In, E, R] {
 ///|
 /// Recur forever without delay, outputting the elapsed `Duration` since the
 /// schedule started (`Schedule.elapsed`).
+///
+/// - **Upstream**: `effect/Schedule.fromStepWithMetadata`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#fromStepWithMetadata
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L319
 pub fn[In, E, R] Schedule::elapsed() -> Schedule[Duration, In, E, R] {
   let zero = @ffi.js(@Effect.Duration::zero())
   ffi_schedule_from_step_with_metadata(
@@ -153,6 +207,10 @@ pub fn[In, E, R] Schedule::elapsed() -> Schedule[Duration, In, E, R] {
 ///|
 /// Recur forever without delay, echoing each input value as its output
 /// (`Schedule.identity` / `Schedule.passthrough`).
+///
+/// - **Upstream**: `effect/Schedule.identity`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#identity
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts
 pub fn[In, E, R] Schedule::passthrough() -> Schedule[In, In, E, R] {
   ffi_schedule_identity().cast()
 }
@@ -160,6 +218,10 @@ pub fn[In, E, R] Schedule::passthrough() -> Schedule[In, In, E, R] {
 ///|
 /// Preserve `self`'s delays and completion while replacing its output with each
 /// step's input (`Schedule.passthrough(self)`).
+///
+/// - **Upstream**: `effect/Schedule.passthrough`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#passthrough
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L1452
 pub fn[Out, In, E, R] Schedule::passthrough_of(
   self : Schedule[Out, In, E, R],
 ) -> Schedule[In, In, E, R] {
@@ -169,6 +231,10 @@ pub fn[Out, In, E, R] Schedule::passthrough_of(
 ///|
 /// Bound `self` to recur only while total elapsed time is at most `duration`
 /// (`Schedule.upTo`).
+///
+/// - **Upstream**: `effect/Schedule.upTo`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#upTo
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L1687
 pub fn[Out, In, E, R, D : @Effect.ToDuration] Schedule::up_to(
   self : Schedule[Out, In, E, R],
   duration : D,
@@ -180,6 +246,10 @@ pub fn[Out, In, E, R, D : @Effect.ToDuration] Schedule::up_to(
 ///|
 /// Add an extra delay computed from each output to `self`'s recurrence delay
 /// (`Schedule.addDelay`).
+///
+/// - **Upstream**: `effect/Schedule.addDelay`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#addDelay
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L482
 pub fn[Out, In, E, R, D : @Effect.ToDuration] Schedule::add_delay(
   self : Schedule[Out, In, E, R],
   f : (Out) -> D,
@@ -192,6 +262,10 @@ pub fn[Out, In, E, R, D : @Effect.ToDuration] Schedule::add_delay(
 
 ///|
 /// Transform the output of `self` with `f` (`Schedule.map`).
+///
+/// - **Upstream**: `effect/Schedule.map`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#map
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L1199
 pub fn[Out, Out2, In, E, R] Schedule::map(
   self : Schedule[Out, In, E, R],
   f : (Out) -> Out2,
@@ -203,6 +277,8 @@ pub fn[Out, Out2, In, E, R] Schedule::map(
 
 ///|
 /// Replace every output of `self` with a constant `value` (`Schedule.as`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Schedule`.
 pub fn[Out, Out2, In, E, R] Schedule::as_(
   self : Schedule[Out, In, E, R],
   value : Out2,
@@ -212,6 +288,8 @@ pub fn[Out, Out2, In, E, R] Schedule::as_(
 
 ///|
 /// Run an effectful observer on each schedule input (`Schedule.tapInput`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Schedule`.
 pub fn[Out, In, E, R] Schedule::tap_input(
   self : Schedule[Out, In, E, R],
   f : (In) -> @Effect.Effect[Unit, E, R],
@@ -223,6 +301,8 @@ pub fn[Out, In, E, R] Schedule::tap_input(
 
 ///|
 /// Run an effectful observer on each schedule output (`Schedule.tapOutput`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Schedule`.
 pub fn[Out, In, E, R] Schedule::tap_output(
   self : Schedule[Out, In, E, R],
   f : (Out) -> @Effect.Effect[Unit, E, R],
@@ -235,6 +315,8 @@ pub fn[Out, In, E, R] Schedule::tap_output(
 ///|
 /// Output the computed delay `Duration` of each recurrence of `self`
 /// (`Schedule.delays`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Schedule`.
 pub fn[Out, In, E, R] Schedule::delays(
   self : Schedule[Out, In, E, R],
 ) -> Schedule[Duration, In, E, R] {
@@ -246,6 +328,8 @@ pub fn[Out, In, E, R] Schedule::delays(
 ///|
 /// Contravariance by hand: a schedule that accepts every `Error` accepts
 /// an `In`. Identity.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Schedule`.
 pub fn[Out, In : Error, E, R] Schedule::narrow_input(
   self : Schedule[Out, Error, E, R],
 ) -> Schedule[Out, In, E, R] = "%identity"
@@ -254,6 +338,10 @@ pub fn[Out, In : Error, E, R] Schedule::narrow_input(
 /// `Effect.retry(effect, policy)`: run again after a typed failure, as long
 /// as the schedule (whose input is the failure) continues. Written for a
 /// pipeline: `lookup(id) |> @Schedule.retry(@Schedule.Schedule::recurs(3))`.
+///
+/// - **Upstream**: `effect/Effect.retry`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#retry
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L7895
 pub fn[A, E, R, Out] retry(
   effect : @Effect.Effect[A, E, R],
   policy : Schedule[Out, E, E, R],
@@ -264,6 +352,10 @@ pub fn[A, E, R, Out] retry(
 ///|
 /// Retry at most `times` times, optionally only `while_` the failure
 /// satisfies a predicate.
+///
+/// - **Upstream**: `effect/Effect.retry`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#retry
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L7895
 pub fn[A, E, R] retry_times(
   effect : @Effect.Effect[A, E, R],
   times : Int32,
@@ -282,6 +374,10 @@ pub fn[A, E, R] retry_times(
 /// `Effect.repeat(effect, policy)`: run again after a success, as long as
 /// the schedule (whose input is the value) continues. The result is the last
 /// output of the schedule.
+///
+/// - **Upstream**: `effect/Effect.repeat`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#repeat
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L16317
 pub fn[A, E, R, Out] repeat(
   effect : @Effect.Effect[A, E, R],
   policy : Schedule[Out, A, E, R],
@@ -293,6 +389,8 @@ pub fn[A, E, R, Out] repeat(
 /// Retry constructing `layer` whenever it fails with a typed error, according to
 /// `policy` (`Layer.retry`). Designed for pipelines:
 /// `db_layer |> @Schedule.retry_layer(@Schedule.Schedule::recurs(3))`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Schedule`.
 pub fn[ROut, E, RIn, Out] retry_layer(
   layer : @Effect.Layer[ROut, E, RIn],
   policy : Schedule[Out, E, E, RIn],

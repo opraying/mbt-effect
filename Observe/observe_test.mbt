@@ -67,19 +67,6 @@ test "Observe: Clock, Logger filtering, Tracer spans, and Metrics" {
 }
 
 ///|
-async test "Observe: TestClock advances 60s sleep deterministically without waiting" {
-  let sleep_eff : @Effect.Effect[Bool, @Effect.NoError, @Effect.NoEnv] = @Effect.gen(g => {
-      let fiber = @Effect.sleep("60 seconds").map(fn(_) { true }).fork().bind(g)
-      @Observe.test_clock_adjust(@Effect.seconds(30)).bind(g)
-      @Observe.test_clock_adjust("30 seconds").bind(g)
-      fiber.join().bind(g)
-    },
-  )
-  let done = sleep_eff.provide_layer(@Observe.test_clock_layer()) |> @Async.wait
-  assert_eq(done, true)
-}
-
-///|
 test "Observe: Eq and Debug derives on LogEntry, SpanSnapshot, and HistogramState" {
   let e1 : @Observe.LogEntry = {
     level: @Observe.Info,
@@ -159,4 +146,38 @@ test "Observe: PrometheusMetrics exposition format for Counter, Gauge, and Histo
   assert_true(plain.contains("latency_ms_sum 25"))
   assert_true(plain.contains("latency_ms_count 1"))
   assert_true(prefixed.contains("holt_http_requests_total 7"))
+}
+
+///|
+struct OtlpHttpOnly {
+  http : @Effect.Provided[@Http.HttpClient]
+}
+
+///|
+impl @Http.HasHttpClient for OtlpHttpOnly with fn http_client_cap(self) {
+  self.http
+}
+
+///|
+async test "Observe: Otlp JSON telemetry exporter layer builds over MoonBit HttpClient" {
+  let requests : Array[String] = []
+  let http = @Http.HttpClient::make(fn(req) {
+    requests.push(req.url())
+    Ok(@Http.HttpClientResponse::mock(req, status=200, body="{}"))
+  })
+  let http_layer : @Effect.Layer[OtlpHttpOnly, @Effect.NoError, @Effect.NoEnv] = @Http.layer(
+    http,
+  ).prove(fn(h) { OtlpHttpOnly::{ http: h, } })
+  let otlp : @Effect.Layer[@Effect.NoEnv, @Effect.NoError, @Effect.NoEnv] = @Observe.otlp_json_layer(
+    base_url="https://otel.example.test",
+    service_name="mbt-effect",
+    service_version="0.1.0",
+  ).provide(http_layer)
+
+  let traced : @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] = @Observe.log_info(
+      "booted",
+    ).map(fn(_) { "ok" })
+    |> @Observe.with_span("startup")
+  assert_eq(traced.provide_layer(otlp) |> @Async.wait, "ok")
+  assert_true(requests.length() > 0)
 }

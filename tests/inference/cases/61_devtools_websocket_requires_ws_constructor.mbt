@@ -6,5 +6,5 @@ fn missing_ws_for_devtools() -> @Effect.Layer[
   E1,
   @Effect.NoEnv,
 ] {
-  @Testing.devtools_websocket_layer(url="ws://127.0.0.1:34437")
+  @DevTools.devtools_websocket_layer(url="ws://127.0.0.1:34437")
 }

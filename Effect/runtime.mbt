@@ -12,6 +12,10 @@ pub type Runtime[R]
 
 ///|
 /// `ManagedRuntime.make(layer)`. Nothing is built yet.
+///
+/// - **Upstream**: `effect/ManagedRuntime.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ManagedRuntime#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ManagedRuntime.ts#L325
 pub fn[R, ER] ManagedRuntime::make(
   layer : Layer[R, ER, NoEnv],
 ) -> ManagedRuntime[R, ER] {
@@ -27,6 +31,8 @@ fn[X : Error] raise_it(x : X) -> Unit raise {
 ///|
 /// Run a synchronous effect, building the layer if needed. Raises the
 /// effect's failure or the layer's (`E | ER` is the open `Error`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, E : Error, R, ER : Error] ManagedRuntime::run_sync(
   self : ManagedRuntime[R, ER],
   effect : Effect[A, E, R],
@@ -42,6 +48,8 @@ pub fn[A, E : Error, R, ER : Error] ManagedRuntime::run_sync(
 
 ///|
 /// Release everything the layer acquired. As an effect.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[R, ER, E, R0] ManagedRuntime::dispose_effect(
   self : ManagedRuntime[R, ER],
 ) -> Effect[Unit, E, R0] {
@@ -52,6 +60,8 @@ pub fn[R, ER, E, R0] ManagedRuntime::dispose_effect(
 
 ///|
 /// Run a synchronous effect to its `Exit`: only `E` can be the failure.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, E, R] Runtime::run_sync_exit(
   self : Runtime[R],
   effect : Effect[A, E, R],
@@ -60,6 +70,7 @@ pub fn[A, E, R] Runtime::run_sync_exit(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, E : Error, R] Runtime::run_sync(
   self : Runtime[R],
   effect : Effect[A, E, R],
@@ -69,6 +80,8 @@ pub fn[A, E : Error, R] Runtime::run_sync(
 
 ///|
 /// Start the effect on a new fiber of the runtime and return at once.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, E, R] Runtime::run_fork(
   self : Runtime[R],
   effect : Effect[A, E, R],
@@ -80,6 +93,8 @@ pub fn[A, E, R] Runtime::run_fork(
 /// Build the layer as an effect. A build failure is the failure of this
 /// effect; the result is the same runtime, typed as built. (Awaited from a
 /// `moonbitlang/async` task by `@Async.ready`.)
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[R, ER, R0] ManagedRuntime::ready_effect(
   self : ManagedRuntime[R, ER],
 ) -> Effect[Runtime[R], ER, R0] {

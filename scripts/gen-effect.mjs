@@ -17,7 +17,7 @@
 // Usage:
 //   node scripts/gen-effect.mjs [--pkg Name]... [--check] [--dry-run]
 import { spawnSync } from "node:child_process"
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import {
@@ -56,6 +56,8 @@ const RESERVED_IDENT = new Set([
   "virtual", "override", "synchronized", "volatile", "transient", "debugger",
   "native", "become", "box", "macro", "dyn", "move", "operator",
   "constructor", "assert",
+  // MoonBit prelude builtins and future reserved words used/disallowed in code
+  "ignore", "lazy", "opaque", "rec", "inline", "readonly",
 ])
 
 const RESERVED_TYPE_NAMES = new Set([
@@ -72,14 +74,14 @@ const RESERVED_TYPE_NAMES = new Set([
 // service/type references never introduce circular dependencies.
 const PKG_LAYER = {
   Effect: 0,
-  Schedule: 1, State: 1, Socket: 1, Observe: 1, Interop: 1,
+  Schedule: 1, State: 1, Socket: 1, Interop: 1,
   Stream: 2, Atom: 2,
   Schema: 3, FileSystem: 3, Async: 3,
-  Data: 4, Path: 4, Process: 4, Encoding: 4, Config: 4, Testing: 4,
-  Persistence: 5, Http: 5, Sql: 5, Workflow: 5, EventLog: 5,
-  Rpc: 6, HttpApi: 6, Ai: 6, GraphQL: 6,
-  Mcp: 7, Cluster: 7, Providers: 7, Cli: 7, Crypto: 7,
-  Chat: 8, Net: 8, Workers: 8,
+  Data: 4, Path: 4, Process: 4, Encoding: 4, Config: 4,
+  Persistence: 5, Http: 5, Sql: 5, Workflow: 5, EventLog: 5, Providers: 5,
+  Observe: 6, Rpc: 6, HttpApi: 6, Ai: 6, GraphQL: 6,
+  Mcp: 7, Cluster: 7, Cli: 7, Crypto: 7, Testing: 7,
+  Chat: 8, Net: 8, Workers: 8, Jose: 8, DevTools: 8,
 }
 const canDependOn = (fromPkg, toPkg) =>
   fromPkg !== toPkg && (PKG_LAYER[toPkg] ?? 0) < (PKG_LAYER[fromPkg] ?? 9)
@@ -110,19 +112,37 @@ export const pascal = (s) => {
   return /^[A-Z]/.test(p) ? p : "T" + p
 }
 
+const GEN_MBT_OWNED_FILES = new Set([
+  "file_system.generated.mbt",
+  "file_system_ffi.generated.mbt",
+  "path.generated.mbt",
+  "path_ffi.generated.mbt",
+  "spawner.generated.mbt",
+  "spawner_ffi.generated.mbt",
+  "kvs.generated.mbt",
+  "kvs_ffi.generated.mbt",
+  "schemas.generated.mbt",
+])
+
 export function scanHandWrittenOverlay(pkgDir) {
   const types = new Set()
   const genericTypes = new Set()
+  const suberrors = new Set()
   const fns = new Set()
   const allTopFns = new Set()
   const traits = new Set()
-  if (!existsSync(pkgDir)) return { types, genericTypes, fns, allTopFns, traits }
+  const upstreamRefs = new Set()
+  if (!existsSync(pkgDir)) return { types, genericTypes, suberrors, fns, allTopFns, traits, upstreamRefs }
   for (const f of readdirSync(pkgDir)) {
-    if (!f.endsWith(".mbt") || f.endsWith("_test.mbt") || f.endsWith(".generated.mbt")) continue
+    if (!f.endsWith(".mbt") || f.endsWith("_test.mbt")) continue
+    if (f.endsWith(".generated.mbt") && !GEN_MBT_OWNED_FILES.has(f)) continue
     const src = readFileSync(join(pkgDir, f), "utf8")
     for (const m of src.matchAll(/^pub(?:\(all\))?\s+(?:type|struct|enum|suberror|typealias)\s+(\w+)(\s*\[)?/gm)) {
       types.add(m[1])
       if (m[2]) genericTypes.add(m[1])
+    }
+    for (const m of src.matchAll(/^pub(?:\(all\))?\s+suberror\s+(\w+)/gm)) {
+      suberrors.add(m[1])
     }
     for (const m of src.matchAll(/^pub(?:\(open\))?\s+trait\s+(\w+)/gm)) {
       traits.add(m[1])
@@ -133,8 +153,18 @@ export function scanHandWrittenOverlay(pkgDir) {
     for (const m of src.matchAll(/^(?:pub\s+)?(?:async\s+)?(?:extern\s+"js"\s+)?fn(?:\[[^\]]*\])?\s+(\w+)\s*\(/gm)) {
       allTopFns.add(m[1])
     }
+    // `curated.mbt` provides higher-level typed wrappers that delegate to generated fns;
+    // do not suppress codegen for upstream exports referenced there.
+    if (f !== "curated.mbt") {
+      for (const m of src.matchAll(/^\/\/\/\s*-\s*\*\*Upstream\*\*:\s*`([^`]+)`/gm)) {
+        upstreamRefs.add(m[1].trim())
+      }
+      for (const m of src.matchAll(/^#module\("([^"]+)"\)\s*\n(?:extern\s+"js"\s+fn\s+\w+\([^)]*\)\s*->\s*[^\n=]+=\s*"([^"]+)")/gm)) {
+        upstreamRefs.add(`${m[1]}.${m[2]}`)
+      }
+    }
   }
-  return { types, genericTypes, fns, allTopFns, traits }
+  return { types, genericTypes, suberrors, fns, allTopFns, traits, upstreamRefs }
 }
 
 function splitTop(str, sep = ",") {
@@ -202,9 +232,29 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       if (clean === pascal(pkgName) && emittedTypes.has(clean) && !isGenericHand) return clean
       clean = clean === pascal(pkgName) ? `${pascal(pkgName)}Handle` : `${pascal(pkgName)}${clean}`
     }
-    if (emittedTypes.has(clean) || Object.hasOwn(KNOWN_MBT_SERVICES, clean)) return clean
+    if (emittedTypes.has(clean) || localServices.has(clean) || Object.hasOwn(KNOWN_MBT_SERVICES, clean)) return clean
     if (!opaqueTypes.has(clean)) opaqueTypes.set(clean, doc)
     return clean
+  }
+
+  const localServices = new Map()
+  for (const modSpec of moduleSpecs) {
+    const mod = ir.modules[modSpec]
+    if (!mod) continue
+    const modShort = pascal(modSpec.split("/").pop())
+    for (const exp of mod.exports) {
+      if (exp.kind !== "service") continue
+      let svcName = pascal(exp.name === "Service" ? modShort : exp.name)
+      if (RESERVED_TYPE_NAMES.has(svcName) && !(svcName === pascal(pkgName) && emittedTypes.has(svcName))) {
+        svcName = svcName === pascal(pkgName) ? `${pascal(pkgName)}Service` : `${pascal(pkgName)}${svcName}`
+      }
+      if (emittedTypes.has(svcName) || Object.hasOwn(KNOWN_MBT_SERVICES, svcName)) continue
+      localServices.set(svcName, {
+        type: svcName,
+        trait: `Has${svcName}`,
+        cap: `${snake(svcName)}_cap`,
+      })
+    }
   }
 
   const refService = (svcName) => {
@@ -239,7 +289,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     if (s === "void" || s === "undefined" || s === "never") return { mbt: "Unit" }
     if (s === "number") return { mbt: pos === "in" ? "Int32" : "Double" }
     if (s === "bigint") return { mbt: "Int64" }
-    if (s === "Uint8Array") return { mbt: "Bytes" }
+    if (s === "Uint8Array" || s.startsWith("Uint8Array<")) return { mbt: "Bytes" }
     if (s === "Date") {
       if (pkgName === "Data") return { mbt: "Utc" }
       if (canDependOn(pkgName, "Data")) return { mbt: "@Data.Utc" }
@@ -477,7 +527,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     return { mbtROut, reqs, reqConstraint, capLines, mbtErr, hasFixedErr }
   }
 
-  const usedFnNames = new Set([...emittedFns])
+  const usedFnNames = new Set([...emittedFns, ...(handOverlay.allTopFns ?? [])])
   const usedFfiNames = new Set([...(handOverlay.allTopFns ?? [])])
   const allocFfiName = (base) => {
     let cand = base
@@ -514,80 +564,140 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     return finalName
   }
 
+  const formatDocLines = ({ docBody, doc, upstream, tsSig, apiUrl, sourceUrl }) => {
+    const lines = []
+    const body = docBody?.length ? docBody : doc ? [doc] : []
+    for (const l of body) {
+      lines.push(l ? `/// ${l}` : "///")
+    }
+    if (body.length > 0) lines.push("///")
+    lines.push(`/// - **Upstream**: \`${upstream}\``)
+    if (tsSig) lines.push(`/// - **TS Signature**: \`${tsSig}\``)
+    if (apiUrl) lines.push(`/// - **API Docs**: ${apiUrl}`)
+    if (sourceUrl) lines.push(`/// - **Source**: ${sourceUrl}`)
+    return lines.join("\n")
+  }
+
   const ffiBlocks = []
-  const pubBlocks = []
+  const moduleFiles = []
+  const usedModStems = new Set([
+    "ffi",
+    "types",
+    "schemas",
+    ...[...GEN_MBT_OWNED_FILES].map((f) => f.replace(/\.generated\.mbt$/, "")),
+  ])
+  let totalPubDecls = 0
 
   for (const modSpec of moduleSpecs) {
     const mod = ir.modules[modSpec]
     if (!mod) continue
     const modShort = pascal(modSpec.split("/").pop())
-
-    for (const exp of mod.exports) {
-      if (exp.kind !== "service") continue
-      let svcName = pascal(exp.name === "Service" ? modShort : exp.name)
-      if (RESERVED_TYPE_NAMES.has(svcName) && !(svcName === pascal(pkgName) && emittedTypes.has(svcName))) {
-        svcName = svcName === pascal(pkgName) ? `${pascal(pkgName)}Service` : `${pascal(pkgName)}${svcName}`
-      }
-      if (emittedTypes.has(svcName) || Object.hasOwn(KNOWN_MBT_SERVICES, svcName)) continue
-      const key = exp.serviceKey || `${modSpec}/${exp.name}`
-      emittedTypes.add(svcName)
-      const capName = `${snake(svcName)}_cap`
-      const traitName = `Has${svcName}`
-      const accName = ident(svcName)
-
-      pubBlocks.push(`/// \`${exp.name}\` service from \`${modSpec}\`${exp.doc ? `: ${exp.doc}` : "."}\n#external\npub type ${svcName}`)
-      pubBlocks.push(`pub impl ${effPfx}ServiceTag for ${svcName} with fn service_id() {\n  "${key}"\n}`)
-      pubBlocks.push(`pub extend ${svcName} with ${effPfx}ServiceTag::{service_id}`)
-      if (!emittedTraits.has(traitName)) {
-        emittedTraits.add(traitName)
-        pubBlocks.push(`pub(open) trait ${traitName} {\n  fn ${capName}(Self) -> ${effPfx}Provided[${svcName}]\n}`)
-        pubBlocks.push(`pub impl ${traitName} for ${effPfx}Provided[${svcName}] with fn ${capName}(self) {\n  self\n}`)
-        if (pkgName === "Effect") {
-          pubBlocks.push(`pub extend Provided with ${traitName}::{${capName}}`)
-        }
-      }
-      if (!usedFnNames.has(accName)) {
-        usedFnNames.add(accName)
-        pubBlocks.push(`/// Retrieve \`${svcName}\` from the Effect environment.\npub fn[E, R : ${traitName}] ${accName}() -> ${effPfx}Effect[${svcName}, E, R] {\n  let _cap : (R) -> ${effPfx}Provided[${svcName}] = ${traitName}::${capName}\n  ignore(_cap)\n  ${effPfx}service(${traitName}::${capName})\n}`)
-      }
-
-      for (const m of exp.methods ?? []) {
-        if (m.kind !== "method") continue
-        const mName = ident(m.name)
-        const methodKey = `${svcName}::${mName}`
-        if (usedFnNames.has(methodKey)) continue
-        const bp = buildParams(m.params, `${svcName}${pascal(m.name)}`)
-        if (!bp) continue
-        const { mbtParams, ffiParams, jsArgNames, callExprs, durTparams } = bp
-        const ffiName = allocFfiName(`ffi_svc_${snake(svcName)}_${mName}`)
-        const allMbtParams = [`self : ${svcName}`, ...mbtParams]
-        const allFfiParams = [`self_ : @ffi.Js`, ...ffiParams]
-        const allJsArgs = ["self_", ...jsArgNames]
-        const allCalls = [`@ffi.js(self)`, ...callExprs]
-
-        usedFnNames.add(methodKey)
-        ffiBlocks.push(`extern "js" fn ${ffiName}(${allFfiParams.join(", ")}) -> @ffi.Js =\n  #| (${allJsArgs.join(", ")}) => self_.${m.name}(${jsArgNames.join(", ")})`)
-        if (m.returnShape?.kind === "effect") {
-          const retAMapped = mapType(m.returnShape.a ?? "unknown", "out", `${svcName}${pascal(m.name)}Result`) ?? mapUnknown(`${svcName}Result`)
-          const { reqConstraint, capLines } = collectReqs(m.returnShape.r, "R")
-          const tparams = ["E", reqConstraint, ...durTparams]
-          const rawEff = `${ffiName}(${allCalls.join(", ")})`
-          const wrappedEff = retAMapped.needsConversion
-            ? `@ffi.ffi_map(${rawEff}, fn(_ev) { let _ec : ${retAMapped.mbt} = ${fromJsExpr("_ev", retAMapped)}; @ffi.js(_ec) })`
-            : rawEff
-          pubBlocks.push(`/// \`${svcName}.${m.name}\`${m.doc ? `: ${m.doc}` : "."}\npub fn[${tparams.join(", ")}] ${methodKey}(${allMbtParams.join(", ")}) -> ${effPfx}Effect[${retAMapped.mbt}, E, R] {\n${capLines}  ${effPfx}unsafe_from_js(${wrappedEff})\n}`)
-        } else {
-          const retMapped = mapType(m.returnType ?? "void", "out", `${svcName}${pascal(m.name)}Out`) ?? mapUnknown(`${svcName}Out`)
-          const tp = durTparams.length ? `[${durTparams.join(", ")}]` : ""
-          const bodyCall = fromJsExpr(`${ffiName}(${allCalls.join(", ")})`, retMapped)
-          pubBlocks.push(`/// \`${svcName}.${m.name}\`${m.doc ? `: ${m.doc}` : "."}\npub fn${tp} ${methodKey}(${allMbtParams.join(", ")}) -> ${retMapped.mbt} {\n  ${bodyCall}\n}`)
-        }
-      }
-    }
+    const pubBlocks = []
 
     for (const exp of mod.exports) {
       if (exp.name === "TypeId" || exp.name.endsWith("TypeId")) continue
-      if (exp.kind === "service" || exp.kind === "reference" || exp.kind === "value") continue
+      const upstreamRef = `${modSpec}.${exp.name}`
+      if (handOverlay.upstreamRefs?.has(upstreamRef)) continue
+
+      if (exp.kind === "service") {
+        let svcName = pascal(exp.name === "Service" ? modShort : exp.name)
+        if (RESERVED_TYPE_NAMES.has(svcName) && !(svcName === pascal(pkgName) && emittedTypes.has(svcName))) {
+          svcName = svcName === pascal(pkgName) ? `${pascal(pkgName)}Service` : `${pascal(pkgName)}${svcName}`
+        }
+        if (emittedTypes.has(svcName) || Object.hasOwn(KNOWN_MBT_SERVICES, svcName)) continue
+        const key = exp.serviceKey || `${modSpec}/${exp.name}`
+        emittedTypes.add(svcName)
+        const capName = `${snake(svcName)}_cap`
+        const traitName = `Has${svcName}`
+        const accName = ident(svcName)
+
+        const svcDoc = formatDocLines({
+          docBody: exp.docBody,
+          doc: exp.doc || `\`${exp.name}\` service from \`${modSpec}\`.`,
+          upstream: upstreamRef,
+          tsSig: exp.tsSig,
+          apiUrl: exp.apiUrl,
+          sourceUrl: exp.sourceUrl,
+        })
+        pubBlocks.push(`${svcDoc}\n#external\npub type ${svcName}`)
+        pubBlocks.push(`pub impl ${effPfx}ServiceTag for ${svcName} with fn service_id() {\n  "${key}"\n}`)
+        pubBlocks.push(`pub extend ${svcName} with ${effPfx}ServiceTag::{service_id}`)
+        if (!emittedTraits.has(traitName)) {
+          emittedTraits.add(traitName)
+          pubBlocks.push(`pub(open) trait ${traitName} {\n  fn ${capName}(Self) -> ${effPfx}Provided[${svcName}]\n}`)
+          pubBlocks.push(`pub impl ${traitName} for ${effPfx}Provided[${svcName}] with fn ${capName}(self) {\n  self\n}`)
+          if (pkgName === "Effect") {
+            pubBlocks.push(`pub extend Provided with ${traitName}::{${capName}}`)
+          }
+        }
+        if (!usedFnNames.has(accName)) {
+          usedFnNames.add(accName)
+          const getDoc = formatDocLines({
+            docBody: [],
+            doc: `Retrieve \`${svcName}\` from the Effect environment.`,
+            upstream: upstreamRef,
+            tsSig: exp.tsSig,
+            apiUrl: exp.apiUrl,
+            sourceUrl: exp.sourceUrl,
+          })
+          pubBlocks.push(`${getDoc}\npub fn[E, R : ${traitName}] ${accName}() -> ${effPfx}Effect[${svcName}, E, R] {\n  let _cap : (R) -> ${effPfx}Provided[${svcName}] = ${traitName}::${capName}\n  ignore(_cap)\n  ${effPfx}service(${traitName}::${capName})\n}`)
+        }
+
+        for (const m of exp.methods ?? []) {
+          if (m.kind !== "method") continue
+          const mUpRef = `${upstreamRef}.${m.name}`
+          if (handOverlay.upstreamRefs?.has(mUpRef)) continue
+          const mName = ident(m.name)
+          const methodKey = `${svcName}::${mName}`
+          if (usedFnNames.has(methodKey)) continue
+          const bp = buildParams(m.params, `${svcName}${pascal(m.name)}`)
+          if (!bp) continue
+          const { mbtParams, ffiParams, jsArgNames, callExprs, durTparams } = bp
+          const ffiName = allocFfiName(`ffi_svc_${snake(svcName)}_${mName}`)
+          const allMbtParams = [`self : ${svcName}`, ...mbtParams]
+          const allFfiParams = [`self_ : @ffi.Js`, ...ffiParams]
+          const allJsArgs = ["self_", ...jsArgNames]
+          const allCalls = [`@ffi.js(self)`, ...callExprs]
+          const mDoc = formatDocLines({
+            docBody: m.docBody,
+            doc: m.doc,
+            upstream: mUpRef,
+            tsSig: m.tsSig,
+            apiUrl: exp.apiUrl,
+            sourceUrl: mod.sourceBaseUrl && m.sourceLine ? `${mod.sourceBaseUrl}#L${m.sourceLine}` : exp.sourceUrl,
+          })
+
+          usedFnNames.add(methodKey)
+          ffiBlocks.push(`extern "js" fn ${ffiName}(${allFfiParams.join(", ")}) -> @ffi.Js =\n  #| (${allJsArgs.join(", ")}) => self_.${m.name}(${jsArgNames.join(", ")})`)
+          if (m.returnShape?.kind === "effect") {
+            const retAMapped = mapType(m.returnShape.a ?? "unknown", "out", `${svcName}${pascal(m.name)}Result`) ?? mapUnknown(`${svcName}Result`)
+            const { reqConstraint, capLines } = collectReqs(m.returnShape.r, "R")
+            const tparams = ["E", reqConstraint, ...durTparams]
+            const rawEff = `${ffiName}(${allCalls.join(", ")})`
+            const wrappedEff = retAMapped.needsConversion
+              ? `@ffi.ffi_map(${rawEff}, fn(_ev) { let _ec : ${retAMapped.mbt} = ${fromJsExpr("_ev", retAMapped)}; @ffi.js(_ec) })`
+              : rawEff
+            pubBlocks.push(`${mDoc}\npub fn[${tparams.join(", ")}] ${methodKey}(${allMbtParams.join(", ")}) -> ${effPfx}Effect[${retAMapped.mbt}, E, R] {\n${capLines}  ${effPfx}unsafe_from_js(${wrappedEff})\n}`)
+          } else {
+            const retMapped = mapType(m.returnType ?? "void", "out", `${svcName}${pascal(m.name)}Out`) ?? mapUnknown(`${svcName}Out`)
+            const tp = durTparams.length ? `[${durTparams.join(", ")}]` : ""
+            const bodyCall = fromJsExpr(`${ffiName}(${allCalls.join(", ")})`, retMapped)
+            pubBlocks.push(`${mDoc}\npub fn${tp} ${methodKey}(${allMbtParams.join(", ")}) -> ${retMapped.mbt} {\n  ${bodyCall}\n}`)
+          }
+        }
+        continue
+      }
+
+      if (exp.kind === "reference" || exp.kind === "value") continue
+
+      const expDoc = formatDocLines({
+        docBody: exp.docBody,
+        doc: exp.doc,
+        upstream: upstreamRef,
+        tsSig: exp.tsSig,
+        apiUrl: exp.apiUrl,
+        sourceUrl: exp.sourceUrl,
+      })
 
       if (exp.kind === "layer") {
         const fnName = allocFnName(modSpec, exp.name)
@@ -598,7 +708,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           meta.reqConstraint,
         ]
         ffiBlocks.push(`extern "js" fn ${ffiName}() -> @ffi.Js =\n  #| () => import("${modSpec}").then((m) => m.${exp.name})`)
-        pubBlocks.push(`/// \`${modSpec}.${exp.name}\`${exp.doc ? `: ${exp.doc}` : "."}\npub fn[${tparams.join(", ")}] ${fnName}() -> ${effPfx}Layer[${meta.mbtROut}, ${meta.mbtErr}, RIn] {\n${meta.capLines}  ${effPfx}Layer::unsafe_from_promise(${ffiName})\n}`)
+        pubBlocks.push(`${expDoc}\npub fn[${tparams.join(", ")}] ${fnName}() -> ${effPfx}Layer[${meta.mbtROut}, ${meta.mbtErr}, RIn] {\n${meta.capLines}  ${effPfx}Layer::unsafe_from_promise(${ffiName})\n}`)
         continue
       }
 
@@ -618,10 +728,10 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         if (isAtEffectPkg) {
           const loaderFfi = `${ffiName}_load`
           ffiBlocks.push(`extern "js" fn ${loaderFfi}(${ffiParams.join(", ")}) -> @ffi.Js =\n  #| (${jsArgNames.join(", ")}) => import("${modSpec}").then((m) => m.${exp.name}(${jsArgNames.join(", ")}))`)
-          pubBlocks.push(`/// \`${modSpec}.${exp.name}\`${exp.doc ? `: ${exp.doc}` : "."}\npub fn[${tparams.join(", ")}] ${fnName}(${mbtParams.join(", ")}) -> ${effPfx}Layer[${meta.mbtROut}, ${meta.mbtErr}, RIn] {\n${meta.capLines}  ${effPfx}Layer::unsafe_from_promise(fn() { ${loaderFfi}(${callExprs.join(", ")}) })\n}`)
+          pubBlocks.push(`${expDoc}\npub fn[${tparams.join(", ")}] ${fnName}(${mbtParams.join(", ")}) -> ${effPfx}Layer[${meta.mbtROut}, ${meta.mbtErr}, RIn] {\n${meta.capLines}  ${effPfx}Layer::unsafe_from_promise(fn() { ${loaderFfi}(${callExprs.join(", ")}) })\n}`)
         } else {
           ffiBlocks.push(`#module("${modSpec}")\nextern "js" fn ${ffiName}(${ffiParams.join(", ")}) -> @ffi.Js = "${exp.name}"`)
-          pubBlocks.push(`/// \`${modSpec}.${exp.name}\`${exp.doc ? `: ${exp.doc}` : "."}\npub fn[${tparams.join(", ")}] ${fnName}(${mbtParams.join(", ")}) -> ${effPfx}Layer[${meta.mbtROut}, ${meta.mbtErr}, RIn] {\n${meta.capLines}  ${effPfx}unsafe_layer_from_js(${ffiName}(${callExprs.join(", ")}))\n}`)
+          pubBlocks.push(`${expDoc}\npub fn[${tparams.join(", ")}] ${fnName}(${mbtParams.join(", ")}) -> ${effPfx}Layer[${meta.mbtROut}, ${meta.mbtErr}, RIn] {\n${meta.capLines}  ${effPfx}unsafe_layer_from_js(${ffiName}(${callExprs.join(", ")}))\n}`)
         }
       } else if (exp.kind === "fn" && exp.returnShape?.kind === "effect") {
         const bp = buildParams(exp.params, modShort)
@@ -639,14 +749,14 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           const wrappedEff = retAMapped.needsConversion
             ? `@ffi.ffi_map(${rawEff}, fn(_ev) { let _ec : ${retAMapped.mbt} = ${fromJsExpr("_ev", retAMapped)}; @ffi.js(_ec) })`
             : rawEff
-          pubBlocks.push(`/// \`${modSpec}.${exp.name}\`${exp.doc ? `: ${exp.doc}` : "."}\npub fn[${tparams.join(", ")}] ${fnName}(${mbtParams.join(", ")}) -> ${effPfx}Effect[${retAMapped.mbt}, E, R] {\n${capLines}  ${effPfx}unsafe_from_js(${wrappedEff})\n}`)
+          pubBlocks.push(`${expDoc}\npub fn[${tparams.join(", ")}] ${fnName}(${mbtParams.join(", ")}) -> ${effPfx}Effect[${retAMapped.mbt}, E, R] {\n${capLines}  ${effPfx}unsafe_from_js(${wrappedEff})\n}`)
         } else {
           ffiBlocks.push(`#module("${modSpec}")\nextern "js" fn ${ffiName}(${ffiParams.join(", ")}) -> @ffi.Js = "${exp.name}"`)
           const rawEff = `${ffiName}(${callExprs.join(", ")})`
           const wrappedEff = retAMapped.needsConversion
             ? `@ffi.ffi_map(${rawEff}, fn(_ev) { let _ec : ${retAMapped.mbt} = ${fromJsExpr("_ev", retAMapped)}; @ffi.js(_ec) })`
             : rawEff
-          pubBlocks.push(`/// \`${modSpec}.${exp.name}\`${exp.doc ? `: ${exp.doc}` : "."}\npub fn[${tparams.join(", ")}] ${fnName}(${mbtParams.join(", ")}) -> ${effPfx}Effect[${retAMapped.mbt}, E, R] {\n${capLines}  ${effPfx}unsafe_from_js(${wrappedEff})\n}`)
+          pubBlocks.push(`${expDoc}\npub fn[${tparams.join(", ")}] ${fnName}(${mbtParams.join(", ")}) -> ${effPfx}Effect[${retAMapped.mbt}, E, R] {\n${capLines}  ${effPfx}unsafe_from_js(${wrappedEff})\n}`)
         }
       } else if (exp.kind === "fn") {
         const bp = buildParams(exp.params, modShort)
@@ -664,39 +774,88 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           const wrappedEff = retMapped.needsConversion
             ? `@ffi.ffi_map(${rawEff}, fn(_ev) { let _ec : ${retMapped.mbt} = ${fromJsExpr("_ev", retMapped)}; @ffi.js(_ec) })`
             : rawEff
-          pubBlocks.push(`/// \`${modSpec}.${exp.name}\`${exp.doc ? `: ${exp.doc}` : "."}\npub fn[${tparams.join(", ")}] ${fnName}(${mbtParams.join(", ")}) -> ${effPfx}Effect[${retMapped.mbt}, E, R] {\n  ${effPfx}unsafe_from_js(${wrappedEff})\n}`)
+          pubBlocks.push(`${expDoc}\npub fn[${tparams.join(", ")}] ${fnName}(${mbtParams.join(", ")}) -> ${effPfx}Effect[${retMapped.mbt}, E, R] {\n  ${effPfx}unsafe_from_js(${wrappedEff})\n}`)
+        } else if (
+          retMapped.isEffectResult &&
+          handOverlay.suberrors?.has(retMapped.errMapped?.mbt) &&
+          handOverlay.allTopFns?.has("decode_effect_result") &&
+          !retMapped.okMapped?.needsConversion
+        ) {
+          const tp = durTparams.length ? `[${durTparams.join(", ")}]` : ""
+          ffiBlocks.push(`#module("${modSpec}")\nextern "js" fn ${ffiName}(${ffiParams.join(", ")}) -> @ffi.Js = "${exp.name}"`)
+          pubBlocks.push(`${expDoc}\npub fn${tp} ${fnName}(${mbtParams.join(", ")}) -> ${retMapped.okMapped.mbt} raise ${retMapped.errMapped.mbt} {\n  decode_effect_result(${ffiName}(${callExprs.join(", ")}))\n}`)
         } else {
           const tp = durTparams.length ? `[${durTparams.join(", ")}]` : ""
           ffiBlocks.push(`#module("${modSpec}")\nextern "js" fn ${ffiName}(${ffiParams.join(", ")}) -> @ffi.Js = "${exp.name}"`)
           const bodyCall = fromJsExpr(`${ffiName}(${callExprs.join(", ")})`, retMapped)
-          pubBlocks.push(`/// \`${modSpec}.${exp.name}\`${exp.doc ? `: ${exp.doc}` : "."}\npub fn${tp} ${fnName}(${mbtParams.join(", ")}) -> ${retMapped.mbt} {\n  ${bodyCall}\n}`)
+          pubBlocks.push(`${expDoc}\npub fn${tp} ${fnName}(${mbtParams.join(", ")}) -> ${retMapped.mbt} {\n  ${bodyCall}\n}`)
         }
       }
     }
+
+    if (pubBlocks.length > 0) {
+      const segs = modSpec === mod.pkgName ? ["index"] : modSpec.split("/").slice(mod.pkgName === "effect" ? 1 : 2)
+      let stem = snake(segs[segs.length - 1] || "index")
+      if (usedModStems.has(stem)) {
+        stem = segs.length > 1 ? `${snake(segs[segs.length - 2])}_${stem}` : `${stem}_module`
+      }
+      let finalStem = stem
+      let n = 2
+      while (usedModStems.has(finalStem)) finalStem = `${stem}_${n++}`
+      usedModStems.add(finalStem)
+
+      const modLines = [
+        `// Generated by scripts/gen-effect.mjs from tsrs semantic IR (\`${modSpec}\`) for ${pkgName}. Do not edit.`,
+        "",
+      ]
+      for (const b of pubBlocks) modLines.push(`///|\n${b}\n`)
+      moduleFiles.push({
+        fileName: `${finalStem}.generated.mbt`,
+        modSpec,
+        text: modLines.join("\n"),
+        fnCount: pubBlocks.length,
+      })
+      totalPubDecls += pubBlocks.length
+    }
   }
 
-  const headerLines = [
-    `// Generated by scripts/gen-effect.mjs from tsrs semantic IR for ${pkgName}. Do not edit.`,
-    "",
-  ]
-  for (const [hName, doc] of [...opaqueTypes.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
-    headerLines.push(`///|\n${doc ? `/// ${doc}\n` : ""}#external\npub type ${hName}\n`)
+  const files = {}
+  if (opaqueTypes.size > 0) {
+    const typeLines = [
+      `// Generated auxiliary opaque types by scripts/gen-effect.mjs for ${pkgName}. Do not edit.`,
+      "",
+    ]
+    for (const [hName, doc] of [...opaqueTypes.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+      const tDoc = doc ? `/// ${doc}\n///\n/// - **Extension**: Generated opaque handle for \`${pkgName}\`.\n` : `/// - **Extension**: Generated opaque handle for \`${pkgName}\`.\n`
+      typeLines.push(`///|\n${tDoc}#external\npub type ${hName}\n`)
+    }
+    files["types.generated.mbt"] = typeLines.join("\n")
   }
-  for (const b of ffiBlocks) headerLines.push(`///|\n${b}\n`)
-  for (const b of pubBlocks) headerLines.push(`///|\n${b}\n`)
+  if (ffiBlocks.length > 0) {
+    const ffiLines = [
+      `// Generated FFI declarations by scripts/gen-effect.mjs for ${pkgName}. Do not edit.`,
+      "",
+    ]
+    for (const b of ffiBlocks) ffiLines.push(`///|\n${b}\n`)
+    files["ffi.generated.mbt"] = ffiLines.join("\n")
+  }
+  for (const mf of moduleFiles) {
+    files[mf.fileName] = mf.text
+  }
 
-  const text = headerLines.join("\n")
+  const allText = Object.values(files).join("\n")
   const neededImports = new Set()
-  if (/@ffi\./.test(text)) neededImports.add("opraying/effect/internal/ffi")
-  for (const m of text.matchAll(/@([A-Z][A-Za-z0-9]*)\./g)) {
+  if (/@ffi\./.test(allText)) neededImports.add("opraying/effect/internal/ffi")
+  for (const m of allText.matchAll(/@([A-Z][A-Za-z0-9]*)\./g)) {
     if (m[1] !== pkgName) neededImports.add(`opraying/effect/${m[1]}`)
   }
 
   return {
-    text,
+    files,
     extraImports: [...neededImports].sort(),
     opaqueCount: opaqueTypes.size,
-    fnCount: pubBlocks.length,
+    fnCount: totalPubDecls,
+    moduleFileCount: moduleFiles.length,
   }
 }
 
@@ -737,6 +896,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const targets = requestedPkgs.length > 0 ? requestedPkgs : [...byPkg.keys()].sort()
   const pendingFiles = {}
   const targetMeta = {}
+  const expectedByPkg = {}
 
   for (const pkgName of targets) {
     const info = byPkg.get(pkgName)
@@ -749,9 +909,14 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       handOverlay: hand,
       isAtEffectPkg: info.isAtEffectPkg,
     })
-    const outPath = join(pkgName, `${snake(pkgName)}.generated.mbt`)
-    pendingFiles[outPath] = res.text
-    targetMeta[outPath] = { pkgName, extraImports: res.extraImports, res }
+    expectedByPkg[pkgName] = new Set()
+    for (const [fileName, fileText] of Object.entries(res.files)) {
+      const outPath = join(pkgName, fileName)
+      pendingFiles[outPath] = fileText
+      expectedByPkg[pkgName].add(fileName)
+      targetMeta[outPath] = { pkgName, fileName, extraImports: res.extraImports, res }
+    }
+    targetMeta[pkgName] = { pkgName, extraImports: res.extraImports, res }
   }
 
   if (Object.keys(pendingFiles).length === 0) {
@@ -762,8 +927,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const formatted = formatWithMoonfmt(pendingFiles)
   let stale = 0
   let written = 0
+  const pkgMoonUpdated = new Set()
+
   for (const [outPath, content] of Object.entries(formatted)) {
-    const { pkgName, extraImports, res } = targetMeta[outPath]
+    const { pkgName, extraImports } = targetMeta[outPath]
     if (checkMode) {
       const cur = existsSync(outPath) ? readFileSync(outPath, "utf8") : ""
       if (cur !== content) {
@@ -772,24 +939,27 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       }
     } else if (!dryRun) {
       mkdirSync(pkgName, { recursive: true })
-      const moonPkgPath = join(pkgName, "moon.pkg")
-      if (!existsSync(moonPkgPath)) {
-        const imps = new Set(["opraying/effect/internal/ffi", ...(pkgName === "Effect" ? [] : ["opraying/effect/Effect"]), ...extraImports])
-        const sorted = [...imps].sort()
-        writeFileSync(
-          moonPkgPath,
-          `// Binding package ${pkgName} generated from tsrs semantic IR.\n\nimport {\n${sorted.map((i) => `  "${i}",`).join("\n")}\n}\n\nsupported_targets = "js"\n`,
-        )
-      } else if (extraImports.length > 0) {
-        const curPkg = readFileSync(moonPkgPath, "utf8")
-        const mImp = /^([\s\S]*?\bimport\s*\{)([\s\S]*?)(\n\})([\s\S]*)$/m.exec(curPkg)
-        if (mImp && !mImp[1].includes('for "test"') && !/^\s*for\s+"test"/.test(mImp[4])) {
-          const existing = new Set([...mImp[2].matchAll(/"([^"]+)"/g)].map((m) => m[1]))
-          const missing = extraImports.filter((imp) => !existing.has(imp) && imp !== `opraying/effect/${pkgName}`)
-          if (missing.length > 0) {
-            const added = missing.map((imp) => `  "${imp}",`).join("\n")
-            const body = mImp[2].endsWith("\n") ? `${mImp[2]}${added}` : `${mImp[2]}\n${added}`
-            writeFileSync(moonPkgPath, `${mImp[1]}${body}${mImp[3]}${mImp[4]}`)
+      if (!pkgMoonUpdated.has(pkgName)) {
+        pkgMoonUpdated.add(pkgName)
+        const moonPkgPath = join(pkgName, "moon.pkg")
+        if (!existsSync(moonPkgPath)) {
+          const imps = new Set(["opraying/effect/internal/ffi", ...(pkgName === "Effect" ? [] : ["opraying/effect/Effect"]), ...extraImports])
+          const sorted = [...imps].sort()
+          writeFileSync(
+            moonPkgPath,
+            `// Binding package ${pkgName} generated from tsrs semantic IR.\n\nimport {\n${sorted.map((i) => `  "${i}",`).join("\n")}\n}\n\nsupported_targets = "js"\n`,
+          )
+        } else if (extraImports.length > 0) {
+          const curPkg = readFileSync(moonPkgPath, "utf8")
+          const mImp = /^([\s\S]*?\bimport\s*\{)([\s\S]*?)(\n\})([\s\S]*)$/m.exec(curPkg)
+          if (mImp && !mImp[1].includes('for "test"') && !/^\s*for\s+"test"/.test(mImp[4])) {
+            const existing = new Set([...mImp[2].matchAll(/"([^"]+)"/g)].map((m) => m[1]))
+            const missing = extraImports.filter((imp) => !existing.has(imp) && imp !== `opraying/effect/${pkgName}`)
+            if (missing.length > 0) {
+              const added = missing.map((imp) => `  "${imp}",`).join("\n")
+              const body = mImp[2].endsWith("\n") ? `${mImp[2]}${added}` : `${mImp[2]}\n${added}`
+              writeFileSync(moonPkgPath, `${mImp[1]}${body}${mImp[3]}${mImp[4]}`)
+            }
           }
         }
       }
@@ -798,13 +968,35 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         writeFileSync(outPath, content)
         written++
       }
-      console.log(`gen-effect: ${outPath} (${res.opaqueCount} opaque types, ${res.fnCount} decls)`)
     }
   }
+
+  for (const pkgName of Object.keys(expectedByPkg)) {
+    if (!existsSync(pkgName)) continue
+    const expectedSet = expectedByPkg[pkgName]
+    for (const f of readdirSync(pkgName)) {
+      if (!f.endsWith(".generated.mbt") || GEN_MBT_OWNED_FILES.has(f)) continue
+      if (!expectedSet.has(f)) {
+        const stalePath = join(pkgName, f)
+        if (checkMode) {
+          console.error(`gen-effect: stale generated file ${stalePath}`)
+          stale++
+        } else if (!dryRun) {
+          unlinkSync(stalePath)
+          written++
+        }
+      }
+    }
+    const { res } = targetMeta[pkgName]
+    if (!checkMode && !dryRun) {
+      console.log(`gen-effect: ${pkgName} (${res.moduleFileCount} module file(s), ${res.opaqueCount} opaque types, ${res.fnCount} decls)`)
+    }
+  }
+
   if (checkMode) {
     if (stale > 0) process.exit(1)
     console.log(`gen-effect: all ${Object.keys(formatted).length} generated file(s) up to date`)
   } else {
-    console.log(`gen-effect: processed ${Object.keys(formatted).length} file(s) (${written} updated)`)
+    console.log(`gen-effect: processed ${Object.keys(formatted).length} file(s) (${written} written/cleaned)`)
   }
 }

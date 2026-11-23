@@ -7,6 +7,8 @@ import {
   "opraying/effect/Stream",
   "opraying/effect/Schema",
   "opraying/effect/Http",
+  "opraying/effect/Providers",
+  "opraying/effect/Socket",
 }
 
 supported_targets = "js"

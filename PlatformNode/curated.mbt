@@ -85,6 +85,10 @@ pub extend NodeAppServices with @Http.HasHttpClient::{http_client_cap}
 ///|
 /// Typed wrapper around `@effect/platform-node/NodeServices.layer` (`services_layer`),
 /// providing `FileSystem`, `Path`, `ChildProcessSpawner`, `Stdio`, and `Terminal`.
+///
+/// - **Upstream**: `@effect/platform-node/NodeServices.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeServices#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeServices.ts#L42
 pub fn[E, RIn] node_services_layer() -> @Effect.Layer[
   @Providers.PlatformServices,
   E,
@@ -96,6 +100,8 @@ pub fn[E, RIn] node_services_layer() -> @Effect.Layer[
 
 ///|
 /// Combined `FileSystem` + `Path` layer backed by Node APIs.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/PlatformNode`.
 pub fn[E, RIn] fs_path_layer() -> @Effect.Layer[FsPathEnv, E, RIn] {
   file_system_layer().merge2(path_layer(), fn(fs, path) {
     FsPathEnv::{ fs, path, }
@@ -104,6 +110,8 @@ pub fn[E, RIn] fs_path_layer() -> @Effect.Layer[FsPathEnv, E, RIn] {
 
 ///|
 /// Default Node `HttpClient` layer (fetch-backed, wrapping `http_client_layer_fetch`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/PlatformNode`.
 pub fn[E, RIn] http_client_layer() -> @Effect.Layer[
   @Effect.Provided[@Http.HttpClient],
   E,
@@ -115,6 +123,8 @@ pub fn[E, RIn] http_client_layer() -> @Effect.Layer[
 ///|
 /// Typed wrapper around `@effect/platform-node/NodeCrypto.layer` (`crypto_layer`),
 /// providing `Digest`, `Mac`, `Aead`, `Signature`, and `SecureRandom`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/PlatformNode`.
 pub fn[E, RIn] crypto_services_layer() -> @Effect.Layer[
   @Crypto.CryptoServices,
   E,
@@ -126,6 +136,8 @@ pub fn[E, RIn] crypto_services_layer() -> @Effect.Layer[
 
 ///|
 /// Full Node application bundle providing `PlatformServices` and `HttpClient`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/PlatformNode`.
 pub fn[E, RIn] app_services_layer() -> @Effect.Layer[NodeAppServices, E, RIn] {
   node_services_layer().merge2(http_client_layer(), fn(platform, http) {
     NodeAppServices::{ platform, http, }

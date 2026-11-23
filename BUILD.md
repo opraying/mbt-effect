@@ -32,13 +32,13 @@ All developer workflows go through `./scripts/effect-build.sh`. Never loop `moon
 | `./scripts/effect-build.sh infer-env [flags] [path...]` | Auto-apply missing (`--structs`) or unused (`--prune`) `Has*` capability bounds from compiler diagnostics. |
 | `./scripts/effect-build.sh check-infer-env [--update]` | Self-test `infer-env` on `tests/infer-env`. |
 | `./scripts/effect-build.sh gen-schema <pkg-dir> [--check]` | Derive `<pkg-dir>/schemas.generated.mbt` from `/// @schema` structs and enums. |
-| `./scripts/effect-build.sh gen-mbt <spec> <out> ...` | Generate MoonBit service bindings from an `effect/*` `.d.ts` + `.js` module. |
+| `./scripts/effect-build.sh gen-mbt <spec> <out> ...` | Generate MoonBit service bindings (`<stem>.generated.mbt` + `<stem>_ffi.generated.mbt`) from an `effect/*` `.d.ts`, `src/*.ts`, and `.js` module. |
 | `./scripts/effect-build.sh inspect <filter...>` | Dump `tsrs`-resolved TypeScript IR (`A`, `E`, `R`, `Layer`, `Context.Service`) for matching `effect/*` / `@effect/*` modules. |
 | `./scripts/effect-build.sh generated [--check]` | Regenerate (or verify up-to-date) all checked-in `*.generated.mbt` files (`gen-mbt` + `gen-effect` + `gen-schema`). |
 | `./scripts/effect-build.sh dts <pkg-dir> <out.d.ts>` | Emit a zero-`any` `.d.ts` declaration file for a MoonBit package with `link.js.exports`. |
 | `./scripts/effect-build.sh example` | Build and verify `examples/app` + `examples/workbench` on Node, and `examples/module` (`settings.js` + `settings.d.ts`) under `node` and `tsc`. |
 | `./scripts/effect-build.sh hermes` | Bundle `examples/app` and `examples/workbench` with `rolldown`, run each in a bare 4-global `vm` context, and compile to Hermes bytecode v100 (`.hbc`). |
-| `./scripts/effect-build.sh parity [flags] [filter...]` | Audit `effect@4.x` `.d.ts`/runtime exports against `*/pkg.generated.mbti` (`--missing`, `--markdown`, `--json`, `--check`). |
+| `./scripts/effect-build.sh parity [flags] [filter...]` | 3-way audit across `effect@4.x` + `@effect/*` and all 61 MBT `*/pkg.generated.mbti` files (`--missing`, `--signatures`, `--markdown`, `--json`, `--check`). |
 | `./scripts/effect-build.sh publish-check` | Verify `generated --check`, 0-warning `check`, and `.moonignore` archive contents (`moon package --list`). |
 | `./scripts/effect-build.sh pack [--check]` | Stage consumer source SDK tarball `_release/effect-<version>.tar.gz` (optionally running `moon check` on the unpacked stage). |
 
@@ -121,7 +121,9 @@ What `gen-mbt` generates automatically:
 - `pub impl Has<S> for @Effect.Provided[<S>]` so single-service layers and `Effect::provide_one` work directly with **zero** wrapper struct or `.prove(...)` boilerplate.
 - Accessor `pub fn[E, R : Has<S>] <s>() -> @Effect.Effect[<S>, E, R]` and typed methods for `Effect`, `Stream`, `Sink`, `Option`, and synchronous returns (adding `R : @Effect.HasScope` automatically whenever the upstream method requires `Scope`).
 
-Run `./scripts/effect-build.sh generated --check` in CI to ensure all 4 generated service files (`FileSystem`, `Path`, `Process`, `Persistence`) and all derived `schemas.generated.mbt` files match their generators byte-for-byte.
+Run `./scripts/effect-build.sh generated --check` in CI to ensure all split `gen-mbt` (`<stem>.generated.mbt` + `<stem>_ffi.generated.mbt`), `gen-effect` (`ffi.generated.mbt` + `types.generated.mbt` + source-ordered `<mod>.generated.mbt`), and `schemas.generated.mbt` files match their generators byte-for-byte.
+
+Hand-written `pub fn` declarations across all 61 packages carry `/// - **Upstream**:` or `/// - **Extension**:` doc records (`node scripts/stamp-handwritten-docs.mjs`); `gen-effect.mjs` respects `- **Upstream**:` records when regenerating and never overwrites hand-written symbols.
 
 ### 3.3 TypeScript Declaration Generator (`gen-dts`)
 
@@ -146,6 +148,7 @@ When upgrading `effect` in `package.json` or planning new package coverage, use 
 ./scripts/effect-build.sh parity                         # Per-package & overall summary
 ./scripts/effect-build.sh parity effect/Effect Schema    # Drill down into specific modules or MBT packages
 ./scripts/effect-build.sh parity --missing Sql           # List only unbound candidates + concise TS AST signatures
+./scripts/effect-build.sh parity --signatures            # Reverse .mbti provenance & TS/MBT signature audit
 ./scripts/effect-build.sh parity --markdown PARITY.md    # Write full Markdown report
 ./scripts/effect-build.sh parity --json                  # Machine-readable JSON output
 ./scripts/effect-build.sh parity --check                 # CI gate

@@ -7,12 +7,20 @@ pub type Clock
 
 ///|
 /// Read the current Unix wall-clock timestamp in milliseconds from the fiber's `Clock`.
+///
+/// - **Upstream**: `effect/Clock.clockWith`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Clock#clockWith
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Clock.ts#L232
 pub fn[E, R] current_time_millis() -> @Effect.Effect[Double, E, R] {
   @Effect.unsafe_from_js(ffi_clock_with(ffi_clock_millis))
 }
 
 ///|
 /// Read monotonic elapsed time in milliseconds from the fiber's `Clock`.
+///
+/// - **Upstream**: `effect/Clock.clockWith`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Clock#clockWith
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Clock.ts#L232
 pub fn[E, R] monotonic_millis() -> @Effect.Effect[Double, E, R] {
   @Effect.unsafe_from_js(
     ffi_clock_with(fn(clock) {
@@ -26,12 +34,18 @@ pub fn[E, R] monotonic_millis() -> @Effect.Effect[Double, E, R] {
 ///|
 /// Deterministic constant `Clock` where every read returns `millis` and `sleep`
 /// completes immediately.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Observe`.
 pub fn Clock::constant(millis : Double) -> Clock {
   ffi_constant_clock(millis, @ffi.ffi_succeed).cast()
 }
 
 ///|
 /// Run `effect` with a custom `Clock` provided in its fiber context.
+///
+/// - **Upstream**: `effect/Clock.clockWith`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Clock#clockWith
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Clock.ts#L232
 pub fn[A, E, R] with_clock(
   effect : @Effect.Effect[A, E, R],
   clock : Clock,
@@ -43,43 +57,6 @@ pub fn[A, E, R] with_clock(
       @ffi.js(clock),
     ),
   )
-}
-
-///|
-/// Deterministic `TestClock` layer (`effect/testing/TestClock.layer()`).
-/// Under this layer, `sleep`, `timeout`, and `Schedule` waits advance instantly
-/// when `test_clock_adjust` or `test_clock_set_time` is called.
-pub fn[E, RIn] test_clock_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(ffi_test_clock_layer())
-}
-
-///|
-/// Advance the active `TestClock` by `duration` (`Int` millis, `Duration`, or `"5 seconds"`).
-pub fn[D : @Effect.ToDuration, E, R] test_clock_adjust(
-  duration : D,
-) -> @Effect.Effect[Unit, E, R] {
-  let d = duration.to_duration()
-  @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_test_clock_adjust(@ffi.js(d)), fn(_) { @ffi.js(()) }),
-  )
-}
-
-///|
-/// Set the active `TestClock` to `timestamp` milliseconds.
-pub fn[E, R] test_clock_set_time(
-  timestamp : Double,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_test_clock_set_time(timestamp), fn(_) { @ffi.js(()) }),
-  )
-}
-
-///|
-/// Run `effect` against the live system clock even inside a `TestClock` layer.
-pub fn[A, E, R] with_live_clock(
-  effect : @Effect.Effect[A, E, R],
-) -> @Effect.Effect[A, E, R] {
-  @Effect.unsafe_from_js(ffi_test_clock_with_live(@ffi.js(effect)))
 }
 
 // ---- Logger & LogLevel ----------------------------------------------------------
@@ -112,6 +89,7 @@ pub impl Show for LogLevel with fn output(self, logger) {
 pub extend LogLevel with Show::{to_string, output}
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Observe`.
 pub fn LogLevel::name(self : LogLevel) -> String {
   match self {
     All => "All"
@@ -126,6 +104,7 @@ pub fn LogLevel::name(self : LogLevel) -> String {
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Observe`.
 pub fn LogLevel::from_name(name : String) -> LogLevel {
   match name {
     "All" => All
@@ -161,6 +140,10 @@ pub type Logger
 
 ///|
 /// Create a custom `Logger` from a callback inspecting each emitted `LogEntry`.
+///
+/// - **Upstream**: `effect/Logger.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L545
 pub fn Logger::make(on_log : (LogEntry) -> Unit) -> Logger {
   ffi_logger_make(fn(o) {
     on_log({
@@ -173,6 +156,10 @@ pub fn Logger::make(on_log : (LogEntry) -> Unit) -> Logger {
 
 ///|
 /// Install `loggers` via `Logger.layer(loggers, { mergeWithExisting })`.
+///
+/// - **Upstream**: `effect/Logger.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L1195
 pub fn[E, RIn] Logger::layer(
   loggers : Array[Logger],
   merge_with_existing~ : Bool = false,
@@ -186,11 +173,17 @@ pub fn[E, RIn] Logger::layer(
 }
 
 ///|
+/// - **Upstream**: `effect/Effect.log`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#log
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L25087
 pub fn[E, R] log(message : String) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(@ffi.ffi_map(ffi_log(message), fn(_) { @ffi.js(()) }))
 }
 
 ///|
+/// - **Upstream**: `effect/Effect.logTrace`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#logTrace
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L25252
 pub fn[E, R] log_trace(message : String) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(ffi_log_trace(message), fn(_) { @ffi.js(()) }),
@@ -198,6 +191,9 @@ pub fn[E, R] log_trace(message : String) -> @Effect.Effect[Unit, E, R] {
 }
 
 ///|
+/// - **Upstream**: `effect/Effect.logDebug`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#logDebug
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L25222
 pub fn[E, R] log_debug(message : String) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(ffi_log_debug(message), fn(_) { @ffi.js(()) }),
@@ -205,6 +201,9 @@ pub fn[E, R] log_debug(message : String) -> @Effect.Effect[Unit, E, R] {
 }
 
 ///|
+/// - **Upstream**: `effect/Effect.logInfo`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#logInfo
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L25192
 pub fn[E, R] log_info(message : String) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(ffi_log_info(message), fn(_) { @ffi.js(()) }),
@@ -212,6 +211,9 @@ pub fn[E, R] log_info(message : String) -> @Effect.Effect[Unit, E, R] {
 }
 
 ///|
+/// - **Upstream**: `effect/Effect.logWarning`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#logWarning
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L25140
 pub fn[E, R] log_warn(message : String) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(ffi_log_warning(message), fn(_) { @ffi.js(()) }),
@@ -219,6 +221,9 @@ pub fn[E, R] log_warn(message : String) -> @Effect.Effect[Unit, E, R] {
 }
 
 ///|
+/// - **Upstream**: `effect/Effect.logError`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#logError
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L25166
 pub fn[E, R] log_error(message : String) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(ffi_log_error(message), fn(_) { @ffi.js(()) }),
@@ -226,6 +231,9 @@ pub fn[E, R] log_error(message : String) -> @Effect.Effect[Unit, E, R] {
 }
 
 ///|
+/// - **Upstream**: `effect/Effect.logFatal`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#logFatal
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L25114
 pub fn[E, R] log_fatal(message : String) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(ffi_log_fatal(message), fn(_) { @ffi.js(()) }),
@@ -234,6 +242,8 @@ pub fn[E, R] log_fatal(message : String) -> @Effect.Effect[Unit, E, R] {
 
 ///|
 /// Filter out log entries below `level` (`References.MinimumLogLevel`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Observe`.
 pub fn[A, E, R] with_minimum_log_level(
   effect : @Effect.Effect[A, E, R],
   level : LogLevel,
@@ -249,6 +259,10 @@ pub fn[A, E, R] with_minimum_log_level(
 
 ///|
 /// Attach a structured key-value annotation to every log emitted inside `effect`.
+///
+/// - **Upstream**: `effect/Effect.annotateLogs`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#annotateLogs
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L25393
 pub fn[A, E, R] annotate_logs(
   effect : @Effect.Effect[A, E, R],
   key : String,
@@ -259,6 +273,10 @@ pub fn[A, E, R] annotate_logs(
 
 ///|
 /// Wrap `effect` in a named log timing span.
+///
+/// - **Upstream**: `effect/Effect.withLogSpan`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#withLogSpan
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L25720
 pub fn[A, E, R] with_log_span(
   effect : @Effect.Effect[A, E, R],
   label : String,
@@ -293,6 +311,7 @@ pub impl Show for SpanKind with fn output(self, logger) {
 pub extend SpanKind with Show::{to_string, output}
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Observe`.
 pub fn SpanKind::name(self : SpanKind) -> String {
   match self {
     Internal => "internal"
@@ -304,6 +323,7 @@ pub fn SpanKind::name(self : SpanKind) -> String {
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Observe`.
 pub fn SpanKind::from_name(name : String) -> SpanKind {
   match name {
     "server" => Server
@@ -339,6 +359,10 @@ pub extend SpanSnapshot with @debug.Debug::{to_repr}
 
 ///|
 /// Build an in-memory span-collecting `Tracer` paired with a snapshot reader.
+///
+/// - **Upstream**: `effect/Tracer.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L479
 pub fn Tracer::collector() -> (Tracer, () -> Array[SpanSnapshot]) {
   let raw_spans : Array[@ffi.Js] = []
   let tracer : Tracer = ffi_tracer_make(
@@ -365,6 +389,10 @@ pub fn Tracer::collector() -> (Tracer, () -> Array[SpanSnapshot]) {
 
 ///|
 /// Wrap `effect` in a trace span (`Effect.withSpan`).
+///
+/// - **Upstream**: `effect/Effect.withSpan`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#withSpan
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L18429
 pub fn[A, E, R] with_span(
   effect : @Effect.Effect[A, E, R],
   name : String,
@@ -396,6 +424,10 @@ pub fn[A, E, R] with_span(
 
 ///|
 /// Attach an attribute to the current fiber's active span.
+///
+/// - **Upstream**: `effect/Effect.annotateCurrentSpan`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#annotateCurrentSpan
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L17940
 pub fn[E, R] annotate_current_span(
   key : String,
   value : String,
@@ -407,6 +439,10 @@ pub fn[E, R] annotate_current_span(
 
 ///|
 /// Provide a `Tracer` in the fiber context of `effect`.
+///
+/// - **Upstream**: `effect/Effect.withTracer`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#withTracer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L17584
 pub fn[A, E, R] with_tracer(
   effect : @Effect.Effect[A, E, R],
   tracer : Tracer,
@@ -454,6 +490,9 @@ pub extend HistogramState with Eq::{equal, not_equal}
 pub extend HistogramState with @debug.Debug::{to_repr}
 
 ///|
+/// - **Upstream**: `effect/Metric.counter`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#counter
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L2156
 pub fn Counter::make(
   name : String,
   description? : String,
@@ -463,6 +502,9 @@ pub fn Counter::make(
 }
 
 ///|
+/// - **Upstream**: `effect/Metric.update`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#update
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L3117
 pub fn[E, R] Counter::add(
   self : Counter,
   delta : Double,
@@ -475,11 +517,15 @@ pub fn[E, R] Counter::add(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Observe`.
 pub fn[E, R] Counter::increment(self : Counter) -> @Effect.Effect[Unit, E, R] {
   self.add(1.0)
 }
 
 ///|
+/// - **Upstream**: `effect/Metric.value`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#value
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L2917
 pub fn[E, R] Counter::count(self : Counter) -> @Effect.Effect[Double, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(ffi_metric_value(@ffi.js(self)), fn(st) {
@@ -489,11 +535,17 @@ pub fn[E, R] Counter::count(self : Counter) -> @Effect.Effect[Double, E, R] {
 }
 
 ///|
+/// - **Upstream**: `effect/Metric.gauge`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#gauge
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L2359
 pub fn Gauge::make(name : String, description? : String) -> Gauge {
   ffi_metric_gauge(name, ffi_desc_opts(description)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/Metric.update`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#update
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L3117
 pub fn[E, R] Gauge::set(
   self : Gauge,
   value : Double,
@@ -506,6 +558,9 @@ pub fn[E, R] Gauge::set(
 }
 
 ///|
+/// - **Upstream**: `effect/Metric.modify`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#modify
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L2968
 pub fn[E, R] Gauge::modify(
   self : Gauge,
   delta : Double,
@@ -518,6 +573,9 @@ pub fn[E, R] Gauge::modify(
 }
 
 ///|
+/// - **Upstream**: `effect/Metric.value`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#value
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L2917
 pub fn[E, R] Gauge::value(self : Gauge) -> @Effect.Effect[Double, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(ffi_metric_value(@ffi.js(self)), fn(st) {
@@ -527,6 +585,9 @@ pub fn[E, R] Gauge::value(self : Gauge) -> @Effect.Effect[Double, E, R] {
 }
 
 ///|
+/// - **Upstream**: `effect/Metric.histogram`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#histogram
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L2672
 pub fn Histogram::make(
   name : String,
   boundaries : Array[Double],
@@ -539,6 +600,9 @@ pub fn Histogram::make(
 }
 
 ///|
+/// - **Upstream**: `effect/Metric.update`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#update
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L3117
 pub fn[E, R] Histogram::observe(
   self : Histogram,
   sample : Double,
@@ -551,6 +615,9 @@ pub fn[E, R] Histogram::observe(
 }
 
 ///|
+/// - **Upstream**: `effect/Metric.value`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#value
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L2917
 pub fn[E, R] Histogram::state(
   self : Histogram,
 ) -> @Effect.Effect[HistogramState, E, R] {
@@ -568,11 +635,17 @@ pub fn[E, R] Histogram::state(
 }
 
 ///|
+/// - **Upstream**: `effect/Metric.frequency`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#frequency
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L2592
 pub fn Frequency::make(name : String, description? : String) -> Frequency {
   ffi_metric_frequency(name, ffi_desc_opts(description)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/Metric.update`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#update
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L3117
 pub fn[E, R] Frequency::record(
   self : Frequency,
   word : String,
@@ -585,6 +658,9 @@ pub fn[E, R] Frequency::record(
 }
 
 ///|
+/// - **Upstream**: `effect/Metric.value`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#value
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L2917
 pub fn[E, R] Frequency::occurrences(
   self : Frequency,
   word : String,
@@ -599,6 +675,8 @@ pub fn[E, R] Frequency::occurrences(
 
 ///|
 /// Run `effect` with a fresh, isolated `MetricRegistry` (`new Map()`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Observe`.
 pub fn[A, E, R] with_fresh_metrics(
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A, E, R] {
@@ -614,6 +692,10 @@ pub fn[A, E, R] with_fresh_metrics(
 ///|
 /// Format all metrics in the fiber's `MetricRegistry` in Prometheus text
 /// exposition format (`effect/observability/PrometheusMetrics.format`).
+///
+/// - **Upstream**: `effect/observability/PrometheusMetrics.format`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/PrometheusMetrics#format
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/PrometheusMetrics.ts#L108
 pub fn[E, R] prometheus_format(
   prefix? : String,
 ) -> @Effect.Effect[String, E, R] {

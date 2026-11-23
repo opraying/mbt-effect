@@ -191,7 +191,7 @@ case "${cmd}" in
       exit 1
     fi
     n_gen="$(awk '/\.generated\.mbt$/{n++} END{print n+0}' <<<"${list}")"
-    expected_gen="$(git ls-files '*.generated.mbt' 2>/dev/null | grep -Ev '^(examples|tests)/' | wc -l | tr -d ' ')"
+    expected_gen="$(find . -maxdepth 2 -name '*.generated.mbt' ! -path './examples/*' ! -path './tests/*' ! -path './_build/*' | wc -l | tr -d ' ')"
     if [[ "${expected_gen}" -gt 0 && "${n_gen}" -ne "${expected_gen}" ]]; then
       echo "error: archive ships ${n_gen} of ${expected_gen} generated library files" >&2
       exit 1

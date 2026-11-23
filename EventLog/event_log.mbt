@@ -22,6 +22,9 @@ pub impl HasEventLog for @Effect.Provided[EventLog] with fn event_log_cap(self) 
 }
 
 ///|
+/// - **Upstream**: `effect/eventlog/EventLog.EventLog`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#EventLog
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L110
 pub fn[E, R : HasEventLog] event_log() -> @Effect.Effect[EventLog, E, R] {
   @Effect.service(HasEventLog::event_log_cap)
 }
@@ -52,6 +55,9 @@ pub impl HasEventJournal for @Effect.Provided[EventJournal] with fn event_journa
 }
 
 ///|
+/// - **Upstream**: `effect/eventlog/EventJournal.EventJournal`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventJournal#EventJournal
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventJournal.ts#L52
 pub fn[E, R : HasEventJournal] event_journal() -> @Effect.Effect[
   EventJournal,
   E,
@@ -84,6 +90,7 @@ fn[Payload, Ok, Err] from_event_def(
 ) -> EventDefRepr = "%identity"
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/EventLog`.
 pub fn[Payload, PEnc, Ok, SEnc, Err, EEnc] EventDef::make(
   tag : String,
   payload~ : @Schema.Schema[Payload, PEnc],
@@ -104,6 +111,7 @@ pub fn[Payload, PEnc, Ok, SEnc, Err, EEnc] EventDef::make(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/EventLog`.
 pub fn[Payload, PEnc, Ok, SEnc] EventDef::infallible(
   tag : String,
   payload~ : @Schema.Schema[Payload, PEnc],
@@ -129,6 +137,7 @@ pub struct EventHandler {
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/EventLog`.
 pub fn[Payload, Ok, Err] EventDef::handler(
   self : EventDef[Payload, Ok, Err],
   f : (Payload) -> @Effect.Effect[Ok, Err, @Effect.NoEnv],
@@ -150,11 +159,15 @@ pub struct EventGroup {
 }
 
 ///|
+/// - **Upstream**: `effect/eventlog/EventGroup.empty`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventGroup#empty
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventGroup.ts#L205
 pub fn EventGroup::empty() -> EventGroup {
   { specs: [], schema_box: ffi_make_schema_box(), }
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/EventLog`.
 pub fn[Payload, Ok, Err] EventGroup::add(
   self : EventGroup,
   event : EventDef[Payload, Ok, Err],
@@ -168,6 +181,10 @@ pub fn[Payload, Ok, Err] EventGroup::add(
 ///|
 /// Build an in-memory `EventLog` + `EventJournal` layer running `handlers`
 /// whenever events in `self` are written.
+///
+/// - **Upstream**: `effect/reactivity/Reactivity.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Reactivity#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Reactivity.ts#L469
 pub fn[E, RIn] EventGroup::memory_layer_async(
   self : EventGroup,
   handlers : Array[EventHandler],
@@ -183,6 +200,8 @@ pub fn[E, RIn] EventGroup::memory_layer_async(
 
 ///|
 /// Append and project a typed event into the ambient `EventLog`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/EventLog`.
 pub fn[Payload, Ok, Err, R : HasEventLog] EventGroup::write(
   self : EventGroup,
   event : EventDef[Payload, Ok, Err],
@@ -203,6 +222,7 @@ pub fn[Payload, Ok, Err, R : HasEventLog] EventGroup::write(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/EventLog`.
 pub fn[Payload, Ok, R : HasEventLog] EventGroup::write_infallible(
   self : EventGroup,
   event : EventDef[Payload, Ok, @Effect.NoError],
@@ -237,6 +257,10 @@ pub extend JournalEntry with Debug::{to_repr}
 
 ///|
 /// Read all committed journal entries from `self`.
+///
+/// - **Upstream**: `effect/eventlog/EventLog.EventLog.entries`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#EventLog
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L110
 pub fn[R] EventLog::entries(
   self : EventLog,
 ) -> @Effect.Effect[Array[JournalEntry], Error, R] {

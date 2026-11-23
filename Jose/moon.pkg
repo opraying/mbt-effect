@@ -1,0 +1,17 @@
+// Jose: JOSE / JWK / JWE / JWS / JWT signing & verification (effect/jose/*).
+
+import {
+  "opraying/effect/internal/ffi",
+  "opraying/effect/Effect",
+  "opraying/effect/Schema",
+  "opraying/effect/Crypto",
+  "opraying/effect/Providers",
+  "opraying/effect/Http",
+}
+
+supported_targets = "js"
+
+import {
+  "moonbitlang/async",
+  "opraying/effect/Async",
+} for "test"

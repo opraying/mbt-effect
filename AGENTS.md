@@ -15,15 +15,15 @@ Sibling conventions (flake, one unified script, forced recipes, 0-warning check)
 | `Schema/` | `schema.mbt` (`Schema[T, Enc]`, `SchemaWith`, primitives, refinements `non_empty`/`min_length`/`max_length`/`pattern`/`between`/`int_between`/`positive`/`filter`, `transform`, `tuple2`/`tuple3`, `record_map`, decode / encode), `records.mbt` (`field`, `slot`, `struct1..12`, `variant0..6`, `tagged_union`), `ffi.mbt` |
 | `Schedule/`, `State/`, `Stream/` | `Schedule` (`cron`, `retry` / `repeat`); `Ref`, `Deferred`, `Queue`, `SubscriptionRef`, `SynchronizedRef`, `PubSub`, `Latch`, `Semaphore`, `FiberSet`, `FiberMap`, `Cache`, `Pool`, `TxRef`; `Stream` + `Sink` + `to_pull` |
 | `Atom/` | `atom.mbt` (`Atom[A, W]`, `state`, `derived`, `effect`, `family`, `debounce`, `AtomRef`, `AsyncResult`, `AtomRuntime`), `registry.mbt` (`Registry`, `batch`, `HasRegistry`), `ffi.mbt` |
-| `Config/`, `Observe/` | `Config[T]` + `ConfigProvider` (`from_map`, `from_json`, `from_dotenv_contents`, `from_env`); `Clock`, `TestClock`, `Logger`, `LogLevel`, `Tracer`, `Metric` (`Counter`, `Gauge`, `Histogram`, `Frequency`), `prometheus_format` |
+| `Config/`, `Observe/` | `Config[T]` + `ConfigProvider` (`from_map`, `from_json`, `from_dotenv_contents`, `from_env`); `Clock`, `Logger`, `LogLevel`, `Tracer`, `Metric` (`Counter`, `Gauge`, `Histogram`, `Frequency`), `prometheus_format`, `otlp_json_layer` |
 | `FileSystem/`, `Path/`, `Process/` | `file_system.generated.mbt` (30 generated members incl. `stream`, `sink`, `watch`, `utimes`), `memory.mbt`; `path.generated.mbt` + portable POSIX `Path`; `spawner.generated.mbt` (`ChildProcessSpawner`, `Command`, `mock_spawner`) |
 | `Persistence/` | `kvs.generated.mbt` (`KeyValueStore`, `SchemaStore[T]`, `kvs_atom`, `memory_layer`, `file_system_layer`), `CircuitBreaker`, `RateLimiter` |
 | `Http/`, `Rpc/`, `HttpApi/` | `HttpClient`, `HttpClientRequest`, `HttpClientResponse`, `Headers`, `UrlParams`; schema-typed `Rpc` / `RpcStream` / `RpcGroup` / `RpcClient`; fluent `Endpoint`, `ApiGroup`, `HttpApi` (`to_openapi_json`, `to_web_client`), `ApiClient` |
 | `Sql/`, `Ai/`, `Mcp/` | `SqlClient` (`query`, `execute`, `stream`, `with_transaction`, `mock_layer_async`), `SqlSchema`, `Migrator`; `LanguageModel`, multi-turn `Chat`, `EmbeddingModel`, `Prompt`, `Tool`, `Toolkit`, `ToolHandlers`; `McpServer`, `McpClient` (`toolkit_layer`, `resource_layer`, `make_test_client`) |
 | `Workflow/`, `EventLog/`, `Cluster/` | `Workflow`, `Activity`, `DurableClock`, `DurableDeferred`, `WorkflowEngine`; `EventDef`, `EventGroup`, `EventJournal`, `EventLog`; virtual actor `Entity`, `Sharding`, `test_runner_layer_async` |
-| `Cli/`, `Encoding/`, `Crypto/`, `Socket/` | `Flag`, `Argument`, `Command`; `Base64`, `Base64Url`, `Hex`, `Toml`, `Yaml`, `Ini`, `Json5`, `Jsonc`, `Csv`, streaming `Ndjson`, `Sse`; WebCrypto `Digest`/`Mac`/`Aead`/`Signature`/`SecureRandom` + schema-typed JOSE `Jwt`/`Jwk`; duplex `Socket` & `WebSocketConstructor` |
-| `GraphQL/`, `Protobuf/`, `Data/`, `Testing/` | Schema-typed GraphQL `Operation`/`Subscription`/`GraphQLGroup`/`GraphQLClient`/`GraphQLProtocol`/`Resolver`; binary `ProtobufWriter`/`ProtobufReader`/`DescriptorRegistry`/`ProtobufMessage`; RFC 6902 `JsonPatch`, RFC 6901 `JsonPointer`, `Cron`, `SemVer`/`SemVerRange`, `DateTime` (`Utc`, `Zoned`, `TimeZone`); schema-driven `Arbitrary`, `TestConsole`, `DevTools` |
-| `Providers/` | `Redacted[T]`, `Stdio`, `Terminal`, `PlatformServices`, `otlp_json_layer`, and zero-glue `Layer::unsafe_from_promise` adapters for `@effect/platform-node`, `@effect/platform-bun`, `@effect/sql-sqlite-*`, `@effect/ai-openai*`, `@effect/ai-anthropic` |
+| `Cli/`, `Encoding/`, `Crypto/`, `Jose/`, `Socket/` | `Flag`, `Argument`, `Command`; `Base64`, `Base64Url`, `Hex`, `Toml`, `Yaml`, `Ini`, `Json5`, `Jsonc`, `Csv`, streaming `Ndjson`, `Sse`; WebCrypto `Digest`/`Mac`/`Aead`/`Signature`/`SecureRandom`; separate `Jose/` (`Jwt`, `Jwk`, `Jwks`, `Jws`, `Jwe`); duplex `Socket` & `WebSocketConstructor` |
+| `GraphQL/`, `Protobuf/`, `Data/`, `Testing/`, `DevTools/` | Schema-typed GraphQL `Operation`/`Subscription`/`GraphQLGroup`/`GraphQLClient`/`GraphQLProtocol`/`Resolver`; binary `ProtobufWriter`/`ProtobufReader`/`DescriptorRegistry`/`ProtobufMessage`; RFC 6902 `JsonPatch`, RFC 6901 `JsonPointer`, `Cron`, `SemVer`/`SemVerRange`, `DateTime` (`Utc`, `Zoned`, `TimeZone`); schema-driven `Arbitrary`, `TestConsole`, `TestClock`; separate `DevTools/` |
+| `Providers/` | `Redacted[T]`, `Stdio`, `Terminal`, `PlatformServices` |
 | `Chat/`, `Net/`, `Workers/` | Expanded `effect/*` subpath domains (`effect/chat/*`, `effect/net/*`, `effect/workers/*`) completing 26/26 `effect@4.1.5` domain coverage |
 | `Platform*/`, `OpenTelemetry/`, `Vitest/`, `Atom{React,Solid,Vue}/`, `Sql*/`, `Ai*/` | All 24 official `@effect/*@4.1.5` ecosystem packages generated via `tsrs` semantic IR (`gen-effect.mjs`, lazy dynamic `import()`) + curated typed config/layer builders |
 | `Async/` | `wait`, `wait_on`, `from_async`, `ready`, `dispose`: the only package that imports `moonbitlang/async` |
@@ -32,7 +32,7 @@ Sibling conventions (flake, one unified script, forced recipes, 0-warning check)
 | `examples/module/` | MoonBit module → `dist/settings.js` + `dist/settings.d.ts` (12 multi-service exports); `consumer.ts` is the only hand-written TypeScript in the repo |
 | `tests/inference/` | `prelude.mbt` + `cases/*.mbt`, each with an `// expect:` header |
 | `tests/schema_derive/`, `tests/infer-env/` | fixtures of `gen-schema` and of the infer-env self-test |
-| `scripts/` | `effect-build.sh`, `ci.sh`, `tsrs-ir.mjs`, `gen-effect.mjs`, `effect-manifest.mjs`, `gen-schema.mjs`, `gen-mbt.mjs`, `gen-dts.mjs`, `infer-env.mjs`, `check-inference.mjs`, `check-infer-env.mjs`, `check-bundle.mjs`, `check-parity.mjs` |
+| `scripts/` | `effect-build.sh`, `ci.sh`, `tsrs-ir.mjs`, `gen-effect.mjs`, `effect-manifest.mjs`, `stamp-handwritten-docs.mjs`, `gen-schema.mjs`, `gen-mbt.mjs`, `gen-dts.mjs`, `infer-env.mjs`, `check-inference.mjs`, `check-infer-env.mjs`, `check-bundle.mjs`, `check-parity.mjs` |
 
 ## Invariants
 
@@ -79,7 +79,7 @@ Sibling conventions (flake, one unified script, forced recipes, 0-warning check)
 
 - Do not judge several failing packages with one `moon check`: it stops scheduling packages after the first failures. `check-inference.mjs` takes the plan from `moon check --dry-run` and runs each `moonc check` itself.
 - Do not make any library package other than `Async` import `moonbitlang/async` or `Async` outside test files, and do not make `examples/app` import `Async` or `Interop`.
-- Do not hand-edit `*.generated.mbt`, `examples/*/dist/` or `pkg.generated.mbti`.
+- Do not hand-edit `*.generated.mbt`, `examples/*/dist/` or `pkg.generated.mbti`. Generated files are split into `ffi.generated.mbt` / `*_ffi.generated.mbt`, `types.generated.mbt`, and source-ordered `<mod>.generated.mbt`; hand-written `pub fn` declarations must keep `- **Upstream**:` or `- **Extension**:` provenance records (enforced by `check-parity.mjs --check`).
 - Do not claim the Hermes bytecode was executed: the kit has a compiler, not a VM. The gate validates the header and runs the same bundle in a bare `vm` context.
 - Do not depend on `opraying/js` yet: it is not on a registry this repo can resolve.
 - Do not keep machine-local paths or credentials in this repo: tools are found through `PATH` and environment variables (`HERMESC`, `HERMES_KIT_DIR`).

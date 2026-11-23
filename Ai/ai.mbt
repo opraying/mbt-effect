@@ -58,12 +58,14 @@ pub impl Show for AiError with fn output(self, logger) {
 pub extend AiError with Show::{to_string, output}
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn AiError::kind(self : AiError) -> AiErrorKind {
   let AiError(kind~, ..) = self
   kind
 }
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn AiError::message(self : AiError) -> String {
   let AiError(message~, ..) = self
   message
@@ -109,17 +111,26 @@ fn decode_ai_or_other_error(e : @ffi.Js) -> @ffi.Js {
 pub type Prompt
 
 ///|
+/// - **Upstream**: `effect/ai/Prompt.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L2148
 pub fn Prompt::from_text(text : String) -> Prompt {
   ffi_prompt_make(@ffi.js(text)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/ai/Prompt.systemMessage`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#systemMessage
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L1391
 pub fn Prompt::system(content : String) -> Prompt {
   let msg = ffi_prompt_system_msg(ffi_sys_msg_opts(content))
   ffi_prompt_make(ffi_single_msg_arr(msg)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/ai/Prompt.textPart`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#textPart
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L310
 pub fn Prompt::user(text : String) -> Prompt {
   let part = ffi_prompt_text_part(ffi_text_part_opts(text))
   let msg = ffi_prompt_user_msg(ffi_parts_msg_opts(part))
@@ -127,6 +138,9 @@ pub fn Prompt::user(text : String) -> Prompt {
 }
 
 ///|
+/// - **Upstream**: `effect/ai/Prompt.textPart`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#textPart
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L310
 pub fn Prompt::assistant(text : String) -> Prompt {
   let part = ffi_prompt_text_part(ffi_text_part_opts(text))
   let msg = ffi_prompt_assistant_msg(ffi_parts_msg_opts(part))
@@ -134,11 +148,17 @@ pub fn Prompt::assistant(text : String) -> Prompt {
 }
 
 ///|
+/// - **Upstream**: `effect/ai/Prompt.concat`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#concat
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L2424
 pub fn Prompt::concat(self : Prompt, next : Prompt) -> Prompt {
   ffi_prompt_concat(@ffi.js(self), @ffi.js(next)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/ai/Prompt.setSystem`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#setSystem
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L2536
 pub fn Prompt::set_system(self : Prompt, system_text : String) -> Prompt {
   ffi_prompt_set_system(@ffi.js(self), system_text).cast()
 }
@@ -151,6 +171,9 @@ pub fn Prompt::set_system(self : Prompt, system_text : String) -> Prompt {
 pub type Tool[Params, Out, Err]
 
 ///|
+/// - **Upstream**: `effect/ai/Tool.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L1581
 pub fn[Params, PEnc, Out, SEnc] Tool::make(
   name : String,
   description~ : String,
@@ -169,6 +192,9 @@ pub fn[Params, PEnc, Out, SEnc] Tool::make(
 }
 
 ///|
+/// - **Upstream**: `effect/ai/Tool.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L1581
 pub fn[Params, PEnc, Out, SEnc, Err, EEnc] Tool::make_fallible(
   name : String,
   description~ : String,
@@ -188,6 +214,7 @@ pub fn[Params, PEnc, Out, SEnc, Err, EEnc] Tool::make_fallible(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Ai`.
 pub fn[P, O, E] Tool::name(self : Tool[P, O, E]) -> String {
   @ffi.ffi_get(@ffi.js(self), "name").cast()
 }
@@ -200,6 +227,8 @@ pub struct ToolHandler {
 
 ///|
 /// Bind a typed MoonBit implementation to `self`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Ai`.
 pub fn[Params, Out, Err] Tool::handler(
   self : Tool[Params, Out, Err],
   f : (Params) -> @Effect.Effect[Out, Err, @Effect.NoEnv],
@@ -217,11 +246,17 @@ pub fn[Params, Out, Err] Tool::handler(
 pub type Toolkit
 
 ///|
+/// - **Upstream**: `effect/ai/Toolkit.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L708
 pub fn Toolkit::empty() -> Toolkit {
   ffi_toolkit_make_empty().cast()
 }
 
 ///|
+/// - **Upstream**: `effect/ai/Toolkit.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L708
 pub fn[P, O, E] Toolkit::add(self : Toolkit, tool : Tool[P, O, E]) -> Toolkit {
   let one = ffi_toolkit_make(@ffi.js(tool))
   ffi_toolkit_merge(@ffi.js(self), one).cast()
@@ -246,6 +281,8 @@ pub impl HasToolHandlers for @Effect.Provided[ToolHandlers] with fn tool_handler
 
 ///|
 /// Build a `Layer` implementing the tools in `self` (`toolkit.toLayer`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Ai`.
 pub fn[E, RIn] Toolkit::to_layer(
   self : Toolkit,
   handlers : Array[ToolHandler],
@@ -285,6 +322,9 @@ pub impl HasLanguageModel for @Effect.Provided[LanguageModel] with fn language_m
 }
 
 ///|
+/// - **Upstream**: `effect/ai/LanguageModel.LanguageModel`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/LanguageModel#LanguageModel
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/LanguageModel.ts#L78
 pub fn[E, R : HasLanguageModel] language_model() -> @Effect.Effect[
   LanguageModel,
   E,
@@ -330,6 +370,10 @@ fn decode_text_response(res : @ffi.Js) -> TextResponse {
 
 ///|
 /// Generate text from the active `LanguageModel`.
+///
+/// - **Upstream**: `effect/ai/LanguageModel.generateText`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/LanguageModel#generateText
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/LanguageModel.ts#L1902
 pub fn[R : HasLanguageModel] generate_text(
   prompt : Prompt,
   tool_choice? : String,
@@ -351,6 +395,10 @@ pub fn[R : HasLanguageModel] generate_text(
 ///|
 /// Generate text with automatic tool execution through `toolkit` (`R` must
 /// provide both `LanguageModel` and `ToolHandlers`).
+///
+/// - **Upstream**: `effect/ai/LanguageModel.generateText`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/LanguageModel#generateText
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/LanguageModel.ts#L1902
 pub fn[R : HasLanguageModel + HasToolHandlers] generate_text_with_tools(
   prompt : Prompt,
   toolkit~ : Toolkit,
@@ -373,6 +421,10 @@ pub fn[R : HasLanguageModel + HasToolHandlers] generate_text_with_tools(
 
 ///|
 /// Generate a Schema-validated structured MoonBit value (`LanguageModel.generateObject`).
+///
+/// - **Upstream**: `effect/ai/LanguageModel.generateObject`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/LanguageModel#generateObject
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/LanguageModel.ts#L1989
 pub fn[T, Enc, R : HasLanguageModel] generate_object(
   prompt : Prompt,
   schema~ : @Schema.Schema[T, Enc],
@@ -394,6 +446,10 @@ pub fn[T, Enc, R : HasLanguageModel] generate_object(
 
 ///|
 /// Stream incremental `StreamChunk` events from the active `LanguageModel`.
+///
+/// - **Upstream**: `effect/ai/LanguageModel.streamText`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/LanguageModel#streamText
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/LanguageModel.ts#L2058
 pub fn[R : HasLanguageModel] stream_text(
   prompt : Prompt,
 ) -> @Stream.Stream[StreamChunk, AiError, R] {
@@ -433,6 +489,10 @@ pub(all) enum MockPart {
 /// Build a deterministic `LanguageModel` layer (`LanguageModel.make`) for tests
 /// and offline agent workflows. `on_generate` receives the list of tool names
 /// available on that request.
+///
+/// - **Upstream**: `effect/ai/LanguageModel.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/LanguageModel#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/LanguageModel.ts#L890
 pub fn[E, RIn] LanguageModel::mock_layer(
   on_generate : (Array[String]) -> Array[MockPart],
   on_stream~ : () -> Array[String] = fn() { [] },
@@ -474,17 +534,26 @@ pub fn[E, RIn] LanguageModel::mock_layer(
 pub type Chat
 
 ///|
+/// - **Upstream**: `effect/ai/Prompt.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L2148
 pub fn[E, R] Chat::empty() -> @Effect.Effect[Chat, E, R] {
   let empty_prompt = ffi_prompt_make(ffi_prompt_empty_arr())
   @Effect.unsafe_from_js(ffi_chat_from_prompt(empty_prompt))
 }
 
 ///|
+/// - **Upstream**: `effect/ai/Chat.fromPrompt`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Chat#fromPrompt
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Chat.ts#L677
 pub fn[E, R] Chat::from_prompt(prompt : Prompt) -> @Effect.Effect[Chat, E, R] {
   @Effect.unsafe_from_js(ffi_chat_from_prompt(@ffi.js(prompt)))
 }
 
 ///|
+/// - **Upstream**: `effect/ai/Chat.fromJson`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Chat#fromJson
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Chat.ts#L766
 pub fn[R] Chat::from_json(json : String) -> @Effect.Effect[Chat, Error, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map_error(ffi_chat_from_json(json), decode_ai_or_other_error),
@@ -492,6 +561,9 @@ pub fn[R] Chat::from_json(json : String) -> @Effect.Effect[Chat, Error, R] {
 }
 
 ///|
+/// - **Upstream**: `effect/ai/Chat.Chat.exportJson`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Chat#Chat
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Chat.ts#L201
 pub fn[R] Chat::export_json(self : Chat) -> @Effect.Effect[String, Error, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map_error(
@@ -502,6 +574,9 @@ pub fn[R] Chat::export_json(self : Chat) -> @Effect.Effect[String, Error, R] {
 }
 
 ///|
+/// - **Upstream**: `effect/ai/Chat.Chat.generateText`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Chat#Chat
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Chat.ts#L247
 pub fn[R : HasLanguageModel] Chat::generate_text(
   self : Chat,
   prompt : Prompt,
@@ -523,6 +598,9 @@ pub fn[R : HasLanguageModel] Chat::generate_text(
 }
 
 ///|
+/// - **Upstream**: `effect/ai/Chat.Chat.generateObject`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Chat#Chat
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Chat.ts#L423
 pub fn[T, Enc, R : HasLanguageModel] Chat::generate_object(
   self : Chat,
   prompt : Prompt,
@@ -545,6 +623,9 @@ pub fn[T, Enc, R : HasLanguageModel] Chat::generate_object(
 }
 
 ///|
+/// - **Upstream**: `effect/ai/Chat.Chat.streamText`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Chat#Chat
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Chat.ts#L337
 pub fn[R : HasLanguageModel] Chat::stream_text(
   self : Chat,
   prompt : Prompt,
@@ -602,6 +683,9 @@ pub impl HasEmbeddingModel for @Effect.Provided[EmbeddingModel] with fn embeddin
 }
 
 ///|
+/// - **Upstream**: `effect/ai/EmbeddingModel.EmbeddingModel`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/EmbeddingModel#EmbeddingModel
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/EmbeddingModel.ts#L32
 pub fn[E, R : HasEmbeddingModel] embedding_model() -> @Effect.Effect[
   EmbeddingModel,
   E,
@@ -611,6 +695,7 @@ pub fn[E, R : HasEmbeddingModel] embedding_model() -> @Effect.Effect[
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Ai`.
 pub fn[R : HasEmbeddingModel] embed(
   text : String,
 ) -> @Effect.Effect[Array[Double], AiError, R] {
@@ -627,6 +712,7 @@ pub fn[R : HasEmbeddingModel] embed(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Ai`.
 pub fn[R : HasEmbeddingModel] embed_many(
   texts : Array[String],
 ) -> @Effect.Effect[(Array[Array[Double]], Int32?), AiError, R] {
@@ -652,6 +738,9 @@ pub fn[R : HasEmbeddingModel] embed_many(
 }
 
 ///|
+/// - **Upstream**: `effect/ai/EmbeddingModel.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/EmbeddingModel#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/EmbeddingModel.ts#L235
 pub fn[E, RIn] EmbeddingModel::mock_layer(
   on_embed_many : (Array[String]) -> Array[Array[Double]],
   tokens_per_input~ : Int32 = 1,

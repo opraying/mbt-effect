@@ -9,47 +9,74 @@ pub type Duration
 
 ///|
 /// Zero duration (`0ms`).
+///
+/// - **Upstream**: `effect/Duration.zero`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#zero
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L679
 pub fn Duration::zero() -> Duration {
   @ffi.ffi_duration_from_millis(0.0).cast()
 }
 
 ///|
 /// Infinite duration (`Duration.infinity`).
+///
+/// - **Upstream**: `effect/Duration.infinity`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#infinity
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L696
 pub fn Duration::infinity() -> Duration {
   @ffi.ffi_duration_from_millis(@ffi.ffi_pos_infinity()).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/Duration.millis`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#millis
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L764
 pub fn Duration::millis(n : Int32) -> Duration {
   @ffi.ffi_duration_from_millis(n.to_double()).cast()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn Duration::millis_f(ms : Double) -> Duration {
   @ffi.ffi_duration_from_millis(ms).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/Duration.seconds`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#seconds
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L781
 pub fn Duration::seconds(n : Int32) -> Duration {
   @ffi.ffi_duration_seconds(n.to_double()).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/Duration.minutes`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#minutes
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L798
 pub fn Duration::minutes(n : Int32) -> Duration {
   @ffi.ffi_duration_minutes(n.to_double()).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/Duration.hours`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#hours
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L815
 pub fn Duration::hours(n : Int32) -> Duration {
   @ffi.ffi_duration_hours(n.to_double()).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/Duration.days`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#days
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L832
 pub fn Duration::days(n : Int32) -> Duration {
   @ffi.ffi_duration_days(n.to_double()).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/Duration.weeks`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#weeks
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L849
 pub fn Duration::weeks(n : Int32) -> Duration {
   @ffi.ffi_duration_weeks(n.to_double()).cast()
 }
@@ -57,6 +84,10 @@ pub fn Duration::weeks(n : Int32) -> Duration {
 ///|
 /// Parse a human-readable duration (`"100 millis"`, `"5 seconds"`, `"2 hours"`).
 /// Returns `None` if the input string is invalid.
+///
+/// - **Upstream**: `effect/Duration.fromInput`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#fromInput
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L405
 pub fn Duration::parse(s : String) -> Duration? {
   let o = @ffi.ffi_duration_from_input(@ffi.js(s))
   if @ffi.ffi_option_is_some(o) {
@@ -68,6 +99,10 @@ pub fn Duration::parse(s : String) -> Duration? {
 
 ///|
 /// Parse an ISO-8601 duration string (`"PT5S"`, `"P1DT2H"`).
+///
+/// - **Upstream**: `effect/Duration.fromIso`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#fromIso
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L2655
 pub fn Duration::from_iso(iso : String) -> Duration? {
   let o = @ffi.ffi_duration_from_iso(iso)
   if @ffi.ffi_option_is_some(o) {
@@ -78,81 +113,127 @@ pub fn Duration::from_iso(iso : String) -> Duration? {
 }
 
 ///|
+/// - **Upstream**: `effect/Duration.format`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#format
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L2518
 pub fn Duration::format(self : Duration) -> String {
   @ffi.ffi_duration_format(@ffi.js(self))
 }
 
 ///|
+/// - **Upstream**: `effect/Duration.formatIso`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#formatIso
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L2588
 pub fn Duration::format_iso(self : Duration) -> String? {
   @ffi.ffi_duration_format_iso(@ffi.js(self), @ffi.ffi_duration_format_iso_raw)
 }
 
 ///|
+/// - **Upstream**: `effect/Duration.toMillis`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#toMillis
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L891
 pub fn Duration::to_millis(self : Duration) -> Double {
   @ffi.ffi_duration_millis(@ffi.js(self))
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn Duration::to_millis_int(self : Duration) -> Int32 {
   self.to_millis().to_int()
 }
 
 ///|
+/// - **Upstream**: `effect/Duration.toSeconds`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#toSeconds
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L915
 pub fn Duration::to_seconds(self : Duration) -> Double {
   @ffi.ffi_duration_to_seconds(@ffi.js(self))
 }
 
 ///|
+/// - **Upstream**: `effect/Duration.toMinutes`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#toMinutes
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L939
 pub fn Duration::to_minutes(self : Duration) -> Double {
   @ffi.ffi_duration_to_minutes(@ffi.js(self))
 }
 
 ///|
+/// - **Upstream**: `effect/Duration.toHours`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#toHours
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L963
 pub fn Duration::to_hours(self : Duration) -> Double {
   @ffi.ffi_duration_to_hours(@ffi.js(self))
 }
 
 ///|
+/// - **Upstream**: `effect/Duration.toDays`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#toDays
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L987
 pub fn Duration::to_days(self : Duration) -> Double {
   @ffi.ffi_duration_to_days(@ffi.js(self))
 }
 
 ///|
+/// - **Upstream**: `effect/Duration.isZero`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#isZero
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L535
 pub fn Duration::is_zero(self : Duration) -> Bool {
   @ffi.ffi_duration_is_zero(@ffi.js(self))
 }
 
 ///|
+/// - **Upstream**: `effect/Duration.isFinite`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#isFinite
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L516
 pub fn Duration::is_finite(self : Duration) -> Bool {
   @ffi.ffi_duration_is_finite(@ffi.js(self))
 }
 
 ///|
+/// - **Upstream**: `effect/Duration.sum`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#sum
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L2081
 pub fn Duration::add(self : Duration, other : Duration) -> Duration {
   @ffi.ffi_duration_sum(@ffi.js(self), @ffi.js(other)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/Duration.subtract`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#subtract
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L1989
 pub fn Duration::subtract(self : Duration, other : Duration) -> Duration {
   @ffi.ffi_duration_subtract(@ffi.js(self), @ffi.js(other)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/Duration.times`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#times
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L1890
 pub fn Duration::times(self : Duration, factor : Double) -> Duration {
   @ffi.ffi_duration_times(@ffi.js(self), factor).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/Duration.max`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#max
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L1566
 pub fn Duration::max(self : Duration, other : Duration) -> Duration {
   @ffi.ffi_duration_max(@ffi.js(self), @ffi.js(other)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/Duration.min`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#min
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L1516
 pub fn Duration::min(self : Duration, other : Duration) -> Duration {
   @ffi.ffi_duration_min(@ffi.js(self), @ffi.js(other)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/Duration.isLessThan`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#isLessThan
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L2168
 pub fn Duration::compare_to(self : Duration, other : Duration) -> Int32 {
   if @ffi.ffi_duration_equals(@ffi.js(self), @ffi.js(other)) {
     0
@@ -194,30 +275,50 @@ pub extend Duration with @debug.Debug::{to_repr}
 
 ///|
 /// Shorthand constructor for `Duration::millis(n)`.
+///
+/// - **Upstream**: `effect/Duration.millis`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#millis
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L764
 pub fn millis(n : Int32) -> Duration {
   Duration::millis(n)
 }
 
 ///|
 /// Shorthand constructor for `Duration::seconds(n)`.
+///
+/// - **Upstream**: `effect/Duration.seconds`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#seconds
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L781
 pub fn seconds(n : Int32) -> Duration {
   Duration::seconds(n)
 }
 
 ///|
 /// Shorthand constructor for `Duration::minutes(n)`.
+///
+/// - **Upstream**: `effect/Duration.minutes`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#minutes
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L798
 pub fn minutes(n : Int32) -> Duration {
   Duration::minutes(n)
 }
 
 ///|
 /// Shorthand constructor for `Duration::hours(n)`.
+///
+/// - **Upstream**: `effect/Duration.hours`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#hours
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L815
 pub fn hours(n : Int32) -> Duration {
   Duration::hours(n)
 }
 
 ///|
 /// Shorthand constructor for `Duration::days(n)`.
+///
+/// - **Upstream**: `effect/Duration.days`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#days
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L832
 pub fn days(n : Int32) -> Duration {
   Duration::days(n)
 }

@@ -33,6 +33,8 @@ extern "js" fn ffi_curated_language_model_layer(
 ///|
 /// Typed `@effect/ai-anthropic/AnthropicClient.layer` requiring `@Http.HasHttpClient` in `RIn`
 /// and providing `AnthropicClient`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/AiAnthropic`.
 pub fn[E, RIn : @Http.HasHttpClient] client_layer(
   api_key? : @Providers.Redacted[String],
   api_url? : String,
@@ -47,6 +49,10 @@ pub fn[E, RIn : @Http.HasHttpClient] client_layer(
 
 ///|
 /// `@effect/ai-anthropic/AnthropicLanguageModel.layer` requiring `HasAnthropicClient` in `RIn`.
+///
+/// - **Upstream**: `@effect/ai-anthropic/AnthropicLanguageModel.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicLanguageModel#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicLanguageModel.ts#L842
 pub fn[E, RIn : HasAnthropicClient] language_model_layer(
   model : String,
 ) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
@@ -57,6 +63,8 @@ pub fn[E, RIn : HasAnthropicClient] language_model_layer(
 
 ///|
 /// Combined `@Ai.LanguageModel` layer backed by `@Http.HasHttpClient` in `RIn`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/AiAnthropic`.
 pub fn[E, RIn : @Http.HasHttpClient] model_layer(
   model : String,
   api_key? : @Providers.Redacted[String],

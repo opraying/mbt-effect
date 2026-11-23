@@ -6,9 +6,10 @@
 //   node scripts/check-parity.mjs                         # summary across all effect/* modules & MBT packages
 //   node scripts/check-parity.mjs <filter...>             # drill down into matching module(s) or MBT package (e.g. effect/Effect, Stream, Sql)
 //   node scripts/check-parity.mjs --missing [filter...]   # show only unbound candidates (with TS kind/signature hints)
+//   node scripts/check-parity.mjs --signatures [filter...] # audit MoonBit vs TypeScript function signatures & channels
 //   node scripts/check-parity.mjs --markdown <file.md>    # write full Markdown parity report
 //   node scripts/check-parity.mjs --json                  # machine-readable JSON output
-//   node scripts/check-parity.mjs --check                 # CI gate: 0 unclassified modules, 0 broken semantic targets, coverage ratchet
+//   node scripts/check-parity.mjs --check                 # CI gate: 0 unclassified, 0 undocumented, 0 stale upstream, ratchet
 import { spawnSync } from "node:child_process"
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync, writeSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -19,7 +20,11 @@ import { API } from "typescript/unstable/sync"
 import {
   ALL_MBT_PACKAGES,
   AT_EFFECT_PACKAGES,
-  resolveExpandedEffectPkg,
+  EFFECT_MODULE_MAP,
+  KNOWN_MBT_SERVICES,
+  SEMANTIC_EQUIV,
+  resolveEffectModuleInfo,
+  resolveUpstreamTarget,
 } from "./effect-manifest.mjs"
 import { loadTsrsIR } from "./tsrs-ir.mjs"
 
@@ -29,9 +34,10 @@ if (argv.includes("-h") || argv.includes("--help")) {
 
 Options:
   --missing              Show only unbound candidates (with concise TS signatures)
+  --signatures           Audit MoonBit vs TypeScript signatures (channels, capabilities, opaque ratio)
   --markdown <file.md>   Write structured Markdown parity report to <file.md>
   --json                 Emit machine-readable JSON parity report
-  --check                CI gate: verify 0 unclassified modules, 0 stale semantic mappings, and bound ratchet
+  --check                CI gate: verify 0 unclassified, 0 undocumented MBT fns, 0 stale refs, ratchet
   -h, --help             Show this help message`)
   process.exit(0)
 }
@@ -39,6 +45,7 @@ Options:
 const checkMode = argv.includes("--check")
 const jsonMode = argv.includes("--json")
 const missingOnly = argv.includes("--missing")
+const sigsOnly = argv.includes("--signatures")
 const mdIdx = argv.indexOf("--markdown")
 const mdOut = mdIdx >= 0 ? argv[mdIdx + 1] : undefined
 if (mdIdx >= 0 && (!mdOut || mdOut.startsWith("--"))) {
@@ -55,183 +62,10 @@ const snake = (s) =>
 
 // ---- 1. Complete classification of Effect 4.x public modules ------------------
 
-// Modules bound by opraying/effect packages:
-// specifier -> { pkg: PrimaryPkg, extraPkgs?: [...], interfaces?: [...], mbtTypes?: [...] }
-const BOUND_MODULES = {
-  // Core Effect, Layer, Scope, Fiber, Exit, Cause, Context, Runtime, Duration
-  "effect/Effect": { pkg: "Effect", extraPkgs: ["Async", "Observe", "Schedule"], mbtTypes: ["Effect", "Gen"] },
-  "effect/Layer": { pkg: "Effect", mbtTypes: ["Layer"] },
-  "effect/Scope": { pkg: "Effect", mbtTypes: ["Scope"] },
-  "effect/Fiber": { pkg: "Effect", mbtTypes: ["Fiber"] },
-  "effect/Exit": { pkg: "Effect", mbtTypes: ["Exit"] },
-  "effect/Cause": { pkg: "Effect", mbtTypes: ["Cause", "Defect"] },
-  "effect/Context": { pkg: "Effect", mbtTypes: [] },
-  "effect/ManagedRuntime": { pkg: "Effect", extraPkgs: ["Async"], mbtTypes: ["ManagedRuntime"] },
-  "effect/Runtime": { pkg: "Effect", mbtTypes: ["Runtime"] },
-  "effect/Duration": { pkg: "Effect", extraPkgs: ["Schedule"], mbtTypes: ["Duration"] },
-
-  // Schema
-  "effect/Schema": { pkg: "Schema", mbtTypes: ["Schema", "SchemaWith"] },
-
-  // Schedule
-  "effect/Schedule": { pkg: "Schedule", mbtTypes: ["Schedule"] },
-
-  // Stream & Sink
-  "effect/Stream": { pkg: "Stream", mbtTypes: ["Stream"] },
-  "effect/Sink": { pkg: "Stream", mbtTypes: ["Sink"] },
-
-  // State & Concurrency
-  "effect/Ref": { pkg: "State", mbtTypes: ["Ref"] },
-  "effect/Deferred": { pkg: "State", mbtTypes: ["Deferred"] },
-  "effect/Queue": { pkg: "State", mbtTypes: ["Queue"] },
-  "effect/SubscriptionRef": { pkg: "State", extraPkgs: ["Stream"], mbtTypes: ["SubscriptionRef"] },
-  "effect/SynchronizedRef": { pkg: "State", mbtTypes: ["SynchronizedRef"] },
-  "effect/PubSub": { pkg: "State", extraPkgs: ["Stream"], mbtTypes: ["PubSub", "Subscription"] },
-  "effect/Latch": { pkg: "State", mbtTypes: ["Latch"] },
-  "effect/Semaphore": { pkg: "State", mbtTypes: ["Semaphore"] },
-  "effect/Cache": { pkg: "State", mbtTypes: ["Cache"] },
-  "effect/Pool": { pkg: "State", mbtTypes: ["Pool"] },
-  "effect/FiberSet": { pkg: "State", mbtTypes: ["FiberSet"] },
-  "effect/FiberMap": { pkg: "State", mbtTypes: ["FiberMap"] },
-  "effect/TxRef": { pkg: "State", mbtTypes: ["TxRef"] },
-
-  // Reactivity / Atom
-  "effect/reactivity/Atom": { pkg: "Atom", extraPkgs: ["Persistence"], mbtTypes: ["Atom", "AtomRuntime"] },
-  "effect/reactivity/AtomRef": { pkg: "Atom", mbtTypes: ["AtomRef", "ReadonlyAtomRef"] },
-  "effect/reactivity/AtomRegistry": { pkg: "Atom", interfaces: ["AtomRegistry"], mbtTypes: ["Registry"] },
-  "effect/reactivity/Reactivity": { pkg: "Sql", extraPkgs: ["EventLog"], mbtTypes: [] },
-
-  // Config & Observability
-  "effect/Config": { pkg: "Config", mbtTypes: ["Config"] },
-  "effect/ConfigProvider": { pkg: "Config", mbtTypes: ["ConfigProvider"] },
-  "effect/Clock": { pkg: "Observe", extraPkgs: ["Data"], mbtTypes: ["Clock"] },
-  "effect/Logger": { pkg: "Observe", mbtTypes: ["Logger"] },
-  "effect/LogLevel": { pkg: "Observe", mbtTypes: ["LogLevel"] },
-  "effect/Tracer": { pkg: "Observe", mbtTypes: ["Tracer"] },
-  "effect/Metric": { pkg: "Observe", mbtTypes: ["Counter", "Gauge", "Histogram", "Frequency"] },
-  "effect/observability/PrometheusMetrics": { pkg: "Observe", mbtTypes: [] },
-  "effect/observability/Otlp": { pkg: "Providers", mbtTypes: [] },
-  "effect/testing/TestClock": { pkg: "Observe", mbtTypes: [] },
-
-  // FileSystem, Path, Process, Persistence
-  "effect/FileSystem": { pkg: "FileSystem", interfaces: ["FileSystem"], mbtTypes: ["FileSystem", "FileInfo", "WatchEvent"] },
-  "effect/PlatformError": { pkg: "FileSystem", mbtTypes: ["PlatformError", "Reason"] },
-  "effect/ByteSize": { pkg: "FileSystem", mbtTypes: [] },
-  "effect/Path": { pkg: "Path", interfaces: ["Path"], mbtTypes: ["Path", "ParsedPath", "FileUrl"] },
-  "effect/process/ChildProcess": { pkg: "Process", mbtTypes: ["Command"] },
-  "effect/process/ChildProcessSpawner": { pkg: "Process", interfaces: ["ChildProcessSpawner"], mbtTypes: ["ChildProcessSpawner", "ChildProcessHandle"] },
-  "effect/persistence/KeyValueStore": { pkg: "Persistence", interfaces: ["KeyValueStore"], mbtTypes: ["KeyValueStore", "SchemaStore"] },
-  "effect/persistence/CircuitBreaker": { pkg: "Persistence", mbtTypes: ["CircuitBreaker", "TripPolicy", "BreakerState"] },
-  "effect/persistence/RateLimiter": { pkg: "Persistence", mbtTypes: ["RateLimiter", "ConsumeResult"] },
-
-  // HTTP, RPC, HttpApi
-  "effect/http/HttpClient": { pkg: "Http", interfaces: ["HttpClient"], mbtTypes: ["HttpClient"] },
-  "effect/http/HttpClientRequest": { pkg: "Http", mbtTypes: ["HttpClientRequest"] },
-  "effect/http/HttpClientResponse": { pkg: "Http", interfaces: ["HttpClientResponse"], mbtTypes: ["HttpClientResponse"] },
-  "effect/http/HttpClientError": { pkg: "Http", mbtTypes: ["HttpClientError", "HttpErrorReason"] },
-  "effect/http/Headers": { pkg: "Http", mbtTypes: ["Headers"] },
-  "effect/http/UrlParams": { pkg: "Http", mbtTypes: ["UrlParams"] },
-  "effect/http/FetchHttpClient": { pkg: "Http", mbtTypes: [] },
-  "effect/http/HttpRouter": { pkg: "HttpApi", mbtTypes: [] },
-  "effect/http/HttpServer": { pkg: "HttpApi", mbtTypes: [] },
-  "effect/http-api/HttpApi": { pkg: "HttpApi", mbtTypes: ["HttpApi"] },
-  "effect/http-api/HttpApiGroup": { pkg: "HttpApi", mbtTypes: ["ApiGroup"] },
-  "effect/http-api/HttpApiEndpoint": { pkg: "HttpApi", mbtTypes: ["Endpoint", "EndpointRequest"] },
-  "effect/http-api/HttpApiBuilder": { pkg: "HttpApi", mbtTypes: [] },
-  "effect/http-api/HttpApiClient": { pkg: "HttpApi", mbtTypes: ["ApiClient"] },
-  "effect/http-api/OpenApi": { pkg: "HttpApi", mbtTypes: [] },
-  "effect/rpc/Rpc": { pkg: "Rpc", mbtTypes: ["Rpc", "RpcStream"] },
-  "effect/rpc/RpcGroup": { pkg: "Rpc", mbtTypes: ["RpcGroup"] },
-  "effect/rpc/RpcClient": { pkg: "Rpc", mbtTypes: ["RpcClient"] },
-  "effect/rpc/RpcSchema": { pkg: "Rpc", mbtTypes: [] },
-  "effect/rpc/RpcSerialization": { pkg: "Rpc", mbtTypes: [] },
-  "effect/rpc/RpcTest": { pkg: "Rpc", mbtTypes: [] },
-
-  // SQL
-  "effect/sql/SqlClient": { pkg: "Sql", interfaces: ["SqlClient"], mbtTypes: ["SqlClient", "Row"] },
-  "effect/sql/SqlSchema": { pkg: "Sql", mbtTypes: [] },
-  "effect/sql/SqlError": { pkg: "Sql", mbtTypes: ["SqlError", "SqlErrorKind"] },
-  "effect/sql/Migrator": { pkg: "Sql", mbtTypes: [] },
-  "effect/sql/Statement": { pkg: "Sql", mbtTypes: [] },
-
-  // AI & MCP
-  "effect/ai/LanguageModel": { pkg: "Ai", interfaces: ["Service"], mbtTypes: ["LanguageModel"] },
-  "effect/ai/Chat": { pkg: "Ai", interfaces: ["Service"], mbtTypes: ["Chat"] },
-  "effect/ai/EmbeddingModel": { pkg: "Ai", interfaces: ["Service"], mbtTypes: ["EmbeddingModel"] },
-  "effect/ai/Prompt": { pkg: "Ai", mbtTypes: ["Prompt"] },
-  "effect/ai/Tool": { pkg: "Ai", mbtTypes: ["Tool"] },
-  "effect/ai/Toolkit": { pkg: "Ai", mbtTypes: ["Toolkit"] },
-  "effect/ai/McpServer": { pkg: "Mcp", mbtTypes: ["McpServer"] },
-  "effect/ai/McpClient": { pkg: "Mcp", mbtTypes: ["McpClient"] },
-  "effect/ai/McpProtocol": { pkg: "Mcp", mbtTypes: [] },
-  "effect/ai/McpTest": { pkg: "Mcp", mbtTypes: [] },
-
-  // CLI
-  "effect/cli/Flag": { pkg: "Cli", mbtTypes: ["Flag"] },
-  "effect/cli/Argument": { pkg: "Cli", mbtTypes: ["Argument"] },
-  "effect/cli/Command": { pkg: "Cli", mbtTypes: ["Command"] },
-  "effect/cli/CliConfig": { pkg: "Cli", mbtTypes: [] },
-
-  // Workflow, EventLog, Cluster
-  "effect/workflow/Workflow": { pkg: "Workflow", mbtTypes: ["Workflow"] },
-  "effect/workflow/Activity": { pkg: "Workflow", mbtTypes: [] },
-  "effect/workflow/DurableClock": { pkg: "Workflow", mbtTypes: [] },
-  "effect/workflow/DurableDeferred": { pkg: "Workflow", mbtTypes: ["DurableDeferred"] },
-  "effect/workflow/WorkflowEngine": { pkg: "Workflow", mbtTypes: ["WorkflowEngine"] },
-  "effect/eventlog/EventGroup": { pkg: "EventLog", mbtTypes: ["EventGroup", "EventDef"] },
-  "effect/eventlog/EventJournal": { pkg: "EventLog", mbtTypes: ["EventJournal"] },
-  "effect/eventlog/EventLog": { pkg: "EventLog", mbtTypes: ["EventLog"] },
-  "effect/eventlog/EventLogEncryption": { pkg: "EventLog", mbtTypes: [] },
-  "effect/cluster/Entity": { pkg: "Cluster", mbtTypes: ["Entity", "EntityClient"] },
-  "effect/cluster/Sharding": { pkg: "Cluster", mbtTypes: ["Sharding"] },
-  "effect/cluster/ShardingConfig": { pkg: "Cluster", mbtTypes: [] },
-  "effect/cluster/TestRunner": { pkg: "Cluster", mbtTypes: [] },
-
-  // Encoding, Crypto, JOSE, Socket
-  "effect/encoding/Base64": { pkg: "Encoding", mbtTypes: [] },
-  "effect/encoding/Base64Url": { pkg: "Encoding", mbtTypes: [] },
-  "effect/encoding/Hex": { pkg: "Encoding", mbtTypes: [] },
-  "effect/encoding/Toml": { pkg: "Encoding", mbtTypes: [] },
-  "effect/encoding/Yaml": { pkg: "Encoding", mbtTypes: [] },
-  "effect/encoding/Ini": { pkg: "Encoding", mbtTypes: [] },
-  "effect/encoding/Json5": { pkg: "Encoding", mbtTypes: [] },
-  "effect/encoding/Jsonc": { pkg: "Encoding", mbtTypes: [] },
-  "effect/encoding/Csv": { pkg: "Encoding", mbtTypes: [] },
-  "effect/encoding/Ndjson": { pkg: "Encoding", mbtTypes: [] },
-  "effect/encoding/Sse": { pkg: "Encoding", mbtTypes: ["SseEvent"] },
-  "effect/crypto/Digest": { pkg: "Crypto", mbtTypes: ["Digest"] },
-  "effect/crypto/Mac": { pkg: "Crypto", mbtTypes: ["Mac", "HmacKey"] },
-  "effect/crypto/Aead": { pkg: "Crypto", mbtTypes: ["Aead", "AeadKey"] },
-  "effect/crypto/Signature": { pkg: "Crypto", mbtTypes: ["Signature"] },
-  "effect/crypto/SecureRandom": { pkg: "Crypto", mbtTypes: ["SecureRandom"] },
-  "effect/jose/Jwt": { pkg: "Crypto", mbtTypes: ["JwtSecretKey"] },
-  "effect/jose/Jwk": { pkg: "Crypto", mbtTypes: ["JwtSecretKey"] },
-  "effect/socket/Socket": { pkg: "Socket", mbtTypes: ["Socket", "SocketReader", "SocketWriter", "WebSocketConstructor"] },
-
-  // GraphQL, Protobuf, Data, Testing, Providers
-  "effect/graphql/GraphQL": { pkg: "GraphQL", mbtTypes: ["Operation", "Subscription"] },
-  "effect/graphql/GraphQLGroup": { pkg: "GraphQL", mbtTypes: ["GraphQLGroup"] },
-  "effect/graphql/GraphQLClient": { pkg: "GraphQL", mbtTypes: ["GraphQLClient"] },
-  "effect/graphql/GraphQLClientError": { pkg: "GraphQL", mbtTypes: ["GraphQLError", "GraphQLErrorKind"] },
-  "effect/graphql/GraphQLProtocol": { pkg: "GraphQL", mbtTypes: ["GraphQLProtocol"] },
-  "effect/graphql/GraphQLResolver": { pkg: "GraphQL", mbtTypes: ["Resolver"] },
-  "effect/protobuf/ProtobufWriter": { pkg: "Protobuf", mbtTypes: ["ProtobufWriter", "WireType"] },
-  "effect/protobuf/ProtobufReader": { pkg: "Protobuf", mbtTypes: ["ProtobufReader", "WireType"] },
-  "effect/protobuf/ProtobufDescriptor": { pkg: "Protobuf", mbtTypes: ["DescriptorRegistry", "MessageDescriptor"] },
-  "effect/protobuf/ProtobufMessage": { pkg: "Protobuf", mbtTypes: ["ProtobufMessage"] },
-  "effect/JsonPatch": { pkg: "Data", mbtTypes: ["JsonPatch"] },
-  "effect/JsonPointer": { pkg: "Data", mbtTypes: [] },
-  "effect/Cron": { pkg: "Data", extraPkgs: ["Schedule"], mbtTypes: ["Cron"] },
-  "effect/SemVer": { pkg: "Data", mbtTypes: ["SemVer"] },
-  "effect/SemVerRange": { pkg: "Data", mbtTypes: ["SemVerRange"] },
-  "effect/DateTime": { pkg: "Data", mbtTypes: ["DateTime", "Utc", "Zoned", "TimeZone"] },
-  "effect/Arbitrary": { pkg: "Testing", mbtTypes: ["Arbitrary", "Counterexample"] },
-  "effect/Console": { pkg: "Testing", mbtTypes: [] },
-  "effect/testing/TestConsole": { pkg: "Testing", mbtTypes: [] },
-  "effect/devtools/DevTools": { pkg: "Testing", mbtTypes: [] },
-  "effect/Redacted": { pkg: "Providers", mbtTypes: ["Redacted"] },
-  "effect/Stdio": { pkg: "Providers", mbtTypes: ["Stdio"] },
-  "effect/Terminal": { pkg: "Providers", mbtTypes: ["Terminal"] },
+// Single source of truth: populated from EFFECT_MODULE_MAP (plus wildcard entries below).
+const BOUND_MODULES = {}
+for (const [spec, info] of Object.entries(EFFECT_MODULE_MAP)) {
+  if (!spec.endsWith("/*")) BOUND_MODULES[spec] = { ...info }
 }
 
 // Provided natively by MoonBit language syntax or moonbitlang/core standard library.
@@ -441,498 +275,7 @@ function classifyModule(spec) {
   return "unclassified"
 }
 
-// Explicit semantic mappings where MoonBit uses an idiomatic name rather than 1:1 snake_case.
-// Every target string MUST resolve to a real symbol in pkg.generated.mbti (verified at runtime).
-const SEMANTIC_EQUIV = {
-  "effect/Effect": {
-    try: "attempt",
-    suspend: "defer_",
-    catch: "Effect::catch_",
-    as: "Effect::as_",
-    asVoid: ["Effect::as_unit", "Effect::ignore"],
-    void: "unit",
-    provide: ["Effect::provide_layer", "Effect::provide_one"],
-    provideService: ["Effect::provide_service", "Effect::provide_one"],
-    forkChild: "Effect::fork",
-    timeoutOption: ["timeout", "Effect::timeout"],
-    fromNullishOr: "from_option",
-    succeedNone: "succeed",
-    succeedSome: "succeed",
-    promise: "@Async.from_async",
-    tryPromise: "@Async.from_async",
-    callback: "@Async.from_async",
-    runPromise: "@Async.wait",
-    runPromiseExit: "@Async.wait",
-    annotateCurrentSpan: "@Observe.annotate_current_span",
-    annotateLogs: "@Observe.annotate_logs",
-    withSpan: "@Observe.with_span",
-    withLogSpan: "@Observe.with_log_span",
-    withTracer: "@Observe.with_tracer",
-    log: "@Observe.log",
-    logDebug: "@Observe.log_debug",
-    logInfo: "@Observe.log_info",
-    logWarning: "@Observe.log_warn",
-    logError: "@Observe.log_error",
-    logFatal: "@Observe.log_fatal",
-    logTrace: "@Observe.log_trace",
-    retry: ["Effect::retry_n", "@Schedule.retry", "@Schedule.retry_times"],
-    repeat: ["Effect::repeat_n", "@Schedule.repeat"],
-    match: "Effect::match_",
-    fromOption: ["from_option", "from_some"],
-    gen: ["gen", "option_gen", "result_gen"],
-  },
-  "effect/Layer": {
-    mergeAll: ["Layer::merge2", "Layer::merge3", "Layer::merge4", "Layer::merge5"],
-    merge: "Layer::merge2",
-    unwrap: ["Layer::unwrap", "Layer::unsafe_from_promise"],
-    catch: ["Layer::catch_", "Layer::map_error"],
-    makeMemoMap: "MemoMap::make",
-    makeMemoMapUnsafe: "MemoMap::make_unsafe",
-    forkMemoMap: "MemoMap::fork",
-  },
-  "effect/Scope": {
-    addFinalizer: "add_finalizer",
-    use: ["scoped", "Effect::scoped"],
-  },
-  "effect/Exit": {
-    succeed: ["Exit::succeed", "Exit::Success"],
-    fail: ["Exit::fail", "Exit::Failure"],
-    failCause: ["Exit::fail_cause", "Exit::Failure"],
-    die: ["Exit::die", "Cause::Die"],
-    interrupt: "Cause::Interrupt",
-    match: "Exit::match_",
-  },
-  "effect/Cause": {
-    fail: "Cause::Fail",
-    die: "Cause::Die",
-    interrupt: "Cause::Interrupt",
-    findErrorOption: "Cause::failure_option",
-    findDefect: "Cause::die_option",
-    hasFails: "Cause::is_fail",
-    hasDies: "Cause::is_die",
-    hasInterrupts: "Cause::is_interrupted",
-  },
-  "effect/Context": {
-    Service: "ServiceTag",
-    Reference: "ReferenceTag",
-  },
-  "effect/ManagedRuntime": {
-    dispose: "@Async.dispose",
-    runPromise: "@Async.wait_on",
-  },
-  "effect/Duration": {
-    fromInput: ["Duration::parse", "ToDuration"],
-    fromInputUnsafe: "ToDuration",
-    sum: "Duration::add",
-    isLessThan: "Duration::compare_to",
-    isZero: "Duration::is_zero",
-    isFinite: "Duration::is_finite",
-  },
-  "effect/Schema": {
-    String: "string",
-    Number: "number",
-    Int: "int",
-    Boolean: "bool",
-    Unknown: "unknown",
-    Literal: "literal",
-    Literals: "literals",
-    NonEmptyString: "non_empty",
-    Finite: "between",
-    Trimmed: "trimmed",
-    Array: ["array", "array_of"],
-    NullOr: "nullable",
-    Struct: ["struct1", "struct2", "struct12"],
-    Union: ["tagged_union", "variant0", "variant1"],
-    TaggedUnion: "tagged_union",
-    Tuple: ["tuple2", "tuple3", "tuple4"],
-    Record: "record_map",
-    Json: "json",
-    Uint8ArrayFromBase64: "bytes_base64",
-    Uint8ArrayFromHex: "bytes_hex",
-    fromJsonString: ["from_json_string", "Schema::decode_json", "Schema::encode_json"],
-    is: "Schema::is_valid",
-    decodeUnknownSync: ["Schema::decode_sync", "Schema::decode_unknown_sync", "Schema::decode_json_sync", "Schema::decode_json_value_sync"],
-    encodeUnknownSync: ["Schema::encode_sync", "Schema::encode_json_sync", "Schema::encode_json_value_sync"],
-    decodeUnknownOption: "Schema::decode_option",
-    decodeUnknownEffect: ["Schema::decode", "Schema::decode_unknown", "Schema::decode_json", "Schema::decode_json_value"],
-    encodeUnknownEffect: ["Schema::encode", "Schema::encode_json", "Schema::encode_json_value"],
-    toJsonSchemaDocument: "Schema::to_json_schema",
-    makeFilter: "Schema::filter",
-    decodeTo: "Schema::transform",
-    optional: ["optional_field", "optional_slot"],
-  },
-  "effect/Schedule": {
-    max: "Schedule::both",
-    min: "Schedule::either",
-    while: ["Schedule::while_input", "Schedule::while_output"],
-  },
-  "effect/Sink": {
-    collect: "Sink::collect_all",
-    sum: "Sink::sum_int",
-  },
-  "effect/Deferred": {
-    await: "Deferred::wait",
-    isDone: "Deferred::is_done",
-  },
-  "effect/Latch": {
-    await: "Latch::wait",
-  },
-  "effect/reactivity/Atom": {
-    make: ["state", "derived", "effect"],
-    readable: "derived",
-    kvs: "@Persistence.kvs_atom",
-  },
-  "effect/reactivity/AtomRegistry": {
-    AtomRegistry: "Registry",
-    layer: "registry_layer",
-    layerOptions: "registry_layer",
-  },
-  "effect/reactivity/Reactivity": {
-    layer: "@EventLog.EventGroup::memory_layer_async",
-  },
-  "effect/Config": {
-    Boolean: "bool",
-    Finite: "finite",
-    Int: "int",
-    Literal: "literal",
-    Literals: "literals",
-    NonEmptyString: "non_empty_string",
-    Number: "number",
-    Port: "port",
-    String: "string",
-    all: ["zip2", "zip3"],
-    schema: "from_schema",
-  },
-  "effect/ConfigProvider": {
-    fromDotEnvContents: "ConfigProvider::from_dotenv_contents",
-    fromEnvRecord: "ConfigProvider::from_map",
-    fromUnknown: "ConfigProvider::from_json",
-  },
-  "effect/Clock": {
-    clockWith: "with_clock",
-    monotonicTimeNanos: "monotonic_millis",
-  },
-  "effect/Metric": {
-    State: "HistogramState",
-    counter: "Counter::make",
-    gauge: "Gauge::make",
-    histogram: "Histogram::make",
-    frequency: "Frequency::make",
-  },
-  "effect/observability/PrometheusMetrics": {
-    format: "prometheus_format",
-  },
-  "effect/observability/Otlp": {
-    layerJson: "otlp_json_layer",
-  },
-  "effect/testing/TestClock": {
-    adjust: "test_clock_adjust",
-    layer: "test_clock_layer",
-    setTime: "test_clock_set_time",
-    withLive: "with_live_clock",
-  },
-  "effect/persistence/KeyValueStore": {
-    isEmpty: "KeyValueStore::is_empty",
-    layerMemory: "KeyValueStore::memory_layer",
-    layerFileSystem: "KeyValueStore::file_system_layer",
-  },
-  "effect/persistence/CircuitBreaker": {
-    consecutive: "TripPolicy::consecutive",
-    rate: "TripPolicy::rate",
-    layerStoreMemory: "CircuitBreaker::memory_store_layer",
-  },
-  "effect/persistence/RateLimiter": {
-    layerStoreMemory: "RateLimiter::memory_layer_async",
-    layer: "RateLimiter::memory_layer_async",
-  },
-  "effect/http/FetchHttpClient": {
-    layer: "fetch_layer_async",
-  },
-  "effect/http/Headers": {
-    fromRecordUnsafe: "Headers::from_map",
-  },
-  "effect/http/UrlParams": {
-    fromInput: "UrlParams::from_map",
-    toString: "UrlParams::to_query_string",
-  },
-  "effect/http/HttpClientRequest": {
-    delete: "HttpClientRequest::del",
-    method: "HttpClientRequest::method_",
-    bodyUint8Array: "HttpClientRequest::body_bytes",
-    schemaBodyJson: "HttpClientRequest::body_json_schema",
-  },
-  "effect/http/HttpClientResponse": {
-    schemaBodyJson: "HttpClientResponse::json_schema",
-    fromWeb: "HttpClientResponse::mock",
-  },
-  "effect/http/HttpRouter": {
-    toWebHandler: "HttpApi::to_web_client",
-  },
-  "effect/http/HttpServer": {
-    layerServices: "HttpApi::to_web_client",
-  },
-  "effect/http-api/HttpApiEndpoint": {
-    delete: "Endpoint::del",
-    params: "Endpoint::with_params",
-    query: "Endpoint::with_query",
-    payload: "Endpoint::with_payload",
-    error: "Endpoint::with_error",
-  },
-  "effect/http-api/HttpApiBuilder": {
-    group: "HttpApi::group_layer",
-    layer: "HttpApi::to_web_client",
-  },
-  "effect/http-api/OpenApi": {
-    fromApi: "HttpApi::to_openapi_json",
-  },
-  "effect/rpc/RpcClient": {
-    layerProtocolHttp: "http_protocol_layer_async",
-  },
-  "effect/rpc/RpcSchema": {
-    Stream: "RpcStream::make",
-  },
-  "effect/rpc/RpcSerialization": {
-    layerNdjson: "http_protocol_layer_async",
-  },
-  "effect/rpc/RpcTest": {
-    makeClient: "RpcClient::make_test",
-  },
-  "effect/sql/SqlClient": {
-    BeginTransaction: "with_begin_transaction",
-    makeWithTransaction: ["SqlClient::with_transaction", "SqlClient::with_transaction_widen"],
-  },
-  "effect/sql/SqlSchema": {
-    findAll: "find_all",
-    findOneOption: "find_one_option",
-    void: "execute_schema",
-  },
-  "effect/sql/Migrator": {
-    fromRecord: "run_migrations",
-  },
-  "effect/ai/Prompt": {
-    systemMessage: "Prompt::system",
-    userMessage: "Prompt::user",
-    assistantMessage: "Prompt::assistant",
-    textPart: "Prompt::from_text",
-  },
-  "effect/ai/McpServer": {
-    toolkit: "toolkit_layer",
-    resource: "resource_layer",
-  },
-  "effect/ai/McpClient": {
-    listTools: "McpClient::list_tool_names",
-    callTool: "McpClient::call_tool_text",
-    listResources: "McpClient::list_resource_uris",
-    readResource: "McpClient::read_resource_text",
-  },
-  "effect/ai/McpProtocol": {
-    v2025_11_25: "make_test_client",
-  },
-  "effect/ai/McpTest": {
-    makeClient: "make_test_client",
-  },
-  "effect/cli/Flag": {
-    Boolean: "Flag::bool",
-    Int: "Flag::int",
-    String: "Flag::string",
-  },
-  "effect/cli/Argument": {
-    Int: "Argument::int",
-    String: "Argument::string",
-  },
-  "effect/cli/Command": {
-    make: ["Command::make0", "Command::make1", "Command::make2", "Command::make3"],
-    runWith: "Command::run_with_args",
-  },
-  "effect/workflow/Activity": {
-    make: ["run_activity", "run_activity_infallible"],
-    execute: ["run_activity", "run_activity_infallible"],
-  },
-  "effect/workflow/DurableClock": {
-    sleep: "durable_sleep",
-  },
-  "effect/workflow/DurableDeferred": {
-    await: "DurableDeferred::wait",
-  },
-  "effect/workflow/WorkflowEngine": {
-    layerMemory: "WorkflowEngine::memory_layer_async",
-    execute: ["Workflow::execute", "Workflow::execute_infallible"],
-  },
-  "effect/eventlog/EventJournal": {
-    layerMemory: "EventGroup::memory_layer_async",
-  },
-  "effect/eventlog/EventLog": {
-    layer: "EventGroup::memory_layer_async",
-    schema: "EventGroup::memory_layer_async",
-    group: "EventGroup::memory_layer_async",
-    Identity: "EventGroup::memory_layer_async",
-    makeIdentity: "EventGroup::memory_layer_async",
-    write: ["EventGroup::write", "EventGroup::write_infallible"],
-  },
-  "effect/eventlog/EventLogEncryption": {
-    layerSubtle: "EventGroup::memory_layer_async",
-  },
-  "effect/cluster/Entity": {
-    fromRpcGroup: "Entity::from_rpc_group",
-    makeTestClient: "Entity::make_test_client",
-    toLayer: ["Entity::stateless_layer", "Entity::stateful_layer"],
-  },
-  "effect/cluster/ShardingConfig": {
-    layer: "test_runner_layer_async",
-  },
-  "effect/cluster/TestRunner": {
-    layer: "test_runner_layer_async",
-  },
-  "effect/encoding/Base64": {
-    encode: ["base64_encode", "base64_encode_string"],
-    decode: "base64_decode",
-    decodeString: "base64_decode_string",
-  },
-  "effect/encoding/Base64Url": {
-    encode: ["base64url_encode", "base64url_encode_string"],
-    decode: "base64url_decode",
-    decodeString: "base64url_decode_string",
-  },
-  "effect/encoding/Hex": {
-    encode: "hex_encode",
-    decode: "hex_decode",
-  },
-  "effect/encoding/Toml": {
-    parse: ["parse_toml", "decode_toml"],
-  },
-  "effect/encoding/Yaml": {
-    parse: ["parse_yaml", "decode_yaml"],
-  },
-  "effect/encoding/Ini": {
-    parse: ["parse_ini", "decode_ini"],
-  },
-  "effect/encoding/Json5": {
-    parse: ["parse_json5", "decode_json5"],
-  },
-  "effect/encoding/Jsonc": {
-    parse: ["parse_jsonc", "decode_jsonc"],
-  },
-  "effect/encoding/Csv": {
-    decodeString: "csv_decode_rows",
-    decodeSchemaString: "csv_decode_schema",
-    encodeString: "csv_encode_rows",
-    encodeSchemaString: "csv_encode_schema",
-  },
-  "effect/encoding/Ndjson": {
-    decodeSchemaString: "ndjson_decode",
-    encodeSchemaString: "ndjson_encode",
-  },
-  "effect/encoding/Sse": {
-    Event: "SseEvent",
-    makeParser: "parse_sse",
-  },
-  "effect/crypto/Digest": {
-    layerWebCrypto: "web_crypto_layer_async",
-    digest: "sha256_bytes",
-    digestHex: ["sha256_hex", "sha512_hex"],
-    sha256: ["sha256_bytes", "sha256_hex"],
-    sha512: "sha512_hex",
-  },
-  "effect/crypto/Mac": {
-    layerWebCrypto: "web_crypto_layer_async",
-    hmacSha256: "hmac_sha256_generate_key",
-    generateKey: "hmac_sha256_generate_key",
-    sign: "hmac_sign",
-    verify: "hmac_verify",
-  },
-  "effect/crypto/Aead": {
-    layerWebCrypto: "web_crypto_layer_async",
-    aes256Gcm: "aes256_gcm_generate_key",
-    generateKey: "aes256_gcm_generate_key",
-    encrypt: "aes256_gcm_encrypt",
-    decrypt: "aes256_gcm_decrypt",
-  },
-  "effect/crypto/Signature": {
-    layerWebCrypto: "web_crypto_layer_async",
-  },
-  "effect/crypto/SecureRandom": {
-    layerWebCrypto: "web_crypto_layer_async",
-  },
-  "effect/jose/Jwk": {
-    generateSecret: "generate_hs256_key",
-    importSecret: "import_hs256_secret",
-  },
-  "effect/jose/Jwt": {
-    sign: "jwt_sign",
-    verify: "jwt_verify",
-  },
-  "effect/socket/Socket": {
-    fromTransformStream: "Socket::mock_duplex",
-    layerWebSocket: "websocket_layer",
-    layerWebSocketConstructorGlobal: "global_websocket_constructor_layer_async",
-  },
-  "effect/graphql/GraphQLClientError": {
-    GraphQLClientError: "GraphQLError",
-  },
-  "effect/graphql/GraphQLProtocol": {
-    layerHttp: "http_protocol_layer",
-    layerWebSocket: "websocket_protocol_layer",
-  },
-  "effect/protobuf/ProtobufDescriptor": {
-    fromFileDescriptorSet: "DescriptorRegistry::from_descriptor_set",
-    make: "DescriptorRegistry::from_file_json",
-  },
-  "effect/protobuf/ProtobufMessage": {
-    encode: ["ProtobufMessage::encode_schema", "ProtobufMessage::encode_json", "ProtobufMessage::encode_unknown"],
-    decode: ["ProtobufMessage::decode_schema", "ProtobufMessage::decode_json", "ProtobufMessage::decode_unknown"],
-  },
-  "effect/JsonPatch": {
-    get: ["json_diff", "JsonPatch::diff_schema"],
-    apply: ["JsonPatch::apply_json", "JsonPatch::apply_schema"],
-  },
-  "effect/JsonPointer": {
-    escapeToken: "json_pointer_escape",
-    unescapeToken: "json_pointer_unescape",
-    formatUriFragment: "json_pointer_format",
-    parseUriFragment: "json_pointer_parse",
-  },
-  "effect/Cron": {
-    match: "Cron::matches_millis",
-    next: "Cron::next_millis",
-  },
-  "effect/SemVer": {
-    Order: "SemVer::compare_to",
-  },
-  "effect/DateTime": {
-    make: "Utc::from_iso",
-    add: "Utc::add_millis",
-    setZone: "Utc::to_zoned",
-    formatIsoDateUtc: "Utc::format_iso_date",
-    formatIsoZoned: "Zoned::format_iso",
-    zoneMakeNamed: "TimeZone::named",
-    zoneToString: "TimeZone::to_string",
-  },
-  "effect/Arbitrary": {
-    Constant: "Arbitrary::constant",
-    schema: "Arbitrary::from_schema",
-    sampleEffect: "Arbitrary::sample",
-    checkEffect: ["Arbitrary::check", "Arbitrary::check_pure"],
-    formatCheckFailure: "Arbitrary::find_counterexample",
-  },
-  "effect/Console": {
-    Console: ["console_log", "console_info", "console_warn", "console_error"],
-    log: "console_log",
-    info: "console_info",
-    warn: "console_warn",
-    error: "console_error",
-  },
-  "effect/testing/TestConsole": {
-    testConsoleWith: "with_test_console",
-    layer: "test_console_layer_async",
-  },
-  "effect/devtools/DevTools": {
-    layerWebSocket: "devtools_websocket_layer",
-    layerSocket: "devtools_socket_layer_async",
-  },
-  "effect/Stdio": {
-    layerTest: "Stdio::test_layer",
-  },
-}
+// SEMANTIC_EQUIV is imported from ./effect-manifest.mjs (single source of truth).
 
 // Members superseded by native MoonBit syntax (`|>`, `match`, `gen`, `suberror`) or TS-only type guards.
 const NATIVE_MBT_MEMBERS = new Set([
@@ -973,16 +316,16 @@ function walkDist(dir, rel = "") {
 
 const allModules = walkDist("node_modules/effect/dist")
 for (const spec of allModules) {
-  if (!Object.hasOwn(BOUND_MODULES, spec)) {
-    const resolvedPkg = resolveExpandedEffectPkg(spec)
-    if (resolvedPkg) {
-      BOUND_MODULES[spec] = { pkg: resolvedPkg, mbtTypes: [spec.split("/").pop()] }
-      TS_PLUMBING_MODULES.delete(spec)
-    }
+  const info = resolveEffectModuleInfo(spec)
+  if (info) {
+    if (!Object.hasOwn(BOUND_MODULES, spec)) BOUND_MODULES[spec] = info
+    TS_PLUMBING_MODULES.delete(spec)
   }
 }
 
-// ---- 3. Scan MoonBit .mbti interfaces and FFI #module bindings -----------------
+// ---- 3. Scan MoonBit .mbti interfaces, FFI bindings & provenance tags --------
+
+const ir = await loadTsrsIR()
 
 const pkgs = readdirSync(".")
   .filter((d) => /^[A-Z]/.test(d) && statSync(d).isDirectory() && existsSync(join(d, "moon.pkg")))
@@ -991,19 +334,15 @@ if (pkgs.some((p) => !existsSync(join(p, "pkg.generated.mbti")))) {
   spawnSync("moon", ["info", "--target", "js"], { stdio: "inherit" })
 }
 
-// pkg -> Set of snake_case member/fn names in pkg.generated.mbti
 const mbtExportsByPkg = new Map()
-// pkg -> Set of exact qualified ("Type::method" or "free_fn") symbols
 const mbtQualExportsByPkg = new Map()
-// pkg -> Set of free function names (no receiver type)
 const mbtFreeFnsByPkg = new Map()
-// pkg -> Map<ReceiverType, Set<method>>
 const mbtMethodsByTypeByPkg = new Map()
-// pkg -> Set of public type / struct / enum / suberror / trait names
 const mbtTypesByPkg = new Map()
-// pkg -> Set of "EnumOrSuberror::Constructor" names
 const mbtCtorsByPkg = new Map()
 const mbtCountsByPkg = new Map()
+const mbtFnSigsByPkg = new Map()
+const mbtGenOpaqueTypesByPkg = new Map()
 
 for (const p of pkgs) {
   const mbti = existsSync(join(p, "pkg.generated.mbti")) ? readFileSync(join(p, "pkg.generated.mbti"), "utf8") : ""
@@ -1013,6 +352,7 @@ for (const p of pkgs) {
   const methodsByType = new Map()
   const types = new Set()
   const ctors = new Set()
+  const fnSigs = []
   let fnCount = 0
 
   for (const m of mbti.matchAll(/^pub(?:\([^)]*\))? (?:type|struct|enum|suberror|trait) (\w+)/gm)) {
@@ -1025,23 +365,39 @@ for (const p of pkgs) {
       if (c) ctors.add(`${owner}::${c[1]}`)
     }
   }
-  for (const m of mbti.matchAll(/^pub (?:async )?fn(?:\[[^\]]*\])? (?:(\w+)::)?(\w+)\(/gm)) {
+  for (const line of mbti.split("\n")) {
+    const m = /^pub\s+(async\s+)?fn(?:\[([^\]]*)\])?\s+(?:(\w+)::)?(\w+)\(([\s\S]*)\)\s*->\s*([\s\S]+)$/.exec(line.trim())
+    if (!m) continue
     fnCount++
-    const recv = m[1]
-    const method = m[2]
+    const isAsync = Boolean(m[1])
+    const typeParams = m[2] ?? ""
+    const recv = m[3]
+    const method = m[4]
+    const paramsText = m[5]
+    const retText = m[6].trim()
+    const qualName = recv ? `${recv}::${method}` : method
+    fnSigs.push({ qualName, isMethod: Boolean(recv), isAsync, typeParams, paramsText, retText, sigLine: line.trim() })
+
     names.add(method)
     if (method.endsWith("_")) names.add(method.slice(0, -1))
+    qualNames.add(qualName)
     if (recv) {
-      qualNames.add(`${recv}::${method}`)
       if (!methodsByType.has(recv)) methodsByType.set(recv, new Set())
       methodsByType.get(recv).add(method)
       if (method.endsWith("_")) methodsByType.get(recv).add(method.slice(0, -1))
     } else {
-      qualNames.add(method)
       freeFns.add(method)
       if (method.endsWith("_")) freeFns.add(method.slice(0, -1))
     }
   }
+
+  const genOpaque = new Set()
+  const typesGenPath = join(p, "types.generated.mbt")
+  if (existsSync(typesGenPath)) {
+    const tt = readFileSync(typesGenPath, "utf8")
+    for (const m of tt.matchAll(/^pub\s+type\s+(\w+)/gm)) genOpaque.add(m[1])
+  }
+  mbtGenOpaqueTypesByPkg.set(p, genOpaque)
 
   mbtExportsByPkg.set(p, names)
   mbtQualExportsByPkg.set(p, qualNames)
@@ -1050,6 +406,7 @@ for (const p of pkgs) {
   mbtTypesByPkg.set(p, types)
   mbtCtorsByPkg.set(p, ctors)
   mbtCountsByPkg.set(p, fnCount)
+  mbtFnSigsByPkg.set(p, fnSigs)
 }
 
 function mbtSymbolExistsInPkg(pkg, sym) {
@@ -1091,18 +448,26 @@ for (const [spec, semMap] of Object.entries(SEMANTIC_EQUIV)) {
   }
 }
 
-// spec -> Set of TS export names directly referenced in .mbt FFI (#module or service.<m>)
+// spec -> Set of TS export names directly referenced in .mbt FFI (#module, service.<m>, or Upstream tag)
 const ffiBoundBySpec = new Map()
 const addFfi = (spec, name) => {
   if (!ffiBoundBySpec.has(spec)) ffiBoundBySpec.set(spec, new Set())
   ffiBoundBySpec.get(spec).add(name)
 }
 
+// pkg -> Map<qualName, { file, isGenerated, kind, upstreamRef, extensionNote, resolvedTarget }>
+const declProvenanceByPkg = new Map()
+const staleUpstreamRefs = []
+
 const mbtScanDirs = ["internal/ffi", ...pkgs]
 for (const dir of mbtScanDirs) {
   if (!existsSync(dir)) continue
-  for (const file of readdirSync(dir).filter((f) => f.endsWith(".mbt") && !f.endsWith("_test.mbt"))) {
+  const provMap = new Map()
+  if (dir !== "internal/ffi") declProvenanceByPkg.set(dir, provMap)
+
+  for (const file of readdirSync(dir).filter((f) => f.endsWith(".mbt") && !f.endsWith("_test.mbt")).sort()) {
     const src = readFileSync(join(dir, file), "utf8")
+    const isGenerated = file.endsWith(".generated.mbt")
     for (const m of src.matchAll(/#module\("([^"]+)"\)\s*(?:pub\s+)?extern\s+"js"\s+fn\s+\w+\([\s\S]*?\)\s*->\s*[^\n=]+=\s*"([^"]+)"/g)) {
       addFfi(m[1], m[2])
     }
@@ -1112,9 +477,91 @@ for (const dir of mbtScanDirs) {
     for (const m of src.matchAll(/fn\s+service_id\s*\(\s*\)\s*(?:->\s*String\s*)?\{\s*"([^"]+)"/g)) {
       addFfi(m[1], m[1].split("/").pop())
     }
-    const genSpec = /^\/\/ Generated by scripts\/gen-mbt\.mjs from (\S+)/.exec(src)?.[1]
+    const genSpec = /^\/\/ Generated.* by scripts\/gen-mbt\.mjs from (\S+?)(?:\.|\s|$)/.exec(src)?.[1]
     if (genSpec) {
       for (const m of src.matchAll(/=>\s*service\.(\w+)/g)) addFfi(genSpec, m[1])
+    }
+
+    if (dir === "internal/ffi") continue
+    const lines = src.split("\n")
+    for (let i = 0; i < lines.length; i++) {
+      // Track single- or multi-line `pub extend Type with Trait::{m1, m2}` synthesized methods
+      if (/^pub\s+extend\s+(\w+)\s+with\b/.test(lines[i])) {
+        let extEnd = i
+        let extText = lines[i]
+        while (!extText.includes("}") && extEnd + 1 < lines.length && extEnd - i < 15) {
+          extEnd++
+          extText += " " + lines[extEnd].trim()
+        }
+        const mExt = /^pub\s+extend\s+(\w+)\s+with\s+[\w.@:]+\s*:\s*:\s*\{([^}]+)\}/.exec(extText)
+        if (mExt) {
+          const ty = mExt[1]
+          for (const meth of mExt[2].split(",").map((x) => x.trim()).filter(Boolean)) {
+            const qualName = `${ty}::${meth}`
+            if (!provMap.has(qualName)) {
+              provMap.set(qualName, {
+                file,
+                isGenerated,
+                kind: isGenerated ? "extension-generated" : "extension-handwritten",
+                extensionNote: `MoonBit trait extend`,
+              })
+            }
+          }
+        }
+        continue
+      }
+      // Track single- or multi-line `pub [async] fn[...] [Type::]name(`
+      let fnHeader = lines[i]
+      if (/^pub\s+(?:async\s+)?fn\[/.test(lines[i]) && !/^pub\s+(?:async\s+)?fn\[[^\]]*\]/.test(lines[i])) {
+        let j = i
+        while (j + 1 < lines.length && j - i < 15 && !lines[j].includes("]")) {
+          j++
+          fnHeader += " " + lines[j].trim()
+        }
+      }
+      const mFn = /^pub\s+(?:async\s+)?fn(?:\[[^\]]*\])?\s+(?:(\w+)::)?(\w+)\s*\(/.exec(fnHeader)
+      if (!mFn) continue
+      const qualName = mFn[1] ? `${mFn[1]}::${mFn[2]}` : mFn[2]
+      let attrTop = i
+      while (attrTop > 0 && /^#\S/.test(lines[attrTop - 1])) attrTop--
+      let docTop = attrTop
+      while (docTop > 0 && /^\/\/\/(?:$|\s|[^|])/.test(lines[docTop - 1])) {
+        if (lines[docTop - 1].startsWith("///|")) break
+        docTop--
+      }
+      const docText = lines.slice(docTop, attrTop).join("\n")
+      const upMatch = /^\/\/\/\s*-\s*\*\*Upstream\*\*:\s*`([^`]+)`/m.exec(docText)
+      const extMatch = /^\/\/\/\s*-\s*\*\*Extension\*\*:\s*(.+)$/m.exec(docText)
+      if (upMatch) {
+        const upstreamRef = upMatch[1].trim()
+        const resolvedTarget = resolveUpstreamTarget(ir, upstreamRef)
+        if (!resolvedTarget) {
+          staleUpstreamRefs.push({ pkg: dir, file, line: i + 1, qualName, upstreamRef })
+        } else {
+          addFfi(resolvedTarget.spec, resolvedTarget.exportName)
+          if (resolvedTarget.memberName) addFfi(resolvedTarget.spec, resolvedTarget.memberName)
+        }
+        provMap.set(qualName, {
+          file,
+          isGenerated,
+          kind: isGenerated ? "upstream-generated" : "upstream-handwritten",
+          upstreamRef,
+          resolvedTarget,
+        })
+      } else if (extMatch) {
+        provMap.set(qualName, {
+          file,
+          isGenerated,
+          kind: isGenerated ? "extension-generated" : "extension-handwritten",
+          extensionNote: extMatch[1].trim(),
+        })
+      } else if (!provMap.has(qualName)) {
+        provMap.set(qualName, {
+          file,
+          isGenerated,
+          kind: "undocumented",
+        })
+      }
     }
   }
 }
@@ -1386,10 +833,142 @@ const totalNativeMembers = moduleReports.reduce((s, r) => s + r.nativeMbt.length
 const totalUnboundMembers = moduleReports.reduce((s, r) => s + r.unbound.length, 0)
 const totalActionable = totalBoundMembers + totalNativeMembers + totalUnboundMembers
 const totalMbtPubFns = [...mbtCountsByPkg.values()].reduce((a, b) => a + b, 0)
-const MIN_BOUND_RATCHET = 2200
+const MIN_BOUND_RATCHET = 3700
 
-// Audit all 24 official @effect/* packages via tsrs IR (no runtime import() of optional peers).
-const ir = await loadTsrsIR()
+const provenanceCounts = {
+  "upstream-generated": 0,
+  "upstream-handwritten": 0,
+  "extension-generated": 0,
+  "extension-handwritten": 0,
+  undocumented: 0,
+}
+const undocumentedSymbols = []
+const provenanceByPkg = new Map()
+
+function detectMbtReturnChannel(retText, isMethod) {
+  const r = retText.trim()
+  if (r.startsWith("@Effect.Layer[") || r.startsWith("Layer[")) return "layer"
+  if (r.startsWith("@Effect.Effect[") || r.startsWith("Effect[")) return "effect"
+  if (r.startsWith("@Stream.Stream[") || r.startsWith("Stream[")) return "stream"
+  if (r.startsWith("@Stream.Sink[") || r.startsWith("Sink[")) return "sink"
+  if (r.endsWith("?")) return "option"
+  if (r.startsWith("Result[") || /\braise\b/.test(r)) return "result"
+  return isMethod ? "sync" : "sync"
+}
+
+function detectTsReturnChannel(exp) {
+  if (!exp) return "unknown"
+  if (exp.kind === "layer" || exp.returnShape?.kind === "layer") return "layer"
+  if (exp.kind === "service") return "service"
+  if (exp.returnShape?.kind === "effect") return "effect"
+  if (exp.returnShape?.kind === "stream") return "stream"
+  if (exp.returnShape?.kind === "sink") return "sink"
+  const rt = (exp.returnType ?? "").trim()
+  if (/^(?:Option\.)?Option</.test(rt)) return "option"
+  if (/^(?:Result\.)?Result</.test(rt)) return "result"
+  if (rt.startsWith("Layer<")) return "layer"
+  if (rt.startsWith("Effect<")) return "effect"
+  if (rt.startsWith("Stream<")) return "stream"
+  if (rt.startsWith("Sink<")) return "sink"
+  return "sync"
+}
+
+function splitTopLevelParams(paramsText) {
+  if (!paramsText.trim()) return []
+  const out = []
+  let depth = 0
+  let cur = ""
+  for (const ch of paramsText) {
+    if ("(<[{".includes(ch)) depth++
+    else if (")>]}".includes(ch)) depth--
+    if (ch === "," && depth === 0) {
+      if (cur.trim()) out.push(cur.trim())
+      cur = ""
+    } else cur += ch
+  }
+  if (cur.trim()) out.push(cur.trim())
+  return out
+}
+
+const atPkgNamesSet = new Set(Object.values(AT_EFFECT_PACKAGES).map((x) => x.pkg))
+const sigAudit = {
+  compared: 0,
+  channelAligned: 0,
+  channelMismatches: [],
+  capabilityAligned: 0,
+  opaqueParamsOrRet: 0,
+  totalParamsChecked: 0,
+}
+
+for (const p of pkgs) {
+  const fnSigs = mbtFnSigsByPkg.get(p) ?? []
+  const provMap = declProvenanceByPkg.get(p) ?? new Map()
+  const genOpaqueSet = mbtGenOpaqueTypesByPkg.get(p) ?? new Set()
+  const pkgCounts = {
+    "upstream-generated": 0,
+    "upstream-handwritten": 0,
+    "extension-generated": 0,
+    "extension-handwritten": 0,
+    undocumented: 0,
+  }
+  for (const fnSig of fnSigs) {
+    const prov = provMap.get(fnSig.qualName)
+    const bucket = prov?.kind ?? "undocumented"
+    pkgCounts[bucket] = (pkgCounts[bucket] ?? 0) + 1
+    provenanceCounts[bucket] = (provenanceCounts[bucket] ?? 0) + 1
+    if (bucket === "undocumented") {
+      undocumentedSymbols.push({ pkg: p, qualName: fnSig.qualName, sigLine: fnSig.sigLine })
+    }
+    if ((bucket === "upstream-generated" || bucket === "upstream-handwritten") && prov?.resolvedTarget?.exp) {
+      const exp = prov.resolvedTarget.exp
+      const tsChan = detectTsReturnChannel(exp)
+      const mbtChan = detectMbtReturnChannel(fnSig.retText, fnSig.isMethod)
+      if (tsChan !== "unknown" && tsChan !== "service") {
+        sigAudit.compared++
+        const isAtLiftedSync = atPkgNamesSet.has(p) && tsChan === "sync" && mbtChan === "effect"
+        if (
+          tsChan === mbtChan ||
+          isAtLiftedSync ||
+          (bucket === "upstream-handwritten" && mbtChan === "effect" && tsChan === "sync") ||
+          (tsChan === "stream" && (mbtChan === "stream" || mbtChan === "effect"))
+        ) {
+          sigAudit.channelAligned++
+        } else {
+          sigAudit.channelMismatches.push({
+            pkg: p,
+            qualName: fnSig.qualName,
+            upstreamRef: prov.upstreamRef,
+            tsChan,
+            mbtChan,
+          })
+        }
+      }
+      if (bucket === "upstream-generated") {
+        const rawReq = exp.kind === "layer" ? exp.rIn : exp.returnShape?.rIn ?? exp.returnShape?.r
+        if (rawReq && rawReq !== "never") {
+          for (const part of rawReq.split("|")) {
+            const c = part.replace(/.*\./, "").replace(/<[\s\S]*>$/, "").trim()
+            if (Object.hasOwn(KNOWN_MBT_SERVICES, c)) {
+              const trShort = KNOWN_MBT_SERVICES[c].trait.replace(/^@[^.]+\./, "")
+              if (KNOWN_MBT_SERVICES[c].pkg === p || fnSig.typeParams.includes(trShort)) {
+                sigAudit.capabilityAligned++
+                break
+              }
+            }
+          }
+        }
+        const ps = splitTopLevelParams(fnSig.paramsText)
+        sigAudit.totalParamsChecked += ps.length
+        for (const prm of ps) {
+          const idents = prm.match(/\b[A-Z][A-Za-z0-9]*\b/g) ?? []
+          if (idents.some((id) => genOpaqueSet.has(id))) sigAudit.opaqueParamsOrRet++
+        }
+      }
+    }
+  }
+  provenanceByPkg.set(p, pkgCounts)
+}
+
 const atPkgReports = []
 for (const [atPkg, info] of Object.entries(AT_EFFECT_PACKAGES)) {
   const pkgName = info.pkg
@@ -1468,6 +1047,10 @@ if (jsonMode) {
         effectVersion: JSON.parse(readFileSync("node_modules/effect/package.json", "utf8")).version,
         minBoundRatchet: MIN_BOUND_RATCHET,
         brokenSemanticTargets,
+        staleUpstreamRefs,
+        undocumentedSymbols,
+        provenance: provenanceCounts,
+        signatures: sigAudit,
         modules: {
           total: allModules.length,
           bound: buckets.bound.length,
@@ -1549,9 +1132,43 @@ if (jsonMode) {
         return `| \`${r.spec}\` | \`${r.pkg}\` | ${r.covered} / ${r.actionableTotal} | ${r.pct.toFixed(1)}% | ${sample} |`
       }),
       "",
+      "## 5. Reverse Provenance & Signature Audit (All Exposed MoonBit Functions)",
+      "",
+      `| Classification | Symbol Count | Notes |`,
+      `| :--- | ---: | :--- |`,
+      `| **Upstream Generated (\`- **Upstream**:\` in \`.generated.mbt\`)** | **${provenanceCounts["upstream-generated"]}** | Auto-generated directly from \`effect@4.1.5\` / \`@effect/*\` IR in source order |`,
+      `| **Upstream Hand-Written (\`- **Upstream**:\` in hand \`.mbt\`)** | **${provenanceCounts["upstream-handwritten"]}** | Curated MoonBit wrappers traced to upstream exports & doc links |`,
+      `| **MoonBit Extensions (\`- **Extension**:\` / \`extend\`)** | **${provenanceCounts["extension-handwritten"] + provenanceCounts["extension-generated"]}** | Direct-style \`gen\`/\`do\`, \`bind\`, capability \`Has*\`, trait/FFI helpers |`,
+      `| **Undocumented (\`pkg.generated.mbti\` untracked)** | **${provenanceCounts.undocumented}** | Must stay **0** in CI |`,
+      `| **Stale \`- **Upstream**:\` References** | **${staleUpstreamRefs.length}** | Must stay **0** in CI |`,
+      "",
+      `- **Return-channel alignment**: **${sigAudit.channelAligned} / ${sigAudit.compared}** upstream-traced functions match Effect/Layer/Stream/Sink/Option/Result/Sync semantics`,
+      `- **Generated opaque-handle parameter rate**: **${sigAudit.opaqueParamsOrRet} / ${sigAudit.totalParamsChecked}** (${sigAudit.totalParamsChecked ? ((sigAudit.opaqueParamsOrRet / sigAudit.totalParamsChecked) * 100).toFixed(1) : "0.0"}%)`,
+      "",
     ]
     writeFileSync(mdOut, lines.join("\n"))
     writeStdout(`parity: wrote ${mdOut} (${allModules.length} effect/* + ${atPkgReports.length} @effect/* packages, ${totalBoundMembers} bound effect/* members, ${totalAtBound} @effect/* members, ${totalMbtPubFns} MBT pub fns)`)
+  }
+
+  if (sigsOnly) {
+    const outLines = [
+      `=== Reverse Provenance & Signature Audit (${totalMbtPubFns} MBT pub fns across ${pkgs.length} pkgs) ===`,
+      `Provenance: upstream-generated=${provenanceCounts["upstream-generated"]}, upstream-handwritten=${provenanceCounts["upstream-handwritten"]}, extension-handwritten=${provenanceCounts["extension-handwritten"]}, extension-generated=${provenanceCounts["extension-generated"]}, undocumented=${provenanceCounts.undocumented}, stale-upstream=${staleUpstreamRefs.length}`,
+      `Signatures: channel-aligned=${sigAudit.channelAligned}/${sigAudit.compared}, mismatches=${sigAudit.channelMismatches.length}, opaque-param-rate=${sigAudit.totalParamsChecked ? ((sigAudit.opaqueParamsOrRet / sigAudit.totalParamsChecked) * 100).toFixed(1) : "0.0"}%`,
+    ]
+    if (sigAudit.channelMismatches.length > 0) {
+      outLines.push("\nReturn-channel differences:")
+      for (const cm of sigAudit.channelMismatches.slice(0, 40)) {
+        outLines.push(`  - @${cm.pkg}.${cm.qualName} (${cm.upstreamRef}): TS=${cm.tsChan}, MBT=${cm.mbtChan}`)
+      }
+    }
+    if (undocumentedSymbols.length > 0) {
+      outLines.push("\nUndocumented MBT symbols:")
+      for (const u of undocumentedSymbols.slice(0, 40)) {
+        outLines.push(`  - @${u.pkg}.${u.qualName}: ${u.sigLine}`)
+      }
+    }
+    writeStdout(outLines.join("\n"))
   }
 
   if (filters.length > 0 || missingOnly) {
@@ -1590,7 +1207,7 @@ if (jsonMode) {
       }
     }
     writeStdout(outLines.join("\n"))
-  } else if (!mdOut) {
+  } else if (!mdOut && !sigsOnly) {
     const outLines = [
       `=== Effect TS <-> MoonBit Parity Summary (${allModules.length} effect/* modules + ${atPkgReports.length} @effect/* packages) ===`,
       `Modules: bound=${buckets.bound.length}, mbt_stdlib=${buckets.mbt_stdlib.length}, ts_plumbing=${buckets.ts_plumbing.length}, out_of_scope=${buckets.out_of_scope_host.length}, unclassified=${buckets.unclassified.length}`,
@@ -1631,6 +1248,20 @@ if (brokenSemanticTargets.length > 0) {
   }
   gateFailed = true
 }
+if (undocumentedSymbols.length > 0) {
+  console.error(`\nparity: ${undocumentedSymbols.length} undocumented MoonBit pub fn(s) (missing Upstream/Extension tag):`)
+  for (const u of undocumentedSymbols.slice(0, 30)) {
+    console.error(`  - @${u.pkg}.${u.qualName}`)
+  }
+  gateFailed = true
+}
+if (staleUpstreamRefs.length > 0) {
+  console.error(`\nparity: ${staleUpstreamRefs.length} stale - **Upstream**: reference(s):`)
+  for (const s of staleUpstreamRefs.slice(0, 30)) {
+    console.error(`  - ${s.pkg}/${s.file}:${s.line} (${s.qualName}) -> ${s.upstreamRef}`)
+  }
+  gateFailed = true
+}
 if (checkMode) {
   if (totalBoundMembers < MIN_BOUND_RATCHET) {
     console.error(`parity: bound member count ${totalBoundMembers} fell below ratchet ${MIN_BOUND_RATCHET}`)
@@ -1639,7 +1270,7 @@ if (checkMode) {
   if (gateFailed) process.exit(1)
   if (!jsonMode) {
     writeStdout(
-      `parity: ok (0 unclassified of ${allModules.length} effect/* modules, 0 deferred, ${atPkgReports.length}/${atPkgReports.length} @effect/* packages, 0 stale semantic targets, ${totalBoundMembers} bound TS members >= ${MIN_BOUND_RATCHET}, ${totalMbtPubFns} MBT pub fns)`,
+      `parity: ok (0 unclassified of ${allModules.length} effect/* modules, 0 deferred, ${atPkgReports.length}/${atPkgReports.length} @effect/* packages, 0 undocumented, 0 stale refs, ${totalBoundMembers} bound TS members >= ${MIN_BOUND_RATCHET}, ${totalMbtPubFns} MBT pub fns)`,
     )
   }
 }

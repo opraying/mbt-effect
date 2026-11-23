@@ -35,21 +35,30 @@ extern "js" fn ffi_constant_clock(
   #|   };
   #| }
 
-///|
-#module("effect/testing/TestClock")
-extern "js" fn ffi_test_clock_layer() -> @ffi.Js = "layer"
+// ---- OTLP -----------------------------------------------------------------------
 
 ///|
-#module("effect/testing/TestClock")
-extern "js" fn ffi_test_clock_adjust(duration : @ffi.Js) -> @ffi.Js = "adjust"
+#module("effect/observability/Otlp")
+extern "js" fn ffi_otlp_layer_json(options : @ffi.Js) -> @ffi.Js = "layerJson"
 
 ///|
-#module("effect/testing/TestClock")
-extern "js" fn ffi_test_clock_set_time(timestamp : Double) -> @ffi.Js = "setTime"
-
-///|
-#module("effect/testing/TestClock")
-extern "js" fn ffi_test_clock_with_live(eff : @ffi.Js) -> @ffi.Js = "withLive"
+extern "js" fn ffi_otlp_opts(
+  base_url : String,
+  service_name : String?,
+  service_version : String?,
+  header_pairs : FixedArray[@ffi.Js],
+  has_headers : Bool,
+) -> @ffi.Js =
+  #| (baseUrl, serviceName, serviceVersion, headerPairs, hasHeaders) => {
+  #|   const opts = { baseUrl };
+  #|   if (serviceName !== undefined || serviceVersion !== undefined) {
+  #|     opts.resource = {};
+  #|     if (serviceName !== undefined) opts.resource.serviceName = serviceName;
+  #|     if (serviceVersion !== undefined) opts.resource.serviceVersion = serviceVersion;
+  #|   }
+  #|   if (hasHeaders) opts.headers = Object.fromEntries(headerPairs);
+  #|   return opts;
+  #| }
 
 // ---- Logger ---------------------------------------------------------------------
 

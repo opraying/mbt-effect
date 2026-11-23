@@ -8,10 +8,16 @@ pub type Layer[ROut, E, RIn]
 ///|
 /// View a JavaScript value as a layer. Unchecked: how a binding states the
 /// type of a `Layer` produced by TypeScript code.
+///
+/// - **Extension**: MoonBit JS FFI / `ServiceTag` capability bridge.
 pub fn[V, ROut, E, RIn] unsafe_layer_from_js(value : V) -> Layer[ROut, E, RIn] = "%identity"
 
 ///|
 /// `Layer.succeed(key, value)`.
+///
+/// - **Upstream**: `effect/Layer.succeed`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#succeed
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L1036
 pub fn[S : ServiceTag, E, RIn] Layer::succeed(
   value : S,
 ) -> Layer[Provided[S], E, RIn] {
@@ -23,6 +29,10 @@ pub fn[S : ServiceTag, E, RIn] Layer::succeed(
 
 ///|
 /// `Layer.effect(key, build)`: the service is built once per layer build.
+///
+/// - **Upstream**: `effect/Layer.effect`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#effect
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L1380
 pub fn[S : ServiceTag, E, RIn] Layer::effect(
   build : Effect[S, E, RIn],
 ) -> Layer[Provided[S], E, RIn] {
@@ -35,6 +45,8 @@ pub fn[S : ServiceTag, E, RIn] Layer::effect(
 ///|
 /// `Layer.effect` for a build that acquires resources: the layer owns the
 /// `Scope`, so `proof` discharges it from the build's environment `R`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[S : ServiceTag, E, R, RIn] Layer::scoped(
   build : Effect[S, E, R],
   proof : (RIn, Provided[Scope]) -> R,
@@ -49,6 +61,8 @@ pub fn[S : ServiceTag, E, R, RIn] Layer::scoped(
 ///|
 /// `Layer::scoped` when `build` requires only `Scope` (`Provided[Scope]`),
 /// needing no proof closure.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[S : ServiceTag, E, RIn] Layer::scoped_1(
   build : Effect[S, E, Provided[Scope]],
 ) -> Layer[Provided[S], E, RIn] {
@@ -61,6 +75,8 @@ pub fn[S : ServiceTag, E, RIn] Layer::scoped_1(
 ///|
 /// Re-type what a layer provides: `proof` builds the environment `ROut`
 /// from the proofs the layer really provides. Identity at run time.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, ROut, E, RIn] Layer::prove(
   self : Layer[A, E, RIn],
   proof : (A) -> ROut,
@@ -71,6 +87,10 @@ pub fn[A, ROut, E, RIn] Layer::prove(
 
 ///|
 /// `Layer.mergeAll(a, b)`; `proof` builds the combined environment.
+///
+/// - **Upstream**: `effect/Layer.mergeAll`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#mergeAll
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L1691
 pub fn[A, B, ROut, E, RIn] Layer::merge2(
   a : Layer[A, E, RIn],
   b : Layer[B, E, RIn],
@@ -82,6 +102,10 @@ pub fn[A, B, ROut, E, RIn] Layer::merge2(
 
 ///|
 /// `Layer.mergeAll(a, b, c)`.
+///
+/// - **Upstream**: `effect/Layer.mergeAll`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#mergeAll
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L1691
 pub fn[A, B, C, ROut, E, RIn] Layer::merge3(
   a : Layer[A, E, RIn],
   b : Layer[B, E, RIn],
@@ -94,6 +118,10 @@ pub fn[A, B, C, ROut, E, RIn] Layer::merge3(
 
 ///|
 /// `Layer.mergeAll(a, b, c, d)`.
+///
+/// - **Upstream**: `effect/Layer.mergeAll`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#mergeAll
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L1691
 pub fn[A, B, C, D, ROut, E, RIn] Layer::merge4(
   a : Layer[A, E, RIn],
   b : Layer[B, E, RIn],
@@ -107,6 +135,10 @@ pub fn[A, B, C, D, ROut, E, RIn] Layer::merge4(
 
 ///|
 /// `Layer.mergeAll(a, b, c, d, e)`.
+///
+/// - **Upstream**: `effect/Layer.mergeAll`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#mergeAll
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L1691
 pub fn[A, B, C, D, F, ROut, E, RIn] Layer::merge5(
   a : Layer[A, E, RIn],
   b : Layer[B, E, RIn],
@@ -128,6 +160,8 @@ pub fn[A, B, C, D, F, ROut, E, RIn] Layer::merge5(
 ///|
 /// A layer that overrides a `Context.Reference` without adding a required
 /// service proof (`ROut` is `NoEnv`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[S : ReferenceTag, E, RIn] Layer::reference(
   value : S,
 ) -> Layer[NoEnv, E, RIn] {
@@ -141,6 +175,10 @@ pub fn[S : ReferenceTag, E, RIn] Layer::reference(
 
 ///|
 /// `Layer.provide(self, dep)`: feed `dep` into the requirements of `self`.
+///
+/// - **Upstream**: `effect/Layer.provide`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#provide
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L2053
 pub fn[ROut, E, RMid, RIn] Layer::provide(
   self : Layer[ROut, E, RMid],
   dep : Layer[RMid, E, RIn],
@@ -152,6 +190,8 @@ pub fn[ROut, E, RMid, RIn] Layer::provide(
 /// `Layer.provide(self, dep)` for a `dep` that provides part of what `self`
 /// needs: `proof` builds the requirements `RMid` of `self` from what is
 /// still required (`RIn`) and what `dep` provides.
+///
+/// - **Extension**: MoonBit row-polymorphic capability environment combinator.
 pub fn[ROut, E, RMid, P, RIn] Layer::provide_some(
   self : Layer[ROut, E, RMid],
   dep : Layer[P, E, RIn],
@@ -164,6 +204,10 @@ pub fn[ROut, E, RMid, P, RIn] Layer::provide_some(
 ///|
 /// `Layer.provideMerge(self, dep)`: feed `dep` into `self` AND expose both
 /// `self`'s and `dep`'s outputs from the same shared build.
+///
+/// - **Upstream**: `effect/Layer.provideMerge`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#provideMerge
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L2486
 pub fn[A, B, ROut, E, RIn] Layer::provide_merge(
   self : Layer[A, E, B],
   dep : Layer[B, E, RIn],
@@ -176,6 +220,10 @@ pub fn[A, B, ROut, E, RIn] Layer::provide_merge(
 ///|
 /// Change the error of a failing layer build. (`effect/Layer` 4.1.5 has no
 /// `mapError`: this is `Layer.catch` + `Layer.unwrap(Effect.fail(...))`.)
+///
+/// - **Upstream**: `effect/Layer.catch`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#catch
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts
 pub fn[ROut, E, E2, RIn] Layer::map_error(
   self : Layer[ROut, E, RIn],
   f : (E) -> E2,
@@ -188,6 +236,8 @@ pub fn[ROut, E, E2, RIn] Layer::map_error(
 ///|
 /// Widen the error type of a layer to the open `Error` type, to merge or
 /// provide layers that fail differently. Identity.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[ROut, E : Error, RIn] Layer::widen(
   self : Layer[ROut, E, RIn],
 ) -> Layer[ROut, Error, RIn] = "%identity"
@@ -195,6 +245,10 @@ pub fn[ROut, E : Error, RIn] Layer::widen(
 ///|
 /// `Effect.provide(self, layer)`: the layer provides everything `self`
 /// needs.
+///
+/// - **Upstream**: `effect/Effect.provide`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#provide
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L12615
 pub fn[A, E, R, RIn] Effect::provide_layer(
   self : Effect[A, E, R],
   layer : Layer[R, E, RIn],
@@ -206,6 +260,8 @@ pub fn[A, E, R, RIn] Effect::provide_layer(
 /// `Effect.provide(self, layer)` for a layer that provides part of what
 /// `self` needs: `proof` builds the inner environment `R` from the
 /// remaining environment `R2` and what the layer provides.
+///
+/// - **Extension**: MoonBit row-polymorphic capability environment combinator.
 pub fn[A, E, R, P, R2] Effect::provide_layer_some(
   self : Effect[A, E, R],
   layer : Layer[P, E, R2],
@@ -217,6 +273,8 @@ pub fn[A, E, R, P, R2] Effect::provide_layer_some(
 
 ///|
 /// A layer that needs nothing can be built in any environment. Identity.
+///
+/// - **Extension**: MoonBit row-polymorphic capability environment combinator.
 pub fn[ROut, E, RIn] Layer::relax(
   self : Layer[ROut, E, NoEnv],
 ) -> Layer[ROut, E, RIn] = "%identity"
@@ -234,6 +292,10 @@ pub fn[ROut, E, RIn] Layer::relax(
 ///
 /// Unchecked: the caller states what the layer provides. A bundler turns a
 /// literal `import()` into part of the bundle.
+///
+/// - **Upstream**: `effect/Layer.unwrap`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#unwrap
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L1621
 pub fn[V, ROut, E, RIn] Layer::unsafe_from_promise(
   load : () -> V,
 ) -> Layer[ROut, E, RIn] {
@@ -244,6 +306,10 @@ pub fn[V, ROut, E, RIn] Layer::unsafe_from_promise(
 
 ///|
 /// Build service `S` from a synchronous thunk (`Layer.sync`).
+///
+/// - **Upstream**: `effect/Layer.sync`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#sync
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L1220
 pub fn[S : ServiceTag, E, RIn] Layer::sync(
   f : () -> S,
 ) -> Layer[Provided[S], E, RIn] {
@@ -252,6 +318,8 @@ pub fn[S : ServiceTag, E, RIn] Layer::sync(
 
 ///|
 /// Build service `S` using a direct-style `@Effect.gen` block (`Layer.effect(Effect.gen(...))`).
+///
+/// - **Extension**: MoonBit direct-style capability / binding helper (`do` / `gen` / `bind`).
 pub fn[S : ServiceTag, E : Error, RIn] Layer::gen(
   body : async (Gen[E, RIn]) -> S raise E,
 ) -> Layer[Provided[S], E, RIn] {
@@ -260,6 +328,8 @@ pub fn[S : ServiceTag, E : Error, RIn] Layer::gen(
 
 ///|
 /// Build scoped service `S` using `@Effect.gen`, discharging `Scope` via `proof`.
+///
+/// - **Extension**: MoonBit direct-style capability / binding helper (`do` / `gen` / `bind`).
 pub fn[S : ServiceTag, E : Error, R, RIn] Layer::scoped_gen(
   body : async (Gen[E, R]) -> S raise E,
   proof : (RIn, Provided[Scope]) -> R,
@@ -269,6 +339,8 @@ pub fn[S : ServiceTag, E : Error, R, RIn] Layer::scoped_gen(
 
 ///|
 /// Build scoped service `S` using `@Effect.gen` when only `Provided[Scope]` is required.
+///
+/// - **Extension**: MoonBit direct-style capability / binding helper (`do` / `gen` / `bind`).
 pub fn[S : ServiceTag, E : Error, RIn] Layer::scoped_gen_1(
   body : async (Gen[E, Provided[Scope]]) -> S raise E,
 ) -> Layer[Provided[S], E, RIn] {
@@ -277,12 +349,20 @@ pub fn[S : ServiceTag, E : Error, RIn] Layer::scoped_gen_1(
 
 ///|
 /// Empty layer providing no services (`Layer.empty`).
+///
+/// - **Upstream**: `effect/Layer.empty`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#empty
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L1183
 pub fn[E, RIn] Layer::empty() -> Layer[NoEnv, E, RIn] {
   @ffi.ffi_layer_effect_discard(@ffi.ffi_succeed(@ffi.js(()))).cast()
 }
 
 ///|
 /// Run `effect` purely for side effects / finalizers without adding services (`Layer.effectDiscard`).
+///
+/// - **Upstream**: `effect/Layer.effectDiscard`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#effectDiscard
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L1549
 pub fn[A, E, RIn] Layer::effect_discard(
   effect : Effect[A, E, RIn],
 ) -> Layer[NoEnv, E, RIn] {
@@ -291,24 +371,34 @@ pub fn[A, E, RIn] Layer::effect_discard(
 
 ///|
 /// A layer that immediately fails with typed error `error` (`Layer.fail`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[ROut, E, RIn] Layer::fail(error : E) -> Layer[ROut, E, RIn] {
   @ffi.ffi_layer_unwrap(@ffi.ffi_fail(@ffi.js(error))).cast()
 }
 
 ///|
 /// A layer that fails with `cause` (`Layer.failCause`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[ROut, E, RIn] Layer::fail_cause(cause : Cause[E]) -> Layer[ROut, E, RIn] {
   @ffi.ffi_layer_unwrap(@ffi.ffi_fail_cause(encode_cause(cause))).cast()
 }
 
 ///|
 /// A layer that fails with a defect (`Layer.die`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[ROut, E, RIn] Layer::die(message : String) -> Layer[ROut, E, RIn] {
   @ffi.ffi_layer_unwrap(@ffi.ffi_die(@ffi.ffi_new_error(message))).cast()
 }
 
 ///|
 /// Build a layer dynamically from an effect returning a `Layer` (`Layer.unwrap`).
+///
+/// - **Upstream**: `effect/Layer.unwrap`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#unwrap
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L1621
 pub fn[ROut, E, RIn] Layer::unwrap(
   effect : Effect[Layer[ROut, E, RIn], E, RIn],
 ) -> Layer[ROut, E, RIn] {
@@ -318,6 +408,10 @@ pub fn[ROut, E, RIn] Layer::unwrap(
 ///|
 /// Create a partial service mock layer (`Layer.mock`).
 /// Missing methods throw Effect's `UnimplementedError` defect when called.
+///
+/// - **Upstream**: `effect/Layer.mock`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#mock
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L4119
 pub fn[S : ServiceTag, Partial, E, RIn] Layer::mock(
   partial : Partial,
 ) -> Layer[Provided[S], E, RIn] {
@@ -329,6 +423,10 @@ pub fn[S : ServiceTag, Partial, E, RIn] Layer::mock(
 
 ///|
 /// Opt out of layer memoization so each consumer builds a distinct instance (`Layer.fresh`).
+///
+/// - **Upstream**: `effect/Layer.fresh`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#fresh
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L3972
 pub fn[ROut, E, RIn] Layer::fresh(
   self : Layer[ROut, E, RIn],
 ) -> Layer[ROut, E, RIn] {
@@ -337,6 +435,10 @@ pub fn[ROut, E, RIn] Layer::fresh(
 
 ///|
 /// Observe the service produced by a single-service layer without changing it (`Layer.tap`).
+///
+/// - **Upstream**: `effect/Layer.tap`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#tap
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L3127
 pub fn[S : ServiceTag, X, E, RIn] Layer::tap(
   self : Layer[Provided[S], E, RIn],
   f : (S) -> Effect[X, E, RIn],
@@ -350,6 +452,10 @@ pub fn[S : ServiceTag, X, E, RIn] Layer::tap(
 
 ///|
 /// Observe typed errors during layer construction (`Layer.tapError`).
+///
+/// - **Upstream**: `effect/Layer.tapError`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#tapError
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L3207
 pub fn[ROut, X, E, RIn] Layer::tap_error(
   self : Layer[ROut, E, RIn],
   f : (E) -> Effect[X, E, RIn],
@@ -359,6 +465,10 @@ pub fn[ROut, X, E, RIn] Layer::tap_error(
 
 ///|
 /// Observe full failure causes during layer construction (`Layer.tapCause`).
+///
+/// - **Upstream**: `effect/Layer.tapCause`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#tapCause
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L3307
 pub fn[ROut, X, E, RIn] Layer::tap_cause(
   self : Layer[ROut, E, RIn],
   f : (Cause[E]) -> Effect[X, E, RIn],
@@ -368,6 +478,10 @@ pub fn[ROut, X, E, RIn] Layer::tap_cause(
 
 ///|
 /// Recover from typed layer construction errors by switching to another layer (`Layer.catch`).
+///
+/// - **Upstream**: `effect/Layer.catch`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#catch
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts
 pub fn[ROut, E, E2, RIn] Layer::catch_(
   self : Layer[ROut, E, RIn],
   f : (E) -> Layer[ROut, E2, RIn],
@@ -377,6 +491,10 @@ pub fn[ROut, E, E2, RIn] Layer::catch_(
 
 ///|
 /// Recover from a `_tag`-discriminated layer construction error (`Layer.catchTag`).
+///
+/// - **Upstream**: `effect/Layer.catchTag`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#catchTag
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L3514
 pub fn[ROut, E, RIn] Layer::catch_tag(
   self : Layer[ROut, E, RIn],
   tag : String,
@@ -388,6 +506,10 @@ pub fn[ROut, E, RIn] Layer::catch_tag(
 ///|
 /// Recover from any `Cause[E]` during layer construction by switching to a fallback layer
 /// (`Layer.catchCause`).
+///
+/// - **Upstream**: `effect/Layer.catchCause`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#catchCause
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L3691
 pub fn[ROut, E, E2, RIn] Layer::catch_cause(
   self : Layer[ROut, E, RIn],
   f : (Cause[E]) -> Layer[ROut, E2, RIn],
@@ -399,6 +521,8 @@ pub fn[ROut, E, E2, RIn] Layer::catch_cause(
 
 ///|
 /// Switch to `fallback()` when building `self` fails (`Layer.orElse`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[ROut, E, E2, RIn] Layer::or_else(
   self : Layer[ROut, E, RIn],
   fallback : () -> Layer[ROut, E2, RIn],
@@ -408,6 +532,10 @@ pub fn[ROut, E, E2, RIn] Layer::or_else(
 
 ///|
 /// Convert typed layer build failures into defects (`Layer.orDie`).
+///
+/// - **Upstream**: `effect/Layer.orDie`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#orDie
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L3438
 pub fn[ROut, E, E2, RIn] Layer::or_die(
   self : Layer[ROut, E, RIn],
 ) -> Layer[ROut, E2, RIn] {
@@ -416,6 +544,10 @@ pub fn[ROut, E, E2, RIn] Layer::or_die(
 
 ///|
 /// Build this layer and keep it alive until interrupted (`Layer.launch`).
+///
+/// - **Upstream**: `effect/Layer.launch`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#launch
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L4020
 pub fn[ROut, B, E, RIn] Layer::launch(
   self : Layer[ROut, E, RIn],
 ) -> Effect[B, E, RIn] {
@@ -429,18 +561,30 @@ pub type MemoMap
 
 ///|
 /// Synchronously create an empty `MemoMap` (`Layer.makeMemoMapUnsafe`).
+///
+/// - **Upstream**: `effect/Layer.makeMemoMapUnsafe`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#makeMemoMapUnsafe
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L504
 pub fn MemoMap::make_unsafe() -> MemoMap {
   @ffi.ffi_layer_make_memo_map_unsafe().cast()
 }
 
 ///|
 /// Create an empty `MemoMap` inside an `Effect` (`Layer.makeMemoMap`).
+///
+/// - **Upstream**: `effect/Layer.makeMemoMap`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#makeMemoMap
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L559
 pub fn[E, R] MemoMap::make() -> Effect[MemoMap, E, R] {
   sync(MemoMap::make_unsafe)
 }
 
 ///|
 /// Create a child `MemoMap` inheriting already-memoized entries (`Layer.forkMemoMap`).
+///
+/// - **Upstream**: `effect/Layer.forkMemoMap`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#forkMemoMap
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L579
 pub fn[E, R] MemoMap::fork(self : MemoMap) -> Effect[MemoMap, E, R] {
   @ffi.ffi_layer_fork_memo_map(@ffi.js(self)).cast()
 }
@@ -448,6 +592,10 @@ pub fn[E, R] MemoMap::fork(self : MemoMap) -> Effect[MemoMap, E, R] {
 ///|
 /// Build a single-service layer within `HasScope` using an explicit `MemoMap`
 /// (`Layer.buildWithMemoMap`).
+///
+/// - **Upstream**: `effect/Layer.buildWithMemoMap`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#buildWithMemoMap
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L662
 pub fn[S : ServiceTag, E, R : HasScope] Layer::build_with_memo_map(
   self : Layer[Provided[S], E, NoEnv],
   memo_map : MemoMap,

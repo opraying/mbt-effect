@@ -41,6 +41,8 @@ extern "js" fn ffi_curated_embedding_model_layer(
 ///|
 /// Typed `@effect/ai-openai-compat/OpenAiClient.layer` requiring `@Http.HasHttpClient` in `RIn`
 /// and providing `OpenAiClient`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/AiOpenaiCompat`.
 pub fn[E, RIn : @Http.HasHttpClient] client_layer(
   api_url : String,
   api_key? : @Providers.Redacted[String],
@@ -61,6 +63,10 @@ pub fn[E, RIn : @Http.HasHttpClient] client_layer(
 
 ///|
 /// `@effect/ai-openai-compat/OpenAiLanguageModel.layer` requiring `HasOpenAiClient` in `RIn`.
+///
+/// - **Upstream**: `@effect/ai-openai-compat/OpenAiLanguageModel.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/ai-openai-compat/OpenAiLanguageModel#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai-compat/src/OpenAiLanguageModel.ts#L725
 pub fn[E, RIn : HasOpenAiClient] language_model_layer(
   model : String,
 ) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
@@ -71,6 +77,8 @@ pub fn[E, RIn : HasOpenAiClient] language_model_layer(
 
 ///|
 /// Combined `@Ai.LanguageModel` layer backed by `@Http.HasHttpClient` in `RIn`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/AiOpenaiCompat`.
 pub fn[E, RIn : @Http.HasHttpClient] model_layer(
   model : String,
   api_url : String,
@@ -85,6 +93,10 @@ pub fn[E, RIn : @Http.HasHttpClient] model_layer(
 
 ///|
 /// `@effect/ai-openai-compat/OpenAiEmbeddingModel.layer` requiring `HasOpenAiClient` in `RIn`.
+///
+/// - **Upstream**: `@effect/ai-openai-compat/OpenAiEmbeddingModel.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/ai-openai-compat/OpenAiEmbeddingModel#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai-compat/src/OpenAiEmbeddingModel.ts#L164
 pub fn[E, RIn : HasOpenAiClient] embedding_model_layer(
   model : String,
 ) -> @Effect.Layer[@Effect.Provided[@Ai.EmbeddingModel], E, RIn] {
@@ -95,6 +107,8 @@ pub fn[E, RIn : HasOpenAiClient] embedding_model_layer(
 
 ///|
 /// Combined `@Ai.EmbeddingModel` layer backed by `@Http.HasHttpClient` in `RIn`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/AiOpenaiCompat`.
 pub fn[E, RIn : @Http.HasHttpClient] embedding_layer(
   model : String,
   api_url : String,

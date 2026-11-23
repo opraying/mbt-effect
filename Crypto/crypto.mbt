@@ -13,6 +13,7 @@ pub impl Show for CryptoError with fn output(self, logger) {
 pub extend CryptoError with Show::{to_string, output}
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn CryptoError::message(self : CryptoError) -> String {
   let CryptoError(message~) = self
   message
@@ -193,6 +194,10 @@ pub extend CryptoServices with HasSecureRandom::{secure_random_cap}
 ///|
 /// Unified WebCrypto layer providing `Digest`, `Mac`, `Aead`, `Signature`,
 /// and `SecureRandom`.
+///
+/// - **Upstream**: `effect/crypto/Digest.layerWebCrypto`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Digest#layerWebCrypto
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Digest.ts#L159
 pub fn[E, RIn] web_crypto_layer_async() -> @Effect.Layer[CryptoServices, E, RIn] {
   @Effect.Layer::unsafe_from_promise(ffi_crypto_import_web_layer)
 }
@@ -200,6 +205,7 @@ pub fn[E, RIn] web_crypto_layer_async() -> @Effect.Layer[CryptoServices, E, RIn]
 // ---- Digest & SecureRandom ------------------------------------------------------
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Crypto`.
 pub fn[R : HasDigest] sha256_bytes(
   data : Bytes,
 ) -> @Effect.Effect[Bytes, CryptoError, R] {
@@ -215,6 +221,7 @@ pub fn[R : HasDigest] sha256_bytes(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Crypto`.
 pub fn[R : HasDigest] sha256_hex(
   data : Bytes,
 ) -> @Effect.Effect[String, CryptoError, R] {
@@ -230,6 +237,7 @@ pub fn[R : HasDigest] sha256_hex(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Crypto`.
 pub fn[R : HasDigest] sha512_hex(
   data : Bytes,
 ) -> @Effect.Effect[String, CryptoError, R] {
@@ -245,6 +253,7 @@ pub fn[R : HasDigest] sha512_hex(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Crypto`.
 pub fn[R : HasSecureRandom] random_bytes(
   length : Int32,
 ) -> @Effect.Effect[Bytes, CryptoError, R] {
@@ -266,6 +275,9 @@ pub fn[R : HasSecureRandom] random_bytes(
 pub type HmacKey
 
 ///|
+/// - **Upstream**: `effect/crypto/Mac.hmacSha256`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Mac#hmacSha256
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Mac.ts#L67
 pub fn[R : HasMac + HasSecureRandom] hmac_sha256_generate_key() -> @Effect.Effect[
   HmacKey,
   CryptoError,
@@ -284,6 +296,7 @@ pub fn[R : HasMac + HasSecureRandom] hmac_sha256_generate_key() -> @Effect.Effec
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Crypto`.
 pub fn[R : HasMac] hmac_sign(
   key : HmacKey,
   data : Bytes,
@@ -300,6 +313,7 @@ pub fn[R : HasMac] hmac_sign(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Crypto`.
 pub fn[R : HasMac] hmac_verify(
   key : HmacKey,
   data : Bytes,
@@ -321,6 +335,9 @@ pub fn[R : HasMac] hmac_verify(
 pub type AeadKey
 
 ///|
+/// - **Upstream**: `effect/crypto/Aead.aes256Gcm`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Aead#aes256Gcm
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Aead.ts#L124
 pub fn[R : HasAead + HasSecureRandom] aes256_gcm_generate_key() -> @Effect.Effect[
   AeadKey,
   CryptoError,
@@ -339,6 +356,7 @@ pub fn[R : HasAead + HasSecureRandom] aes256_gcm_generate_key() -> @Effect.Effec
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Crypto`.
 pub fn[R : HasAead] aes256_gcm_encrypt(
   key : AeadKey,
   plaintext~ : Bytes,
@@ -361,6 +379,7 @@ pub fn[R : HasAead] aes256_gcm_encrypt(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Crypto`.
 pub fn[R : HasAead] aes256_gcm_decrypt(
   key : AeadKey,
   ciphertext~ : Bytes,
@@ -380,85 +399,4 @@ pub fn[R : HasAead] aes256_gcm_decrypt(
       ),
     ).bind(g)
   })
-}
-
-// ---- JOSE / JWT (`effect/jose/{Jwk,Jwt}`) ---------------------------------------
-
-///|
-#external
-pub type JwtSecretKey
-
-///|
-pub fn[R : HasSecureRandom] generate_hs256_key() -> @Effect.Effect[
-  JwtSecretKey,
-  CryptoError,
-  R,
-] {
-  let _sr : (R) -> @Effect.Provided[SecureRandom] = HasSecureRandom::secure_random_cap
-  @Effect.gen(g => {
-    let jwk : @ffi.Js = @Effect.unsafe_from_js(
-      @ffi.ffi_map_error(ffi_jwk_generate_secret("HS256"), decode_crypto_error),
-    ).bind(g)
-    @Effect.unsafe_from_js(
-      @ffi.ffi_map_error(
-        ffi_jwk_import_secret(jwk, "HS256"),
-        decode_crypto_error,
-      ),
-    ).bind(g)
-  })
-}
-
-///|
-pub fn[R] import_hs256_secret(
-  base64url_k : String,
-) -> @Effect.Effect[JwtSecretKey, CryptoError, R] {
-  let redacted = @Providers.Redacted::make(ffi_oct_jwk(base64url_k))
-  @Effect.unsafe_from_js(
-    @ffi.ffi_map_error(
-      ffi_jwk_import_secret(@ffi.js(redacted), "HS256"),
-      decode_crypto_error,
-    ),
-  )
-}
-
-///|
-pub fn[Claims, Enc, R : HasMac + HasSignature] jwt_sign(
-  schema : @Schema.Schema[Claims, Enc],
-  claims : Claims,
-  key : JwtSecretKey,
-) -> @Effect.Effect[@Providers.Redacted[String], CryptoError, R] {
-  let _mac : (R) -> @Effect.Provided[Mac] = HasMac::mac_cap
-  let _sig : (R) -> @Effect.Provided[Signature] = HasSignature::signature_cap
-  @Effect.unsafe_from_js(
-    @ffi.ffi_map_error(
-      ffi_jwt_sign(@ffi.js(schema), @ffi.js(claims), @ffi.js(key)),
-      decode_crypto_error,
-    ),
-  )
-}
-
-///|
-pub fn[Claims, Enc, R : HasMac + HasSignature] jwt_verify(
-  schema : @Schema.Schema[Claims, Enc],
-  token : String,
-  key : JwtSecretKey,
-  issuer? : String,
-  subject? : String,
-) -> @Effect.Effect[Claims, CryptoError, R] {
-  let _mac : (R) -> @Effect.Provided[Mac] = HasMac::mac_cap
-  let _sig : (R) -> @Effect.Provided[Signature] = HasSignature::signature_cap
-  @Effect.unsafe_from_js(
-    @ffi.ffi_map(
-      @ffi.ffi_map_error(
-        ffi_jwt_verify(
-          @ffi.js(schema),
-          token,
-          @ffi.js(key),
-          ffi_jwt_verify_opts(issuer, subject),
-        ),
-        decode_crypto_error,
-      ),
-      fn(ver) { @ffi.ffi_get(ver, "claims") },
-    ),
-  )
 }

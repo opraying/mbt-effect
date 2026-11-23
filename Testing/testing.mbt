@@ -23,18 +23,21 @@ pub impl Show for PropertyFailure with fn output(self, logger) {
 pub extend PropertyFailure with Show::{to_string, output}
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn PropertyFailure::message(self : PropertyFailure) -> String {
   let PropertyFailure(message~, ..) = self
   message
 }
 
 ///|
+/// - **Extension**: MoonBit testing / mock convenience helper in `opraying/effect/Testing`.
 pub fn PropertyFailure::runs(self : PropertyFailure) -> Int32 {
   let PropertyFailure(runs~, ..) = self
   runs
 }
 
 ///|
+/// - **Extension**: MoonBit testing / mock convenience helper in `opraying/effect/Testing`.
 pub fn PropertyFailure::shrinks(self : PropertyFailure) -> Int32 {
   let PropertyFailure(shrinks~, ..) = self
   shrinks
@@ -58,6 +61,10 @@ pub type Arbitrary[A]
 ///|
 /// Derive an `Arbitrary[A]` from `@Schema.Schema[A, Enc]` (including MoonBit
 /// struct, enum, tuple, option, and refinement schemas).
+///
+/// - **Upstream**: `effect/Arbitrary.schema`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Arbitrary#schema
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Arbitrary.ts#L478
 pub fn[A, Enc] Arbitrary::from_schema(
   schema : @Schema.Schema[A, Enc],
 ) -> Arbitrary[A] {
@@ -74,18 +81,30 @@ pub fn[A, Enc] Arbitrary::from_schema(
 
 ///|
 /// Create an `Arbitrary[A]` that always produces `value` with no shrink candidates.
+///
+/// - **Upstream**: `effect/Arbitrary.Constant`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Arbitrary#Constant
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Arbitrary.ts#L501
 pub fn[A] Arbitrary::constant(value : A) -> Arbitrary[A] {
   ffi_arb_constant(@ffi.js(value)).cast()
 }
 
 ///|
 /// Transform generated values and their shrink candidates (`Arbitrary.map`).
+///
+/// - **Upstream**: `effect/Arbitrary.map`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Arbitrary#map
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Arbitrary.ts#L566
 pub fn[A, B] Arbitrary::map(self : Arbitrary[A], f : (A) -> B) -> Arbitrary[B] {
   ffi_arb_map(@ffi.js(self), fn(a) { @ffi.js(f(a.cast())) }).cast()
 }
 
 ///|
 /// Dependent generator composition (`Arbitrary.flatMap`).
+///
+/// - **Upstream**: `effect/Arbitrary.flatMap`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Arbitrary#flatMap
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Arbitrary.ts#L773
 pub fn[A, B] Arbitrary::flat_map(
   self : Arbitrary[A],
   f : (A) -> Arbitrary[B],
@@ -95,6 +114,10 @@ pub fn[A, B] Arbitrary::flat_map(
 
 ///|
 /// Retain only generated values and shrink candidates satisfying `pred` (`Arbitrary.filter`).
+///
+/// - **Upstream**: `effect/Arbitrary.filter`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Arbitrary#filter
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Arbitrary.ts#L612
 pub fn[A] Arbitrary::filter(
   self : Arbitrary[A],
   pred : (A) -> Bool,
@@ -104,6 +127,10 @@ pub fn[A] Arbitrary::filter(
 
 ///|
 /// Generate variable-length MoonBit `Array[A]` values with block & element shrinking (`Arbitrary.array`).
+///
+/// - **Upstream**: `effect/Arbitrary.array`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Arbitrary#array
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Arbitrary.ts#L552
 pub fn[A] Arbitrary::array(
   self : Arbitrary[A],
   min_length? : Int32,
@@ -121,6 +148,10 @@ pub fn[A] Arbitrary::array(
 
 ///|
 /// Sample `count` generated examples from `self` (`Arbitrary.sampleEffect`).
+///
+/// - **Upstream**: `effect/Arbitrary.sampleEffect`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Arbitrary#sampleEffect
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Arbitrary.ts#L877
 pub fn[A, E, R] Arbitrary::sample(
   self : Arbitrary[A],
   count~ : Int32 = 10,
@@ -144,6 +175,10 @@ pub fn[A, E, R] Arbitrary::sample(
 ///|
 /// Check an effectful property across generated inputs, shrinking the first
 /// falsification and failing with `PropertyFailure` if falsified or exhausted.
+///
+/// - **Upstream**: `effect/Arbitrary.formatCheckFailure`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Arbitrary#formatCheckFailure
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Arbitrary.ts#L416
 pub fn[A, E, R] Arbitrary::check(
   self : Arbitrary[A],
   prop : (A) -> @Effect.Effect[Bool, E, R],
@@ -177,6 +212,10 @@ pub fn[A, E, R] Arbitrary::check(
 
 ///|
 /// Check a pure predicate `(A) -> Bool` across generated inputs (`Arbitrary.checkEffect`).
+///
+/// - **Upstream**: `effect/Arbitrary.checkEffect`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Arbitrary#checkEffect
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Arbitrary.ts#L912
 pub fn[A, R] Arbitrary::check_pure(
   self : Arbitrary[A],
   prop : (A) -> Bool,
@@ -192,6 +231,10 @@ pub fn[A, R] Arbitrary::check_pure(
 ///|
 /// Run property checking and return `Some(Counterexample[A])` with the typed
 /// shrunk input if falsified, or `None` if all runs pass.
+///
+/// - **Upstream**: `effect/Arbitrary.formatCheckFailure`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Arbitrary#formatCheckFailure
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Arbitrary.ts#L416
 pub fn[A, E, E2, R] Arbitrary::find_counterexample(
   self : Arbitrary[A],
   prop : (A) -> @Effect.Effect[Bool, E, R],
@@ -230,6 +273,10 @@ pub fn[A, E, E2, R] Arbitrary::find_counterexample(
 ///|
 /// Run `effect` against a fresh in-memory `TestConsole` (`effect/Console` reference),
 /// capturing all `console_*` output deterministically (compatible with `run_sync` and `wait`).
+///
+/// - **Upstream**: `effect/testing/TestConsole.testConsoleWith`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/testing/TestConsole#testConsoleWith
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/testing/TestConsole.ts#L291
 pub fn[A, E, R] with_test_console(
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A, E, R] {
@@ -249,6 +296,10 @@ pub fn[A, E, R] with_test_console(
 
 ///|
 /// Load Effect's `TestConsole.layer` (`effect/testing/TestConsole.layer`).
+///
+/// - **Upstream**: `effect/testing/TestConsole.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/testing/TestConsole#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/testing/TestConsole.ts#L330
 pub fn[E, RIn] test_console_layer_async() -> @Effect.Layer[
   @Effect.NoEnv,
   E,
@@ -258,6 +309,9 @@ pub fn[E, RIn] test_console_layer_async() -> @Effect.Layer[
 }
 
 ///|
+/// - **Upstream**: `effect/Console.log`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#log
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L550
 pub fn[E, R] console_log(msg : String) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(ffi_console_log(msg), fn(_) { @ffi.js(()) }),
@@ -265,6 +319,9 @@ pub fn[E, R] console_log(msg : String) -> @Effect.Effect[Unit, E, R] {
 }
 
 ///|
+/// - **Upstream**: `effect/Console.error`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#error
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L413
 pub fn[E, R] console_error(msg : String) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(ffi_console_error(msg), fn(_) { @ffi.js(()) }),
@@ -272,6 +329,9 @@ pub fn[E, R] console_error(msg : String) -> @Effect.Effect[Unit, E, R] {
 }
 
 ///|
+/// - **Upstream**: `effect/Console.warn`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#warn
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L749
 pub fn[E, R] console_warn(msg : String) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(ffi_console_warn(msg), fn(_) { @ffi.js(()) }),
@@ -279,6 +339,9 @@ pub fn[E, R] console_warn(msg : String) -> @Effect.Effect[Unit, E, R] {
 }
 
 ///|
+/// - **Upstream**: `effect/Console.info`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#info
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L512
 pub fn[E, R] console_info(msg : String) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(ffi_console_info(msg), fn(_) { @ffi.js(()) }),
@@ -298,48 +361,40 @@ fn[E, R] read_tc_lines(field : String) -> @Effect.Effect[Array[String], E, R] {
 
 ///|
 /// Read all lines captured via `console_log` on the active `TestConsole`.
+///
+/// - **Upstream**: `effect/testing/TestConsole.logLines`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/testing/TestConsole#logLines
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/testing/TestConsole.ts#L367
 pub fn[E, R] log_lines() -> @Effect.Effect[Array[String], E, R] {
   read_tc_lines("logLines")
 }
 
 ///|
 /// Read all lines captured via `console_error` on the active `TestConsole`.
+///
+/// - **Upstream**: `effect/testing/TestConsole.errorLines`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/testing/TestConsole#errorLines
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/testing/TestConsole.ts#L406
 pub fn[E, R] error_lines() -> @Effect.Effect[Array[String], E, R] {
   read_tc_lines("errorLines")
 }
 
 ///|
 /// Read all lines captured via `console_warn` on the active `TestConsole`.
+///
+/// - **Upstream**: `effect/testing/TestConsole.warnLines`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/testing/TestConsole#warnLines
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/testing/TestConsole.ts#L426
 pub fn[E, R] warn_lines() -> @Effect.Effect[Array[String], E, R] {
   read_tc_lines("warnLines")
 }
 
 ///|
 /// Read all lines captured via `console_info` on the active `TestConsole`.
+///
+/// - **Upstream**: `effect/testing/TestConsole.infoLines`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/testing/TestConsole#infoLines
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/testing/TestConsole.ts#L446
 pub fn[E, R] info_lines() -> @Effect.Effect[Array[String], E, R] {
   read_tc_lines("infoLines")
-}
-
-// ---- DevTools Layers (`effect/devtools/DevTools`) -------------------------------
-
-///|
-/// Install Effect's DevTools telemetry tracer over a WebSocket URL
-/// (`DevTools.layerWebSocket`, defaulting to `ws://localhost:34437`).
-pub fn[E, RIn : @Socket.HasWebSocketConstructor] devtools_websocket_layer(
-  url? : String,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  let _cap : (RIn) -> @Effect.Provided[@Socket.WebSocketConstructor] = @Socket.HasWebSocketConstructor::web_socket_constructor_cap
-  @Effect.unsafe_layer_from_js(ffi_devtools_layer_ws(url))
-}
-
-///|
-/// Install Effect's DevTools telemetry tracer over an existing `@Socket.Socket`
-/// in context (`DevTools.layerSocket`).
-pub fn[E, RIn : @Socket.HasSocket] devtools_socket_layer_async() -> @Effect.Layer[
-  @Effect.NoEnv,
-  E,
-  RIn,
-] {
-  let _cap : (RIn) -> @Effect.Provided[@Socket.Socket] = @Socket.HasSocket::socket_cap
-  @Effect.Layer::unsafe_from_promise(ffi_import_devtools_layer_socket)
 }

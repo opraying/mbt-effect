@@ -10,6 +10,10 @@ pub struct Field[T, A] {
 
 ///|
 /// A required field.
+///
+/// - **Upstream**: `effect/schema/Model.Field`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#Field
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts
 pub fn[T, A, E] field(
   name : String,
   schema : Schema[A, E],
@@ -26,6 +30,10 @@ pub fn[T, A, E] field(
 ///|
 /// A key that may be absent. The option is built here, in MoonBit, so it is
 /// right for every `A` (a `Double?` is boxed, an `Int?` is not).
+///
+/// - **Upstream**: `effect/Schema.optional`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#optional
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2435
 pub fn[T, A, E] optional_field(
   name : String,
   schema : Schema[A, E],
@@ -54,6 +62,7 @@ pub struct Slot[A] {
 }
 
 ///|
+/// - **Extension**: MoonBit typed Schema codec / constructor helper in `opraying/effect/Schema`.
 pub fn[A, E] slot(name : String, schema : Schema[A, E]) -> Slot[A] {
   {
     name,
@@ -65,6 +74,10 @@ pub fn[A, E] slot(name : String, schema : Schema[A, E]) -> Slot[A] {
 
 ///|
 /// A payload key that may be absent.
+///
+/// - **Upstream**: `effect/Schema.optional`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#optional
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2435
 pub fn[A, E] optional_slot(name : String, schema : Schema[A, E]) -> Slot[A?] {
   {
     name,
@@ -112,6 +125,10 @@ fn[T] variant(schema : @ffi.Js) -> Variant[T] = "%identity"
 /// A tagged union: `{ _tag: "...", ...payload }` on the wire, a MoonBit enum
 /// in memory. Decoding picks the member by `_tag`, encoding by the
 /// constructor.
+///
+/// - **Upstream**: `effect/Schema.Union`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Union
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L4941
 pub fn[T] tagged_union(variants : Array[Variant[T]]) -> Schema[T, Wire] {
   make(
     ffi_union(
@@ -122,6 +139,10 @@ pub fn[T] tagged_union(variants : Array[Variant[T]]) -> Schema[T, Wire] {
 
 ///|
 /// A constructor without payload.
+///
+/// - **Upstream**: `effect/Schema.Literal`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Literal
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2718
 pub fn[T] variant0(
   tag : String,
   value : T,
@@ -140,6 +161,10 @@ pub fn[T] variant0(
 
 ///|
 /// A record of 1 field: `make` builds the MoonBit value, each field reads it back.
+///
+/// - **Upstream**: `effect/Schema.Struct`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Struct
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L3364
 pub fn[T, A] struct1(make : (A) -> T, a : Field[T, A]) -> Schema[T, Wire] {
   make_schema(
     record(
@@ -157,6 +182,10 @@ pub fn[T, A] struct1(make : (A) -> T, a : Field[T, A]) -> Schema[T, Wire] {
 
 ///|
 /// A record of 2 fields: `make` builds the MoonBit value, each field reads it back.
+///
+/// - **Upstream**: `effect/Schema.Struct`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Struct
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L3364
 pub fn[T, A, B] struct2(
   make : (A, B) -> T,
   a : Field[T, A],
@@ -182,6 +211,8 @@ pub fn[T, A, B] struct2(
 
 ///|
 /// A record of 3 fields: `make` builds the MoonBit value, each field reads it back.
+///
+/// - **Extension**: MoonBit typed Schema codec / constructor helper in `opraying/effect/Schema`.
 pub fn[T, A, B, C] struct3(
   make : (A, B, C) -> T,
   a : Field[T, A],
@@ -212,6 +243,8 @@ pub fn[T, A, B, C] struct3(
 
 ///|
 /// A record of 4 fields: `make` builds the MoonBit value, each field reads it back.
+///
+/// - **Extension**: MoonBit typed Schema codec / constructor helper in `opraying/effect/Schema`.
 pub fn[T, A, B, C, D] struct4(
   make : (A, B, C, D) -> T,
   a : Field[T, A],
@@ -244,6 +277,8 @@ pub fn[T, A, B, C, D] struct4(
 
 ///|
 /// A record of 5 fields: `make` builds the MoonBit value, each field reads it back.
+///
+/// - **Extension**: MoonBit typed Schema codec / constructor helper in `opraying/effect/Schema`.
 pub fn[T, A, B, C, D, E] struct5(
   make : (A, B, C, D, E) -> T,
   a : Field[T, A],
@@ -278,6 +313,8 @@ pub fn[T, A, B, C, D, E] struct5(
 
 ///|
 /// A record of 6 fields: `make` builds the MoonBit value, each field reads it back.
+///
+/// - **Extension**: MoonBit typed Schema codec / constructor helper in `opraying/effect/Schema`.
 pub fn[T, A, B, C, D, E, F] struct6(
   make : (A, B, C, D, E, F) -> T,
   a : Field[T, A],
@@ -321,6 +358,8 @@ pub fn[T, A, B, C, D, E, F] struct6(
 
 ///|
 /// A record of 7 fields: `make` builds the MoonBit value, each field reads it back.
+///
+/// - **Extension**: MoonBit typed Schema codec / constructor helper in `opraying/effect/Schema`.
 pub fn[T, A, B, C, D, E, F, G] struct7(
   make : (A, B, C, D, E, F, G) -> T,
   a : Field[T, A],
@@ -367,6 +406,8 @@ pub fn[T, A, B, C, D, E, F, G] struct7(
 
 ///|
 /// A record of 8 fields: `make` builds the MoonBit value, each field reads it back.
+///
+/// - **Extension**: MoonBit typed Schema codec / constructor helper in `opraying/effect/Schema`.
 pub fn[T, A, B, C, D, E, F, G, H] struct8(
   make : (A, B, C, D, E, F, G, H) -> T,
   a : Field[T, A],
@@ -425,6 +466,8 @@ pub fn[T, A, B, C, D, E, F, G, H] struct8(
 
 ///|
 /// A record of 9 fields: `make` builds the MoonBit value, each field reads it back.
+///
+/// - **Extension**: MoonBit typed Schema codec / constructor helper in `opraying/effect/Schema`.
 pub fn[T, A, B, C, D, E, F, G, H, I] struct9(
   make : (A, B, C, D, E, F, G, H, I) -> T,
   a : Field[T, A],
@@ -487,6 +530,8 @@ pub fn[T, A, B, C, D, E, F, G, H, I] struct9(
 
 ///|
 /// A record of 10 fields: `make` builds the MoonBit value, each field reads it back.
+///
+/// - **Extension**: MoonBit typed Schema codec / constructor helper in `opraying/effect/Schema`.
 pub fn[T, A, B, C, D, E, F, G, H, I, J] struct10(
   make : (A, B, C, D, E, F, G, H, I, J) -> T,
   a : Field[T, A],
@@ -564,6 +609,8 @@ pub fn[T, A, B, C, D, E, F, G, H, I, J] struct10(
 
 ///|
 /// A record of 11 fields: `make` builds the MoonBit value, each field reads it back.
+///
+/// - **Extension**: MoonBit typed Schema codec / constructor helper in `opraying/effect/Schema`.
 pub fn[T, A, B, C, D, E, F, G, H, I, J, K] struct11(
   make : (A, B, C, D, E, F, G, H, I, J, K) -> T,
   a : Field[T, A],
@@ -646,6 +693,10 @@ pub fn[T, A, B, C, D, E, F, G, H, I, J, K] struct11(
 
 ///|
 /// A record of 12 fields: `make` builds the MoonBit value, each field reads it back.
+///
+/// - **Upstream**: `effect/Schema.Struct`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Struct
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L3364
 pub fn[T, A, B, C, D, E, F, G, H, I, J, K, L] struct12(
   make : (A, B, C, D, E, F, G, H, I, J, K, L) -> T,
   a : Field[T, A],
@@ -733,6 +784,10 @@ pub fn[T, A, B, C, D, E, F, G, H, I, J, K, L] struct12(
 
 ///|
 /// A constructor with 1 payload field. `project` returns the payload if the value was built by this constructor.
+///
+/// - **Upstream**: `effect/Schema.Literal`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Literal
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2718
 pub fn[T, A] variant1(
   tag : String,
   make : (A) -> T,
@@ -759,6 +814,10 @@ pub fn[T, A] variant1(
 
 ///|
 /// A constructor with 2 payload fields. `project` returns the payload if the value was built by this constructor.
+///
+/// - **Upstream**: `effect/Schema.Literal`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Literal
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2718
 pub fn[T, A, B] variant2(
   tag : String,
   make : (A, B) -> T,
@@ -790,6 +849,10 @@ pub fn[T, A, B] variant2(
 
 ///|
 /// A constructor with 3 payload fields. `project` returns the payload if the value was built by this constructor.
+///
+/// - **Upstream**: `effect/Schema.Literal`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Literal
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2718
 pub fn[T, A, B, C] variant3(
   tag : String,
   make : (A, B, C) -> T,
@@ -827,6 +890,10 @@ pub fn[T, A, B, C] variant3(
 
 ///|
 /// A constructor with 4 payload fields. `project` returns the payload if the value was built by this constructor.
+///
+/// - **Upstream**: `effect/Schema.Literal`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Literal
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2718
 pub fn[T, A, B, C, D] variant4(
   tag : String,
   make : (A, B, C, D) -> T,
@@ -872,6 +939,10 @@ pub fn[T, A, B, C, D] variant4(
 
 ///|
 /// A constructor with 5 payload fields. `project` returns the payload if the value was built by this constructor.
+///
+/// - **Upstream**: `effect/Schema.Literal`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Literal
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2718
 pub fn[T, A, B, C, D, E] variant5(
   tag : String,
   make : (A, B, C, D, E) -> T,
@@ -920,6 +991,10 @@ pub fn[T, A, B, C, D, E] variant5(
 
 ///|
 /// A constructor with 6 payload fields. `project` returns the payload if the value was built by this constructor.
+///
+/// - **Upstream**: `effect/Schema.Literal`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Literal
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2718
 pub fn[T, A, B, C, D, E, F] variant6(
   tag : String,
   make : (A, B, C, D, E, F) -> T,
@@ -979,6 +1054,10 @@ pub fn[T, A, B, C, D, E, F] variant6(
 
 ///|
 /// A single tagged unit record `{ _tag }` (`Schema.TaggedStruct(tag, {})`).
+///
+/// - **Upstream**: `effect/Schema.Literal`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Literal
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2718
 pub fn[T] tagged_struct0(tag : String, value : T) -> Schema[T, Wire] {
   make_schema(
     record(
@@ -993,6 +1072,10 @@ pub fn[T] tagged_struct0(tag : String, value : T) -> Schema[T, Wire] {
 
 ///|
 /// A single 1-field tagged record `{ _tag, ... }` (`Schema.TaggedStruct(tag, { a })`).
+///
+/// - **Upstream**: `effect/Schema.Literal`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Literal
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2718
 pub fn[T, A] tagged_struct1(
   tag : String,
   make : (A) -> T,
@@ -1014,6 +1097,10 @@ pub fn[T, A] tagged_struct1(
 
 ///|
 /// A single 2-field tagged record `{ _tag, a, b }`.
+///
+/// - **Upstream**: `effect/Schema.Literal`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Literal
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2718
 pub fn[T, A, B] tagged_struct2(
   tag : String,
   make : (A, B) -> T,
@@ -1040,6 +1127,10 @@ pub fn[T, A, B] tagged_struct2(
 
 ///|
 /// A single 3-field tagged record `{ _tag, a, b, c }`.
+///
+/// - **Upstream**: `effect/Schema.Literal`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Literal
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2718
 pub fn[T, A, B, C] tagged_struct3(
   tag : String,
   make : (A, B, C) -> T,
@@ -1071,6 +1162,10 @@ pub fn[T, A, B, C] tagged_struct3(
 
 ///|
 /// A single 4-field tagged record `{ _tag, a, b, c, d }`.
+///
+/// - **Upstream**: `effect/Schema.Literal`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Literal
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2718
 pub fn[T, A, B, C, D] tagged_struct4(
   tag : String,
   make : (A, B, C, D) -> T,

@@ -24,6 +24,9 @@ pub impl HasWorkflowEngine for @Effect.Provided[WorkflowEngine] with fn workflow
 }
 
 ///|
+/// - **Upstream**: `effect/workflow/WorkflowEngine.WorkflowEngine`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/WorkflowEngine#WorkflowEngine
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/WorkflowEngine.ts#L41
 pub fn[E, R : HasWorkflowEngine] workflow_engine() -> @Effect.Effect[
   WorkflowEngine,
   E,
@@ -34,6 +37,10 @@ pub fn[E, R : HasWorkflowEngine] workflow_engine() -> @Effect.Effect[
 
 ///|
 /// In-memory `WorkflowEngine` layer (`WorkflowEngine.layerMemory`).
+///
+/// - **Upstream**: `effect/workflow/WorkflowEngine.layerMemory`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/WorkflowEngine#layerMemory
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/WorkflowEngine.ts#L732
 pub fn[E, RIn] WorkflowEngine::memory_layer_async() -> @Effect.Layer[
   @Effect.Provided[WorkflowEngine],
   E,
@@ -50,6 +57,9 @@ pub fn[E, RIn] WorkflowEngine::memory_layer_async() -> @Effect.Layer[
 pub type Workflow[Payload, Ok, Err]
 
 ///|
+/// - **Upstream**: `effect/workflow/Workflow.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Workflow#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Workflow.ts#L462
 pub fn[Payload, PEnc, Ok, SEnc, Err, EEnc] Workflow::make(
   name : String,
   payload~ : @Schema.Schema[Payload, PEnc],
@@ -66,6 +76,9 @@ pub fn[Payload, PEnc, Ok, SEnc, Err, EEnc] Workflow::make(
 }
 
 ///|
+/// - **Upstream**: `effect/workflow/Workflow.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Workflow#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Workflow.ts#L462
 pub fn[Payload, PEnc, Ok, SEnc] Workflow::infallible(
   name : String,
   payload~ : @Schema.Schema[Payload, PEnc],
@@ -84,6 +97,8 @@ pub fn[Payload, PEnc, Ok, SEnc] Workflow::infallible(
 
 ///|
 /// Register `handler` for `self` on the ambient `WorkflowEngine` (`wf.toLayer`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Workflow`.
 pub fn[Payload, Ok, Err, E, RIn : HasWorkflowEngine] Workflow::to_layer(
   self : Workflow[Payload, Ok, Err],
   handler : (Payload) -> @Effect.Effect[
@@ -101,6 +116,8 @@ pub fn[Payload, Ok, Err, E, RIn : HasWorkflowEngine] Workflow::to_layer(
 ///|
 /// Register a workflow handler that may use `WorkflowEngine` (such as `Activity`
 /// or `DurableClock`) and `Scope`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Workflow`.
 pub fn[Payload, Ok, Err, E, R, RIn : HasWorkflowEngine] Workflow::to_layer_in(
   self : Workflow[Payload, Ok, Err],
   handler : (Payload) -> @Effect.Effect[Ok, Err, R],
@@ -115,6 +132,8 @@ pub fn[Payload, Ok, Err, E, R, RIn : HasWorkflowEngine] Workflow::to_layer_in(
 
 ///|
 /// Execute `self` idempotently on the ambient `WorkflowEngine`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Workflow`.
 pub fn[Payload, Ok, Err, R : HasWorkflowEngine] Workflow::execute(
   self : Workflow[Payload, Ok, Err],
   payload : Payload,
@@ -125,6 +144,8 @@ pub fn[Payload, Ok, Err, R : HasWorkflowEngine] Workflow::execute(
 
 ///|
 /// Execute an infallible workflow at any error type `E`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Workflow`.
 pub fn[Payload, Ok, E, R : HasWorkflowEngine] Workflow::execute_infallible(
   self : Workflow[Payload, Ok, @Effect.NoError],
   payload : Payload,
@@ -137,6 +158,10 @@ pub fn[Payload, Ok, E, R : HasWorkflowEngine] Workflow::execute_infallible(
 
 ///|
 /// Durable, journaled side-effect step inside a workflow (`Activity.make`).
+///
+/// - **Upstream**: `effect/workflow/Activity.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Activity#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Activity.ts#L135
 pub fn[Ok, SEnc, Err, EEnc, R] run_activity(
   name~ : String,
   success~ : @Schema.Schema[Ok, SEnc],
@@ -156,6 +181,9 @@ pub fn[Ok, SEnc, Err, EEnc, R] run_activity(
 }
 
 ///|
+/// - **Upstream**: `effect/workflow/Activity.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Activity#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Activity.ts#L135
 pub fn[Ok, SEnc, E, R] run_activity_infallible(
   name~ : String,
   success~ : @Schema.Schema[Ok, SEnc],
@@ -175,6 +203,10 @@ pub fn[Ok, SEnc, E, R] run_activity_infallible(
 
 ///|
 /// Durable workflow timer (`DurableClock.sleep`).
+///
+/// - **Upstream**: `effect/workflow/DurableClock.sleep`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableClock#sleep
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableClock.ts#L93
 pub fn[E, R : HasWorkflowEngine] durable_sleep(
   name~ : String,
   millis~ : Int32,
@@ -194,6 +226,9 @@ pub fn[E, R : HasWorkflowEngine] durable_sleep(
 pub type DurableDeferred[Ok, Err]
 
 ///|
+/// - **Upstream**: `effect/workflow/DurableDeferred.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableDeferred#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableDeferred.ts#L89
 pub fn[Ok, SEnc, Err, EEnc] DurableDeferred::make(
   name : String,
   success~ : @Schema.Schema[Ok, SEnc],
@@ -206,6 +241,9 @@ pub fn[Ok, SEnc, Err, EEnc] DurableDeferred::make(
 }
 
 ///|
+/// - **Upstream**: `effect/workflow/DurableDeferred.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableDeferred#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableDeferred.ts#L89
 pub fn[Ok, SEnc] DurableDeferred::infallible(
   name : String,
   success~ : @Schema.Schema[Ok, SEnc],
@@ -217,6 +255,9 @@ pub fn[Ok, SEnc] DurableDeferred::infallible(
 }
 
 ///|
+/// - **Upstream**: `effect/workflow/DurableDeferred.token`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableDeferred#token
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableDeferred.ts#L583
 pub fn[Ok, Err, E, R : HasWorkflowEngine] DurableDeferred::token(
   self : DurableDeferred[Ok, Err],
 ) -> @Effect.Effect[String, E, R] {
@@ -225,6 +266,9 @@ pub fn[Ok, Err, E, R : HasWorkflowEngine] DurableDeferred::token(
 }
 
 ///|
+/// - **Upstream**: `effect/workflow/DurableDeferred.await`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableDeferred#await
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableDeferred.ts
 pub fn[Ok, Err, R : HasWorkflowEngine] DurableDeferred::wait(
   self : DurableDeferred[Ok, Err],
 ) -> @Effect.Effect[Ok, Err, R] {
@@ -233,6 +277,9 @@ pub fn[Ok, Err, R : HasWorkflowEngine] DurableDeferred::wait(
 }
 
 ///|
+/// - **Upstream**: `effect/workflow/DurableDeferred.succeed`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableDeferred#succeed
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableDeferred.ts#L790
 pub fn[Ok, Err, E, R : HasWorkflowEngine] DurableDeferred::succeed(
   self : DurableDeferred[Ok, Err],
   token~ : String,

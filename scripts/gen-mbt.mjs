@@ -20,6 +20,7 @@ import { join } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import * as ast from "typescript/unstable/ast"
 import { API } from "typescript/unstable/sync"
+import { resolveUpstreamMeta, scanSourceDocs } from "./tsrs-ir.mjs"
 
 const argv = process.argv.slice(2)
 const flag = (name) => {
@@ -62,6 +63,10 @@ const runtime = await import(pathToFileURL(jsFile).href)
 const key = runtime[serviceName]?.key
 if (typeof key !== "string") fail(specifier + " does not export a service key called " + serviceName + " (no string .key)")
 
+const pkgName = specifier.startsWith("@effect/") ? specifier.split("/").slice(0, 2).join("/") : "effect"
+const upMeta = resolveUpstreamMeta(pkgName, specifier, process.cwd())
+const srcDocs = scanSourceDocs(upMeta.srcPath, dtsFile)
+
 const K = ast.SyntaxKind
 const work = mkdtempSync(join(tmpdir(), "gen-mbt-"))
 let out
@@ -84,18 +89,25 @@ function formatted(text) {
   if (r.status !== 0) fail("moonfmt failed on the generated code:\n" + r.stdout + r.stderr)
   return readFileSync(file, "utf8")
 }
+const ffiOutFile = outFile.endsWith(".generated.mbt")
+  ? outFile.replace(/\.generated\.mbt$/, "_ffi.generated.mbt")
+  : outFile.replace(/\.mbt$/, "_ffi.mbt")
 try {
   out.text = formatted(out.text)
+  out.ffiText = formatted(out.ffiText)
 } finally {
   rmSync(work, { recursive: true, force: true })
 }
 if (check) {
   const current = existsSync(outFile) ? readFileSync(outFile, "utf8") : ""
+  const currentFfi = existsSync(ffiOutFile) ? readFileSync(ffiOutFile, "utf8") : ""
   if (current !== out.text) fail(outFile + " is out of date (run without --check)")
-  console.log("gen-mbt: " + outFile + " is up to date")
+  if (currentFfi !== out.ffiText) fail(ffiOutFile + " is out of date (run without --check)")
+  console.log("gen-mbt: " + outFile + " and " + ffiOutFile + " are up to date")
 } else {
+  writeFileSync(ffiOutFile, out.ffiText)
   writeFileSync(outFile, out.text)
-  console.log("gen-mbt: " + outFile + " (" + out.summary + ")")
+  console.log("gen-mbt: " + outFile + " + " + ffiOutFile + " (" + out.summary + ")")
 }
 
 // ---- generate ------------------------------------------------------------------
@@ -185,18 +197,32 @@ function generate(sf) {
     return undefined
   }
 
-  const doc = (member) => {
-    const lead = typeof sf.text === "string" ? sf.text.slice(member.pos, member.name.pos) : ""
-    const body = /\/\*\*([\s\S]*?)\*\//.exec(lead)?.[1] ?? ""
-    const lines = body.split("\n").map((l) => l.replace(/^\s*\* ?/, "").trim())
-    const first = []
-    for (const l of lines) {
-      if (!l && first.length) break
-      if (l.startsWith("@") || l.startsWith("**")) break
-      if (l) first.push(l)
+  const docLinesForMember = (member, name, tsSigText) => {
+    const srcMeta = srcDocs.memberDocs.get(name)
+    const fallbackLead = typeof sf.text === "string" ? sf.text.slice(member.pos, member.name.pos) : ""
+    const fallbackBody = /\/\*\*([\s\S]*?)\*\//.exec(fallbackLead)?.[1] ?? ""
+    const fallbackSummary = fallbackBody
+      .split("\n")
+      .map((l) => l.replace(/^\s*\* ?/, "").trim())
+      .filter((l) => l && !l.startsWith("@") && !l.startsWith("**"))[0] ?? ""
+    const bodyLines = srcMeta?.docBody?.length
+      ? srcMeta.docBody
+      : fallbackSummary
+        ? [fallbackSummary]
+        : []
+    const lines = []
+    for (const l of bodyLines) lines.push(l ? "/// " + l : "///")
+    if (bodyLines.length > 0) lines.push("///")
+    lines.push("/// - **Upstream**: `" + specifier + "." + serviceName + "." + name + "`")
+    if (tsSigText) lines.push("/// - **TS Signature**: `" + tsSigText.replace(/\s+/g, " ").trim() + "`")
+    lines.push("/// - **API Docs**: " + upMeta.apiBaseUrl + "#" + serviceName)
+    const lineNum = srcMeta?.sourceLine
+    if (upMeta.sourceBaseUrl) {
+      lines.push("/// - **Source**: " + upMeta.sourceBaseUrl + (lineNum ? "#L" + lineNum : ""))
     }
-    return first.join(" ")
+    return lines.join("\n")
   }
+  const sourceOrder = (name) => srcDocs.memberDocs.get(name)?.sourceLine ?? 999999
 
   const resolveScope = (r) => {
     if (!r || r.kind === K.NeverKeyword) return { bound: "R", useBound: "" }
@@ -216,13 +242,17 @@ function generate(sf) {
     throw new Unsupported("fails with " + (name ?? K[e.kind]) + " (no --error for it)")
   }
 
-  const blocks = []
+  const ffiBlocks = []
+  const pubBlocks = []
   const skipped = []
   const liftHelpers = new Map()
   let count = 0
 
-  for (const member of service.members) {
-    if ((member.kind !== K.PropertySignature && member.kind !== K.MethodSignature) || member.name.kind !== K.Identifier) continue
+  const orderedMembers = [...service.members]
+    .filter((m) => (m.kind === K.PropertySignature || m.kind === K.MethodSignature) && m.name.kind === K.Identifier)
+    .sort((a, b) => sourceOrder(a.name.text) - sourceOrder(b.name.text))
+
+  for (const member of orderedMembers) {
     const name = member.name.text
     try {
       let paramNodes = []
@@ -301,7 +331,12 @@ function generate(sf) {
       }
 
       const ffi = "ffi_" + snake(name)
-      const summary = doc(member)
+      const tsNodeText = (node) =>
+        typeof sf.text === "string" && node ? sf.text.slice(node.pos, node.end).replace(/\s+/g, " ").trim() : ""
+      const tsSigText = isGetter
+        ? name + ": " + tsNodeText(ret)
+        : name + "(" + paramNodes.map((p) => tsNodeText(p)).join(", ") + "): " + tsNodeText(ret)
+      const memberDoc = docLinesForMember(member, name, tsSigText)
       const jsExpr = isGetter ? "service." + name : "service." + name + "(" + args.join(", ") + ")"
       const externDecl =
         "extern \"js\" fn " + ffi + "(service : @ffi.Js" + extern.map((x) => ", " + ident(x.js) + " : " + x.type).join("") + ") -> @ffi.Js =\n  #| (service" + extern.map((x) => ", " + x.js).join("") + ") => " + jsExpr
@@ -336,9 +371,9 @@ function generate(sf) {
           liftHelpers.set("lift_infallible", "fn[A, E, R] lift_infallible(effect : @ffi.Js) -> @Effect.Effect[A, E, R] {\n  @Effect.unsafe_from_js(effect)\n}")
           bodyExpr = "lift_infallible(" + ffiCall + ")"
         }
-        blocks.push(
-          externDecl,
-          "/// " + "\x60" + serviceName + "." + name + "\x60" + (summary ? ": " + summary : "") + "\npub fn" + typeParams + " " + serviceName + "::" + ident(name) + "(self : " + serviceName + params.map((p) => ", " + p).join("") + ") -> @Effect.Effect[" + result + ", " + errOut + ", R] {\n  " + useBound + bodyExpr + "\n}",
+        ffiBlocks.push(externDecl)
+        pubBlocks.push(
+          memberDoc + "\npub fn" + typeParams + " " + serviceName + "::" + ident(name) + "(self : " + serviceName + params.map((p) => ", " + p).join("") + ") -> @Effect.Effect[" + result + ", " + errOut + ", R] {\n  " + useBound + bodyExpr + "\n}",
         )
       } else if (retRef === "Stream.Stream" || retRef === "Stream") {
         const [a, e, r] = ret.typeArguments ?? []
@@ -356,9 +391,9 @@ function generate(sf) {
         } else {
           bodyExpr = "@Stream.unsafe_from_js(" + ffiCall + ")"
         }
-        blocks.push(
-          externDecl,
-          "/// " + "\x60" + serviceName + "." + name + "\x60" + (summary ? ": " + summary : "") + "\npub fn" + typeParams + " " + serviceName + "::" + ident(name) + "(self : " + serviceName + params.map((p) => ", " + p).join("") + ") -> @Stream.Stream[" + result + ", " + errOut + ", R] {\n  " + useBound + bodyExpr + "\n}",
+        ffiBlocks.push(externDecl)
+        pubBlocks.push(
+          memberDoc + "\npub fn" + typeParams + " " + serviceName + "::" + ident(name) + "(self : " + serviceName + params.map((p) => ", " + p).join("") + ") -> @Stream.Stream[" + result + ", " + errOut + ", R] {\n  " + useBound + bodyExpr + "\n}",
         )
       } else if (retRef === "Sink.Sink" || retRef === "Sink") {
         const [a, input, , e, r] = ret.typeArguments ?? []
@@ -376,22 +411,22 @@ function generate(sf) {
           rawSink = "@ffi.ffi_sink_map_error(" + rawSink + ", " + errInfo.decodeFn + ")"
         }
         const bodyExpr = "@Stream.unsafe_sink_from_js(" + rawSink + ")"
-        blocks.push(
-          externDecl,
-          "/// " + "\x60" + serviceName + "." + name + "\x60" + (summary ? ": " + summary : "") + "\npub fn" + typeParams + " " + serviceName + "::" + ident(name) + "(self : " + serviceName + params.map((p) => ", " + p).join("") + ") -> @Stream.Sink[" + result + ", " + inType + ", " + errOut + ", R] {\n  " + useBound + bodyExpr + "\n}",
+        ffiBlocks.push(externDecl)
+        pubBlocks.push(
+          memberDoc + "\npub fn" + typeParams + " " + serviceName + "::" + ident(name) + "(self : " + serviceName + params.map((p) => ", " + p).join("") + ") -> @Stream.Sink[" + result + ", " + inType + ", " + errOut + ", R] {\n  " + useBound + bodyExpr + "\n}",
         )
       } else if (retRef === "Option.Option" || retRef === "Option") {
         const inner = mbt(ret.typeArguments[0], "out")
-        blocks.push(
-          externDecl,
-          "/// " + "\x60" + serviceName + "." + name + "\x60" + (summary ? ": " + summary : "") + "\npub fn " + serviceName + "::" + ident(name) + "(self : " + serviceName + params.map((p) => ", " + p).join("") + ") -> " + inner + "? {\n  let o = " + ffiCall + "\n  if @ffi.ffi_option_is_some(o) { Some(@ffi.ffi_option_value(o).cast()) } else { None }\n}",
+        ffiBlocks.push(externDecl)
+        pubBlocks.push(
+          memberDoc + "\npub fn " + serviceName + "::" + ident(name) + "(self : " + serviceName + params.map((p) => ", " + p).join("") + ") -> " + inner + "? {\n  let o = " + ffiCall + "\n  if @ffi.ffi_option_is_some(o) { Some(@ffi.ffi_option_value(o).cast()) } else { None }\n}",
         )
       } else {
         const result = mbt(ret, "out")
         const bodyExpr = result === "Unit" ? "ignore(" + ffiCall + ")" : ffiCall + ".cast()"
-        blocks.push(
-          externDecl,
-          "/// " + "\x60" + serviceName + "." + name + "\x60" + (summary ? ": " + summary : "") + "\npub fn " + serviceName + "::" + ident(name) + "(self : " + serviceName + params.map((p) => ", " + p).join("") + ") -> " + result + " {\n  " + bodyExpr + "\n}",
+        ffiBlocks.push(externDecl)
+        pubBlocks.push(
+          memberDoc + "\npub fn " + serviceName + "::" + ident(name) + "(self : " + serviceName + params.map((p) => ", " + p).join("") + ") -> " + result + " {\n  " + bodyExpr + "\n}",
         )
       }
       count++
@@ -415,20 +450,38 @@ function generate(sf) {
   }
 
   const cap = snake(serviceName) + "_cap"
+  const svcMeta = srcDocs.topExports.get(serviceName)
+  const svcLine = svcMeta?.sourceLine
+  const svcSrc = upMeta.sourceBaseUrl ? (svcLine ? upMeta.sourceBaseUrl + "#L" + svcLine : upMeta.sourceBaseUrl) : ""
+  const svcDoc =
+    "/// `" + serviceName + "` of `" + specifier + "`: the service value. Its methods are below.\n" +
+    "///\n" +
+    "/// - **Upstream**: `" + specifier + "." + serviceName + "`\n" +
+    "/// - **API Docs**: " + upMeta.apiBaseUrl + "#" + serviceName + "\n" +
+    (svcSrc ? "/// - **Source**: " + svcSrc + "\n" : "")
+  const fnGetterName = snake(serviceName)
+  const getterDoc =
+    "/// The " + serviceName + " of the environment.\n" +
+    "///\n" +
+    "/// - **Upstream**: `" + specifier + "." + serviceName + "`\n" +
+    "/// - **API Docs**: " + upMeta.apiBaseUrl + "#" + serviceName + "\n" +
+    (svcSrc ? "/// - **Source**: " + svcSrc + "\n" : "")
   const localOpaque = [...new Set(opaque.values())].filter((n) => !n.includes(".") && !n.startsWith("@"))
   const head = [
-    "/// " + "\x60" + serviceName + "\x60" + " of " + "\x60" + specifier + "\x60" + ": the service value. Its methods are below.\n#external\npub type " + serviceName,
+    svcDoc + "#external\npub type " + serviceName,
     "/// The key is found by its id (" + "\x60" + key + "\x60" + "), read from the module when this file was generated.\npub impl @Effect.ServiceTag for " + serviceName + " with fn service_id() {\n  \"" + key + "\"\n}",
     "pub extend " + serviceName + " with @Effect.ServiceTag::{service_id}",
     "pub(open) trait Has" + serviceName + " {\n  fn " + cap + "(Self) -> @Effect.Provided[" + serviceName + "]\n}",
     "pub impl Has" + serviceName + " for @Effect.Provided[" + serviceName + "] with fn " + cap + "(self) {\n  self\n}",
-    "/// The " + serviceName + " of the environment.\npub fn[E, R : Has" + serviceName + "] " + snake(serviceName) + "() -> @Effect.Effect[" + serviceName + ", E, R] {\n  @Effect.service(Has" + serviceName + "::" + cap + ")\n}",
-    ...localOpaque.map((name) => "/// Wrapped by hand in this package.\n#external\npub type " + name),
+    getterDoc + "pub fn[E, R : Has" + serviceName + "] " + fnGetterName + "() -> @Effect.Effect[" + serviceName + ", E, R] {\n  @Effect.service(Has" + serviceName + "::" + cap + ")\n}",
+    ...localOpaque.map((name) => "/// Wrapped by hand in this package.\n///\n/// - **Extension**: Opaque JS type handle for `" + specifier + "`.\n#external\npub type " + name),
     ...liftHelpers.values(),
   ]
-  const used = blocks.join("\n")
+  const used = pubBlocks.join("\n")
   const helpers = head.filter((b) => !/^fn(\[.*?\])? (lift\w*)\(/.test(b) || new RegExp("\\b" + /^fn(\[.*?\])? (lift\w*)\(/.exec(b)[2] + "\\(").test(used + head.join("\n").replace(b, "")))
   const note = skipped.length ? "// Not generated (" + skipped.length + "):\n" + skipped.map((s) => "//   " + s).join("\n") + "\n\n" : ""
-  const text = "// Generated by scripts/gen-mbt.mjs from " + specifier + " (.d.ts for the types, .js for the service id). Do not edit.\n//\n" + note + [...helpers, ...blocks].map((b) => "///|\n" + b + "\n").join("\n")
-  return { text, summary: count + " method(s) of " + serviceName + ", " + skipped.length + " skipped", skipped }
+  const header = "// Generated by scripts/gen-mbt.mjs from " + specifier + " (.d.ts for the types, src/*.ts for order/docs, .js for the service id). Do not edit.\n//\n"
+  const text = header + note + [...helpers, ...pubBlocks].map((b) => "///|\n" + b + "\n").join("\n")
+  const ffiText = "// Generated FFI declarations by scripts/gen-mbt.mjs from " + specifier + ". Do not edit.\n\n" + ffiBlocks.map((b) => "///|\n" + b + "\n").join("\n")
+  return { text, ffiText, summary: count + " method(s) of " + serviceName + ", " + skipped.length + " skipped", skipped }
 }

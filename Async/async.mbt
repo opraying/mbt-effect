@@ -5,6 +5,10 @@
 /// The effect runs on a new root fiber. Cancelling the task interrupts the
 /// fiber; a typed failure is raised as itself, defects and interruption
 /// raise `FiberFailure`.
+///
+/// - **Upstream**: `effect/Effect.runPromiseExit`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#runPromiseExit
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L19601
 pub async fn[A, E : Error] wait(
   effect : @Effect.Effect[A, E, @Effect.NoEnv],
 ) -> A {
@@ -19,6 +23,10 @@ pub async fn[A, E : Error] wait(
 /// Turn a `moonbitlang/async` computation into an effect. Interrupting the
 /// fiber cancels the task (its `defer` blocks run). The task may raise any
 /// error, so the failure type is the open `Error`.
+///
+/// - **Upstream**: `effect/Effect.promise`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#promise
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L1442
 pub fn[A, R] from_async(f : async () -> A) -> @Effect.Effect[A, Error, R] {
   @Effect.unsafe_from_js(
     ffi_callback(fn(wake, signal) {
@@ -50,6 +58,8 @@ pub fn[A, R] from_async(f : async () -> A) -> @Effect.Effect[A, Error, R] {
 ///|
 /// Build the layer of a `ManagedRuntime` now. A build failure is raised
 /// here, once; the result is the same runtime, typed as built.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Async`.
 pub async fn[R, ER : Error] ready(
   managed : @Effect.ManagedRuntime[R, ER],
 ) -> @Effect.Runtime[R] {
@@ -60,6 +70,8 @@ pub async fn[R, ER : Error] ready(
 ///|
 /// Await an effect on a built runtime: `effect |> @Async.wait_on(runtime)`.
 /// Cancelling the task interrupts the fiber.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Async`.
 pub async fn[A, E : Error, R] wait_on(
   effect : @Effect.Effect[A, E, R],
   runtime : @Effect.Runtime[R],
@@ -77,6 +89,8 @@ pub async fn[A, E : Error, R] wait_on(
 
 ///|
 /// Release everything the layer of a `ManagedRuntime` acquired.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Async`.
 pub async fn[R, ER] dispose(managed : @Effect.ManagedRuntime[R, ER]) -> Unit {
   let done : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] = managed.dispose_effect()
   wait(done)

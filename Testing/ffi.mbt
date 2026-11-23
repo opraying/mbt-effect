@@ -196,12 +196,20 @@ extern "js" fn ffi_to_string_array(items : @ffi.Js) -> FixedArray[String] =
 extern "js" fn ffi_import_test_console_layer() -> @ffi.Js =
   #| () => import("effect/testing/TestConsole").then((m) => m.layer)
 
-// ---- DevTools -------------------------------------------------------------------
+// ---- TestClock ------------------------------------------------------------------
 
 ///|
-#module("effect/devtools/DevTools")
-extern "js" fn ffi_devtools_layer_ws(url : String?) -> @ffi.Js = "layerWebSocket"
+#module("effect/testing/TestClock")
+extern "js" fn ffi_test_clock_layer() -> @ffi.Js = "layer"
 
 ///|
-extern "js" fn ffi_import_devtools_layer_socket() -> @ffi.Js =
-  #| () => import("effect/devtools/DevTools").then((m) => m.layerSocket)
+#module("effect/testing/TestClock")
+extern "js" fn ffi_test_clock_adjust(duration : @ffi.Js) -> @ffi.Js = "adjust"
+
+///|
+#module("effect/testing/TestClock")
+extern "js" fn ffi_test_clock_set_time(timestamp : Double) -> @ffi.Js = "setTime"
+
+///|
+#module("effect/testing/TestClock")
+extern "js" fn ffi_test_clock_with_live(eff : @ffi.Js) -> @ffi.Js = "withLive"

@@ -53,13 +53,16 @@ save(notes) |> @Schedule.retry(@Schedule.Schedule::recurs(3).while_input(e => e 
 | `Cluster` | virtual actor `Entity` over `@Rpc.RpcGroup`, `Sharding`, `test_runner_layer_async` |
 | `Cli` | typed `Flag`, `Argument`, `Command` (`make0..3`, `with_subcommands`, `run_with_args`) |
 | `Encoding` | `Base64`, `Base64Url`, `Hex`, `Toml`, `Yaml`, `Ini`, `Json5`, `Jsonc`, `Csv`, streaming `Ndjson`, and `Sse` |
-| `Crypto` | WebCrypto `Digest`, `Mac` (HMAC), `Aead` (AES-256-GCM), `Signature`, `SecureRandom`, and schema-typed JOSE `Jwt`/`Jwk` |
+| `Observe` | structured `Clock`, `Logger`, `LogLevel`, `Tracer`, `Metric` (`Counter`, `Gauge`, `Histogram`, `Frequency`), `prometheus_format`, `otlp_json_layer` |
+| `Crypto` | WebCrypto `Digest`, `Mac` (HMAC), `Aead` (AES-256-GCM), `Signature`, `SecureRandom` |
+| `Jose` | schema-typed JOSE `Jwt` / `Jwk` (`JwtSecretKey`, `generate_hs256_key`, `import_hs256_secret`, `jwt_sign`, `jwt_verify`), `Jwks`, `Jws`, `Jwe` (`effect/jose/*`) |
 | `Socket` | scoped `Socket` (`reader`, `writer`, `mock_duplex`) and `WebSocketConstructor` layers |
 | `GraphQL` | schema-typed `query`, `mutation`, `subscription`, `GraphQLGroup`, `GraphQLClient` (`make`, `make_test`, `layer_test`, `execute`, `subscribe`), `GraphQLProtocol`, batched `Resolver` |
 | `Protobuf` | binary `ProtobufWriter`, `ProtobufReader`, `DescriptorRegistry`, `MessageDescriptor`, and `ProtobufMessage` (`encode_schema`, `decode_schema`) |
 | `Data` | RFC 6902 `JsonPatch` & RFC 6901 `JsonPointer`, `Cron`, `SemVer` & `SemVerRange`, `DateTime` (`Utc`, `Zoned`, `TimeZone`) |
-| `Testing` | schema-driven property testing `Arbitrary[A]` (`from_schema`, `sample`, `check`), `TestConsole` (`with_test_console`, `log_lines`), and `DevTools` |
-| `Providers` | `Redacted[T]`, `Stdio`, `Terminal`, `otlp_json_layer`, and convenience platform helpers |
+| `Testing` | schema-driven property testing `Arbitrary[A]` (`from_schema`, `sample`, `check`), `TestConsole` (`with_test_console`, `log_lines`), `TestClock` |
+| `DevTools` | `devtools_websocket_layer` and `devtools_socket_layer_async` (`effect/devtools/*`) |
+| `Providers` | `Redacted[T]`, `Stdio`, `Terminal`, `PlatformServices` |
 | `Chat`, `Net`, `Workers` | `effect/chat/*`, `effect/net/*` (`IpAddress`, `DomainName`, `Dns`), `effect/workers/*` (`Worker`, `WorkerRunner`, `Transferable`) |
 | `PlatformNode`, `PlatformBun`, `PlatformBrowser`, `OpenTelemetry`, `Vitest`, `AtomReact`, `AtomSolid`, `AtomVue` | Dedicated MoonBit packages for `@effect/platform-*`, `@effect/opentelemetry`, `@effect/vitest`, and `@effect/atom-{react,solid,vue}` |
 | `SqlPg`, `SqlMysql2`, `SqlMssql`, `SqlClickhouse`, `SqlLibsql`, `SqlD1`, `SqlSqliteNode`, `SqlSqliteBun`, `SqlSqliteWasm`, `SqlSqliteDo`, `SqlSqliteRn` | Dedicated `@effect/sql-*` driver packages with typed `@Providers.Redacted[String]` config & `Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn]` builders |
@@ -83,13 +86,13 @@ Operations that live in another package than `Effect` are pipeline functions: `e
 
 | Path | Role |
 | --- | --- |
-| `Effect/`..`AtomVue/`, `Async/`, `Interop/` | all **59** public packages covering 26/26 `effect@4.1.5` domains and 24/24 `@effect/*@4.1.5` packages (`internal/ffi` holds shared externs) |
+| `Effect/`..`AtomVue/`, `Async/`, `Interop/` | all **61** public packages covering 26/26 `effect@4.1.5` domains and 24/24 `@effect/*@4.1.5` packages (`internal/ffi` holds shared externs); generated code is split per package into `ffi.generated.mbt`, `types.generated.mbt`, and source-ordered `<mod>.generated.mbt` |
 | `examples/app` | an application in MoonBit only: schemas, files, atoms, a stream, a retried save, a scoped session |
 | `examples/workbench` | a 16-package pure-MoonBit Holt rehearsal app (Config, TOML/NDJSON, KVS + CircuitBreaker, SQL, TxRef/Cache/PubSub, RPC, AI + MCP, Atom, Observe) bundled to Hermes bytecode |
 | `examples/module` | a MoonBit module used from TypeScript: `settings.js` + `settings.d.ts` (12 multi-service exports), and `consumer.ts` |
-| `tests/inference` | 80 cases of what type inference does and does not do, each with its expected outcome |
+| `tests/inference` | 81 cases of what type inference does and does not do, each with its expected outcome |
 | `tests/schema_derive`, `tests/infer-env` | fixtures of `gen-schema` (`struct`, `enum`, `suberror`) and of the infer-env self-test |
-| `scripts/` | `effect-build.sh` (one CLI), `ci.sh`, `tsrs-ir.mjs`, `gen-effect.mjs`, `check-parity.mjs`, and the generators |
+| `scripts/` | `effect-build.sh` (one CLI), `ci.sh`, `tsrs-ir.mjs`, `gen-effect.mjs`, `stamp-handwritten-docs.mjs`, `check-parity.mjs`, and the generators |
 | `BUILD.md` | build, codegen, TypeScript parity audit, and MoonBit DX / type-conversion guide |
 
 ## Quick start

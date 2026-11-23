@@ -7,6 +7,7 @@ pub struct ErrorTag {
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Interop`.
 pub fn ErrorTag::new(tag : String, fields~ : Array[String] = []) -> ErrorTag {
   { tag, fields, }
 }
@@ -45,6 +46,8 @@ pub type Tagged[E]
 
 ///|
 /// The MoonBit error behind a tagged one. Identity.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Interop`.
 pub fn[E] Tagged::inner(self : Tagged[E]) -> E = "%identity"
 
 ///|
@@ -56,6 +59,8 @@ pub fn[E] Tagged::inner(self : Tagged[E]) -> E = "%identity"
 /// They are therefore not *own* properties: `{ ...e }`, `Object.keys(e)`
 /// and deep equality do not see them. Use `e.toJSON()` or `tagged_plain`
 /// for those.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Interop`.
 pub fn[A, E : TaggedError, R] tagged(
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A, Tagged[E], R] {
@@ -68,6 +73,8 @@ pub fn[A, E : TaggedError, R] tagged(
 
 ///|
 /// Recover the underlying MoonBit error type `E` from `Tagged[E]` (identity at run time).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Interop`.
 pub fn[A, E, R] untag(
   effect : @Effect.Effect[A, Tagged[E], R],
 ) -> @Effect.Effect[A, E, R] = "%identity"
@@ -83,6 +90,8 @@ pub type TaggedPlain[E]
 /// Fail with plain tagged objects instead of the MoonBit errors: for
 /// callers that spread, compare deeply, `structuredClone`, or parse with
 /// `onExcessProperty: "error"`. One allocation per failure.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Interop`.
 pub fn[A, E : TaggedError, R] tagged_plain(
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A, TaggedPlain[E], R] {
@@ -102,24 +111,32 @@ pub type JsError
 
 ///|
 /// The `_tag` of the value, if it has a string one.
+///
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn JsError::tag(self : JsError) -> String? {
   @ffi.ffi_error_tag(@ffi.js(self))
 }
 
 ///|
 /// Read a property. Unchecked: the caller states its type.
+///
+/// - **Extension**: MoonBit JS FFI / `ServiceTag` capability bridge.
 pub fn[T] JsError::unsafe_get(self : JsError, field : String) -> T {
   @ffi.ffi_get(@ffi.js(self), field).cast()
 }
 
 ///|
 /// The `_tag` of the nested `reason` property on compound Effect errors (if any).
+///
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn JsError::reason_tag(self : JsError) -> String? {
   @ffi.ffi_reason_tag(@ffi.js(self))
 }
 
 ///|
 /// The nested `reason` object on compound Effect errors (if present).
+///
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn JsError::reason(self : JsError) -> JsError? {
   let r = @ffi.ffi_reason_value(@ffi.js(self))
   if @ffi.ffi_is_undefined(r) {
@@ -131,12 +148,16 @@ pub fn JsError::reason(self : JsError) -> JsError? {
 
 ///|
 /// `message` of an `Error`, else the value as a string.
+///
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn JsError::message(self : JsError) -> String {
   @ffi.ffi_error_message(@ffi.js(self))
 }
 
 ///|
 /// The same JavaScript value (`===`).
+///
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn JsError::is_same(self : JsError, other : JsError) -> Bool {
   @ffi.ffi_same(@ffi.js(self), @ffi.js(other))
 }
@@ -153,6 +174,8 @@ pub extend JsError with Show::{to_string, output}
 /// Turn the failures of an effect made by TypeScript into a MoonBit error
 /// type, on the failure path only. A value that `decode` does not know
 /// (`None`) is outside the declared error type: it becomes a defect.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Interop`.
 pub fn[A, E, R] decode_error(
   effect : @Effect.Effect[A, JsError, R],
   decode : (JsError) -> E?,
@@ -168,6 +191,8 @@ pub fn[A, E, R] decode_error(
 ///|
 /// Fail with the original TypeScript value again (the inverse of
 /// `decode_error`, for errors that keep their `JsError`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Interop`.
 pub fn[A, E, R] encode_error(
   effect : @Effect.Effect[A, E, R],
   encode : (E) -> JsError,

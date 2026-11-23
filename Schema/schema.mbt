@@ -27,6 +27,7 @@ pub type Wire
 pub type Unknown
 
 ///|
+/// - **Extension**: MoonBit typed Schema codec / constructor helper in `opraying/effect/Schema`.
 pub fn[X] Unknown::from(value : X) -> Unknown = "%identity"
 
 ///|
@@ -52,6 +53,7 @@ pub impl Show for SchemaError with fn output(self, logger) {
 pub extend SchemaError with Show::{to_string, output}
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn SchemaError::message(self : SchemaError) -> String {
   let SchemaError(message~) = self
   message
@@ -65,9 +67,14 @@ fn schema_error(e : @ffi.Js) -> @ffi.Js {
 ///|
 /// View a JavaScript value as a schema. Unchecked: how a binding states the
 /// types of a schema made elsewhere.
+///
+/// - **Extension**: MoonBit JS FFI / `ServiceTag` capability bridge.
 pub fn[V, T, Enc] unsafe_from_js(value : V) -> Schema[T, Enc] = "%identity"
 
 ///|
+/// - **Upstream**: `effect/SchemaRepresentation.fromRepresentation`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/SchemaRepresentation#fromRepresentation
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SchemaRepresentation.ts#L3109
 pub fn[V, T, Enc, RD, RE] unsafe_with_from_js(
   value : V,
 ) -> SchemaWith[T, Enc, RD, RE] = "%identity"
@@ -90,40 +97,65 @@ fn primitive(tag : String) -> @ffi.Js {
 }
 
 ///|
+/// - **Upstream**: `effect/Schema.String`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#String
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L3114
 pub fn string() -> Schema[String, String] {
   make(primitive("String"))
 }
 
 ///|
 /// Any JavaScript number.
+///
+/// - **Upstream**: `effect/Schema.Number`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Number
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L3184
 pub fn number() -> Schema[Double, Double] {
   make(primitive("Number"))
 }
 
 ///|
 /// An integer (`Schema.Int`): a number that passes `Schema.isInt()`.
+///
+/// - **Upstream**: `effect/Schema.isInt`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isInt
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L8026
 pub fn int() -> Schema[Int32, Int32] {
   make(ffi_check(primitive("Number"), ffi_is_int()))
 }
 
 ///|
+/// - **Upstream**: `effect/Schema.Boolean`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Boolean
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L3208
 pub fn bool() -> Schema[Bool, Bool] {
   make(primitive("Boolean"))
 }
 
 ///|
+/// - **Upstream**: `effect/Schema.Unknown`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Unknown
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L3058
 pub fn unknown() -> Schema[Unknown, Unknown] {
   make(primitive("Unknown"))
 }
 
 ///|
 /// Exactly this string.
+///
+/// - **Upstream**: `effect/Schema.Literal`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Literal
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2718
 pub fn literal(value : String) -> Schema[String, String] {
   make(ffi_literal(value))
 }
 
 ///|
 /// One of these strings.
+///
+/// - **Upstream**: `effect/Schema.Literals`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Literals
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L5045
 pub fn literals(values : Array[String]) -> Schema[String, String] {
   make(ffi_literals(FixedArray::from_array(values)))
 }
@@ -132,12 +164,20 @@ pub fn literals(values : Array[String]) -> Schema[String, String] {
 
 ///|
 /// A JavaScript array, as a `FixedArray` (no copy).
+///
+/// - **Upstream**: `effect/Schema.Array`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Array
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts
 pub fn[T, E] array(item : Schema[T, E]) -> Schema[FixedArray[T], FixedArray[E]] {
   make(ffi_array(@ffi.js(item)))
 }
 
 ///|
 /// A JavaScript array, as a growable `Array` (copied on decode and encode).
+///
+/// - **Upstream**: `effect/Schema.Array`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Array
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts
 pub fn[T, E] array_of(item : Schema[T, E]) -> Schema[Array[T], FixedArray[E]] {
   let plain = ffi_array(@ffi.js(item))
   let target = ffi_declare(fn(_) { true })
@@ -159,6 +199,10 @@ pub fn[T, E] array_of(item : Schema[T, E]) -> Schema[Array[T], FixedArray[E]] {
 ///|
 /// `T | null` on the wire, `T?` in MoonBit (the option is built here, so it
 /// is right for every `T`, also the ones MoonBit boxes).
+///
+/// - **Upstream**: `effect/Schema.NullOr`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#NullOr
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L5120
 pub fn[T, E] nullable(item : Schema[T, E]) -> Schema[T?, Wire] {
   let plain = ffi_null_or(@ffi.js(item))
   let target = ffi_declare(fn(_) { true })
@@ -182,6 +226,10 @@ pub fn[T, E] nullable(item : Schema[T, E]) -> Schema[T?, Wire] {
 
 ///|
 /// The same schema over JSON text: decode parses, encode stringifies.
+///
+/// - **Upstream**: `effect/Schema.fromJsonString`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#fromJsonString
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L9895
 pub fn[T, E] from_json_string(schema : Schema[T, E]) -> Schema[T, String] {
   make(ffi_from_json_string(@ffi.js(schema)))
 }
@@ -189,11 +237,17 @@ pub fn[T, E] from_json_string(schema : Schema[T, E]) -> Schema[T, String] {
 // ---- refinements, transforms & additional containers -------------------------
 
 ///|
+/// - **Upstream**: `effect/Schema.isNonEmpty`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isNonEmpty
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L8601
 pub fn[Enc] non_empty(schema : Schema[String, Enc]) -> Schema[String, Enc] {
   make(ffi_check(@ffi.js(schema), ffi_is_non_empty()))
 }
 
 ///|
+/// - **Upstream**: `effect/Schema.isMinLength`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isMinLength
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L8548
 pub fn[Enc] min_length(
   schema : Schema[String, Enc],
   n : Int32,
@@ -202,6 +256,9 @@ pub fn[Enc] min_length(
 }
 
 ///|
+/// - **Upstream**: `effect/Schema.isMaxLength`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isMaxLength
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L8627
 pub fn[Enc] max_length(
   schema : Schema[String, Enc],
   n : Int32,
@@ -210,11 +267,17 @@ pub fn[Enc] max_length(
 }
 
 ///|
+/// - **Upstream**: `effect/Schema.isTrimmed`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isTrimmed
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6905
 pub fn[Enc] trimmed(schema : Schema[String, Enc]) -> Schema[String, Enc] {
   make(ffi_check(@ffi.js(schema), ffi_is_trimmed()))
 }
 
 ///|
+/// - **Upstream**: `effect/Schema.isPattern`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isPattern
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6944
 pub fn[Enc] pattern(
   schema : Schema[String, Enc],
   regex_pattern : String,
@@ -223,6 +286,9 @@ pub fn[Enc] pattern(
 }
 
 ///|
+/// - **Upstream**: `effect/Schema.isBetween`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isBetween
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7933
 pub fn[Enc] between(
   schema : Schema[Double, Enc],
   min : Double,
@@ -234,11 +300,17 @@ pub fn[Enc] between(
 }
 
 ///|
+/// - **Upstream**: `effect/Schema.isGreaterThan`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isGreaterThan
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7806
 pub fn[Enc] positive(schema : Schema[Double, Enc]) -> Schema[Double, Enc] {
   make(ffi_check(@ffi.js(schema), ffi_is_greater_than(0.0)))
 }
 
 ///|
+/// - **Upstream**: `effect/Schema.isBetween`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isBetween
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7933
 pub fn[Enc] int_between(
   schema : Schema[Int32, Enc],
   min : Int32,
@@ -255,6 +327,10 @@ pub fn[Enc] int_between(
 ///|
 /// Attach a custom validation predicate (`Schema.makeFilter`): return `None`
 /// when `value` is valid, or `Some(message)` to fail with `SchemaError`.
+///
+/// - **Upstream**: `effect/Schema.makeFilter`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#makeFilter
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6816
 pub fn[T, Enc] Schema::filter(
   self : Schema[T, Enc],
   check_fn : (T) -> String?,
@@ -270,6 +346,10 @@ pub fn[T, Enc] Schema::filter(
 
 ///|
 /// Pure total isomorphism on the decoded side (`SchemaTransformation.transform`).
+///
+/// - **Upstream**: `effect/Schema.declare`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#declare
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L555
 pub fn[A, B, Enc] Schema::transform(
   self : Schema[A, Enc],
   decode : (A) -> B,
@@ -286,6 +366,10 @@ pub fn[A, B, Enc] Schema::transform(
 
 ///|
 /// Fixed-length 2-element tuple on the wire (`[EA, EB]`), `(A, B)` in MoonBit.
+///
+/// - **Upstream**: `effect/Schema.Tuple`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Tuple
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L4296
 pub fn[A, EA, B, EB] tuple2(
   first : Schema[A, EA],
   second : Schema[B, EB],
@@ -311,6 +395,10 @@ pub fn[A, EA, B, EB] tuple2(
 
 ///|
 /// Fixed-length 3-element tuple on the wire (`[EA, EB, EC]`), `(A, B, C)` in MoonBit.
+///
+/// - **Upstream**: `effect/Schema.Tuple`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Tuple
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L4296
 pub fn[A, EA, B, EB, C, EC] tuple3(
   first : Schema[A, EA],
   second : Schema[B, EB],
@@ -339,6 +427,10 @@ pub fn[A, EA, B, EB, C, EC] tuple3(
 ///|
 /// JSON object with string keys (`Schema.Record(Schema.String, value)`),
 /// decoded into a MoonBit `Map[String, V]`.
+///
+/// - **Upstream**: `effect/Schema.Record`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Record
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L3822
 pub fn[V, EV] record_map(value : Schema[V, EV]) -> Schema[Map[String, V], Wire] {
   let raw = ffi_record(primitive("String"), @ffi.js(value))
   let target = ffi_declare(fn(v) { !ffi_is_null(v) && !ffi_is_undefined(v) })
@@ -370,6 +462,10 @@ pub fn[V, EV] record_map(value : Schema[V, EV]) -> Schema[Map[String, V], Wire] 
 
 ///|
 /// Decode an encoded value. The effect needs nothing, so it fits any `R`.
+///
+/// - **Upstream**: `effect/Schema.decodeUnknownEffect`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownEffect
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1536
 pub fn[T, Enc, R] Schema::decode(
   self : Schema[T, Enc],
   input : Enc,
@@ -379,6 +475,10 @@ pub fn[T, Enc, R] Schema::decode(
 
 ///|
 /// Validate and decode any value.
+///
+/// - **Upstream**: `effect/Schema.decodeUnknownEffect`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownEffect
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1536
 pub fn[T, Enc, X, R] Schema::decode_unknown(
   self : Schema[T, Enc],
   input : X,
@@ -393,6 +493,10 @@ pub fn[T, Enc, X, R] Schema::decode_unknown(
 
 ///|
 /// Validate and encode.
+///
+/// - **Upstream**: `effect/Schema.encodeUnknownEffect`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeUnknownEffect
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1953
 pub fn[T, Enc, R] Schema::encode(
   self : Schema[T, Enc],
   value : T,
@@ -408,6 +512,10 @@ pub fn[T, Enc, R] Schema::encode(
 ///|
 /// The JSON Schema (draft 2020-12) of the encoded side, as JSON text: what
 /// a tool definition or a settings file format needs.
+///
+/// - **Upstream**: `effect/Schema.toJsonSchemaDocument`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#toJsonSchemaDocument
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L18430
 pub fn[T, Enc] Schema::to_json_schema(self : Schema[T, Enc]) -> String {
   ffi_json_schema_text(
     ffi_to_json_schema_document(ffi_to_encoded(@ffi.js(self))),
@@ -416,11 +524,16 @@ pub fn[T, Enc] Schema::to_json_schema(self : Schema[T, Enc]) -> String {
 
 ///|
 /// A schema with services seen as a plain one, when both bundles are `NoEnv`.
+///
+/// - **Extension**: MoonBit typed Schema codec / constructor helper in `opraying/effect/Schema`.
 pub fn[T, Enc] SchemaWith::plain(
   self : SchemaWith[T, Enc, @Effect.NoEnv, @Effect.NoEnv],
 ) -> Schema[T, Enc] = "%identity"
 
 ///|
+/// - **Upstream**: `effect/Schema.decodeUnknownEffect`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownEffect
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1536
 pub fn[T, Enc, RD, RE, X] SchemaWith::decode_unknown_in(
   self : SchemaWith[T, Enc, RD, RE],
   input : X,
@@ -434,6 +547,9 @@ pub fn[T, Enc, RD, RE, X] SchemaWith::decode_unknown_in(
 }
 
 ///|
+/// - **Upstream**: `effect/Schema.encodeUnknownEffect`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeUnknownEffect
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1953
 pub fn[T, Enc, RD, RE] SchemaWith::encode_in(
   self : SchemaWith[T, Enc, RD, RE],
   value : T,

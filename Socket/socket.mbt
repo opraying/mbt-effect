@@ -22,6 +22,9 @@ pub impl HasSocket for @Effect.Provided[Socket] with fn socket_cap(self) {
 }
 
 ///|
+/// - **Upstream**: `effect/socket/Socket.Socket`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#Socket
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L61
 pub fn[E, R : HasSocket] socket() -> @Effect.Effect[Socket, E, R] {
   @Effect.service(HasSocket::socket_cap)
 }
@@ -66,6 +69,7 @@ pub impl Show for SocketError with fn output(self, logger) {
 pub extend SocketError with Show::{to_string, output}
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn SocketError::message(self : SocketError) -> String {
   let SocketError(message~) = self
   message
@@ -87,6 +91,9 @@ pub type SocketReader
 pub type SocketWriter
 
 ///|
+/// - **Upstream**: `effect/socket/Socket.Socket.reader`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#Socket
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L107
 pub fn[R : @Effect.HasScope] Socket::reader(
   self : Socket,
 ) -> @Effect.Effect[SocketReader, SocketError, R] {
@@ -97,6 +104,9 @@ pub fn[R : @Effect.HasScope] Socket::reader(
 }
 
 ///|
+/// - **Upstream**: `effect/socket/Socket.Socket.writer`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#Socket
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L108
 pub fn[E, R : @Effect.HasScope] Socket::writer(
   self : Socket,
 ) -> @Effect.Effect[SocketWriter, E, R] {
@@ -105,6 +115,7 @@ pub fn[E, R : @Effect.HasScope] Socket::writer(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Socket`.
 pub fn[R] SocketReader::pull_bytes(
   self : SocketReader,
 ) -> @Effect.Effect[Array[Bytes], SocketError, R] {
@@ -123,6 +134,7 @@ pub fn[R] SocketReader::pull_bytes(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Socket`.
 pub fn[R] SocketReader::pull_strings(
   self : SocketReader,
 ) -> @Effect.Effect[Array[String], SocketError, R] {
@@ -141,6 +153,7 @@ pub fn[R] SocketReader::pull_strings(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Socket`.
 pub fn[R] SocketWriter::write_bytes(
   self : SocketWriter,
   data : Bytes,
@@ -157,6 +170,7 @@ pub fn[R] SocketWriter::write_bytes(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Socket`.
 pub fn[R] SocketWriter::write_string(
   self : SocketWriter,
   data : String,
@@ -176,6 +190,10 @@ pub fn[R] SocketWriter::write_string(
 
 ///|
 /// Construct an in-memory `Socket` backed by Web `ReadableStream` + `WritableStream`.
+///
+/// - **Upstream**: `effect/socket/Socket.fromTransformStream`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#fromTransformStream
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L1330
 pub fn[E, R] Socket::mock_duplex(
   incoming : Array[String],
   on_write : (String) -> Unit,
@@ -187,6 +205,9 @@ pub fn[E, R] Socket::mock_duplex(
 }
 
 ///|
+/// - **Upstream**: `effect/socket/Socket.layerWebSocketConstructorGlobal`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#layerWebSocketConstructorGlobal
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L901
 pub fn[E, RIn] global_websocket_constructor_layer_async() -> @Effect.Layer[
   @Effect.Provided[WebSocketConstructor],
   E,
@@ -196,6 +217,9 @@ pub fn[E, RIn] global_websocket_constructor_layer_async() -> @Effect.Layer[
 }
 
 ///|
+/// - **Upstream**: `effect/socket/Socket.layerWebSocket`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#layerWebSocket
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L1298
 pub fn[E, RIn : HasWebSocketConstructor] websocket_layer(
   url : String,
 ) -> @Effect.Layer[@Effect.Provided[Socket], E, RIn] {

@@ -32,26 +32,42 @@ pub suberror NoError {
 ///|
 /// View a JavaScript value as an effect. Unchecked: this is how a binding
 /// states the type of an Effect produced by TypeScript code.
+///
+/// - **Extension**: MoonBit JS FFI / `ServiceTag` capability bridge.
 pub fn[T, A, E, R] unsafe_from_js(value : T) -> Effect[A, E, R] = "%identity"
 
 ///|
+/// - **Upstream**: `effect/Effect.succeedNone`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#succeedNone
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L1735
 pub fn[A, E, R] succeed(value : A) -> Effect[A, E, R] {
   @ffi.ffi_succeed(@ffi.js(value)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/Effect.fail`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#fail
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L2439
 pub fn[A, E, R] fail(error : E) -> Effect[A, E, R] {
   @ffi.ffi_fail(@ffi.js(error)).cast()
 }
 
 ///|
 /// A defect: an unexpected failure outside the typed error channel.
+///
+/// - **Upstream**: `effect/Effect.die`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#die
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L2572
 pub fn[A, E, R] die(message : String) -> Effect[A, E, R] {
   @ffi.ffi_die(@ffi.ffi_new_error(message)).cast()
 }
 
 ///|
 /// Lazily run a pure, non-raising computation.
+///
+/// - **Upstream**: `effect/Effect.sync`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#sync
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L1895
 pub fn[A, E, R] sync(f : () -> A) -> Effect[A, E, R] {
   @ffi.ffi_sync(fn() { @ffi.js(f()) }).cast()
 }
@@ -59,6 +75,10 @@ pub fn[A, E, R] sync(f : () -> A) -> Effect[A, E, R] {
 ///|
 /// Lazily run a MoonBit function that may `raise E`; the raised error
 /// becomes the typed failure.
+///
+/// - **Upstream**: `effect/Effect.try`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#try
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts
 pub fn[A, E : Error, R] attempt(f : () -> A raise E) -> Effect[A, E, R] {
   @ffi.ffi_suspend(fn() {
     let r : Result[A, E] = Ok(f()) catch { e => Err(e) }
@@ -70,11 +90,17 @@ pub fn[A, E : Error, R] attempt(f : () -> A raise E) -> Effect[A, E, R] {
 }
 
 ///|
+/// - **Upstream**: `effect/Effect.suspend`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#suspend
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L1851
 pub fn[A, E, R] defer_(f : () -> Effect[A, E, R]) -> Effect[A, E, R] {
   @ffi.ffi_suspend(fn() { @ffi.js(f()) }).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/Effect.map`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#map
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L4054
 pub fn[A, B, E, R] Effect::map(
   self : Effect[A, E, R],
   f : (A) -> B,
@@ -83,6 +109,9 @@ pub fn[A, B, E, R] Effect::map(
 }
 
 ///|
+/// - **Upstream**: `effect/Effect.flatMap`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#flatMap
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L2970
 pub fn[A, B, E, R] Effect::flat_map(
   self : Effect[A, E, R],
   f : (A) -> Effect[B, E, R],
@@ -91,6 +120,9 @@ pub fn[A, B, E, R] Effect::flat_map(
 }
 
 ///|
+/// - **Upstream**: `effect/Effect.tap`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#tap
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L3627
 pub fn[A, B, E, R] Effect::tap(
   self : Effect[A, E, R],
   f : (A) -> Effect[B, E, R],
@@ -100,6 +132,10 @@ pub fn[A, B, E, R] Effect::tap(
 
 ///|
 /// Recover from every typed failure; the error type changes to `E2`.
+///
+/// - **Upstream**: `effect/Effect.catch`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#catch
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts
 pub fn[A, E, E2, R] Effect::catch_(
   self : Effect[A, E, R],
   f : (E) -> Effect[A, E2, R],
@@ -109,6 +145,8 @@ pub fn[A, E, E2, R] Effect::catch_(
 
 ///|
 /// Recover from some typed failures: `None` keeps the failure.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, E, R] Effect::catch_some(
   self : Effect[A, E, R],
   f : (E) -> Effect[A, E, R]?,
@@ -122,6 +160,9 @@ pub fn[A, E, R] Effect::catch_some(
 }
 
 ///|
+/// - **Upstream**: `effect/Effect.mapError`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#mapError
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L6786
 pub fn[A, E, E2, R] Effect::map_error(
   self : Effect[A, E, R],
   f : (E) -> E2,
@@ -132,12 +173,18 @@ pub fn[A, E, E2, R] Effect::map_error(
 ///|
 /// Widen a precise error type to the open `Error` type (the MoonBit
 /// counterpart of an error union).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, E : Error, R] Effect::widen(
   self : Effect[A, E, R],
 ) -> Effect[A, Error, R] = "%identity"
 
 ///|
 /// Run `finalizer` when the effect ends: success, failure or interruption.
+///
+/// - **Upstream**: `effect/Effect.ensuring`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#ensuring
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L14334
 pub fn[A, E, R] Effect::ensuring(
   self : Effect[A, E, R],
   finalizer : Effect[Unit, NoError, R],
@@ -146,6 +193,9 @@ pub fn[A, E, R] Effect::ensuring(
 }
 
 ///|
+/// - **Upstream**: `effect/Effect.onInterrupt`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#onInterrupt
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L15926
 pub fn[A, E, R] Effect::on_interrupt(
   self : Effect[A, E, R],
   finalizer : Effect[Unit, NoError, R],
@@ -156,6 +206,10 @@ pub fn[A, E, R] Effect::on_interrupt(
 ///|
 /// Run every effect and collect the results in order. `concurrency=0` is
 /// unbounded; the default `1` is sequential.
+///
+/// - **Upstream**: `effect/Effect.all`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#all
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L540
 pub fn[A, E, R] all(
   effects : Array[Effect[A, E, R]],
   concurrency~ : Int32 = 1,
@@ -170,6 +224,9 @@ pub fn[A, E, R] all(
 }
 
 ///|
+/// - **Upstream**: `effect/Effect.sleep`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#sleep
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L9630
 pub fn[D : ToDuration, E, R] sleep(duration : D) -> Effect[Unit, E, R] {
   let d = duration.to_duration()
   @ffi.ffi_map(@ffi.ffi_sleep(@ffi.js(d)), fn(_) { @ffi.js(()) }).cast()
@@ -178,6 +235,10 @@ pub fn[D : ToDuration, E, R] sleep(duration : D) -> Effect[Unit, E, R] {
 ///|
 /// `Some(a)` if the effect finishes within `duration`, else `None` (the effect
 /// is interrupted). Accepts `Int` millis, `Duration`, or `"5 seconds"`.
+///
+/// - **Upstream**: `effect/Effect.timeoutOption`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#timeoutOption
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L9280
 pub fn[A, E, R, D : ToDuration] Effect::timeout(
   self : Effect[A, E, R],
   duration : D,
@@ -198,6 +259,10 @@ pub fn[A, E, R, D : ToDuration] Effect::timeout(
 /// `@Effect.gen(g => ...) |> @Effect.scoped |> @Effect.timeout(20)`.
 /// A pipeline is checked like a call, so the `gen` block gets its expected
 /// type; a method chain (`gen(...).timeout(20)`) does not give it one.
+///
+/// - **Upstream**: `effect/Effect.timeoutOption`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#timeoutOption
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L9280
 pub fn[A, E, R, D : ToDuration] timeout(
   effect : Effect[A, E, R],
   duration : D,
@@ -207,6 +272,10 @@ pub fn[A, E, R, D : ToDuration] timeout(
 
 ///|
 /// Interrupt `self` if it exceeds `duration` and run `on_timeout` (`Effect.timeoutOrElse`).
+///
+/// - **Upstream**: `effect/Effect.timeoutOrElse`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#timeoutOrElse
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L9428
 pub fn[A, E, R, D : ToDuration] Effect::timeout_or_else(
   self : Effect[A, E, R],
   duration : D,
@@ -221,6 +290,10 @@ pub fn[A, E, R, D : ToDuration] Effect::timeout_or_else(
 
 ///|
 /// Delay execution of `self` by `duration` (`Int` millis, `Duration`, or string).
+///
+/// - **Upstream**: `effect/Effect.delay`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#delay
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L9559
 pub fn[A, E, R, D : ToDuration] Effect::delay(
   self : Effect[A, E, R],
   duration : D,
@@ -230,6 +303,9 @@ pub fn[A, E, R, D : ToDuration] Effect::delay(
 }
 
 ///|
+/// - **Upstream**: `effect/Effect.delay`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#delay
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L9559
 pub fn[A, E, R, D : ToDuration] delay(
   effect : Effect[A, E, R],
   duration : D,
@@ -239,6 +315,10 @@ pub fn[A, E, R, D : ToDuration] delay(
 
 ///|
 /// Race two effects; the loser is interrupted cleanly.
+///
+/// - **Upstream**: `effect/Effect.race`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#race
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L9819
 pub fn[A, E, R] Effect::race(
   self : Effect[A, E, R],
   that : Effect[A, E, R],
@@ -247,6 +327,9 @@ pub fn[A, E, R] Effect::race(
 }
 
 ///|
+/// - **Upstream**: `effect/Effect.race`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#race
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L9819
 pub fn[A, E, R] race(
   self_ : Effect[A, E, R],
   that : Effect[A, E, R],
@@ -256,6 +339,10 @@ pub fn[A, E, R] race(
 
 ///|
 /// Run `self` then `that` and pair their results.
+///
+/// - **Upstream**: `effect/Effect.zip`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#zip
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L4412
 pub fn[A, B, E, R] Effect::zip(
   self : Effect[A, E, R],
   that : Effect[B, E, R],
@@ -270,6 +357,8 @@ pub fn[A, B, E, R] Effect::zip(
 ///|
 /// An effect that cannot fail, at any error type. Identity: `NoError` has
 /// no value, so nothing can be mis-typed.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, E, R] Effect::from_infallible(
   self : Effect[A, NoError, R],
 ) -> Effect[A, E, R] = "%identity"
@@ -281,6 +370,10 @@ pub type Fiber[A, E]
 
 ///|
 /// Fork as a child of the current fiber.
+///
+/// - **Upstream**: `effect/Effect.forkChild`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#forkChild
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L18861
 pub fn[A, E, E2, R] Effect::fork(
   self : Effect[A, E, R],
 ) -> Effect[Fiber[A, E], E2, R] {
@@ -288,28 +381,44 @@ pub fn[A, E, E2, R] Effect::fork(
 }
 
 ///|
+/// - **Upstream**: `effect/Fiber.join`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Fiber#join
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Fiber.ts#L332
 pub fn[A, E, R] Fiber::join(self : Fiber[A, E]) -> Effect[A, E, R] {
   @ffi.ffi_fiber_join(@ffi.js(self)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/Fiber.interrupt`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Fiber#interrupt
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Fiber.ts#L413
 pub fn[A, E, E2, R] Fiber::interrupt(self : Fiber[A, E]) -> Effect[Unit, E2, R] {
   @ffi.ffi_map(@ffi.ffi_fiber_interrupt(@ffi.js(self)), fn(_) { @ffi.js(()) }).cast()
 }
 
 ///|
 /// An effect that needs nothing fits any environment. Identity.
+///
+/// - **Extension**: MoonBit row-polymorphic capability environment combinator.
 pub fn[A, E, R] Effect::relax(self : Effect[A, E, NoEnv]) -> Effect[A, E, R] = "%identity"
 
 ///|
 /// Execute `self` inside an atomic software transaction (`Effect.tx`), so
 /// `TxRef` reads and writes commit atomically.
+///
+/// - **Upstream**: `effect/Effect.tx`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#tx
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L27280
 pub fn[A, E, R] Effect::tx(self : Effect[A, E, R]) -> Effect[A, E, R] {
   @ffi.ffi_tx(@ffi.js(self)).cast()
 }
 
 ///|
 /// Retry the enclosing `Effect::tx` transaction once a `TxRef` read so far changes.
+///
+/// - **Upstream**: `effect/Effect.txRetry`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#txRetry
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L27444
 pub fn[A, E, R] tx_retry() -> Effect[A, E, R] {
   @ffi.ffi_tx_retry().cast()
 }
@@ -318,12 +427,20 @@ pub fn[A, E, R] tx_retry() -> Effect[A, E, R] {
 
 ///|
 /// Succeed with `()` (`Effect.void`).
+///
+/// - **Upstream**: `effect/Effect.void`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#void
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts
 pub fn[E, R] unit() -> Effect[Unit, E, R] {
   succeed(())
 }
 
 ///|
 /// Lift a MoonBit `Result[A, E]` into `Effect[A, E, R]`.
+///
+/// - **Upstream**: `effect/Effect.fromResult`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#fromResult
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L2770
 pub fn[A, E, R] from_result(res : Result[A, E]) -> Effect[A, E, R] {
   match res {
     Ok(a) => succeed(a)
@@ -333,6 +450,10 @@ pub fn[A, E, R] from_result(res : Result[A, E]) -> Effect[A, E, R] {
 
 ///|
 /// Lift a MoonBit `A?` into `Effect[A, E, R]`, failing with `on_none()` on `None`.
+///
+/// - **Upstream**: `effect/Effect.fromNullishOr`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#fromNullishOr
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L2890
 pub fn[A, E, R] from_option(opt : A?, on_none : () -> E) -> Effect[A, E, R] {
   match opt {
     Some(a) => succeed(a)
@@ -342,6 +463,10 @@ pub fn[A, E, R] from_option(opt : A?, on_none : () -> E) -> Effect[A, E, R] {
 
 ///|
 /// Replace the success value with a constant `value` (`Effect.as`).
+///
+/// - **Upstream**: `effect/Effect.as`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#as
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L4216
 pub fn[A, B, E, R] Effect::as_(
   self : Effect[A, E, R],
   value : B,
@@ -351,6 +476,10 @@ pub fn[A, B, E, R] Effect::as_(
 
 ///|
 /// Discard the success value (`Effect.asVoid`).
+///
+/// - **Upstream**: `effect/Effect.asVoid`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#asVoid
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L4319
 pub fn[A, E, R] Effect::as_unit(self : Effect[A, E, R]) -> Effect[Unit, E, R] {
   self.map(fn(_) { () })
 }
@@ -358,6 +487,10 @@ pub fn[A, E, R] Effect::as_unit(self : Effect[A, E, R]) -> Effect[Unit, E, R] {
 ///|
 /// Discard both success and typed failure (`Effect.ignore`), producing an
 /// infallible `Effect[Unit, E2, R]`.
+///
+/// - **Upstream**: `effect/Effect.asVoid`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#asVoid
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L4319
 pub fn[A, E, E2, R] Effect::ignore(
   self : Effect[A, E, R],
 ) -> Effect[Unit, E2, R] {
@@ -366,6 +499,10 @@ pub fn[A, E, E2, R] Effect::ignore(
 
 ///|
 /// Sequence `that` after `self`, keeping `that`'s value (`Effect.andThen` / `*>`).
+///
+/// - **Upstream**: `effect/Effect.andThen`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#andThen
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L3240
 pub fn[A, B, E, R] Effect::and_then(
   self : Effect[A, E, R],
   that : Effect[B, E, R],
@@ -375,6 +512,8 @@ pub fn[A, B, E, R] Effect::and_then(
 
 ///|
 /// Sequence `that` after `self`, keeping `self`'s value (`<*`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, B, E, R] Effect::zip_left(
   self : Effect[A, E, R],
   that : Effect[B, E, R],
@@ -384,6 +523,10 @@ pub fn[A, B, E, R] Effect::zip_left(
 
 ///|
 /// Observe typed failures without recovering (`Effect.tapError`).
+///
+/// - **Upstream**: `effect/Effect.tapError`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#tapError
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L7089
 pub fn[A, B, E, R] Effect::tap_error(
   self : Effect[A, E, R],
   f : (E) -> Effect[B, E, R],
@@ -393,6 +536,10 @@ pub fn[A, B, E, R] Effect::tap_error(
 
 ///|
 /// Recover from failures matching `pred` (`Effect.catchIf`).
+///
+/// - **Upstream**: `effect/Effect.catchIf`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#catchIf
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L6119
 pub fn[A, E, R] Effect::catch_if(
   self : Effect[A, E, R],
   pred : (E) -> Bool,
@@ -405,6 +552,8 @@ pub fn[A, E, R] Effect::catch_if(
 
 ///|
 /// Fall back to `fallback()` on any typed failure (`Effect.orElse`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, E, E2, R] Effect::or_else(
   self : Effect[A, E, R],
   fallback : () -> Effect[A, E2, R],
@@ -414,6 +563,10 @@ pub fn[A, E, E2, R] Effect::or_else(
 
 ///|
 /// Recover from any typed failure with a pure fallback value (`Effect.orElseSucceed`).
+///
+/// - **Upstream**: `effect/Effect.orElseSucceed`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#orElseSucceed
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L8923
 pub fn[A, E, E2, R] Effect::or_else_succeed(
   self : Effect[A, E, R],
   fallback : () -> A,
@@ -424,6 +577,8 @@ pub fn[A, E, E2, R] Effect::or_else_succeed(
 ///|
 /// Recover from every typed failure with a pure function `(E) -> A`
 /// (shorthand for `self.catch_(e => succeed(f(e)))`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, E, E2, R] Effect::catch_all_succeed(
   self : Effect[A, E, R],
   f : (E) -> A,
@@ -433,6 +588,10 @@ pub fn[A, E, E2, R] Effect::catch_all_succeed(
 
 ///|
 /// Escalate any typed failure `E : Show` into an untyped defect (`Effect.orDie`).
+///
+/// - **Upstream**: `effect/Effect.orDie`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#orDie
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L7054
 pub fn[A, E : Show, E2, R] Effect::or_die(
   self : Effect[A, E, R],
 ) -> Effect[A, E2, R] {
@@ -441,6 +600,8 @@ pub fn[A, E : Show, E2, R] Effect::or_die(
 
 ///|
 /// Escalate typed failures into defects with a custom formatter (`Effect.orDieWith`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, E, E2, R] Effect::or_die_with(
   self : Effect[A, E, R],
   format : (E) -> String,
@@ -450,18 +611,30 @@ pub fn[A, E, E2, R] Effect::or_die_with(
 
 ///|
 /// Swap the success and failure channels (`Effect.flip`).
+///
+/// - **Upstream**: `effect/Effect.flip`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#flip
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L4351
 pub fn[A, E, R] Effect::flip(self : Effect[A, E, R]) -> Effect[E, A, R] {
   @ffi.ffi_flip(@ffi.js(self)).cast()
 }
 
 ///|
 /// Repeat `self` forever until it fails or is interrupted (`Effect.forever`).
+///
+/// - **Upstream**: `effect/Effect.forever`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#forever
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L16220
 pub fn[A, B, E, R] Effect::forever(self : Effect[A, E, R]) -> Effect[B, E, R] {
   @ffi.ffi_forever(@ffi.js(self)).cast()
 }
 
 ///|
 /// Repeat `self` `n` additional times (`Effect.repeatN`).
+///
+/// - **Upstream**: `effect/Effect.repeat`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#repeat
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L16317
 pub fn[A, E, R] Effect::repeat_n(
   self : Effect[A, E, R],
   n : Int32,
@@ -471,6 +644,10 @@ pub fn[A, E, R] Effect::repeat_n(
 
 ///|
 /// Retry `self` up to `times` times on typed failure without importing `@Schedule`.
+///
+/// - **Upstream**: `effect/Effect.retry`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#retry
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L7895
 pub fn[A, E, R] Effect::retry_n(
   self : Effect[A, E, R],
   times : Int32,
@@ -485,6 +662,10 @@ pub fn[A, E, R] Effect::retry_n(
 
 ///|
 /// Convert typed failure into `None` and success into `Some(a)` (`Effect.option`).
+///
+/// - **Upstream**: `effect/Effect.option`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#option
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L3944
 pub fn[A, E, E2, R] Effect::option(self : Effect[A, E, R]) -> Effect[A?, E2, R] {
   @ffi.ffi_map(@ffi.ffi_option(@ffi.js(self)), fn(o) {
     let r : A? = if @ffi.ffi_option_is_some(o) {
@@ -498,6 +679,10 @@ pub fn[A, E, E2, R] Effect::option(self : Effect[A, E, R]) -> Effect[A?, E2, R] 
 
 ///|
 /// Reify typed failure and success as MoonBit `Result[A, E]` (`Effect.result`).
+///
+/// - **Upstream**: `effect/Effect.result`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#result
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L3897
 pub fn[A, E, E2, R] Effect::result(
   self : Effect[A, E, R],
 ) -> Effect[Result[A, E], E2, R] {
@@ -513,6 +698,8 @@ pub fn[A, E, E2, R] Effect::result(
 
 ///|
 /// Unwrap an `Effect[A?, E, R]`, failing with `on_none()` when the result is `None`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, E, R] Effect::some_or_fail(
   self : Effect[A?, E, R],
   on_none : () -> E,
@@ -522,6 +709,10 @@ pub fn[A, E, R] Effect::some_or_fail(
 
 ///|
 /// Measure execution duration alongside the result (`Effect.timed`).
+///
+/// - **Upstream**: `effect/Effect.timed`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#timed
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L9657
 pub fn[A, E, R] Effect::timed(
   self : Effect[A, E, R],
 ) -> Effect[(Duration, A), E, R] {
@@ -535,6 +726,10 @@ pub fn[A, E, R] Effect::timed(
 ///|
 /// Map each item of `items` to an effect and collect results (`Effect.forEach`).
 /// `concurrency=0` runs unbounded; default `1` is sequential.
+///
+/// - **Upstream**: `effect/Effect.forEach`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#forEach
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L1163
 pub fn[A, B, E, R] for_each(
   items : Array[A],
   f : (A) -> Effect[B, E, R],
@@ -558,6 +753,8 @@ pub fn[A, B, E, R] for_each(
 
 ///|
 /// Run an effect for each item, discarding results (`Effect.forEach(..., { discard: true })`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, B, E, R] for_each_discard(
   items : Array[A],
   f : (A) -> Effect[B, E, R],
@@ -578,6 +775,8 @@ pub fn[A, B, E, R] for_each_discard(
 
 ///|
 /// `for_each` over any MoonBit `Iter[A]`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, B, E, R] for_each_iter(
   items : Iter[A],
   f : (A) -> Effect[B, E, R],
@@ -588,6 +787,8 @@ pub fn[A, B, E, R] for_each_iter(
 
 ///|
 /// Run all effects and discard their values.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, E, R] all_discard(
   effects : Array[Effect[A, E, R]],
   concurrency~ : Int32 = 1,
@@ -597,6 +798,8 @@ pub fn[A, E, R] all_discard(
 
 ///|
 /// Tuple-2 heterogeneous `Effect.all`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, B, E, R] all2(
   e1 : Effect[A, E, R],
   e2 : Effect[B, E, R],
@@ -612,6 +815,8 @@ pub fn[A, B, E, R] all2(
 
 ///|
 /// Tuple-3 heterogeneous `Effect.all`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, B, C, E, R] all3(
   e1 : Effect[A, E, R],
   e2 : Effect[B, E, R],
@@ -629,6 +834,8 @@ pub fn[A, B, C, E, R] all3(
 
 ///|
 /// Tuple-4 heterogeneous `Effect.all`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, B, C, D, E, R] all4(
   e1 : Effect[A, E, R],
   e2 : Effect[B, E, R],
@@ -653,6 +860,10 @@ pub fn[A, B, C, D, E, R] all4(
 
 ///|
 /// Race a non-empty array of effects (`Effect.raceAll`); losers are interrupted.
+///
+/// - **Upstream**: `effect/Effect.raceAll`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#raceAll
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L9711
 pub fn[A, E, R] race_all(effects : Array[Effect[A, E, R]]) -> Effect[A, E, R] {
   let xs : FixedArray[@ffi.Js] = FixedArray::makei(effects.length(), fn(i) {
     @ffi.js(effects[i])
@@ -662,6 +873,10 @@ pub fn[A, E, R] race_all(effects : Array[Effect[A, E, R]]) -> Effect[A, E, R] {
 
 ///|
 /// Run `effect` only when `cond` is `true`, returning `Some(a)` or `None` (`Effect.when`).
+///
+/// - **Upstream**: `effect/Effect.when`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#when
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L11221
 pub fn[A, E, R] when(
   cond : Bool,
   effect : () -> Effect[A, E, R],
@@ -675,6 +890,8 @@ pub fn[A, E, R] when(
 
 ///|
 /// Run `effect` only when `cond` is `false` (`Effect.unless`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, E, R] unless(
   cond : Bool,
   effect : () -> Effect[A, E, R],
@@ -686,18 +903,30 @@ pub fn[A, E, R] unless(
 
 ///|
 /// Fail with a full `Cause[E]` (`Effect.failCause`).
+///
+/// - **Upstream**: `effect/Effect.failCause`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#failCause
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L2500
 pub fn[A, E, R] fail_cause(cause : Cause[E]) -> Effect[A, E, R] {
   @ffi.ffi_fail_cause(encode_cause(cause)).cast()
 }
 
 ///|
 /// Lift `A?` into `Effect[A, NoSuchElementError, R]` (`Effect.fromOption`).
+///
+/// - **Upstream**: `effect/Effect.fromOption`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#fromOption
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L2812
 pub fn[A, R] from_some(opt : A?) -> Effect[A, NoSuchElementError, R] {
   from_option(opt, fn() { NoSuchElementError })
 }
 
 ///|
 /// Fold both success and typed failure purely into `B` (`Effect.match`).
+///
+/// - **Upstream**: `effect/Effect.match`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#match
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L11369
 pub fn[A, B, E, E2, R] Effect::match_(
   self : Effect[A, E, R],
   on_failure~ : (E) -> B,
@@ -713,6 +942,10 @@ pub fn[A, B, E, E2, R] Effect::match_(
 
 ///|
 /// Fold both success and typed failure with effectful handlers (`Effect.matchEffect`).
+///
+/// - **Upstream**: `effect/Effect.matchEffect`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#matchEffect
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L12268
 pub fn[A, B, E, E2, R] Effect::match_effect(
   self : Effect[A, E, R],
   on_failure~ : (E) -> Effect[B, E2, R],
@@ -728,6 +961,10 @@ pub fn[A, B, E, E2, R] Effect::match_effect(
 
 ///|
 /// Fold success and full failure `Cause[E]` purely into `B` (`Effect.matchCause`).
+///
+/// - **Upstream**: `effect/Effect.matchCause`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#matchCause
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L11700
 pub fn[A, B, E, E2, R] Effect::match_cause(
   self : Effect[A, E, R],
   on_failure~ : (Cause[E]) -> B,
@@ -745,6 +982,10 @@ pub fn[A, B, E, E2, R] Effect::match_cause(
 
 ///|
 /// Fold success and full failure `Cause[E]` with effectful handlers (`Effect.matchCauseEffect`).
+///
+/// - **Upstream**: `effect/Effect.matchCauseEffect`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#matchCauseEffect
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L12069
 pub fn[A, B, E, E2, R] Effect::match_cause_effect(
   self : Effect[A, E, R],
   on_failure~ : (Cause[E]) -> Effect[B, E2, R],
@@ -763,6 +1004,10 @@ pub fn[A, B, E, E2, R] Effect::match_cause_effect(
 ///|
 /// Recover from any failure `Cause[E]` (typed failure, defect, or interruption)
 /// (`Effect.catchCause`).
+///
+/// - **Upstream**: `effect/Effect.catchCause`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#catchCause
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L5804
 pub fn[A, E, E2, R] Effect::catch_cause(
   self : Effect[A, E, R],
   f : (Cause[E]) -> Effect[A, E2, R],
@@ -773,6 +1018,10 @@ pub fn[A, E, E2, R] Effect::catch_cause(
 ///|
 /// Recover from defects (`Effect.die` / thrown JS exceptions) without catching typed
 /// errors or interruption (`Effect.catchDefect`).
+///
+/// - **Upstream**: `effect/Effect.catchDefect`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#catchDefect
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L5963
 pub fn[A, E, R] Effect::catch_defect(
   self : Effect[A, E, R],
   f : (Defect) -> Effect[A, E, R],
@@ -782,6 +1031,10 @@ pub fn[A, E, R] Effect::catch_defect(
 
 ///|
 /// Observe full failure causes without recovering (`Effect.tapCause`).
+///
+/// - **Upstream**: `effect/Effect.tapCause`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#tapCause
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L7335
 pub fn[A, B, E, R] Effect::tap_cause(
   self : Effect[A, E, R],
   f : (Cause[E]) -> Effect[B, E, R],
@@ -791,6 +1044,10 @@ pub fn[A, B, E, R] Effect::tap_cause(
 
 ///|
 /// Observe defects without recovering (`Effect.tapDefect`).
+///
+/// - **Upstream**: `effect/Effect.tapDefect`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#tapDefect
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L7673
 pub fn[A, B, E, R] Effect::tap_defect(
   self : Effect[A, E, R],
   f : (Defect) -> Effect[B, E, R],
@@ -800,6 +1057,10 @@ pub fn[A, B, E, R] Effect::tap_defect(
 
 ///|
 /// Discard all failures including defects (`Effect.ignoreCause`).
+///
+/// - **Upstream**: `effect/Effect.ignoreCause`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#ignoreCause
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L8592
 pub fn[A, E, E2, R] Effect::ignore_cause(
   self : Effect[A, E, R],
 ) -> Effect[Unit, E2, R] {
@@ -808,6 +1069,10 @@ pub fn[A, E, E2, R] Effect::ignore_cause(
 
 ///|
 /// Recover from a `NoSuchElementError` as `None` (`Effect.catchNoSuchElement`).
+///
+/// - **Upstream**: `effect/Effect.catchNoSuchElement`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#catchNoSuchElement
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L6496
 pub fn[A, E2, R] Effect::catch_no_such_element(
   self : Effect[A, NoSuchElementError, R],
 ) -> Effect[A?, E2, R] {
@@ -817,6 +1082,10 @@ pub fn[A, E2, R] Effect::catch_no_such_element(
 ///|
 /// Catch a typed JS/Effect error whose `_tag` property equals `tag` (`Effect.catchTag`).
 /// Works seamlessly with `@Interop.tagged` errors and generated Effect ADTs.
+///
+/// - **Upstream**: `effect/Effect.catchTag`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#catchTag
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L4773
 pub fn[A, E, R] Effect::catch_tag(
   self : Effect[A, E, R],
   tag : String,
@@ -827,6 +1096,10 @@ pub fn[A, E, R] Effect::catch_tag(
 
 ///|
 /// Catch multiple `_tag`-discriminated errors in one pass (`Effect.catchTags`).
+///
+/// - **Upstream**: `effect/Effect.catchTags`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#catchTags
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L4987
 pub fn[A, E, R] Effect::catch_tags(
   self : Effect[A, E, R],
   handlers : Array[(String, (E) -> Effect[A, E, R])],
@@ -842,6 +1115,10 @@ pub fn[A, E, R] Effect::catch_tags(
 ///|
 /// Catch a nested `reason._tag` inside a container error with `_tag == error_tag`
 /// (`Effect.catchReason`, e.g. `AiError` / `PlatformError` / `HttpClientError`).
+///
+/// - **Upstream**: `effect/Effect.catchReason`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#catchReason
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L5215
 pub fn[A, E, Reason, R] Effect::catch_reason(
   self : Effect[A, E, R],
   error_tag : String,
@@ -856,6 +1133,10 @@ pub fn[A, E, Reason, R] Effect::catch_reason(
 ///|
 /// Promote `error.reason` into the error channel when `error._tag == error_tag`
 /// (`Effect.unwrapReason`).
+///
+/// - **Upstream**: `effect/Effect.unwrapReason`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#unwrapReason
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L5669
 pub fn[A, E, Reason, R] Effect::unwrap_reason(
   self : Effect[A, E, R],
   error_tag : String,
@@ -865,6 +1146,10 @@ pub fn[A, E, Reason, R] Effect::unwrap_reason(
 
 ///|
 /// Observe typed failures matching `_tag == tag` without recovering (`Effect.tapErrorTag`).
+///
+/// - **Upstream**: `effect/Effect.tapErrorTag`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#tapErrorTag
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L7198
 pub fn[A, B, E, R] Effect::tap_error_tag(
   self : Effect[A, E, R],
   tag : String,
@@ -875,12 +1160,16 @@ pub fn[A, B, E, R] Effect::tap_error_tag(
 
 ///|
 /// Read the `_tag` discriminator string of any Effect/JS tagged value or error.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[V] tag_of(value : V) -> String? {
   @ffi.ffi_error_tag(@ffi.js(value))
 }
 
 ///|
 /// Read the nested `reason._tag` discriminator string of a compound Effect error.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[V] reason_tag_of(value : V) -> String? {
   @ffi.ffi_reason_tag(@ffi.js(value))
 }

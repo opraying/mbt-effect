@@ -65,6 +65,10 @@ extern "js" fn ffi_env_record(pairs : FixedArray[@ffi.Js]) -> @ffi.Js =
 
 ///|
 /// Build a `ChildProcess.Command` in array form (`ChildProcess.make(program, args, options)`).
+///
+/// - **Upstream**: `effect/process/ChildProcess.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/process/ChildProcess#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/ChildProcess.ts#L731
 pub fn Command::make(
   program : String,
   args~ : Array[String] = [],
@@ -90,27 +94,38 @@ pub fn Command::make(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Process`.
 pub fn Command::program(self : Command) -> String {
   @ffi.ffi_get(@ffi.js(self), "command").cast()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Process`.
 pub fn Command::args(self : Command) -> Array[String] {
   let raw : FixedArray[String] = @ffi.ffi_get(@ffi.js(self), "args").cast()
   Array::from_fixed_array(raw)
 }
 
 ///|
+/// - **Upstream**: `effect/process/ChildProcess.pipeTo`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/process/ChildProcess#pipeTo
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/ChildProcess.ts#L1024
 pub fn Command::pipe_to(self : Command, into : Command) -> Command {
   ffi_cmd_pipe_to(@ffi.js(self), @ffi.js(into)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/process/ChildProcess.setCwd`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/process/ChildProcess#setCwd
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/ChildProcess.ts#L1281
 pub fn Command::set_cwd(self : Command, cwd : String) -> Command {
   ffi_cmd_set_cwd(@ffi.js(self), cwd).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/process/ChildProcess.setEnv`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/process/ChildProcess#setEnv
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/ChildProcess.ts#L1365
 pub fn Command::set_env(self : Command, env : Map[String, String]) -> Command {
   let pairs : Array[@ffi.Js] = []
   for k, v in env {
@@ -142,11 +157,15 @@ extern "js" fn ffi_handle_stream(h : @ffi.Js, field : String) -> @ffi.Js =
   #| (h, field) => h[field]
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Process`.
 pub fn ChildProcessHandle::pid(self : ChildProcessHandle) -> Int32 {
   ffi_handle_pid(@ffi.js(self))
 }
 
 ///|
+/// - **Upstream**: `effect/process/ChildProcessSpawner.ExitCode`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/process/ChildProcessSpawner#ExitCode
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/ChildProcessSpawner.ts#L31
 pub fn[R] ChildProcessHandle::exit_code(
   self : ChildProcessHandle,
 ) -> @Effect.Effect[Int32, @FileSystem.PlatformError, R] {
@@ -165,6 +184,7 @@ pub fn[R] ChildProcessHandle::exit_code(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Process`.
 pub fn[R] ChildProcessHandle::is_running(
   self : ChildProcessHandle,
 ) -> @Effect.Effect[Bool, @FileSystem.PlatformError, R] {
@@ -177,6 +197,7 @@ pub fn[R] ChildProcessHandle::is_running(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Process`.
 pub fn[R] ChildProcessHandle::kill(
   self : ChildProcessHandle,
   signal? : String,
@@ -193,6 +214,7 @@ pub fn[R] ChildProcessHandle::kill(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Process`.
 pub fn[R] ChildProcessHandle::stdout(
   self : ChildProcessHandle,
 ) -> @Stream.Stream[Bytes, @FileSystem.PlatformError, R] {
@@ -205,6 +227,7 @@ pub fn[R] ChildProcessHandle::stdout(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Process`.
 pub fn[R] ChildProcessHandle::stderr(
   self : ChildProcessHandle,
 ) -> @Stream.Stream[Bytes, @FileSystem.PlatformError, R] {
@@ -217,6 +240,9 @@ pub fn[R] ChildProcessHandle::stderr(
 }
 
 ///|
+/// - **Upstream**: `effect/process/ChildProcessSpawner.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/process/ChildProcessSpawner#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/ChildProcessSpawner.ts#L237
 pub fn[R] ChildProcessHandle::all(
   self : ChildProcessHandle,
 ) -> @Stream.Stream[Bytes, @FileSystem.PlatformError, R] {
@@ -293,6 +319,10 @@ extern "js" fn ffi_handle_params(
 /// Build an in-memory `ChildProcessSpawner` from a command handler. Derives
 /// `string`, `lines`, `stream_string`, `stream_lines`, and `exit_code` through
 /// Effect's `ChildProcessSpawner.make`.
+///
+/// - **Upstream**: `effect/Sink.forEach`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Sink#forEach
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Sink.ts#L2270
 pub fn mock_spawner(
   handler : (Command) -> Result[MockOutput, @FileSystem.PlatformError],
 ) -> ChildProcessSpawner {
@@ -352,6 +382,7 @@ pub fn mock_spawner(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Process`.
 pub fn[E, RIn] spawner_layer(
   spawner : ChildProcessSpawner,
 ) -> @Effect.Layer[@Effect.Provided[ChildProcessSpawner], E, RIn] {

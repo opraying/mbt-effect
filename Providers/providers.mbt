@@ -6,17 +6,25 @@
 pub type Redacted[T]
 
 ///|
+/// - **Upstream**: `effect/Redacted.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Redacted#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Redacted.ts#L192
 pub fn[T] Redacted::make(value : T) -> Redacted[T] {
   ffi_redacted_make(@ffi.js(value)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/Redacted.value`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Redacted#value
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Redacted.ts#L251
 pub fn[T] Redacted::value(self : Redacted[T]) -> T {
   ffi_redacted_value(@ffi.js(self)).cast()
 }
 
 ///|
 /// Return `"…"` or `"…" + last 4 code units` for UI display without leaking the full key.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Providers`.
 pub fn Redacted::key_hint(self : Redacted[String]) -> String {
   let raw = self.value()
   let n = raw.length()
@@ -52,11 +60,17 @@ pub impl HasStdio for @Effect.Provided[Stdio] with fn stdio_cap(self) {
 }
 
 ///|
+/// - **Upstream**: `effect/Stdio.Stdio`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stdio#Stdio
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stdio.ts#L67
 pub fn[E, R : HasStdio] stdio() -> @Effect.Effect[Stdio, E, R] {
   @Effect.service(HasStdio::stdio_cap)
 }
 
 ///|
+/// - **Upstream**: `effect/Stdio.Stdio.args`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stdio#Stdio
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stdio.ts#L69
 pub fn[E, R] Stdio::args(self : Stdio) -> @Effect.Effect[Array[String], E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(@ffi.ffi_get(@ffi.js(self), "args"), fn(xs) {
@@ -68,6 +82,10 @@ pub fn[E, R] Stdio::args(self : Stdio) -> @Effect.Effect[Array[String], E, R] {
 
 ///|
 /// Deterministic test `Stdio` layer (`Stdio.layerTest`).
+///
+/// - **Upstream**: `effect/Stdio.layerTest`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stdio#layerTest
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stdio.ts#L166
 pub fn[E, RIn] Stdio::test_layer(
   args~ : Array[String] = [],
 ) -> @Effect.Layer[@Effect.Provided[Stdio], E, RIn] {
@@ -101,6 +119,9 @@ pub impl HasTerminal for @Effect.Provided[Terminal] with fn terminal_cap(self) {
 }
 
 ///|
+/// - **Upstream**: `effect/Terminal.Terminal`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Terminal#Terminal
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Terminal.ts#L33
 pub fn[E, R : HasTerminal] terminal() -> @Effect.Effect[Terminal, E, R] {
   @Effect.service(HasTerminal::terminal_cap)
 }
@@ -161,203 +182,3 @@ pub impl HasTerminal for PlatformServices with fn terminal_cap(self) {
 
 ///|
 pub extend PlatformServices with HasTerminal::{terminal_cap}
-
-// ---- @effect/platform-node & @effect/platform-bun -------------------------------
-
-///|
-/// `@effect/platform-node/NodeServices.layer`.
-pub fn[E, RIn] node_services_layer() -> @Effect.Layer[PlatformServices, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(ffi_import_node_services)
-}
-
-///|
-/// `@effect/platform-node/NodeFileSystem.layer`.
-pub fn[E, RIn] node_file_system_layer() -> @Effect.Layer[
-  @Effect.Provided[@FileSystem.FileSystem],
-  E,
-  RIn,
-] {
-  @Effect.Layer::unsafe_from_promise(ffi_import_node_fs)
-}
-
-///|
-/// `@effect/platform-node/NodePath.layer`.
-pub fn[E, RIn] node_path_layer() -> @Effect.Layer[
-  @Effect.Provided[@Path.Path],
-  E,
-  RIn,
-] {
-  @Effect.Layer::unsafe_from_promise(ffi_import_node_path)
-}
-
-///|
-/// `@effect/platform-node/NodeChildProcessSpawner.layer`.
-pub fn[E, RIn] node_spawner_layer() -> @Effect.Layer[
-  @Effect.Provided[@Process.ChildProcessSpawner],
-  E,
-  RIn,
-] {
-  @Effect.Layer::unsafe_from_promise(ffi_import_node_spawner)
-}
-
-///|
-/// `@effect/platform-node/NodeHttpClient.layerFetch`.
-pub fn[E, RIn] node_http_client_layer() -> @Effect.Layer[
-  @Effect.Provided[@Http.HttpClient],
-  E,
-  RIn,
-] {
-  @Effect.Layer::unsafe_from_promise(ffi_import_node_http)
-}
-
-///|
-/// `@effect/platform-bun/BunServices.layer`.
-pub fn[E, RIn] bun_services_layer() -> @Effect.Layer[PlatformServices, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(ffi_import_bun_services)
-}
-
-///|
-/// `@effect/platform-bun/BunFileSystem.layer`.
-pub fn[E, RIn] bun_file_system_layer() -> @Effect.Layer[
-  @Effect.Provided[@FileSystem.FileSystem],
-  E,
-  RIn,
-] {
-  @Effect.Layer::unsafe_from_promise(ffi_import_bun_fs)
-}
-
-///|
-/// `@effect/platform-bun/BunHttpClient.layer`.
-pub fn[E, RIn] bun_http_client_layer() -> @Effect.Layer[
-  @Effect.Provided[@Http.HttpClient],
-  E,
-  RIn,
-] {
-  @Effect.Layer::unsafe_from_promise(ffi_import_bun_http)
-}
-
-// ---- @effect/sql-sqlite-* -------------------------------------------------------
-
-///|
-/// `@effect/sql-sqlite-bun/SqliteClient.layer`.
-pub fn[RIn] sqlite_bun_layer(
-  filename : String,
-  create~ : Bool = true,
-  read_only~ : Bool = false,
-) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn] {
-  @Effect.Layer::unsafe_from_promise(
-    ffi_import_sqlite_bun(filename, create, read_only),
-  )
-}
-
-///|
-/// `@effect/sql-sqlite-node/SqliteClient.layer`.
-pub fn[RIn] sqlite_node_layer(
-  filename : String,
-  read_only~ : Bool = false,
-) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Sql.SqlError, RIn] {
-  @Effect.Layer::unsafe_from_promise(
-    ffi_import_sqlite_node(filename, read_only),
-  )
-}
-
-// ---- @effect/ai-* Model Providers -----------------------------------------------
-
-///|
-fn[T] opt_redacted_js(v : Redacted[T]?) -> @ffi.Js {
-  match v {
-    Some(r) => @ffi.js(r)
-    None => @ffi.ffi_undefined()
-  }
-}
-
-///|
-/// `@effect/ai-openai` `LanguageModel` layer backed by `@Http.HttpClient` in `RIn`.
-pub fn[E, RIn : @Http.HasHttpClient] openai_layer(
-  model~ : String,
-  api_key? : Redacted[String],
-  api_url? : String,
-  organization_id? : Redacted[String],
-) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
-  let _h : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
-  @Effect.Layer::unsafe_from_promise(
-    ffi_import_openai(
-      @ffi.ffi_layer_provide,
-      model,
-      opt_redacted_js(api_key),
-      api_url,
-      opt_redacted_js(organization_id),
-    ),
-  )
-}
-
-///|
-/// `@effect/ai-openai-compat` `LanguageModel` layer backed by `@Http.HttpClient` in `RIn`.
-pub fn[E, RIn : @Http.HasHttpClient] openai_compat_layer(
-  model~ : String,
-  api_url~ : String,
-  api_key? : Redacted[String],
-) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
-  let _h : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
-  @Effect.Layer::unsafe_from_promise(
-    ffi_import_openai_compat(
-      @ffi.ffi_layer_provide,
-      model,
-      api_url,
-      opt_redacted_js(api_key),
-    ),
-  )
-}
-
-///|
-/// `@effect/ai-anthropic` `LanguageModel` layer backed by `@Http.HttpClient` in `RIn`.
-pub fn[E, RIn : @Http.HasHttpClient] anthropic_layer(
-  model~ : String,
-  api_key? : Redacted[String],
-  api_url? : String,
-) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
-  let _h : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
-  @Effect.Layer::unsafe_from_promise(
-    ffi_import_anthropic(
-      @ffi.ffi_layer_provide,
-      model,
-      opt_redacted_js(api_key),
-      api_url,
-    ),
-  )
-}
-
-// ---- Observability OTLP JSON Layer ----------------------------------------------
-
-///|
-/// Combined OTLP HTTP/JSON telemetry exporter layer for logs, metrics, and traces
-/// (`effect/observability/Otlp.layerJson`), requiring `@Http.HasHttpClient` in `RIn`.
-pub fn[E, RIn : @Http.HasHttpClient] otlp_json_layer(
-  base_url~ : String,
-  service_name? : String,
-  service_version? : String,
-  headers? : Map[String, String],
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  let _h : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
-  let pairs : Array[@ffi.Js] = []
-  let has_headers = match headers {
-    Some(m) => {
-      for k, v in m {
-        pairs.push(@ffi.ffi_pair(@ffi.js(k), @ffi.js(v)))
-      }
-      true
-    }
-    None => false
-  }
-  @Effect.unsafe_layer_from_js(
-    ffi_otlp_layer_json(
-      ffi_otlp_opts(
-        base_url,
-        service_name,
-        service_version,
-        FixedArray::from_array(pairs),
-        has_headers,
-      ),
-    ),
-  )
-}

@@ -24,6 +24,9 @@ pub impl HasMcpServer for @Effect.Provided[McpServer] with fn mcp_server_cap(
 }
 
 ///|
+/// - **Upstream**: `effect/ai/McpServer.McpServer`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#McpServer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L996
 pub fn[E, R : HasMcpServer] mcp_server() -> @Effect.Effect[McpServer, E, R] {
   @Effect.service(HasMcpServer::mcp_server_cap)
 }
@@ -43,6 +46,7 @@ pub impl Show for McpError with fn output(self, logger) {
 pub extend McpError with Show::{to_string, output}
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn McpError::message(self : McpError) -> String {
   let McpError(message~) = self
   message
@@ -57,6 +61,10 @@ fn decode_mcp_error(e : @ffi.Js) -> @ffi.Js {
 
 ///|
 /// Expose an `@Ai.Toolkit` + its `@Ai.ToolHandlers` layer on `McpServer`.
+///
+/// - **Upstream**: `effect/ai/McpServer.toolkit`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#toolkit
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L3585
 pub fn[E, RIn : HasMcpServer] toolkit_layer(
   toolkit : @Ai.Toolkit,
   handlers : @Effect.Layer[@Effect.Provided[@Ai.ToolHandlers], E, @Effect.NoEnv],
@@ -70,6 +78,10 @@ pub fn[E, RIn : HasMcpServer] toolkit_layer(
 
 ///|
 /// Register a static or effectful text resource at `uri` on `McpServer`.
+///
+/// - **Upstream**: `effect/ai/McpServer.resource`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#resource
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L3902
 pub fn[E, RIn : HasMcpServer] resource_layer(
   uri~ : String,
   name~ : String,
@@ -94,6 +106,10 @@ pub type McpClient
 ///|
 /// Start an in-memory MCP server with `registrations`, complete the MCP
 /// handshake, and return a scoped `McpClient`.
+///
+/// - **Upstream**: `effect/ai/McpProtocol.v2025_11_25`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpProtocol#v2025_11_25
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpProtocol.ts#L220
 pub fn[E, R, ROut : @Effect.HasScope] make_test_client(
   registrations : @Effect.Layer[@Effect.NoEnv, E, R],
   proof : (ROut, @Effect.Provided[McpServer]) -> R,
@@ -114,6 +130,7 @@ pub fn[E, R, ROut : @Effect.HasScope] make_test_client(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Mcp`.
 pub fn[R] McpClient::ping(
   self : McpClient,
 ) -> @Effect.Effect[Unit, McpError, R] {
@@ -126,6 +143,7 @@ pub fn[R] McpClient::ping(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Mcp`.
 pub fn[R] McpClient::list_tool_names(
   self : McpClient,
 ) -> @Effect.Effect[Array[String], McpError, R] {
@@ -138,6 +156,7 @@ pub fn[R] McpClient::list_tool_names(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Mcp`.
 pub fn[R] McpClient::call_tool_text(
   self : McpClient,
   name~ : String,
@@ -159,6 +178,7 @@ pub fn[R] McpClient::call_tool_text(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Mcp`.
 pub fn[R] McpClient::list_resource_uris(
   self : McpClient,
 ) -> @Effect.Effect[Array[String], McpError, R] {
@@ -174,6 +194,7 @@ pub fn[R] McpClient::list_resource_uris(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Mcp`.
 pub fn[R] McpClient::read_resource_text(
   self : McpClient,
   uri : String,

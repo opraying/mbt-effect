@@ -45,6 +45,8 @@ extern "js" fn ffi_curated_libsql_layer(config : @ffi.Js) -> () -> @ffi.Js =
 
 ///|
 /// Build a typed `LibsqlClientConfig` from a libSQL URL and optional auth/sync settings.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/SqlLibsql`.
 pub fn libsql_config(
   url : String,
   auth_token? : @Providers.Redacted[String],
@@ -69,6 +71,10 @@ pub fn libsql_config(
 
 ///|
 /// Build a lazy `@effect/sql-libsql/LibsqlClient.layer` from a libSQL URL.
+///
+/// - **Upstream**: `@effect/sql-libsql/LibsqlClient.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/sql-libsql/LibsqlClient#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/libsql/src/LibsqlClient.ts#L396
 pub fn[RIn] layer_url(
   url : String,
   auth_token? : @Providers.Redacted[String],

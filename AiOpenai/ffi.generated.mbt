@@ -1,0 +1,3191 @@
+// Generated FFI declarations by scripts/gen-effect.mjs for AiOpenai. Do not edit.
+
+///|
+extern "js" fn ffi_generated_make_run(
+  http_client : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (httpClient, options) => import("@effect/ai-openai/Generated").then((m) => m.make(httpClient, options))
+
+///|
+extern "js" fn ffi_generated_open_ai_client_error_run(
+  tag : @ffi.Js,
+  cause : @ffi.Js,
+  response : @ffi.Js,
+) -> @ffi.Js =
+  #| (tag, cause, response) => import("@effect/ai-openai/Generated").then((m) => m.OpenAiClientError(tag, cause, response))
+
+///|
+extern "js" fn ffi_open_ai_client_make_run(options : @ffi.Js) -> @ffi.Js =
+  #| (options) => import("@effect/ai-openai/OpenAiClient").then((m) => m.make(options))
+
+///|
+extern "js" fn ffi_open_ai_client_layer_load(options : @ffi.Js) -> @ffi.Js =
+  #| (options) => import("@effect/ai-openai/OpenAiClient").then((m) => m.layer(options))
+
+///|
+extern "js" fn ffi_open_ai_client_layer_config_load(
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (options) => import("@effect/ai-openai/OpenAiClient").then((m) => m.layerConfig(options))
+
+///|
+extern "js" fn ffi_svc_open_ai_socket_create_response_stream(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createResponseStream(options)
+
+///|
+extern "js" fn ffi_open_ai_client_with_web_socket_mode_run(
+  effect : @ffi.Js,
+) -> @ffi.Js =
+  #| (effect) => import("@effect/ai-openai/OpenAiClient").then((m) => m.withWebSocketMode(effect))
+
+///|
+extern "js" fn ffi_open_ai_client_layer_web_socket_mode() -> @ffi.Js =
+  #| () => import("@effect/ai-openai/OpenAiClient").then((m) => m.layerWebSocketMode)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_assistants(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.listAssistants(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_assistant(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createAssistant(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_assistant(
+  self_ : @ffi.Js,
+  assistant_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, assistantId, options) => self_.getAssistant(assistantId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_modify_assistant(
+  self_ : @ffi.Js,
+  assistant_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, assistantId, options) => self_.modifyAssistant(assistantId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_assistant(
+  self_ : @ffi.Js,
+  assistant_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, assistantId, options) => self_.deleteAssistant(assistantId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_speech(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createSpeech(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_speech_sse(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createSpeechSse(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_speech_stream(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createSpeechStream(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_transcription(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createTranscription(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_transcription_sse(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createTranscriptionSse(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_translation(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createTranslation(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_voice_consents(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.listVoiceConsents(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_voice_consent(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createVoiceConsent(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_voice_consent(
+  self_ : @ffi.Js,
+  consent_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, consentId, options) => self_.getVoiceConsent(consentId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_update_voice_consent(
+  self_ : @ffi.Js,
+  consent_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, consentId, options) => self_.updateVoiceConsent(consentId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_voice_consent(
+  self_ : @ffi.Js,
+  consent_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, consentId, options) => self_.deleteVoiceConsent(consentId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_voice(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createVoice(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_batches(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.listBatches(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_batch(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createBatch(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_batch(
+  self_ : @ffi.Js,
+  batch_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, batchId, options) => self_.retrieveBatch(batchId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_cancel_batch(
+  self_ : @ffi.Js,
+  batch_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, batchId, options) => self_.cancelBatch(batchId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_chat_completions(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.listChatCompletions(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_chat_completion(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createChatCompletion(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_chat_completion_sse(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createChatCompletionSse(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_chat_completion(
+  self_ : @ffi.Js,
+  completion_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, completionId, options) => self_.getChatCompletion(completionId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_update_chat_completion(
+  self_ : @ffi.Js,
+  completion_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, completionId, options) => self_.updateChatCompletion(completionId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_chat_completion(
+  self_ : @ffi.Js,
+  completion_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, completionId, options) => self_.deleteChatCompletion(completionId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_chat_completion_messages(
+  self_ : @ffi.Js,
+  completion_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, completionId, options) => self_.getChatCompletionMessages(completionId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_completion(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createCompletion(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_containers(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.ListContainers(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_container(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.CreateContainer(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_container(
+  self_ : @ffi.Js,
+  container_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, containerId, options) => self_.RetrieveContainer(containerId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_container(
+  self_ : @ffi.Js,
+  container_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, containerId, options) => self_.DeleteContainer(containerId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_container_files(
+  self_ : @ffi.Js,
+  container_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, containerId, options) => self_.ListContainerFiles(containerId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_container_file(
+  self_ : @ffi.Js,
+  container_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, containerId, options) => self_.CreateContainerFile(containerId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_container_file(
+  self_ : @ffi.Js,
+  container_id : @ffi.Js,
+  file_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, containerId, fileId, options) => self_.RetrieveContainerFile(containerId, fileId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_container_file(
+  self_ : @ffi.Js,
+  container_id : @ffi.Js,
+  file_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, containerId, fileId, options) => self_.DeleteContainerFile(containerId, fileId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_container_file_content(
+  self_ : @ffi.Js,
+  container_id : @ffi.Js,
+  file_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, containerId, fileId, options) => self_.RetrieveContainerFileContent(containerId, fileId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_container_file_content_stream(
+  self_ : @ffi.Js,
+  container_id : @ffi.Js,
+  file_id : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, containerId, fileId) => self_.RetrieveContainerFileContentStream(containerId, fileId)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_conversation_items(
+  self_ : @ffi.Js,
+  conversation_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, conversationId, options) => self_.listConversationItems(conversationId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_conversation_items(
+  self_ : @ffi.Js,
+  conversation_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, conversationId, options) => self_.createConversationItems(conversationId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_conversation_item(
+  self_ : @ffi.Js,
+  conversation_id : @ffi.Js,
+  item_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, conversationId, itemId, options) => self_.getConversationItem(conversationId, itemId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_conversation_item(
+  self_ : @ffi.Js,
+  conversation_id : @ffi.Js,
+  item_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, conversationId, itemId, options) => self_.deleteConversationItem(conversationId, itemId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_embedding(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createEmbedding(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_evals(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.listEvals(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_eval(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createEval(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_eval(
+  self_ : @ffi.Js,
+  eval_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, evalId, options) => self_.getEval(evalId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_update_eval(
+  self_ : @ffi.Js,
+  eval_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, evalId, options) => self_.updateEval(evalId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_eval(
+  self_ : @ffi.Js,
+  eval_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, evalId, options) => self_.deleteEval(evalId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_eval_runs(
+  self_ : @ffi.Js,
+  eval_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, evalId, options) => self_.getEvalRuns(evalId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_eval_run(
+  self_ : @ffi.Js,
+  eval_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, evalId, options) => self_.createEvalRun(evalId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_eval_run(
+  self_ : @ffi.Js,
+  eval_id : @ffi.Js,
+  run_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, evalId, runId, options) => self_.getEvalRun(evalId, runId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_eval_run(
+  self_ : @ffi.Js,
+  eval_id : @ffi.Js,
+  run_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, evalId, runId, options) => self_.deleteEvalRun(evalId, runId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_cancel_eval_run(
+  self_ : @ffi.Js,
+  eval_id : @ffi.Js,
+  run_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, evalId, runId, options) => self_.cancelEvalRun(evalId, runId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_eval_run_output_items(
+  self_ : @ffi.Js,
+  eval_id : @ffi.Js,
+  run_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, evalId, runId, options) => self_.getEvalRunOutputItems(evalId, runId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_eval_run_output_item(
+  self_ : @ffi.Js,
+  eval_id : @ffi.Js,
+  run_id : @ffi.Js,
+  output_item_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, evalId, runId, outputItemId, options) => self_.getEvalRunOutputItem(evalId, runId, outputItemId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_files(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.listFiles(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_file(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createFile(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_file(
+  self_ : @ffi.Js,
+  file_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, fileId, options) => self_.retrieveFile(fileId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_file(
+  self_ : @ffi.Js,
+  file_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, fileId, options) => self_.deleteFile(fileId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_download_file(
+  self_ : @ffi.Js,
+  file_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, fileId, options) => self_.downloadFile(fileId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_download_file_stream(
+  self_ : @ffi.Js,
+  file_id : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, fileId) => self_.downloadFileStream(fileId)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_run_grader(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.runGrader(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_validate_grader(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.validateGrader(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_fine_tuning_checkpoint_permissions(
+  self_ : @ffi.Js,
+  fine_tuned_model_checkpoint : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, fineTunedModelCheckpoint, options) => self_.listFineTuningCheckpointPermissions(fineTunedModelCheckpoint, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_fine_tuning_checkpoint_permission(
+  self_ : @ffi.Js,
+  fine_tuned_model_checkpoint : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, fineTunedModelCheckpoint, options) => self_.createFineTuningCheckpointPermission(fineTunedModelCheckpoint, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_fine_tuning_checkpoint_permission(
+  self_ : @ffi.Js,
+  fine_tuned_model_checkpoint : @ffi.Js,
+  permission_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, fineTunedModelCheckpoint, permissionId, options) => self_.deleteFineTuningCheckpointPermission(fineTunedModelCheckpoint, permissionId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_paginated_fine_tuning_jobs(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.listPaginatedFineTuningJobs(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_fine_tuning_job(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createFineTuningJob(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_fine_tuning_job(
+  self_ : @ffi.Js,
+  fine_tuning_job_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, fineTuningJobId, options) => self_.retrieveFineTuningJob(fineTuningJobId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_cancel_fine_tuning_job(
+  self_ : @ffi.Js,
+  fine_tuning_job_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, fineTuningJobId, options) => self_.cancelFineTuningJob(fineTuningJobId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_fine_tuning_job_checkpoints(
+  self_ : @ffi.Js,
+  fine_tuning_job_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, fineTuningJobId, options) => self_.listFineTuningJobCheckpoints(fineTuningJobId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_fine_tuning_events(
+  self_ : @ffi.Js,
+  fine_tuning_job_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, fineTuningJobId, options) => self_.listFineTuningEvents(fineTuningJobId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_pause_fine_tuning_job(
+  self_ : @ffi.Js,
+  fine_tuning_job_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, fineTuningJobId, options) => self_.pauseFineTuningJob(fineTuningJobId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_resume_fine_tuning_job(
+  self_ : @ffi.Js,
+  fine_tuning_job_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, fineTuningJobId, options) => self_.resumeFineTuningJob(fineTuningJobId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_image_edit(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createImageEdit(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_image_edit_sse(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createImageEditSse(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_image(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createImage(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_image_sse(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createImageSse(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_image_variation(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createImageVariation(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_live(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createLive(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_accept_live_session(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, options) => self_.acceptLiveSession(sessionId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_fork_live_session(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, options) => self_.forkLiveSession(sessionId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_hangup_live_session(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, options) => self_.hangupLiveSession(sessionId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_refer_live_session(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, options) => self_.referLiveSession(sessionId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_reject_live_session(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, options) => self_.rejectLiveSession(sessionId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_models(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.listModels(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_model(
+  self_ : @ffi.Js,
+  model : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, model, options) => self_.retrieveModel(model, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_model(
+  self_ : @ffi.Js,
+  model : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, model, options) => self_.deleteModel(model, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_moderation(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createModeration(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_admin_api_keys_list(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.adminApiKeysList(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_admin_api_keys_create(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.adminApiKeysCreate(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_admin_api_keys_get(
+  self_ : @ffi.Js,
+  key_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, keyId, options) => self_.adminApiKeysGet(keyId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_admin_api_keys_delete(
+  self_ : @ffi.Js,
+  key_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, keyId, options) => self_.adminApiKeysDelete(keyId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_audit_logs(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.listAuditLogs(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_organization_certificates(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.listOrganizationCertificates(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_upload_certificate(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.uploadCertificate(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_activate_organization_certificates(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.activateOrganizationCertificates(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_deactivate_organization_certificates(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.deactivateOrganizationCertificates(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_certificate(
+  self_ : @ffi.Js,
+  certificate_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, certificateId, options) => self_.getCertificate(certificateId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_modify_certificate(
+  self_ : @ffi.Js,
+  certificate_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, certificateId, options) => self_.modifyCertificate(certificateId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_certificate(
+  self_ : @ffi.Js,
+  certificate_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, certificateId, options) => self_.deleteCertificate(certificateId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_usage_costs(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.usageCosts(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_organization_data_retention(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.retrieveOrganizationDataRetention(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_update_organization_data_retention(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.updateOrganizationDataRetention(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_groups(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.listGroups(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_group(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createGroup(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_group(
+  self_ : @ffi.Js,
+  group_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, groupId, options) => self_.retrieveGroup(groupId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_update_group(
+  self_ : @ffi.Js,
+  group_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, groupId, options) => self_.updateGroup(groupId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_group(
+  self_ : @ffi.Js,
+  group_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, groupId, options) => self_.deleteGroup(groupId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_group_role_assignments(
+  self_ : @ffi.Js,
+  group_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, groupId, options) => self_.listGroupRoleAssignments(groupId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_assign_group_role(
+  self_ : @ffi.Js,
+  group_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, groupId, options) => self_.assignGroupRole(groupId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_group_role(
+  self_ : @ffi.Js,
+  group_id : @ffi.Js,
+  role_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, groupId, roleId, options) => self_.retrieveGroupRole(groupId, roleId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_unassign_group_role(
+  self_ : @ffi.Js,
+  group_id : @ffi.Js,
+  role_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, groupId, roleId, options) => self_.unassignGroupRole(groupId, roleId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_group_users(
+  self_ : @ffi.Js,
+  group_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, groupId, options) => self_.listGroupUsers(groupId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_add_group_user(
+  self_ : @ffi.Js,
+  group_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, groupId, options) => self_.addGroupUser(groupId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_group_user(
+  self_ : @ffi.Js,
+  group_id : @ffi.Js,
+  user_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, groupId, userId, options) => self_.retrieveGroupUser(groupId, userId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_remove_group_user(
+  self_ : @ffi.Js,
+  group_id : @ffi.Js,
+  user_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, groupId, userId, options) => self_.removeGroupUser(groupId, userId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_invites(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.listInvites(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_invite_user(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.inviteUser(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_invite(
+  self_ : @ffi.Js,
+  invite_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, inviteId, options) => self_.retrieveInvite(inviteId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_invite(
+  self_ : @ffi.Js,
+  invite_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, inviteId, options) => self_.deleteInvite(inviteId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_projects(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.listProjects(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_project(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createProject(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_project(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.retrieveProject(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_modify_project(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.modifyProject(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_project_api_keys(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.listProjectApiKeys(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_project_api_key(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  api_key_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, apiKeyId, options) => self_.retrieveProjectApiKey(projectId, apiKeyId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_project_api_key(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  api_key_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, apiKeyId, options) => self_.deleteProjectApiKey(projectId, apiKeyId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_archive_project(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.archiveProject(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_project_certificates(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.listProjectCertificates(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_activate_project_certificates(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.activateProjectCertificates(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_deactivate_project_certificates(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.deactivateProjectCertificates(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_project_data_retention(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.retrieveProjectDataRetention(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_update_project_data_retention(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.updateProjectDataRetention(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_project_groups(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.listProjectGroups(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_add_project_group(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.addProjectGroup(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_project_group(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  group_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, groupId, options) => self_.retrieveProjectGroup(projectId, groupId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_remove_project_group(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  group_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, groupId, options) => self_.removeProjectGroup(projectId, groupId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_project_hosted_tool_permissions(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.retrieveProjectHostedToolPermissions(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_update_project_hosted_tool_permissions(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.updateProjectHostedToolPermissions(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_project_model_permissions(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.retrieveProjectModelPermissions(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_update_project_model_permissions(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.updateProjectModelPermissions(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_project_model_permissions(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.deleteProjectModelPermissions(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_project_rate_limits(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.listProjectRateLimits(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_update_project_rate_limits(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  rate_limit_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, rateLimitId, options) => self_.updateProjectRateLimits(projectId, rateLimitId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_project_service_accounts(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.listProjectServiceAccounts(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_project_service_account(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.createProjectServiceAccount(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_project_service_account(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  service_account_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, serviceAccountId, options) => self_.retrieveProjectServiceAccount(projectId, serviceAccountId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_update_project_service_account(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  service_account_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, serviceAccountId, options) => self_.updateProjectServiceAccount(projectId, serviceAccountId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_project_service_account(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  service_account_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, serviceAccountId, options) => self_.deleteProjectServiceAccount(projectId, serviceAccountId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_project_spend_alerts(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.listProjectSpendAlerts(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_project_spend_alert(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.createProjectSpendAlert(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_project_spend_alert(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  alert_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, alertId, options) => self_.retrieveProjectSpendAlert(projectId, alertId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_update_project_spend_alert(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  alert_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, alertId, options) => self_.updateProjectSpendAlert(projectId, alertId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_project_spend_alert(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  alert_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, alertId, options) => self_.deleteProjectSpendAlert(projectId, alertId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_project_users(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.listProjectUsers(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_project_user(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.createProjectUser(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_project_user(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  user_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, userId, options) => self_.retrieveProjectUser(projectId, userId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_modify_project_user(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  user_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, userId, options) => self_.modifyProjectUser(projectId, userId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_project_user(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  user_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, userId, options) => self_.deleteProjectUser(projectId, userId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_roles(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.listRoles(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_role(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createRole(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_role(
+  self_ : @ffi.Js,
+  role_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, roleId, options) => self_.retrieveRole(roleId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_update_role(
+  self_ : @ffi.Js,
+  role_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, roleId, options) => self_.updateRole(roleId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_role(
+  self_ : @ffi.Js,
+  role_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, roleId, options) => self_.deleteRole(roleId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_organization_spend_alerts(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.listOrganizationSpendAlerts(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_organization_spend_alert(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createOrganizationSpendAlert(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_organization_spend_alert(
+  self_ : @ffi.Js,
+  alert_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, alertId, options) => self_.retrieveOrganizationSpendAlert(alertId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_update_organization_spend_alert(
+  self_ : @ffi.Js,
+  alert_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, alertId, options) => self_.updateOrganizationSpendAlert(alertId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_organization_spend_alert(
+  self_ : @ffi.Js,
+  alert_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, alertId, options) => self_.deleteOrganizationSpendAlert(alertId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_usage_audio_speeches(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.usageAudioSpeeches(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_usage_audio_transcriptions(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.usageAudioTranscriptions(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_usage_code_interpreter_sessions(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.usageCodeInterpreterSessions(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_usage_completions(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.usageCompletions(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_usage_embeddings(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.usageEmbeddings(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_usage_file_search_calls(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.usageFileSearchCalls(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_usage_images(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.usageImages(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_usage_moderations(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.usageModerations(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_usage_vector_stores(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.usageVectorStores(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_usage_web_search_calls(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.usageWebSearchCalls(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_users(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.listUsers(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_user(
+  self_ : @ffi.Js,
+  user_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, userId, options) => self_.retrieveUser(userId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_modify_user(
+  self_ : @ffi.Js,
+  user_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, userId, options) => self_.modifyUser(userId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_user(
+  self_ : @ffi.Js,
+  user_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, userId, options) => self_.deleteUser(userId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_user_role_assignments(
+  self_ : @ffi.Js,
+  user_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, userId, options) => self_.listUserRoleAssignments(userId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_assign_user_role(
+  self_ : @ffi.Js,
+  user_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, userId, options) => self_.assignUserRole(userId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_user_role(
+  self_ : @ffi.Js,
+  user_id : @ffi.Js,
+  role_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, userId, roleId, options) => self_.retrieveUserRole(userId, roleId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_unassign_user_role(
+  self_ : @ffi.Js,
+  user_id : @ffi.Js,
+  role_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, userId, roleId, options) => self_.unassignUserRole(userId, roleId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_project_group_role_assignments(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  group_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, groupId, options) => self_.listProjectGroupRoleAssignments(projectId, groupId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_assign_project_group_role(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  group_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, groupId, options) => self_.assignProjectGroupRole(projectId, groupId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_project_group_role(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  group_id : @ffi.Js,
+  role_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, groupId, roleId, options) => self_.retrieveProjectGroupRole(projectId, groupId, roleId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_unassign_project_group_role(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  group_id : @ffi.Js,
+  role_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, groupId, roleId, options) => self_.unassignProjectGroupRole(projectId, groupId, roleId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_project_roles(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.listProjectRoles(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_project_role(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.createProjectRole(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_project_role(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  role_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, roleId, options) => self_.retrieveProjectRole(projectId, roleId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_update_project_role(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  role_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, roleId, options) => self_.updateProjectRole(projectId, roleId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_project_role(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  role_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, roleId, options) => self_.deleteProjectRole(projectId, roleId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_project_user_role_assignments(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  user_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, userId, options) => self_.listProjectUserRoleAssignments(projectId, userId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_assign_project_user_role(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  user_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, userId, options) => self_.assignProjectUserRole(projectId, userId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_project_user_role(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  user_id : @ffi.Js,
+  role_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, userId, roleId, options) => self_.retrieveProjectUserRole(projectId, userId, roleId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_unassign_project_user_role(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  user_id : @ffi.Js,
+  role_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, userId, roleId, options) => self_.unassignProjectUserRole(projectId, userId, roleId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_realtime_call(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createRealtimeCall(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_accept_realtime_call(
+  self_ : @ffi.Js,
+  call_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, callId, options) => self_.acceptRealtimeCall(callId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_hangup_realtime_call(
+  self_ : @ffi.Js,
+  call_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, callId, options) => self_.hangupRealtimeCall(callId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_refer_realtime_call(
+  self_ : @ffi.Js,
+  call_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, callId, options) => self_.referRealtimeCall(callId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_reject_realtime_call(
+  self_ : @ffi.Js,
+  call_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, callId, options) => self_.rejectRealtimeCall(callId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_realtime_client_secret(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createRealtimeClientSecret(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_realtime_session(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createRealtimeSession(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_realtime_transcription_session(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createRealtimeTranscriptionSession(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_realtime_translation_client_secret(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createRealtimeTranslationClientSecret(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_response(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createResponse(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_response_sse(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createResponseSse(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_response(
+  self_ : @ffi.Js,
+  response_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, responseId, options) => self_.getResponse(responseId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_response(
+  self_ : @ffi.Js,
+  response_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, responseId, options) => self_.deleteResponse(responseId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_cancel_response(
+  self_ : @ffi.Js,
+  response_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, responseId, options) => self_.cancelResponse(responseId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_input_items(
+  self_ : @ffi.Js,
+  response_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, responseId, options) => self_.listInputItems(responseId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_thread(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createThread(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_thread_and_run(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createThreadAndRun(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_thread_and_run_sse(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createThreadAndRunSse(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_thread(
+  self_ : @ffi.Js,
+  thread_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, threadId, options) => self_.getThread(threadId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_modify_thread(
+  self_ : @ffi.Js,
+  thread_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, threadId, options) => self_.modifyThread(threadId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_thread(
+  self_ : @ffi.Js,
+  thread_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, threadId, options) => self_.deleteThread(threadId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_messages(
+  self_ : @ffi.Js,
+  thread_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, threadId, options) => self_.listMessages(threadId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_message(
+  self_ : @ffi.Js,
+  thread_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, threadId, options) => self_.createMessage(threadId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_message(
+  self_ : @ffi.Js,
+  thread_id : @ffi.Js,
+  message_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, threadId, messageId, options) => self_.getMessage(threadId, messageId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_modify_message(
+  self_ : @ffi.Js,
+  thread_id : @ffi.Js,
+  message_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, threadId, messageId, options) => self_.modifyMessage(threadId, messageId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_message(
+  self_ : @ffi.Js,
+  thread_id : @ffi.Js,
+  message_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, threadId, messageId, options) => self_.deleteMessage(threadId, messageId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_runs(
+  self_ : @ffi.Js,
+  thread_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, threadId, options) => self_.listRuns(threadId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_run(
+  self_ : @ffi.Js,
+  thread_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, threadId, options) => self_.createRun(threadId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_run_sse(
+  self_ : @ffi.Js,
+  thread_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, threadId, options) => self_.createRunSse(threadId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_run(
+  self_ : @ffi.Js,
+  thread_id : @ffi.Js,
+  run_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, threadId, runId, options) => self_.getRun(threadId, runId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_modify_run(
+  self_ : @ffi.Js,
+  thread_id : @ffi.Js,
+  run_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, threadId, runId, options) => self_.modifyRun(threadId, runId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_cancel_run(
+  self_ : @ffi.Js,
+  thread_id : @ffi.Js,
+  run_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, threadId, runId, options) => self_.cancelRun(threadId, runId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_run_steps(
+  self_ : @ffi.Js,
+  thread_id : @ffi.Js,
+  run_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, threadId, runId, options) => self_.listRunSteps(threadId, runId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_run_step(
+  self_ : @ffi.Js,
+  thread_id : @ffi.Js,
+  run_id : @ffi.Js,
+  step_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, threadId, runId, stepId, options) => self_.getRunStep(threadId, runId, stepId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_submit_tool_ouputs_to_run(
+  self_ : @ffi.Js,
+  thread_id : @ffi.Js,
+  run_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, threadId, runId, options) => self_.submitToolOuputsToRun(threadId, runId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_submit_tool_ouputs_to_run_sse(
+  self_ : @ffi.Js,
+  thread_id : @ffi.Js,
+  run_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, threadId, runId, options) => self_.submitToolOuputsToRunSse(threadId, runId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_upload(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createUpload(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_cancel_upload(
+  self_ : @ffi.Js,
+  upload_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, uploadId, options) => self_.cancelUpload(uploadId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_complete_upload(
+  self_ : @ffi.Js,
+  upload_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, uploadId, options) => self_.completeUpload(uploadId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_add_upload_part(
+  self_ : @ffi.Js,
+  upload_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, uploadId, options) => self_.addUploadPart(uploadId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_vector_stores(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.listVectorStores(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_vector_store(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createVectorStore(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_vector_store(
+  self_ : @ffi.Js,
+  vector_store_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, vectorStoreId, options) => self_.getVectorStore(vectorStoreId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_modify_vector_store(
+  self_ : @ffi.Js,
+  vector_store_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, vectorStoreId, options) => self_.modifyVectorStore(vectorStoreId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_vector_store(
+  self_ : @ffi.Js,
+  vector_store_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, vectorStoreId, options) => self_.deleteVectorStore(vectorStoreId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_vector_store_file_batch(
+  self_ : @ffi.Js,
+  vector_store_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, vectorStoreId, options) => self_.createVectorStoreFileBatch(vectorStoreId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_vector_store_file_batch(
+  self_ : @ffi.Js,
+  vector_store_id : @ffi.Js,
+  batch_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, vectorStoreId, batchId, options) => self_.getVectorStoreFileBatch(vectorStoreId, batchId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_cancel_vector_store_file_batch(
+  self_ : @ffi.Js,
+  vector_store_id : @ffi.Js,
+  batch_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, vectorStoreId, batchId, options) => self_.cancelVectorStoreFileBatch(vectorStoreId, batchId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_files_in_vector_store_batch(
+  self_ : @ffi.Js,
+  vector_store_id : @ffi.Js,
+  batch_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, vectorStoreId, batchId, options) => self_.listFilesInVectorStoreBatch(vectorStoreId, batchId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_vector_store_files(
+  self_ : @ffi.Js,
+  vector_store_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, vectorStoreId, options) => self_.listVectorStoreFiles(vectorStoreId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_vector_store_file(
+  self_ : @ffi.Js,
+  vector_store_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, vectorStoreId, options) => self_.createVectorStoreFile(vectorStoreId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_vector_store_file(
+  self_ : @ffi.Js,
+  vector_store_id : @ffi.Js,
+  file_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, vectorStoreId, fileId, options) => self_.getVectorStoreFile(vectorStoreId, fileId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_update_vector_store_file_attributes(
+  self_ : @ffi.Js,
+  vector_store_id : @ffi.Js,
+  file_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, vectorStoreId, fileId, options) => self_.updateVectorStoreFileAttributes(vectorStoreId, fileId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_vector_store_file(
+  self_ : @ffi.Js,
+  vector_store_id : @ffi.Js,
+  file_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, vectorStoreId, fileId, options) => self_.deleteVectorStoreFile(vectorStoreId, fileId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_vector_store_file_content(
+  self_ : @ffi.Js,
+  vector_store_id : @ffi.Js,
+  file_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, vectorStoreId, fileId, options) => self_.retrieveVectorStoreFileContent(vectorStoreId, fileId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_search_vector_store(
+  self_ : @ffi.Js,
+  vector_store_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, vectorStoreId, options) => self_.searchVectorStore(vectorStoreId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_conversation(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createConversation(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_conversation(
+  self_ : @ffi.Js,
+  conversation_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, conversationId, options) => self_.getConversation(conversationId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_update_conversation(
+  self_ : @ffi.Js,
+  conversation_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, conversationId, options) => self_.updateConversation(conversationId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_conversation(
+  self_ : @ffi.Js,
+  conversation_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, conversationId, options) => self_.deleteConversation(conversationId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_getsafetycase(
+  self_ : @ffi.Js,
+  id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, id, options) => self_.Getsafetycase(id, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_getprojectsafetyalert(
+  self_ : @ffi.Js,
+  id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, id, options) => self_.Getprojectsafetyalert(id, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_download_live_recording(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, options) => self_.downloadLiveRecording(sessionId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_download_live_recording_stream(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId) => self_.downloadLiveRecordingStream(sessionId)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_organization_decisionsusage(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.OrganizationDecisionsusage(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_listexternalstorageconfigurations(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.Listexternalstorageconfigurations(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_createanexternalstorageconfiguration(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.Createanexternalstorageconfiguration(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_getanexternalstorageconfiguration(
+  self_ : @ffi.Js,
+  external_storage_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, externalStorageId, options) => self_.Getanexternalstorageconfiguration(externalStorageId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_deleteanexternalstorageconfiguration(
+  self_ : @ffi.Js,
+  external_storage_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, externalStorageId, options) => self_.Deleteanexternalstorageconfiguration(externalStorageId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_validateanexternalstorageconfiguration(
+  self_ : @ffi.Js,
+  external_storage_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, externalStorageId, options) => self_.Validateanexternalstorageconfiguration(externalStorageId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_getorganizationspendlimit(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.Getorganizationspendlimit(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_updateorganizationspendlimit(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.Updateorganizationspendlimit(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_deleteorganizationspendlimit(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.Deleteorganizationspendlimit(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_getprojectspendlimit(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.Getprojectspendlimit(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_updateprojectspendlimit(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.Updateprojectspendlimit(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_deleteprojectspendlimit(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, options) => self_.Deleteprojectspendlimit(projectId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_createan_ap_ikeyforaserviceaccount(
+  self_ : @ffi.Js,
+  project_id : @ffi.Js,
+  service_account_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, projectId, serviceAccountId, options) => self_.CreateanAPIkeyforaserviceaccount(projectId, serviceAccountId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_createcontentprovenancecheck(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.Createcontentprovenancecheck(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_videos(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.ListVideos(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_video(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createVideo(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_video_character(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.CreateVideoCharacter(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_video_character(
+  self_ : @ffi.Js,
+  character_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, characterId, options) => self_.GetVideoCharacter(characterId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_video_edit(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.CreateVideoEdit(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_video_extend(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.CreateVideoExtend(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_video(
+  self_ : @ffi.Js,
+  video_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, videoId, options) => self_.GetVideo(videoId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_video(
+  self_ : @ffi.Js,
+  video_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, videoId, options) => self_.DeleteVideo(videoId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_video_content(
+  self_ : @ffi.Js,
+  video_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, videoId, options) => self_.RetrieveVideoContent(videoId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_video_content_stream(
+  self_ : @ffi.Js,
+  video_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, videoId, options) => self_.RetrieveVideoContentStream(videoId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_video_remix(
+  self_ : @ffi.Js,
+  video_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, videoId, options) => self_.CreateVideoRemix(videoId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_getinputtokencounts(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.Getinputtokencounts(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_compactconversation(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.Compactconversation(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_skills(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.ListSkills(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_skill(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.CreateSkill(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_skill(
+  self_ : @ffi.Js,
+  skill_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, skillId, options) => self_.GetSkill(skillId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_update_skill_default_version(
+  self_ : @ffi.Js,
+  skill_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, skillId, options) => self_.UpdateSkillDefaultVersion(skillId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_skill(
+  self_ : @ffi.Js,
+  skill_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, skillId, options) => self_.DeleteSkill(skillId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_skill_content(
+  self_ : @ffi.Js,
+  skill_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, skillId, options) => self_.GetSkillContent(skillId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_skill_content_stream(
+  self_ : @ffi.Js,
+  skill_id : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, skillId) => self_.GetSkillContentStream(skillId)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_skill_versions(
+  self_ : @ffi.Js,
+  skill_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, skillId, options) => self_.ListSkillVersions(skillId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_skill_version(
+  self_ : @ffi.Js,
+  skill_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, skillId, options) => self_.CreateSkillVersion(skillId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_skill_version(
+  self_ : @ffi.Js,
+  skill_id : @ffi.Js,
+  version : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, skillId, version, options) => self_.GetSkillVersion(skillId, version, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_skill_version(
+  self_ : @ffi.Js,
+  skill_id : @ffi.Js,
+  version : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, skillId, version, options) => self_.DeleteSkillVersion(skillId, version, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_skill_version_content(
+  self_ : @ffi.Js,
+  skill_id : @ffi.Js,
+  version : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, skillId, version, options) => self_.GetSkillVersionContent(skillId, version, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_skill_version_content_stream(
+  self_ : @ffi.Js,
+  skill_id : @ffi.Js,
+  version : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, skillId, version) => self_.GetSkillVersionContentStream(skillId, version)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_cancel_chat_session_method(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, options) => self_.CancelChatSessionMethod(sessionId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_chat_session_method(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.CreateChatSessionMethod(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_thread_items_method(
+  self_ : @ffi.Js,
+  thread_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, threadId, options) => self_.ListThreadItemsMethod(threadId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_get_thread_method(
+  self_ : @ffi.Js,
+  thread_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, threadId, options) => self_.GetThreadMethod(threadId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_thread_method(
+  self_ : @ffi.Js,
+  thread_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, threadId, options) => self_.DeleteThreadMethod(threadId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_threads_method(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.ListThreadsMethod(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_decision(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createDecision(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_agent_environments(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.listAgentEnvironments(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_agent_environment(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createAgentEnvironment(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_agent_environment(
+  self_ : @ffi.Js,
+  environment_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, environmentId, options) => self_.retrieveAgentEnvironment(environmentId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_agent_environment_files(
+  self_ : @ffi.Js,
+  environment_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, environmentId, options) => self_.listAgentEnvironmentFiles(environmentId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_agent_environment_file(
+  self_ : @ffi.Js,
+  environment_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, environmentId, options) => self_.createAgentEnvironmentFile(environmentId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_agent_session_subagents(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, options) => self_.listAgentSessionSubagents(sessionId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_agent_session_subagent(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  subagent_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, subagentId, options) => self_.retrieveAgentSessionSubagent(sessionId, subagentId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_agent_session_subagent_items(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  subagent_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, subagentId, options) => self_.listAgentSessionSubagentItems(sessionId, subagentId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_agent_session_subagent_turns(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  subagent_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, subagentId, options) => self_.listAgentSessionSubagentTurns(sessionId, subagentId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_agent_session_subagent_turn(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  subagent_id : @ffi.Js,
+  turn_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, subagentId, turnId, options) => self_.retrieveAgentSessionSubagentTurn(sessionId, subagentId, turnId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_agent_session_subagent_turn_items(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  subagent_id : @ffi.Js,
+  turn_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, subagentId, turnId, options) => self_.listAgentSessionSubagentTurnItems(sessionId, subagentId, turnId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_agents(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.listAgents(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_agent(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createAgent(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_agent(
+  self_ : @ffi.Js,
+  agent_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, agentId, options) => self_.retrieveAgent(agentId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_update_agent(
+  self_ : @ffi.Js,
+  agent_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, agentId, options) => self_.updateAgent(agentId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_agent(
+  self_ : @ffi.Js,
+  agent_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, agentId, options) => self_.deleteAgent(agentId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_agent_environment_templates(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.listAgentEnvironmentTemplates(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_agent_environment_template(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createAgentEnvironmentTemplate(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_agent_environment_template(
+  self_ : @ffi.Js,
+  environment_template_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, environmentTemplateId, options) => self_.retrieveAgentEnvironmentTemplate(environmentTemplateId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_update_agent_environment_template(
+  self_ : @ffi.Js,
+  environment_template_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, environmentTemplateId, options) => self_.updateAgentEnvironmentTemplate(environmentTemplateId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_agent_environment_template(
+  self_ : @ffi.Js,
+  environment_template_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, environmentTemplateId, options) => self_.deleteAgentEnvironmentTemplate(environmentTemplateId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_agent_sessions(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.listAgentSessions(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_agent_session(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createAgentSession(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_agent_session_sse(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createAgentSessionSse(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_agent_session(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, options) => self_.retrieveAgentSession(sessionId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_update_agent_session(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, options) => self_.updateAgentSession(sessionId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_agent_session(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, options) => self_.deleteAgentSession(sessionId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_agent_session_artifacts(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, options) => self_.listAgentSessionArtifacts(sessionId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_agent_session_artifact(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  artifact_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, artifactId, options) => self_.retrieveAgentSessionArtifact(sessionId, artifactId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_agent_session_artifact(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  artifact_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, artifactId, options) => self_.deleteAgentSessionArtifact(sessionId, artifactId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_agent_session_artifact_content(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  artifact_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, artifactId, options) => self_.retrieveAgentSessionArtifactContent(sessionId, artifactId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_agent_session_artifact_content_stream(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  artifact_id : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, artifactId) => self_.retrieveAgentSessionArtifactContentStream(sessionId, artifactId)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_agent_session_events(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, options) => self_.listAgentSessionEvents(sessionId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_agent_session_events_sse(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId) => self_.listAgentSessionEventsSse(sessionId)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_agent_session_events(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, options) => self_.createAgentSessionEvents(sessionId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_agent_session_items(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, options) => self_.listAgentSessionItems(sessionId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_agent_session_traces(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, options) => self_.listAgentSessionTraces(sessionId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_agent_session_turns(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, options) => self_.listAgentSessionTurns(sessionId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_agent_session_turn(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  turn_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, turnId, options) => self_.retrieveAgentSessionTurn(sessionId, turnId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_agent_session_turn_items(
+  self_ : @ffi.Js,
+  session_id : @ffi.Js,
+  turn_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, sessionId, turnId, options) => self_.listAgentSessionTurnItems(sessionId, turnId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_vaults(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.listVaults(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_vault(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.createVault(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_vault(
+  self_ : @ffi.Js,
+  vault_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, vaultId, options) => self_.retrieveVault(vaultId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_update_vault(
+  self_ : @ffi.Js,
+  vault_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, vaultId, options) => self_.updateVault(vaultId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_vault(
+  self_ : @ffi.Js,
+  vault_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, vaultId, options) => self_.deleteVault(vaultId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_vault_credentials(
+  self_ : @ffi.Js,
+  vault_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, vaultId, options) => self_.listVaultCredentials(vaultId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_vault_credential(
+  self_ : @ffi.Js,
+  vault_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, vaultId, options) => self_.createVaultCredential(vaultId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_vault_credential(
+  self_ : @ffi.Js,
+  vault_id : @ffi.Js,
+  credential_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, vaultId, credentialId, options) => self_.retrieveVaultCredential(vaultId, credentialId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_rotate_vault_credential(
+  self_ : @ffi.Js,
+  vault_id : @ffi.Js,
+  credential_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, vaultId, credentialId, options) => self_.rotateVaultCredential(vaultId, credentialId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_vault_credential(
+  self_ : @ffi.Js,
+  vault_id : @ffi.Js,
+  credential_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, vaultId, credentialId, options) => self_.deleteVaultCredential(vaultId, credentialId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_webhook_endpoints(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.ListWebhookEndpoints(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_create_webhook_endpoint(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.CreateWebhookEndpoint(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_retrieve_webhook_endpoint(
+  self_ : @ffi.Js,
+  webhook_endpoint_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, webhookEndpointId, options) => self_.RetrieveWebhookEndpoint(webhookEndpointId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_update_webhook_endpoint(
+  self_ : @ffi.Js,
+  webhook_endpoint_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, webhookEndpointId, options) => self_.UpdateWebhookEndpoint(webhookEndpointId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_delete_webhook_endpoint(
+  self_ : @ffi.Js,
+  webhook_endpoint_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, webhookEndpointId, options) => self_.DeleteWebhookEndpoint(webhookEndpointId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_rotate_webhook_endpoint_signing_secret(
+  self_ : @ffi.Js,
+  webhook_endpoint_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, webhookEndpointId, options) => self_.RotateWebhookEndpointSigningSecret(webhookEndpointId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_test_webhook_endpoint(
+  self_ : @ffi.Js,
+  webhook_endpoint_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, webhookEndpointId, options) => self_.TestWebhookEndpoint(webhookEndpointId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_list_webhook_event_types(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.ListWebhookEventTypes(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_beta_create_response(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.betaCreateResponse(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_beta_create_response_sse(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.betaCreateResponseSse(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_beta_get_response(
+  self_ : @ffi.Js,
+  response_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, responseId, options) => self_.betaGetResponse(responseId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_beta_delete_response(
+  self_ : @ffi.Js,
+  response_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, responseId, options) => self_.betaDeleteResponse(responseId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_beta_cancel_response(
+  self_ : @ffi.Js,
+  response_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, responseId, options) => self_.betaCancelResponse(responseId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_beta_compactconversation(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.betaCompactconversation(options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_beta_list_input_items(
+  self_ : @ffi.Js,
+  response_id : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, responseId, options) => self_.betaListInputItems(responseId, options)
+
+///|
+extern "js" fn ffi_svc_open_ai_client_generated_beta_getinputtokencounts(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, options) => self_.betaGetinputtokencounts(options)
+
+///|
+extern "js" fn ffi_open_ai_client_generated_make_run(
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (options) => import("@effect/ai-openai/OpenAiClientGenerated").then((m) => m.make(options))
+
+///|
+extern "js" fn ffi_open_ai_client_generated_layer_load(
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (options) => import("@effect/ai-openai/OpenAiClientGenerated").then((m) => m.layer(options))
+
+///|
+extern "js" fn ffi_open_ai_client_generated_layer_config_load(
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (options) => import("@effect/ai-openai/OpenAiClientGenerated").then((m) => m.layerConfig(options))
+
+///|
+extern "js" fn ffi_open_ai_config_with_client_transform_run(
+  self_ : @ffi.Js,
+  transform : @ffi.Js,
+) -> @ffi.Js =
+  #| (arg_self, transform) => import("@effect/ai-openai/OpenAiConfig").then((m) => m.withClientTransform(arg_self, transform))
+
+///|
+extern "js" fn ffi_open_ai_decision_model_model_load(
+  model : @ffi.Js,
+) -> @ffi.Js =
+  #| (model) => import("@effect/ai-openai/OpenAiDecisionModel").then((m) => m.model(model))
+
+///|
+extern "js" fn ffi_open_ai_decision_model_make_run(
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (options) => import("@effect/ai-openai/OpenAiDecisionModel").then((m) => m.make(options))
+
+///|
+extern "js" fn ffi_open_ai_decision_model_layer_load(
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (options) => import("@effect/ai-openai/OpenAiDecisionModel").then((m) => m.layer(options))
+
+///|
+extern "js" fn ffi_open_ai_embedding_model_model_load(
+  model : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (model, options) => import("@effect/ai-openai/OpenAiEmbeddingModel").then((m) => m.model(model, options))
+
+///|
+extern "js" fn ffi_open_ai_embedding_model_make_run(
+  args_0 : @ffi.Js,
+) -> @ffi.Js =
+  #| (args_0) => import("@effect/ai-openai/OpenAiEmbeddingModel").then((m) => m.make(args_0))
+
+///|
+extern "js" fn ffi_open_ai_embedding_model_layer_load(
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (options) => import("@effect/ai-openai/OpenAiEmbeddingModel").then((m) => m.layer(options))
+
+///|
+extern "js" fn ffi_open_ai_embedding_model_with_config_override_run(
+  self_ : @ffi.Js,
+  overrides : @ffi.Js,
+) -> @ffi.Js =
+  #| (arg_self, overrides) => import("@effect/ai-openai/OpenAiEmbeddingModel").then((m) => m.withConfigOverride(arg_self, overrides))
+
+///|
+extern "js" fn ffi_open_ai_language_model_model_load(
+  model : @ffi.Js,
+  config : @ffi.Js,
+) -> @ffi.Js =
+  #| (model, config) => import("@effect/ai-openai/OpenAiLanguageModel").then((m) => m.model(model, config))
+
+///|
+extern "js" fn ffi_open_ai_language_model_make_run(args_0 : @ffi.Js) -> @ffi.Js =
+  #| (args_0) => import("@effect/ai-openai/OpenAiLanguageModel").then((m) => m.make(args_0))
+
+///|
+extern "js" fn ffi_open_ai_language_model_layer_load(
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (options) => import("@effect/ai-openai/OpenAiLanguageModel").then((m) => m.layer(options))
+
+///|
+extern "js" fn ffi_open_ai_language_model_with_config_override_run(
+  self_ : @ffi.Js,
+  overrides : @ffi.Js,
+) -> @ffi.Js =
+  #| (arg_self, overrides) => import("@effect/ai-openai/OpenAiLanguageModel").then((m) => m.withConfigOverride(arg_self, overrides))
+
+///|
+extern "js" fn ffi_open_ai_telemetry_add_gen_ai_annotations_run(
+  span : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (span, options) => import("@effect/ai-openai/OpenAiTelemetry").then((m) => m.addGenAIAnnotations(span, options))
+
+///|
+extern "js" fn ffi_open_ai_tool_apply_patch_run(args : @ffi.Js) -> @ffi.Js =
+  #| (args) => import("@effect/ai-openai/OpenAiTool").then((m) => m.ApplyPatch(args))
+
+///|
+extern "js" fn ffi_open_ai_tool_code_interpreter_run(args : @ffi.Js) -> @ffi.Js =
+  #| (args) => import("@effect/ai-openai/OpenAiTool").then((m) => m.CodeInterpreter(args))
+
+///|
+extern "js" fn ffi_open_ai_tool_file_search_run(args : @ffi.Js) -> @ffi.Js =
+  #| (args) => import("@effect/ai-openai/OpenAiTool").then((m) => m.FileSearch(args))
+
+///|
+extern "js" fn ffi_open_ai_tool_image_generation_run(args : @ffi.Js) -> @ffi.Js =
+  #| (args) => import("@effect/ai-openai/OpenAiTool").then((m) => m.ImageGeneration(args))
+
+///|
+extern "js" fn ffi_open_ai_tool_local_shell_run(args : @ffi.Js) -> @ffi.Js =
+  #| (args) => import("@effect/ai-openai/OpenAiTool").then((m) => m.LocalShell(args))
+
+///|
+extern "js" fn ffi_open_ai_tool_mcp_run(args : @ffi.Js) -> @ffi.Js =
+  #| (args) => import("@effect/ai-openai/OpenAiTool").then((m) => m.Mcp(args))
+
+///|
+extern "js" fn ffi_open_ai_tool_shell_run(args : @ffi.Js) -> @ffi.Js =
+  #| (args) => import("@effect/ai-openai/OpenAiTool").then((m) => m.Shell(args))
+
+///|
+extern "js" fn ffi_open_ai_tool_web_search_run(args : @ffi.Js) -> @ffi.Js =
+  #| (args) => import("@effect/ai-openai/OpenAiTool").then((m) => m.WebSearch(args))
+
+///|
+extern "js" fn ffi_open_ai_tool_web_search_preview_run(
+  args : @ffi.Js,
+) -> @ffi.Js =
+  #| (args) => import("@effect/ai-openai/OpenAiTool").then((m) => m.WebSearchPreview(args))
+
+///|
+extern "js" fn ffi_open_ai_workload_identity_make_run(
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (options) => import("@effect/ai-openai/OpenAiWorkloadIdentity").then((m) => m.make(options))
+
+///|
+extern "js" fn ffi_open_ai_workload_identity_layer_load(
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (options) => import("@effect/ai-openai/OpenAiWorkloadIdentity").then((m) => m.layer(options))

@@ -40,6 +40,8 @@ extern "js" fn ffi_curated_language_model_layer(
 /// Typed `@effect/ai-amazon-bedrock/AmazonBedrockClient.layer` requiring
 /// `@Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac` in `RIn`
 /// and providing `AmazonBedrockClient`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/AiBedrock`.
 pub fn[E, RIn : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] client_layer(
   region? : String,
   api_url? : String,
@@ -69,6 +71,10 @@ pub fn[E, RIn : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] client
 ///|
 /// `@effect/ai-amazon-bedrock/AmazonBedrockLanguageModel.layer` requiring
 /// `HasAmazonBedrockClient` in `RIn`.
+///
+/// - **Upstream**: `@effect/ai-amazon-bedrock/AmazonBedrockLanguageModel.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/ai-amazon-bedrock/AmazonBedrockLanguageModel#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/amazon-bedrock/src/AmazonBedrockLanguageModel.ts#L498
 pub fn[E, RIn : HasAmazonBedrockClient] language_model_layer(
   model : String,
 ) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
@@ -80,6 +86,8 @@ pub fn[E, RIn : HasAmazonBedrockClient] language_model_layer(
 ///|
 /// Combined `@Ai.LanguageModel` layer backed by
 /// `@Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac` in `RIn`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/AiBedrock`.
 pub fn[E, RIn : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] model_layer(
   model : String,
   region? : String,

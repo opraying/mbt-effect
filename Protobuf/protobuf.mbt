@@ -21,6 +21,7 @@ pub impl Show for ProtobufError with fn output(self, logger) {
 pub extend ProtobufError with Show::{to_string, output}
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn ProtobufError::message(self : ProtobufError) -> String {
   let ProtobufError(message~) = self
   message
@@ -81,6 +82,7 @@ pub impl Show for WireType with fn output(self, logger) {
 pub extend WireType with Show::{to_string, output}
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn WireType::to_int(self : WireType) -> Int32 {
   match self {
     Varint => 0
@@ -93,6 +95,7 @@ pub fn WireType::to_int(self : WireType) -> Int32 {
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn WireType::from_int(code : Int32) -> WireType raise ProtobufError {
   match code {
     0 => Varint
@@ -113,11 +116,15 @@ pub fn WireType::from_int(code : Int32) -> WireType raise ProtobufError {
 pub type ProtobufWriter
 
 ///|
+/// - **Upstream**: `effect/protobuf/ProtobufWriter.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/protobuf/ProtobufWriter#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/protobuf/ProtobufWriter.ts#L495
 pub fn ProtobufWriter::make() -> ProtobufWriter {
   ffi_pb_writer_make().cast()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufWriter::write_tag(
   self : ProtobufWriter,
   field_no : Int32,
@@ -131,36 +138,43 @@ pub fn ProtobufWriter::write_tag(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufWriter::uint32(self : ProtobufWriter, value : Int32) -> Unit {
   ffi_writer_uint32(@ffi.js(self), value)
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufWriter::uint32_u(self : ProtobufWriter, value : UInt32) -> Unit {
   ffi_writer_uint32_u(@ffi.js(self), value)
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufWriter::int32(self : ProtobufWriter, value : Int32) -> Unit {
   ffi_writer_int32(@ffi.js(self), value)
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufWriter::sint32(self : ProtobufWriter, value : Int32) -> Unit {
   ffi_writer_sint32(@ffi.js(self), value)
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufWriter::fixed32(self : ProtobufWriter, value : Int32) -> Unit {
   ffi_writer_fixed32(@ffi.js(self), value)
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufWriter::sfixed32(self : ProtobufWriter, value : Int32) -> Unit {
   ffi_writer_sfixed32(@ffi.js(self), value)
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufWriter::int64_str(
   self : ProtobufWriter,
   decimal : String,
@@ -171,6 +185,7 @@ pub fn ProtobufWriter::int64_str(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufWriter::uint64_str(
   self : ProtobufWriter,
   decimal : String,
@@ -181,47 +196,57 @@ pub fn ProtobufWriter::uint64_str(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufWriter::bool(self : ProtobufWriter, value : Bool) -> Unit {
   ffi_writer_bool(@ffi.js(self), value)
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufWriter::float(self : ProtobufWriter, value : Double) -> Unit {
   ffi_writer_float(@ffi.js(self), value)
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufWriter::double(self : ProtobufWriter, value : Double) -> Unit {
   ffi_writer_double(@ffi.js(self), value)
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufWriter::string(self : ProtobufWriter, value : String) -> Unit {
   ffi_writer_string(@ffi.js(self), value)
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufWriter::bytes(self : ProtobufWriter, value : Bytes) -> Unit {
   ffi_writer_bytes(@ffi.js(self), value)
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufWriter::raw(self : ProtobufWriter, value : Bytes) -> Unit {
   ffi_writer_raw(@ffi.js(self), value)
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufWriter::fork(self : ProtobufWriter) -> Unit {
   ffi_writer_fork(@ffi.js(self))
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufWriter::join(self : ProtobufWriter) -> Unit raise ProtobufError {
   let _ : Unit = unwrap_try(ffi_pb_try(fn() { ffi_writer_join(@ffi.js(self)) }))
 }
 
 ///|
 /// Return an owned `Bytes` copy of all written bytes and reset `self`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufWriter::finish(
   self : ProtobufWriter,
 ) -> Bytes raise ProtobufError {
@@ -236,27 +261,37 @@ pub fn ProtobufWriter::finish(
 pub type ProtobufReader
 
 ///|
+/// - **Upstream**: `effect/protobuf/ProtobufReader.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/protobuf/ProtobufReader#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/protobuf/ProtobufReader.ts#L723
 pub fn ProtobufReader::from_bytes(data : Bytes) -> ProtobufReader {
   ffi_pb_reader_make(data).cast()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufReader::pos(self : ProtobufReader) -> Int32 {
   ffi_reader_pos(@ffi.js(self))
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufReader::len(self : ProtobufReader) -> Int32 {
   ffi_reader_len(@ffi.js(self))
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufReader::is_done(self : ProtobufReader) -> Bool {
   ffi_reader_is_done(@ffi.js(self))
 }
 
 ///|
 /// Read the next `(field_no, wire_type)` tag from `self`.
+///
+/// - **Upstream**: `effect/protobuf/ProtobufReader.fieldNumber`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/protobuf/ProtobufReader#fieldNumber
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/protobuf/ProtobufReader.ts#L697
 pub fn ProtobufReader::read_tag(
   self : ProtobufReader,
 ) -> (Int32, WireType) raise ProtobufError {
@@ -269,6 +304,7 @@ pub fn ProtobufReader::read_tag(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufReader::uint32(
   self : ProtobufReader,
 ) -> Int32 raise ProtobufError {
@@ -276,6 +312,7 @@ pub fn ProtobufReader::uint32(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufReader::uint32_u(
   self : ProtobufReader,
 ) -> UInt32 raise ProtobufError {
@@ -283,6 +320,7 @@ pub fn ProtobufReader::uint32_u(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufReader::int32(
   self : ProtobufReader,
 ) -> Int32 raise ProtobufError {
@@ -290,6 +328,7 @@ pub fn ProtobufReader::int32(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufReader::sint32(
   self : ProtobufReader,
 ) -> Int32 raise ProtobufError {
@@ -297,6 +336,7 @@ pub fn ProtobufReader::sint32(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufReader::fixed32(
   self : ProtobufReader,
 ) -> Int32 raise ProtobufError {
@@ -304,6 +344,7 @@ pub fn ProtobufReader::fixed32(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufReader::sfixed32(
   self : ProtobufReader,
 ) -> Int32 raise ProtobufError {
@@ -311,6 +352,7 @@ pub fn ProtobufReader::sfixed32(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufReader::int64_str(
   self : ProtobufReader,
 ) -> String raise ProtobufError {
@@ -318,6 +360,7 @@ pub fn ProtobufReader::int64_str(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufReader::uint64_str(
   self : ProtobufReader,
 ) -> String raise ProtobufError {
@@ -325,11 +368,13 @@ pub fn ProtobufReader::uint64_str(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufReader::bool(self : ProtobufReader) -> Bool raise ProtobufError {
   unwrap_try(ffi_pb_try(fn() { ffi_reader_bool(@ffi.js(self)) }))
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufReader::float(
   self : ProtobufReader,
 ) -> Double raise ProtobufError {
@@ -337,6 +382,7 @@ pub fn ProtobufReader::float(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufReader::double(
   self : ProtobufReader,
 ) -> Double raise ProtobufError {
@@ -344,6 +390,7 @@ pub fn ProtobufReader::double(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufReader::string(
   self : ProtobufReader,
 ) -> String raise ProtobufError {
@@ -351,6 +398,7 @@ pub fn ProtobufReader::string(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufReader::bytes(
   self : ProtobufReader,
 ) -> Bytes raise ProtobufError {
@@ -359,6 +407,8 @@ pub fn ProtobufReader::bytes(
 
 ///|
 /// Read a length-prefixed sub-slice into a bounded child `ProtobufReader`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufReader::delimited(
   self : ProtobufReader,
 ) -> ProtobufReader raise ProtobufError {
@@ -367,6 +417,8 @@ pub fn ProtobufReader::delimited(
 
 ///|
 /// Skip a field value matching `wire_type`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn ProtobufReader::skip_type(
   self : ProtobufReader,
   wire_type : WireType,
@@ -471,6 +523,7 @@ pub extend FieldSpec with Eq::{equal, not_equal}
 pub extend FieldSpec with Debug::{to_repr}
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn FieldSpec::optional(
   name : String,
   number : Int32,
@@ -480,6 +533,7 @@ pub fn FieldSpec::optional(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn FieldSpec::repeated(
   name : String,
   number : Int32,
@@ -500,6 +554,10 @@ pub type MessageDescriptor
 
 ///|
 /// Build a `DescriptorRegistry` containing a proto3 message with `fields`.
+///
+/// - **Upstream**: `effect/protobuf/ProtobufDescriptor.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/protobuf/ProtobufDescriptor#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/protobuf/ProtobufDescriptor.ts#L476
 pub fn DescriptorRegistry::from_message_fields(
   message_name : String,
   fields : Array[FieldSpec],
@@ -522,6 +580,10 @@ pub fn DescriptorRegistry::from_message_fields(
 
 ///|
 /// Build a `DescriptorRegistry` from JSON-serialized `FileDescriptorProto` or `FileDescriptorProto[]`.
+///
+/// - **Upstream**: `effect/protobuf/ProtobufDescriptor.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/protobuf/ProtobufDescriptor#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/protobuf/ProtobufDescriptor.ts#L476
 pub fn DescriptorRegistry::from_file_json(
   files_json : String,
 ) -> DescriptorRegistry raise ProtobufError {
@@ -533,6 +595,10 @@ pub fn DescriptorRegistry::from_file_json(
 
 ///|
 /// Decode a binary `FileDescriptorSet` (`protoc --descriptor_set_out`) into a `DescriptorRegistry`.
+///
+/// - **Upstream**: `effect/protobuf/ProtobufDescriptor.fromFileDescriptorSet`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/protobuf/ProtobufDescriptor#fromFileDescriptorSet
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/protobuf/ProtobufDescriptor.ts#L493
 pub fn DescriptorRegistry::from_descriptor_set(
   bytes : Bytes,
 ) -> DescriptorRegistry raise ProtobufError {
@@ -541,6 +607,8 @@ pub fn DescriptorRegistry::from_descriptor_set(
 
 ///|
 /// Look up a `MessageDescriptor` by full or simple name (e.g. `"acme.v1.User"` or `"User"`).
+///
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn DescriptorRegistry::message(
   self : DescriptorRegistry,
   type_name : String,
@@ -555,16 +623,19 @@ pub fn DescriptorRegistry::message(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn MessageDescriptor::name(self : MessageDescriptor) -> String {
   @ffi.ffi_get(@ffi.js(self), "name").cast()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn MessageDescriptor::type_name(self : MessageDescriptor) -> String {
   @ffi.ffi_get(@ffi.js(self), "typeName").cast()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Protobuf`.
 pub fn MessageDescriptor::field_names(
   self : MessageDescriptor,
 ) -> Array[String] {
@@ -578,6 +649,10 @@ pub type ProtobufMessage
 
 ///|
 /// Synchronously encode a plain `@Schema.Unknown` object using `descriptor`.
+///
+/// - **Upstream**: `effect/protobuf/ProtobufMessage.encode`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/protobuf/ProtobufMessage#encode
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/protobuf/ProtobufMessage.ts#L206
 pub fn ProtobufMessage::encode_unknown(
   descriptor : MessageDescriptor,
   value : @Schema.Unknown,
@@ -592,6 +667,10 @@ pub fn ProtobufMessage::encode_unknown(
 
 ///|
 /// Synchronously decode binary `data` into a plain `@Schema.Unknown` object using `descriptor`.
+///
+/// - **Upstream**: `effect/protobuf/ProtobufMessage.decode`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/protobuf/ProtobufMessage#decode
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/protobuf/ProtobufMessage.ts#L159
 pub fn ProtobufMessage::decode_unknown(
   descriptor : MessageDescriptor,
   data : Bytes,
@@ -606,6 +685,10 @@ pub fn ProtobufMessage::decode_unknown(
 
 ///|
 /// Synchronously encode a JSON object string into binary Protobuf `Bytes` via `descriptor`.
+///
+/// - **Upstream**: `effect/protobuf/ProtobufMessage.encode`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/protobuf/ProtobufMessage#encode
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/protobuf/ProtobufMessage.ts#L206
 pub fn ProtobufMessage::encode_json(
   descriptor : MessageDescriptor,
   json_text : String,
@@ -618,6 +701,10 @@ pub fn ProtobufMessage::encode_json(
 
 ///|
 /// Synchronously decode binary Protobuf `Bytes` into a JSON string via `descriptor`.
+///
+/// - **Upstream**: `effect/protobuf/ProtobufMessage.decode`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/protobuf/ProtobufMessage#decode
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/protobuf/ProtobufMessage.ts#L159
 pub fn ProtobufMessage::decode_json(
   descriptor : MessageDescriptor,
   data : Bytes,
@@ -628,6 +715,10 @@ pub fn ProtobufMessage::decode_json(
 
 ///|
 /// Encode a typed MoonBit value `T` through `schema` and `ProtobufMessage.encode`.
+///
+/// - **Upstream**: `effect/protobuf/ProtobufMessage.encode`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/protobuf/ProtobufMessage#encode
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/protobuf/ProtobufMessage.ts#L206
 pub fn[T, Enc, R] ProtobufMessage::encode_schema(
   descriptor : MessageDescriptor,
   schema : @Schema.Schema[T, Enc],
@@ -655,6 +746,10 @@ pub fn[T, Enc, R] ProtobufMessage::encode_schema(
 
 ///|
 /// Decode binary Protobuf `Bytes` through `ProtobufMessage.decode` and validate into `T` via `schema`.
+///
+/// - **Upstream**: `effect/protobuf/ProtobufMessage.decode`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/protobuf/ProtobufMessage#decode
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/protobuf/ProtobufMessage.ts#L159
 pub fn[T, Enc, R] ProtobufMessage::decode_schema(
   descriptor : MessageDescriptor,
   schema : @Schema.Schema[T, Enc],

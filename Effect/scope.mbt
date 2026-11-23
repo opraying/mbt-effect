@@ -26,6 +26,8 @@ pub struct ScopeOnly {
 
 ///|
 /// The proof for `provide`-style functions: `(Provided[Scope]) -> ScopeOnly`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn ScopeOnly::new(scope : Provided[Scope]) -> ScopeOnly {
   { scope, }
 }
@@ -48,6 +50,8 @@ pub extend Provided with HasScope::{scope_cap}
 
 ///|
 /// Close a `Provided[Scope]` directly without `ScopeOnly`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, E, R0] Effect::scoped_1(
   self : Effect[A, E, Provided[Scope]],
 ) -> Effect[A, E, R0] {
@@ -58,6 +62,10 @@ pub fn[A, E, R0] Effect::scoped_1(
 /// `Effect.acquireRelease`: `release` runs when the enclosing scope closes,
 /// also when the fiber is interrupted. Needing `HasScope` makes a missing
 /// `scoped` a compile error.
+///
+/// - **Upstream**: `effect/Effect.acquireRelease`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#acquireRelease
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L14099
 pub fn[A, E, R : HasScope] acquire_release(
   acquire : Effect[A, E, R],
   release : (A) -> Effect[Unit, NoError, R],
@@ -70,6 +78,10 @@ pub fn[A, E, R : HasScope] acquire_release(
 
 ///|
 /// `Effect.addFinalizer`: run `finalizer` when the enclosing scope closes.
+///
+/// - **Upstream**: `effect/Scope.addFinalizer`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Scope#addFinalizer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Scope.ts#L475
 pub fn[E, R : HasScope] add_finalizer(
   finalizer : Effect[Unit, NoError, R],
 ) -> Effect[Unit, E, R] {
@@ -79,6 +91,10 @@ pub fn[E, R : HasScope] add_finalizer(
 
 ///|
 /// `Effect.scoped` for an effect that needs only a `Scope`.
+///
+/// - **Upstream**: `effect/Scope.use`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Scope#use
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Scope.ts#L652
 pub fn[A, E, R0] Effect::scoped(
   self : Effect[A, E, ScopeOnly],
 ) -> Effect[A, E, R0] {
@@ -88,6 +104,10 @@ pub fn[A, E, R0] Effect::scoped(
 ///|
 /// `Effect::scoped` as a function, for pipelines and for wrapping a `gen`
 /// block: `@Effect.scoped(@Effect.gen(g => ...))`.
+///
+/// - **Upstream**: `effect/Scope.use`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Scope#use
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Scope.ts#L652
 pub fn[A, E, R0] scoped(effect : Effect[A, E, ScopeOnly]) -> Effect[A, E, R0] {
   effect.scoped()
 }
@@ -95,6 +115,8 @@ pub fn[A, E, R0] scoped(effect : Effect[A, E, ScopeOnly]) -> Effect[A, E, R0] {
 ///|
 /// `Effect.scoped` that keeps the other requirements: `proof` builds the
 /// inner environment `R` from the remaining environment `R2` and the scope.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, E, R, R2] Effect::scoped_some(
   self : Effect[A, E, R],
   proof : (R2, Provided[Scope]) -> R,

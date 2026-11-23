@@ -41,6 +41,8 @@ extern "js" fn ffi_curated_sqlite_layer(config : @ffi.Js) -> () -> @ffi.Js =
 
 ///|
 /// Build a typed `SqliteClientConfig` for `@effect/sql-sqlite-bun`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/SqlSqliteBun`.
 pub fn sqlite_config(
   filename : String,
   create? : Bool,
@@ -61,6 +63,10 @@ pub fn sqlite_config(
 
 ///|
 /// Build a lazy `@effect/sql-sqlite-bun/SqliteClient.layer` for `filename`.
+///
+/// - **Upstream**: `@effect/sql-sqlite-bun/SqliteClient.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-bun/SqliteClient#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-bun/src/SqliteClient.ts#L334
 pub fn[RIn] layer_filename(
   filename : String,
   create? : Bool,
@@ -82,6 +88,8 @@ pub fn[RIn] layer_filename(
 
 ///|
 /// Build an in-memory `@effect/sql-sqlite-bun/SqliteClient.layer` (`:memory:`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/SqlSqliteBun`.
 pub fn[RIn] layer_memory(
   disable_wal? : Bool,
   busy_timeout? : @Effect.Duration,

@@ -61,6 +61,8 @@ extern "js" fn ffi_curated_mssql_layer(config : @ffi.Js) -> () -> @ffi.Js =
 
 ///|
 /// Build a typed `MssqlClientConfig`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/SqlMssql`.
 pub fn mssql_config(
   server : String,
   port? : Int32,
@@ -93,6 +95,10 @@ pub fn mssql_config(
 
 ///|
 /// Build a lazy `@effect/sql-mssql/MssqlClient.layer` from server/credentials.
+///
+/// - **Upstream**: `@effect/sql-mssql/MssqlClient.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/MssqlClient#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L738
 pub fn[RIn] layer_server(
   server : String,
   port? : Int32,

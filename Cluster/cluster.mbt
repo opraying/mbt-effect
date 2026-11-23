@@ -22,12 +22,19 @@ pub impl HasSharding for @Effect.Provided[Sharding] with fn sharding_cap(self) {
 }
 
 ///|
+/// - **Upstream**: `effect/cluster/Sharding.Sharding`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Sharding#Sharding
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Sharding.ts#L92
 pub fn[E, R : HasSharding] sharding() -> @Effect.Effect[Sharding, E, R] {
   @Effect.service(HasSharding::sharding_cap)
 }
 
 ///|
 /// In-memory `TestRunner` + `ShardingConfig` layer providing `Sharding`.
+///
+/// - **Upstream**: `effect/cluster/ShardingConfig.layer`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ShardingConfig#layer
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ShardingConfig.ts#L299
 pub fn[E, RIn] test_runner_layer_async() -> @Effect.Layer[
   @Effect.Provided[Sharding],
   E,
@@ -44,6 +51,9 @@ pub fn[E, RIn] test_runner_layer_async() -> @Effect.Layer[
 pub type Entity
 
 ///|
+/// - **Upstream**: `effect/cluster/Entity.fromRpcGroup`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Entity#fromRpcGroup
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Entity.ts#L473
 pub fn Entity::from_rpc_group(
   entity_type : String,
   group : @Rpc.RpcGroup,
@@ -59,6 +69,7 @@ pub struct EntityHandlerEntry {
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Cluster`.
 pub fn[Req, Res, Err] entity_handler(
   rpc : @Rpc.Rpc[Req, Res, Err],
   f : (String, Req) -> @Effect.Effect[Res, Err, @Effect.NoEnv],
@@ -73,6 +84,8 @@ pub fn[Req, Res, Err] entity_handler(
 
 ///|
 /// Register a stateless entity implementation on `Sharding`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Cluster`.
 pub fn[E, RIn : HasSharding] Entity::stateless_layer(
   self : Entity,
   handlers : Array[EntityHandlerEntry],
@@ -89,6 +102,8 @@ pub fn[E, RIn : HasSharding] Entity::stateless_layer(
 ///|
 /// Register a stateful entity implementation: `init` runs once per spawned
 /// entity instance so each `entity_id` holds isolated per-actor state.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Cluster`.
 pub fn[E, RIn : HasSharding] Entity::stateful_layer(
   self : Entity,
   init : () -> @Effect.Effect[Array[EntityHandlerEntry], E, @Effect.NoEnv],
@@ -112,6 +127,10 @@ pub type EntityClient
 ///|
 /// Spawn an in-memory test client factory (`Entity.makeTestClient`) in the
 /// surrounding `Scope` and `Sharding` environment.
+///
+/// - **Upstream**: `effect/cluster/Entity.makeTestClient`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Entity#makeTestClient
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Entity.ts#L675
 pub fn[E, R : @Effect.HasScope + HasSharding] Entity::make_test_client(
   self : Entity,
   entity_layer : @Effect.Layer[@Effect.NoEnv, E, R],
@@ -131,6 +150,7 @@ pub fn[E, R : @Effect.HasScope + HasSharding] Entity::make_test_client(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Cluster`.
 pub fn[Req, Res, Err, R] EntityClient::call(
   self : EntityClient,
   rpc : @Rpc.Rpc[Req, Res, Err],
@@ -142,6 +162,7 @@ pub fn[Req, Res, Err, R] EntityClient::call(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Cluster`.
 pub fn[Req, Res, R] EntityClient::call_infallible(
   self : EntityClient,
   rpc : @Rpc.Rpc[Req, Res, @Effect.NoError],

@@ -24,6 +24,7 @@ pub impl Show for RpcTransportError with fn output(self, logger) {
 pub extend RpcTransportError with Show::{to_string, output}
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
 pub fn RpcTransportError::message(self : RpcTransportError) -> String {
   let RpcTransportError(message~) = self
   message
@@ -48,6 +49,9 @@ fn decode_transport_or_domain(e : @ffi.Js) -> @ffi.Js {
 }
 
 ///|
+/// - **Upstream**: `effect/rpc/Rpc.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L985
 pub fn[Req, PEnc, Res, SEnc, Err, EEnc] Rpc::make(
   tag : String,
   payload~ : @Schema.Schema[Req, PEnc],
@@ -61,6 +65,9 @@ pub fn[Req, PEnc, Res, SEnc, Err, EEnc] Rpc::make(
 }
 
 ///|
+/// - **Upstream**: `effect/rpc/Rpc.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L985
 pub fn[Req, PEnc, Res, SEnc] Rpc::infallible(
   tag : String,
   payload~ : @Schema.Schema[Req, PEnc],
@@ -70,11 +77,15 @@ pub fn[Req, PEnc, Res, SEnc] Rpc::infallible(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Rpc`.
 pub fn[Req, Res, Err] Rpc::tag(self : Rpc[Req, Res, Err]) -> String {
   @ffi.ffi_get(@ffi.js(self), "_tag").cast()
 }
 
 ///|
+/// - **Upstream**: `effect/rpc/RpcSchema.Stream`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcSchema#Stream
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcSchema.ts#L58
 pub fn[Req, PEnc, Item, IEnc, Err, EEnc] RpcStream::make(
   tag : String,
   payload~ : @Schema.Schema[Req, PEnc],
@@ -88,6 +99,7 @@ pub fn[Req, PEnc, Item, IEnc, Err, EEnc] RpcStream::make(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Rpc`.
 pub fn[Req, Item, Err] RpcStream::tag(
   self : RpcStream[Req, Item, Err],
 ) -> String {
@@ -109,6 +121,8 @@ pub struct HandlerEntry {
 
 ///|
 /// Implement `self` with a typed server handler.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Rpc`.
 pub fn[Req, Res, Err] Rpc::handler(
   self : Rpc[Req, Res, Err],
   f : (Req) -> @Effect.Effect[Res, Err, @Effect.NoEnv],
@@ -123,6 +137,8 @@ pub fn[Req, Res, Err] Rpc::handler(
 
 ///|
 /// Implement `self` with a typed streaming server handler.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Rpc`.
 pub fn[Req, Item, Err] RpcStream::handler(
   self : RpcStream[Req, Item, Err],
   f : (Req) -> @Stream.Stream[Item, Err, @Effect.NoEnv],
@@ -136,11 +152,15 @@ pub fn[Req, Item, Err] RpcStream::handler(
 }
 
 ///|
+/// - **Upstream**: `effect/rpc/RpcGroup.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcGroup#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcGroup.ts#L416
 pub fn RpcGroup::empty() -> RpcGroup {
   ffi_rpc_group_make().cast()
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Rpc`.
 pub fn[Req, Res, Err] RpcGroup::add(
   self : RpcGroup,
   rpc : Rpc[Req, Res, Err],
@@ -149,6 +169,7 @@ pub fn[Req, Res, Err] RpcGroup::add(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Rpc`.
 pub fn[Req, Item, Err] RpcGroup::add_stream(
   self : RpcGroup,
   rpc : RpcStream[Req, Item, Err],
@@ -157,6 +178,7 @@ pub fn[Req, Item, Err] RpcGroup::add_stream(
 }
 
 ///|
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Rpc`.
 pub fn RpcGroup::prefix(self : RpcGroup, pfx : String) -> RpcGroup {
   ffi_group_prefix(@ffi.js(self), pfx).cast()
 }
@@ -168,6 +190,8 @@ pub type RpcHandlers
 
 ///|
 /// Build a server handler `Layer` for `self` from `entries` (`group.toLayer`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Rpc`.
 pub fn[E, RIn] RpcGroup::to_layer(
   self : RpcGroup,
   entries : Array[HandlerEntry],
@@ -224,6 +248,10 @@ pub impl HasRpcHandlers for @Effect.Provided[RpcHandlers] with fn rpc_handlers_c
 
 ///|
 /// Build an in-memory client wired directly to the `RpcHandlers` in `R` (`RpcTest.makeClient`).
+///
+/// - **Upstream**: `effect/rpc/RpcTest.makeClient`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcTest#makeClient
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcTest.ts#L28
 pub fn[E, R : @Effect.HasScope + HasRpcHandlers] RpcClient::make_test(
   group : RpcGroup,
 ) -> @Effect.Effect[RpcClient, E, R] {
@@ -234,6 +262,10 @@ pub fn[E, R : @Effect.HasScope + HasRpcHandlers] RpcClient::make_test(
 
 ///|
 /// Build a transport-backed `RpcClient` requiring `RpcClientProtocol` and `Scope`.
+///
+/// - **Upstream**: `effect/rpc/RpcClient.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcClient#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcClient.ts#L636
 pub fn[E, R : @Effect.HasScope + HasRpcClientProtocol] RpcClient::make(
   group : RpcGroup,
 ) -> @Effect.Effect[RpcClient, E, R] {
@@ -244,6 +276,10 @@ pub fn[E, R : @Effect.HasScope + HasRpcClientProtocol] RpcClient::make(
 
 ///|
 /// NDJSON over HTTP `RpcClientProtocol` layer (`RpcClient.layerProtocolHttp` + `RpcSerialization.layerNdjson`).
+///
+/// - **Upstream**: `effect/rpc/RpcClient.layerProtocolHttp`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcClient#layerProtocolHttp
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcClient.ts#L1211
 pub fn[E, RIn : @Http.HasHttpClient] http_protocol_layer_async(
   url : String,
 ) -> @Effect.Layer[@Effect.Provided[RpcClientProtocol], E, RIn] {
@@ -261,6 +297,8 @@ pub fn[E, RIn : @Http.HasHttpClient] http_protocol_layer_async(
 
 ///|
 /// Type-safe unary RPC invocation when `Err : Error` (widens `Err | RpcTransportError` into `Error`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Rpc`.
 pub fn[Req, Res, Err : Error, R] RpcClient::call(
   self : RpcClient,
   rpc : Rpc[Req, Res, Err],
@@ -278,6 +316,8 @@ pub fn[Req, Res, Err : Error, R] RpcClient::call(
 ///|
 /// Type-safe unary RPC invocation for any schema-decoded domain error `Err`
 /// (including primitive `String` / struct errors), reifying failures into `Result`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Rpc`.
 pub fn[Req, Res, Err, E2, R] RpcClient::call_result(
   self : RpcClient,
   rpc : Rpc[Req, Res, Err],
@@ -309,6 +349,8 @@ pub fn[Req, Res, Err, E2, R] RpcClient::call_result(
 
 ///|
 /// Type-safe streaming RPC invocation checked against `rpc`'s `Req`, `Item`, and `Err`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Rpc`.
 pub fn[Req, Item, Err, R] RpcClient::call_stream(
   self : RpcClient,
   rpc : RpcStream[Req, Item, Err],

@@ -6,19 +6,30 @@ pub type Stream[A, E, R]
 ///|
 /// View a JavaScript value as a `Stream`. Unchecked: how a binding states the
 /// type of a `Stream` produced by TypeScript code.
+///
+/// - **Extension**: MoonBit JS FFI / `ServiceTag` capability bridge.
 pub fn[V, A, E, R] unsafe_from_js(value : V) -> Stream[A, E, R] = "%identity"
 
 ///|
+/// - **Upstream**: `effect/Stream.empty`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#empty
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L748
 pub fn[A, E, R] Stream::empty() -> Stream[A, E, R] {
   @ffi.ffi_stream_from_array([]).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/Stream.fail`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#fail
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L849
 pub fn[A, E, R] Stream::fail(error : E) -> Stream[A, E, R] {
   @ffi.ffi_stream_fail(@ffi.js(error)).cast()
 }
 
 ///|
+/// - **Upstream**: `effect/Stream.fromArray`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#fromArray
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L1100
 pub fn[A, E, R] Stream::from_array(values : Array[A]) -> Stream[A, E, R] {
   let xs : FixedArray[@ffi.Js] = FixedArray::makei(values.length(), fn(i) {
     @ffi.js(values[i])
@@ -28,6 +39,10 @@ pub fn[A, E, R] Stream::from_array(values : Array[A]) -> Stream[A, E, R] {
 
 ///|
 /// A stream of one element, the result of `effect`.
+///
+/// - **Upstream**: `effect/Stream.fromEffect`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#fromEffect
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L358
 pub fn[A, E, R] Stream::from_effect(
   effect : @Effect.Effect[A, E, R],
 ) -> Stream[A, E, R] {
@@ -37,6 +52,10 @@ pub fn[A, E, R] Stream::from_effect(
 ///|
 /// Unfold a state: `step` returns the next element and state, or `None` to
 /// end the stream.
+///
+/// - **Upstream**: `effect/Stream.unfold`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#unfold
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L1527
 pub fn[S, A, E, R] Stream::unfold(
   init : S,
   step : (S) -> @Effect.Effect[(A, S)?, E, R],
@@ -54,6 +73,10 @@ pub fn[S, A, E, R] Stream::unfold(
 
 ///|
 /// The elements offered to `queue`, until the queue is ended.
+///
+/// - **Upstream**: `effect/SubscriptionRef.changes`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/SubscriptionRef#changes
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SubscriptionRef.ts#L166
 pub fn[A, E, R] Stream::from_queue(queue : @State.Queue[A]) -> Stream[A, E, R] {
   @ffi.ffi_stream_from_queue(@ffi.js(queue)).cast()
 }
@@ -94,6 +117,10 @@ extern "js" fn ffi_stream_debounce(
 
 ///|
 /// The elements published to `pubsub` while the stream runs.
+///
+/// - **Upstream**: `effect/Stream.fromPubSub`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#fromPubSub
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L1225
 pub fn[A, E, R] Stream::from_pubsub(
   pubsub : @State.PubSub[A],
 ) -> Stream[A, E, R] {
@@ -102,6 +129,10 @@ pub fn[A, E, R] Stream::from_pubsub(
 
 ///|
 /// The current value of a SubscriptionRef, then every change.
+///
+/// - **Upstream**: `effect/SubscriptionRef.changes`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/SubscriptionRef#changes
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SubscriptionRef.ts#L166
 pub fn[A, E, R] Stream::changes(
   ref_ : @State.SubscriptionRef[A],
 ) -> Stream[A, E, R] {
@@ -109,6 +140,9 @@ pub fn[A, E, R] Stream::changes(
 }
 
 ///|
+/// - **Upstream**: `effect/Stream.map`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#map
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L1769
 pub fn[A, B, E, R] Stream::map(
   self : Stream[A, E, R],
   f : (A) -> B,
@@ -118,6 +152,10 @@ pub fn[A, B, E, R] Stream::map(
 
 ///|
 /// `concurrency=0` is unbounded; the default `1` is sequential.
+///
+/// - **Upstream**: `effect/Stream.mapEffect`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#mapEffect
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L2153
 pub fn[A, B, E, R] Stream::map_effect(
   self : Stream[A, E, R],
   f : (A) -> @Effect.Effect[B, E, R],
@@ -131,6 +169,9 @@ pub fn[A, B, E, R] Stream::map_effect(
 }
 
 ///|
+/// - **Upstream**: `effect/Stream.flatMap`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#flatMap
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L2879
 pub fn[A, B, E, R] Stream::flat_map(
   self : Stream[A, E, R],
   f : (A) -> Stream[B, E, R],
@@ -139,6 +180,9 @@ pub fn[A, B, E, R] Stream::flat_map(
 }
 
 ///|
+/// - **Upstream**: `effect/Stream.mapError`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#mapError
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L9802
 pub fn[A, E, E2, R] Stream::map_error(
   self : Stream[A, E, R],
   f : (E) -> E2,
@@ -147,6 +191,9 @@ pub fn[A, E, E2, R] Stream::map_error(
 }
 
 ///|
+/// - **Upstream**: `effect/Stream.filter`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#filter
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L6346
 pub fn[A, E, R] Stream::filter(
   self : Stream[A, E, R],
   f : (A) -> Bool,
@@ -155,6 +202,9 @@ pub fn[A, E, R] Stream::filter(
 }
 
 ///|
+/// - **Upstream**: `effect/Stream.take`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#take
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L10881
 pub fn[A, E, R] Stream::take(
   self : Stream[A, E, R],
   n : Int32,
@@ -163,6 +213,9 @@ pub fn[A, E, R] Stream::take(
 }
 
 ///|
+/// - **Upstream**: `effect/Stream.concat`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#concat
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L3941
 pub fn[A, E, R] Stream::concat(
   self : Stream[A, E, R],
   that : Stream[A, E, R],
@@ -173,6 +226,10 @@ pub fn[A, E, R] Stream::concat(
 ///|
 /// Run `finalizer` when the stream ends: completion, failure or
 /// interruption of its consumer.
+///
+/// - **Upstream**: `effect/Stream.ensuring`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#ensuring
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L18147
 pub fn[A, E, R] Stream::ensuring(
   self : Stream[A, E, R],
   finalizer : @Effect.Effect[Unit, @Effect.NoError, R],
@@ -181,6 +238,9 @@ pub fn[A, E, R] Stream::ensuring(
 }
 
 ///|
+/// - **Upstream**: `effect/Stream.runCollect`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#runCollect
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L19430
 pub fn[A, E, R] Stream::run_collect(
   self : Stream[A, E, R],
 ) -> @Effect.Effect[Array[A], E, R] {
@@ -191,6 +251,9 @@ pub fn[A, E, R] Stream::run_collect(
 }
 
 ///|
+/// - **Upstream**: `effect/Stream.runForEach`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#runForEach
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L19775
 pub fn[A, E, R] Stream::run_for_each(
   self : Stream[A, E, R],
   f : (A) -> @Effect.Effect[Unit, E, R],
@@ -199,6 +262,9 @@ pub fn[A, E, R] Stream::run_for_each(
 }
 
 ///|
+/// - **Upstream**: `effect/Stream.runFold`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#runFold
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L19519
 pub fn[A, Z, E, R] Stream::run_fold(
   self : Stream[A, E, R],
   init : Z,
@@ -210,6 +276,9 @@ pub fn[A, Z, E, R] Stream::run_fold(
 }
 
 ///|
+/// - **Upstream**: `effect/Stream.run`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#run
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L19343
 pub fn[A, B, E, R] Stream::run(
   self : Stream[A, E, R],
   sink : Sink[B, A, E, R],
@@ -218,6 +287,9 @@ pub fn[A, B, E, R] Stream::run(
 }
 
 ///|
+/// - **Upstream**: `effect/Stream.grouped`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#grouped
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L14681
 pub fn[A, E, R] Stream::grouped(
   self : Stream[A, E, R],
   size : Int32,
@@ -229,6 +301,9 @@ pub fn[A, E, R] Stream::grouped(
 }
 
 ///|
+/// - **Upstream**: `effect/Stream.tap`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#tap
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L2486
 pub fn[A, E, R] Stream::tap(
   self : Stream[A, E, R],
   f : (A) -> @Effect.Effect[Unit, E, R],
@@ -237,6 +312,9 @@ pub fn[A, E, R] Stream::tap(
 }
 
 ///|
+/// - **Upstream**: `effect/Stream.merge`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#merge
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L4136
 pub fn[A, E, R] Stream::merge(
   self : Stream[A, E, R],
   that : Stream[A, E, R],
@@ -245,6 +323,9 @@ pub fn[A, E, R] Stream::merge(
 }
 
 ///|
+/// - **Upstream**: `effect/Stream.debounce`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#debounce
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L14116
 pub fn[A, E, R, D : @Effect.ToDuration] Stream::debounce(
   self : Stream[A, E, R],
   duration : D,
@@ -255,42 +336,68 @@ pub fn[A, E, R, D : @Effect.ToDuration] Stream::debounce(
 
 ///|
 /// Single-element stream (`Stream.succeed`).
+///
+/// - **Upstream**: `effect/Stream.succeed`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#succeed
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L765
 pub fn[A, E, R] Stream::succeed(value : A) -> Stream[A, E, R] {
   ffi_stream_succeed(@ffi.js(value)).cast()
 }
 
 ///|
 /// Construct a stream from `values` (`Stream.make`).
+///
+/// - **Upstream**: `effect/Stream.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L784
 pub fn[A, E, R] Stream::make(values : Array[A]) -> Stream[A, E, R] {
   Stream::from_array(values)
 }
 
 ///|
 /// Single-element stream evaluated lazily on each run (`Stream.sync`).
+///
+/// - **Upstream**: `effect/Stream.sync`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#sync
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L805
 pub fn[A, E, R] Stream::sync(f : () -> A) -> Stream[A, E, R] {
   ffi_stream_sync(fn() { @ffi.js(f()) }).cast()
 }
 
 ///|
 /// Construct a stream from a MoonBit `Iter[A]`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Stream`.
 pub fn[A, E, R] Stream::from_iter(iter : Iter[A]) -> Stream[A, E, R] {
   Stream::from_array(iter.collect())
 }
 
 ///|
 /// Inclusive integer range `[start, end]` (`Stream.range`). Empty if `start > end`.
+///
+/// - **Upstream**: `effect/Stream.range`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#range
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L1647
 pub fn[E, R] Stream::range(start : Int32, end : Int32) -> Stream[Int32, E, R] {
   ffi_stream_range(start, end).cast()
 }
 
 ///|
 /// Infinite stream `init, next(init), next(next(init)), ...` (`Stream.iterate`).
+///
+/// - **Upstream**: `effect/Stream.iterate`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#iterate
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L1618
 pub fn[A, E, R] Stream::iterate(init : A, next : (A) -> A) -> Stream[A, E, R] {
   ffi_stream_iterate(@ffi.js(init), fn(a) { @ffi.js(next(a.cast())) }).cast()
 }
 
 ///|
 /// Repeat `eff` indefinitely as a stream (`Stream.fromEffectRepeat`).
+///
+/// - **Upstream**: `effect/Stream.fromEffectRepeat`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#fromEffectRepeat
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L478
 pub fn[A, E, R] Stream::repeat_effect(
   eff : @Effect.Effect[A, E, R],
 ) -> Stream[A, E, R] {
@@ -299,6 +406,10 @@ pub fn[A, E, R] Stream::repeat_effect(
 
 ///|
 /// Emit `()` immediately and then every `interval` (`Stream.tick`).
+///
+/// - **Upstream**: `effect/Stream.tick`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#tick
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L538
 pub fn[E, R, D : @Effect.ToDuration] Stream::tick(
   interval : D,
 ) -> Stream[Unit, E, R] {
@@ -308,6 +419,10 @@ pub fn[E, R, D : @Effect.ToDuration] Stream::tick(
 
 ///|
 /// Skip the first `n` elements (`Stream.drop`).
+///
+/// - **Upstream**: `effect/Stream.drop`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#drop
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L11798
 pub fn[A, E, R] Stream::drop(
   self : Stream[A, E, R],
   n : Int32,
@@ -317,6 +432,10 @@ pub fn[A, E, R] Stream::drop(
 
 ///|
 /// Emit elements while `pred` holds, then stop (`Stream.takeWhile`).
+///
+/// - **Upstream**: `effect/Stream.takeWhile`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#takeWhile
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L11447
 pub fn[A, E, R] Stream::take_while(
   self : Stream[A, E, R],
   pred : (A) -> Bool,
@@ -326,6 +445,10 @@ pub fn[A, E, R] Stream::take_while(
 
 ///|
 /// Drop leading elements satisfying `pred`, then emit the rest (`Stream.dropWhile`).
+///
+/// - **Upstream**: `effect/Stream.dropWhile`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#dropWhile
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L12085
 pub fn[A, E, R] Stream::drop_while(
   self : Stream[A, E, R],
   pred : (A) -> Bool,
@@ -335,6 +458,10 @@ pub fn[A, E, R] Stream::drop_while(
 
 ///|
 /// Filter and transform elements in one pass (`Stream.filterMap`).
+///
+/// - **Upstream**: `effect/Result.succeed`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Result#succeed
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Result.ts#L288
 pub fn[A, B, E, R] Stream::filter_map(
   self : Stream[A, E, R],
   f : (A) -> B?,
@@ -349,6 +476,10 @@ pub fn[A, B, E, R] Stream::filter_map(
 
 ///|
 /// Running fold emitting `init` followed by every intermediate state (`Stream.scan`).
+///
+/// - **Upstream**: `effect/Stream.scan`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#scan
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L13939
 pub fn[A, S, E, R] Stream::scan(
   self : Stream[A, E, R],
   init : S,
@@ -361,6 +492,10 @@ pub fn[A, S, E, R] Stream::scan(
 
 ///|
 /// Point-wise zip of two streams, ending when either ends (`Stream.zip`).
+///
+/// - **Upstream**: `effect/Stream.zip`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#zip
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L5339
 pub fn[A, B, E, R] Stream::zip(
   self : Stream[A, E, R],
   other : Stream[B, E, R],
@@ -374,6 +509,10 @@ pub fn[A, B, E, R] Stream::zip(
 
 ///|
 /// Point-wise zip with a combiner `f`, ending when either stream ends (`Stream.zipWith`).
+///
+/// - **Upstream**: `effect/Stream.zipWith`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#zipWith
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L5062
 pub fn[A, B, C, E, R] Stream::zip_with(
   self : Stream[A, E, R],
   other : Stream[B, E, R],
@@ -386,6 +525,10 @@ pub fn[A, B, C, E, R] Stream::zip_with(
 
 ///|
 /// Emit `prefix` elements before `self` (`Stream.prepend`).
+///
+/// - **Upstream**: `effect/Stream.prepend`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#prepend
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L4052
 pub fn[A, E, R] Stream::prepend(
   self : Stream[A, E, R],
   prefix : Array[A],
@@ -398,6 +541,10 @@ pub fn[A, E, R] Stream::prepend(
 
 ///|
 /// Insert `separator` between consecutive elements (`Stream.intersperse`).
+///
+/// - **Upstream**: `effect/Stream.intersperse`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#intersperse
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L17022
 pub fn[A, E, R] Stream::intersperse(
   self : Stream[A, E, R],
   separator : A,
@@ -407,6 +554,10 @@ pub fn[A, E, R] Stream::intersperse(
 
 ///|
 /// Batch elements into arrays of up to `max_size` or within `window` (`Stream.groupedWithin`).
+///
+/// - **Upstream**: `effect/Stream.groupedWithin`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#groupedWithin
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L14777
 pub fn[A, E, R, D : @Effect.ToDuration] Stream::grouped_within(
   self : Stream[A, E, R],
   max_size : Int32,
@@ -424,6 +575,10 @@ pub fn[A, E, R, D : @Effect.ToDuration] Stream::grouped_within(
 
 ///|
 /// Recover from a typed failure by switching to `handler(err)` (`Stream.catch`).
+///
+/// - **Upstream**: `effect/Stream.catch`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#catch
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts
 pub fn[A, E, E2, R] Stream::catch_(
   self : Stream[A, E, R],
   handler : (E) -> Stream[A, E2, R],
@@ -433,6 +588,8 @@ pub fn[A, E, E2, R] Stream::catch_(
 
 ///|
 /// Switch to `fallback()` on any typed failure.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Stream`.
 pub fn[A, E, E2, R] Stream::or_else(
   self : Stream[A, E, R],
   fallback : () -> Stream[A, E2, R],
@@ -442,6 +599,10 @@ pub fn[A, E, E2, R] Stream::or_else(
 
 ///|
 /// Recover from any typed failure by emitting `fallback()` (`Stream.orElseSucceed`).
+///
+/// - **Upstream**: `effect/Stream.orElseSucceed`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#orElseSucceed
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L10185
 pub fn[A, E, E2, R] Stream::or_else_succeed(
   self : Stream[A, E, R],
   fallback : () -> A,
@@ -451,6 +612,10 @@ pub fn[A, E, E2, R] Stream::or_else_succeed(
 
 ///|
 /// Observe typed failures without recovering (`Stream.tapError`).
+///
+/// - **Upstream**: `effect/Stream.tapError`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#tapError
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L7969
 pub fn[A, E, R] Stream::tap_error(
   self : Stream[A, E, R],
   f : (E) -> @Effect.Effect[Unit, E, R],
@@ -460,6 +625,10 @@ pub fn[A, E, R] Stream::tap_error(
 
 ///|
 /// Expose the underlying chunks of `self` as `Array[A]` elements (`Stream.chunks`).
+///
+/// - **Upstream**: `effect/Stream.chunks`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#chunks
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L12473
 pub fn[A, E, R] Stream::chunks(
   self : Stream[A, E, R],
 ) -> Stream[Array[A], E, R] {
@@ -471,6 +640,10 @@ pub fn[A, E, R] Stream::chunks(
 
 ///|
 /// Split an arbitrary string chunk stream on `\n` / `\r\n` boundaries (`Stream.splitLines`).
+///
+/// - **Upstream**: `effect/Stream.splitLines`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#splitLines
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L16995
 pub fn[E, R] Stream::split_lines(
   self : Stream[String, E, R],
 ) -> Stream[String, E, R] {
@@ -479,6 +652,10 @@ pub fn[E, R] Stream::split_lines(
 
 ///|
 /// Concatenate all string chunks into a single `String` (`Stream.mkString`).
+///
+/// - **Upstream**: `effect/Stream.mkString`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#mkString
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L20115
 pub fn[E, R] Stream::mk_string(
   self : Stream[String, E, R],
 ) -> @Effect.Effect[String, E, R] {
@@ -487,6 +664,10 @@ pub fn[E, R] Stream::mk_string(
 
 ///|
 /// Streaming UTF-8 decoder (`Stream.decodeText`), safe across multi-byte chunk boundaries.
+///
+/// - **Upstream**: `effect/Stream.decodeText`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#decodeText
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L16923
 pub fn[E, R] Stream::decode_utf8(
   self : Stream[Bytes, E, R],
 ) -> Stream[String, E, R] {
@@ -495,6 +676,10 @@ pub fn[E, R] Stream::decode_utf8(
 
 ///|
 /// Streaming UTF-8 encoder (`Stream.encodeText`).
+///
+/// - **Upstream**: `effect/Stream.encodeText`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#encodeText
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L16969
 pub fn[E, R] Stream::encode_utf8(
   self : Stream[String, E, R],
 ) -> Stream[Bytes, E, R] {
@@ -503,6 +688,10 @@ pub fn[E, R] Stream::encode_utf8(
 
 ///|
 /// Run `self` for its first element, or `None` if empty (`Stream.runHead`).
+///
+/// - **Upstream**: `effect/Stream.runHead`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#runHead
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L19721
 pub fn[A, E, R] Stream::run_head(
   self : Stream[A, E, R],
 ) -> @Effect.Effect[A?, E, R] {
@@ -518,6 +707,10 @@ pub fn[A, E, R] Stream::run_head(
 
 ///|
 /// Run `self` for its last element, or `None` if empty (`Stream.runLast`).
+///
+/// - **Upstream**: `effect/Stream.runLast`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#runLast
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L19749
 pub fn[A, E, R] Stream::run_last(
   self : Stream[A, E, R],
 ) -> @Effect.Effect[A?, E, R] {
@@ -533,6 +726,10 @@ pub fn[A, E, R] Stream::run_last(
 
 ///|
 /// Count all elements emitted by `self` (`Stream.runCount`).
+///
+/// - **Upstream**: `effect/Stream.runCount`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#runCount
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L19464
 pub fn[A, E, R] Stream::run_count(
   self : Stream[A, E, R],
 ) -> @Effect.Effect[Int32, E, R] {
@@ -543,6 +740,10 @@ pub fn[A, E, R] Stream::run_count(
 
 ///|
 /// Sum all `Int32` elements emitted by `self` (`Stream.runSum`).
+///
+/// - **Upstream**: `effect/Stream.runSum`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#runSum
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L19487
 pub fn[E, R] Stream::run_sum_int(
   self : Stream[Int32, E, R],
 ) -> @Effect.Effect[Int32, E, R] {
@@ -553,6 +754,10 @@ pub fn[E, R] Stream::run_sum_int(
 
 ///|
 /// Pipe every element of `self` into `queue` and end `queue` on completion (`Stream.runIntoQueue`).
+///
+/// - **Upstream**: `effect/Stream.runIntoQueue`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#runIntoQueue
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L21277
 pub fn[A, E, R] Stream::run_into_queue(
   self : Stream[A, E, R],
   queue : @State.Queue[A],
@@ -563,6 +768,9 @@ pub fn[A, E, R] Stream::run_into_queue(
 }
 
 ///|
+/// - **Upstream**: `effect/Stream.runDrain`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#runDrain
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L20058
 pub fn[A, E, R] Stream::run_drain(
   self : Stream[A, E, R],
 ) -> @Effect.Effect[Unit, E, R] {
@@ -586,6 +794,10 @@ pub fn[A, E, R] Stream::run_drain(
 /// it, also by interruption, finalizes the stream. Effect's own `Pull`
 /// signals the end with a `Cause.Done` in the failure channel; it is
 /// turned into `None` here, because typed as an `E` it would be mis-cast.
+///
+/// - **Upstream**: `effect/Stream.toPull`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#toPull
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L20090
 pub fn[A, E, R : @Effect.HasScope] Stream::to_pull(
   self : Stream[A, E, R],
 ) -> @Effect.Effect[@Effect.Effect[FixedArray[A]?, E, R], E, R] {

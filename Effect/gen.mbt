@@ -50,6 +50,10 @@ fn[E, R] Gen::driver(self : Gen[E, R]) -> Driver = "%identity"
 /// is simply never resumed: use `ensuring` / `on_interrupt` for cleanup,
 /// not `defer`. Only `g.bind` may suspend the body; awaiting a
 /// `moonbitlang/async` operation here is a defect (use `from_async`).
+///
+/// - **Upstream**: `effect/Effect.gen`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#gen
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L2258
 pub fn[A, E : Error, R] gen(
   body : async (Gen[E, R]) -> A raise E,
 ) -> Effect[A, E, R] {
@@ -99,6 +103,10 @@ fn Driver::next(self : Driver) -> @ffi.Js {
 
 ///|
 /// Run `effect` and return its value; a typed failure is raised.
+///
+/// - **Upstream**: `effect/Effect.bind`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#bind
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L2142
 #alias("_[_]")
 pub async fn[A, E : Error, R] Gen::bind(
   self : Gen[E, R],
@@ -110,6 +118,8 @@ pub async fn[A, E : Error, R] Gen::bind(
 ///|
 /// `bind` with the error adapted on the spot:
 /// `g.bind_map(repo.find(id), fn(e) { Repo(e) })`.
+///
+/// - **Extension**: MoonBit direct-style capability / binding helper (`do` / `gen` / `bind`).
 pub async fn[A, E : Error, E2, R] Gen::bind_map(
   self : Gen[E, R],
   effect : Effect[A, E2, R],
@@ -121,6 +131,8 @@ pub async fn[A, E : Error, E2, R] Gen::bind_map(
 ///|
 /// `bind` for an effect that cannot fail (`Effect[A, NoError, R]`): it
 /// never raises, whatever the error type of the block.
+///
+/// - **Extension**: MoonBit direct-style capability / binding helper (`do` / `gen` / `bind`).
 pub async fn[A, E, R] Gen::bind_ok(
   self : Gen[E, R],
   effect : Effect[A, NoError, R],
@@ -135,6 +147,8 @@ pub async fn[A, E, R] Gen::bind_ok(
 /// `bind` for an effect whose error type `E2` differs from the block's:
 /// handle it on the spot (`try g.bind_other(e) catch { ... }`) or let it
 /// widen a block whose error type is `Error`.
+///
+/// - **Extension**: MoonBit direct-style capability / binding helper (`do` / `gen` / `bind`).
 pub async fn[A, E, E2 : Error, R] Gen::bind_other(
   self : Gen[E, R],
   effect : Effect[A, E2, R],
@@ -149,6 +163,8 @@ pub async fn[A, E, E2 : Error, R] Gen::bind_other(
 ///|
 /// Bind any `Effect[A, E2, R]` (`E2 : Error`) inside a `Gen[Error, R]` block
 /// without writing `bind_map(e, fn(err) -> Error { err })`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub async fn[A, E2 : Error, R] Gen::widen(
   self : Gen[Error, R],
   effect : Effect[A, E2, R],
@@ -158,6 +174,8 @@ pub async fn[A, E2 : Error, R] Gen::widen(
 
 ///|
 /// Run a synchronous `raise E2` computation inside `gen`, mapping its error to `E`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, E : Error, E2 : Error, R] Gen::try_sync(
   self : Gen[E, R],
   f : () -> A raise E2,
@@ -175,6 +193,8 @@ fn[E2 : Error] widen_error(e : E2) -> Error = "%identity"
 ///|
 /// Run a synchronous `raise E2` computation inside a `Gen[Error, R]` block,
 /// widening `E2` to `Error` automatically.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, E2 : Error, R] Gen::try_widen(
   self : Gen[Error, R],
   f : () -> A raise E2,
@@ -187,6 +207,8 @@ pub fn[A, E2 : Error, R] Gen::try_widen(
 
 ///|
 /// Unwrap a `Result[A, E]` inside `gen`, raising `E` on `Err`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, E : Error, R] Gen::unwrap_result(
   self : Gen[E, R],
   res : Result[A, E],
@@ -200,6 +222,8 @@ pub fn[A, E : Error, R] Gen::unwrap_result(
 
 ///|
 /// Unwrap an `A?` inside `gen`, raising `on_none()` on `None`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub fn[A, E : Error, R] Gen::unwrap_option(
   self : Gen[E, R],
   opt : A?,
@@ -215,6 +239,10 @@ pub fn[A, E : Error, R] Gen::unwrap_option(
 ///|
 /// Postfix counterpart of `g.bind(self)`:
 /// `client.execute(q, x).timeout("5 seconds").bind(g)`.
+///
+/// - **Upstream**: `effect/Effect.bind`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#bind
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L2142
 pub async fn[A, E : Error, R] Effect::bind(
   self : Effect[A, E, R],
   g : Gen[E, R],
@@ -225,6 +253,8 @@ pub async fn[A, E : Error, R] Effect::bind(
 ///|
 /// Postfix counterpart of `g.bind_other(self)` for heterogeneous local `catch`
 /// (`eff.bind_other(g) catch { MyErr(..) => ... }`) or open `Error` blocks.
+///
+/// - **Extension**: MoonBit direct-style capability / binding helper (`do` / `gen` / `bind`).
 pub async fn[A, E, E2 : Error, R] Effect::bind_other(
   self : Effect[A, E2, R],
   g : Gen[E, R],
@@ -234,6 +264,8 @@ pub async fn[A, E, E2 : Error, R] Effect::bind_other(
 
 ///|
 /// Postfix counterpart of `g.bind_ok(self)` for infallible `NoError` effects (`noraise`).
+///
+/// - **Extension**: MoonBit direct-style capability / binding helper (`do` / `gen` / `bind`).
 pub async fn[A, E, R] Effect::bind_ok(
   self : Effect[A, NoError, R],
   g : Gen[E, R],
@@ -243,6 +275,8 @@ pub async fn[A, E, R] Effect::bind_ok(
 
 ///|
 /// Postfix counterpart of `g.bind_map(self, f)`, adapting error `E2 -> E` on the spot.
+///
+/// - **Extension**: MoonBit direct-style capability / binding helper (`do` / `gen` / `bind`).
 pub async fn[A, E : Error, E2, R] Effect::bind_map(
   self : Effect[A, E2, R],
   g : Gen[E, R],
@@ -253,6 +287,8 @@ pub async fn[A, E : Error, E2, R] Effect::bind_map(
 
 ///|
 /// Optional subscript/yield alias (`self[g]` / `self.yield_(g)`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 #alias("_[_]")
 pub async fn[A, E : Error, R] Effect::yield_(
   self : Effect[A, E, R],
@@ -263,6 +299,8 @@ pub async fn[A, E : Error, R] Effect::yield_(
 
 ///|
 /// Free-function pipeline helper (`eff |> @Effect.yield_in(g)`).
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
 pub async fn[A, E : Error, R] yield_in(
   effect : Effect[A, E, R],
   g : Gen[E, R],
