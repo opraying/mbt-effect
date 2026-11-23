@@ -1,0 +1,9 @@
+// Binding package AtomVue generated from tsrs semantic IR.
+
+import {
+  "opraying/effect/Atom",
+  "opraying/effect/Effect",
+  "opraying/effect/internal/ffi",
+}
+
+supported_targets = "js"
