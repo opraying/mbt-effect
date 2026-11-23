@@ -1,0 +1,18 @@
+// Testing: Schema-driven property-based testing (Arbitrary), deterministic
+// TestConsole capture, and DevTools telemetry layers (effect/Arbitrary,
+// effect/testing/TestConsole, effect/devtools/DevTools).
+
+import {
+  "opraying/effect/internal/ffi",
+  "opraying/effect/Effect",
+  "opraying/effect/Schema",
+  "opraying/effect/Socket",
+}
+
+supported_targets = "js"
+
+import {
+  "moonbitlang/async",
+  "opraying/effect/Async",
+  "opraying/effect/Observe",
+} for "test"

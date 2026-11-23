@@ -1,0 +1,18 @@
+// GraphQL: Schema-backed GraphQL operations, groups, batched resolvers, and
+// typed clients & test layers (effect/graphql/*).
+
+import {
+  "opraying/effect/internal/ffi",
+  "opraying/effect/Effect",
+  "opraying/effect/Schema",
+  "opraying/effect/Stream",
+  "opraying/effect/Http",
+  "opraying/effect/Socket",
+}
+
+supported_targets = "js"
+
+import {
+  "moonbitlang/async",
+  "opraying/effect/Async",
+} for "test"
