@@ -17,6 +17,11 @@ pub(open) trait HasEventLog {
 }
 
 ///|
+pub impl HasEventLog for @Effect.Provided[EventLog] with fn event_log_cap(self) {
+  self
+}
+
+///|
 pub fn[E, R : HasEventLog] event_log() -> @Effect.Effect[EventLog, E, R] {
   @Effect.service(HasEventLog::event_log_cap)
 }
@@ -37,6 +42,13 @@ pub extend EventJournal with @Effect.ServiceTag::{service_id}
 ///|
 pub(open) trait HasEventJournal {
   fn event_journal_cap(Self) -> @Effect.Provided[EventJournal]
+}
+
+///|
+pub impl HasEventJournal for @Effect.Provided[EventJournal] with fn event_journal_cap(
+  self,
+) {
+  self
 }
 
 ///|

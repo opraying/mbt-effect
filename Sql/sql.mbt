@@ -44,9 +44,16 @@ pub impl Show for SqlErrorKind with fn output(self, logger) {
 pub extend SqlErrorKind with Show::{to_string, output}
 
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) suberror SqlError {
   SqlError(kind~ : SqlErrorKind, message~ : String)
 }
+
+///|
+pub extend SqlError with Eq::{equal, not_equal}
+
+///|
+pub extend SqlError with @debug.Debug::{to_repr}
 
 ///|
 pub impl Show for SqlError with fn output(self, logger) {
@@ -102,6 +109,7 @@ pub(all) enum SqlParam {
   Null
   Text(String)
   Int(Int32)
+  BigInt(Int64)
   Float(Double)
   Bool(Bool)
   Blob(Bytes)
@@ -114,11 +122,121 @@ pub extend SqlParam with Eq::{equal, not_equal}
 pub extend SqlParam with Debug::{to_repr}
 
 ///|
+pub impl Show for SqlParam with fn output(self, logger) {
+  match self {
+    Null => logger.write_string("Null")
+    Text(s) => {
+      logger.write_string("Text(")
+      Show::output(s, logger)
+      logger.write_string(")")
+    }
+    Int(n) => logger.write_string("Int(\{n})")
+    BigInt(n) => logger.write_string("BigInt(\{n})")
+    Float(d) => logger.write_string("Float(\{d})")
+    Bool(b) => logger.write_string("Bool(\{b})")
+    Blob(b) => {
+      logger.write_string("Blob(")
+      Show::output(b, logger)
+      logger.write_string(")")
+    }
+  }
+}
+
+///|
+pub extend SqlParam with Show::{to_string, output}
+
+///|
+/// Convert values into `SqlParam` for heterogeneous SQL parameter arrays.
+pub(open) trait ToSqlParam {
+  fn to_sql_param(Self) -> SqlParam
+}
+
+///|
+pub impl ToSqlParam for SqlParam with fn to_sql_param(self) {
+  self
+}
+
+///|
+pub extend SqlParam with ToSqlParam::{to_sql_param}
+
+///|
+pub impl ToSqlParam for Int32 with fn to_sql_param(self) {
+  Int(self)
+}
+
+///|
+pub impl ToSqlParam for Int64 with fn to_sql_param(self) {
+  BigInt(self)
+}
+
+///|
+pub impl ToSqlParam for Double with fn to_sql_param(self) {
+  Float(self)
+}
+
+///|
+pub impl ToSqlParam for Bool with fn to_sql_param(self) {
+  Bool(self)
+}
+
+///|
+pub impl ToSqlParam for String with fn to_sql_param(self) {
+  Text(self)
+}
+
+///|
+pub impl ToSqlParam for Bytes with fn to_sql_param(self) {
+  Blob(self)
+}
+
+///|
+pub impl[T : ToSqlParam] ToSqlParam for T? with fn to_sql_param(self) {
+  match self {
+    Some(v) => v.to_sql_param()
+    None => Null
+  }
+}
+
+///|
+fn parse_sql_i64(s : String) -> Int64 {
+  let len = s.length()
+  if len == 0 {
+    return 0L
+  }
+  let mut neg = false
+  let mut idx = 0
+  if s.code_unit_at(0) == '-' {
+    neg = true
+    idx = 1
+  } else if s.code_unit_at(0) == '+' {
+    idx = 1
+  }
+  let mut acc : UInt64 = 0UL
+  while idx < len {
+    let ch = s.code_unit_at(idx)
+    if ch >= '0' && ch <= '9' {
+      acc = acc * 10UL + (ch.to_int() - '0'.to_int()).to_uint64()
+    }
+    idx += 1
+  }
+  if neg {
+    if acc == 9223372036854775808UL {
+      -9223372036854775808L
+    } else {
+      -acc.reinterpret_as_int64()
+    }
+  } else {
+    acc.reinterpret_as_int64()
+  }
+}
+
+///|
 fn SqlParam::to_js(self : SqlParam) -> @ffi.Js {
   match self {
     Null => ffi_sql_null()
     Text(s) => @ffi.js(s)
     Int(n) => @ffi.js(n)
+    BigInt(n) => ffi_str_to_bigint(n.to_string())
     Float(d) => @ffi.js(d)
     Bool(b) => @ffi.js(b)
     Blob(b) => @ffi.js(b)
@@ -136,6 +254,7 @@ fn SqlParam::from_js(v : @ffi.Js) -> SqlParam {
     }
     3 => Float(v.cast())
     4 => Bool(v.cast())
+    6 => BigInt(parse_sql_i64(ffi_bigint_to_str(v)))
     _ => Blob(v.cast())
   }
 }
@@ -196,6 +315,58 @@ pub fn Row::opt_int(self : Row, column : String) -> Int32? {
   }
 }
 
+///|
+pub fn Row::bytes(self : Row, column : String) -> Bytes {
+  @ffi.ffi_get(@ffi.js(self), column).cast()
+}
+
+///|
+pub fn Row::opt_bytes(self : Row, column : String) -> Bytes? {
+  let v = @ffi.ffi_get(@ffi.js(self), column)
+  if ffi_is_null_or_undef(v) {
+    None
+  } else {
+    Some(v.cast())
+  }
+}
+
+///|
+pub fn Row::opt_double(self : Row, column : String) -> Double? {
+  let v = @ffi.ffi_get(@ffi.js(self), column)
+  if ffi_is_null_or_undef(v) {
+    None
+  } else {
+    Some(v.cast())
+  }
+}
+
+///|
+pub fn Row::opt_bool(self : Row, column : String) -> Bool? {
+  let v = @ffi.ffi_get(@ffi.js(self), column)
+  if ffi_is_null_or_undef(v) {
+    None
+  } else {
+    Some(v.cast())
+  }
+}
+
+///|
+pub fn Row::has(self : Row, col : String) -> Bool {
+  ffi_row_has(@ffi.js(self), col)
+}
+
+///|
+pub fn Row::keys(self : Row) -> Array[String] {
+  Array::from_fixed_array(ffi_row_keys(@ffi.js(self)))
+}
+
+///|
+/// Index a column value as a `SqlParam` (`row["title"]`), returning `Null` when absent.
+#alias("_[_]")
+pub fn Row::get(self : Row, col : String) -> SqlParam {
+  SqlParam::from_js(@ffi.ffi_get(@ffi.js(self), col))
+}
+
 // ---- SqlClient Service ----------------------------------------------------------
 
 ///|
@@ -213,6 +384,13 @@ pub extend SqlClient with @Effect.ServiceTag::{service_id}
 ///|
 pub(open) trait HasSqlClient {
   fn sql_client_cap(Self) -> @Effect.Provided[SqlClient]
+}
+
+///|
+pub impl HasSqlClient for @Effect.Provided[SqlClient] with fn sql_client_cap(
+  self,
+) {
+  self
 }
 
 ///|
@@ -278,6 +456,36 @@ pub fn[R] SqlClient::stream(
   @Stream.unsafe_from_js(
     @ffi.ffi_stream_map_error(ffi_stmt_stream(stmt), decode_sql_error),
   )
+}
+
+///|
+/// Execute a parameterized SQL query using heterogeneous `ToSqlParam` values.
+pub fn[R] SqlClient::query_with(
+  self : SqlClient,
+  sql : String,
+  params : Array[&ToSqlParam],
+) -> @Effect.Effect[Array[Row], SqlError, R] {
+  self.query(sql, params=params.map(fn(p) { p.to_sql_param() }))
+}
+
+///|
+/// Execute a parameterized SQL statement using heterogeneous `ToSqlParam` values.
+pub fn[R] SqlClient::execute_with(
+  self : SqlClient,
+  sql : String,
+  params : Array[&ToSqlParam],
+) -> @Effect.Effect[Unit, SqlError, R] {
+  self.execute(sql, params=params.map(fn(p) { p.to_sql_param() }))
+}
+
+///|
+/// Stream rows from a parameterized SQL query using heterogeneous `ToSqlParam` values.
+pub fn[R] SqlClient::stream_with(
+  self : SqlClient,
+  sql : String,
+  params : Array[&ToSqlParam],
+) -> @Stream.Stream[Row, SqlError, R] {
+  self.stream(sql, params=params.map(fn(p) { p.to_sql_param() }))
 }
 
 ///|

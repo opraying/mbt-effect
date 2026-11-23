@@ -83,8 +83,33 @@ pub fn hex_decode(hex : String) -> Bytes raise EncodingError {
 // ---- Structured Config Formats (Toml, Yaml) -------------------------------------
 
 ///|
+fn[T, Enc] decode_unknown_sync_as_encoding_error(
+  raw : @Schema.Unknown,
+  schema : @Schema.Schema[T, Enc],
+) -> T raise EncodingError {
+  try schema.decode_unknown_sync(raw) catch {
+    @Schema.SchemaError(message~) => raise EncodingError(message~)
+  } noraise {
+    val => val
+  }
+}
+
+///|
 pub fn parse_toml(text : String) -> @Schema.Unknown raise EncodingError {
   decode_effect_result(ffi_toml_parse(text))
+}
+
+///|
+pub fn parse_toml_json(text : String) -> Json raise EncodingError {
+  @Schema.js_to_json(@ffi.js(parse_toml(text)))
+}
+
+///|
+pub fn[T, Enc] decode_toml_sync(
+  text : String,
+  schema : @Schema.Schema[T, Enc],
+) -> T raise EncodingError {
+  decode_unknown_sync_as_encoding_error(parse_toml(text), schema)
 }
 
 ///|
@@ -115,6 +140,19 @@ pub fn parse_yaml(text : String) -> @Schema.Unknown raise EncodingError {
 }
 
 ///|
+pub fn parse_yaml_json(text : String) -> Json raise EncodingError {
+  @Schema.js_to_json(@ffi.js(parse_yaml(text)))
+}
+
+///|
+pub fn[T, Enc] decode_yaml_sync(
+  text : String,
+  schema : @Schema.Schema[T, Enc],
+) -> T raise EncodingError {
+  decode_unknown_sync_as_encoding_error(parse_yaml(text), schema)
+}
+
+///|
 pub fn[T, Enc, R] decode_yaml(
   text : String,
   schema : @Schema.Schema[T, Enc],
@@ -142,6 +180,19 @@ pub fn parse_ini(text : String) -> @Schema.Unknown raise EncodingError {
 }
 
 ///|
+pub fn parse_ini_json(text : String) -> Json raise EncodingError {
+  @Schema.js_to_json(@ffi.js(parse_ini(text)))
+}
+
+///|
+pub fn[T, Enc] decode_ini_sync(
+  text : String,
+  schema : @Schema.Schema[T, Enc],
+) -> T raise EncodingError {
+  decode_unknown_sync_as_encoding_error(parse_ini(text), schema)
+}
+
+///|
 pub fn[T, Enc, R] decode_ini(
   text : String,
   schema : @Schema.Schema[T, Enc],
@@ -162,6 +213,19 @@ pub fn parse_json5(text : String) -> @Schema.Unknown raise EncodingError {
 }
 
 ///|
+pub fn parse_json5_json(text : String) -> Json raise EncodingError {
+  @Schema.js_to_json(@ffi.js(parse_json5(text)))
+}
+
+///|
+pub fn[T, Enc] decode_json5_sync(
+  text : String,
+  schema : @Schema.Schema[T, Enc],
+) -> T raise EncodingError {
+  decode_unknown_sync_as_encoding_error(parse_json5(text), schema)
+}
+
+///|
 pub fn[T, Enc, R] decode_json5(
   text : String,
   schema : @Schema.Schema[T, Enc],
@@ -179,6 +243,19 @@ pub fn[T, Enc, R] decode_json5(
 ///|
 pub fn parse_jsonc(text : String) -> @Schema.Unknown raise EncodingError {
   decode_effect_result(ffi_jsonc_parse(text))
+}
+
+///|
+pub fn parse_jsonc_json(text : String) -> Json raise EncodingError {
+  @Schema.js_to_json(@ffi.js(parse_jsonc(text)))
+}
+
+///|
+pub fn[T, Enc] decode_jsonc_sync(
+  text : String,
+  schema : @Schema.Schema[T, Enc],
+) -> T raise EncodingError {
+  decode_unknown_sync_as_encoding_error(parse_jsonc(text), schema)
 }
 
 ///|

@@ -62,3 +62,78 @@ async test "Sql: SqlClient parameterized queries, transactions + rollback, and S
     "ROLLBACK",
   ])
 }
+
+///|
+async test "Sql: ToSqlParam query_with/execute_with/stream_with, Row indexing, and Provided[SqlClient]" {
+  let captured_params : Array[Array[@Sql.SqlParam]] = []
+  let raw_layer = @Sql.SqlClient::mock_layer_async(fn(_sql, params) {
+    captured_params.push(params)
+    Ok([
+      @Sql.Row::from_map({
+        "id": @Sql.Int(7),
+        "title": @Sql.Text("moonbit"),
+        "score": @Sql.Float(9.5),
+        "active": @Sql.Bool(true),
+        "payload": @Sql.Blob(b"\xca\xfe"),
+        "big": @Sql.BigInt(9007199254740993L),
+        "empty": @Sql.Null,
+      }),
+    ])
+  })
+
+  let opt_note : String? = Some("hello")
+  let opt_missing : Int32? = None
+  let prog : @Effect.Effect[
+    Array[@Sql.Row],
+    @Sql.SqlError,
+    @Effect.Provided[@Sql.SqlClient],
+  ] = @Effect.gen(g => {
+    let sql = g.bind(@Sql.sql_client())
+    g.bind(
+      sql.execute_with("INSERT INTO items VALUES (?, ?, ?, ?, ?, ?, ?)", [
+        7, 9007199254740993L, 9.5, true, "moonbit", b"\xca\xfe", opt_missing,
+      ]),
+    )
+    let _streamed = g.bind(
+      sql
+      .stream_with("SELECT * FROM items WHERE note = ?", [opt_note])
+      .run_collect(),
+    )
+    g.bind(
+      sql.query_with("SELECT * FROM items WHERE id = ? AND note = ?", [
+        7, opt_note,
+      ]),
+    )
+  })
+
+  let rows = prog.provide_layer(raw_layer) |> @Async.wait
+  let row = rows[0]
+  assert_eq(row["title"], @Sql.Text("moonbit"))
+  assert_eq(row["big"], @Sql.BigInt(9007199254740993L))
+  assert_eq(row["missing_col"], @Sql.Null)
+  assert_eq(row.bytes("payload"), b"\xca\xfe")
+  assert_eq(row.opt_bytes("payload"), Some(b"\xca\xfe"))
+  assert_eq(row.opt_bytes("empty"), None)
+  assert_eq(row.opt_double("score"), Some(9.5))
+  assert_eq(row.opt_double("empty"), None)
+  assert_eq(row.opt_bool("active"), Some(true))
+  assert_eq(row.opt_bool("empty"), None)
+  assert_eq(row.has("title"), true)
+  assert_eq(row.has("missing_col"), false)
+  assert_true(row.keys().contains("payload"))
+
+  assert_eq(captured_params[0], [
+    @Sql.Int(7),
+    @Sql.BigInt(9007199254740993L),
+    @Sql.Float(9.5),
+    @Sql.Bool(true),
+    @Sql.Text("moonbit"),
+    @Sql.Blob(b"\xca\xfe"),
+    @Sql.Null,
+  ])
+  assert_eq(@Sql.SqlParam::Int(42).to_string(), "Int(42)")
+  assert_eq(
+    @Sql.SqlError(kind=@Sql.Syntax, message="bad sql"),
+    @Sql.SqlError(kind=@Sql.Syntax, message="bad sql"),
+  )
+}

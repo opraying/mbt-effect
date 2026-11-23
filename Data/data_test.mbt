@@ -54,6 +54,21 @@ test "Data: JsonPatch diff, json serialization, apply, and Schema roundtrip" {
   let spatch : @Data.JsonPatch = @Data.JsonPatch::diff_schema(schema, d1, d2).run_sync()
   let d2_out : Doc = spatch.apply_schema(schema, d1).run_sync()
   assert_eq(d2_out, d2)
+
+  // Native MoonBit Json methods on JsonPatch
+  let j_old : Json = { "title": "v1", "count": 1 }
+  let j_new : Json = { "title": "v2", "count": 2 }
+  let j_patch = @Data.JsonPatch::diff_value(j_old, j_new)
+  let raw_patch = j_patch.to_json_value()
+  let reparsed = @Data.JsonPatch::from_json_value(raw_patch)
+  assert_eq(reparsed.apply_value(j_old), j_new)
+
+  let bad_json_patch : Result[@Data.JsonPatch, @Data.DataError] = Ok(
+    @Data.JsonPatch::from_json_value({ "not": "array" }),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(bad_json_patch is Err(_))
 }
 
 ///|
@@ -104,6 +119,9 @@ test "Data: Cron, SemVer, SemVerRange, and DateTime" {
   assert_eq(v.bump_minor().format(), "1.3.0")
   assert_eq(v.bump_patch().format(), "1.2.4")
   assert_true(v.compare_to(v.bump_minor()) < 0)
+  assert_true(v < v.bump_minor())
+  assert_true(v <= @Data.SemVer::parse("1.2.3"))
+  assert_true(v.bump_major() > v)
   assert_eq(v.equals(@Data.SemVer::parse("1.2.3")), true)
 
   let bad_ver : Result[@Data.SemVer, @Data.DataError] = Ok(
@@ -126,6 +144,9 @@ test "Data: Cron, SemVer, SemVerRange, and DateTime" {
   assert_eq(u.format_iso(), "2023-11-14T22:13:20.000Z")
   assert_eq(u.format_iso_date(), "2023-11-14")
   assert_eq(u.add_millis(5000.0).format_iso(), "2023-11-14T22:13:25.000Z")
+  assert_true(u < u.add_millis(5000.0))
+  assert_true(u.add_millis(5000.0) > u)
+  assert_true(u <= @Data.Utc::from_epoch_millis(1700000000000.0))
   assert_true(
     @Data.Utc::from_iso("2023-11-14T22:13:20.000Z") ==
     @Data.Utc::from_epoch_millis(1700000000000.0),

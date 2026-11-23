@@ -17,6 +17,13 @@ pub(open) trait HasMcpServer {
 }
 
 ///|
+pub impl HasMcpServer for @Effect.Provided[McpServer] with fn mcp_server_cap(
+  self,
+) {
+  self
+}
+
+///|
 pub fn[E, R : HasMcpServer] mcp_server() -> @Effect.Effect[McpServer, E, R] {
   @Effect.service(HasMcpServer::mcp_server_cap)
 }

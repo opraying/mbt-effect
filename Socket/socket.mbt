@@ -17,6 +17,11 @@ pub(open) trait HasSocket {
 }
 
 ///|
+pub impl HasSocket for @Effect.Provided[Socket] with fn socket_cap(self) {
+  self
+}
+
+///|
 pub fn[E, R : HasSocket] socket() -> @Effect.Effect[Socket, E, R] {
   @Effect.service(HasSocket::socket_cap)
 }
@@ -37,6 +42,13 @@ pub extend WebSocketConstructor with @Effect.ServiceTag::{service_id}
 ///|
 pub(open) trait HasWebSocketConstructor {
   fn web_socket_constructor_cap(Self) -> @Effect.Provided[WebSocketConstructor]
+}
+
+///|
+pub impl HasWebSocketConstructor for @Effect.Provided[WebSocketConstructor] with fn web_socket_constructor_cap(
+  self,
+) {
+  self
 }
 
 ///|

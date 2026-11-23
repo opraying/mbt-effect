@@ -37,6 +37,11 @@ pub(open) trait HasDigest {
 }
 
 ///|
+pub impl HasDigest for @Effect.Provided[Digest] with fn digest_cap(self) {
+  self
+}
+
+///|
 #external
 pub type Mac
 
@@ -51,6 +56,11 @@ pub extend Mac with @Effect.ServiceTag::{service_id}
 ///|
 pub(open) trait HasMac {
   fn mac_cap(Self) -> @Effect.Provided[Mac]
+}
+
+///|
+pub impl HasMac for @Effect.Provided[Mac] with fn mac_cap(self) {
+  self
 }
 
 ///|
@@ -71,6 +81,11 @@ pub(open) trait HasAead {
 }
 
 ///|
+pub impl HasAead for @Effect.Provided[Aead] with fn aead_cap(self) {
+  self
+}
+
+///|
 #external
 pub type Signature
 
@@ -88,6 +103,13 @@ pub(open) trait HasSignature {
 }
 
 ///|
+pub impl HasSignature for @Effect.Provided[Signature] with fn signature_cap(
+  self,
+) {
+  self
+}
+
+///|
 #external
 pub type SecureRandom
 
@@ -102,6 +124,13 @@ pub extend SecureRandom with @Effect.ServiceTag::{service_id}
 ///|
 pub(open) trait HasSecureRandom {
   fn secure_random_cap(Self) -> @Effect.Provided[SecureRandom]
+}
+
+///|
+pub impl HasSecureRandom for @Effect.Provided[SecureRandom] with fn secure_random_cap(
+  self,
+) {
+  self
 }
 
 ///|

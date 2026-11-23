@@ -322,6 +322,13 @@ pub(open) trait HasGraphQLProtocol {
 }
 
 ///|
+pub impl HasGraphQLProtocol for @Effect.Provided[GraphQLProtocol] with fn graphql_protocol_cap(
+  self,
+) {
+  self
+}
+
+///|
 /// HTTP GraphQL transport layer (`GraphQLProtocol.layerHttp`).
 pub fn[E, RIn : @Http.HasHttpClient] http_protocol_layer(
   url : String,
@@ -398,6 +405,13 @@ pub extend GraphQLClient with @Effect.ServiceTag::{service_id}
 ///|
 pub(open) trait HasGraphQLClient {
   fn graphql_client_cap(Self) -> @Effect.Provided[GraphQLClient]
+}
+
+///|
+pub impl HasGraphQLClient for @Effect.Provided[GraphQLClient] with fn graphql_client_cap(
+  self,
+) {
+  self
 }
 
 ///|

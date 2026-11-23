@@ -2,6 +2,7 @@
 // schema-backed JSON encoding/decoding (effect/http/*).
 
 import {
+  "moonbitlang/core/debug",
   "opraying/effect/internal/ffi",
   "opraying/effect/Effect",
   "opraying/effect/Stream",

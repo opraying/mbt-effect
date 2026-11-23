@@ -147,4 +147,51 @@ test "ini, json5, jsonc, and csv row/schema codecs" {
     AppCfg::{ name: "api,v1", port: 8080, },
     AppCfg::{ name: "worker", port: 9091, },
   ])
+
+  // Synchronous schema decoders & native MoonBit Json parsers
+  assert_eq(
+    @Encoding.decode_toml_sync(
+      "name = \"sync\"\nport = 3000\n",
+      app_cfg_schema(),
+    ),
+    AppCfg::{ name: "sync", port: 3000, },
+  )
+  assert_eq(
+    @Encoding.decode_yaml_sync("name: ysync\nport: 3001\n", app_cfg_schema()),
+    AppCfg::{ name: "ysync", port: 3001, },
+  )
+  assert_eq(
+    @Encoding.decode_ini_sync("host = 0.0.0.0\ntls = false\n", ini_cfg_schema()),
+    IniCfg::{ host: "0.0.0.0", tls: false, },
+  )
+  assert_eq(
+    @Encoding.decode_json5_sync(
+      "{ name: 'j5sync', port: 3002, }",
+      app_cfg_schema(),
+    ),
+    AppCfg::{ name: "j5sync", port: 3002, },
+  )
+  assert_eq(
+    @Encoding.decode_jsonc_sync(
+      "/* c */ {\"name\":\"jcsync\",\"port\":3003}",
+      app_cfg_schema(),
+    ),
+    AppCfg::{ name: "jcsync", port: 3003, },
+  )
+
+  let bad_schema_toml : Result[AppCfg, @Encoding.EncodingError] = Ok(
+    @Encoding.decode_toml_sync(
+      "name = \"bad\"\nport = \"not-int\"\n",
+      app_cfg_schema(),
+    ),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(bad_schema_toml is Err(_))
+
+  assert_eq(@Encoding.parse_toml_json("a = 1\n"), { "a": 1 })
+  assert_eq(@Encoding.parse_yaml_json("a: 2\n"), { "a": 2 })
+  assert_eq(@Encoding.parse_ini_json("a = hi\n"), { "a": "hi" })
+  assert_eq(@Encoding.parse_json5_json("{ a: 3, }"), { "a": 3 })
+  assert_eq(@Encoding.parse_jsonc_json("// c\n{\"a\": 4}"), { "a": 4 })
 }

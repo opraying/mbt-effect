@@ -226,6 +226,13 @@ pub(open) trait HasToolHandlers {
 }
 
 ///|
+pub impl HasToolHandlers for @Effect.Provided[ToolHandlers] with fn tool_handlers_cap(
+  self,
+) {
+  self
+}
+
+///|
 /// Build a `Layer` implementing the tools in `self` (`toolkit.toLayer`).
 pub fn[E, RIn] Toolkit::to_layer(
   self : Toolkit,
@@ -256,6 +263,13 @@ pub extend LanguageModel with @Effect.ServiceTag::{service_id}
 ///|
 pub(open) trait HasLanguageModel {
   fn language_model_cap(Self) -> @Effect.Provided[LanguageModel]
+}
+
+///|
+pub impl HasLanguageModel for @Effect.Provided[LanguageModel] with fn language_model_cap(
+  self,
+) {
+  self
 }
 
 ///|
@@ -566,6 +580,13 @@ pub extend EmbeddingModel with @Effect.ServiceTag::{service_id}
 ///|
 pub(open) trait HasEmbeddingModel {
   fn embedding_model_cap(Self) -> @Effect.Provided[EmbeddingModel]
+}
+
+///|
+pub impl HasEmbeddingModel for @Effect.Provided[EmbeddingModel] with fn embedding_model_cap(
+  self,
+) {
+  self
 }
 
 ///|

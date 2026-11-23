@@ -10,9 +10,16 @@ pub type ConfigProvider
 
 ///|
 /// Raised when loading or validating configuration fails.
+#derive(Eq, @debug.Debug)
 pub(all) suberror ConfigError {
   ConfigError(message~ : String)
 }
+
+///|
+pub extend ConfigError with Eq::{equal, not_equal}
+
+///|
+pub extend ConfigError with @debug.Debug::{to_repr}
 
 ///|
 pub impl Show for ConfigError with fn output(self, logger) {
@@ -67,6 +74,31 @@ pub fn bool(name? : String) -> Config[Bool] {
 }
 
 ///|
+/// Parse a human-readable duration setting (`"10 seconds"`, `"250 millis"`, etc.).
+pub fn duration(name? : String) -> Config[@Effect.Duration] {
+  ffi_cfg_duration(name).cast()
+}
+
+///|
+/// Parse a list of `T` values from either a JSON/structured array or a comma-separated string.
+pub fn[T] array_of(item : Config[T], name? : String) -> Config[Array[T]] {
+  let raw_arr : Config[FixedArray[T]] = ffi_cfg_array_of(
+    @ffi.js(item),
+    ffi_cfg_string(None),
+    name,
+    ffi_prov_from_unknown,
+    ffi_cfg_fail,
+    @ffi.ffi_succeed,
+    @ffi.ffi_fail,
+    @ffi.ffi_map,
+    @ffi.ffi_flat_map,
+    ffi_cfg_eff_all,
+    ffi_cfg_res_succeed,
+  ).cast()
+  raw_arr.map(Array::from_fixed_array)
+}
+
+///|
 pub fn literal(value : String, name? : String) -> Config[String] {
   ffi_cfg_literal(value, name).cast()
 }
@@ -90,6 +122,12 @@ pub fn[T] succeed(value : T) -> Config[T] {
   ffi_cfg_succeed(@ffi.js(value)).cast()
 }
 
+///|
+/// Always fail with a `ConfigError` carrying `message` (`Config.fail`).
+pub fn[T] fail(message : String) -> Config[T] {
+  ffi_cfg_fail(@ffi.js(message)).cast()
+}
+
 // ---- Combinators ----------------------------------------------------------------
 
 ///|
@@ -103,6 +141,30 @@ pub fn[A, B] Config::flat_map(
   f : (A) -> Config[B],
 ) -> Config[B] {
   ffi_cfg_flat_map(@ffi.js(self), fn(a) { @ffi.js(f(a.cast())) }).cast()
+}
+
+///|
+/// Transform a parsed config value with a fallible function, failing with `ConfigError` on `Err(msg)`.
+pub fn[A, B] Config::map_or_fail(
+  self : Config[A],
+  f : (A) -> Result[B, String],
+) -> Config[B] {
+  self.flat_map(fn(a) {
+    match f(a) {
+      Ok(b) => succeed(b)
+      Err(msg) => fail(msg)
+    }
+  })
+}
+
+///|
+/// Ensure the parsed value satisfies `pred`, failing with `ConfigError(message~)` otherwise.
+pub fn[T] Config::validate(
+  self : Config[T],
+  message~ : String,
+  pred : (T) -> Bool,
+) -> Config[T] {
+  self.map_or_fail(fn(v) { if pred(v) { Ok(v) } else { Err(message) } })
 }
 
 ///|
@@ -161,6 +223,38 @@ pub fn[A, B, C] zip3(
     let out : (A, B, C) = (xs[0].cast(), xs[1].cast(), xs[2].cast())
     @ffi.js(out)
   }).cast()
+}
+
+///|
+pub fn[A, B, C, D] Config::zip4(
+  self : Config[A],
+  b : Config[B],
+  c : Config[C],
+  d : Config[D],
+) -> Config[(A, B, C, D)] {
+  ffi_cfg_map(
+    ffi_cfg_all([@ffi.js(self), @ffi.js(b), @ffi.js(c), @ffi.js(d)]),
+    fn(arr) {
+      let xs : FixedArray[@ffi.Js] = arr.cast()
+      let out : (A, B, C, D) = (
+        xs[0].cast(),
+        xs[1].cast(),
+        xs[2].cast(),
+        xs[3].cast(),
+      )
+      @ffi.js(out)
+    },
+  ).cast()
+}
+
+///|
+pub fn[A, B, C, D] zip4(
+  a : Config[A],
+  b : Config[B],
+  c : Config[C],
+  d : Config[D],
+) -> Config[(A, B, C, D)] {
+  a.zip4(b, c, d)
 }
 
 // ---- Running Configs ------------------------------------------------------------
@@ -226,6 +320,18 @@ pub fn[R] ConfigProvider::from_json(
       decode_config_error,
     ),
   )
+}
+
+///|
+/// Build a `ConfigProvider` synchronously from a MoonBit `Json` value (`ConfigProvider.fromUnknown`).
+pub fn ConfigProvider::from_json_value(
+  value : Json,
+  preserve_empty_strings~ : Bool = false,
+) -> ConfigProvider {
+  ffi_prov_from_unknown(
+    @Schema.json_to_js(value),
+    ffi_preserve_options(preserve_empty_strings),
+  ).cast()
 }
 
 ///|

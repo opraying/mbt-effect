@@ -17,6 +17,11 @@ pub(open) trait HasSharding {
 }
 
 ///|
+pub impl HasSharding for @Effect.Provided[Sharding] with fn sharding_cap(self) {
+  self
+}
+
+///|
 pub fn[E, R : HasSharding] sharding() -> @Effect.Effect[Sharding, E, R] {
   @Effect.service(HasSharding::sharding_cap)
 }

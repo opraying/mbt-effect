@@ -99,6 +99,47 @@ pub fn JsonPatch::apply_json(
 }
 
 ///|
+/// Compute a deterministic RFC 6902 `JsonPatch` between two MoonBit `Json` values.
+pub fn JsonPatch::diff_value(old_doc : Json, new_doc : Json) -> JsonPatch {
+  ffi_json_patch_get(@Schema.json_to_js(old_doc), @Schema.json_to_js(new_doc)).cast()
+}
+
+///|
+/// Apply this `JsonPatch` to a MoonBit `Json` value and return the patched `Json`.
+pub fn JsonPatch::apply_value(
+  self : JsonPatch,
+  doc : Json,
+) -> Json raise DataError {
+  let r = ffi_json_patch_apply_val(
+    ffi_json_patch_apply,
+    @ffi.js(self),
+    @Schema.json_to_js(doc),
+  )
+  if ffi_try_ok(r) {
+    @Schema.js_to_json(ffi_try_val(r))
+  } else {
+    raise DataError(message=ffi_try_err(r))
+  }
+}
+
+///|
+/// Convert this `JsonPatch` into its MoonBit `Json` array representation.
+pub fn JsonPatch::to_json_value(self : JsonPatch) -> Json {
+  @Schema.js_to_json(@ffi.js(self))
+}
+
+///|
+/// Validate and construct a `JsonPatch` from a MoonBit `Json` value.
+pub fn JsonPatch::from_json_value(raw : Json) -> JsonPatch raise DataError {
+  let r = ffi_json_patch_validate(@Schema.json_to_js(raw))
+  if ffi_try_ok(r) {
+    ffi_try_val(r).cast()
+  } else {
+    raise DataError(message=ffi_try_err(r))
+  }
+}
+
+///|
 /// Encode `old_val` and `new_val` with `schema` and compute their structural `JsonPatch`.
 pub fn[T, Enc, R] JsonPatch::diff_schema(
   schema : @Schema.Schema[T, Enc],
@@ -293,6 +334,14 @@ pub impl Eq for SemVer with fn equal(self, other) {
 pub extend SemVer with Eq::{equal, not_equal}
 
 ///|
+pub impl Compare for SemVer with fn compare(self, other) {
+  self.compare_to(other)
+}
+
+///|
+pub extend SemVer with Compare::{compare, op_lt, op_le, op_gt, op_ge}
+
+///|
 pub impl Show for SemVer with fn output(self, logger) {
   logger.write_string(self.format())
 }
@@ -407,6 +456,14 @@ pub impl Eq for Utc with fn equal(self, other) {
 
 ///|
 pub extend Utc with Eq::{equal, not_equal}
+
+///|
+pub impl Compare for Utc with fn compare(self, other) {
+  self.to_epoch_millis().compare(other.to_epoch_millis())
+}
+
+///|
+pub extend Utc with Compare::{compare, op_lt, op_le, op_gt, op_ge}
 
 ///|
 pub impl Show for Utc with fn output(self, logger) {
