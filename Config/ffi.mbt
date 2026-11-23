@@ -28,6 +28,22 @@ extern "js" fn ffi_cfg_bool(name : String?) -> @ffi.Js = "Boolean"
 
 ///|
 #module("effect/Config")
+extern "js" fn ffi_cfg_duration(name : String?) -> @ffi.Js = "Duration"
+
+///|
+#module("effect/Config")
+extern "js" fn ffi_cfg_fail(err : @ffi.Js) -> @ffi.Js = "fail"
+
+///|
+#module("effect/Effect")
+extern "js" fn ffi_cfg_eff_all(effects : FixedArray[@ffi.Js]) -> @ffi.Js = "all"
+
+///|
+#module("effect/Result")
+extern "js" fn ffi_cfg_res_succeed(val : @ffi.Js) -> @ffi.Js = "succeed"
+
+///|
+#module("effect/Config")
 extern "js" fn ffi_cfg_literal(value : String, name : String?) -> @ffi.Js = "Literal"
 
 ///|
@@ -85,6 +101,58 @@ extern "js" fn ffi_cfg_all(configs : FixedArray[@ffi.Js]) -> @ffi.Js = "all"
 ///|
 extern "js" fn ffi_cfg_parse(cfg : @ffi.Js, provider : @ffi.Js) -> @ffi.Js =
   #| (cfg, provider) => cfg.parse(provider)
+
+///|
+extern "js" fn ffi_cfg_array_of(
+  item_cfg : @ffi.Js,
+  absent_probe_cfg : @ffi.Js,
+  name : String?,
+  from_unknown : (@ffi.Js, @ffi.Js) -> @ffi.Js,
+  cfg_fail : (@ffi.Js) -> @ffi.Js,
+  eff_succeed : (@ffi.Js) -> @ffi.Js,
+  eff_fail : (@ffi.Js) -> @ffi.Js,
+  eff_map : (@ffi.Js, (@ffi.Js) -> @ffi.Js) -> @ffi.Js,
+  eff_flat_map : (@ffi.Js, (@ffi.Js) -> @ffi.Js) -> @ffi.Js,
+  eff_all : (FixedArray[@ffi.Js]) -> @ffi.Js,
+  res_succeed : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js =
+  #| (itemCfg, absentProbeCfg, name, fromUnknown, cfgFail, effSucceed, effFail, effMap, effFlatMap, effAll, resSucceed) => {
+  #|   const proto = Object.getPrototypeOf(itemCfg);
+  #|   const localPath = name === undefined ? [] : [name];
+  #|   const emptyProv = fromUnknown({}, { preserveEmptyStrings: false });
+  #|   const evaluator = (provider, pathPrefix) => {
+  #|     const fullPath = [...pathPrefix, ...localPath];
+  #|     return effFlatMap(provider.load(fullPath), (node) => {
+  #|       if (node === undefined) {
+  #|         return absentProbeCfg.evaluator(emptyProv, fullPath);
+  #|       }
+  #|       if (node._tag === "Array") {
+  #|         const childEffs = [];
+  #|         for (let i = 0; i < node.length; i++) {
+  #|           childEffs.push(effFlatMap(itemCfg.evaluator(provider, [...fullPath, i]), (r) =>
+  #|             r._tag === "Success" ? effSucceed(r.success) : effFail(r.failure)
+  #|           ));
+  #|         }
+  #|         return effMap(effAll(childEffs), (items) => resSucceed(items));
+  #|       }
+  #|       if (node.value !== undefined) {
+  #|         if (node.value === "") {
+  #|           return effSucceed(resSucceed([]));
+  #|         }
+  #|         const parts = node.value.split(",");
+  #|         const childEffs = parts.map((part) => itemCfg.parse(fromUnknown(part, { preserveEmptyStrings: true })));
+  #|         return effMap(effAll(childEffs), (items) => resSucceed(items));
+  #|       }
+  #|       return cfgFail("Expected array or comma-separated string at " + fullPath.join(".")).parse(provider);
+  #|     });
+  #|   };
+  #|   const out = Object.create(proto);
+  #|   out.evaluator = evaluator;
+  #|   out.parse = (provider) => effFlatMap(evaluator(provider, []), (r) =>
+  #|     r._tag === "Success" ? effSucceed(r.success) : effFail(r.failure)
+  #|   );
+  #|   return out;
+  #| }
 
 ///|
 #module("effect/ConfigProvider")

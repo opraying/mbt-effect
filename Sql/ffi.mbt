@@ -49,9 +49,26 @@ extern "js" fn ffi_param_kind(v : @ffi.Js) -> Int32 =
   #|   if (typeof v === "string") return 1;
   #|   if (typeof v === "boolean") return 4;
   #|   if (v instanceof Uint8Array) return 5;
+  #|   if (typeof v === "bigint") return 6;
   #|   if (typeof v === "number") return Number.isInteger(v) ? 2 : 3;
   #|   return 1;
   #| }
+
+///|
+extern "js" fn ffi_str_to_bigint(s : String) -> @ffi.Js =
+  #| (s) => BigInt(s)
+
+///|
+extern "js" fn ffi_bigint_to_str(v : @ffi.Js) -> String =
+  #| (v) => String(v)
+
+///|
+extern "js" fn ffi_row_has(row : @ffi.Js, col : String) -> Bool =
+  #| (row, col) => row !== null && row !== undefined && Object.hasOwn(row, col)
+
+///|
+extern "js" fn ffi_row_keys(row : @ffi.Js) -> FixedArray[String] =
+  #| (row) => (row !== null && row !== undefined ? Object.keys(row) : [])
 
 ///|
 extern "js" fn ffi_sql_unsafe(

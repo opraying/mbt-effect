@@ -2,7 +2,7 @@
 
 ///|
 #module("effect/http/Headers")
-extern "js" fn ffi_headers_from_record(record : @ffi.Js) -> @ffi.Js = "fromRecordUnsafe"
+extern "js" fn ffi_headers_from_input(input : @ffi.Js) -> @ffi.Js = "fromInput"
 
 ///|
 #module("effect/http/Headers")
@@ -18,11 +18,39 @@ extern "js" fn ffi_headers_set(
 
 ///|
 #module("effect/http/Headers")
+extern "js" fn ffi_headers_set_all(
+  headers : @ffi.Js,
+  input : @ffi.Js,
+) -> @ffi.Js = "setAll"
+
+///|
+#module("effect/http/Headers")
+extern "js" fn ffi_headers_merge(a : @ffi.Js, b : @ffi.Js) -> @ffi.Js = "merge"
+
+///|
+#module("effect/http/Headers")
 extern "js" fn ffi_headers_has(headers : @ffi.Js, key : String) -> Bool = "has"
 
 ///|
 #module("effect/http/Headers")
 extern "js" fn ffi_headers_remove(headers : @ffi.Js, key : String) -> @ffi.Js = "remove"
+
+///|
+#module("effect/http/Headers")
+extern "js" fn ffi_headers_remove_many(
+  headers : @ffi.Js,
+  keys : FixedArray[String],
+) -> @ffi.Js = "removeMany"
+
+///|
+extern "js" fn ffi_headers_entries(
+  headers : @ffi.Js,
+) -> FixedArray[FixedArray[String]] =
+  #| (h) => Object.entries(h)
+
+///|
+extern "js" fn ffi_headers_count(headers : @ffi.Js) -> Int32 =
+  #| (h) => Object.keys(h).length | 0
 
 ///|
 #module("effect/http/UrlParams")
@@ -38,11 +66,32 @@ extern "js" fn ffi_url_params_set(
 
 ///|
 #module("effect/http/UrlParams")
+extern "js" fn ffi_url_params_set_all(
+  params : @ffi.Js,
+  input : @ffi.Js,
+) -> @ffi.Js = "setAll"
+
+///|
+#module("effect/http/UrlParams")
 extern "js" fn ffi_url_params_append(
   params : @ffi.Js,
   key : String,
   value : String,
 ) -> @ffi.Js = "append"
+
+///|
+#module("effect/http/UrlParams")
+extern "js" fn ffi_url_params_append_all(
+  params : @ffi.Js,
+  input : @ffi.Js,
+) -> @ffi.Js = "appendAll"
+
+///|
+#module("effect/http/UrlParams")
+extern "js" fn ffi_url_params_get_all(
+  params : @ffi.Js,
+  key : String,
+) -> FixedArray[String] = "getAll"
 
 ///|
 #module("effect/http/UrlParams")
@@ -53,7 +102,32 @@ extern "js" fn ffi_url_params_get_first(
 
 ///|
 #module("effect/http/UrlParams")
+extern "js" fn ffi_url_params_get_last(
+  params : @ffi.Js,
+  key : String,
+) -> @ffi.Js = "getLast"
+
+///|
+#module("effect/http/UrlParams")
+extern "js" fn ffi_url_params_remove(params : @ffi.Js, key : String) -> @ffi.Js = "remove"
+
+///|
+#module("effect/http/UrlParams")
 extern "js" fn ffi_url_params_to_string(params : @ffi.Js) -> String = "toString"
+
+///|
+extern "js" fn ffi_url_params_entries(
+  params : @ffi.Js,
+) -> FixedArray[FixedArray[String]] =
+  #| (p) => p.params.map(([k, v]) => [k, typeof v === "string" ? v : String(v.value ?? v)])
+
+///|
+extern "js" fn ffi_url_params_len(params : @ffi.Js) -> Int32 =
+  #| (p) => p.params.length | 0
+
+///|
+extern "js" fn ffi_url_params_has(params : @ffi.Js, key : String) -> Bool =
+  #| (p, key) => p.params.some(([k]) => k === key)
 
 // ---- HttpClientRequest ----------------------------------------------------------
 
@@ -95,6 +169,18 @@ extern "js" fn ffi_req_set_header(
 
 ///|
 #module("effect/http/HttpClientRequest")
+extern "js" fn ffi_req_set_headers(req : @ffi.Js, input : @ffi.Js) -> @ffi.Js = "setHeaders"
+
+///|
+#module("effect/http/HttpClientRequest")
+extern "js" fn ffi_req_basic_auth(
+  req : @ffi.Js,
+  username : String,
+  password : String,
+) -> @ffi.Js = "basicAuth"
+
+///|
+#module("effect/http/HttpClientRequest")
 extern "js" fn ffi_req_bearer_token(req : @ffi.Js, token : String) -> @ffi.Js = "bearerToken"
 
 ///|
@@ -116,6 +202,13 @@ extern "js" fn ffi_req_set_url_param(
   key : String,
   value : String,
 ) -> @ffi.Js = "setUrlParam"
+
+///|
+#module("effect/http/HttpClientRequest")
+extern "js" fn ffi_req_set_url_params(
+  req : @ffi.Js,
+  input : @ffi.Js,
+) -> @ffi.Js = "setUrlParams"
 
 ///|
 #module("effect/http/HttpClientRequest")
@@ -206,10 +299,6 @@ extern "js" fn ffi_client_method(
 ///|
 extern "js" fn ffi_import_fetch_layer() -> @ffi.Js =
   #| () => import("effect/http/FetchHttpClient").then((m) => m.layer)
-
-///|
-extern "js" fn ffi_pairs_obj(pairs : FixedArray[@ffi.Js]) -> @ffi.Js =
-  #| (pairs) => Object.fromEntries(pairs)
 
 ///|
 extern "js" fn ffi_http_err_reason_tag(e : @ffi.Js) -> String =

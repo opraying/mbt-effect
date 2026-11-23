@@ -198,8 +198,22 @@ pub(open) trait HasRpcClientProtocol {
 }
 
 ///|
+pub impl HasRpcClientProtocol for @Effect.Provided[RpcClientProtocol] with fn rpc_client_protocol_cap(
+  self,
+) {
+  self
+}
+
+///|
 pub(open) trait HasRpcHandlers {
   fn rpc_handlers_cap(Self) -> @Effect.Provided[RpcHandlers]
+}
+
+///|
+pub impl HasRpcHandlers for @Effect.Provided[RpcHandlers] with fn rpc_handlers_cap(
+  self,
+) {
+  self
 }
 
 ///|

@@ -78,6 +78,24 @@ extern "js" fn ffi_json_patch_parse(json : String) -> @ffi.Js =
   #| }
 
 ///|
+extern "js" fn ffi_json_patch_validate(parsed : @ffi.Js) -> @ffi.Js =
+  #| (parsed) => {
+  #|   if (!Array.isArray(parsed)) {
+  #|     return { ok: false, error: "JsonPatch must be a JSON array" };
+  #|   }
+  #|   for (let i = 0; i < parsed.length; i++) {
+  #|     const op = parsed[i];
+  #|     if (op === null || typeof op !== "object" || Array.isArray(op) || typeof op.path !== "string") {
+  #|       return { ok: false, error: "Invalid JsonPatch operation at index " + i };
+  #|     }
+  #|     if (op.op === "remove") continue;
+  #|     if ((op.op === "add" || op.op === "replace") && Object.hasOwn(op, "value")) continue;
+  #|     return { ok: false, error: "Invalid JsonPatch op at index " + i + ": " + String(op.op) };
+  #|   }
+  #|   return { ok: true, value: parsed };
+  #| }
+
+///|
 extern "js" fn ffi_json_patch_is_empty(patch : @ffi.Js) -> Bool =
   #| (patch) => patch.length === 0
 

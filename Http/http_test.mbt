@@ -75,3 +75,117 @@ async test "Http: Request builders, Headers, UrlParams, Schema JSON body, and st
   }
   assert_eq(status_err, 404)
 }
+
+///|
+async test "Http: Headers/UrlParams collections, native Json bodies, basic_auth, and Provided[HttpClient]" {
+  let h0 = @Http.Headers::empty()
+  assert_eq(h0.is_empty(), true)
+  assert_eq(h0.length(), 0)
+
+  let h1 = @Http.Headers::from_pairs([
+    ("X-Trace", "abc"),
+    ("Accept", "text/plain"),
+    ("accept", "application/json"),
+  ])
+  assert_eq(h1["x-trace"], Some("abc"))
+  assert_eq(h1["ACCEPT"], Some("text/plain, application/json"))
+  assert_eq(h1.length(), 2)
+  assert_eq(h1.is_empty(), false)
+
+  let h2 = @Http.Headers::from_iter(h1.iter2())
+  assert_eq(h1, h2)
+  assert_true(h1.to_string().has_prefix("Headers("))
+
+  let h3 = h1
+    .set_all({ "X-App": "effect", "X-Extra": "1" })
+    .merge(@Http.Headers::from_map({ "X-Merged": "yes" }))
+    .remove_many(["x-extra", "accept"])
+  assert_eq(h3.to_map(), {
+    "x-trace": "abc",
+    "x-app": "effect",
+    "x-merged": "yes",
+  })
+  assert_eq(h3.iter().collect().length(), 3)
+
+  let p0 = @Http.UrlParams::empty()
+  assert_eq(p0.is_empty(), true)
+  let p1 = @Http.UrlParams::from_pairs([("tag", "a"), ("tag", "b"), ("p", "1")])
+  assert_eq(p1["tag"], Some("a"))
+  assert_eq(p1.get_last("tag"), Some("b"))
+  assert_eq(p1.get_all("tag"), ["a", "b"])
+  assert_eq(p1.has("p"), true)
+  assert_eq(p1.has("nope"), false)
+  assert_eq(p1.length(), 3)
+  assert_eq(@Http.UrlParams::from_iter(p1.iter2()), p1)
+  assert_eq(p1.to_string(), "tag=a&tag=b&p=1")
+  assert_eq(p1.iter().collect().length(), 3)
+
+  let p2 = p1.remove("tag").set_all({ "p": "2" }).append_all([("q", "x")])
+  assert_eq(p2.to_array(), [("p", "2"), ("q", "x")])
+  assert_eq(p2.to_map(), { "p": "2", "q": "x" })
+
+  let mock = @Http.HttpClient::make(fn(req) {
+    match req.url() {
+      "https://api.example.test/json" => {
+        let auth = req.headers()["authorization"].unwrap_or("")
+        let ct = req.headers()["content-type"].unwrap_or("")
+        let page = req.url_params()["page"].unwrap_or("")
+        Ok(
+          @Http.HttpClientResponse::mock(
+            req,
+            status=200,
+            headers={ "content-type": "application/json" },
+            body="{\"auth\":\"\{auth}\",\"ct\":\"\{ct}\",\"page\":\"\{page}\"}",
+          ),
+        )
+      }
+      "https://api.example.test/bad-json" =>
+        Ok(@Http.HttpClientResponse::mock(req, status=200, body="{broken"))
+      u => Err("unexpected: " + u)
+    }
+  })
+
+  let payload : Json = { "hello": "world", "n": 42 }
+  let prog : @Effect.Effect[
+    Json,
+    @Http.HttpClientError,
+    @Effect.Provided[@Http.HttpClient],
+  ] = @Effect.gen(g => {
+    let client = g.bind(@Http.http_client())
+    let req = @Http.HttpClientRequest::post("https://api.example.test/json")
+      .basic_auth("user", "pass")
+      .set_headers({ "X-Custom": "ok" })
+      .set_url_params({ "page": "3" })
+      .body_json_value(payload)
+    let res = g.bind(client.execute(req))
+    g.bind(res.json_value())
+  })
+  let out = prog.provide_one(mock) |> @Async.wait
+  assert_eq(out, {
+    "auth": "Basic dXNlcjpwYXNz",
+    "ct": "application/json",
+    "page": "3",
+  })
+
+  let bad_prog : @Effect.Effect[
+    Json,
+    @Http.HttpClientError,
+    @Effect.Provided[@Http.HttpClient],
+  ] = @Effect.gen(g => {
+    let client = g.bind(@Http.http_client())
+    let res = g.bind(client.get("https://api.example.test/bad-json"))
+    g.bind(res.json_value())
+  })
+  let decode_reason = try {
+    let _ = @Async.wait(bad_prog.provide_one(mock))
+    @Http.Unknown
+  } catch {
+    @Http.HttpClientError(reason~, ..) => reason
+    _ => @Http.Unknown
+  }
+  assert_eq(decode_reason, @Http.Decode)
+  assert_eq(
+    @Http.HttpClientError(reason=@Http.Decode, message="x"),
+    @Http.HttpClientError(reason=@Http.Decode, message="x"),
+  )
+}

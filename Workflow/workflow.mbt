@@ -17,6 +17,13 @@ pub(open) trait HasWorkflowEngine {
 }
 
 ///|
+pub impl HasWorkflowEngine for @Effect.Provided[WorkflowEngine] with fn workflow_engine_cap(
+  self,
+) {
+  self
+}
+
+///|
 pub fn[E, R : HasWorkflowEngine] workflow_engine() -> @Effect.Effect[
   WorkflowEngine,
   E,

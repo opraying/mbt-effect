@@ -208,6 +208,13 @@ pub(open) trait HasCircuitBreaker {
 }
 
 ///|
+pub impl HasCircuitBreaker for @Effect.Provided[CircuitBreaker] with fn circuit_breaker_cap(
+  self,
+) {
+  self
+}
+
+///|
 pub fn[E, R : HasCircuitBreaker] circuit_breaker() -> @Effect.Effect[
   CircuitBreaker,
   E,
@@ -231,6 +238,13 @@ pub extend CircuitBreakerStore with @Effect.ServiceTag::{service_id}
 ///|
 pub(open) trait HasCircuitBreakerStore {
   fn circuit_breaker_store_cap(Self) -> @Effect.Provided[CircuitBreakerStore]
+}
+
+///|
+pub impl HasCircuitBreakerStore for @Effect.Provided[CircuitBreakerStore] with fn circuit_breaker_store_cap(
+  self,
+) {
+  self
 }
 
 ///|
@@ -473,6 +487,13 @@ pub extend RateLimiter with @Effect.ServiceTag::{service_id}
 ///|
 pub(open) trait HasRateLimiter {
   fn rate_limiter_cap(Self) -> @Effect.Provided[RateLimiter]
+}
+
+///|
+pub impl HasRateLimiter for @Effect.Provided[RateLimiter] with fn rate_limiter_cap(
+  self,
+) {
+  self
 }
 
 ///|

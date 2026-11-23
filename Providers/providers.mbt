@@ -47,6 +47,11 @@ pub(open) trait HasStdio {
 }
 
 ///|
+pub impl HasStdio for @Effect.Provided[Stdio] with fn stdio_cap(self) {
+  self
+}
+
+///|
 pub fn[E, R : HasStdio] stdio() -> @Effect.Effect[Stdio, E, R] {
   @Effect.service(HasStdio::stdio_cap)
 }
@@ -88,6 +93,11 @@ pub extend Terminal with @Effect.ServiceTag::{service_id}
 ///|
 pub(open) trait HasTerminal {
   fn terminal_cap(Self) -> @Effect.Provided[Terminal]
+}
+
+///|
+pub impl HasTerminal for @Effect.Provided[Terminal] with fn terminal_cap(self) {
+  self
 }
 
 ///|

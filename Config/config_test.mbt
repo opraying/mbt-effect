@@ -39,4 +39,69 @@ test "Config & ConfigProvider: map, nested, defaults, option, or_else, dotenv, s
     @Config.port(name="PORT").parse(bad_env).run_sync_exit()
     is Failure(Fail(ConfigError(..))),
   )
+
+  // duration, array_of, zip4, validate, map_or_fail, fail, and from_json_value
+  let json_prov = @Config.ConfigProvider::from_json_value({
+    "TIMEOUT": "5 seconds",
+    "PORTS": [8080, 8081],
+    "WORKERS": 4,
+    "RATIO": "25",
+  })
+  let env_csv_prov = @Config.ConfigProvider::from_map({
+    "TAGS": "alpha,beta,gamma",
+  })
+  assert_eq(
+    @Config.array_of(@Config.string(), name="TAGS")
+    .parse(env_csv_prov)
+    .run_sync(),
+    ["alpha", "beta", "gamma"],
+  )
+  assert_eq(
+    @Config.array_of(@Config.int(), name="MISSING")
+    .with_default([1])
+    .parse(env_csv_prov)
+    .run_sync(),
+    [1],
+  )
+
+  let quad = @Config.Config::zip4(
+    @Config.duration(name="TIMEOUT"),
+    @Config.array_of(@Config.port(), name="PORTS"),
+    @Config.int(name="WORKERS").validate(message="even workers required", fn(
+      n,
+    ) {
+      n % 2 == 0
+    }),
+    @Config.int(name="RATIO").map_or_fail(fn(n) {
+      if n >= 0 && n <= 100 {
+        Ok(n.to_double() / 100.0)
+      } else {
+        Err("ratio out of bounds")
+      }
+    }),
+  )
+  let (dur, ports, workers, ratio) = quad.parse(json_prov).run_sync()
+  assert_eq(dur, @Effect.seconds(5))
+  assert_eq(ports, [8080, 8081])
+  assert_eq(workers, 4)
+  assert_eq(ratio, 0.25)
+
+  let fail_err = match
+    (@Config.fail("explicit error") : @Config.Config[Int32])
+    .parse(json_prov)
+    .run_sync_exit() {
+    Failure(Fail(err)) => Some(err)
+    _ => None
+  }
+  assert_eq(fail_err, Some(@Config.ConfigError(message="explicit error")))
+
+  let val_err = match
+    @Config.int(name="WORKERS")
+    .validate(message="must exceed 10", fn(n) { n > 10 })
+    .parse(json_prov)
+    .run_sync_exit() {
+    Failure(Fail(err)) => Some(err)
+    _ => None
+  }
+  assert_eq(val_err, Some(@Config.ConfigError(message="must exceed 10")))
 }

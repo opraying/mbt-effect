@@ -2,6 +2,7 @@
 // codecs, and Migrator (effect/sql/*).
 
 import {
+  "moonbitlang/core/debug",
   "opraying/effect/internal/ffi",
   "opraying/effect/Effect",
   "opraying/effect/Stream",
