@@ -25,16 +25,6 @@ impl @Path.HasPath for FsPathEnv with fn path_cap(self) {
 }
 
 ///|
-struct KvsOnly {
-  kvs : @Effect.Provided[@Persistence.KeyValueStore]
-}
-
-///|
-impl @Persistence.HasKeyValueStore for KvsOnly with fn key_value_store_cap(self) {
-  self.kvs
-}
-
-///|
 struct CbOnly {
   cb : @Effect.Provided[@Persistence.CircuitBreaker]
 }
@@ -115,34 +105,21 @@ fn[R : @FileSystem.HasFileSystem + @Path.HasPath] stage_config_and_manifest() ->
       @Config.int(name="CONCURRENCY"),
       @Config.bool(name="OFFLINE").with_default(false),
     ).nested("HOLT")
-    let (ws_name, workers, offline) = g.bind_map(cfg.parse(provider), fn(
-      e,
-    ) -> Error {
-      e
-    })
+    let (ws_name, workers, offline) = g.widen(cfg.parse(provider))
     let path_svc = g.bind(@Path.path())
     let fs = g.bind(@FileSystem.file_system())
     let manifest_path = path_svc.join(["/holt", "holt.toml"])
     let file_name = path_svc.basename(manifest_path)
-    let raw_toml = g.bind_map(fs.read_file_string(manifest_path), fn(
-      e,
-    ) -> Error {
-      e
-    })
+    let raw_toml = g.widen(fs.read_file_string(manifest_path))
     let manifest = g.bind(
       @Encoding.decode_toml(raw_toml, workspace_manifest_schema()),
     )
     let cursor = @Encoding.base64url_encode_string(
       "\{ws_name}:\{manifest.dims.0}x\{manifest.dims.1}:w\{workers}",
     )
-    let decoded_cursor = try @Encoding.base64url_decode_string(cursor) catch {
-      e => {
-        let err : Error = e
-        raise err
-      }
-    } noraise {
-      s => s
-    }
+    let decoded_cursor = g.try_widen(() => {
+      @Encoding.base64url_decode_string(cursor)
+    })
     let owner = manifest.labels.get("owner").unwrap_or("-")
     let tier = manifest.labels.get("tier").unwrap_or("-")
     println(
@@ -163,13 +140,18 @@ fn stage_persistence(
   ],
   seed_tasks : Array[TaskItem],
 ) -> @Effect.Effect[Unit, Error, @Effect.NoEnv] {
-  let fs_kvs_layer : @Effect.Layer[KvsOnly, Error, @Effect.NoEnv] = @Persistence.KeyValueStore::file_system_layer(
-      "/holt/kv",
-    )
+  let fs_kvs_layer : @Effect.Layer[
+    @Effect.Provided[@Persistence.KeyValueStore],
+    Error,
+    @Effect.NoEnv,
+  ] = @Persistence.KeyValueStore::file_system_layer("/holt/kv")
     .provide(fs_path_layer)
-    .prove(fn(kvs) { KvsOnly::{ kvs, } })
     .widen()
-  let store_prog : @Effect.Effect[Int32, Error, KvsOnly] = @Effect.gen(g => {
+  let store_prog : @Effect.Effect[
+    Int32,
+    Error,
+    @Effect.Provided[@Persistence.KeyValueStore],
+  ] = @Effect.gen(g => {
     let kvs = g.bind(@Persistence.key_value_store())
     let typed = kvs.to_schema_store(@Schema.array_of(task_item_schema()))
     g.bind(typed.set("seed-tasks", seed_tasks))
@@ -193,7 +175,7 @@ fn stage_persistence(
     )
     let _ = g.bind(cb.execute_widen(down, key="cloud-index").exit())
     let _ = g.bind(cb.execute_widen(down, key="cloud-index").exit())
-    let st = g.bind(cb.state("cloud-index").widen())
+    let st = g.widen(cb.state("cloud-index"))
     let fast_fail = g.bind(
       cb.execute(@Effect.succeed(1), key="cloud-index").exit(),
     )
@@ -212,7 +194,7 @@ fn stage_persistence(
       local_sync
       |> @Schedule.retry(
         @Schedule.Schedule::recurs(3)
-        .both(@Schedule.Schedule::spaced(1))
+        .both(@Schedule.Schedule::spaced("2 millis"))
         .while_input(e => e is TransientBusy),
       ),
       fn(_e) -> Error { @Schema.SchemaError(message="unreachable") },
@@ -283,7 +265,7 @@ fn stage_sql(
   ).prove(fn(sql) { @Sql.SqlClientEnv::{ sql, } })
 
   let prog : @Effect.Effect[Array[TaskItem], Error, @Sql.SqlClientEnv] = @Effect.gen(g => {
-      let applied = g.bind_map(
+      let applied = g.widen(
         @Sql.run_migrations({
           "0001_create_tasks": @Effect.gen(g2 => {
             let db = g2.bind(@Sql.sql_client())
@@ -296,7 +278,6 @@ fn stage_sql(
             g2.bind(db.execute("CREATE INDEX idx_tasks_done ON tasks(done)"))
           }),
         }),
-        fn(e) -> Error { e },
       )
       let sql = g.bind(@Sql.sql_client())
       let insert_task = @Sql.execute_schema(request=task_row_schema(), execute=fn(
@@ -529,22 +510,11 @@ fn stage_ai_and_mcp(
       )
       let agent_res = g.bind(@Ai.generate_text_with_tools(prompt, toolkit~))
       let chat = g.bind(@Ai.Chat::from_prompt(@Ai.Prompt::system("Holt chat")))
-      let t1 = g.bind_map(chat.generate_text(@Ai.Prompt::user("status?")), fn(
-        e,
-      ) -> Error {
-        e
-      })
+      let t1 = g.widen(chat.generate_text(@Ai.Prompt::user("status?")))
       let exported = g.bind(chat.export_json())
       let resumed = g.bind(@Ai.Chat::from_json(exported))
-      let t2 = g.bind_map(resumed.generate_text(@Ai.Prompt::user("next?")), fn(
-        e,
-      ) -> Error {
-        e
-      })
-      let (vecs, tok_opt) = g.bind_map(
-        @Ai.embed_many(tasks.map(t => t.title)),
-        fn(e) -> Error { e },
-      )
+      let t2 = g.widen(resumed.generate_text(@Ai.Prompt::user("next?")))
+      let (vecs, tok_opt) = g.widen(@Ai.embed_many(tasks.map(t => t.title)))
       (
         agent_res.text,
         "\{t1.text}->\{t2.text}",
@@ -574,18 +544,27 @@ fn stage_ai_and_mcp(
         McpOnly::{ mcp, }
       }),
     )
-    g.bind_map(client.ping(), fn(e) -> Error { e })
-    let tools = g.bind_map(client.list_tool_names(), fn(e) -> Error { e })
-    let (texts, is_err) = g.bind_map(
+    g.widen(client.ping())
+    let tools = g.widen(client.list_tool_names())
+    let args_json = g.widen(
+      search_query_schema().encode_json(SearchQuery::{
+        query: "Schema",
+        limit: 2,
+      }),
+    )
+    let roundtripped_query = g.widen(
+      search_query_schema().decode_json(args_json),
+    )
+    let (texts, is_err) = g.widen(
       client.call_tool_text(
         name="search_tasks",
-        arguments_json="{\"query\":\"Schema\",\"limit\":2}",
+        arguments_json=g.try_widen(() => {
+          search_query_schema().encode_json_sync(roundtripped_query)
+        }),
       ),
-      fn(e) -> Error { e },
     )
-    let res_body = g.bind_map(
+    let res_body = g.widen(
       client.read_resource_text("holt://workspace/manifest"),
-      fn(e) -> Error { e },
     )
     let joined_texts = texts.join(",")
     (tools.join(","), "\{joined_texts} (err=\{is_err})", res_body.join(","))
@@ -624,12 +603,11 @@ fn stage_atoms(
     let p1 = get.get(pane_focus({ workspace: "holt-local", pane: 1, }))
     "\{open_n}/\{total} open @ \{p1}"
   })
-  let kvs_layer : @Effect.Layer[KvsOnly, @Effect.NoError, @Effect.NoEnv] = @Persistence.KeyValueStore::memory_layer().prove(fn(
-      kvs,
-    ) {
-      KvsOnly::{ kvs, }
-    },
-  )
+  let kvs_layer : @Effect.Layer[
+    @Effect.Provided[@Persistence.KeyValueStore],
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @Persistence.KeyValueStore::memory_layer()
   let rt = @Atom.runtime(kvs_layer)
   let prefs_atom = @Persistence.kvs_atom(
     rt,
@@ -695,7 +673,7 @@ fn stage_atoms(
     }
     registry.dispose()
     frames.flush()
-    g.bind(@Effect.sleep(2))
+    g.bind(@Effect.sleep(@Effect.millis(2)))
   })
 }
 
@@ -731,16 +709,8 @@ fn[R : @FileSystem.HasFileSystem] stage_ndjson_and_observe(
       @Encoding.ndjson_encode(src, workspace_event_schema()).run_collect(),
     )
     let ndjson_body = encoded_chunks.join("")
-    g.bind_map(fs.write_file_string("/holt/events.ndjson", ndjson_body), fn(
-      e,
-    ) -> Error {
-      e
-    })
-    let disk_text = g.bind_map(fs.read_file_string("/holt/events.ndjson"), fn(
-      e,
-    ) -> Error {
-      e
-    })
+    g.widen(fs.write_file_string("/holt/events.ndjson", ndjson_body))
+    let disk_text = g.widen(fs.read_file_string("/holt/events.ndjson"))
     let raw_lines : @Stream.Stream[String, @Effect.NoError, R] = @Stream.Stream::from_array([
         disk_text,
       ],
