@@ -21,3 +21,55 @@ extern "js" fn ffi_schedule_cron(cron : @ffi.Js) -> @ffi.Js = "cron"
 ///|
 #module("effect/Schedule")
 extern "js" fn ffi_schedule_from_step(step : @ffi.Js) -> @ffi.Js = "fromStep"
+
+///|
+#module("effect/Schedule")
+extern "js" fn ffi_schedule_from_step_with_metadata(step : @ffi.Js) -> @ffi.Js = "fromStepWithMetadata"
+
+///|
+#module("effect/Schedule")
+extern "js" fn ffi_schedule_identity() -> @ffi.Js = "identity"
+
+///|
+#module("effect/Schedule")
+extern "js" fn ffi_schedule_passthrough(schedule : @ffi.Js) -> @ffi.Js = "passthrough"
+
+///|
+#module("effect/Schedule")
+extern "js" fn ffi_schedule_up_to(
+  schedule : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js = "upTo"
+
+///|
+extern "js" fn ffi_up_to_options(duration : @ffi.Js) -> @ffi.Js =
+  #| (duration) => ({ duration })
+
+///|
+#module("effect/Schedule")
+extern "js" fn ffi_schedule_add_delay(
+  schedule : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "addDelay"
+
+///|
+#module("effect/Schedule")
+extern "js" fn ffi_schedule_map(
+  schedule : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "map"
+
+///|
+#module("effect/Schedule")
+extern "js" fn ffi_schedule_tap(
+  schedule : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "tap"
+
+///|
+extern "js" fn ffi_metadata_elapsed(metadata : @ffi.Js) -> Double =
+  #| (metadata) => metadata.elapsed
+
+///|
+extern "js" fn ffi_metadata_duration(metadata : @ffi.Js) -> @ffi.Js =
+  #| (metadata) => metadata.duration

@@ -120,3 +120,31 @@ pub fn matrix_meta_schema() -> @Schema.Schema[MatrixMeta, @Schema.Wire] {
     }),
   )
 }
+
+///|
+/// The schema of `TelemetryPacket` (types.mbt): a record with the keys `seq`, `payload`, `meta`, `sample`.
+pub fn telemetry_packet_schema() -> @Schema.Schema[
+  TelemetryPacket,
+  @Schema.Wire,
+] {
+  @Schema.struct4(
+    fn(a0, a1, a2, a3) {
+      TelemetryPacket::{ seq: a0, payload: a1, meta: a2, sample: a3, }
+    },
+    @Schema.field("seq", @Schema.int64(), fn(v : TelemetryPacket) { v.seq }),
+    @Schema.field("payload", @Schema.bytes_base64(), fn(v : TelemetryPacket) {
+      v.payload
+    }),
+    @Schema.field("meta", @Schema.json(), fn(v : TelemetryPacket) { v.meta }),
+    @Schema.field(
+      "sample",
+      @Schema.tuple4(
+        @Schema.int(),
+        @Schema.string(),
+        @Schema.bool(),
+        @Schema.number(),
+      ),
+      fn(v : TelemetryPacket) { v.sample },
+    ),
+  )
+}

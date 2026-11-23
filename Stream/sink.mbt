@@ -127,3 +127,60 @@ pub fn[A, In, E, E2, R] Sink::map_error(
 ) -> Sink[A, In, E2, R] {
   @ffi.ffi_sink_map_error(@ffi.js(self), fn(e) { @ffi.js(f(e.cast())) }).cast()
 }
+
+///|
+/// Sink that immediately completes with `value` without consuming input (`Sink.succeed`).
+pub fn[A, In, E, R] Sink::succeed(value : A) -> Sink[A, In, E, R] {
+  ffi_sink_succeed(@ffi.js(value)).cast()
+}
+
+///|
+/// Sink that immediately fails with `err` (`Sink.fail`).
+pub fn[A, In, E, R] Sink::fail(err : E) -> Sink[A, In, E, R] {
+  ffi_sink_fail(@ffi.js(err)).cast()
+}
+
+///|
+/// Effectful fold over stream elements while `cont(state)` holds (`Sink.reduceWhileEffect`).
+pub fn[Z, In, E, R] Sink::fold_effect(
+  init : Z,
+  cont~ : (Z) -> Bool = fn(_) { true },
+  step : (Z, In) -> @Effect.Effect[Z, E, R],
+) -> Sink[Z, In, E, R] {
+  ffi_sink_reduce_while_effect(
+    fn() { @ffi.js(init) },
+    fn(z) { cont(z.cast()) },
+    fn(z, x) { @ffi.js(step(z.cast(), x.cast())) },
+  ).cast()
+}
+
+///|
+/// True as soon as any element satisfies `pred` (`Sink.some`).
+pub fn[In, E, R] Sink::some(pred : (In) -> Bool) -> Sink[Bool, In, E, R] {
+  ffi_sink_some(fn(x) { pred(x.cast()) }).cast()
+}
+
+///|
+/// True if every element satisfies `pred` (`Sink.every`).
+pub fn[In, E, R] Sink::every(pred : (In) -> Bool) -> Sink[Bool, In, E, R] {
+  ffi_sink_every(fn(x) { pred(x.cast()) }).cast()
+}
+
+///|
+/// First element satisfying `pred`, or `None` (`Sink.find`).
+pub fn[In, E, R] Sink::find(pred : (In) -> Bool) -> Sink[In?, In, E, R] {
+  @ffi.ffi_sink_map(ffi_sink_find(fn(x) { pred(x.cast()) }), fn(o) {
+    let out : In? = if @ffi.ffi_option_is_some(o) {
+      Some(@ffi.ffi_option_value(o).cast())
+    } else {
+      None
+    }
+    @ffi.js(out)
+  }).cast()
+}
+
+///|
+/// Concatenate consumed `String` chunks into a single `String`.
+pub fn[E, R] Sink::mk_string() -> Sink[String, String, E, R] {
+  Sink::fold("", fn(acc, s) { acc + s })
+}

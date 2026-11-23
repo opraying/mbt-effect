@@ -2,6 +2,7 @@
 // Logger & LogLevel, Tracer & Span, and Metric (Counter, Gauge, Histogram, Frequency).
 
 import {
+  "moonbitlang/core/debug",
   "opraying/effect/internal/ffi",
   "opraying/effect/Effect",
 }

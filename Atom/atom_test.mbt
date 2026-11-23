@@ -301,3 +301,34 @@ test "family memoizes by MoonBit Eq + Hash; Atom::map and AtomRef local reactivi
   assert_eq(observed, [30, 42])
   assert_eq(local_ref.get(), 0)
 }
+
+///|
+async test "Atom::debounce accepts ToDuration and Provided[Registry] satisfies HasRegistry" {
+  // 1. Direct Provided[Registry] satisfies HasRegistry without wrapper struct
+  let counter = @Atom.state(10).keep_alive()
+  let direct : @Effect.Effect[Int32, AppError, @Effect.Provided[@Atom.Registry]] = @Effect.gen(g => {
+      let reg = g.bind(@Atom.registry())
+      reg.update(counter, n => n + 32)
+      reg.get(counter)
+    },
+  )
+  assert_eq(direct.provide_layer(@Atom.registry_layer()).run_sync(), 42)
+
+  // 2. Atom::debounce with ToDuration ("15 millis" and Duration)
+  let input = @Atom.state("a").keep_alive()
+  let debounced = input.debounce("15 millis")
+  let debounced_dur = input.debounce(@Effect.millis(15))
+  let registry = @Atom.Registry::make()
+  let seen : Array[String] = []
+  let stop1 = registry.subscribe(debounced, v => seen.push(v), immediate=true)
+  let stop2 = registry.mount(debounced_dur)
+  registry.set(input, "ab")
+  registry.set(input, "abc")
+  @async.sleep(35)
+  assert_eq(registry.get(debounced), "abc")
+  assert_eq(registry.get(debounced_dur), "abc")
+  assert_eq(seen, ["a", "abc"])
+  stop2()
+  stop1()
+  registry.dispose()
+}

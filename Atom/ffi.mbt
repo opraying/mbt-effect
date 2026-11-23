@@ -173,7 +173,7 @@ extern "js" fn ffi_atom_map(
 
 ///|
 #module("effect/reactivity/Atom")
-extern "js" fn ffi_atom_debounce(atom : @ffi.Js, millis : Int32) -> @ffi.Js = "debounce"
+extern "js" fn ffi_atom_debounce(atom : @ffi.Js, duration : @ffi.Js) -> @ffi.Js = "debounce"
 
 ///|
 #module("effect/reactivity/AtomRef")

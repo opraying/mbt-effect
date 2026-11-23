@@ -39,6 +39,14 @@ pub fn[A, E, R] SubscriptionRef::update(
 }
 
 ///|
+pub fn[A, E, R] SubscriptionRef::get_and_update(
+  self : SubscriptionRef[A],
+  f : (A) -> A,
+) -> @Effect.Effect[A, E, R] {
+  ffi_sub_get_and_update(@ffi.js(self), fn(a) { @ffi.js(f(a.cast())) }).cast()
+}
+
+///|
 /// Change the value and return something computed from the old one:
 /// `f` returns `(result, new_value)`.
 pub fn[A, B, E, R] SubscriptionRef::modify(
@@ -91,6 +99,14 @@ pub fn[A, E, R] SynchronizedRef::update(
   ) {
     @ffi.js(())
   }).cast()
+}
+
+///|
+pub fn[A, E, R] SynchronizedRef::get_and_update(
+  self : SynchronizedRef[A],
+  f : (A) -> A,
+) -> @Effect.Effect[A, E, R] {
+  ffi_sync_get_and_update(@ffi.js(self), fn(a) { @ffi.js(f(a.cast())) }).cast()
 }
 
 ///|

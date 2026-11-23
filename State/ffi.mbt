@@ -1,4 +1,11 @@
 ///|
+#module("effect/Ref")
+extern "js" fn ffi_ref_get_and_update(
+  ref_ : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "getAndUpdate"
+
+///|
 #module("effect/SubscriptionRef")
 extern "js" fn ffi_sub_make(value : @ffi.Js) -> @ffi.Js = "make"
 
@@ -23,6 +30,13 @@ extern "js" fn ffi_sub_modify(
   ref_ : @ffi.Js,
   f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "modify"
+
+///|
+#module("effect/SubscriptionRef")
+extern "js" fn ffi_sub_get_and_update(
+  ref_ : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "getAndUpdate"
 
 ///|
 #module("effect/SynchronizedRef")
@@ -63,6 +77,62 @@ extern "js" fn ffi_sync_modify_effect(
   ref_ : @ffi.Js,
   f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "modifyEffect"
+
+///|
+#module("effect/SynchronizedRef")
+extern "js" fn ffi_sync_get_and_update(
+  ref_ : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "getAndUpdate"
+
+// ---- Queue extensions -----------------------------------------------------------
+
+///|
+#module("effect/Queue")
+extern "js" fn ffi_queue_offer_all(
+  queue : @ffi.Js,
+  values : FixedArray[@ffi.Js],
+) -> @ffi.Js = "offerAll"
+
+///|
+extern "js" fn ffi_js_array_empty(arr : @ffi.Js) -> Bool =
+  #| (arr) => arr.length === 0
+
+///|
+#module("effect/Queue")
+extern "js" fn ffi_queue_clear(queue : @ffi.Js) -> @ffi.Js = "clear"
+
+///|
+#module("effect/Queue")
+extern "js" fn ffi_queue_take_unsafe(queue : @ffi.Js) -> @ffi.Js = "takeUnsafe"
+
+///|
+extern "js" fn ffi_queue_take_up_to_sync(
+  queue : @ffi.Js,
+  max : Int32,
+  take_one : (@ffi.Js) -> @ffi.Js,
+) -> FixedArray[@ffi.Js] =
+  #| (queue, max, takeOne) => {
+  #|   const out = [];
+  #|   for (let i = 0; i < max; i++) {
+  #|     const r = takeOne(queue);
+  #|     if (!r || r._tag !== "Success") break;
+  #|     out.push(r.value);
+  #|   }
+  #|   return out;
+  #| }
+
+///|
+#module("effect/Queue")
+extern "js" fn ffi_queue_is_full(queue : @ffi.Js) -> @ffi.Js = "isFull"
+
+///|
+extern "js" fn ffi_queue_has_finite_capacity(queue : @ffi.Js) -> Bool =
+  #| (q) => Number.isFinite(q.capacity)
+
+///|
+extern "js" fn ffi_queue_capacity_int(queue : @ffi.Js) -> Int32 =
+  #| (q) => q.capacity | 0
 
 // ---- PubSub ---------------------------------------------------------------------
 
@@ -229,6 +299,14 @@ extern "js" fn ffi_cache_options(
   ttl_millis : Int32?,
 ) -> @ffi.Js =
   #| (capacity, lookup, ttlMillis) => (ttlMillis === undefined ? { capacity, lookup } : { capacity, lookup, timeToLive: ttlMillis })
+
+///|
+extern "js" fn ffi_cache_options_duration(
+  capacity : Int32,
+  lookup : (@ffi.Js) -> @ffi.Js,
+  ttl : @ffi.Js,
+) -> @ffi.Js =
+  #| (capacity, lookup, timeToLive) => ({ capacity, lookup, timeToLive })
 
 ///|
 #module("effect/Cache")

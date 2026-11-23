@@ -109,6 +109,11 @@ pub(open) trait HasRegistry {
 }
 
 ///|
+pub impl HasRegistry for @Effect.Provided[Registry] with fn registry_cap(self) {
+  self
+}
+
+///|
 /// The registry of the surrounding environment.
 pub fn[E, R : HasRegistry] registry() -> @Effect.Effect[Registry, E, R] {
   @Effect.service(HasRegistry::registry_cap)

@@ -69,13 +69,61 @@ test "Observe: Clock, Logger filtering, Tracer spans, and Metrics" {
 ///|
 async test "Observe: TestClock advances 60s sleep deterministically without waiting" {
   let sleep_eff : @Effect.Effect[Bool, @Effect.NoError, @Effect.NoEnv] = @Effect.gen(g => {
-      let fiber = g.bind(@Effect.sleep(60_000).map(fn(_) { true }).fork())
-      g.bind(@Observe.test_clock_adjust(60_000))
+      let fiber = g.bind(@Effect.sleep("60 seconds").map(fn(_) { true }).fork())
+      g.bind(@Observe.test_clock_adjust(@Effect.seconds(30)))
+      g.bind(@Observe.test_clock_adjust("30 seconds"))
       g.bind(fiber.join())
     },
   )
   let done = sleep_eff.provide_layer(@Observe.test_clock_layer()) |> @Async.wait
   assert_eq(done, true)
+}
+
+///|
+test "Observe: Eq and Debug derives on LogEntry, SpanSnapshot, and HistogramState" {
+  let e1 : @Observe.LogEntry = {
+    level: @Observe.Info,
+    message: "boot",
+    timestamp_ms: 100.0,
+  }
+  let e2 : @Observe.LogEntry = {
+    level: @Observe.Info,
+    message: "boot",
+    timestamp_ms: 100.0,
+  }
+  @debug.assert_eq(e1, e2)
+
+  let s1 : @Observe.SpanSnapshot = {
+    name: "rpc",
+    span_id: "span-1",
+    trace_id: "trace-1",
+    kind: @Observe.Server,
+    sampled: true,
+    attributes: { "k": "v" },
+  }
+  let s2 : @Observe.SpanSnapshot = {
+    name: "rpc",
+    span_id: "span-1",
+    trace_id: "trace-1",
+    kind: @Observe.Server,
+    sampled: true,
+    attributes: { "k": "v" },
+  }
+  @debug.assert_eq(s1, s2)
+
+  let h1 : @Observe.HistogramState = {
+    count: 2.0,
+    min: 1.0,
+    max: 5.0,
+    sum: 6.0,
+  }
+  let h2 : @Observe.HistogramState = {
+    count: 2.0,
+    min: 1.0,
+    max: 5.0,
+    sum: 6.0,
+  }
+  @debug.assert_eq(h1, h2)
 }
 
 ///|

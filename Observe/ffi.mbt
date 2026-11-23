@@ -41,7 +41,7 @@ extern "js" fn ffi_test_clock_layer() -> @ffi.Js = "layer"
 
 ///|
 #module("effect/testing/TestClock")
-extern "js" fn ffi_test_clock_adjust(millis : Int32) -> @ffi.Js = "adjust"
+extern "js" fn ffi_test_clock_adjust(duration : @ffi.Js) -> @ffi.Js = "adjust"
 
 ///|
 #module("effect/testing/TestClock")

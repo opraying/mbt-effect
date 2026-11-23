@@ -349,3 +349,114 @@ async test "fork / join" {
   })
   assert_eq(e |> @Async.wait, 42)
 }
+
+///|
+async test "Duration, ToDuration, provide_one, scoped_1, combinators, and Gen DX" {
+  // 1. Duration & ToDuration
+  let d1 = @Effect.millis(500) + @Effect.seconds(1)
+  assert_eq(d1, @Effect.millis(1500))
+  assert_eq(@Effect.Duration::parse("1500 millis"), Some(d1))
+  assert_eq(@Effect.Duration::parse("not a duration"), None)
+  assert_eq(@Effect.Duration::from_iso("PT2S"), Some(@Effect.seconds(2)))
+  // ToDuration polymorphic calls: Int, Duration, String
+  let sleep_ok : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = @Effect.gen(g => {
+    g.bind(@Effect.sleep(1))
+    g.bind(@Effect.sleep(@Effect.millis(1)))
+    g.bind(@Effect.sleep("1 millis"))
+    7
+  })
+  assert_eq(sleep_ok |> @Async.wait, 7)
+
+  // 2. provide_one & scoped_1
+  let read_one : @Effect.Effect[String, AppError, @Effect.Provided[Db]] = @Effect.service(fn(
+      p : @Effect.Provided[Db],
+    ) {
+      p
+    },
+  ).map(fn(d) { d.users.get(2).unwrap_or("?") })
+  assert_eq(read_one.provide_one(sample_db()).run_sync(), "grace")
+
+  let lifecycle : Array[String] = []
+  let scoped1 : @Effect.Effect[Int32, AppError, @Effect.Provided[@Effect.Scope]] = @Effect.gen(g => {
+      g.bind(
+        @Effect.add_finalizer(
+          @Effect.sync(fn() { lifecycle.push("scope-closed") }),
+        ),
+      )
+      lifecycle.push("in-scope")
+      10
+    },
+  )
+  assert_eq(scoped1.scoped_1().run_sync(), 10)
+  assert_eq(lifecycle, ["in-scope", "scope-closed"])
+
+  // 3. for_each, all2, all3, result, option, catch_if, or_else_succeed
+  let doubled : @Effect.Effect[Array[Int32], AppError, @Effect.NoEnv] = @Effect.for_each(
+    [1, 2, 3, 4],
+    fn(x) { @Effect.succeed(x * 2) },
+  )
+  assert_eq(doubled.run_sync(), [2, 4, 6, 8])
+
+  let tup2 : @Effect.Effect[(Int32, String), AppError, @Effect.NoEnv] = @Effect.all2(
+    @Effect.succeed(42),
+    @Effect.succeed("ok"),
+  )
+  assert_eq(tup2.run_sync(), (42, "ok"))
+
+  let tup3 : @Effect.Effect[(Int32, String, Bool), AppError, @Effect.NoEnv] = @Effect.all3(
+    @Effect.succeed(1),
+    @Effect.succeed("two"),
+    @Effect.succeed(true),
+  )
+  assert_eq(tup3.run_sync(), (1, "two", true))
+
+  let failing : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = @Effect.fail(
+    Invalid(9),
+  )
+  let as_res : @Effect.Effect[Result[Int32, AppError], AppError, @Effect.NoEnv] = failing.result()
+  assert_true(as_res.run_sync() is Err(Invalid(9)))
+  let as_opt : @Effect.Effect[Int32?, AppError, @Effect.NoEnv] = failing.option()
+  assert_eq(as_opt.run_sync(), None)
+  let ok_opt : @Effect.Effect[Int32?, AppError, @Effect.NoEnv] = (
+    @Effect.succeed(5) : @Effect.Effect[Int32, AppError, @Effect.NoEnv]).option()
+  assert_eq(ok_opt.run_sync(), Some(5))
+
+  let caught_if = failing.catch_if(fn(e) { e is Invalid(n) && n == 9 }, fn(_) {
+    @Effect.succeed(99)
+  })
+  assert_eq(caught_if.run_sync(), 99)
+  let fallback_val : @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] = failing.or_else_succeed(fn() {
+      123
+    },
+  )
+  assert_eq(fallback_val.run_sync(), 123)
+
+  // 4. Gen::{widen, try_widen, unwrap_option}
+  fn check_even(n : Int32) -> Int32 raise OtherError {
+    if n % 2 == 0 {
+      n
+    } else {
+      raise Other
+    }
+  }
+
+  let widened : @Effect.Effect[Int32, Error, @Effect.NoEnv] = @Effect.gen(g => {
+    let a = g.widen(
+      (@Effect.succeed(20) : @Effect.Effect[Int32, AppError, @Effect.NoEnv]),
+    )
+    let b = g.try_widen(() => check_even(12))
+    let c = g.unwrap_option(Some(10), fn() -> Error { NotFound("opt") })
+    a + b + c
+  })
+  let widened_val = try widened.run_sync() catch {
+    _ => -1
+  } noraise {
+    v => v
+  }
+  assert_eq(widened_val, 42)
+
+  let none_fail : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = @Effect.gen(g => {
+    g.unwrap_option((None : Int32?), fn() { NotFound("empty") })
+  })
+  assert_true(none_fail.run_sync_exit() is Failure(Fail(NotFound("empty"))))
+}

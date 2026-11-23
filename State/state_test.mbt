@@ -167,3 +167,107 @@ async test "pubsub, latch, semaphore, fiber_set, fiber_map, cache, pool, and tx_
     ([10, 20], [10, 20], 7, true, false, 3, 99, 78),
   )
 }
+
+///|
+async test "Queue batch/status ops, Cache::make_with_ttl, and get_and_update on all Ref types" {
+  // 1. Queue::{offer_all, take_up_to, take_all, is_empty, is_full, capacity}
+  let q_prog : @Effect.Effect[
+    (
+      Int32?,
+      Int32?,
+      Bool,
+      Bool,
+      Bool,
+      Array[Int32],
+      Array[Int32],
+      Array[Int32],
+      Bool,
+    ),
+    AppError,
+    @Effect.NoEnv,
+  ] = @Effect.gen(g => {
+    let bq : @State.Queue[Int32] = g.bind(@State.Queue::bounded(3))
+    let uq : @State.Queue[Int32] = g.bind(@State.Queue::unbounded())
+    let empty0 = g.bind(bq.is_empty())
+    let accepted = g.bind(bq.offer_all([10, 20, 30]))
+    let full1 = g.bind(bq.is_full())
+    let first2 = g.bind(bq.take_up_to(2))
+    ignore(g.bind(bq.offer_all([40, 50])))
+    let rest = g.bind(bq.take_all())
+    let after_drain = g.bind(bq.take_all())
+    let empty_end = g.bind(bq.is_empty())
+    (
+      bq.capacity(),
+      uq.capacity(),
+      empty0,
+      accepted,
+      full1,
+      first2,
+      rest,
+      after_drain,
+      empty_end,
+    )
+  })
+  assert_eq(
+    q_prog |> @Async.wait,
+    (Some(3), None, true, true, true, [10, 20], [30, 40, 50], [], true),
+  )
+
+  // 2. get_and_update on Ref, SubscriptionRef, SynchronizedRef, TxRef
+  let refs_prog : @Effect.Effect[
+    (Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32),
+    AppError,
+    @Effect.NoEnv,
+  ] = @Effect.gen(g => {
+    let r = g.bind(@State.Ref::make(5))
+    let r_old = g.bind(r.get_and_update(n => n + 10))
+    let r_new = g.bind(r.get())
+
+    let sub = g.bind(@State.SubscriptionRef::make(3))
+    let sub_old = g.bind(sub.get_and_update(n => n * 4))
+    let sub_new = g.bind(sub.get())
+
+    let sync_r = g.bind(@State.SynchronizedRef::make(8))
+    let sync_old = g.bind(sync_r.get_and_update(n => n - 2))
+    let sync_new = g.bind(sync_r.get())
+
+    let tx_r = g.bind(@State.TxRef::make(20))
+    let tx_step : @Effect.Effect[(Int32, Int32), AppError, @Effect.NoEnv] = @Effect.gen(t => {
+        let prev = t.bind(tx_r.get_and_update(n => n + 22))
+        (prev, t.bind(tx_r.get()))
+      },
+    )
+    let (tx_old, tx_new) = g.bind(tx_step.tx())
+    (r_old, r_new, sub_old, sub_new, sync_old, sync_new, tx_old, tx_new)
+  })
+  assert_eq(refs_prog |> @Async.wait, (5, 15, 3, 12, 8, 6, 20, 42))
+
+  // 3. Cache::make_with_ttl (ToDuration) + backward-compatible Cache::make(..., ttl_millis=...)
+  let cache_prog : @Effect.Effect[
+    (Int32, Int32, Int32),
+    AppError,
+    @Effect.NoEnv,
+  ] = @Effect.gen(g => {
+    let calls = g.bind(@State.Ref::make(0))
+    let ttl_cache : @State.Cache[String, Int32, AppError] = g.bind(
+      @State.Cache::make_with_ttl(capacity=4, ttl="15 millis", fn(_k) {
+        calls.update_and_get(n => n + 1)
+      }),
+    )
+    let v1 = g.bind(ttl_cache.get("k"))
+    let v2 = g.bind(ttl_cache.get("k"))
+    g.bind(@Effect.sleep("25 millis"))
+    let v3 = g.bind(ttl_cache.get("k"))
+
+    let legacy_cache : @State.Cache[String, Int32, AppError] = g.bind(
+      @State.Cache::make(
+        capacity=4,
+        fn(k) { @Effect.succeed(k.length()) },
+        ttl_millis=1000,
+      ),
+    )
+    let lv = g.bind(legacy_cache.get("holt"))
+    (v1 * 10 + v2, v3, lv)
+  })
+  assert_eq(cache_prog |> @Async.wait, (11, 2, 4))
+}

@@ -54,10 +54,13 @@ pub fn[E, RIn] test_clock_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
 }
 
 ///|
-/// Advance the active `TestClock` by `millis` milliseconds.
-pub fn[E, R] test_clock_adjust(millis : Int32) -> @Effect.Effect[Unit, E, R] {
+/// Advance the active `TestClock` by `duration` (`Int` millis, `Duration`, or `"5 seconds"`).
+pub fn[D : @Effect.ToDuration, E, R] test_clock_adjust(
+  duration : D,
+) -> @Effect.Effect[Unit, E, R] {
+  let d = duration.to_duration()
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_test_clock_adjust(millis), fn(_) { @ffi.js(()) }),
+    @ffi.ffi_map(ffi_test_clock_adjust(@ffi.js(d)), fn(_) { @ffi.js(()) }),
   )
 }
 
@@ -138,11 +141,18 @@ pub fn LogLevel::from_name(name : String) -> LogLevel {
 }
 
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) struct LogEntry {
   level : LogLevel
   message : String
   timestamp_ms : Double
 }
+
+///|
+pub extend LogEntry with Eq::{equal, not_equal}
+
+///|
+pub extend LogEntry with @debug.Debug::{to_repr}
 
 ///|
 /// A structured Effect `Logger`.
@@ -311,6 +321,7 @@ pub type Tracer
 
 ///|
 /// Snapshot of a recorded trace span.
+#derive(Eq, @debug.Debug)
 pub(all) struct SpanSnapshot {
   name : String
   span_id : String
@@ -319,6 +330,12 @@ pub(all) struct SpanSnapshot {
   sampled : Bool
   attributes : Map[String, String]
 }
+
+///|
+pub extend SpanSnapshot with Eq::{equal, not_equal}
+
+///|
+pub extend SpanSnapshot with @debug.Debug::{to_repr}
 
 ///|
 /// Build an in-memory span-collecting `Tracer` paired with a snapshot reader.
@@ -422,12 +439,19 @@ pub type Histogram
 pub type Frequency
 
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) struct HistogramState {
   count : Double
   min : Double
   max : Double
   sum : Double
 }
+
+///|
+pub extend HistogramState with Eq::{equal, not_equal}
+
+///|
+pub extend HistogramState with @debug.Debug::{to_repr}
 
 ///|
 pub fn Counter::make(

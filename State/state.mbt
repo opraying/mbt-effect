@@ -51,6 +51,14 @@ pub fn[A, E, R] Ref::get_and_set(
 }
 
 ///|
+pub fn[A, E, R] Ref::get_and_update(
+  self : Ref[A],
+  f : (A) -> A,
+) -> @Effect.Effect[A, E, R] {
+  ffi_ref_get_and_update(@ffi.js(self), fn(a) { @ffi.js(f(a.cast())) }).cast()
+}
+
+///|
 /// Change the value and return something computed from the old one:
 /// `f` returns `(result, new_value)`.
 pub fn[A, B, E, R] Ref::modify(
@@ -161,4 +169,68 @@ pub fn[A, E, R] Queue::end(self : Queue[A]) -> @Effect.Effect[Unit, E, R] {
 ///|
 pub fn[A, E, R] Queue::size(self : Queue[A]) -> @Effect.Effect[Int32, E, R] {
   @ffi.ffi_queue_size(@ffi.js(self)).cast()
+}
+
+///|
+/// Offer a batch of values (`Queue.offerAll`). Returns `true` when every
+/// element was accepted, or `false` if the queue ended before accepting all.
+pub fn[A, E, R] Queue::offer_all(
+  self : Queue[A],
+  values : Array[A],
+) -> @Effect.Effect[Bool, E, R] {
+  let xs : FixedArray[@ffi.Js] = FixedArray::makei(values.length(), fn(i) {
+    @ffi.js(values[i])
+  })
+  @ffi.ffi_map(ffi_queue_offer_all(@ffi.js(self), xs), fn(rem) {
+    @ffi.js(ffi_js_array_empty(rem))
+  }).cast()
+}
+
+///|
+/// Take up to `max` currently available elements without suspending.
+pub fn[A, E, R] Queue::take_up_to(
+  self : Queue[A],
+  max : Int32,
+) -> @Effect.Effect[Array[A], E, R] {
+  @ffi.ffi_sync(fn() {
+    let raw = ffi_queue_take_up_to_sync(
+      @ffi.js(self),
+      max,
+      ffi_queue_take_unsafe,
+    )
+    let out : Array[A] = Array::makei(raw.length(), fn(i) { raw[i].cast() })
+    @ffi.js(out)
+  }).cast()
+}
+
+///|
+/// Take all currently buffered elements immediately without suspending (`Queue.clear`).
+pub fn[A, E, R] Queue::take_all(
+  self : Queue[A],
+) -> @Effect.Effect[Array[A], E, R] {
+  @ffi.ffi_map(ffi_queue_clear(@ffi.js(self)), fn(xs) {
+    let raw : FixedArray[A] = xs.cast()
+    @ffi.js(Array::from_fixed_array(raw))
+  }).cast()
+}
+
+///|
+pub fn[A, E, R] Queue::is_empty(self : Queue[A]) -> @Effect.Effect[Bool, E, R] {
+  self.size().map(fn(n) { n == 0 })
+}
+
+///|
+pub fn[A, E, R] Queue::is_full(self : Queue[A]) -> @Effect.Effect[Bool, E, R] {
+  ffi_queue_is_full(@ffi.js(self)).cast()
+}
+
+///|
+/// Maximum capacity for a bounded queue (`Some(n)`), or `None` for an unbounded queue.
+pub fn[A] Queue::capacity(self : Queue[A]) -> Int32? {
+  let q = @ffi.js(self)
+  if ffi_queue_has_finite_capacity(q) {
+    Some(ffi_queue_capacity_int(q))
+  } else {
+    None
+  }
 }

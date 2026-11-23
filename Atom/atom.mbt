@@ -82,12 +82,13 @@ pub fn[A, B, W] Atom::map(self : Atom[A, W], f : (A) -> B) -> Atom[B, ReadOnly] 
 }
 
 ///|
-/// Publish changes only after `self` has stopped changing for `millis` (`Atom.debounce`).
-pub fn[A, W] Atom::debounce(
+/// Publish changes only after `self` has stopped changing for `duration` (`Atom.debounce`).
+pub fn[A, W, D : @Effect.ToDuration] Atom::debounce(
   self : Atom[A, W],
-  millis : Int32,
+  duration : D,
 ) -> Atom[A, ReadOnly] {
-  ffi_atom_debounce(@ffi.js(self), millis).cast()
+  let d = duration.to_duration()
+  ffi_atom_debounce(@ffi.js(self), @ffi.js(d)).cast()
 }
 
 ///|

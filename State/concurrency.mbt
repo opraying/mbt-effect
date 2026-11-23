@@ -319,6 +319,23 @@ pub fn[K, V, E, E2, R] Cache::make(
 }
 
 ///|
+/// Build a `Cache` with any `D : @Effect.ToDuration` time-to-live (`Cache.make`).
+pub fn[K, V, E, E2, R, D : @Effect.ToDuration] Cache::make_with_ttl(
+  capacity~ : Int32,
+  ttl~ : D,
+  lookup : (K) -> @Effect.Effect[V, E, @Effect.NoEnv],
+) -> @Effect.Effect[Cache[K, V, E], E2, R] {
+  let d = ttl.to_duration()
+  ffi_cache_make(
+    ffi_cache_options_duration(
+      capacity,
+      fn(k) { @ffi.js(lookup(k.cast())) },
+      @ffi.js(d),
+    ),
+  ).cast()
+}
+
+///|
 pub fn[K, V, E, R] Cache::get(
   self : Cache[K, V, E],
   key : K,
@@ -440,6 +457,14 @@ pub fn[A, E, R] TxRef::update(
     ffi_tx_ref_update(@ffi.js(self), fn(a) { @ffi.js(f(a.cast())) }),
     fn(_) { @ffi.js(()) },
   ).cast()
+}
+
+///|
+pub fn[A, E, R] TxRef::get_and_update(
+  self : TxRef[A],
+  f : (A) -> A,
+) -> @Effect.Effect[A, E, R] {
+  self.modify(fn(a) { (a, f(a)) })
 }
 
 ///|

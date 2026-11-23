@@ -159,3 +159,223 @@ async test "sink: run, head, last, count, sum_int, fold, take, grouped, tap, mer
   let m_sum = merged.run(@Stream.Sink::sum_int()) |> @Async.wait
   assert_eq(m_sum, 60)
 }
+
+///|
+async test "stream: expanded constructors, transforms, error recovery, text/utf8, runners, and sinks" {
+  // 1. Constructors: succeed, make, sync, from_iter, range, iterate, repeat_effect
+  let single : @Stream.Stream[Int32, AppError, @Effect.NoEnv] = @Stream.Stream::succeed(
+    7,
+  )
+  assert_eq(single.run_collect().run_sync(), [7])
+
+  let made : @Stream.Stream[Int32, AppError, @Effect.NoEnv] = @Stream.Stream::make([
+      10, 20, 30,
+    ],
+  )
+  assert_eq(made.run_collect().run_sync(), [10, 20, 30])
+
+  let mut lazy_calls = 0
+  let synced : @Stream.Stream[Int32, AppError, @Effect.NoEnv] = @Stream.Stream::sync(fn() {
+      lazy_calls += 1
+      lazy_calls * 5
+    },
+  )
+  assert_eq(synced.run_collect().run_sync(), [5])
+  assert_eq(synced.run_collect().run_sync(), [10])
+
+  let from_it : @Stream.Stream[Int32, AppError, @Effect.NoEnv] = @Stream.Stream::from_iter(
+    [2, 4, 6].iter(),
+  )
+  assert_eq(from_it.run_collect().run_sync(), [2, 4, 6])
+
+  let rng : @Stream.Stream[Int32, AppError, @Effect.NoEnv] = @Stream.Stream::range(
+    1, 5,
+  )
+  assert_eq(rng.run_collect().run_sync(), [1, 2, 3, 4, 5])
+
+  let powers : @Stream.Stream[Int32, AppError, @Effect.NoEnv] = @Stream.Stream::iterate(
+    1,
+    n => n * 2,
+  ).take(4)
+  assert_eq(powers.run_collect().run_sync(), [1, 2, 4, 8])
+
+  let mut rep = 0
+  let repeated : @Stream.Stream[Int32, AppError, @Effect.NoEnv] = @Stream.Stream::repeat_effect(
+    @Effect.sync(fn() {
+      rep += 1
+      rep
+    }),
+  ).take(3)
+  assert_eq(repeated.run_collect().run_sync(), [1, 2, 3])
+
+  // 2. Transforms: drop, take_while, drop_while, filter_map, scan, zip, zip_with, prepend, intersperse, chunks
+  assert_eq(rng.drop(2).run_collect().run_sync(), [3, 4, 5])
+  assert_eq(rng.take_while(n => n < 4).run_collect().run_sync(), [1, 2, 3])
+  assert_eq(rng.drop_while(n => n < 3).run_collect().run_sync(), [3, 4, 5])
+  assert_eq(
+    rng
+    .filter_map(n => if n % 2 == 1 { Some(n * 10) } else { None })
+    .run_collect()
+    .run_sync(),
+    [10, 30, 50],
+  )
+  assert_eq(
+    rng.take(3).scan(0, fn(acc, x) { acc + x }).run_collect().run_sync(),
+    [0, 1, 3, 6],
+  )
+
+  let left : @Stream.Stream[Int32, AppError, @Effect.NoEnv] = @Stream.Stream::make([
+      1, 2, 3,
+    ],
+  )
+  let right : @Stream.Stream[String, AppError, @Effect.NoEnv] = @Stream.Stream::make([
+      "a", "b",
+    ],
+  )
+  assert_eq(left.zip(right).run_collect().run_sync(), [(1, "a"), (2, "b")])
+  assert_eq(
+    left.zip_with(right, fn(n, s) { "\{s}\{n}" }).run_collect().run_sync(),
+    ["a1", "b2"],
+  )
+  let tail34 : @Stream.Stream[Int32, AppError, @Effect.NoEnv] = @Stream.Stream::make([
+      3, 4,
+    ],
+  )
+  assert_eq(tail34.prepend([1, 2]).run_collect().run_sync(), [1, 2, 3, 4])
+  let abc : @Stream.Stream[String, AppError, @Effect.NoEnv] = @Stream.Stream::make([
+      "a", "b", "c",
+    ],
+  )
+  assert_eq(abc.intersperse("-").mk_string().run_sync(), "a-b-c")
+
+  let two_chunks : @Stream.Stream[Int32, AppError, @Effect.NoEnv] = @Stream.Stream::make([
+      1, 2,
+    ],
+  ).concat(@Stream.Stream::make([3]))
+  assert_eq(two_chunks.chunks().run_collect().run_sync(), [[1, 2], [3]])
+
+  // 3. tick, debounce (ToDuration), grouped_within (ToDuration)
+  let ticks = (
+      @Stream.Stream::tick("2 millis") :
+      @Stream.Stream[Unit, AppError, @Effect.NoEnv])
+    .take(3)
+    .run_count()
+    |> @Async.wait
+  assert_eq(ticks, 3)
+
+  let debounced = (
+      @Stream.Stream::make([1, 2, 3]) :
+      @Stream.Stream[Int32, AppError, @Effect.NoEnv])
+    .debounce("5 millis")
+    .run_collect()
+    |> @Async.wait
+  assert_eq(debounced, [3])
+
+  let batched = (
+      @Stream.Stream::make([1, 2, 3, 4, 5]) :
+      @Stream.Stream[Int32, AppError, @Effect.NoEnv])
+    .grouped_within(2, "50 millis")
+    .run_collect()
+    |> @Async.wait
+  assert_eq(batched, [[1, 2], [3, 4], [5]])
+
+  // 4. Error handling: catch_, or_else, or_else_succeed, tap_error
+  let tapped_errs : Array[Int32] = []
+  let err_stream : @Stream.Stream[Int32, AppError, @Effect.NoEnv] = @Stream.Stream::make([
+        1,
+      ],
+    )
+    .concat(@Stream.Stream::fail(Invalid(404)))
+    .tap_error(fn(e) {
+      @Effect.sync(fn() {
+        let Invalid(code) = e
+        tapped_errs.push(code)
+      })
+    })
+  let caught : @Stream.Stream[Int32, @Effect.NoError, @Effect.NoEnv] = err_stream.catch_(fn(
+      e,
+    ) {
+      let Invalid(code) = e
+      @Stream.Stream::succeed(code)
+    },
+  )
+  assert_eq(caught.run_collect().run_sync(), [1, 404])
+  assert_eq(tapped_errs, [404])
+
+  let or_elsed : @Stream.Stream[Int32, @Effect.NoError, @Effect.NoEnv] = err_stream.or_else(fn() {
+      @Stream.Stream::make([9, 10])
+    },
+  )
+  assert_eq(or_elsed.run_collect().run_sync(), [1, 9, 10])
+
+  let or_succeeded : @Stream.Stream[Int32, @Effect.NoError, @Effect.NoEnv] = err_stream.or_else_succeed(fn() {
+      77
+    },
+  )
+  assert_eq(or_succeeded.run_collect().run_sync(), [1, 77])
+
+  // 5. split_lines, mk_string, encode_utf8, decode_utf8 (across multi-byte chunk boundary)
+  let lines : @Stream.Stream[String, AppError, @Effect.NoEnv] = @Stream.Stream::make([
+      "alpha\nbe", "ta\r\ngamma",
+    ],
+  ).split_lines()
+  assert_eq(lines.run_collect().run_sync(), ["alpha", "beta", "gamma"])
+
+  let split_emoji : @Stream.Stream[Bytes, AppError, @Effect.NoEnv] = @Stream.Stream::make([
+      b"hi \xf0\x9f", b"\x9a\x80!",
+    ],
+  )
+  let decoded_text = split_emoji.decode_utf8().mk_string().run_sync()
+  assert_eq(decoded_text, "hi 🚀!")
+  let hi_rocket : @Stream.Stream[String, AppError, @Effect.NoEnv] = @Stream.Stream::make([
+      "hi ", "🚀!",
+    ],
+  )
+  let reencoded = hi_rocket.encode_utf8().decode_utf8().mk_string()
+  assert_eq(reencoded.run_sync(), "hi 🚀!")
+
+  // 6. Runners: run_head, run_last, run_count, run_sum_int, run_into_queue
+  let empty_s : @Stream.Stream[Int32, AppError, @Effect.NoEnv] = @Stream.Stream::empty()
+  assert_eq(rng.run_head().run_sync(), Some(1))
+  assert_eq(rng.run_last().run_sync(), Some(5))
+  assert_eq(empty_s.run_head().run_sync(), None)
+  assert_eq(empty_s.run_last().run_sync(), None)
+  assert_eq(rng.run_count().run_sync(), 5)
+  assert_eq(rng.run_sum_int().run_sync(), 15)
+
+  let via_queue : @Effect.Effect[Array[Int32], AppError, @Effect.NoEnv] = @Effect.gen(g => {
+      let q : @State.Queue[Int32] = g.bind(@State.Queue::unbounded())
+      g.bind(@Stream.Stream::make([5, 6, 7]).run_into_queue(q))
+      g.bind(@Stream.Stream::from_queue(q).run_collect())
+    },
+  )
+  assert_eq(via_queue |> @Async.wait, [5, 6, 7])
+
+  // 7. Sinks: succeed, fail, fold_effect, some, every, find, mk_string
+  assert_eq(rng.run(@Stream.Sink::succeed("const")).run_sync(), "const")
+  let sink_err : @Effect.Effect[Int32, AppError, @Effect.NoEnv] = rng.run(
+    @Stream.Sink::fail(Invalid(11)),
+  )
+  assert_true(sink_err.run_sync_exit() is Failure(Fail(Invalid(11))))
+  assert_eq(
+    rng
+    .run(
+      @Stream.Sink::fold_effect(0, cont=s => s < 6, fn(acc, x) {
+        @Effect.succeed(acc + x)
+      }),
+    )
+    .run_sync(),
+    6,
+  )
+  assert_eq(rng.run(@Stream.Sink::some(x => x == 4)).run_sync(), true)
+  assert_eq(rng.run(@Stream.Sink::some(x => x == 9)).run_sync(), false)
+  assert_eq(rng.run(@Stream.Sink::every(x => x <= 5)).run_sync(), true)
+  assert_eq(rng.run(@Stream.Sink::every(x => x < 5)).run_sync(), false)
+  assert_eq(rng.run(@Stream.Sink::find(x => x > 3)).run_sync(), Some(4))
+  assert_eq(rng.run(@Stream.Sink::find(x => x > 9)).run_sync(), None)
+  let words : @Stream.Stream[String, AppError, @Effect.NoEnv] = @Stream.Stream::make([
+      "moon", "-", "effect",
+    ],
+  )
+  assert_eq(words.run(@Stream.Sink::mk_string()).run_sync(), "moon-effect")
+}

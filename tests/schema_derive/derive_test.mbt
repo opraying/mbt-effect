@@ -75,3 +75,22 @@ test "derived tuple and Map[String, V] fields" {
   assert_eq(m.labels.get("x"), Some("col"))
   assert_eq(m.labels.get("y"), Some("row"))
 }
+
+///|
+test "derived Int64, Bytes, Json, and 4-tuple fields" {
+  let schema = @schema_derive.telemetry_packet_schema()
+  let meta_json : Json = { "env": "prod", "ok": true }
+  let pkt : @schema_derive.TelemetryPacket = {
+    seq: 9223372036854775807L,
+    payload: b"\xde\xad\xbe\xef",
+    meta: meta_json,
+    sample: (42, "cpu", true, 0.875),
+  }
+  let wire = ok(schema.encode_json(pkt))
+  assert_true(wire.contains("\"9223372036854775807\""))
+  let decoded = ok(schema.decode_json(wire))
+  assert_eq(decoded.seq, 9223372036854775807L)
+  assert_eq(decoded.payload, b"\xde\xad\xbe\xef")
+  assert_eq(decoded.meta, meta_json)
+  assert_eq(decoded.sample, (42, "cpu", true, 0.875))
+}

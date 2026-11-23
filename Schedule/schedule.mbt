@@ -116,6 +116,134 @@ pub fn[Out, In, E, R] Schedule::jittered(
 }
 
 ///|
+/// Recur forever without delay, outputting the repetition count `0, 1, 2, ...`
+/// (`Schedule.forever`).
+pub fn[In, E, R] Schedule::forever() -> Schedule[Int32, In, E, R] {
+  Schedule::spaced(@Effect.Duration::zero())
+}
+
+///|
+/// Recur once immediately and then stop, outputting `()` (`Schedule.once`).
+pub fn[In, E, R] Schedule::once() -> Schedule[Unit, In, E, R] {
+  Schedule::recurs(1).as_(())
+}
+
+///|
+/// Recur forever without delay, outputting the recurrence count `0, 1, 2, ...`
+/// (`Schedule.count`).
+pub fn[In, E, R] Schedule::count() -> Schedule[Int32, In, E, R] {
+  Schedule::forever()
+}
+
+///|
+/// Recur forever without delay, outputting the elapsed `Duration` since the
+/// schedule started (`Schedule.elapsed`).
+pub fn[In, E, R] Schedule::elapsed() -> Schedule[Duration, In, E, R] {
+  let zero = @ffi.js(@Effect.Duration::zero())
+  ffi_schedule_from_step_with_metadata(
+    @ffi.ffi_succeed(
+      @ffi.js(fn(meta : @ffi.Js) -> @ffi.Js {
+        let d = @ffi.ffi_duration_from_millis(ffi_metadata_elapsed(meta))
+        @ffi.ffi_succeed(@ffi.ffi_pair(d, zero))
+      }),
+    ),
+  ).cast()
+}
+
+///|
+/// Recur forever without delay, echoing each input value as its output
+/// (`Schedule.identity` / `Schedule.passthrough`).
+pub fn[In, E, R] Schedule::passthrough() -> Schedule[In, In, E, R] {
+  ffi_schedule_identity().cast()
+}
+
+///|
+/// Preserve `self`'s delays and completion while replacing its output with each
+/// step's input (`Schedule.passthrough(self)`).
+pub fn[Out, In, E, R] Schedule::passthrough_of(
+  self : Schedule[Out, In, E, R],
+) -> Schedule[In, In, E, R] {
+  ffi_schedule_passthrough(@ffi.js(self)).cast()
+}
+
+///|
+/// Bound `self` to recur only while total elapsed time is at most `duration`
+/// (`Schedule.upTo`).
+pub fn[Out, In, E, R, D : @Effect.ToDuration] Schedule::up_to(
+  self : Schedule[Out, In, E, R],
+  duration : D,
+) -> Schedule[Out, In, E, R] {
+  let d = duration.to_duration()
+  ffi_schedule_up_to(@ffi.js(self), ffi_up_to_options(@ffi.js(d))).cast()
+}
+
+///|
+/// Add an extra delay computed from each output to `self`'s recurrence delay
+/// (`Schedule.addDelay`).
+pub fn[Out, In, E, R, D : @Effect.ToDuration] Schedule::add_delay(
+  self : Schedule[Out, In, E, R],
+  f : (Out) -> D,
+) -> Schedule[Out, In, E, R] {
+  ffi_schedule_add_delay(@ffi.js(self), fn(meta) {
+    let d = f(@ffi.ffi_metadata_output(meta).cast()).to_duration()
+    @ffi.ffi_succeed(@ffi.js(d))
+  }).cast()
+}
+
+///|
+/// Transform the output of `self` with `f` (`Schedule.map`).
+pub fn[Out, Out2, In, E, R] Schedule::map(
+  self : Schedule[Out, In, E, R],
+  f : (Out) -> Out2,
+) -> Schedule[Out2, In, E, R] {
+  ffi_schedule_map(@ffi.js(self), fn(meta) {
+    @ffi.ffi_succeed(@ffi.js(f(@ffi.ffi_metadata_output(meta).cast())))
+  }).cast()
+}
+
+///|
+/// Replace every output of `self` with a constant `value` (`Schedule.as`).
+pub fn[Out, Out2, In, E, R] Schedule::as_(
+  self : Schedule[Out, In, E, R],
+  value : Out2,
+) -> Schedule[Out2, In, E, R] {
+  self.map(fn(_) { value })
+}
+
+///|
+/// Run an effectful observer on each schedule input (`Schedule.tapInput`).
+pub fn[Out, In, E, R] Schedule::tap_input(
+  self : Schedule[Out, In, E, R],
+  f : (In) -> @Effect.Effect[Unit, E, R],
+) -> Schedule[Out, In, E, R] {
+  ffi_schedule_tap(@ffi.js(self), fn(meta) {
+    @ffi.js(f(@ffi.ffi_metadata_input(meta).cast()))
+  }).cast()
+}
+
+///|
+/// Run an effectful observer on each schedule output (`Schedule.tapOutput`).
+pub fn[Out, In, E, R] Schedule::tap_output(
+  self : Schedule[Out, In, E, R],
+  f : (Out) -> @Effect.Effect[Unit, E, R],
+) -> Schedule[Out, In, E, R] {
+  ffi_schedule_tap(@ffi.js(self), fn(meta) {
+    @ffi.js(f(@ffi.ffi_metadata_output(meta).cast()))
+  }).cast()
+}
+
+///|
+/// Output the computed delay `Duration` of each recurrence of `self`
+/// (`Schedule.delays`).
+pub fn[Out, In, E, R] Schedule::delays(
+  self : Schedule[Out, In, E, R],
+) -> Schedule[Duration, In, E, R] {
+  ffi_schedule_map(@ffi.js(self), fn(meta) {
+    @ffi.ffi_succeed(ffi_metadata_duration(meta))
+  }).cast()
+}
+
+///|
 /// Contravariance by hand: a schedule that accepts every `Error` accepts
 /// an `In`. Identity.
 pub fn[Out, In : Error, E, R] Schedule::narrow_input(

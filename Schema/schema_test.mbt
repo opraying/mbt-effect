@@ -231,3 +231,70 @@ test "refinements, filter, transform, tuple2/tuple3, and record_map" {
   assert_eq(decoded_map.get("a"), Some(1))
   assert_eq(decoded_map.get("b"), Some(2))
 }
+
+///|
+test "json, int64 bounds, bytes_base64, bytes_hex, tuple4, and sync/json helpers" {
+  // 1. json(), parse_json, stringify_json
+  let raw_json = try @Schema.parse_json("{\"k\":[1,true,null,\"v\"]}") catch {
+    err => abort(err.to_string())
+  } noraise {
+    j => j
+  }
+  let j_schema = @Schema.json()
+  let round_j = try j_schema.decode_json_value_sync(raw_json) catch {
+    err => abort(err.to_string())
+  } noraise {
+    j => j
+  }
+  assert_eq(round_j, raw_json)
+  assert_true(@Schema.stringify_json(round_j, indent=2).contains("\n  \"k\""))
+
+  // 2. int64() including max and min signed 64-bit integers + overflow rejection
+  let i64s = @Schema.int64()
+  let max_i64 : Int64 = 9223372036854775807L
+  let min_i64 : Int64 = -9223372036854775808L
+  assert_eq(i64s.decode_sync("9223372036854775807"), max_i64)
+  assert_eq(i64s.decode_sync("-9223372036854775808"), min_i64)
+  assert_eq(i64s.encode_sync(max_i64), "9223372036854775807")
+  assert_eq(i64s.encode_sync(min_i64), "-9223372036854775808")
+  assert_eq(i64s.decode_option("9223372036854775808"), None)
+  assert_eq(i64s.decode_option("-9223372036854775809"), None)
+  assert_eq(i64s.decode_option("not-int64"), None)
+
+  // 3. bytes_base64() & bytes_hex()
+  let sample_bytes = b"holt\x00\xff"
+  let b64 = @Schema.bytes_base64()
+  let encoded_b64 = b64.encode_sync(sample_bytes)
+  assert_eq(encoded_b64, "aG9sdAD/")
+  assert_eq(b64.decode_sync(encoded_b64), sample_bytes)
+  assert_eq(b64.decode_option("%%%invalid%%%"), None)
+
+  let hex = @Schema.bytes_hex()
+  let encoded_hex = hex.encode_sync(sample_bytes)
+  assert_eq(encoded_hex, "686f6c7400ff")
+  assert_eq(hex.decode_sync("686F6C7400FF"), sample_bytes)
+  assert_eq(hex.decode_option("abc"), None)
+
+  // 4. tuple4()
+  let quad = @Schema.tuple4(
+    @Schema.int(),
+    @Schema.string(),
+    @Schema.bool(),
+    @Schema.number(),
+  )
+  let q_json = quad.encode_json_sync((7, "ok", true, 3.5))
+  assert_eq(q_json, "[7,\"ok\",true,3.5]")
+  assert_eq(quad.decode_json_sync(q_json), (7, "ok", true, 3.5))
+
+  // 5. decode_json_sync / encode_json_sync / decode_json_value_sync / encode_json_value_sync / is_valid / decode_option
+  let us = user_schema()
+  let ada : User = { id: 10, name: "Ada", score: Some(4.5), }
+  let ada_text = us.encode_json_sync(ada)
+  @debug.assert_eq(us.decode_json_sync(ada_text), ada)
+  let ada_jv = us.encode_json_value_sync(ada)
+  @debug.assert_eq(us.decode_json_value_sync(ada_jv), ada)
+  assert_eq(@Schema.int().is_valid(42), true)
+  assert_eq(@Schema.int().is_valid(4.2), false)
+  assert_eq(@Schema.int().decode_option(42), Some(42))
+  assert_eq(@Schema.int().decode_option("nope"), None)
+}

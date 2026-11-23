@@ -87,7 +87,10 @@ extern "js" fn ffi_stream_merge(left : @ffi.Js, right : @ffi.Js) -> @ffi.Js = "m
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_stream_debounce(stream : @ffi.Js, millis : Int32) -> @ffi.Js = "debounce"
+extern "js" fn ffi_stream_debounce(
+  stream : @ffi.Js,
+  duration : @ffi.Js,
+) -> @ffi.Js = "debounce"
 
 ///|
 /// The elements published to `pubsub` while the stream runs.
@@ -242,11 +245,321 @@ pub fn[A, E, R] Stream::merge(
 }
 
 ///|
-pub fn[A, E, R] Stream::debounce(
+pub fn[A, E, R, D : @Effect.ToDuration] Stream::debounce(
   self : Stream[A, E, R],
-  millis : Int32,
+  duration : D,
 ) -> Stream[A, E, R] {
-  ffi_stream_debounce(@ffi.js(self), millis).cast()
+  let d = duration.to_duration()
+  ffi_stream_debounce(@ffi.js(self), @ffi.js(d)).cast()
+}
+
+///|
+/// Single-element stream (`Stream.succeed`).
+pub fn[A, E, R] Stream::succeed(value : A) -> Stream[A, E, R] {
+  ffi_stream_succeed(@ffi.js(value)).cast()
+}
+
+///|
+/// Construct a stream from `values` (`Stream.make`).
+pub fn[A, E, R] Stream::make(values : Array[A]) -> Stream[A, E, R] {
+  Stream::from_array(values)
+}
+
+///|
+/// Single-element stream evaluated lazily on each run (`Stream.sync`).
+pub fn[A, E, R] Stream::sync(f : () -> A) -> Stream[A, E, R] {
+  ffi_stream_sync(fn() { @ffi.js(f()) }).cast()
+}
+
+///|
+/// Construct a stream from a MoonBit `Iter[A]`.
+pub fn[A, E, R] Stream::from_iter(iter : Iter[A]) -> Stream[A, E, R] {
+  Stream::from_array(iter.collect())
+}
+
+///|
+/// Inclusive integer range `[start, end]` (`Stream.range`). Empty if `start > end`.
+pub fn[E, R] Stream::range(start : Int32, end : Int32) -> Stream[Int32, E, R] {
+  ffi_stream_range(start, end).cast()
+}
+
+///|
+/// Infinite stream `init, next(init), next(next(init)), ...` (`Stream.iterate`).
+pub fn[A, E, R] Stream::iterate(init : A, next : (A) -> A) -> Stream[A, E, R] {
+  ffi_stream_iterate(@ffi.js(init), fn(a) { @ffi.js(next(a.cast())) }).cast()
+}
+
+///|
+/// Repeat `eff` indefinitely as a stream (`Stream.fromEffectRepeat`).
+pub fn[A, E, R] Stream::repeat_effect(
+  eff : @Effect.Effect[A, E, R],
+) -> Stream[A, E, R] {
+  ffi_stream_from_effect_repeat(@ffi.js(eff)).cast()
+}
+
+///|
+/// Emit `()` immediately and then every `interval` (`Stream.tick`).
+pub fn[E, R, D : @Effect.ToDuration] Stream::tick(
+  interval : D,
+) -> Stream[Unit, E, R] {
+  let d = interval.to_duration()
+  @ffi.ffi_stream_map(ffi_stream_tick(@ffi.js(d)), fn(_) { @ffi.js(()) }).cast()
+}
+
+///|
+/// Skip the first `n` elements (`Stream.drop`).
+pub fn[A, E, R] Stream::drop(
+  self : Stream[A, E, R],
+  n : Int32,
+) -> Stream[A, E, R] {
+  ffi_stream_drop(@ffi.js(self), n).cast()
+}
+
+///|
+/// Emit elements while `pred` holds, then stop (`Stream.takeWhile`).
+pub fn[A, E, R] Stream::take_while(
+  self : Stream[A, E, R],
+  pred : (A) -> Bool,
+) -> Stream[A, E, R] {
+  ffi_stream_take_while(@ffi.js(self), fn(a) { pred(a.cast()) }).cast()
+}
+
+///|
+/// Drop leading elements satisfying `pred`, then emit the rest (`Stream.dropWhile`).
+pub fn[A, E, R] Stream::drop_while(
+  self : Stream[A, E, R],
+  pred : (A) -> Bool,
+) -> Stream[A, E, R] {
+  ffi_stream_drop_while(@ffi.js(self), fn(a) { pred(a.cast()) }).cast()
+}
+
+///|
+/// Filter and transform elements in one pass (`Stream.filterMap`).
+pub fn[A, B, E, R] Stream::filter_map(
+  self : Stream[A, E, R],
+  f : (A) -> B?,
+) -> Stream[B, E, R] {
+  ffi_stream_filter_map(@ffi.js(self), fn(a) {
+    match f(a.cast()) {
+      Some(b) => ffi_filter_succeed(@ffi.js(b))
+      None => ffi_filter_fail(@ffi.ffi_undefined())
+    }
+  }).cast()
+}
+
+///|
+/// Running fold emitting `init` followed by every intermediate state (`Stream.scan`).
+pub fn[A, S, E, R] Stream::scan(
+  self : Stream[A, E, R],
+  init : S,
+  f : (S, A) -> S,
+) -> Stream[S, E, R] {
+  ffi_stream_scan(@ffi.js(self), fn() { @ffi.js(init) }, fn(s, a) {
+    @ffi.js(f(s.cast(), a.cast()))
+  }).cast()
+}
+
+///|
+/// Point-wise zip of two streams, ending when either ends (`Stream.zip`).
+pub fn[A, B, E, R] Stream::zip(
+  self : Stream[A, E, R],
+  other : Stream[B, E, R],
+) -> Stream[(A, B), E, R] {
+  @ffi.ffi_stream_map(ffi_stream_zip(@ffi.js(self), @ffi.js(other)), fn(pair) {
+    let a : A = @ffi.ffi_tuple_at(pair, 0).cast()
+    let b : B = @ffi.ffi_tuple_at(pair, 1).cast()
+    @ffi.js((a, b))
+  }).cast()
+}
+
+///|
+/// Point-wise zip with a combiner `f`, ending when either stream ends (`Stream.zipWith`).
+pub fn[A, B, C, E, R] Stream::zip_with(
+  self : Stream[A, E, R],
+  other : Stream[B, E, R],
+  f : (A, B) -> C,
+) -> Stream[C, E, R] {
+  ffi_stream_zip_with(@ffi.js(self), @ffi.js(other), fn(a, b) {
+    @ffi.js(f(a.cast(), b.cast()))
+  }).cast()
+}
+
+///|
+/// Emit `prefix` elements before `self` (`Stream.prepend`).
+pub fn[A, E, R] Stream::prepend(
+  self : Stream[A, E, R],
+  prefix : Array[A],
+) -> Stream[A, E, R] {
+  let xs : FixedArray[@ffi.Js] = FixedArray::makei(prefix.length(), fn(i) {
+    @ffi.js(prefix[i])
+  })
+  ffi_stream_prepend(@ffi.js(self), xs).cast()
+}
+
+///|
+/// Insert `separator` between consecutive elements (`Stream.intersperse`).
+pub fn[A, E, R] Stream::intersperse(
+  self : Stream[A, E, R],
+  separator : A,
+) -> Stream[A, E, R] {
+  ffi_stream_intersperse(@ffi.js(self), @ffi.js(separator)).cast()
+}
+
+///|
+/// Batch elements into arrays of up to `max_size` or within `window` (`Stream.groupedWithin`).
+pub fn[A, E, R, D : @Effect.ToDuration] Stream::grouped_within(
+  self : Stream[A, E, R],
+  max_size : Int32,
+  window : D,
+) -> Stream[Array[A], E, R] {
+  let d = window.to_duration()
+  @ffi.ffi_stream_map(
+    ffi_stream_grouped_within(@ffi.js(self), max_size, @ffi.js(d)),
+    fn(xs) {
+      let arr : FixedArray[A] = xs.cast()
+      @ffi.js(Array::from_fixed_array(arr))
+    },
+  ).cast()
+}
+
+///|
+/// Recover from a typed failure by switching to `handler(err)` (`Stream.catch`).
+pub fn[A, E, E2, R] Stream::catch_(
+  self : Stream[A, E, R],
+  handler : (E) -> Stream[A, E2, R],
+) -> Stream[A, E2, R] {
+  ffi_stream_catch(@ffi.js(self), fn(e) { @ffi.js(handler(e.cast())) }).cast()
+}
+
+///|
+/// Switch to `fallback()` on any typed failure.
+pub fn[A, E, E2, R] Stream::or_else(
+  self : Stream[A, E, R],
+  fallback : () -> Stream[A, E2, R],
+) -> Stream[A, E2, R] {
+  self.catch_(fn(_) { fallback() })
+}
+
+///|
+/// Recover from any typed failure by emitting `fallback()` (`Stream.orElseSucceed`).
+pub fn[A, E, E2, R] Stream::or_else_succeed(
+  self : Stream[A, E, R],
+  fallback : () -> A,
+) -> Stream[A, E2, R] {
+  ffi_stream_or_else_succeed(@ffi.js(self), fn(_) { @ffi.js(fallback()) }).cast()
+}
+
+///|
+/// Observe typed failures without recovering (`Stream.tapError`).
+pub fn[A, E, R] Stream::tap_error(
+  self : Stream[A, E, R],
+  f : (E) -> @Effect.Effect[Unit, E, R],
+) -> Stream[A, E, R] {
+  ffi_stream_tap_error(@ffi.js(self), fn(e) { @ffi.js(f(e.cast())) }).cast()
+}
+
+///|
+/// Expose the underlying chunks of `self` as `Array[A]` elements (`Stream.chunks`).
+pub fn[A, E, R] Stream::chunks(
+  self : Stream[A, E, R],
+) -> Stream[Array[A], E, R] {
+  @ffi.ffi_stream_map(ffi_stream_chunks(@ffi.js(self)), fn(xs) {
+    let arr : FixedArray[A] = xs.cast()
+    @ffi.js(Array::from_fixed_array(arr))
+  }).cast()
+}
+
+///|
+/// Split an arbitrary string chunk stream on `\n` / `\r\n` boundaries (`Stream.splitLines`).
+pub fn[E, R] Stream::split_lines(
+  self : Stream[String, E, R],
+) -> Stream[String, E, R] {
+  ffi_stream_split_lines(@ffi.js(self)).cast()
+}
+
+///|
+/// Concatenate all string chunks into a single `String` (`Stream.mkString`).
+pub fn[E, R] Stream::mk_string(
+  self : Stream[String, E, R],
+) -> @Effect.Effect[String, E, R] {
+  ffi_stream_mk_string(@ffi.js(self)).cast()
+}
+
+///|
+/// Streaming UTF-8 decoder (`Stream.decodeText`), safe across multi-byte chunk boundaries.
+pub fn[E, R] Stream::decode_utf8(
+  self : Stream[Bytes, E, R],
+) -> Stream[String, E, R] {
+  ffi_stream_decode_text(@ffi.js(self)).cast()
+}
+
+///|
+/// Streaming UTF-8 encoder (`Stream.encodeText`).
+pub fn[E, R] Stream::encode_utf8(
+  self : Stream[String, E, R],
+) -> Stream[Bytes, E, R] {
+  ffi_stream_encode_text(@ffi.js(self)).cast()
+}
+
+///|
+/// Run `self` for its first element, or `None` if empty (`Stream.runHead`).
+pub fn[A, E, R] Stream::run_head(
+  self : Stream[A, E, R],
+) -> @Effect.Effect[A?, E, R] {
+  @ffi.ffi_map(ffi_stream_run_head(@ffi.js(self)), fn(o) {
+    let out : A? = if @ffi.ffi_option_is_some(o) {
+      Some(@ffi.ffi_option_value(o).cast())
+    } else {
+      None
+    }
+    @ffi.js(out)
+  }).cast()
+}
+
+///|
+/// Run `self` for its last element, or `None` if empty (`Stream.runLast`).
+pub fn[A, E, R] Stream::run_last(
+  self : Stream[A, E, R],
+) -> @Effect.Effect[A?, E, R] {
+  @ffi.ffi_map(ffi_stream_run_last(@ffi.js(self)), fn(o) {
+    let out : A? = if @ffi.ffi_option_is_some(o) {
+      Some(@ffi.ffi_option_value(o).cast())
+    } else {
+      None
+    }
+    @ffi.js(out)
+  }).cast()
+}
+
+///|
+/// Count all elements emitted by `self` (`Stream.runCount`).
+pub fn[A, E, R] Stream::run_count(
+  self : Stream[A, E, R],
+) -> @Effect.Effect[Int32, E, R] {
+  @ffi.ffi_map(ffi_stream_run_count(@ffi.js(self)), fn(n) {
+    @ffi.js(ffi_to_int32(n))
+  }).cast()
+}
+
+///|
+/// Sum all `Int32` elements emitted by `self` (`Stream.runSum`).
+pub fn[E, R] Stream::run_sum_int(
+  self : Stream[Int32, E, R],
+) -> @Effect.Effect[Int32, E, R] {
+  @ffi.ffi_map(ffi_stream_run_sum(@ffi.js(self)), fn(n) {
+    @ffi.js(ffi_to_int32(n))
+  }).cast()
+}
+
+///|
+/// Pipe every element of `self` into `queue` and end `queue` on completion (`Stream.runIntoQueue`).
+pub fn[A, E, R] Stream::run_into_queue(
+  self : Stream[A, E, R],
+  queue : @State.Queue[A],
+) -> @Effect.Effect[Unit, E, R] {
+  @ffi.ffi_map(ffi_stream_run_into_queue(@ffi.js(self), @ffi.js(queue)), fn(_) {
+    @ffi.js(())
+  }).cast()
 }
 
 ///|

@@ -129,3 +129,102 @@ test "Schedule::cron computes next recurrence duration and rejects malformed exp
     |> @Schedule.repeat(@Schedule.Schedule::cron("not a cron"))
   assert_true(bad.run_sync_exit() is Failure(Die(_)))
 }
+
+///|
+async test "Schedule combinators: forever, once, count, elapsed, passthrough, up_to, add_delay, map, as_, tap_input, tap_output, delays" {
+  // 1. once & as_
+  let mut once_runs = 0
+  let once_out : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] = @Effect.sync(fn() {
+        once_runs += 1
+        once_runs
+      },
+    )
+    |> @Schedule.repeat(@Schedule.Schedule::once())
+  assert_eq(once_out.run_sync(), ())
+  assert_eq(once_runs, 2)
+
+  // 2. forever & count bounded by while_output, plus map & as_
+  let mut forever_runs = 0
+  let mapped_out : @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] = @Effect.sync(fn() {
+        forever_runs += 1
+        forever_runs
+      },
+    )
+    |> @Schedule.repeat(
+      @Schedule.Schedule::forever()
+      .while_output(n => n < 2)
+      .map(n => "step-\{n}"),
+    )
+  assert_eq(mapped_out.run_sync(), "step-2")
+  assert_eq(forever_runs, 3)
+
+  let count_const : @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] = @Effect.succeed(
+      "x",
+    )
+    |> @Schedule.repeat(
+      @Schedule.Schedule::count().while_output(n => n < 1).as_(99),
+    )
+  assert_eq(count_const.run_sync(), 99)
+
+  // 3. passthrough & passthrough_of + tap_input + tap_output
+  let seen_in : Array[Int32] = []
+  let seen_out : Array[Int32] = []
+  let mut p_runs = 0
+  let pass_eff : @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] = @Effect.sync(fn() {
+        p_runs += 1
+        p_runs * 10
+      },
+    )
+    |> @Schedule.repeat(
+      @Schedule.Schedule::passthrough()
+      .tap_input(v => @Effect.sync(fn() { seen_in.push(v) }))
+      .tap_output(v => @Effect.sync(fn() { seen_out.push(v) }))
+      .while_output(v => v < 30),
+    )
+  assert_eq(pass_eff.run_sync(), 30)
+  assert_eq(seen_in, [10, 20, 30])
+  assert_eq(seen_out, [10, 20, 30])
+
+  let pass_of : @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] = @Effect.succeed(
+      "echo",
+    )
+    |> @Schedule.repeat(@Schedule.Schedule::recurs(2).passthrough_of())
+  assert_eq(pass_of.run_sync(), "echo")
+
+  // 4. add_delay, delays, elapsed, and up_to
+  let observed_delays : Array[Int32] = []
+  let delayed : @Effect.Effect[
+    @Schedule.Duration,
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @Effect.succeed(1)
+    |> @Schedule.repeat(
+      @Schedule.Schedule::recurs(2)
+      .add_delay(n => (n + 1) * 2)
+      .delays()
+      .tap_output(d => {
+        @Effect.sync(fn() { observed_delays.push(d.to_millis_int()) })
+      }),
+    )
+  let last_delay = delayed |> @Async.wait
+  assert_eq(observed_delays, [2, 4])
+  assert_eq(last_delay.to_millis_int(), 0)
+
+  let mut up_to_ticks = 0
+  let bounded_by_time : @Effect.Effect[
+    @Schedule.Duration,
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @Effect.sync(fn() {
+      up_to_ticks += 1
+      up_to_ticks
+    })
+    |> @Schedule.repeat(
+      @Schedule.Schedule::elapsed()
+      .add_delay(_ => "8 millis")
+      .up_to("20 millis"),
+    )
+  let total_elapsed = bounded_by_time |> @Async.wait
+  assert_true(up_to_ticks >= 2 && up_to_ticks <= 6)
+  assert_true(total_elapsed.to_millis() >= 8.0)
+}

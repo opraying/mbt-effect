@@ -42,3 +42,12 @@ pub(all) struct MatrixMeta {
   dims : (Int32, Int32)
   labels : Map[String, String]
 }
+
+///|
+/// @schema
+pub(all) struct TelemetryPacket {
+  seq : Int64
+  payload : Bytes
+  meta : Json
+  sample : (Int32, String, Bool, Double)
+}
