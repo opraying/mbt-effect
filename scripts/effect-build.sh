@@ -36,6 +36,7 @@ Commands:
   gen-mbt <spec> <out> ... An Effect module (.d.ts + .js) -> MoonBit bindings of one of its services.
   generated [--check]      Regenerate (or verify) every checked-in generated file.
   dts <pkg> <out>          A typed .d.ts for a package with link.js.exports (for TypeScript modules next to it).
+  inspect <filter...>      Inspect tsrs-resolved TypeScript types, channels, and exports of Effect/@effect modules.
   example                  examples/app and examples/workbench on Node (output compared), examples/module
                            as .js + .d.ts used by a TypeScript consumer (run, then type-checked with tsc).
   hermes                   examples/app and examples/workbench -> IIFE (rolldown) -> bare-context run ->
@@ -74,7 +75,7 @@ cmd="${1:-}"
 [[ $# -gt 0 ]] && shift
 case "${cmd}" in
   setup)
-    npm install --no-audit --no-fund
+    bun install --ignore-scripts --legacy-peer-deps --no-audit --no-fund
     ;;
   check)
     moon check --deny-warn --target js
@@ -119,6 +120,10 @@ case "${cmd}" in
   dts)
     moon info --target js >/dev/null
     node scripts/gen-dts.mjs "$@"
+    ;;
+  inspect)
+    need_npm
+    node scripts/tsrs-ir.mjs "$@"
     ;;
   parity)
     need_npm
@@ -185,8 +190,9 @@ case "${cmd}" in
       exit 1
     fi
     n_gen="$(awk '/\.generated\.mbt$/{n++} END{print n+0}' <<<"${list}")"
-    if [[ "${n_gen}" -ne 4 ]]; then
-      echo "error: archive ships ${n_gen} of 4 generated service files" >&2
+    expected_gen="$(git ls-files '*.generated.mbt' 2>/dev/null | grep -Ev '^(examples|tests)/' | wc -l | tr -d ' ')"
+    if [[ "${expected_gen}" -gt 0 && "${n_gen}" -ne "${expected_gen}" ]]; then
+      echo "error: archive ships ${n_gen} of ${expected_gen} generated library files" >&2
       exit 1
     fi
     echo "publish-check: ok (${n_gen} generated files, $(awk '/^[A-Za-z_.\/-]+$/{n++} END{print n+0}' <<<"${list}") files in the archive)"
