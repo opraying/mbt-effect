@@ -1,0 +1,14 @@
+// Cli: declarative typed command-line flags, arguments, subcommands, and
+// execution (effect/cli/*).
+
+import {
+  "opraying/effect/internal/ffi",
+  "opraying/effect/Effect",
+}
+
+supported_targets = "js"
+
+import {
+  "moonbitlang/async",
+  "opraying/effect/Async",
+} for "test"

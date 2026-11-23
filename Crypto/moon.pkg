@@ -1,0 +1,16 @@
+// Crypto: WebCrypto Digest, HMAC Mac, AES-GCM Aead, Signature, SecureRandom,
+// and schema-typed JOSE/JWT signing & verification (effect/crypto/*, effect/jose/*).
+
+import {
+  "opraying/effect/internal/ffi",
+  "opraying/effect/Effect",
+  "opraying/effect/Schema",
+  "opraying/effect/Providers",
+}
+
+supported_targets = "js"
+
+import {
+  "moonbitlang/async",
+  "opraying/effect/Async",
+} for "test"

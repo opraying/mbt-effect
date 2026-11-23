@@ -40,6 +40,8 @@ Commands:
                            used by a TypeScript consumer (run, then type-checked with tsc).
   hermes                   examples/app -> one IIFE (rolldown) -> run in a bare context -> Hermes bytecode
                            (hermesc from $HERMESC, $HERMES_KIT_DIR/bin, or PATH; skipped if there is none).
+  publish-check            Verify .moonignore archive contents and 0-warning check.
+  pack [--check]           Stage consumer SDK tarball under _release/.
 EOF
 }
 
@@ -161,6 +163,24 @@ case "${cmd}" in
       exit 1
     fi
     echo "hermes: ${hbc} ($(wc -c <"${hbc}" | tr -d ' ') bytes) is Hermes bytecode version ${version}"
+    ;;
+  publish-check)
+    "$0" generated --check
+    "$0" check
+    list="$(moon package --list --target-dir _build/publish-check 2>&1)"
+    if grep -E '^(examples|tests|node_modules|scripts)/|pkg\.generated\.mbti$' <<<"${list}" >&2; then
+      echo "error: archive would ship excluded files (see .moonignore)" >&2
+      exit 1
+    fi
+    n_gen="$(awk '/\.generated\.mbt$/{n++} END{print n+0}' <<<"${list}")"
+    if [[ "${n_gen}" -ne 4 ]]; then
+      echo "error: archive ships ${n_gen} of 4 generated service files" >&2
+      exit 1
+    fi
+    echo "publish-check: ok (${n_gen} generated files, $(awk '/^[A-Za-z_.\/-]+$/{n++} END{print n+0}' <<<"${list}") files in the archive)"
+    ;;
+  pack)
+    ./scripts/pack-sdk.sh "$@"
     ;;
   -h | --help | help | "")
     usage

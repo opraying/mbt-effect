@@ -1,0 +1,16 @@
+// Mcp: Model Context Protocol server registrations (tools, resources, prompts)
+// and in-memory / transport clients (effect/ai/McpServer, McpClient, McpTest).
+
+import {
+  "opraying/effect/internal/ffi",
+  "opraying/effect/Effect",
+  "opraying/effect/Ai",
+}
+
+supported_targets = "js"
+
+import {
+  "moonbitlang/async",
+  "opraying/effect/Async",
+  "opraying/effect/Schema",
+} for "test"

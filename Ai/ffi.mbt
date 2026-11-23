@@ -173,3 +173,86 @@ extern "js" fn ffi_mock_stream_finish(reason : String) -> @ffi.Js =
 ///|
 extern "js" fn ffi_opts_tool_names(opts : @ffi.Js) -> FixedArray[String] =
   #| (opts) => (opts.tools ?? []).map((t) => String(t.name))
+
+///|
+extern "js" fn ffi_prompt_empty_arr() -> @ffi.Js =
+  #| () => []
+
+// ---- Chat FFI -------------------------------------------------------------------
+
+///|
+#module("effect/ai/Chat")
+extern "js" fn ffi_chat_from_prompt(prompt : @ffi.Js) -> @ffi.Js = "fromPrompt"
+
+///|
+#module("effect/ai/Chat")
+extern "js" fn ffi_chat_from_json(json : String) -> @ffi.Js = "fromJson"
+
+///|
+extern "js" fn ffi_chat_export_json(chat : @ffi.Js) -> @ffi.Js =
+  #| (chat) => chat.exportJson
+
+///|
+extern "js" fn ffi_chat_generate_text(
+  chat : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (chat, options) => chat.generateText(options)
+
+///|
+extern "js" fn ffi_chat_generate_object(
+  chat : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (chat, options) => chat.generateObject(options)
+
+///|
+extern "js" fn ffi_chat_stream_text(
+  chat : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js =
+  #| (chat, options) => chat.streamText(options)
+
+// ---- EmbeddingModel FFI ---------------------------------------------------------
+
+///|
+#module("effect/ai/EmbeddingModel")
+extern "js" fn ffi_emb_make(params : @ffi.Js) -> @ffi.Js = "make"
+
+///|
+extern "js" fn ffi_emb_params(
+  embed_many : (FixedArray[String]) -> @ffi.Js,
+) -> @ffi.Js =
+  #| (embedMany) => ({ embedMany: ({ inputs }) => embedMany(inputs) })
+
+///|
+extern "js" fn ffi_emb_provider_res(
+  results : FixedArray[FixedArray[Double]],
+  input_tokens : Int32?,
+) -> @ffi.Js =
+  #| (results, inputTokens) => ({ results, usage: { inputTokens } })
+
+///|
+extern "js" fn ffi_emb_embed(model : @ffi.Js, input : String) -> @ffi.Js =
+  #| (model, input) => model.embed(input)
+
+///|
+extern "js" fn ffi_emb_embed_many(
+  model : @ffi.Js,
+  inputs : FixedArray[String],
+) -> @ffi.Js =
+  #| (model, inputs) => model.embedMany(inputs)
+
+///|
+extern "js" fn ffi_emb_res_vector(res : @ffi.Js) -> FixedArray[Double] =
+  #| (res) => res.vector
+
+///|
+extern "js" fn ffi_emb_many_vectors(
+  res : @ffi.Js,
+) -> FixedArray[FixedArray[Double]] =
+  #| (res) => res.embeddings.map((e) => e.vector)
+
+///|
+extern "js" fn ffi_emb_many_tokens(res : @ffi.Js) -> Int32? =
+  #| (res) => (typeof res.usage?.inputTokens === "number" ? (res.usage.inputTokens | 0) : undefined)

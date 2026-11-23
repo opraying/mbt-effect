@@ -439,3 +439,205 @@ pub fn[E, RIn] LanguageModel::mock_layer(
   )
   @Effect.Layer::effect(build)
 }
+
+// ---- Stateful Multi-Turn Chat ---------------------------------------------------
+
+///|
+/// Stateful multi-turn conversation session (`effect/ai/Chat`).
+#external
+pub type Chat
+
+///|
+pub fn[E, R] Chat::empty() -> @Effect.Effect[Chat, E, R] {
+  let empty_prompt = ffi_prompt_make(ffi_prompt_empty_arr())
+  @Effect.unsafe_from_js(ffi_chat_from_prompt(empty_prompt))
+}
+
+///|
+pub fn[E, R] Chat::from_prompt(prompt : Prompt) -> @Effect.Effect[Chat, E, R] {
+  @Effect.unsafe_from_js(ffi_chat_from_prompt(@ffi.js(prompt)))
+}
+
+///|
+pub fn[R] Chat::from_json(json : String) -> @Effect.Effect[Chat, Error, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map_error(ffi_chat_from_json(json), decode_ai_or_other_error),
+  )
+}
+
+///|
+pub fn[R] Chat::export_json(self : Chat) -> @Effect.Effect[String, Error, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map_error(ffi_chat_export_json(@ffi.js(self)), decode_ai_or_other_error),
+  )
+}
+
+///|
+pub fn[R : HasLanguageModel] Chat::generate_text(
+  self : Chat,
+  prompt : Prompt,
+  tool_choice? : String,
+) -> @Effect.Effect[TextResponse, AiError, R] {
+  let _lm : (R) -> @Effect.Provided[LanguageModel] = HasLanguageModel::language_model_cap
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(
+      @ffi.ffi_map_error(
+        ffi_chat_generate_text(
+          @ffi.js(self),
+          ffi_gen_text_opts(@ffi.js(prompt), @ffi.ffi_undefined(), tool_choice),
+        ),
+        decode_ai_error,
+      ),
+      fn(r) { @ffi.js(decode_text_response(r)) },
+    ),
+  )
+}
+
+///|
+pub fn[T, Enc, R : HasLanguageModel] Chat::generate_object(
+  self : Chat,
+  prompt : Prompt,
+  schema~ : @Schema.Schema[T, Enc],
+  object_name? : String,
+) -> @Effect.Effect[T, Error, R] {
+  let _lm : (R) -> @Effect.Provided[LanguageModel] = HasLanguageModel::language_model_cap
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(
+      @ffi.ffi_map_error(
+        ffi_chat_generate_object(
+          @ffi.js(self),
+          ffi_gen_obj_opts(@ffi.js(prompt), @ffi.js(schema), object_name),
+        ),
+        decode_ai_or_other_error,
+      ),
+      fn(r) { @ffi.ffi_get(r, "value") },
+    ),
+  )
+}
+
+///|
+pub fn[R : HasLanguageModel] Chat::stream_text(
+  self : Chat,
+  prompt : Prompt,
+) -> @Stream.Stream[StreamChunk, AiError, R] {
+  let _lm : (R) -> @Effect.Provided[LanguageModel] = HasLanguageModel::language_model_cap
+  let raw = ffi_chat_stream_text(
+    @ffi.js(self),
+    ffi_gen_text_opts(@ffi.js(prompt), @ffi.ffi_undefined(), None),
+  )
+  @Stream.unsafe_from_js(
+    @ffi.ffi_stream_map(
+      @ffi.ffi_stream_map_error(raw, decode_ai_error),
+      fn(part) {
+        let kind : String = @ffi.ffi_get(part, "type").cast()
+        let chunk : StreamChunk = match kind {
+          "text-delta" => TextDelta(@ffi.ffi_get(part, "delta").cast())
+          "tool-call" =>
+            ToolCall(
+              id=@ffi.ffi_get(part, "id").cast(),
+              name=@ffi.ffi_get(part, "name").cast(),
+            )
+          "finish" => Finish(@ffi.ffi_get(part, "reason").cast())
+          other => Other(other)
+        }
+        @ffi.js(chunk)
+      },
+    ),
+  )
+}
+
+// ---- EmbeddingModel Service -----------------------------------------------------
+
+///|
+/// Provider-neutral text embedding service (`effect/ai/EmbeddingModel`).
+#external
+pub type EmbeddingModel
+
+///|
+pub impl @Effect.ServiceTag for EmbeddingModel with fn service_id() {
+  "effect/ai/EmbeddingModel"
+}
+
+///|
+pub extend EmbeddingModel with @Effect.ServiceTag::{service_id}
+
+///|
+pub(open) trait HasEmbeddingModel {
+  fn embedding_model_cap(Self) -> @Effect.Provided[EmbeddingModel]
+}
+
+///|
+pub fn[E, R : HasEmbeddingModel] embedding_model() -> @Effect.Effect[
+  EmbeddingModel,
+  E,
+  R,
+] {
+  @Effect.service(HasEmbeddingModel::embedding_model_cap)
+}
+
+///|
+pub fn[R : HasEmbeddingModel] embed(
+  text : String,
+) -> @Effect.Effect[Array[Double], AiError, R] {
+  @Effect.gen(g => {
+    let m = g.bind(embedding_model())
+    let vec : FixedArray[Double] = g.bind(
+      @Effect.unsafe_from_js(
+        @ffi.ffi_map(
+          @ffi.ffi_map_error(ffi_emb_embed(@ffi.js(m), text), decode_ai_error),
+          fn(res) { @ffi.js(ffi_emb_res_vector(res)) },
+        ),
+      ),
+    )
+    Array::from_fixed_array(vec)
+  })
+}
+
+///|
+pub fn[R : HasEmbeddingModel] embed_many(
+  texts : Array[String],
+) -> @Effect.Effect[(Array[Array[Double]], Int32?), AiError, R] {
+  @Effect.gen(g => {
+    let m = g.bind(embedding_model())
+    g.bind(
+      @Effect.unsafe_from_js(
+        @ffi.ffi_map(
+          @ffi.ffi_map_error(
+            ffi_emb_embed_many(@ffi.js(m), FixedArray::from_array(texts)),
+            decode_ai_error,
+          ),
+          fn(res) {
+            let raw = ffi_emb_many_vectors(res)
+            let vecs = Array::makei(raw.length(), fn(i) {
+              Array::from_fixed_array(raw[i])
+            })
+            let toks = ffi_emb_many_tokens(res)
+            @ffi.js((vecs, toks))
+          },
+        ),
+      ),
+    )
+  })
+}
+
+///|
+pub fn[E, RIn] EmbeddingModel::mock_layer(
+  on_embed_many : (Array[String]) -> Array[Array[Double]],
+  tokens_per_input~ : Int32 = 1,
+) -> @Effect.Layer[@Effect.Provided[EmbeddingModel], E, RIn] {
+  let build : @Effect.Effect[EmbeddingModel, E, RIn] = @Effect.unsafe_from_js(
+    ffi_emb_make(
+      ffi_emb_params(fn(inputs) {
+        @ffi.ffi_suspend(fn() {
+          let rows = on_embed_many(Array::from_fixed_array(inputs))
+          let fixed_rows = FixedArray::makei(rows.length(), fn(i) {
+            FixedArray::from_array(rows[i])
+          })
+          let toks : Int32? = Some(inputs.length() * tokens_per_input)
+          @ffi.ffi_succeed(ffi_emb_provider_res(fixed_rows, toks))
+        })
+      }),
+    ),
+  )
+  @Effect.Layer::effect(build)
+}

@@ -1,0 +1,11 @@
+// Encoding: binary/text codecs (Base64, Base64Url, Hex), structured config
+// parsers (Toml, Yaml), and streaming codecs (Ndjson, Sse) (effect/encoding/*).
+
+import {
+  "opraying/effect/internal/ffi",
+  "opraying/effect/Effect",
+  "opraying/effect/Schema",
+  "opraying/effect/Stream",
+}
+
+supported_targets = "js"

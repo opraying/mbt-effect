@@ -35,3 +35,10 @@ pub(all) enum Shape {
 pub(all) enum Wrapper {
   Wrapper(shapes~ : FixedArray[Shape?])
 }
+
+///|
+/// @schema
+pub(all) struct MatrixMeta {
+  dims : (Int32, Int32)
+  labels : Map[String, String]
+}

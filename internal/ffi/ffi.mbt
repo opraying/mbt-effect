@@ -356,6 +356,10 @@ pub extern "js" fn ffi_layer_catch(layer : Js, f : (Js) -> Js) -> Js = "catch"
 pub extern "js" fn ffi_layer_unwrap(effect : Js) -> Js = "unwrap"
 
 ///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_provide_merge(layer : Js, dep : Js) -> Js = "provideMerge"
+
+///|
 #module("effect/Effect")
 pub extern "js" fn ffi_promise(f : () -> Js) -> Js = "promise"
 
@@ -616,3 +620,29 @@ pub extern "js" fn ffi_stream_map_error(stream : Js, f : (Js) -> Js) -> Js = "ma
 ///|
 #module("effect/Stream")
 pub extern "js" fn ffi_stream_fail(error : Js) -> Js = "fail"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_tx(eff : Js) -> Js = "tx"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_tx_retry() -> Js = "txRetry"
+
+///|
+#module("effect/Sink")
+pub extern "js" fn ffi_sink_map(sink : Js, f : (Js) -> Js) -> Js = "map"
+
+///|
+#module("effect/Sink")
+pub extern "js" fn ffi_sink_map_error(sink : Js, f : (Js) -> Js) -> Js = "mapError"
+
+///|
+#module("effect/Sink")
+pub extern "js" fn ffi_sink_unwrap(eff : Js) -> Js = "unwrap"
+
+///|
+#module("effect/Sink")
+pub extern "js" fn ffi_sink_for_each_array(
+  f : (FixedArray[Bytes]) -> Js,
+) -> Js = "forEachArray"

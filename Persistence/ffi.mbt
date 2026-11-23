@@ -180,3 +180,16 @@ extern "js" fn ffi_rl_sleep_opts(
 ///|
 extern "js" fn ffi_rl_import_memory_layer() -> @ffi.Js =
   #| () => Promise.all([import("effect/Layer"), import("effect/persistence/RateLimiter")]).then(([L, R]) => L.provide(R.layer, R.layerStoreMemory))
+
+///|
+#module("effect/reactivity/Atom")
+extern "js" fn ffi_atom_kvs(options : @ffi.Js) -> @ffi.Js = "kvs"
+
+///|
+extern "js" fn ffi_atom_kvs_options(
+  runtime : @ffi.Js,
+  key : String,
+  schema : @ffi.Js,
+  default_value : () -> @ffi.Js,
+) -> @ffi.Js =
+  #| (runtime, key, schema, defaultValue) => ({ runtime, key, schema, defaultValue })

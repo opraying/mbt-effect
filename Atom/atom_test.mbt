@@ -269,3 +269,35 @@ async test "effect atom without services; get.result chains atoms" {
   unmount()
   registry.dispose()
 }
+
+///|
+#derive(Eq, Hash)
+struct CellKey {
+  row : Int32
+  col : Int32
+}
+
+///|
+test "family memoizes by MoonBit Eq + Hash; Atom::map and AtomRef local reactivity" {
+  let cells = @Atom.family(fn(k : CellKey) {
+    @Atom.state(k.row * 10 + k.col).keep_alive()
+  })
+  let registry = @Atom.Registry::make()
+  registry.set(cells({ row: 1, col: 2 }), 99)
+  // Fresh struct literal with same fields resolves to the exact same Atom!
+  assert_eq(registry.get(cells({ row: 1, col: 2 })), 99)
+  let mapped = cells({ row: 1, col: 2 }).map(n => "#\{n}")
+  assert_eq(registry.get(mapped), "#99")
+  registry.dispose()
+
+  let local_ref = @Atom.AtomRef::make(10)
+  let doubled_ref = local_ref.map(n => n * 2)
+  let observed : Array[Int32] = []
+  let unsub = doubled_ref.subscribe(v => observed.push(v))
+  local_ref.set(15)
+  local_ref.update(n => n + 6)
+  unsub()
+  local_ref.set(0)
+  assert_eq(observed, [30, 42])
+  assert_eq(local_ref.get(), 0)
+}

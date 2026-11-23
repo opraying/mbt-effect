@@ -174,7 +174,30 @@ const use = (name, module) => {
 const knownServices = {
   "@Effect.Scope": () => use("Scope", "effect/Scope") + ".Scope",
   "@FileSystem.FileSystem": () => use("FileSystem", "effect/FileSystem") + ".FileSystem",
+  "@Path.Path": () => use("Path", "effect/Path") + ".Path",
+  "@Process.ChildProcessSpawner": () => use("ChildProcessSpawner", "effect/process/ChildProcessSpawner") + ".ChildProcessSpawner",
   "@Atom.Registry": () => use("AtomRegistry", "effect/reactivity/AtomRegistry") + ".AtomRegistry",
+  "@Observe.Clock": () => use("Clock", "effect/Clock") + ".Clock",
+  "@Persistence.KeyValueStore": () => use("KeyValueStore", "effect/persistence/KeyValueStore") + ".KeyValueStore",
+  "@Persistence.RateLimiter": () => use("RateLimiter", "effect/persistence/RateLimiter") + ".RateLimiter",
+  "@Http.HttpClient": () => use("HttpClient", "effect/http/HttpClient") + ".HttpClient",
+  "@Sql.SqlClient": () => use("SqlClient", "effect/sql/SqlClient") + ".SqlClient",
+  "@Ai.LanguageModel": () => use("LanguageModel", "effect/ai/LanguageModel") + ".LanguageModel",
+  "@Ai.EmbeddingModel": () => use("EmbeddingModel", "effect/ai/EmbeddingModel") + ".EmbeddingModel",
+  "@Providers.Stdio": () => use("Stdio", "effect/Stdio") + ".Stdio",
+  "@Providers.Terminal": () => use("Terminal", "effect/Terminal") + ".Terminal",
+  "@Workflow.WorkflowEngine": () => use("WorkflowEngine", "effect/workflow/WorkflowEngine") + ".WorkflowEngine",
+  "@EventLog.EventLog": () => use("EventLog", "effect/eventlog/EventLog") + ".EventLog",
+  "@EventLog.EventJournal": () => use("EventJournal", "effect/eventlog/EventJournal") + ".EventJournal",
+  "@Cluster.Sharding": () => use("Sharding", "effect/cluster/Sharding") + ".Sharding",
+  "@Mcp.McpServer": () => use("McpServer", "effect/ai/McpServer") + ".McpServer",
+  "@Crypto.Digest": () => use("Digest", "effect/crypto/Digest") + ".Digest",
+  "@Crypto.Mac": () => use("Mac", "effect/crypto/Mac") + ".Mac",
+  "@Crypto.Aead": () => use("Aead", "effect/crypto/Aead") + ".Aead",
+  "@Crypto.Signature": () => use("Signature", "effect/crypto/Signature") + ".Signature",
+  "@Crypto.SecureRandom": () => use("SecureRandom", "effect/crypto/SecureRandom") + ".SecureRandom",
+  "@Socket.Socket": () => use("Socket", "effect/socket/Socket") + ".Socket",
+  "@Socket.WebSocketConstructor": () => use("Socket", "effect/socket/Socket") + ".WebSocketConstructor",
 }
 const opaque = new Set() // MoonBit types TypeScript only passes around
 const dataTypes = new Set() // plain structs, emitted as readonly object types
@@ -246,6 +269,16 @@ function ts(t) {
           return use("Layer", "effect/Layer") + ".Layer<" + env(args[0]) + ", " + error(args[1]) + ", " + env(args[2]) + ">"
         case "@Stream.Stream":
           return use("Stream", "effect/Stream") + ".Stream<" + ts(args[0]) + ", " + error(args[1]) + ", " + env(args[2]) + ">"
+        case "@Stream.Sink":
+          return use("Sink", "effect/Sink") + ".Sink<" + ts(args[0]) + ", " + ts(args[1]) + ", unknown, " + error(args[2]) + ", " + env(args[3]) + ">"
+        case "@Atom.Atom":
+          return is(args[1], "@Atom.ReadOnly")
+            ? use("Atom", "effect/reactivity/Atom") + ".Atom<" + ts(args[0]) + ">"
+            : use("Atom", "effect/reactivity/Atom") + ".Writable<" + ts(args[0]) + ", " + ts(args[1]) + ">"
+        case "@Config.Config":
+          return use("Config", "effect/Config") + ".Config<" + ts(args[0]) + ">"
+        case "@Providers.Redacted":
+          return use("Redacted", "effect/Redacted") + ".Redacted<" + ts(args[0]) + ">"
         case "@Schedule.Schedule":
           return use("Schedule", "effect/Schedule") + ".Schedule<" + ts(args[0]) + ", " + ts(args[1]) + ", " + error(args[2]) + ", " + env(args[3]) + ">"
         case "@Schema.Schema":

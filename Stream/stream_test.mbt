@@ -131,3 +131,31 @@ async test "subscription ref: changes is the current value, then every set" {
   })
   assert_eq(e |> @Async.wait, [1, 2, 3, 6, 3])
 }
+
+///|
+async test "sink: run, head, last, count, sum_int, fold, take, grouped, tap, merge" {
+  let tapped : Array[Int32] = []
+  let s : @Stream.Stream[Int32, AppError, @Effect.NoEnv] = @Stream.Stream::from_array([
+      1, 2, 3, 4, 5,
+    ],
+  ).tap(fn(n) { @Effect.sync(fn() { tapped.push(n) }) })
+  assert_eq(s.run(@Stream.Sink::sum_int()).run_sync(), 15)
+  assert_eq(tapped, [1, 2, 3, 4, 5])
+  assert_eq(s.run(@Stream.Sink::count()).run_sync(), 5)
+  assert_eq(s.run(@Stream.Sink::head()).run_sync(), Some(1))
+  assert_eq(s.run(@Stream.Sink::last()).run_sync(), Some(5))
+  assert_eq(s.run(@Stream.Sink::take(3)).run_sync(), [1, 2, 3])
+  assert_eq(
+    s
+    .run(@Stream.Sink::fold(1, fn(acc, x) { acc * x }).map(n => n + 1))
+    .run_sync(),
+    121,
+  )
+  assert_eq(s.grouped(2).run_collect().run_sync(), [[1, 2], [3, 4], [5]])
+  let merged : @Stream.Stream[Int32, AppError, @Effect.NoEnv] = @Stream.Stream::from_array([
+      10, 20,
+    ],
+  ).merge(@Stream.Stream::from_array([30]))
+  let m_sum = merged.run(@Stream.Sink::sum_int()) |> @Async.wait
+  assert_eq(m_sum, 60)
+}

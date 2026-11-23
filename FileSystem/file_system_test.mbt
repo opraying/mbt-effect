@@ -160,3 +160,20 @@ test "generated stream and utimes on the in-memory file system" {
   )
   assert_true(run(fs, program) is Success([2, 2, 1]))
 }
+
+///|
+test "generated sink writes streamed chunks into the in-memory file system" {
+  let fs = @FileSystem.memory(files={ "/dir/seed": "" })
+  let program : @Effect.Effect[String, @FileSystem.PlatformError, Env] = @Effect.gen(g => {
+      let fs = g.bind(@FileSystem.file_system())
+      let chunks : @Stream.Stream[Bytes, @FileSystem.PlatformError, Env] = @Stream.Stream::from_array([
+          b"hello ",
+          b"world",
+        ],
+      )
+      g.bind(chunks.run(fs.sink("/dir/out.txt")))
+      g.bind(fs.read_file_string("/dir/out.txt"))
+    },
+  )
+  assert_true(run(fs, program) is Success("hello world"))
+}

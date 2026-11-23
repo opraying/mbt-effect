@@ -1,0 +1,186 @@
+///|
+/// `Socket` service (`effect/socket/Socket`).
+#external
+pub type Socket
+
+///|
+pub impl @Effect.ServiceTag for Socket with fn service_id() {
+  "effect/socket/Socket"
+}
+
+///|
+pub extend Socket with @Effect.ServiceTag::{service_id}
+
+///|
+pub(open) trait HasSocket {
+  fn socket_cap(Self) -> @Effect.Provided[Socket]
+}
+
+///|
+pub fn[E, R : HasSocket] socket() -> @Effect.Effect[Socket, E, R] {
+  @Effect.service(HasSocket::socket_cap)
+}
+
+///|
+/// `WebSocketConstructor` service (`@effect/platform/Socket/WebSocketConstructor`).
+#external
+pub type WebSocketConstructor
+
+///|
+pub impl @Effect.ServiceTag for WebSocketConstructor with fn service_id() {
+  "@effect/platform/Socket/WebSocketConstructor"
+}
+
+///|
+pub extend WebSocketConstructor with @Effect.ServiceTag::{service_id}
+
+///|
+pub(open) trait HasWebSocketConstructor {
+  fn web_socket_constructor_cap(Self) -> @Effect.Provided[WebSocketConstructor]
+}
+
+///|
+pub(all) suberror SocketError {
+  SocketError(message~ : String)
+}
+
+///|
+pub impl Show for SocketError with fn output(self, logger) {
+  let SocketError(message~) = self
+  logger.write_string(message)
+}
+
+///|
+pub extend SocketError with Show::{to_string, output}
+
+///|
+fn decode_socket_error(e : @ffi.Js) -> @ffi.Js {
+  @ffi.js(SocketError(message=@ffi.ffi_error_message(e)))
+}
+
+// ---- Scoped Reader & Writer -----------------------------------------------------
+
+///|
+#external
+pub type SocketReader
+
+///|
+#external
+pub type SocketWriter
+
+///|
+pub fn[R : @Effect.HasScope] Socket::reader(
+  self : Socket,
+) -> @Effect.Effect[SocketReader, SocketError, R] {
+  let _scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map_error(ffi_socket_reader(@ffi.js(self)), decode_socket_error),
+  )
+}
+
+///|
+pub fn[E, R : @Effect.HasScope] Socket::writer(
+  self : Socket,
+) -> @Effect.Effect[SocketWriter, E, R] {
+  let _scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
+  @Effect.unsafe_from_js(ffi_socket_writer(@ffi.js(self)))
+}
+
+///|
+pub fn[R] SocketReader::pull_bytes(
+  self : SocketReader,
+) -> @Effect.Effect[Array[Bytes], SocketError, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(
+      @ffi.ffi_map_error(ffi_reader_pull(@ffi.js(self)), decode_socket_error),
+      fn(raw) {
+        let frames : FixedArray[@ffi.Js] = raw.cast()
+        let out = Array::makei(frames.length(), fn(i) {
+          ffi_frame_to_bytes(frames[i])
+        })
+        @ffi.js(out)
+      },
+    ),
+  )
+}
+
+///|
+pub fn[R] SocketReader::pull_strings(
+  self : SocketReader,
+) -> @Effect.Effect[Array[String], SocketError, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(
+      @ffi.ffi_map_error(ffi_reader_pull(@ffi.js(self)), decode_socket_error),
+      fn(raw) {
+        let frames : FixedArray[@ffi.Js] = raw.cast()
+        let out = Array::makei(frames.length(), fn(i) {
+          ffi_frame_to_string(frames[i])
+        })
+        @ffi.js(out)
+      },
+    ),
+  )
+}
+
+///|
+pub fn[R] SocketWriter::write_bytes(
+  self : SocketWriter,
+  data : Bytes,
+) -> @Effect.Effect[Unit, SocketError, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(
+      @ffi.ffi_map_error(
+        ffi_writer_write_bytes(@ffi.js(self), data),
+        decode_socket_error,
+      ),
+      fn(_) { @ffi.js(()) },
+    ),
+  )
+}
+
+///|
+pub fn[R] SocketWriter::write_string(
+  self : SocketWriter,
+  data : String,
+) -> @Effect.Effect[Unit, SocketError, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(
+      @ffi.ffi_map_error(
+        ffi_writer_write_string(@ffi.js(self), data),
+        decode_socket_error,
+      ),
+      fn(_) { @ffi.js(()) },
+    ),
+  )
+}
+
+// ---- Duplex Transform Mock & WebSocket Layers -----------------------------------
+
+///|
+/// Construct an in-memory `Socket` backed by Web `ReadableStream` + `WritableStream`.
+pub fn[E, R] Socket::mock_duplex(
+  incoming : Array[String],
+  on_write : (String) -> Unit,
+) -> @Effect.Effect[Socket, E, R] {
+  let acquire = @ffi.ffi_sync(fn() {
+    ffi_mock_transform_stream(FixedArray::from_array(incoming), on_write)
+  })
+  @Effect.unsafe_from_js(ffi_socket_from_transform(acquire))
+}
+
+///|
+pub fn[E, RIn] global_websocket_constructor_layer_async() -> @Effect.Layer[
+  @Effect.Provided[WebSocketConstructor],
+  E,
+  RIn,
+] {
+  @Effect.Layer::unsafe_from_promise(ffi_socket_import_global_ws)
+}
+
+///|
+pub fn[E, RIn : HasWebSocketConstructor] websocket_layer(
+  url : String,
+) -> @Effect.Layer[@Effect.Provided[Socket], E, RIn] {
+  let _cap : (RIn) -> @Effect.Provided[WebSocketConstructor] = HasWebSocketConstructor::web_socket_constructor_cap
+  @Effect.unsafe_layer_from_js(ffi_socket_layer_ws(url))
+}

@@ -283,3 +283,16 @@ pub fn[A, E, E2, R] Fiber::interrupt(self : Fiber[A, E]) -> Effect[Unit, E2, R] 
 ///|
 /// An effect that needs nothing fits any environment. Identity.
 pub fn[A, E, R] Effect::relax(self : Effect[A, E, NoEnv]) -> Effect[A, E, R] = "%identity"
+
+///|
+/// Execute `self` inside an atomic software transaction (`Effect.tx`), so
+/// `TxRef` reads and writes commit atomically.
+pub fn[A, E, R] Effect::tx(self : Effect[A, E, R]) -> Effect[A, E, R] {
+  @ffi.ffi_tx(@ffi.js(self)).cast()
+}
+
+///|
+/// Retry the enclosing `Effect::tx` transaction once a `TxRef` read so far changes.
+pub fn[A, E, R] tx_retry() -> Effect[A, E, R] {
+  @ffi.ffi_tx_retry().cast()
+}

@@ -600,3 +600,24 @@ pub fn[E, RIn] RateLimiter::memory_layer_async() -> @Effect.Layer[
 ] {
   @Effect.Layer::unsafe_from_promise(ffi_rl_import_memory_layer)
 }
+
+// ---- Reactive KVS Atom ----------------------------------------------------------
+
+///|
+/// Writable atom persisted through the `KeyValueStore` of `runtime` (`Atom.kvs`).
+pub fn[T, Enc, E, R : HasKeyValueStore] kvs_atom(
+  runtime : @Atom.AtomRuntime[R, E],
+  key~ : String,
+  schema~ : @Schema.Schema[T, Enc],
+  default_value~ : () -> T,
+) -> @Atom.Atom[T, T] {
+  let _cap : (R) -> @Effect.Provided[KeyValueStore] = HasKeyValueStore::key_value_store_cap
+  ffi_atom_kvs(
+    ffi_atom_kvs_options(
+      @ffi.js(runtime),
+      key,
+      @ffi.js(schema),
+      fn() { @ffi.js(default_value()) },
+    ),
+  ).cast()
+}

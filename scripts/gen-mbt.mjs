@@ -360,6 +360,26 @@ function generate(sf) {
           externDecl,
           "/// " + "\x60" + serviceName + "." + name + "\x60" + (summary ? ": " + summary : "") + "\npub fn" + typeParams + " " + serviceName + "::" + ident(name) + "(self : " + serviceName + params.map((p) => ", " + p).join("") + ") -> @Stream.Stream[" + result + ", " + errOut + ", R] {\n  " + useBound + bodyExpr + "\n}",
         )
+      } else if (retRef === "Sink.Sink" || retRef === "Sink") {
+        const [a, input, , e, r] = ret.typeArguments ?? []
+        const errInfo = resolveError(e)
+        const { bound, useBound } = resolveScope(r)
+        const result = a ? mbt(a, "out") : "Unit"
+        const inType = input ? mbt(input, "in") : "Unit"
+        const typeParams = errInfo ? "[" + bound + "]" : "[E, " + bound + "]"
+        const errOut = errInfo ? errInfo.mbtType : "E"
+        let rawSink = ffiCall
+        if (result === "Unit") {
+          rawSink = "@ffi.ffi_sink_map(" + rawSink + ", fn(_) { @ffi.js(()) })"
+        }
+        if (errInfo) {
+          rawSink = "@ffi.ffi_sink_map_error(" + rawSink + ", " + errInfo.decodeFn + ")"
+        }
+        const bodyExpr = "@Stream.unsafe_sink_from_js(" + rawSink + ")"
+        blocks.push(
+          externDecl,
+          "/// " + "\x60" + serviceName + "." + name + "\x60" + (summary ? ": " + summary : "") + "\npub fn" + typeParams + " " + serviceName + "::" + ident(name) + "(self : " + serviceName + params.map((p) => ", " + p).join("") + ") -> @Stream.Sink[" + result + ", " + inType + ", " + errOut + ", R] {\n  " + useBound + bodyExpr + "\n}",
+        )
       } else if (retRef === "Option.Option" || retRef === "Option") {
         const inner = mbt(ret.typeArguments[0], "out")
         blocks.push(

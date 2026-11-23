@@ -150,6 +150,18 @@ pub fn[ROut, E, RMid, P, RIn] Layer::provide_some(
 }
 
 ///|
+/// `Layer.provideMerge(self, dep)`: feed `dep` into `self` AND expose both
+/// `self`'s and `dep`'s outputs from the same shared build.
+pub fn[A, B, ROut, E, RIn] Layer::provide_merge(
+  self : Layer[A, E, B],
+  dep : Layer[B, E, RIn],
+  proof : (A, B) -> ROut,
+) -> Layer[ROut, E, RIn] {
+  ignore(proof)
+  @ffi.ffi_layer_provide_merge(@ffi.js(self), @ffi.js(dep)).cast()
+}
+
+///|
 /// Change the error of a failing layer build. (`effect/Layer` 4.1.5 has no
 /// `mapError`: this is `Layer.catch` + `Layer.unwrap(Effect.fail(...))`.)
 pub fn[ROut, E, E2, RIn] Layer::map_error(

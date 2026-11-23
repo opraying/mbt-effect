@@ -63,6 +63,44 @@ pub fn[A, E, R] Stream::from_queue(queue : @State.Queue[A]) -> Stream[A, E, R] {
 extern "js" fn ffi_subscription_ref_changes(ref_ : @ffi.Js) -> @ffi.Js = "changes"
 
 ///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_from_pubsub(pubsub : @ffi.Js) -> @ffi.Js = "fromPubSub"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_run_sink(stream : @ffi.Js, sink : @ffi.Js) -> @ffi.Js = "run"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_grouped(stream : @ffi.Js, size : Int32) -> @ffi.Js = "grouped"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_tap(
+  stream : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "tap"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_merge(left : @ffi.Js, right : @ffi.Js) -> @ffi.Js = "merge"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_debounce(
+  stream : @ffi.Js,
+  millis : Int32,
+) -> @ffi.Js = "debounce"
+
+///|
+/// The elements published to `pubsub` while the stream runs.
+pub fn[A, E, R] Stream::from_pubsub(
+  pubsub : @State.PubSub[A],
+) -> Stream[A, E, R] {
+  ffi_stream_from_pubsub(@ffi.js(pubsub)).cast()
+}
+
+///|
 /// The current value of a SubscriptionRef, then every change.
 pub fn[A, E, R] Stream::changes(
   ref_ : @State.SubscriptionRef[A],
@@ -169,6 +207,49 @@ pub fn[A, Z, E, R] Stream::run_fold(
   @ffi.ffi_stream_run_fold(@ffi.js(self), fn() { @ffi.js(init) }, fn(z, a) {
     @ffi.js(f(z.cast(), a.cast()))
   }).cast()
+}
+
+///|
+pub fn[A, B, E, R] Stream::run(
+  self : Stream[A, E, R],
+  sink : Sink[B, A, E, R],
+) -> @Effect.Effect[B, E, R] {
+  ffi_stream_run_sink(@ffi.js(self), @ffi.js(sink)).cast()
+}
+
+///|
+pub fn[A, E, R] Stream::grouped(
+  self : Stream[A, E, R],
+  size : Int32,
+) -> Stream[Array[A], E, R] {
+  @ffi.ffi_stream_map(ffi_stream_grouped(@ffi.js(self), size), fn(xs) {
+    let arr : FixedArray[A] = xs.cast()
+    @ffi.js(Array::from_fixed_array(arr))
+  }).cast()
+}
+
+///|
+pub fn[A, E, R] Stream::tap(
+  self : Stream[A, E, R],
+  f : (A) -> @Effect.Effect[Unit, E, R],
+) -> Stream[A, E, R] {
+  ffi_stream_tap(@ffi.js(self), fn(a) { @ffi.js(f(a.cast())) }).cast()
+}
+
+///|
+pub fn[A, E, R] Stream::merge(
+  self : Stream[A, E, R],
+  that : Stream[A, E, R],
+) -> Stream[A, E, R] {
+  ffi_stream_merge(@ffi.js(self), @ffi.js(that)).cast()
+}
+
+///|
+pub fn[A, E, R] Stream::debounce(
+  self : Stream[A, E, R],
+  millis : Int32,
+) -> Stream[A, E, R] {
+  ffi_stream_debounce(@ffi.js(self), millis).cast()
 }
 
 ///|

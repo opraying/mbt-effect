@@ -42,4 +42,7 @@ fi
 echo "==> 9. one IIFE bundle, run in a bare context, compiled to Hermes bytecode"
 ./scripts/effect-build.sh hermes
 
+echo "==> 10. .moonignore packaging check"
+./scripts/effect-build.sh publish-check
+
 echo "ci: ok"

@@ -102,3 +102,21 @@ pub fn wrapper_schema() -> @Schema.Schema[Wrapper, @Schema.Wire] {
     ),
   ])
 }
+
+///|
+/// The schema of `MatrixMeta` (types.mbt): a record with the keys `dims`, `labels`.
+pub fn matrix_meta_schema() -> @Schema.Schema[MatrixMeta, @Schema.Wire] {
+  @Schema.struct2(
+    fn(a0, a1) { MatrixMeta::{ dims: a0, labels: a1, } },
+    @Schema.field("dims", @Schema.tuple2(@Schema.int(), @Schema.int()), fn(
+      v : MatrixMeta,
+    ) {
+      v.dims
+    }),
+    @Schema.field("labels", @Schema.record_map(@Schema.string()), fn(
+      v : MatrixMeta,
+    ) {
+      v.labels
+    }),
+  )
+}

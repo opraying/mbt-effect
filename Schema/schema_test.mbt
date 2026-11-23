@@ -180,3 +180,51 @@ test "decode inside a gen block: SchemaError adapted with bind_map" {
   })
   assert_eq(e.run_sync(), "Mo")
 }
+
+///|
+test "refinements, filter, transform, tuple2/tuple3, and record_map" {
+  let slug = @Schema.pattern(
+    @Schema.max_length(@Schema.min_length(@Schema.non_empty(@Schema.string()), 2), 8),
+    "^[a-z]+$",
+  )
+  assert_eq(ok(slug.decode("holt"), ""), "holt")
+  let bad_slug : @Effect.Effect[String, @Schema.SchemaError, @Effect.NoEnv] = slug.decode(
+    "A",
+  )
+  assert_true(bad_slug.run_sync_exit() is Failure(Fail(_)))
+
+  let pct = @Schema.between(@Schema.positive(@Schema.number()), 1.0, 100.0)
+  assert_eq(ok(pct.decode(42.5), 0.0), 42.5)
+  let bad_pct : @Effect.Effect[Double, @Schema.SchemaError, @Effect.NoEnv] = pct.decode(
+    -1.0,
+  )
+  assert_true(bad_pct.run_sync_exit() is Failure(Fail(_)))
+
+  let even = @Schema.int_between(@Schema.int(), 2, 20).filter(fn(n) {
+    if n % 2 == 0 {
+      None
+    } else {
+      Some("expected even")
+    }
+  })
+  assert_eq(ok(even.decode(8), 0), 8)
+  let odd : @Effect.Effect[Int32, @Schema.SchemaError, @Effect.NoEnv] = even.decode(
+    7,
+  )
+  assert_true(odd.run_sync_exit() is Failure(Fail(_)))
+
+  let cents = @Schema.int().transform(fn(n) { n * 100 }, fn(c) { c / 100 })
+  assert_eq(ok(cents.decode(3), 0), 300)
+  assert_eq(ok(cents.encode(300), 0), 3)
+
+  let pair_json = @Schema.from_json_string(
+    @Schema.tuple2(@Schema.string(), @Schema.int()),
+  )
+  assert_eq(ok(pair_json.decode("[\"port\",8080]"), ""), ("port", 8080))
+  assert_eq(ok(pair_json.encode(("port", 8080)), ""), "[\"port\",8080]")
+
+  let map_json = @Schema.from_json_string(@Schema.record_map(@Schema.int()))
+  let decoded_map = ok(map_json.decode("{\"a\":1,\"b\":2}"), "")
+  assert_eq(decoded_map.get("a"), Some(1))
+  assert_eq(decoded_map.get("b"), Some(2))
+}

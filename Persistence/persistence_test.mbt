@@ -157,3 +157,42 @@ async test "RateLimiter: fixed-window quota enforcement" {
   })
   assert_eq(prog.provide_layer(rl_layer) |> @Async.wait, (1, 0, true))
 }
+
+///|
+#derive(Eq, Debug)
+struct PrefRow {
+  theme : String
+  font_size : Int32
+}
+
+///|
+fn pref_row_schema() -> @Schema.Schema[PrefRow, @Schema.Wire] {
+  @Schema.struct2(
+    fn(theme, font_size) { PrefRow::{ theme, font_size } },
+    @Schema.field("theme", @Schema.string(), fn(p) { p.theme }),
+    @Schema.field("fontSize", @Schema.int(), fn(p) { p.font_size }),
+  )
+}
+
+///|
+async test "kvs_atom persists writes into KeyValueStore" {
+  let kvs_layer : @Effect.Layer[KvsOnly, @Effect.NoError, @Effect.NoEnv] = @Persistence.KeyValueStore::memory_layer().prove(
+    fn(kvs) { KvsOnly::{ kvs, } },
+  )
+  let rt = @Atom.runtime(kvs_layer)
+  let pref = @Persistence.kvs_atom(
+    rt,
+    key="user:1",
+    schema=pref_row_schema(),
+    default_value=fn() { PrefRow::{ theme: "light", font_size: 12 } },
+  ).keep_alive()
+  let reg = @Atom.Registry::make()
+  let unmount = reg.mount(pref)
+  @async.sleep(15)
+  assert_eq(reg.get(pref), PrefRow::{ theme: "light", font_size: 12 })
+  reg.set(pref, PrefRow::{ theme: "solarized", font_size: 16 })
+  @async.sleep(15)
+  assert_eq(reg.get(pref), PrefRow::{ theme: "solarized", font_size: 16 })
+  unmount()
+  reg.dispose()
+}

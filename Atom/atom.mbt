@@ -76,6 +76,104 @@ pub fn[A, W] Atom::with_label(self : Atom[A, W], name : String) -> Atom[A, W] {
 pub fn[A, W] Atom::read_only(self : Atom[A, W]) -> Atom[A, ReadOnly] = "%identity"
 
 ///|
+/// Map a reactive atom into a derived read-only atom (`Atom.map`).
+pub fn[A, B, W] Atom::map(
+  self : Atom[A, W],
+  f : (A) -> B,
+) -> Atom[B, ReadOnly] {
+  ffi_atom_map(@ffi.js(self), fn(a) { @ffi.js(f(a.cast())) }).cast()
+}
+
+///|
+/// Publish changes only after `self` has stopped changing for `millis` (`Atom.debounce`).
+pub fn[A, W] Atom::debounce(
+  self : Atom[A, W],
+  millis : Int32,
+) -> Atom[A, ReadOnly] {
+  ffi_atom_debounce(@ffi.js(self), millis).cast()
+}
+
+///|
+/// Memoized atom factory keyed by MoonBit structural `Eq + Hash` (`Atom.family`),
+/// so equal MoonBit keys (including structs, enums and tuples) return the same atom.
+pub fn[K : Eq + Hash, A, W] family(
+  make : (K) -> Atom[A, W],
+) -> (K) -> Atom[A, W] {
+  let cache : Map[K, Atom[A, W]] = Map([])
+  fn(key) {
+    match cache.get(key) {
+      Some(atom) => atom
+      None => {
+        let atom = make(key)
+        cache[key] = atom
+        atom
+      }
+    }
+  }
+}
+
+// ---- AtomRef: lightweight local reactive cells without a Registry -----------
+
+///|
+/// Mutable reactive reference (`effect/reactivity/AtomRef`).
+#external
+pub type AtomRef[A]
+
+///|
+/// Read-only mapped reactive reference (`AtomRef.ReadonlyRef<A>`).
+#external
+pub type ReadonlyAtomRef[A]
+
+///|
+pub fn[A] AtomRef::make(value : A) -> AtomRef[A] {
+  ffi_atom_ref_make(@ffi.js(value)).cast()
+}
+
+///|
+pub fn[A] AtomRef::get(self : AtomRef[A]) -> A {
+  ffi_atom_ref_get(@ffi.js(self)).cast()
+}
+
+///|
+pub fn[A] AtomRef::set(self : AtomRef[A], value : A) -> Unit {
+  ffi_atom_ref_set(@ffi.js(self), @ffi.js(value))
+}
+
+///|
+pub fn[A] AtomRef::update(self : AtomRef[A], f : (A) -> A) -> Unit {
+  ffi_atom_ref_update(@ffi.js(self), fn(a) { @ffi.js(f(a.cast())) })
+}
+
+///|
+pub fn[A, B] AtomRef::map(
+  self : AtomRef[A],
+  f : (A) -> B,
+) -> ReadonlyAtomRef[B] {
+  ffi_atom_ref_map(@ffi.js(self), fn(a) { @ffi.js(f(a.cast())) }).cast()
+}
+
+///|
+pub fn[A] AtomRef::subscribe(
+  self : AtomRef[A],
+  f : (A) -> Unit,
+) -> () -> Unit {
+  ffi_atom_ref_subscribe(@ffi.js(self), fn(a) { f(a.cast()) })
+}
+
+///|
+pub fn[A] ReadonlyAtomRef::get(self : ReadonlyAtomRef[A]) -> A {
+  ffi_atom_ref_get(@ffi.js(self)).cast()
+}
+
+///|
+pub fn[A] ReadonlyAtomRef::subscribe(
+  self : ReadonlyAtomRef[A],
+  f : (A) -> Unit,
+) -> () -> Unit {
+  ffi_atom_ref_subscribe(@ffi.js(self), fn(a) { f(a.cast()) })
+}
+
+///|
 pub fn[A, W] Get::get(self : Get, atom : Atom[A, W]) -> A {
   ffi_ctx_get(@ffi.js(self), @ffi.js(atom)).cast()
 }

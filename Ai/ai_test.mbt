@@ -107,3 +107,64 @@ async test "Ai: Prompt, Tool + Toolkit execution, structured generate_object, an
     @Ai.Finish("stop"),
   ])
 }
+
+///|
+struct ChatEmbEnv {
+  lm : @Effect.Provided[@Ai.LanguageModel]
+  emb : @Effect.Provided[@Ai.EmbeddingModel]
+}
+
+///|
+impl @Ai.HasLanguageModel for ChatEmbEnv with fn language_model_cap(self) {
+  self.lm
+}
+
+///|
+impl @Ai.HasEmbeddingModel for ChatEmbEnv with fn embedding_model_cap(self) {
+  self.emb
+}
+
+///|
+async test "multi-turn Chat json persistence and EmbeddingModel batching" {
+  let mut turns : Int32 = 0
+  let lm_layer = @Ai.LanguageModel::mock_layer(fn(_tools) {
+    turns += 1
+    [@Ai.Text("reply#\{turns}")]
+  })
+  let emb_layer = @Ai.EmbeddingModel::mock_layer(
+    fn(inputs) { inputs.map(fn(s) { [s.length().to_double(), 0.5] }) },
+    tokens_per_input=3,
+  )
+  let layer : @Effect.Layer[ChatEmbEnv, Error, @Effect.NoEnv] = @Effect.Layer::merge2(
+    lm_layer,
+    emb_layer,
+    fn(lm, emb) { ChatEmbEnv::{ lm, emb } },
+  )
+  let prog : @Effect.Effect[
+    (String, String, Array[Double], Int32?),
+    Error,
+    ChatEmbEnv,
+  ] = @Effect.gen(g => {
+    let chat = g.bind(@Ai.Chat::empty())
+    let r1 = g.bind_map(
+      chat.generate_text(@Ai.Prompt::from_text("hi")),
+      fn(e) -> Error { e },
+    )
+    let saved = g.bind(chat.export_json())
+    let restored = g.bind(@Ai.Chat::from_json(saved))
+    let r2 = g.bind_map(
+      restored.generate_text(@Ai.Prompt::from_text("again")),
+      fn(e) -> Error { e },
+    )
+    let v1 = g.bind_map(@Ai.embed("holt"), fn(e) -> Error { e })
+    let (_vs, toks) = g.bind_map(
+      @Ai.embed_many(["a", "bb"]),
+      fn(e) -> Error { e },
+    )
+    (r1.text, r2.text, v1, toks)
+  })
+  assert_eq(
+    prog.provide_layer(layer) |> @Async.wait,
+    ("reply#1", "reply#2", [4.0, 0.5], Some(6)),
+  )
+}

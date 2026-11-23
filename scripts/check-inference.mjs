@@ -35,6 +35,14 @@ const libraries = [
   "Sql",
   "Ai",
   "Providers",
+  "Workflow",
+  "EventLog",
+  "Cluster",
+  "Mcp",
+  "Cli",
+  "Encoding",
+  "Crypto",
+  "Socket",
 ].filter((p) => existsSync(join(p, "moon.pkg")))
 const root = "tests/inference"
 const gen = join(root, "_gen")

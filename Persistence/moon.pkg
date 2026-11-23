@@ -6,6 +6,7 @@ import {
   "opraying/effect/Effect",
   "opraying/effect/Stream",
   "opraying/effect/Schema",
+  "opraying/effect/Atom",
   "opraying/effect/FileSystem",
   "opraying/effect/Path",
 }

@@ -1,0 +1,15 @@
+// Workflow: durable workflows, retryable activities, durable clocks & deferreds,
+// and WorkflowEngine (effect/workflow/*).
+
+import {
+  "opraying/effect/internal/ffi",
+  "opraying/effect/Effect",
+  "opraying/effect/Schema",
+}
+
+supported_targets = "js"
+
+import {
+  "moonbitlang/async",
+  "opraying/effect/Async",
+} for "test"

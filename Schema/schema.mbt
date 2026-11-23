@@ -173,6 +173,185 @@ pub fn[T, E] from_json_string(schema : Schema[T, E]) -> Schema[T, String] {
   make(ffi_from_json_string(@ffi.js(schema)))
 }
 
+// ---- refinements, transforms & additional containers -------------------------
+
+///|
+pub fn[Enc] non_empty(schema : Schema[String, Enc]) -> Schema[String, Enc] {
+  make(ffi_check(@ffi.js(schema), ffi_is_non_empty()))
+}
+
+///|
+pub fn[Enc] min_length(
+  schema : Schema[String, Enc],
+  n : Int32,
+) -> Schema[String, Enc] {
+  make(ffi_check(@ffi.js(schema), ffi_is_min_length(n)))
+}
+
+///|
+pub fn[Enc] max_length(
+  schema : Schema[String, Enc],
+  n : Int32,
+) -> Schema[String, Enc] {
+  make(ffi_check(@ffi.js(schema), ffi_is_max_length(n)))
+}
+
+///|
+pub fn[Enc] trimmed(schema : Schema[String, Enc]) -> Schema[String, Enc] {
+  make(ffi_check(@ffi.js(schema), ffi_is_trimmed()))
+}
+
+///|
+pub fn[Enc] pattern(
+  schema : Schema[String, Enc],
+  regex_pattern : String,
+) -> Schema[String, Enc] {
+  make(ffi_check(@ffi.js(schema), ffi_is_pattern(ffi_regex(regex_pattern))))
+}
+
+///|
+pub fn[Enc] between(
+  schema : Schema[Double, Enc],
+  min : Double,
+  max : Double,
+) -> Schema[Double, Enc] {
+  make(ffi_check(@ffi.js(schema), ffi_is_between(ffi_between_options(min, max))))
+}
+
+///|
+pub fn[Enc] positive(schema : Schema[Double, Enc]) -> Schema[Double, Enc] {
+  make(ffi_check(@ffi.js(schema), ffi_is_greater_than(0.0)))
+}
+
+///|
+pub fn[Enc] int_between(
+  schema : Schema[Int32, Enc],
+  min : Int32,
+  max : Int32,
+) -> Schema[Int32, Enc] {
+  make(
+    ffi_check(
+      @ffi.js(schema),
+      ffi_is_between(ffi_between_options(min.to_double(), max.to_double())),
+    ),
+  )
+}
+
+///|
+/// Attach a custom validation predicate (`Schema.makeFilter`): return `None`
+/// when `value` is valid, or `Some(message)` to fail with `SchemaError`.
+pub fn[T, Enc] Schema::filter(
+  self : Schema[T, Enc],
+  check_fn : (T) -> String?,
+) -> Schema[T, Enc] {
+  let flt = ffi_make_filter(fn(v) {
+    match check_fn(v.cast()) {
+      None => @ffi.ffi_undefined()
+      Some(msg) => @ffi.js(msg)
+    }
+  })
+  make(ffi_check(@ffi.js(self), flt))
+}
+
+///|
+/// Pure total isomorphism on the decoded side (`SchemaTransformation.transform`).
+pub fn[A, B, Enc] Schema::transform(
+  self : Schema[A, Enc],
+  decode : (A) -> B,
+  encode : (B) -> A,
+) -> Schema[B, Enc] {
+  let target = ffi_declare(fn(_) { true })
+  let tr = ffi_transform(
+    ffi_transform_options(
+      fn(a) { @ffi.js(decode(a.cast())) },
+      fn(b) { @ffi.js(encode(b.cast())) },
+    ),
+  )
+  make(ffi_decode_to(target, tr)(@ffi.js(self)))
+}
+
+///|
+/// Fixed-length 2-element tuple on the wire (`[EA, EB]`), `(A, B)` in MoonBit.
+pub fn[A, EA, B, EB] tuple2(
+  first : Schema[A, EA],
+  second : Schema[B, EB],
+) -> Schema[(A, B), Wire] {
+  let raw = ffi_tuple([@ffi.js(first), @ffi.js(second)])
+  let target = ffi_declare(fn(v) { !ffi_is_null(v) && !ffi_is_undefined(v) })
+  let tr = ffi_transform(
+    ffi_transform_options(
+      fn(arr) {
+        let a : A = ffi_tuple_at(arr, 0).cast()
+        let b : B = ffi_tuple_at(arr, 1).cast()
+        @ffi.js((a, b))
+      },
+      fn(pair) {
+        let (a, b) : (A, B) = pair.cast()
+        let out : FixedArray[@ffi.Js] = [@ffi.js(a), @ffi.js(b)]
+        @ffi.js(out)
+      },
+    ),
+  )
+  make(ffi_decode_to(target, tr)(raw))
+}
+
+///|
+/// Fixed-length 3-element tuple on the wire (`[EA, EB, EC]`), `(A, B, C)` in MoonBit.
+pub fn[A, EA, B, EB, C, EC] tuple3(
+  first : Schema[A, EA],
+  second : Schema[B, EB],
+  third : Schema[C, EC],
+) -> Schema[(A, B, C), Wire] {
+  let raw = ffi_tuple([@ffi.js(first), @ffi.js(second), @ffi.js(third)])
+  let target = ffi_declare(fn(v) { !ffi_is_null(v) && !ffi_is_undefined(v) })
+  let tr = ffi_transform(
+    ffi_transform_options(
+      fn(arr) {
+        let a : A = ffi_tuple_at(arr, 0).cast()
+        let b : B = ffi_tuple_at(arr, 1).cast()
+        let c : C = ffi_tuple_at(arr, 2).cast()
+        @ffi.js((a, b, c))
+      },
+      fn(triple) {
+        let (a, b, c) : (A, B, C) = triple.cast()
+        let out : FixedArray[@ffi.Js] = [@ffi.js(a), @ffi.js(b), @ffi.js(c)]
+        @ffi.js(out)
+      },
+    ),
+  )
+  make(ffi_decode_to(target, tr)(raw))
+}
+
+///|
+/// JSON object with string keys (`Schema.Record(Schema.String, value)`),
+/// decoded into a MoonBit `Map[String, V]`.
+pub fn[V, EV] record_map(value : Schema[V, EV]) -> Schema[Map[String, V], Wire] {
+  let raw = ffi_record(primitive("String"), @ffi.js(value))
+  let target = ffi_declare(fn(v) { !ffi_is_null(v) && !ffi_is_undefined(v) })
+  let tr = ffi_transform(
+    ffi_transform_options(
+      fn(obj) {
+        let out : Map[String, V] = Map([])
+        for entry in ffi_entries(obj) {
+          out[ffi_entry_key(entry)] = ffi_entry_val(entry).cast()
+        }
+        @ffi.js(out)
+      },
+      fn(m) {
+        let m : Map[String, V] = m.cast()
+        let names : Array[String] = []
+        let vals : Array[@ffi.Js] = []
+        for k, v in m {
+          names.push(k)
+          vals.push(@ffi.js(v))
+        }
+        ffi_object(FixedArray::from_array(names), FixedArray::from_array(vals))
+      },
+    ),
+  )
+  make(ffi_decode_to(target, tr)(raw))
+}
+
 // ---- use ----------------------------------------------------------------------
 
 ///|

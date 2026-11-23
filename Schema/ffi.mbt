@@ -125,3 +125,67 @@ extern "js" fn ffi_json_schema_text(document : @ffi.Js) -> String =
 ///|
 extern "js" fn ffi_message(error : @ffi.Js) -> String =
   #| (error) => (error !== null && typeof error === "object" && typeof error.message === "string") ? error.message : String(error)
+
+///|
+#module("effect/Schema")
+extern "js" fn ffi_is_non_empty() -> @ffi.Js = "isNonEmpty"
+
+///|
+#module("effect/Schema")
+extern "js" fn ffi_is_min_length(n : Int32) -> @ffi.Js = "isMinLength"
+
+///|
+#module("effect/Schema")
+extern "js" fn ffi_is_max_length(n : Int32) -> @ffi.Js = "isMaxLength"
+
+///|
+#module("effect/Schema")
+extern "js" fn ffi_is_trimmed() -> @ffi.Js = "isTrimmed"
+
+///|
+#module("effect/Schema")
+extern "js" fn ffi_is_pattern(regex : @ffi.Js) -> @ffi.Js = "isPattern"
+
+///|
+extern "js" fn ffi_regex(pattern : String) -> @ffi.Js =
+  #| (pattern) => new RegExp(pattern)
+
+///|
+#module("effect/Schema")
+extern "js" fn ffi_is_between(options : @ffi.Js) -> @ffi.Js = "isBetween"
+
+///|
+extern "js" fn ffi_between_options(min : Double, max : Double) -> @ffi.Js =
+  #| (minimum, maximum) => ({ minimum, maximum })
+
+///|
+#module("effect/Schema")
+extern "js" fn ffi_is_greater_than(min : Double) -> @ffi.Js = "isGreaterThan"
+
+///|
+#module("effect/Schema")
+extern "js" fn ffi_make_filter(f : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "makeFilter"
+
+///|
+#module("effect/Schema")
+extern "js" fn ffi_tuple(elements : FixedArray[@ffi.Js]) -> @ffi.Js = "Tuple"
+
+///|
+#module("effect/Schema")
+extern "js" fn ffi_record(key : @ffi.Js, value : @ffi.Js) -> @ffi.Js = "Record"
+
+///|
+extern "js" fn ffi_tuple_at(tuple : @ffi.Js, index : Int32) -> @ffi.Js =
+  #| (tuple, index) => tuple[index]
+
+///|
+extern "js" fn ffi_entries(obj : @ffi.Js) -> FixedArray[@ffi.Js] =
+  #| (obj) => Object.entries(obj)
+
+///|
+extern "js" fn ffi_entry_key(entry : @ffi.Js) -> String =
+  #| (entry) => entry[0]
+
+///|
+extern "js" fn ffi_entry_val(entry : @ffi.Js) -> @ffi.Js =
+  #| (entry) => entry[1]

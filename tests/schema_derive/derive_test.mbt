@@ -64,3 +64,14 @@ test "derived enum: tags, renamed tag, payload labels, nested enums in options" 
     @schema_derive.shape_schema().to_json_schema().contains("\"polygon\""),
   )
 }
+
+///|
+test "derived tuple and Map[String, V] fields" {
+  let codec = @Schema.from_json_string(@schema_derive.matrix_meta_schema())
+  let m = ok(
+    codec.decode("{\"dims\":[3,4],\"labels\":{\"x\":\"col\",\"y\":\"row\"}}"),
+  )
+  assert_eq(m.dims, (3, 4))
+  assert_eq(m.labels.get("x"), Some("col"))
+  assert_eq(m.labels.get("y"), Some("row"))
+}

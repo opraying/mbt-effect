@@ -1,0 +1,16 @@
+// Cluster: distributed virtual actors (Entity, Sharding, TestRunner) over
+// schema-typed RpcGroup contracts (effect/cluster/*).
+
+import {
+  "opraying/effect/internal/ffi",
+  "opraying/effect/Effect",
+  "opraying/effect/Rpc",
+}
+
+supported_targets = "js"
+
+import {
+  "moonbitlang/async",
+  "opraying/effect/Async",
+  "opraying/effect/Schema",
+} for "test"

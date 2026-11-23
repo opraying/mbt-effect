@@ -163,3 +163,47 @@ extern "js" fn ffi_is_undefined(value : @ffi.Js) -> Bool =
 ///|
 #module("effect/reactivity/Atom")
 extern "js" fn ffi_batch(f : () -> Unit) -> Unit = "batch"
+
+///|
+#module("effect/reactivity/Atom")
+extern "js" fn ffi_atom_map(
+  atom : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "map"
+
+///|
+#module("effect/reactivity/Atom")
+extern "js" fn ffi_atom_debounce(atom : @ffi.Js, millis : Int32) -> @ffi.Js = "debounce"
+
+///|
+#module("effect/reactivity/AtomRef")
+extern "js" fn ffi_atom_ref_make(value : @ffi.Js) -> @ffi.Js = "make"
+
+///|
+extern "js" fn ffi_atom_ref_get(ref_ : @ffi.Js) -> @ffi.Js =
+  #| (ref) => ref.value
+
+///|
+extern "js" fn ffi_atom_ref_set(ref_ : @ffi.Js, value : @ffi.Js) -> Unit =
+  #| (ref, value) => { ref.set(value) }
+
+///|
+extern "js" fn ffi_atom_ref_update(
+  ref_ : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> Unit =
+  #| (ref, f) => { ref.update(f) }
+
+///|
+extern "js" fn ffi_atom_ref_map(
+  ref_ : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js =
+  #| (ref, f) => ref.map(f)
+
+///|
+extern "js" fn ffi_atom_ref_subscribe(
+  ref_ : @ffi.Js,
+  f : (@ffi.Js) -> Unit,
+) -> () -> Unit =
+  #| (ref, f) => ref.subscribe(f)

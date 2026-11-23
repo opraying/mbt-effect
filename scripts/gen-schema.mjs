@@ -122,9 +122,20 @@ const derived = new Map(decls.map((d) => [d.name, d]))
 function schemaOf(type, where) {
   const t = type.trim()
   if (t.endsWith("?")) return "@Schema.nullable(" + schemaOf(t.slice(0, -1), where) + ")"
+  if (t.startsWith("(") && t.endsWith(")")) {
+    const items = splitTop(t.slice(1, -1))
+    if (items.length === 2) return "@Schema.tuple2(" + items.map((x) => schemaOf(x, where)).join(", ") + ")"
+    if (items.length === 3) return "@Schema.tuple3(" + items.map((x) => schemaOf(x, where)).join(", ") + ")"
+    fail(where + ": tuple schema supports 2 or 3 elements, got " + items.length)
+  }
   const generic = /^(\w+)\[(.+)\]$/.exec(t)
   if (generic?.[1] === "FixedArray") return "@Schema.array(" + schemaOf(generic[2], where) + ")"
   if (generic?.[1] === "Array") return "@Schema.array_of(" + schemaOf(generic[2], where) + ")"
+  if (generic?.[1] === "Map") {
+    const kv = splitTop(generic[2])
+    if (kv.length === 2 && kv[0] === "String") return "@Schema.record_map(" + schemaOf(kv[1], where) + ")"
+    fail(where + ": Map schema requires String keys (Map[String, V]), got " + t)
+  }
   switch (t) {
     case "Int": case "Int32": return "@Schema.int()"
     case "Double": return "@Schema.number()"

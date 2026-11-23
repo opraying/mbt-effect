@@ -1,12 +1,20 @@
-# Filter for `moon package` / `moon publish` (replaces .gitignore here).
-/_build/
-/target/
-/node_modules/
-/scratchpad/
-**/pkg.generated.mbti
-.direnv/
+# Filter for `moon package` / `moon publish`.
+#
+# In this directory `.moonignore` replaces `.gitignore` (they are not merged).
+# Checked-in `*.generated.mbt` bindings must ship; examples, test suites,
+# generator scripts, and node_modules must not.
 
-# Not consumer input.
+/_cache/
+/_release/
+/target/
+.build/
+**/.moon/
+**/pkg.generated.mbti
+/node_modules/
+/scratchpad/**
+
+!**/*.generated.mbt
+
 /examples/
 /tests/
 /scripts/

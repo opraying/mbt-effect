@@ -33,9 +33,10 @@ extern "js" fn ffi_handlers(
   copy_file : (String, String) -> @ffi.Js,
   stat : (String) -> @ffi.Js,
   stream : (String, Int32, Int32, Int32) -> @ffi.Js,
+  sink : (String) -> @ffi.Js,
   utimes : (String) -> @ffi.Js,
 ) -> @ffi.Js =
-  #| (access, exists, readFile, readFileString, writeFile, writeFileString, makeDirectory, readDirectory, remove, rename, copyFile, stat, stream, utimes) => ({
+  #| (access, exists, readFile, readFileString, writeFile, writeFileString, makeDirectory, readDirectory, remove, rename, copyFile, stat, stream, sink, utimes) => ({
   #|   access: (path) => access(path),
   #|   exists: (path) => exists(path),
   #|   readFile: (path) => readFile(path),
@@ -50,6 +51,7 @@ extern "js" fn ffi_handlers(
   #|   stat: (path) => stat(path),
   #|   lstat: (path) => stat(path),
   #|   stream: (path, options) => stream(path, Number(options?.offset ?? 0) | 0, Number(options?.bytesToRead ?? -1) | 0, Number(options?.chunkSize ?? 65536) | 0),
+  #|   sink: (path) => sink(path),
   #|   utimes: (path) => utimes(path),
   #| })
 
@@ -430,6 +432,40 @@ pub fn memory(files~ : Map[String, String] = {}) -> FileSystem {
           @ffi.ffi_stream_from_effect(eff),
           fn(chunks) { @ffi.ffi_stream_from_array(chunks.cast()) },
         )
+      },
+      fn(path) {
+        let init_eff = lazy_(fn() {
+          let p = normalize(path)
+          @ffi.ffi_map(m.put("sink", p, b""), fn(_) {
+            @ffi.ffi_sink_for_each_array(fn(chunks) {
+              lazy_(fn() {
+                let prev = m.files.get(p).unwrap_or(b"")
+                let mut total = prev.length()
+                for c in chunks {
+                  total += c.length()
+                }
+                let next = Bytes::makei(total, fn(i) {
+                  if i < prev.length() {
+                    prev[i]
+                  } else {
+                    let mut rem = i - prev.length()
+                    let mut b : Byte = 0
+                    for c in chunks {
+                      if rem < c.length() {
+                        b = c[rem]
+                        break
+                      }
+                      rem -= c.length()
+                    }
+                    b
+                  }
+                })
+                m.put("sink", p, next)
+              })
+            })
+          })
+        })
+        @ffi.ffi_sink_unwrap(init_eff)
       },
       fn(path) {
         lazy_(fn() {
