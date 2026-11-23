@@ -1,0 +1,15 @@
+// Stream[A, E, R]: combinators, runners, and to_pull for a while loop on the same fiber.
+
+import {
+  "opraying/effect/internal/ffi",
+  "opraying/effect/Effect",
+  "opraying/effect/State",
+}
+
+supported_targets = "js"
+
+import {
+  "moonbitlang/async",
+  "opraying/effect/Async",
+  "opraying/effect/State",
+} for "test"

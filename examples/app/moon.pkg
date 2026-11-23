@@ -1,0 +1,18 @@
+// An application written in MoonBit only: no TypeScript, no JavaScript glue.
+// "/// @schema" types saved as JSON through the FileSystem service, Atom state driven
+// by the host's frame queue, a Stream pulled in a loop, a retried save, a scoped session.
+// Runs on Node; bundled into one IIFE and compiled to Hermes bytecode
+// (scripts/effect-build.sh example, scripts/effect-build.sh hermes).
+
+import {
+  "opraying/effect/Effect",
+  "opraying/effect/Schema",
+  "opraying/effect/Schedule",
+  "opraying/effect/Stream",
+  "opraying/effect/Atom",
+  "opraying/effect/FileSystem",
+}
+
+supported_targets = "js"
+
+pkgtype(kind: "executable")

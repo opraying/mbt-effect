@@ -1,0 +1,13 @@
+// Atom: reactive state (effect/reactivity/Atom + AtomRegistry). State and derived atoms,
+// effect atoms on a runtime built from a Layer, a Registry driven by the host's task queue.
+
+import {
+  "opraying/effect/internal/ffi",
+  "opraying/effect/Effect",
+}
+
+supported_targets = "js"
+
+import {
+  "moonbitlang/async",
+} for "test"

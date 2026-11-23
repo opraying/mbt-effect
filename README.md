@@ -1,0 +1,95 @@
+# effect (`mbt-effect`)
+
+Effect for MoonBit: `opraying/effect`. MoonBit compiles to JavaScript, and an `@Effect.Effect[A, E, R]` **is** an Effect (TypeScript, v4) value with checked `A`, `E` and `R`. There is no second runtime.
+
+It is for applications where MoonBit and TypeScript are both first-party languages: MoonBit code gets the whole of Effect without a line of TypeScript, and the build is `mbt -> js + d.ts`.
+
+```mbt nocheck
+/// @schema
+struct Note { id : Int; title : String; done : Bool; tags : Array[String] }
+
+suberror AppError { Busy; Storage(String); Corrupt(String) }
+
+fn[R : @FileSystem.HasFileSystem] load(path : String) -> @Effect.Effect[Array[Note], AppError, R] {
+  @Effect.gen(g => {
+    let fs = g.bind(@FileSystem.file_system())
+    let text = g.bind_map(fs.read_file_string(path), e => Storage(e.to_string()))
+    g.bind_map(
+      @Schema.from_json_string(@Schema.array_of(note_schema())).decode(text),
+      e => Corrupt(e.to_string()),
+    )
+  })
+}
+
+// Retry while the disk is busy; a pipeline carries the types.
+save(notes) |> @Schedule.retry(@Schedule.Schedule::recurs(3).while_input(e => e is Busy))
+```
+
+`note_schema()` is written by `scripts/gen-schema.mjs` from the `/// @schema` line; `FileSystem` is the Effect service, its methods generated from `effect/FileSystem`; `R : HasFileSystem` is checked by the compiler and can be written for you by `infer-env`.
+
+## Packages
+
+| Package | What |
+| --- | --- |
+| `Effect` | `Effect[A, E, R]`, `gen` (direct style on `async fn`), `Exit`, services (`ServiceTag`, `Provided[S]`), `Layer`, `Scope`, `ManagedRuntime`. No dependency on `moonbitlang/async` |
+| `Schema` | `Schema[T, Enc]` built in MoonBit: primitives, `array`, `nullable`, `struct1..12`, `tagged_union`, `from_json_string`, JSON Schema |
+| `Schedule` | `Schedule[Out, In, E, R]`; `retry`, `retry_times`, `repeat` |
+| `State` | `Ref`, `Deferred`, `Queue`, `SubscriptionRef`, `SynchronizedRef` |
+| `Stream` | `Stream[A, E, R]`, `to_pull` for a `while` loop on the same fiber |
+| `Atom` | reactive state: `state`, `derived`, `Registry`, `runtime(layer)`, effect atoms and actions, `batch` |
+| `FileSystem` | the Effect FileSystem service (generated), `PlatformError`, an in-memory implementation |
+| `Async` | bridge to `moonbitlang/async`: `effect |> @Async.wait`, `from_async` |
+| `Interop` | for MoonBit modules called from TypeScript: `_tag` errors (`tagged`), `JsError` |
+
+Operations that live in another package than `Effect` are pipeline functions: `effect |> @Schedule.retry(policy)`, `effect |> @Async.wait`, `effect |> @Interop.tagged`.
+
+## What is typed, and how
+
+| | TypeScript | MoonBit |
+| --- | --- | --- |
+| `A`, single `E` | inferred | inferred in bodies; declared in the return type of a top-level function |
+| `E1 \| E2` | inferred union | one `suberror` (`bind_map`, `map_error`) or the open `Error` |
+| `R1 \| R2` | inferred union | `fn[R : HasDb + HasLog]`; missing and unused bounds are compiler diagnostics, `infer-env` applies them |
+| providing | `Exclude<R, S>` | `Layer` with a proof closure; `NoEnv` is the only `R` that runs |
+| schema of a type | computed from combinators | generated from the type, checked against it by the compiler |
+
+## Layout
+
+| Path | Role |
+| --- | --- |
+| `Effect/`, `Schema/`, `Schedule/`, `State/`, `Stream/`, `Atom/`, `FileSystem/`, `Async/`, `Interop/` | the packages; `internal/ffi` holds the shared externs |
+| `examples/app` | an application in MoonBit only: schemas, files, atoms, a stream, a retried save, a scoped session |
+| `examples/module` | a MoonBit module used from TypeScript: `settings.js` + `settings.d.ts`, and `consumer.ts` |
+| `tests/inference` | 47 cases of what type inference does and does not do, each with its expected outcome |
+| `tests/schema_derive`, `tests/infer-env` | fixtures of `gen-schema` and `infer-env` |
+| `scripts/` | `effect-build.sh` (one CLI), `ci.sh`, the generators |
+
+## Quick start
+
+```bash
+direnv allow                       # or: nix develop
+./scripts/effect-build.sh setup    # npm install: effect, typescript, rolldown
+./scripts/effect-build.sh check    # one 0-warning moon check
+./scripts/effect-build.sh test
+./scripts/effect-build.sh example  # the app on Node; the module from TypeScript
+./scripts/effect-build.sh hermes   # one IIFE -> bare-context run -> Hermes bytecode
+./scripts/ci.sh                    # everything
+```
+
+The Hermes bytecode step needs `hermesc`: set `HERMESC=<path>` or `HERMES_KIT_DIR=<kit with bin/hermesc>`, or have it on `PATH`. Without one that step is skipped and says so.
+
+Generators:
+
+```bash
+./scripts/effect-build.sh gen-schema <package-dir>              # /// @schema types -> schemas.generated.mbt
+./scripts/effect-build.sh gen-mbt effect/FileSystem <out.mbt> --service FileSystem ...
+./scripts/effect-build.sh dts <package-dir> <out.d.ts>          # a typed .d.ts for a module used from TypeScript
+./scripts/effect-build.sh infer-env [--prune] [--structs] [path]
+./scripts/effect-build.sh generated [--check]                   # every checked-in generated file
+```
+
+No TypeScript and no JavaScript is generated into the repository; `examples/module/consumer.ts` is the one hand-written TypeScript file, and CI checks that.
+
+## Status
+
+Experimental, not published. The gate is green on moonc v0.10.20 with `effect` 4.1.5: runtime tests in debug and release, the inference matrix, both examples, and `examples/app` bundled into one IIFE (about 240 kB minified) that runs with `console`, `setTimeout`, `TextEncoder` and `TextDecoder` only and compiles to Hermes bytecode version 100. The bytecode is validated, not executed. Design notes and limits are kept outside this repository by the maintainers; `AGENTS.md` has the invariants.

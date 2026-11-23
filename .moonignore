@@ -1,0 +1,15 @@
+# Filter for `moon package` / `moon publish` (replaces .gitignore here).
+/_build/
+/target/
+/node_modules/
+/scratchpad/
+**/pkg.generated.mbti
+.direnv/
+
+# Not consumer input.
+/examples/
+/tests/
+/scripts/
+/package.json
+/package-lock.json
+/tsconfig.json

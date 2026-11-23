@@ -1,0 +1,9 @@
+// The TypeScript-facing edge: tagged errors for TypeScript callers, and failures made by
+// TypeScript decoded for MoonBit. A pure MoonBit app does not need this package.
+
+import {
+  "opraying/effect/internal/ffi",
+  "opraying/effect/Effect",
+}
+
+supported_targets = "js"

@@ -1,0 +1,200 @@
+///|
+/// An atom: a reactive value of type `A` that accepts writes of type `W`.
+/// A read-only atom is an `Atom[A, ReadOnly]`; a piece of state is an
+/// `Atom[A, A]`; an action is an `Atom[AsyncResult[B, E], Arg]`.
+///
+/// Atoms are descriptions: the values live in a `Registry`. Define each
+/// atom once (a top-level `let`, or a field of a struct made at startup).
+#external
+pub type Atom[A, W]
+
+///|
+/// The write type of an atom that cannot be written: it has no values.
+#external
+pub type ReadOnly
+
+///|
+/// What the `read` function of an atom gets: reading another atom through
+/// it makes this atom depend on that one.
+#external
+pub type Get
+
+///|
+/// What the `write` function of a writable atom gets.
+#external
+pub type Setter
+
+///|
+/// A piece of state.
+pub fn[A] state(initial : A) -> Atom[A, A] {
+  let initial = @ffi.js(initial)
+  ffi_writable(fn(_) { initial }, ffi_ctx_set_self).cast()
+}
+
+///|
+/// A value computed from other atoms; recomputed when one of them changes.
+pub fn[A] derived(read : (Get) -> A) -> Atom[A, ReadOnly] {
+  ffi_readable(fn(get) { @ffi.js(read(get.cast())) }).cast()
+}
+
+///|
+/// A computed value that also accepts writes (a lens over other atoms).
+pub fn[A, W] writable(
+  read : (Get) -> A,
+  write : (Setter, W) -> Unit,
+) -> Atom[A, W] {
+  ffi_writable(fn(get) { @ffi.js(read(get.cast())) }, fn(ctx, value) {
+    write(ctx.cast(), value.cast())
+  }).cast()
+}
+
+///|
+/// An atom whose value is the result of an effect that needs no services.
+/// The effect runs when the atom is first read and again when an atom it
+/// read changes; the previous run is interrupted.
+pub fn[A, E] effect(
+  make : (Get) -> @Effect.Effect[A, E, @Effect.NoEnv],
+) -> Atom[AsyncResult[A, E], ReadOnly] {
+  ffi_make(fn(get) { @ffi.js(make(get.cast())) }).cast()
+}
+
+///|
+/// Keep the value while nothing observes the atom. Without it a registry
+/// drops the value of an atom that is neither mounted nor subscribed to.
+pub fn[A, W] Atom::keep_alive(self : Atom[A, W]) -> Atom[A, W] {
+  ffi_keep_alive(@ffi.js(self)).cast()
+}
+
+///|
+/// A name for debugging.
+pub fn[A, W] Atom::with_label(self : Atom[A, W], name : String) -> Atom[A, W] {
+  ffi_with_label(@ffi.js(self), name).cast()
+}
+
+///|
+/// Forget that an atom can be written.
+pub fn[A, W] Atom::read_only(self : Atom[A, W]) -> Atom[A, ReadOnly] = "%identity"
+
+///|
+pub fn[A, W] Get::get(self : Get, atom : Atom[A, W]) -> A {
+  ffi_ctx_get(@ffi.js(self), @ffi.js(atom)).cast()
+}
+
+///|
+/// The value of an effect atom, as an effect: waits while it is initial,
+/// fails as it failed.
+pub fn[A, E, W, R] Get::result(
+  self : Get,
+  atom : Atom[AsyncResult[A, E], W],
+) -> @Effect.Effect[A, E, R] {
+  @Effect.unsafe_from_js(ffi_ctx_result(@ffi.js(self), @ffi.js(atom)))
+}
+
+///|
+/// The registry this read happens in.
+pub fn Get::registry(self : Get) -> Registry {
+  ffi_ctx_registry(@ffi.js(self)).cast()
+}
+
+///|
+pub fn[A, W] Setter::get(self : Setter, atom : Atom[A, W]) -> A {
+  ffi_ctx_get(@ffi.js(self), @ffi.js(atom)).cast()
+}
+
+///|
+pub fn[A, W] Setter::set(self : Setter, atom : Atom[A, W], value : W) -> Unit {
+  ffi_ctx_set(@ffi.js(self), @ffi.js(atom), @ffi.js(value))
+}
+
+// ---- results of effect atoms ------------------------------------------------
+
+///|
+/// `AsyncResult<A, E>`: the state of an effect atom.
+#external
+pub type AsyncResult[A, E]
+
+///|
+/// An `AsyncResult` to match on.
+pub(all) enum ResultView[A, E] {
+  /// Not run yet, or the first run is not done.
+  Initial
+  Success(A)
+  /// `previous` is the last successful value, if there was one.
+  Failure(@Effect.Cause[E], previous~ : A?)
+}
+
+///|
+pub fn[A, E] AsyncResult::view(self : AsyncResult[A, E]) -> ResultView[A, E] {
+  let result = @ffi.js(self)
+  match ffi_result_tag(result) {
+    "Success" => Success(ffi_result_value(result).cast())
+    "Failure" => {
+      let exit : @Effect.Exit[A, E] = @Effect.unsafe_exit_from_js(
+        ffi_exit_fail_cause(ffi_result_cause(result)),
+      )
+      let previous : A? = if ffi_is_undefined(ffi_result_previous(result)) {
+        None
+      } else {
+        Some(ffi_result_value(ffi_result_previous(result)).cast())
+      }
+      match exit {
+        Failure(cause) => Failure(cause, previous~)
+        Success(_) => Initial
+      }
+    }
+    _ => Initial
+  }
+}
+
+///|
+/// A run is in progress (also true for a Success being refreshed).
+pub fn[A, E] AsyncResult::is_waiting(self : AsyncResult[A, E]) -> Bool {
+  ffi_result_waiting(@ffi.js(self))
+}
+
+///|
+/// The successful value, or the last one before a failure.
+pub fn[A, E] AsyncResult::value(self : AsyncResult[A, E]) -> A? {
+  match self.view() {
+    Success(a) => Some(a)
+    Failure(_, previous~) => previous
+    Initial => None
+  }
+}
+
+// ---- runtime: atoms whose effects need services --------------------------------
+
+///|
+/// `Atom.runtime(layer)`: the layer is built once per registry, when the
+/// first atom made from this runtime is read.
+#external
+pub type AtomRuntime[R, E]
+
+///|
+pub fn[R, E] runtime(
+  layer : @Effect.Layer[R, E, @Effect.NoEnv],
+) -> AtomRuntime[R, E] {
+  ffi_runtime(@ffi.js(layer)).cast()
+}
+
+///|
+/// An effect atom that runs in the services of the runtime. A failure to
+/// build the layer shows as the failure of the atom, so both share `E`.
+pub fn[A, E, R] AtomRuntime::atom(
+  self : AtomRuntime[R, E],
+  make : (Get) -> @Effect.Effect[A, E, R],
+) -> Atom[AsyncResult[A, E], ReadOnly] {
+  ffi_runtime_atom(@ffi.js(self), fn(get) { @ffi.js(make(get.cast())) }).cast()
+}
+
+///|
+/// An action: writing an argument runs the effect; the value of the atom
+/// is the state of the last run.
+pub fn[Arg, A, E, R] AtomRuntime::action(
+  self : AtomRuntime[R, E],
+  run : (Arg, Get) -> @Effect.Effect[A, E, R],
+) -> Atom[AsyncResult[A, E], Arg] {
+  ffi_runtime_fn(@ffi.js(self), fn(arg, get) {
+    @ffi.js(run(arg.cast(), get.cast()))
+  }).cast()
+}

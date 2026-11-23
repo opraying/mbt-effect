@@ -1,0 +1,164 @@
+#!/usr/bin/env bash
+# Unified check, test, generator, example and Hermes CLI for mbt-effect.
+#
+# Usage:
+#   ./scripts/effect-build.sh setup
+#   ./scripts/effect-build.sh check
+#   ./scripts/effect-build.sh test [moon test args...]
+#   ./scripts/effect-build.sh inference [case ...]
+#   ./scripts/effect-build.sh infer-env [--prune] [--structs] [--dry-run] [path ...]
+#   ./scripts/effect-build.sh gen-schema <package-dir> [--check]
+#   ./scripts/effect-build.sh gen-mbt <module-specifier> <out.generated.mbt> --service <Interface> [...]
+#   ./scripts/effect-build.sh generated [--check]
+#   ./scripts/effect-build.sh dts <package-dir> <out.d.ts>
+#   ./scripts/effect-build.sh example
+#   ./scripts/effect-build.sh hermes
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+cd "${REPO_ROOT}"
+
+usage() {
+  cat <<'EOF'
+Usage:
+  ./scripts/effect-build.sh <command> [args...]
+
+Commands:
+  setup                    Install the npm side (effect, typescript, rolldown) into node_modules/.
+  check                    Run ONE `moon check --deny-warn --target js` on the whole module.
+  test [args...]           Run `moon test --target js` (on Node, against the effect package).
+  inference [case ...]     Run the type-inference matrix (tests/inference/cases), all cases in parallel.
+  infer-env [flags] [path] Write missing `fn[R : Has...]` bounds from compiler diagnostics.
+                           --prune removes unused bounds, --structs extends environment structs.
+  check-infer-env          Self-test of infer-env on tests/infer-env (--update rewrites expected.mbt).
+  gen-schema <pkg> [...]   "/// @schema" structs and enums -> <pkg>/schemas.generated.mbt (MoonBit -> MoonBit).
+  gen-mbt <spec> <out> ... An Effect module (.d.ts + .js) -> MoonBit bindings of one of its services.
+  generated [--check]      Regenerate (or verify) every checked-in generated file.
+  dts <pkg> <out>          A typed .d.ts for a package with link.js.exports (for TypeScript modules next to it).
+  example                  examples/app on Node (output compared), examples/module as .js + .d.ts
+                           used by a TypeScript consumer (run, then type-checked with tsc).
+  hermes                   examples/app -> one IIFE (rolldown) -> run in a bare context -> Hermes bytecode
+                           (hermesc from $HERMESC, $HERMES_KIT_DIR/bin, or PATH; skipped if there is none).
+EOF
+}
+
+need_npm() {
+  if [[ ! -d node_modules/effect ]]; then
+    echo "node_modules/effect is missing: run ./scripts/effect-build.sh setup" >&2
+    exit 1
+  fi
+}
+
+# hermesc: $HERMESC, then $HERMES_KIT_DIR/bin/hermesc, then PATH. Prints nothing if there is none.
+find_hermesc() {
+  local candidate="${HERMESC:-}"
+  if [[ -z "${candidate}" ]]; then
+    candidate="${HERMES_KIT_DIR:+${HERMES_KIT_DIR}/bin/hermesc}"
+  fi
+  if [[ -z "${candidate}" ]]; then
+    candidate="$(command -v hermesc || true)"
+  fi
+  if [[ -n "${candidate}" && -x "${candidate}" ]]; then
+    printf '%s\n' "${candidate}"
+  elif [[ -n "${candidate}" ]]; then
+    echo "hermes: ${candidate} is not an executable" >&2
+    return 1
+  fi
+}
+
+cmd="${1:-}"
+[[ $# -gt 0 ]] && shift
+case "${cmd}" in
+  setup)
+    npm install --no-audit --no-fund
+    ;;
+  check)
+    moon check --deny-warn --target js
+    ;;
+  test)
+    need_npm
+    moon test --target js "$@"
+    ;;
+  inference)
+    node scripts/check-inference.mjs "$@"
+    ;;
+  infer-env)
+    node scripts/infer-env.mjs "$@"
+    ;;
+  check-infer-env)
+    node scripts/check-infer-env.mjs "$@"
+    ;;
+  gen-schema)
+    node scripts/gen-schema.mjs "$@"
+    ;;
+  gen-mbt)
+    need_npm
+    node scripts/gen-mbt.mjs "$@"
+    ;;
+  generated)
+    need_npm
+    node scripts/gen-mbt.mjs effect/FileSystem FileSystem/file_system.generated.mbt \
+      --service FileSystem --error PlatformError=decode_platform_error --opaque File.Info=FileInfo "$@"
+    for pkg in tests/schema_derive examples/app examples/module; do
+      node scripts/gen-schema.mjs "${pkg}" "$@"
+    done
+    ;;
+  dts)
+    moon info --target js >/dev/null
+    node scripts/gen-dts.mjs "$@"
+    ;;
+  example)
+    need_npm
+    moon build examples/app examples/module --target js --release
+    out="_build/js/release/build/examples"
+    # A pure MoonBit application: its output on Node is the expected one.
+    node "${out}/app/app.js" | diff -u examples/app/expected.txt -
+    echo "example: examples/app prints examples/app/expected.txt"
+    # A MoonBit module among TypeScript modules: .js + .d.ts, nothing else.
+    moon info --target js >/dev/null
+    mkdir -p examples/module/dist
+    cp "${out}/module/module.js" examples/module/dist/settings.js
+    node scripts/gen-dts.mjs examples/module examples/module/dist/settings.d.ts
+    node examples/module/consumer.ts
+    npx --no-install tsc -p .
+    echo "example: consumer.ts type-checks against settings.d.ts"
+    ;;
+  hermes)
+    need_npm
+    moon build examples/app --target js --release
+    mkdir -p examples/app/dist
+    bundle="examples/app/dist/app.bundle.js"
+    node_modules/.bin/rolldown _build/js/release/build/examples/app/app.js \
+      --format iife --platform neutral --minify --file "${bundle}" >/dev/null
+    echo "hermes: ${bundle} ($(wc -c <"${bundle}" | tr -d ' ') bytes, one IIFE)"
+    node scripts/check-bundle.mjs "${bundle}" examples/app/expected.txt
+    hermesc="$(find_hermesc)"
+    if [[ -z "${hermesc}" ]]; then
+      echo "hermes: SKIPPED the bytecode step: no hermesc (set HERMESC, or HERMES_KIT_DIR to a kit with bin/hermesc, or put hermesc on PATH)"
+      exit 0
+    fi
+    hbc="examples/app/dist/app.hbc"
+    "${hermesc}" -O -emit-binary -out "${hbc}" "${bundle}"
+    # A Hermes bytecode file starts with the magic c61fbc03c103191f, then the version (little endian).
+    header="$(od -An -tx1 -N12 "${hbc}" | tr -d ' \n')"
+    if [[ "${header:0:16}" != "c61fbc03c103191f" ]]; then
+      echo "hermes: ${hbc} is not Hermes bytecode (header ${header})" >&2
+      exit 1
+    fi
+    version=$((16#${header:22:2}${header:20:2}${header:18:2}${header:16:2}))
+    if [[ "${version}" != "100" ]]; then
+      echo "hermes: ${hbc} is bytecode version ${version}, expected 100" >&2
+      exit 1
+    fi
+    echo "hermes: ${hbc} ($(wc -c <"${hbc}" | tr -d ' ') bytes) is Hermes bytecode version ${version}"
+    ;;
+  -h | --help | help | "")
+    usage
+    ;;
+  *)
+    echo "unknown command: ${cmd}" >&2
+    usage >&2
+    exit 2
+    ;;
+esac

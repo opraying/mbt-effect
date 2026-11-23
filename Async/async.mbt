@@ -1,0 +1,83 @@
+///|
+/// Await an effect from a `moonbitlang/async` task (`async fn main`, an
+/// `async test`, a task group): `effect |> @Async.wait`.
+///
+/// The effect runs on a new root fiber. Cancelling the task interrupts the
+/// fiber; a typed failure is raised as itself, defects and interruption
+/// raise `FiberFailure`.
+pub async fn[A, E : Error] wait(
+  effect : @Effect.Effect[A, E, @Effect.NoEnv],
+) -> A {
+  let exit = @js_async.run_promise(fn(signal) {
+    ffi_run_promise_exit(@ffi.js(effect), ffi_signal_options(signal))
+  })
+  let exit : @Effect.Exit[A, E] = @Effect.unsafe_exit_from_js(exit)
+  exit.or_raise()
+}
+
+///|
+/// Turn a `moonbitlang/async` computation into an effect. Interrupting the
+/// fiber cancels the task (its `defer` blocks run). The task may raise any
+/// error, so the failure type is the open `Error`.
+pub fn[A, R] from_async(f : async () -> A) -> @Effect.Effect[A, Error, R] {
+  @Effect.unsafe_from_js(
+    ffi_callback(fn(wake, signal) {
+      let promise : @js_async.Promise[Result[A, Error]] = @js_async.Promise::from_async(
+        async fn() {
+          Ok(f()) catch {
+            e => if @async.is_being_cancelled() { raise e } else { Err(e) }
+          }
+        },
+        abort_signal=signal,
+      )
+      @ffi.ffi_then(
+        @ffi.js(promise),
+        fn(r) {
+          let r : Result[A, Error] = r.cast()
+          match r {
+            Ok(a) => wake(@ffi.ffi_succeed(@ffi.js(a)))
+            Err(e) => wake(@ffi.ffi_fail(@ffi.js(e)))
+          }
+        },
+        // Rejected only when the task was cancelled: the fiber is already
+        // interrupted and no longer listens.
+        fn(_) { () },
+      )
+    }),
+  )
+}
+
+///|
+/// Build the layer of a `ManagedRuntime` now. A build failure is raised
+/// here, once; the result is the same runtime, typed as built.
+pub async fn[R, ER : Error] ready(
+  managed : @Effect.ManagedRuntime[R, ER],
+) -> @Effect.Runtime[R] {
+  let build : @Effect.Effect[@Effect.Runtime[R], ER, @Effect.NoEnv] = managed.ready_effect()
+  wait(build)
+}
+
+///|
+/// Await an effect on a built runtime: `effect |> @Async.wait_on(runtime)`.
+/// Cancelling the task interrupts the fiber.
+pub async fn[A, E : Error, R] wait_on(
+  effect : @Effect.Effect[A, E, R],
+  runtime : @Effect.Runtime[R],
+) -> A {
+  let exit = @js_async.run_promise(fn(signal) {
+    ffi_runtime_run_promise_exit(
+      @ffi.js(runtime),
+      @ffi.js(effect),
+      ffi_signal_options(signal),
+    )
+  })
+  let exit : @Effect.Exit[A, E] = @Effect.unsafe_exit_from_js(exit)
+  exit.or_raise()
+}
+
+///|
+/// Release everything the layer of a `ManagedRuntime` acquired.
+pub async fn[R, ER] dispose(managed : @Effect.ManagedRuntime[R, ER]) -> Unit {
+  let done : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] = managed.dispose_effect()
+  wait(done)
+}

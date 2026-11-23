@@ -1,0 +1,13 @@
+// Schema[T, Enc]: Effect schemas built in MoonBit, with no constant of effect/Schema read
+// (primitives come from SchemaRepresentation.fromRepresentation, the rest from function exports).
+
+import {
+  "opraying/effect/internal/ffi",
+  "opraying/effect/Effect",
+}
+
+supported_targets = "js"
+
+import {
+  "moonbitlang/core/debug",
+} for "test"

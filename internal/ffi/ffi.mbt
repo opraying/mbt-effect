@@ -1,0 +1,554 @@
+///|
+/// Untyped JavaScript value. Never part of a public signature of the module.
+#external
+pub type Js
+
+///|
+pub fn[A] js(a : A) -> Js = "%identity"
+
+///|
+pub fn[A] Js::cast(eff : Js) -> A = "%identity"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_succeed(a : Js) -> Js = "succeed"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_fail(e : Js) -> Js = "fail"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_die(defect : Js) -> Js = "die"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_sync(f : () -> Js) -> Js = "sync"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_suspend(f : () -> Js) -> Js = "suspend"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_map(eff : Js, f : (Js) -> Js) -> Js = "map"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_flat_map(eff : Js, f : (Js) -> Js) -> Js = "flatMap"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_tap(eff : Js, f : (Js) -> Js) -> Js = "tap"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_catch(eff : Js, f : (Js) -> Js) -> Js = "catch"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_map_error(eff : Js, f : (Js) -> Js) -> Js = "mapError"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_match_effect(eff : Js, handlers : Js) -> Js = "matchEffect"
+
+///|
+pub extern "js" fn ffi_match_handlers(
+  on_failure : (Js) -> Js,
+  on_success : (Js) -> Js,
+) -> Js =
+  #| (onFailure, onSuccess) => ({ onFailure, onSuccess })
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_ensuring(eff : Js, finalizer : Js) -> Js = "ensuring"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_on_interrupt(eff : Js, finalizer : (Js) -> Js) -> Js = "onInterrupt"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_exit(eff : Js) -> Js = "exit"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_all(effects : FixedArray[Js], options : Js) -> Js = "all"
+
+///|
+pub extern "js" fn ffi_concurrency(n : Int32) -> Js =
+  #| (n) => ({ concurrency: n <= 0 ? "unbounded" : n })
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_sleep(millis : Int32) -> Js = "sleep"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_timeout_option(eff : Js, millis : Int32) -> Js = "timeoutOption"
+
+///|
+/// `Option<A>` of Effect -> MoonBit-friendly `{ some, value }`.
+pub extern "js" fn ffi_option_is_some(o : Js) -> Bool =
+  #| (o) => o._tag === "Some"
+
+///|
+pub extern "js" fn ffi_option_value(o : Js) -> Js =
+  #| (o) => o.value
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_service(key : Js) -> Js = "service"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_provide_service(eff : Js, key : Js, value : Js) -> Js = "provideService"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_fork_child(eff : Js) -> Js = "forkChild"
+
+///|
+#module("effect/Fiber")
+pub extern "js" fn ffi_fiber_join(fiber : Js) -> Js = "join"
+
+///|
+#module("effect/Fiber")
+pub extern "js" fn ffi_fiber_interrupt(fiber : Js) -> Js = "interrupt"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_run_sync_exit(eff : Js) -> Js = "runSyncExit"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_run_fork(eff : Js) -> Js = "runFork"
+
+///|
+pub extern "js" fn ffi_then(
+  p : Js,
+  on_ok : (Js) -> Unit,
+  on_err : (Js) -> Unit,
+) -> Unit =
+  #| (p, ok, err) => { p.then(ok, err) }
+
+///|
+#module("effect/Context")
+pub extern "js" fn ffi_service_key(id : String) -> Js = "Service"
+
+///|
+/// One `Context.Service` key object per id.
+pub extern "js" fn ffi_service_key_cache(
+  id : String,
+  make : (String) -> Js,
+) -> Js =
+  #| (id, make) => {
+  #|   const cache = (globalThis[Symbol.for("opraying/effect/keys")] ??= new Map());
+  #|   let key = cache.get(id);
+  #|   if (key === undefined) cache.set(id, key = make(id));
+  #|   return key;
+  #| }
+
+///|
+pub fn ffi_service_key_cached(id : String) -> Js {
+  ffi_service_key_cache(id, ffi_service_key)
+}
+
+///|
+/// Exit -> 0 success | 1 typed failure | 2 defect | 3 interrupted.
+pub extern "js" fn ffi_exit_kind(exit : Js) -> Int32 =
+  #| (exit) => {
+  #|   if (exit._tag === "Success") return 0;
+  #|   const rs = exit.cause.reasons;
+  #|   if (rs.some((r) => r._tag === "Fail")) return 1;
+  #|   if (rs.some((r) => r._tag === "Die")) return 2;
+  #|   return 3;
+  #| }
+
+///|
+pub extern "js" fn ffi_exit_payload(exit : Js) -> Js =
+  #| (exit) => {
+  #|   if (exit._tag === "Success") return exit.value;
+  #|   const rs = exit.cause.reasons;
+  #|   const f = rs.find((r) => r._tag === "Fail");
+  #|   if (f) return f.error;
+  #|   const d = rs.find((r) => r._tag === "Die");
+  #|   return d ? d.defect : undefined;
+  #| }
+
+///|
+pub extern "js" fn ffi_to_string(v : Js) -> String =
+  #| (v) => (v instanceof Error && v.stack) ? String(v.stack) : String(v)
+
+///|
+pub extern "js" fn ffi_new_error(message : String) -> Js =
+  #| (message) => new Error(message)
+
+///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_succeed(key : Js, value : Js) -> Js = "succeed"
+
+///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_effect(key : Js, build : Js) -> Js = "effect"
+
+///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_provide(layer : Js, dep : Js) -> Js = "provide"
+
+///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_merge2(a : Js, b : Js) -> Js = "mergeAll"
+
+///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_merge3(a : Js, b : Js, c : Js) -> Js = "mergeAll"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_provide_layer(eff : Js, layer : Js) -> Js = "provide"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_acquire_release(
+  acquire : Js,
+  release : (Js) -> Js,
+) -> Js = "acquireRelease"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_add_finalizer(finalizer : (Js) -> Js) -> Js = "addFinalizer"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_scoped(eff : Js) -> Js = "scoped"
+
+///|
+/// `plain = false`: give the constructor of `e` a `_tag`, getters for its
+/// positional fields, `toJSON` and Node's inspect hook, once (the prototype
+/// is shared by every value of that constructor), and return `e`.
+/// `plain = true`: return a fresh `{ _tag, ...fields }`.
+///
+/// Field names that would break the value are refused: a getter-only `_0`
+/// on the prototype makes every later construction throw, `$tag` is what
+/// `match` reads, and `then` would make the error a thenable.
+pub extern "js" fn ffi_tag_error(
+  e : Js,
+  tag : String,
+  fields : FixedArray[String],
+  plain : Bool,
+) -> Js =
+  #| (e, tag, fields, plain) => {
+  #|   const proto = Object.getPrototypeOf(e);
+  #|   if (plain || !Object.hasOwn(proto, "_tag")) {
+  #|     let arity = 0;
+  #|     while (Object.hasOwn(e, "_" + arity)) arity++;
+  #|     if (arity !== fields.length) {
+  #|       throw new Error("opraying/effect: TaggedError \"" + tag + "\" names " + fields.length + " field(s), its constructor has " + arity);
+  #|     }
+  #|     const reserved = /^(_\d+|\$tag|_tag|toJSON|constructor|__proto__|then|toString|valueOf)$/;
+  #|     fields.forEach((name, i) => {
+  #|       if (reserved.test(name) || fields.indexOf(name) !== i) {
+  #|         throw new Error("opraying/effect: TaggedError \"" + tag + "\" cannot have a field named \"" + name + "\"");
+  #|       }
+  #|     });
+  #|   }
+  #|   if (plain) {
+  #|     const out = { _tag: tag };
+  #|     fields.forEach((name, i) => { out[name] = e["_" + i]; });
+  #|     return out;
+  #|   }
+  #|   if (!Object.hasOwn(proto, "_tag")) {
+  #|     const toJSON = function () {
+  #|       const out = { _tag: tag };
+  #|       fields.forEach((name, i) => { out[name] = this["_" + i]; });
+  #|       return out;
+  #|     };
+  #|     Object.defineProperty(proto, "_tag", { value: tag });
+  #|     fields.forEach((name, i) => {
+  #|       Object.defineProperty(proto, name, { get() { return this["_" + i]; } });
+  #|     });
+  #|     Object.defineProperty(proto, "toJSON", { value: toJSON });
+  #|     Object.defineProperty(proto, Symbol.for("nodejs.util.inspect.custom"), { value: toJSON });
+  #|   }
+  #|   return e;
+  #| }
+
+///|
+pub extern "js" fn ffi_error_tag(e : Js) -> String? =
+  #| (e) => (e !== null && typeof e === "object" && typeof e._tag === "string") ? e._tag : undefined
+
+///|
+pub extern "js" fn ffi_error_message(e : Js) -> String =
+  #| (e) => (e !== null && typeof e === "object" && typeof e.message === "string") ? e.message : String(e)
+
+///|
+pub extern "js" fn ffi_get(value : Js, field : String) -> Js =
+  #| (value, field) => value[field]
+
+///|
+pub extern "js" fn ffi_same(a : Js, b : Js) -> Bool =
+  #| (a, b) => a === b
+
+///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_catch(layer : Js, f : (Js) -> Js) -> Js = "catch"
+
+///|
+#module("effect/Layer")
+pub extern "js" fn ffi_layer_unwrap(effect : Js) -> Js = "unwrap"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_promise(f : () -> Js) -> Js = "promise"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_catch_if(
+  eff : Js,
+  pred : (Js) -> Bool,
+  f : (Js) -> Js,
+) -> Js = "catchIf"
+
+///|
+/// `Cause.Done`: how a `Pull` or an ended `Queue` says "no more". It
+/// travels in the failure channel, so it must be caught before a failure is
+/// typed as `E`.
+#module("effect/Cause")
+pub extern "js" fn ffi_is_done(e : Js) -> Bool = "isDone"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_retry(eff : Js, policy : Js) -> Js = "retry"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_repeat(eff : Js, policy : Js) -> Js = "repeat"
+
+///|
+pub extern "js" fn ffi_retry_options(times : Int32, while_ : Js) -> Js =
+  #| (times, while_) => (while_ === undefined ? { times } : { times, while: while_ })
+
+///|
+pub extern "js" fn ffi_undefined() -> Js =
+  #| () => undefined
+
+///|
+#module("effect/Schedule")
+pub extern "js" fn ffi_schedule_recurs(times : Int32) -> Js = "recurs"
+
+///|
+#module("effect/Schedule")
+pub extern "js" fn ffi_schedule_spaced(millis : Int32) -> Js = "spaced"
+
+///|
+#module("effect/Schedule")
+pub extern "js" fn ffi_schedule_fixed(millis : Int32) -> Js = "fixed"
+
+///|
+#module("effect/Schedule")
+pub extern "js" fn ffi_schedule_exponential(
+  base_millis : Int32,
+  factor : Double,
+) -> Js = "exponential"
+
+///|
+#module("effect/Schedule")
+pub extern "js" fn ffi_schedule_while(schedule : Js, pred : (Js) -> Bool) -> Js = "while"
+
+///|
+#module("effect/Schedule")
+pub extern "js" fn ffi_schedule_max(schedules : FixedArray[Js]) -> Js = "max"
+
+///|
+#module("effect/Schedule")
+pub extern "js" fn ffi_schedule_min(schedules : FixedArray[Js]) -> Js = "min"
+
+///|
+#module("effect/Schedule")
+pub extern "js" fn ffi_schedule_jittered(schedule : Js) -> Js = "jittered"
+
+///|
+pub extern "js" fn ffi_metadata_input(metadata : Js) -> Js =
+  #| (metadata) => metadata.input
+
+///|
+pub extern "js" fn ffi_metadata_output(metadata : Js) -> Js =
+  #| (metadata) => metadata.output
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_millis(duration : Js) -> Double = "toMillis"
+
+///|
+#module("effect/Stream")
+pub extern "js" fn ffi_stream_from_array(values : FixedArray[Js]) -> Js = "fromArray"
+
+///|
+#module("effect/Stream")
+pub extern "js" fn ffi_stream_from_effect(eff : Js) -> Js = "fromEffect"
+
+///|
+#module("effect/Stream")
+pub extern "js" fn ffi_stream_unfold(init : Js, step : (Js) -> Js) -> Js = "unfold"
+
+///|
+#module("effect/Stream")
+pub extern "js" fn ffi_stream_from_queue(queue : Js) -> Js = "fromQueue"
+
+///|
+#module("effect/Stream")
+pub extern "js" fn ffi_stream_map(stream : Js, f : (Js) -> Js) -> Js = "map"
+
+///|
+#module("effect/Stream")
+pub extern "js" fn ffi_stream_map_effect(
+  stream : Js,
+  f : (Js) -> Js,
+  options : Js,
+) -> Js = "mapEffect"
+
+///|
+#module("effect/Stream")
+pub extern "js" fn ffi_stream_flat_map(stream : Js, f : (Js) -> Js) -> Js = "flatMap"
+
+///|
+#module("effect/Stream")
+pub extern "js" fn ffi_stream_filter(stream : Js, f : (Js) -> Bool) -> Js = "filter"
+
+///|
+#module("effect/Stream")
+pub extern "js" fn ffi_stream_take(stream : Js, n : Int32) -> Js = "take"
+
+///|
+#module("effect/Stream")
+pub extern "js" fn ffi_stream_concat(stream : Js, that : Js) -> Js = "concat"
+
+///|
+#module("effect/Stream")
+pub extern "js" fn ffi_stream_ensuring(stream : Js, finalizer : Js) -> Js = "ensuring"
+
+///|
+#module("effect/Stream")
+pub extern "js" fn ffi_stream_run_collect(stream : Js) -> Js = "runCollect"
+
+///|
+#module("effect/Stream")
+pub extern "js" fn ffi_stream_run_for_each(stream : Js, f : (Js) -> Js) -> Js = "runForEach"
+
+///|
+#module("effect/Stream")
+pub extern "js" fn ffi_stream_run_fold(
+  stream : Js,
+  init : () -> Js,
+  f : (Js, Js) -> Js,
+) -> Js = "runFold"
+
+///|
+#module("effect/Stream")
+pub extern "js" fn ffi_stream_run_drain(stream : Js) -> Js = "runDrain"
+
+///|
+#module("effect/Stream")
+pub extern "js" fn ffi_stream_to_pull(stream : Js) -> Js = "toPull"
+
+///|
+pub extern "js" fn ffi_pair(a : Js, b : Js) -> Js =
+  #| (a, b) => [a, b]
+
+///|
+#module("effect/Ref")
+pub extern "js" fn ffi_ref_make(value : Js) -> Js = "make"
+
+///|
+#module("effect/Ref")
+pub extern "js" fn ffi_ref_get(ref_ : Js) -> Js = "get"
+
+///|
+#module("effect/Ref")
+pub extern "js" fn ffi_ref_set(ref_ : Js, value : Js) -> Js = "set"
+
+///|
+#module("effect/Ref")
+pub extern "js" fn ffi_ref_update(ref_ : Js, f : (Js) -> Js) -> Js = "update"
+
+///|
+#module("effect/Ref")
+pub extern "js" fn ffi_ref_update_and_get(ref_ : Js, f : (Js) -> Js) -> Js = "updateAndGet"
+
+///|
+#module("effect/Ref")
+pub extern "js" fn ffi_ref_get_and_set(ref_ : Js, value : Js) -> Js = "getAndSet"
+
+///|
+#module("effect/Ref")
+pub extern "js" fn ffi_ref_modify(ref_ : Js, f : (Js) -> Js) -> Js = "modify"
+
+///|
+#module("effect/Deferred")
+pub extern "js" fn ffi_deferred_make() -> Js = "make"
+
+///|
+#module("effect/Deferred")
+pub extern "js" fn ffi_deferred_await(deferred : Js) -> Js = "await"
+
+///|
+#module("effect/Deferred")
+pub extern "js" fn ffi_deferred_succeed(deferred : Js, value : Js) -> Js = "succeed"
+
+///|
+#module("effect/Deferred")
+pub extern "js" fn ffi_deferred_fail(deferred : Js, error : Js) -> Js = "fail"
+
+///|
+#module("effect/Deferred")
+pub extern "js" fn ffi_deferred_is_done(deferred : Js) -> Js = "isDone"
+
+///|
+#module("effect/Queue")
+pub extern "js" fn ffi_queue_bounded(capacity : Int32) -> Js = "bounded"
+
+///|
+#module("effect/Queue")
+pub extern "js" fn ffi_queue_unbounded() -> Js = "unbounded"
+
+///|
+#module("effect/Queue")
+pub extern "js" fn ffi_queue_offer(queue : Js, value : Js) -> Js = "offer"
+
+///|
+#module("effect/Queue")
+pub extern "js" fn ffi_queue_take(queue : Js) -> Js = "take"
+
+///|
+#module("effect/Queue")
+pub extern "js" fn ffi_queue_end(queue : Js) -> Js = "end"
+
+///|
+#module("effect/Queue")
+pub extern "js" fn ffi_queue_size(queue : Js) -> Js = "size"
+
+///|
+#module("effect/ManagedRuntime")
+pub extern "js" fn ffi_runtime_make(layer : Js) -> Js = "make"
+
+///|
+pub extern "js" fn ffi_runtime_run_sync_exit(runtime : Js, eff : Js) -> Js =
+  #| (runtime, effect) => runtime.runSyncExit(effect)
+
+///|
+pub extern "js" fn ffi_runtime_run_fork(runtime : Js, eff : Js) -> Js =
+  #| (runtime, effect) => runtime.runFork(effect)
+
+///|
+pub extern "js" fn ffi_runtime_context_effect(runtime : Js) -> Js =
+  #| (runtime) => runtime.contextEffect
+
+///|
+pub extern "js" fn ffi_runtime_dispose_effect(runtime : Js) -> Js =
+  #| (runtime) => runtime.disposeEffect
+
+///|
+#module("effect/Stream")
+pub extern "js" fn ffi_stream_map_error(stream : Js, f : (Js) -> Js) -> Js = "mapError"

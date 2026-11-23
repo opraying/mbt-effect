@@ -1,0 +1,404 @@
+///|
+#module("effect/FileSystem")
+extern "js" fn ffi_make_noop(handlers : @ffi.Js) -> @ffi.Js = "makeNoop"
+
+///|
+#module("effect/ByteSize")
+extern "js" fn ffi_byte_size(bytes : Int32) -> @ffi.Js = "bytes"
+
+///|
+#module("effect/Option")
+extern "js" fn ffi_none() -> @ffi.Js = "none"
+
+///|
+extern "js" fn ffi_info(
+  kind : String,
+  size : @ffi.Js,
+  none : @ffi.Js,
+) -> @ffi.Js =
+  #| (type, size, none) => ({ type, size, mtime: none, atime: none, birthtime: none, dev: 0n, ino: none, mode: 0o644, nlink: none, uid: none, gid: none, rdev: none, blksize: none, blocks: none })
+
+///|
+extern "js" fn ffi_handlers(
+  access : (String) -> @ffi.Js,
+  exists : (String) -> @ffi.Js,
+  read_file : (String) -> @ffi.Js,
+  read_file_string : (String) -> @ffi.Js,
+  write_file : (String, Bytes) -> @ffi.Js,
+  write_file_string : (String, String) -> @ffi.Js,
+  make_directory : (String, Bool) -> @ffi.Js,
+  read_directory : (String, Bool) -> @ffi.Js,
+  remove : (String, Bool, Bool) -> @ffi.Js,
+  rename : (String, String) -> @ffi.Js,
+  copy_file : (String, String) -> @ffi.Js,
+  stat : (String) -> @ffi.Js,
+) -> @ffi.Js =
+  #| (access, exists, readFile, readFileString, writeFile, writeFileString, makeDirectory, readDirectory, remove, rename, copyFile, stat) => ({
+  #|   access: (path) => access(path),
+  #|   exists: (path) => exists(path),
+  #|   readFile: (path) => readFile(path),
+  #|   readFileString: (path) => readFileString(path),
+  #|   writeFile: (path, data) => writeFile(path, data),
+  #|   writeFileString: (path, data) => writeFileString(path, data),
+  #|   makeDirectory: (path, options) => makeDirectory(path, options?.recursive === true),
+  #|   readDirectory: (path, options) => readDirectory(path, options?.recursive === true),
+  #|   remove: (path, options) => remove(path, options?.recursive === true, options?.force === true),
+  #|   rename: (oldPath, newPath) => rename(oldPath, newPath),
+  #|   copyFile: (fromPath, toPath) => copyFile(fromPath, toPath),
+  #|   stat: (path) => stat(path),
+  #|   lstat: (path) => stat(path),
+  #| })
+
+///|
+priv struct Memory {
+  files : Map[String, Bytes]
+  dirs : Map[String, Unit]
+}
+
+///|
+/// "/a/b/" -> "/a/b"; "" -> "/".
+fn normalize(path : String) -> String {
+  let mut end = path.length()
+  while end > 1 && path.code_unit_at(end - 1) == '/' {
+    end -= 1
+  }
+  if end == 0 {
+    "/"
+  } else {
+    path.unsafe_substring(start=0, end~)
+  }
+}
+
+///|
+fn parent(path : String) -> String {
+  let mut i = path.length() - 1
+  while i > 0 && path.code_unit_at(i) != '/' {
+    i -= 1
+  }
+  if i <= 0 {
+    "/"
+  } else {
+    path.unsafe_substring(start=0, end=i)
+  }
+}
+
+///|
+fn under(dir : String) -> String {
+  if dir == "/" {
+    "/"
+  } else {
+    dir + "/"
+  }
+}
+
+///|
+fn done() -> @ffi.Js {
+  @ffi.ffi_succeed(@ffi.js(()))
+}
+
+///|
+fn Memory::put(
+  self : Memory,
+  operation : String,
+  path : String,
+  data : Bytes,
+) -> @ffi.Js {
+  if self.dirs.contains(path) {
+    failure(BadResource, operation, path, "Is a directory")
+  } else if !self.dirs.contains(parent(path)) {
+    failure(NotFound, operation, path, "No such file or directory")
+  } else {
+    self.files[path] = data
+    done()
+  }
+}
+
+///|
+fn Memory::take(
+  self : Memory,
+  operation : String,
+  path : String,
+) -> Result[Bytes, @ffi.Js] {
+  match self.files.get(path) {
+    Some(data) => Ok(data)
+    None =>
+      if self.dirs.contains(path) {
+        Err(failure(BadResource, operation, path, "Is a directory"))
+      } else {
+        Err(failure(NotFound, operation, path, "No such file or directory"))
+      }
+  }
+}
+
+///|
+/// Every file and directory below `dir`.
+fn Memory::below(self : Memory, dir : String) -> Array[String] {
+  let prefix = under(dir)
+  let out = []
+  for path, _ in self.files {
+    if path.has_prefix(prefix) {
+      out.push(path)
+    }
+  }
+  for path, _ in self.dirs {
+    if path != dir && path.has_prefix(prefix) {
+      out.push(path)
+    }
+  }
+  // Code-unit order (the order of String::compare is by length first).
+  out.sort_by(by_code_units)
+  out
+}
+
+///|
+fn by_code_units(a : String, b : String) -> Int32 {
+  let n = if a.length() < b.length() { a.length() } else { b.length() }
+  for i in 0..<n {
+    let d = a.code_unit_at(i).to_int() - b.code_unit_at(i).to_int()
+    if d != 0 {
+      return d
+    }
+  }
+  a.length() - b.length()
+}
+
+///|
+/// A FileSystem that lives in memory: for tests, and for hosts without one.
+/// `files` are its first files (their directories are made too).
+///
+/// It is one store: every layer made from this value sees the same files.
+/// It fails like a real one, with real `PlatformError`s (a missing parent
+/// directory is `NotFound`), so code tested on it meets the same failures.
+/// Not implemented: links, permissions, temporary files, `open`, streams
+/// (those are the defaults of `FileSystem.makeNoop`: they die).
+pub fn memory(files~ : Map[String, String] = {}) -> FileSystem {
+  let m : Memory = { files: {}, dirs: { "/": () }, }
+  for path, text in files {
+    let path = normalize(path)
+    let mut dir = parent(path)
+    while !m.dirs.contains(dir) {
+      m.dirs[dir] = ()
+      dir = parent(dir)
+    }
+    m.files[path] = @utf8.encode(text)
+  }
+  let lazy_ = fn(run : () -> @ffi.Js) -> @ffi.Js { @ffi.ffi_suspend(run) }
+  let known = fn(path : String) {
+    m.files.contains(path) || m.dirs.contains(path)
+  }
+  ffi_make_noop(
+    ffi_handlers(
+      fn(path) {
+        lazy_(fn() {
+          let path = normalize(path)
+          if known(path) {
+            done()
+          } else {
+            failure(NotFound, "access", path, "No such file or directory")
+          }
+        })
+      },
+      fn(path) {
+        lazy_(fn() { @ffi.ffi_succeed(@ffi.js(known(normalize(path)))) })
+      },
+      fn(path) {
+        lazy_(fn() {
+          match m.take("readFile", normalize(path)) {
+            Ok(data) => @ffi.ffi_succeed(@ffi.js(data))
+            Err(e) => e
+          }
+        })
+      },
+      fn(path) {
+        lazy_(fn() {
+          let path = normalize(path)
+          match m.take("readFileString", path) {
+            Ok(data) => {
+              let text = @utf8.decode(data) catch {
+                _ =>
+                  return failure(
+                    InvalidData,
+                    "readFileString",
+                    path,
+                    "Not valid UTF-8",
+                  )
+              }
+              @ffi.ffi_succeed(@ffi.js(text))
+            }
+            Err(e) => e
+          }
+        })
+      },
+      fn(path, data) {
+        lazy_(fn() { m.put("writeFile", normalize(path), data) })
+      },
+      fn(path, text) {
+        lazy_(fn() {
+          m.put("writeFileString", normalize(path), @utf8.encode(text))
+        })
+      },
+      fn(path, recursive) {
+        lazy_(fn() {
+          let path = normalize(path)
+          if m.files.contains(path) {
+            failure(AlreadyExists, "makeDirectory", path, "File exists")
+          } else if m.dirs.contains(path) {
+            if recursive {
+              done()
+            } else {
+              failure(AlreadyExists, "makeDirectory", path, "File exists")
+            }
+          } else if m.dirs.contains(parent(path)) {
+            m.dirs[path] = ()
+            done()
+          } else if recursive {
+            let mut dir = path
+            while !m.dirs.contains(dir) {
+              if m.files.contains(dir) {
+                return failure(
+                  BadResource,
+                  "makeDirectory",
+                  dir,
+                  "Not a directory",
+                )
+              }
+              m.dirs[dir] = ()
+              dir = parent(dir)
+            }
+            done()
+          } else {
+            failure(
+              NotFound,
+              "makeDirectory",
+              path,
+              "No such file or directory",
+            )
+          }
+        })
+      },
+      fn(path, recursive) {
+        lazy_(fn() {
+          let path = normalize(path)
+          if !m.dirs.contains(path) {
+            return failure(
+              if m.files.contains(path) {
+                BadResource
+              } else {
+                NotFound
+              },
+              "readDirectory",
+              path,
+              "No such directory",
+            )
+          }
+          let prefix = under(path)
+          let names : Array[String] = []
+          for entry in m.below(path) {
+            let name = entry.unsafe_substring(
+              start=prefix.length(),
+              end=entry.length(),
+            )
+            if recursive || !name.contains("/") {
+              names.push(name)
+            }
+          }
+          @ffi.ffi_succeed(@ffi.js(FixedArray::from_array(names)))
+        })
+      },
+      fn(path, recursive, force) {
+        lazy_(fn() {
+          let path = normalize(path)
+          if m.files.contains(path) {
+            m.files.remove(path)
+            done()
+          } else if m.dirs.contains(path) {
+            let inside = m.below(path)
+            if inside.length() > 0 && !recursive {
+              return failure(Unknown, "remove", path, "Directory not empty")
+            }
+            for entry in inside {
+              m.files.remove(entry)
+              m.dirs.remove(entry)
+            }
+            if path != "/" {
+              m.dirs.remove(path)
+            }
+            done()
+          } else if force {
+            done()
+          } else {
+            failure(NotFound, "remove", path, "No such file or directory")
+          }
+        })
+      },
+      fn(old_path, new_path) {
+        lazy_(fn() {
+          let from = normalize(old_path)
+          let to = normalize(new_path)
+          if !known(from) {
+            return failure(
+              NotFound,
+              "rename",
+              from,
+              "No such file or directory",
+            )
+          }
+          if !m.dirs.contains(parent(to)) {
+            return failure(NotFound, "rename", to, "No such file or directory")
+          }
+          if m.files.get(from) is Some(data) {
+            m.files.remove(from)
+            m.files[to] = data
+            return done()
+          }
+          for entry in m.below(from) {
+            let moved = to +
+              entry.unsafe_substring(start=from.length(), end=entry.length())
+            if m.files.get(entry) is Some(data) {
+              m.files.remove(entry)
+              m.files[moved] = data
+            } else {
+              m.dirs.remove(entry)
+              m.dirs[moved] = ()
+            }
+          }
+          m.dirs.remove(from)
+          m.dirs[to] = ()
+          done()
+        })
+      },
+      fn(from_path, to_path) {
+        lazy_(fn() {
+          match m.take("copyFile", normalize(from_path)) {
+            Ok(data) => m.put("copyFile", normalize(to_path), data)
+            Err(e) => e
+          }
+        })
+      },
+      fn(path) {
+        lazy_(fn() {
+          let path = normalize(path)
+          if m.files.get(path) is Some(data) {
+            @ffi.ffi_succeed(
+              ffi_info("File", ffi_byte_size(data.length()), ffi_none()),
+            )
+          } else if m.dirs.contains(path) {
+            @ffi.ffi_succeed(
+              ffi_info("Directory", ffi_byte_size(0), ffi_none()),
+            )
+          } else {
+            failure(NotFound, "stat", path, "No such file or directory")
+          }
+        })
+      },
+    ),
+  ).cast()
+}
+
+///|
+/// A layer that provides this FileSystem.
+pub fn[E, RIn] layer(
+  file_system : FileSystem,
+) -> @Effect.Layer[@Effect.Provided[FileSystem], E, RIn] {
+  @Effect.Layer::succeed(file_system)
+}

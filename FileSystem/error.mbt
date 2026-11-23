@@ -1,0 +1,174 @@
+///|
+/// Why a platform operation failed: the `SystemErrorTag` of
+/// `effect/PlatformError`, plus `BadArgument`.
+pub(all) enum Reason {
+  AlreadyExists
+  BadResource
+  Busy
+  InvalidData
+  NotFound
+  PermissionDenied
+  TimedOut
+  UnexpectedEof
+  Unknown
+  WouldBlock
+  WriteZero
+  BadArgument
+}
+
+///|
+pub fn Reason::name(self : Reason) -> String {
+  match self {
+    AlreadyExists => "AlreadyExists"
+    BadResource => "BadResource"
+    Busy => "Busy"
+    InvalidData => "InvalidData"
+    NotFound => "NotFound"
+    PermissionDenied => "PermissionDenied"
+    TimedOut => "TimedOut"
+    UnexpectedEof => "UnexpectedEof"
+    Unknown => "Unknown"
+    WouldBlock => "WouldBlock"
+    WriteZero => "WriteZero"
+    BadArgument => "BadArgument"
+  }
+}
+
+///|
+fn Reason::from_name(name : String) -> Reason {
+  match name {
+    "AlreadyExists" => AlreadyExists
+    "BadResource" => BadResource
+    "Busy" => Busy
+    "InvalidData" => InvalidData
+    "NotFound" => NotFound
+    "PermissionDenied" => PermissionDenied
+    "TimedOut" => TimedOut
+    "UnexpectedEof" => UnexpectedEof
+    "WouldBlock" => WouldBlock
+    "WriteZero" => WriteZero
+    "BadArgument" => BadArgument
+    _ => Unknown
+  }
+}
+
+///|
+/// `PlatformError` of Effect, decoded: match on `reason`.
+/// `operation` is "Module.method", `message` the message of the original.
+pub(all) suberror PlatformError {
+  PlatformError(
+    reason~ : Reason,
+    operation~ : String,
+    path~ : String?,
+    message~ : String
+  )
+}
+
+///|
+pub impl Show for PlatformError with fn output(self, logger) {
+  let PlatformError(message~, ..) = self
+  logger.write_string(message)
+}
+
+///|
+pub extend PlatformError with Show::{to_string, output}
+
+///|
+extern "js" fn ffi_error_reason(error : @ffi.Js) -> String =
+  #| (error) => (error && error.reason && typeof error.reason._tag === "string") ? error.reason._tag : "Unknown"
+
+///|
+extern "js" fn ffi_error_operation(error : @ffi.Js) -> String =
+  #| (error) => (error && error.reason) ? error.reason.module + "." + error.reason.method : ""
+
+///|
+/// A path, or undefined (a file descriptor is not a path).
+extern "js" fn ffi_error_path(error : @ffi.Js) -> String? =
+  #| (error) => (error && error.reason && typeof error.reason.pathOrDescriptor === "string") ? error.reason.pathOrDescriptor : undefined
+
+///|
+extern "js" fn ffi_error_text(error : @ffi.Js) -> String =
+  #| (error) => (error && typeof error.message === "string") ? error.message : String(error)
+
+///|
+/// The JavaScript failure of a FileSystem effect, as the MoonBit suberror.
+/// Used by the generated methods.
+fn decode_platform_error(error : @ffi.Js) -> @ffi.Js {
+  @ffi.js(
+    PlatformError(
+      reason=Reason::from_name(ffi_error_reason(error)),
+      operation=ffi_error_operation(error),
+      path=ffi_error_path(error),
+      message=ffi_error_text(error),
+    ),
+  )
+}
+
+///|
+#module("effect/PlatformError")
+extern "js" fn ffi_system_error(options : @ffi.Js) -> @ffi.Js = "systemError"
+
+///|
+extern "js" fn ffi_system_error_options(
+  reason : String,
+  operation : String,
+  path : String,
+  description : String,
+) -> @ffi.Js =
+  #| (reason, operation, path, description) => ({ _tag: reason, module: "FileSystem", method: operation, pathOrDescriptor: path, description })
+
+///|
+/// A failing effect with a real `PlatformError` (so TypeScript code using a
+/// FileSystem written in MoonBit sees what it expects).
+fn failure(
+  reason : Reason,
+  operation : String,
+  path : String,
+  description : String,
+) -> @ffi.Js {
+  @ffi.ffi_fail(
+    ffi_system_error(
+      ffi_system_error_options(reason.name(), operation, path, description),
+    ),
+  )
+}
+
+// ---- File.Info -------------------------------------------------------------------
+
+///|
+extern "js" fn ffi_info_type(info : @ffi.Js) -> String =
+  #| (info) => info.type
+
+///|
+#module("effect/ByteSize")
+extern "js" fn ffi_byte_size_to_bigint(size : @ffi.Js) -> @ffi.Js = "toBigInt"
+
+///|
+extern "js" fn ffi_info_size(info : @ffi.Js) -> @ffi.Js =
+  #| (info) => info.size
+
+///|
+extern "js" fn ffi_number(value : @ffi.Js) -> Double =
+  #| (value) => Number(value)
+
+///|
+/// "File", "Directory", "SymbolicLink", ...
+pub fn FileInfo::kind(self : FileInfo) -> String {
+  ffi_info_type(@ffi.js(self))
+}
+
+///|
+pub fn FileInfo::is_file(self : FileInfo) -> Bool {
+  self.kind() == "File"
+}
+
+///|
+pub fn FileInfo::is_directory(self : FileInfo) -> Bool {
+  self.kind() == "Directory"
+}
+
+///|
+/// Size in bytes.
+pub fn FileInfo::size(self : FileInfo) -> Double {
+  ffi_number(ffi_byte_size_to_bigint(ffi_info_size(@ffi.js(self))))
+}

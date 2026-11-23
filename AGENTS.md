@@ -1,0 +1,74 @@
+# effect (`mbt-effect`)
+
+Effect (TypeScript, v4) for MoonBit: `opraying/effect`. MoonBit compiles **to JS**; an `Effect[A, E, R]` is the JavaScript Effect object itself with phantom type parameters. There is no MoonBit effect runtime in this repo and there must not be one.
+
+The purpose (round 3): MoonBit and TypeScript are both first-party languages of one application. MoonBit code must own Effect **by itself**. The build is `mbt -> js + d.ts`; the JavaScript goes to Node, or through a bundler into Hermes bytecode.
+
+Sibling conventions (flake, one unified script, forced recipes, 0-warning check) follow `mbt-js` / `mbt-objc2`. The design record, the measurements and the round documents live in the coordinator workspace (`mbt-platforms/mbt-effect/`: `DESIGN.md`, `ROUND3_*.md`, …), not here.
+
+## Layout
+
+| Path | Role |
+| --- | --- |
+| `internal/ffi/ffi.mbt` | The shared `extern "js"` declarations (`pub`, visible inside this module only) and the `Js` type. `#module("effect/Effect")` imports are tree-shakable named ESM imports |
+| `Effect/` | `effect.mbt` (constructors, combinators, `relax`), `gen.mbt` (`gen`, `Gen::bind*`), `exit.mbt`, `env.mbt` (`ServiceTag`, `Provided[S]`, `service`, `provide_service*`), `layer.mbt`, `scope.mbt`, `runtime.mbt`. **No import of `moonbitlang/async` outside its test files** |
+| `Schema/` | `schema.mbt` (`Schema[T, Enc]`, `SchemaWith`, primitives, containers, decode / encode), `records.mbt` (`field`, `slot`, `struct1..12`, `variant0..6`, `tagged_union`), `ffi.mbt` |
+| `Schedule/`, `State/`, `Stream/` | `Schedule` + `retry` / `repeat`; `Ref`, `Deferred`, `Queue`, `SubscriptionRef`, `SynchronizedRef`; `Stream` + `to_pull` |
+| `Atom/` | `atom.mbt` (`Atom[A, W]`, `state`, `derived`, `effect`, `AsyncResult`, `AtomRuntime`), `registry.mbt` (`Registry`, `batch`, `HasRegistry`), `ffi.mbt` |
+| `FileSystem/` | `file_system.generated.mbt` (by `gen-mbt`), `error.mbt` (`PlatformError`, `Reason`, `FileInfo`), `memory.mbt` (the in-memory implementation, `layer`) |
+| `Async/` | `wait`, `wait_on`, `from_async`, `ready`, `dispose`: the only package that imports `moonbitlang/async` |
+| `Interop/` | `TaggedError`, `tagged` / `tagged_plain`, `JsError`, `decode_error` / `encode_error`: only for MoonBit modules called from TypeScript |
+| `examples/app/` | 100% MoonBit application; `expected.txt` is its output |
+| `examples/module/` | MoonBit module → `dist/settings.js` + `dist/settings.d.ts`; `consumer.ts` is the only hand-written TypeScript in the repo |
+| `tests/inference/` | `prelude.mbt` + `cases/*.mbt`, each with an `// expect:` header |
+| `tests/schema_derive/`, `tests/infer-env/` | fixtures of `gen-schema` and of the infer-env self-test |
+| `scripts/` | `effect-build.sh`, `ci.sh`, `gen-schema.mjs`, `gen-mbt.mjs`, `gen-dts.mjs`, `infer-env.mjs`, `check-inference.mjs`, `check-infer-env.mjs`, `check-bundle.mjs` |
+
+## Invariants
+
+- **No generated TypeScript or JavaScript, ever.** No glue module, no `package.json` `"imports"` alias, no contract written in TypeScript first. Generators write `.mbt` (and `gen-dts` a `.d.ts` into an ignored `dist/`). CI step 8 fails on any `.ts` / `.js` source other than `examples/module/consumer.ts`.
+- **`#module` binds a named export as a function call, nothing else.** For a value that is not a function use, in this order: (1) a function export that gives the same thing; (2) for a service key, its string id through `ServiceTag`; (3) derivation (`SchemaRepresentation.fromRepresentation` for schema primitives, `layerOptions({})` for `AtomRegistry.layer`); (4) `Layer::unsafe_from_promise` with a literal `import()` in an inline extern. **Do not** inject text into the import clause through the export name of `#module`, although moonc pastes it verbatim.
+- **Handles are `#external` types**; casts are `%identity`. `@ffi.Js` never appears in a public signature of a library package.
+- **Externs:** shared ones in `internal/ffi`, package-specific ones in that package's `ffi.mbt` (or next to their single use), all named `ffi_*`. Application code does not need externs (`examples/app` has none).
+- **A method can only be defined in the package of its type** (error 4059). An operation of package `P` on `@Effect.Effect` is a function whose first parameter is the effect, written for a pipeline: `effect |> @P.f(args)`. Keep the effect first.
+- **Services are keyless.** The id of a service is `S::service_id()` of its `ServiceTag` impl; one impl per type is what makes a proof `Provided[S]` mean one slot of the context. A service of Effect or of TypeScript is an `#external` type with the id of its key. Do not add a public function that takes a key value. Same-shape services are one-field tuple structs.
+- **There is no MoonBit-side environment value.** `Provided[S]` has no constructor and no value; proof functions are type-checked and never called (`ignore(proof)`). The one honest use of a bound is `let _cap : (R) -> Provided[S] = HasS::s_cap`.
+- **An environment is a struct whose fields are all `@Effect.Provided[S]`**, with one `impl HasS` per field. Mark one that no proof constructs with `#warnings("-struct_never_constructed")`.
+- **An effect that needs nothing is polymorphic in `R`; one that cannot fail is polymorphic in `E`.** `NoEnv` / `NoError` are for the places that need a concrete "nothing". A `NoEnv` value held in a `let` fits elsewhere through `relax`.
+- **Type parameters that nothing constrains default to `Unit` with a warning.** A public function must not leave a parameter free in its *arguments* (that is why `Schema` has two parameters and `SchemaWith` is a separate type).
+- **`let`-bound handles are monomorphic.** A layer, a schedule or a schema used at more than one type is a function. Atoms are the exception by nature: they are identities, define each once.
+- **`gen` needs an expected type or a first bind with a concrete `E`.** Chain after a `gen` block with `|>`; a method chain and an un-annotated `let` do not infer. `e |> @Async.wait catch { … }` is ambiguous (warning 0051): write `@Async.wait(e) catch { … }`.
+- **`gen` body: only `g.bind*` may suspend.** A body is abandoned on interruption like a JS generator: resources go through `acquire_release` + `scoped`.
+- **Never type a raw `Pull` or an endable `Queue.take` as `Effect[A, E, R]`** (the end is a `Cause.Done` in the failure channel): `Stream::to_pull` and `Queue::take` return options built in MoonBit.
+- **Options that cross the boundary are built and read by MoonBit code** (`Double?` is boxed, `Int?` is not). `Schema` fields, `nullable`, `to_pull` all do this; an extern may take `Bool?` / `Int?` / `String?` / `FixedArray[T]?` (value or undefined) and nothing else optional.
+- **A record schema is `Struct` + `decodeTo(declare(guard), transform)`.** In a union the `declare` guard of each member is what lets Effect pick the member when encoding, and it is also asked about `null` / `undefined`: keep the nullish check in `record`.
+- **Atoms: write through `@Atom.batch`** when a derived atom reaches the written atom along two paths; outside a batch dependents recompute one by one. An unobserved atom is dropped by the registry: `keep_alive()` or `mount`.
+- **String order in MoonBit is by length first** (`String::compare`): sort paths with an explicit code-unit comparison.
+- **`@Interop.tagged` decorates the JavaScript prototype of a constructor once**; the own keys stay `_0.._n`. It relies on "one class per constructor", which the release-mode test run guards. Field names in `/^(_\d+|\$tag|_tag|toJSON|constructor|__proto__|then|toString|valueOf)$/` are refused by `gen-dts` and at run time.
+- **Effect v4 names** (`catch`, `callback`, `forkChild`, `Context.Service`, `Layer.effect`; no `Layer.mapError`, no `Schedule.intersect`; `effect/reactivity/Atom`). Check `node_modules/effect/dist/*.d.ts` before binding anything new.
+- **TypeScript is 7.x**: no `import ts from "typescript"`. The syntax tree is `typescript/unstable/ast`, programs come from `typescript/unstable/sync`. The `?` of a property signature is `postfixToken`, of a parameter `questionToken`.
+- **MoonBit 0.10 details that bite**: `resume`, `local`, `declare` and `is` cannot be parameter names; a first parameter named `self` makes an `extern` a method; FFI functions cannot be generic; `pub impl` and `#derive` on a `pub` type need a `pub extend T with Trait::{m}` (warning 0079), a plain `impl` does not; in some test packages the package's own names must be qualified (warning 0025); `moon fmt` rewrites `Int` to `Int32`.
+- **The host contract of a bundle** is measured by `check-bundle.mjs`: `console`, `setTimeout` (`clearTimeout`), `TextEncoder`, `TextDecoder`. If a change makes the bundle need another global, that script fails: decide on purpose.
+
+## Forced recipes
+
+| # | Situation | Command (repo root) |
+| --- | --- | --- |
+| R1 | After any MoonBit edit | `./scripts/effect-build.sh check` (ONE `moon check --deny-warn`) |
+| R2 | Runtime behaviour | `./scripts/effect-build.sh test` (`test --release` when the JS shape of values matters) |
+| R3 | A change to public signatures | `./scripts/effect-build.sh inference`; a changed outcome means editing the case **and** DESIGN.md |
+| R4 | Missing / superfluous `R` bounds in app code | `./scripts/effect-build.sh infer-env [--prune] [--structs] [path]` |
+| R5 | A `/// @schema` type, `gen-schema.mjs`, `gen-mbt.mjs` or the `effect` version changed | `./scripts/effect-build.sh generated` (CI runs it with `--check`) |
+| R6 | Anything under `examples/`, or `gen-dts.mjs` | `./scripts/effect-build.sh example`; if the app's output changed on purpose, update `examples/app/expected.txt` from a reviewed run |
+| R7 | Anything that reaches `examples/app` (most library code) | `./scripts/effect-build.sh hermes` |
+| R8 | `scripts/infer-env.mjs` changed | `./scripts/effect-build.sh check-infer-env` (`--update` after reviewing the diff) |
+| R9 | Gate, once at the end | `./scripts/ci.sh` (with `HERMESC` or `HERMES_KIT_DIR` set for the bytecode step) |
+
+## Do not
+
+- Do not judge several failing packages with one `moon check`: it stops scheduling packages after the first failures. `check-inference.mjs` takes the plan from `moon check --dry-run` and runs each `moonc check` itself.
+- Do not make `Effect` (or `Schema`, `Schedule`, `State`, `Stream`, `Atom`, `FileSystem`) import `moonbitlang/async` or `Async` outside test files, and do not make `examples/app` import `Async` or `Interop`.
+- Do not hand-edit `*.generated.mbt`, `examples/*/dist/` or `pkg.generated.mbti`.
+- Do not claim the Hermes bytecode was executed: the kit has a compiler, not a VM. The gate validates the header and runs the same bundle in a bare `vm` context.
+- Do not depend on `opraying/js` yet: it is not on a registry this repo can resolve.
+- Do not keep machine-local paths or credentials in this repo: tools are found through `PATH` and environment variables (`HERMESC`, `HERMES_KIT_DIR`).

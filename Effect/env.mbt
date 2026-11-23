@@ -1,0 +1,121 @@
+///|
+/// A type that names a service of the Effect `Context`.
+///
+/// `service_id` is the id of the `Context.Service` key; TypeScript reaches
+/// the same service with `Context.Service<S>("<id>")`. There are no key
+/// values in this API: a type has at most one impl of a trait, so a service
+/// type has exactly one id, and a proof `Provided[S]` can only be about
+/// that slot of the context.
+///
+/// ```mbt nocheck
+/// pub impl @Effect.ServiceTag for UserRepo with fn service_id() {
+///   "app/UserRepo"
+/// }
+///
+/// // Two services of one shape: zero-cost newtypes (the bare value in JS).
+///
+/// pub struct PrimaryDb(Db)
+///
+/// pub struct ReplicaDb(Db)
+///
+/// pub impl @Effect.ServiceTag for PrimaryDb with fn service_id() {
+///   "app/PrimaryDb"
+/// }
+/// ```
+///
+/// Do not implement it for a generic type (`impl[K] ServiceTag for Cache[K]`):
+/// every instantiation would share one id.
+pub(open) trait ServiceTag {
+  fn service_id() -> String
+}
+
+///|
+/// Compile-time proof that the service `S` is in the context.
+///
+/// There is no way to make a `Provided[S]` value and none ever exists at
+/// run time: proofs are functions that are type-checked and never called.
+/// An environment type `R` is a bundle of proofs, and a requirement is a
+/// trait whose method extracts one:
+///
+/// ```mbt nocheck
+/// pub(open) trait HasUserRepo {
+///   fn user_repo_cap(Self) -> @Effect.Provided[UserRepo]
+/// }
+///
+/// pub fn[R : HasUserRepo, E] user_repo() -> @Effect.Effect[UserRepo, E, R] {
+///   @Effect.service(HasUserRepo::user_repo_cap)
+/// }
+///
+/// pub struct AppDeps { // Effect<_, _, UserRepo | Greeting>
+///   repo : @Effect.Provided[UserRepo]
+///   greeting : @Effect.Provided[Greeting]
+/// }
+/// ```
+#external
+pub type Provided[S]
+
+///|
+/// Read the service `S` from the fiber context (`Effect.service(key)`).
+/// `cap` shows that the environment `R` contains `S`; it is not called.
+pub fn[S : ServiceTag, E, R] service(
+  cap : (R) -> Provided[S],
+) -> Effect[S, E, R] {
+  ignore(cap)
+  @ffi.ffi_service(@ffi.ffi_service_key_cached(S::service_id())).cast()
+}
+
+///|
+/// State that an effect made elsewhere (TypeScript) needs the service `S`.
+/// Identity at run time.
+pub fn[A, E, R, S] Effect::requiring(
+  self : Effect[A, E, R],
+  cap : (R) -> Provided[S],
+) -> Effect[A, E, R] {
+  ignore(cap)
+  self
+}
+
+///|
+/// Provide the only service an effect needs. `proof` builds the inner
+/// environment `R` from the proof of `S`; it is type-checked and never
+/// called.
+pub fn[A, E, R, R0, S : ServiceTag] Effect::provide_service(
+  self : Effect[A, E, R],
+  value : S,
+  proof : (Provided[S]) -> R,
+) -> Effect[A, E, R0] {
+  ignore(proof)
+  @ffi.ffi_provide_service(
+    @ffi.js(self),
+    @ffi.ffi_service_key_cached(S::service_id()),
+    @ffi.js(value),
+  ).cast()
+}
+
+///|
+/// Provide one service and keep the rest of the requirements (the
+/// replacement of `Exclude<R, S>`): `proof` shows that the inner
+/// environment `R` follows from the remaining environment `R2` plus `S`.
+///
+/// ```mbt nocheck
+/// // R2 still needs a Greeting, UserRepo is provided here.
+/// fn[R2 : HasGreeting] with_repo(
+///   repo : UserRepo,
+/// ) -> @Effect.Effect[String, UserError, R2] {
+///   greet(1).provide_service_some(repo, fn(rest : R2, p) -> AppDeps {
+///     { repo: p, greeting: rest.greeting_cap(), }
+///   })
+/// }
+/// ```
+pub fn[A, E, R, R2, S : ServiceTag] Effect::provide_service_some(
+  self : Effect[A, E, R],
+  value : S,
+  proof : (R2, Provided[S]) -> R,
+) -> Effect[A, E, R2] {
+  ignore(proof)
+  @ffi.ffi_provide_service(
+    @ffi.js(self),
+    @ffi.ffi_service_key_cached(S::service_id()),
+    @ffi.js(value),
+  ).cast()
+}

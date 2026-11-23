@@ -1,0 +1,16 @@
+.direnv/
+.DS_Store
+_build/
+target/
+.mooncakes/
+node_modules/
+scratchpad/
+
+# moon-written interfaces (`moon info`); scripts/gen-dts.mjs reads them.
+**/pkg.generated.mbti
+
+# Example bundles for TypeScript (`./scripts/effect-build.sh example`).
+/examples/*/dist/
+
+# scripts/check-inference.mjs work area.
+/tests/inference/_gen/

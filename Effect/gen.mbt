@@ -1,0 +1,146 @@
+///|
+/// MoonBit compiler intrinsics for coroutines: `async fn` is compiled to
+/// continuation-passing style, these two drive it without any scheduler.
+async fn[T, E : Error] suspend_coroutine(
+  f : ((T) -> Unit, (E) -> Unit) -> Unit,
+) -> T raise E = "%async.suspend"
+
+///|
+fn run_coroutine(f : async () -> Unit noraise) -> Unit = "%async.run"
+
+///|
+priv enum Step {
+  Idle
+  /// The coroutine is parked on an effect: (effect, wake, resume_with_error).
+  Await(@ffi.Js, (@ffi.Js) -> Unit, (@ffi.Js) -> Unit)
+  /// The coroutine finished with this effect (`succeed` / `fail`).
+  Done(@ffi.Js)
+}
+
+///|
+priv struct Driver {
+  mut step : Step
+}
+
+///|
+/// The handle a `gen` body uses to run effects in direct style. It ties the
+/// error type `E` and the environment `R` of every bound effect to those of
+/// the whole block, so effects that are polymorphic in them (`succeed`, a
+/// service accessor) need no annotation.
+#external
+pub type Gen[E, R]
+
+///|
+fn[E, R] Gen::of(driver : Driver) -> Gen[E, R] = "%identity"
+
+///|
+fn[E, R] Gen::driver(self : Gen[E, R]) -> Driver = "%identity"
+
+///|
+/// Direct-style effect block, the MoonBit counterpart of `Effect.gen`.
+///
+/// `body` is an ordinary `async fn`: `g.bind(effect)` suspends it, the
+/// Effect runtime runs `effect` **on the same fiber** (services, spans,
+/// interruption and fiber-locals all apply), then resumes the body with the
+/// result. A typed failure of the bound effect is re-raised in the body as a
+/// MoonBit error, so `try` / `catch` and `raise` work as usual; whatever the
+/// body raises becomes the failure of the block.
+///
+/// Like a JavaScript generator, a body whose fiber is interrupted (or dies)
+/// is simply never resumed: use `ensuring` / `on_interrupt` for cleanup,
+/// not `defer`. Only `g.bind` may suspend the body; awaiting a
+/// `moonbitlang/async` operation here is a defect (use `from_async`).
+pub fn[A, E : Error, R] gen(
+  body : async (Gen[E, R]) -> A raise E,
+) -> Effect[A, E, R] {
+  @ffi.ffi_suspend(fn() {
+    let driver : Driver = { step: Idle, }
+    run_coroutine(async fn() noraise {
+      let r : Result[A, E] = Ok(body(Gen::of(driver))) catch { e => Err(e) }
+      driver.step = Done(
+        match r {
+          Ok(a) => @ffi.ffi_succeed(@ffi.js(a))
+          Err(e) => @ffi.ffi_fail(@ffi.js(e))
+        },
+      )
+    })
+    driver.next()
+  }).cast()
+}
+
+///|
+fn Driver::next(self : Driver) -> @ffi.Js {
+  match self.step {
+    Done(effect) => effect
+    Await(effect, wake, wake_err) => {
+      self.step = Idle
+      @ffi.ffi_match_effect(
+        effect,
+        @ffi.ffi_match_handlers(
+          fn(e) {
+            wake_err(e)
+            self.next()
+          },
+          fn(a) {
+            wake(a)
+            self.next()
+          },
+        ),
+      )
+    }
+    Idle =>
+      @ffi.ffi_die(
+        @ffi.ffi_new_error(
+          "opraying/effect: a gen body suspended outside Gen::bind (moonbitlang/async operations need @Async.from_async)",
+        ),
+      )
+  }
+}
+
+///|
+/// Run `effect` and return its value; a typed failure is raised.
+pub async fn[A, E : Error, R] Gen::bind(
+  self : Gen[E, R],
+  effect : Effect[A, E, R],
+) -> A raise E {
+  self.bind_other(effect)
+}
+
+///|
+/// `bind` with the error adapted on the spot:
+/// `g.bind_map(repo.find(id), fn(e) { Repo(e) })`.
+pub async fn[A, E : Error, E2, R] Gen::bind_map(
+  self : Gen[E, R],
+  effect : Effect[A, E2, R],
+  f : (E2) -> E,
+) -> A raise E {
+  self.bind(effect.map_error(f))
+}
+
+///|
+/// `bind` for an effect that cannot fail (`Effect[A, NoError, R]`): it
+/// never raises, whatever the error type of the block.
+pub async fn[A, E, R] Gen::bind_ok(
+  self : Gen[E, R],
+  effect : Effect[A, NoError, R],
+) -> A noraise {
+  self.bind_other(effect) catch {
+    // NoError has no accessible constructor: no value can arrive here.
+    _ => panic()
+  }
+}
+
+///|
+/// `bind` for an effect whose error type `E2` differs from the block's:
+/// handle it on the spot (`try g.bind_other(e) catch { ... }`) or let it
+/// widen a block whose error type is `Error`.
+pub async fn[A, E, E2 : Error, R] Gen::bind_other(
+  self : Gen[E, R],
+  effect : Effect[A, E2, R],
+) -> A raise E2 {
+  suspend_coroutine(fn(ok : (A) -> Unit, err : (E2) -> Unit) {
+    self.driver().step = Await(@ffi.js(effect), fn(a) { ok(a.cast()) }, fn(e) {
+      err(e.cast())
+    })
+  })
+}

@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Main gate. Run once at the end of a change, not in a save loop.
+#
+# The Hermes bytecode step needs hermesc: HERMESC=<path>, or HERMES_KIT_DIR=<kit with bin/hermesc>,
+# or hermesc on PATH. Without one that step is skipped (and says so).
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+echo "==> 0. npm side (effect, typescript, rolldown)"
+[[ -d node_modules/effect && -x node_modules/.bin/rolldown ]] || ./scripts/effect-build.sh setup
+
+echo "==> 1. generated files are up to date (gen-mbt, gen-schema)"
+./scripts/effect-build.sh generated --check
+
+echo "==> 2. whole-module 0-warning check (one moon process)"
+./scripts/effect-build.sh check
+
+echo "==> 3. package tests (on Node against the effect package)"
+./scripts/effect-build.sh test
+
+echo "==> 4. the same tests in release mode (the JS ABI the bindings rely on)"
+./scripts/effect-build.sh test --release
+
+echo "==> 5. type-inference matrix"
+./scripts/effect-build.sh inference
+
+echo "==> 6. infer-env self-test"
+./scripts/effect-build.sh check-infer-env
+
+echo "==> 7. examples: a pure MoonBit app on Node; a MoonBit module used from TypeScript"
+./scripts/effect-build.sh example
+
+echo "==> 8. no TypeScript or JavaScript is generated into the repository"
+# (files on disk that git does not ignore; examples/module/consumer.ts is the hand-written TypeScript side)
+stray="$(git ls-files --cached --others --exclude-standard -- '*.ts' '*.js' '*.mts' '*.cjs' | while read -r f; do [[ -e "$f" ]] && echo "$f"; done | grep -v '^examples/module/consumer\.ts$' || true)"
+if [[ -n "${stray}" ]]; then
+  echo "unexpected TypeScript / JavaScript sources:" >&2
+  echo "${stray}" >&2
+  exit 1
+fi
+
+echo "==> 9. one IIFE bundle, run in a bare context, compiled to Hermes bytecode"
+./scripts/effect-build.sh hermes
+
+echo "ci: ok"

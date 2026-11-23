@@ -1,0 +1,182 @@
+///|
+#derive(Eq, Debug)
+struct User {
+  id : Int32
+  name : String
+  score : Double?
+}
+
+///|
+#derive(Eq, Debug)
+enum Event {
+  Joined(user~ : User)
+  Renamed(id~ : Int32, name~ : String)
+  Left(id~ : Int32)
+  Ping
+}
+
+///|
+/// Hand-written: `make` first, so the getters' parameter is inferred.
+fn user_schema() -> @Schema.Schema[User, @Schema.Wire] {
+  @Schema.struct3(
+    fn(id, name, score) { User::{ id, name, score, } },
+    @Schema.field("id", @Schema.int(), u => u.id),
+    @Schema.field("name", @Schema.string(), u => u.name),
+    @Schema.optional_field("score", @Schema.number(), u => u.score),
+  )
+}
+
+///|
+fn event_schema() -> @Schema.Schema[Event, @Schema.Wire] {
+  @Schema.tagged_union([
+    @Schema.variant1(
+      "Joined",
+      fn(user) { Joined(user~) },
+      fn(e) { if e is Joined(user~) { Some(user) } else { None } },
+      @Schema.slot("user", user_schema()),
+    ),
+    @Schema.variant2(
+      "Renamed",
+      fn(id, name) { Renamed(id~, name~) },
+      fn(e) { if e is Renamed(id~, name~) { Some((id, name)) } else { None } },
+      @Schema.slot("id", @Schema.int()),
+      @Schema.slot("name", @Schema.string()),
+    ),
+    @Schema.variant1(
+      "Left",
+      fn(id) { Left(id~) },
+      fn(e) { if e is Left(id~) { Some(id) } else { None } },
+      @Schema.slot("id", @Schema.int()),
+    ),
+    @Schema.variant0("Ping", Ping, fn(e) { e is Ping }),
+  ])
+}
+
+///|
+fn[T, Enc] ok(
+  e : @Effect.Effect[T, @Schema.SchemaError, @Effect.NoEnv],
+  what : Enc,
+) -> T {
+  ignore(what)
+  e.run_sync() catch {
+    err => abort("schema: \{err}")
+  }
+}
+
+///|
+test "primitives are the Effect primitives; int is validated" {
+  let n : @Effect.Effect[Int32, @Schema.SchemaError, @Effect.NoEnv] = @Schema.int().decode_unknown(
+    3.0,
+  )
+  assert_eq(n.run_sync(), 3)
+  let bad : @Effect.Effect[Int32, @Schema.SchemaError, @Effect.NoEnv] = @Schema.int().decode_unknown(
+    3.5,
+  )
+  assert_true(
+    bad.run_sync_exit() is Failure(Fail(SchemaError(message~))) &&
+    message.contains("integer"),
+  )
+  let s : @Effect.Effect[String, @Schema.SchemaError, @Effect.NoEnv] = @Schema.string().decode_unknown(
+    1,
+  )
+  assert_true(s.run_sync_exit() is Failure(Fail(_)))
+  assert_eq(@Schema.int().to_json_schema().contains("\"integer\""), true)
+  assert_eq(@Schema.string().to_json_schema(), "{\"type\":\"string\"}")
+  let kind = @Schema.literals(["user", "admin"])
+  let k : @Effect.Effect[String, @Schema.SchemaError, @Effect.NoEnv] = kind.decode(
+    "guest",
+  )
+  assert_true(k.run_sync_exit() is Failure(Fail(_)))
+}
+
+///|
+test "struct: JSON text <-> a MoonBit struct, with a boxed optional field" {
+  let users = @Schema.from_json_string(@Schema.array(user_schema()))
+  let list = ok(
+    users.decode(
+      "[{\"id\":1,\"name\":\"Ada\",\"score\":9.5},{\"id\":2,\"name\":\"Grace\"}]",
+    ),
+    "",
+  )
+  @debug.assert_eq(list[0], { id: 1, name: "Ada", score: Some(9.5), })
+  @debug.assert_eq(list[1], { id: 2, name: "Grace", score: None, })
+  // The absent key stays absent.
+  assert_eq(
+    ok(users.encode(list), ""),
+    "[{\"id\":1,\"name\":\"Ada\",\"score\":9.5},{\"id\":2,\"name\":\"Grace\"}]",
+  )
+  let wrong : @Effect.Effect[
+    FixedArray[User],
+    @Schema.SchemaError,
+    @Effect.NoEnv,
+  ] = users.decode("[{\"id\":1.5,\"name\":\"x\"}]")
+  assert_true(wrong.run_sync_exit() is Failure(Fail(_)))
+  let not_json : @Effect.Effect[
+    FixedArray[User],
+    @Schema.SchemaError,
+    @Effect.NoEnv,
+  ] = users.decode("{")
+  assert_true(not_json.run_sync_exit() is Failure(Fail(_)))
+}
+
+///|
+test "enum: a tagged union on the wire, constructors in MoonBit" {
+  let events = @Schema.from_json_string(@Schema.array_of(event_schema()))
+  let text = "[{\"_tag\":\"Joined\",\"user\":{\"id\":3,\"name\":\"Lin\"}},{\"_tag\":\"Renamed\",\"id\":3,\"name\":\"Lin H.\"},{\"_tag\":\"Left\",\"id\":3},{\"_tag\":\"Ping\"}]"
+  let list : Array[Event] = ok(events.decode(text), "")
+  @debug.assert_eq(list, [
+    Joined(user={ id: 3, name: "Lin", score: None, }),
+    Renamed(id=3, name="Lin H."),
+    Left(id=3),
+    Ping,
+  ])
+  // Encoding picks the member by constructor, whatever the order of the values.
+  list.rev_in_place()
+  assert_eq(
+    ok(events.encode(list), ""),
+    "[{\"_tag\":\"Ping\"},{\"_tag\":\"Left\",\"id\":3},{\"_tag\":\"Renamed\",\"id\":3,\"name\":\"Lin H.\"},{\"_tag\":\"Joined\",\"user\":{\"id\":3,\"name\":\"Lin\"}}]",
+  )
+  let unknown_tag : @Effect.Effect[
+    Array[Event],
+    @Schema.SchemaError,
+    @Effect.NoEnv,
+  ] = events.decode("[{\"_tag\":\"Kicked\",\"id\":1}]")
+  assert_true(unknown_tag.run_sync_exit() is Failure(Fail(_)))
+}
+
+///|
+test "nullable: null on the wire, an option in MoonBit, also for a boxed Double?" {
+  let maybe = @Schema.from_json_string(
+    @Schema.array(@Schema.nullable(@Schema.number())),
+  )
+  let xs = ok(maybe.decode("[1.5,null]"), "")
+  @debug.assert_eq(xs, [Some(1.5), None])
+  assert_eq(ok(maybe.encode(xs), ""), "[1.5,null]")
+}
+
+///|
+test "json schema: the encoded side of a record" {
+  assert_eq(
+    user_schema().to_json_schema(),
+    "{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\",\"minimum\":-9007199254740991,\"maximum\":9007199254740991},\"name\":{\"type\":\"string\"},\"score\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"string\",\"enum\":[\"Infinity\",\"-Infinity\",\"NaN\"]},{\"type\":\"null\"}]}},\"required\":[\"id\",\"name\"],\"additionalProperties\":true}",
+  )
+}
+
+///|
+suberror AppError {
+  Bad(String)
+}
+
+///|
+test "decode inside a gen block: SchemaError adapted with bind_map" {
+  let e : @Effect.Effect[String, AppError, @Effect.NoEnv] = @Effect.gen(g => {
+    let user = g.bind_map(
+      @Schema.from_json_string(user_schema()).decode(
+        "{\"id\":7,\"name\":\"Mo\"}",
+      ),
+      e => Bad(e.to_string()),
+    )
+    user.name
+  })
+  assert_eq(e.run_sync(), "Mo")
+}

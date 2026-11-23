@@ -1,0 +1,197 @@
+#!/usr/bin/env node
+// Derive Effect schemas for the MoonBit types of a package (.mbt -> .mbt).
+//
+// Mark a struct or an enum with a "/// @schema" doc line:
+//
+//   /// @schema
+//   pub(all) struct User {
+//     id : Int
+//     /// @schema.key "displayName"
+//     name : String
+//     score : Double?
+//   }
+//
+//   /// @schema
+//   pub(all) enum Event {
+//     Joined(user~ : User)
+//     Left(id~ : Int)
+//     Ping
+//   }
+//
+// and this writes <package>/schemas.generated.mbt with user_schema() and
+// event_schema(), built from the combinators of opraying/effect/Schema. The
+// output is ordinary MoonBit: if a field is renamed or retyped without
+// regenerating, it stops compiling. Wire keys are the field names and the
+// constructor names unless "/// @schema.key" says otherwise.
+//
+// Usage: gen-schema.mjs <package-dir> [--check]
+import { spawnSync } from "node:child_process"
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+
+const args = process.argv.slice(2)
+const check = args.includes("--check")
+const pkgDir = args.find((a) => !a.startsWith("--"))
+if (!pkgDir) {
+  console.error("usage: gen-schema.mjs <package-dir> [--check]")
+  process.exit(2)
+}
+const fail = (message) => {
+  console.error("gen-schema: " + message)
+  process.exit(1)
+}
+const outFile = join(pkgDir, "schemas.generated.mbt")
+const files = readdirSync(pkgDir).filter((f) => f.endsWith(".mbt") && !f.endsWith("_test.mbt") && !f.endsWith(".generated.mbt")).sort()
+const pkg = readFileSync(join(pkgDir, "moon.pkg"), "utf8")
+if (!/"[^"]*\/Schema"/.test(pkg)) fail(pkgDir + "/moon.pkg must import the Schema package (\"opraying/effect/Schema\")")
+
+const snake = (s) => s.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase()
+
+// ---- parse the marked declarations ------------------------------------------
+function splitTop(src) {
+  const out = []
+  let depth = 0
+  let cur = ""
+  for (const ch of src) {
+    if ("([{".includes(ch)) depth++
+    if (")]}".includes(ch)) depth--
+    if (ch === "," && depth === 0) {
+      out.push(cur.trim())
+      cur = ""
+    } else cur += ch
+  }
+  if (cur.trim()) out.push(cur.trim())
+  return out
+}
+const keyOf = (line) => /^\/\/\/ @schema\.key "([^"]+)"$/.exec(line.trim())?.[1]
+
+const decls = []
+for (const file of files) {
+  const text = readFileSync(join(pkgDir, file), "utf8")
+  for (const block of text.split(/^\/\/\/\|$/m)) {
+    const lines = block.split("\n")
+    const at = lines.findIndex((l) => /^(?:pub(?:\(all\))? |priv )?(?:struct|enum) \w+/.test(l))
+    if (at < 0) continue
+    if (!lines.slice(0, at).some((l) => l.trim() === "/// @schema")) continue
+    const head = /^(pub(?:\(all\))? |priv )?(struct|enum) (\w+)(\[.*\])? \{$/.exec(lines[at])
+    if (!head) fail(file + ": cannot read the declaration \"" + lines[at] + "\" (generic and tuple types are not supported)")
+    if (head[4]) fail(file + ": " + head[3] + " is generic; @schema needs a concrete type")
+    const end = lines.findIndex((l, i) => i > at && l === "}")
+    const body = lines.slice(at + 1, end)
+    const decl = { name: head[3], kind: head[2], isPub: (head[1] ?? "").startsWith("pub"), file, members: [] }
+    let key
+    let pending = ""
+    for (const raw of body) {
+      const line = raw.trim()
+      if (!line) continue
+      if (keyOf(line)) {
+        key = keyOf(line)
+        continue
+      }
+      if (line.startsWith("//")) continue
+      if (decl.kind === "struct") {
+        const f = /^(?:priv )?(?:mut )?(\w+) : (.+?),?$/.exec(line)
+        if (!f) fail(file + ": cannot read the field \"" + line + "\" of " + decl.name)
+        decl.members.push({ name: f[1], type: f[2], key: key ?? f[1] })
+        key = undefined
+      } else {
+        // a constructor may span lines: collect until the parentheses close
+        pending += (pending ? " " : "") + line
+        const depth = [...pending].reduce((d, ch) => d + (ch === "(" ? 1 : ch === ")" ? -1 : 0), 0)
+        if (depth > 0) continue
+        const c = /^(\w+)(?:\((.*)\))?$/.exec(pending)
+        if (!c) fail(file + ": cannot read the constructor \"" + pending + "\" of " + decl.name)
+        const fields = c[2] ? splitTop(c[2]).map((a) => {
+          const labelled = /^(\w+)~ : (.+)$/.exec(a)
+          if (!labelled) fail(file + ": " + decl.name + "::" + c[1] + " has a positional payload; label it (" + c[1] + "(value~ : T)), the labels are the wire keys")
+          return { name: labelled[1], type: labelled[2], key: labelled[1] }
+        }) : []
+        decl.members.push({ name: c[1], key: key ?? c[1], fields })
+        key = undefined
+        pending = ""
+      }
+    }
+    decls.push(decl)
+  }
+}
+if (decls.length === 0) fail("no \"/// @schema\" struct or enum in " + pkgDir)
+const derived = new Map(decls.map((d) => [d.name, d]))
+
+// ---- MoonBit type -> schema expression -----------------------------------------
+function schemaOf(type, where) {
+  const t = type.trim()
+  if (t.endsWith("?")) return "@Schema.nullable(" + schemaOf(t.slice(0, -1), where) + ")"
+  const generic = /^(\w+)\[(.+)\]$/.exec(t)
+  if (generic?.[1] === "FixedArray") return "@Schema.array(" + schemaOf(generic[2], where) + ")"
+  if (generic?.[1] === "Array") return "@Schema.array_of(" + schemaOf(generic[2], where) + ")"
+  switch (t) {
+    case "Int": case "Int32": return "@Schema.int()"
+    case "Double": return "@Schema.number()"
+    case "String": return "@Schema.string()"
+    case "Bool": return "@Schema.bool()"
+    case "@Schema.Unknown": return "@Schema.unknown()"
+  }
+  if (derived.has(t)) return snake(t) + "_schema()"
+  fail(where + ": no schema for the type " + t + " (mark it with /// @schema, or write that schema by hand)")
+}
+// A field of type T? is a key that may be absent; inside a container T? is "T | null".
+const optional = (type) => (type.trim().endsWith("?") ? type.trim().slice(0, -1) : undefined)
+
+const blocks = []
+for (const d of decls) {
+  const vis = d.isPub ? "pub " : ""
+  const head = vis + "fn " + snake(d.name) + "_schema() -> @Schema.Schema[" + d.name + ", @Schema.Wire] {"
+  if (d.kind === "struct") {
+    if (d.members.length === 0 || d.members.length > 12) fail(d.name + ": a derived struct needs 1 to 12 fields (it has " + d.members.length + ")")
+    const fields = d.members.map((f) => {
+      const inner = optional(f.type)
+      const where = d.name + "." + f.name
+      return inner !== undefined
+        ? "    @Schema.optional_field(\"" + f.key + "\", " + schemaOf(inner, where) + ", fn(v : " + d.name + ") { v." + f.name + " }),"
+        : "    @Schema.field(\"" + f.key + "\", " + schemaOf(f.type, where) + ", fn(v : " + d.name + ") { v." + f.name + " }),"
+    })
+    blocks.push("/// The schema of " + "\x60" + d.name + "\x60" + " (" + d.file + "): a record with the keys " + d.members.map((f) => "\x60" + f.key + "\x60").join(", ") + ".\n" + head + "\n  @Schema.struct" + d.members.length + "(\n    fn(" + d.members.map((_, i) => "a" + i).join(", ") + ") { " + d.name + "::{ " + d.members.map((f, i) => f.name + ": a" + i).join(", ") + " } },\n" + fields.join("\n") + "\n  )\n}")
+  } else {
+    const single = d.members.length === 1
+    const variants = d.members.map((c) => {
+      const ctor = d.name + "::" + c.name
+      if (c.fields.length === 0) return "    @Schema.variant0(\"" + c.key + "\", " + ctor + ", fn(v : " + d.name + ") { v is " + ctor + " }),"
+      if (c.fields.length > 6) fail(d.name + "::" + c.name + ": a derived constructor has at most 6 payload fields")
+      const names = c.fields.map((f) => f.name)
+      const payload = names.length === 1 ? names[0] : "(" + names.join(", ") + ")"
+      const project = "fn(v : " + d.name + ") {\n        match v {\n          " + ctor + "(" + names.map((n) => n + "~").join(", ") + ") => Some(" + payload + ")" + (single ? "" : "\n          _ => None") + "\n        }\n      }"
+      const slots = c.fields.map((f) => {
+        const inner = optional(f.type)
+        const where = d.name + "::" + c.name + "." + f.name
+        return inner !== undefined
+          ? "      @Schema.optional_slot(\"" + f.key + "\", " + schemaOf(inner, where) + "),"
+          : "      @Schema.slot(\"" + f.key + "\", " + schemaOf(f.type, where) + "),"
+      })
+      return "    @Schema.variant" + c.fields.length + "(\n      \"" + c.key + "\",\n      fn(" + names.map((_, i) => "a" + i).join(", ") + ") { " + ctor + "(" + names.map((n, i) => n + "=a" + i).join(", ") + ") },\n      " + project + ",\n" + slots.join("\n") + "\n    ),"
+    })
+    blocks.push("/// The schema of " + "\x60" + d.name + "\x60" + " (" + d.file + "): a tagged union with the tags " + d.members.map((c) => "\x60" + c.key + "\x60").join(", ") + ".\n" + head + "\n  @Schema.tagged_union([\n" + variants.join("\n") + "\n  ])\n}")
+  }
+}
+
+function formatted(text) {
+  const dir = mkdtempSync(join(tmpdir(), "gen-schema-"))
+  try {
+    const file = join(dir, "out.mbt")
+    writeFileSync(file, text)
+    const r = spawnSync("moonfmt", ["-w", file], { encoding: "utf8" })
+    if (r.status !== 0) fail("moonfmt failed on the generated code:\n" + r.stdout + r.stderr)
+    return readFileSync(file, "utf8")
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+const text = formatted("// Generated by scripts/gen-schema.mjs from the \"/// @schema\" types of this package. Do not edit.\n\n" + blocks.map((b) => "///|\n" + b + "\n").join("\n"))
+if (check) {
+  const current = existsSync(outFile) ? readFileSync(outFile, "utf8") : ""
+  if (current !== text) fail(outFile + " is out of date (run without --check)")
+  console.log("gen-schema: " + outFile + " is up to date")
+} else {
+  writeFileSync(outFile, text)
+  console.log("gen-schema: " + outFile + " (" + decls.length + " schema(s): " + decls.map((d) => d.name).join(", ") + ")")
+}

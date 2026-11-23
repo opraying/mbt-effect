@@ -1,0 +1,29 @@
+// A module of a TypeScript application, written in MoonBit: it replaces settings.ts.
+// MoonBit in, settings.js + settings.d.ts out (scripts/effect-build.sh example); the
+// TypeScript side (consumer.ts) imports it like any other module.
+
+import {
+  "opraying/effect/Effect",
+  "opraying/effect/Schema",
+  "opraying/effect/FileSystem",
+  "opraying/effect/Interop",
+}
+
+supported_targets = "js"
+
+options(
+  link: {
+    "js": {
+      "exports": [
+        "default_settings",
+        "with_recent",
+        "parse",
+        "stringify",
+        "load",
+        "save",
+        "json_schema",
+      ],
+      "format": "esm",
+    },
+  },
+)

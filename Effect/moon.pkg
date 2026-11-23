@@ -1,0 +1,13 @@
+// The core: Effect[A, E, R], gen, Exit, services and proofs, Layer, Scope,
+// runtimes. No dependency on moonbitlang/async (see the Async package).
+
+import {
+  "opraying/effect/internal/ffi",
+}
+
+supported_targets = "js"
+
+import {
+  "moonbitlang/async",
+  "opraying/effect/Async",
+} for "test"

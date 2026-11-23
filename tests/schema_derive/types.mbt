@@ -1,0 +1,37 @@
+///|
+/// A point: every field a plain number.
+/// @schema
+pub(all) struct Point {
+  x : Double
+  y : Double
+}
+
+///|
+/// @schema
+pub(all) struct Profile {
+  id : Int32
+  /// @schema.key "displayName"
+  name : String
+  nick : String?
+  score : Double?
+  tags : FixedArray[String]
+  history : Array[Point]
+  home : Point
+  verified : Bool
+}
+
+///|
+/// @schema
+pub(all) enum Shape {
+  Dot
+  Circle(center~ : Point, radius~ : Double)
+  /// @schema.key "polygon"
+  Polygon(points~ : Array[Point], label~ : String?)
+  Owned(owner~ : Profile)
+}
+
+///|
+/// @schema
+pub(all) enum Wrapper {
+  Wrapper(shapes~ : FixedArray[Shape?])
+}

@@ -1,0 +1,13 @@
+// Ref, Deferred, Queue, SubscriptionRef, SynchronizedRef: state whose operations are effects.
+
+import {
+  "opraying/effect/internal/ffi",
+  "opraying/effect/Effect",
+}
+
+supported_targets = "js"
+
+import {
+  "moonbitlang/async",
+  "opraying/effect/Async",
+} for "test"
