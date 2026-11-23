@@ -13,13 +13,27 @@
 /// - **TS Signature**: `make(options?: { readonly serviceName?: string | undefined; readonly serviceVersion?: string | undefined; readonly attributes?: Record<string, unknown> | undefined; }): Resource`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/OtlpResource#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/OtlpResource.ts#L47
-pub fn otlp_resource_make(options? : OtlpResourceOptions) -> Resource {
+pub fn otlp_resource_make(
+  service_name? : String,
+  service_version? : String,
+  attributes? : Map[String, @Schema.Unknown],
+) -> Resource {
   ffi_otlp_resource_make(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_otlp_resource_options(
+      match service_name {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match service_version {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match attributes {
+        Some(_ov) => @ffi.ffi_map_to_record(_ov, fn(_mv0) { @ffi.js(_mv0) })
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -40,14 +54,26 @@ pub fn otlp_resource_make(options? : OtlpResourceOptions) -> Resource {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/OtlpResource#fromConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/OtlpResource.ts#L93
 pub fn[E, R] otlp_resource_from_config(
-  options? : OtlpResourceOptions,
+  service_name? : String,
+  service_version? : String,
+  attributes? : Map[String, @Schema.Unknown],
 ) -> @Effect.Effect[Resource, E, R] {
   @Effect.unsafe_from_js(
     ffi_otlp_resource_from_config(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_otlp_resource_options_2(
+        match service_name {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match service_version {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match attributes {
+          Some(_ov) => @ffi.ffi_map_to_record(_ov, fn(_mv0) { @ffi.js(_mv0) })
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -69,7 +95,7 @@ pub fn[E, R] otlp_resource_from_config(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/OtlpResource#serviceNameUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/OtlpResource.ts#L153
 pub fn otlp_resource_service_name_unsafe(resource : Resource) -> String {
-  ffi_otlp_resource_service_name_unsafe(@ffi.js(resource)).cast()
+  ffi_otlp_resource_service_name_unsafe(resource)
 }
 
 ///|
@@ -80,9 +106,11 @@ pub fn otlp_resource_service_name_unsafe(resource : Resource) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/OtlpResource#entriesToAttributes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/OtlpResource.ts#L170
 pub fn otlp_resource_entries_to_attributes(
-  entries : Iterable,
-) -> OtlpResourceEntriesToAttributesOut {
-  ffi_otlp_resource_entries_to_attributes(@ffi.js(entries)).cast()
+  entries : Array[OtlpResourceEntriesItem],
+) -> Array[KeyValue] {
+  ffi_otlp_resource_entries_to_attributes(
+    FixedArray::from_array(entries.map(fn(x) { @ffi.js(x) })),
+  ).cast()
 }
 
 ///|
@@ -102,5 +130,5 @@ pub fn otlp_resource_entries_to_attributes(
 pub fn otlp_resource_unknown_to_attribute_value(
   value : @Schema.Unknown,
 ) -> AnyValue {
-  ffi_otlp_resource_unknown_to_attribute_value(@ffi.js(value)).cast()
+  ffi_otlp_resource_unknown_to_attribute_value(@ffi.js(value))
 }

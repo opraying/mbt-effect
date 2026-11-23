@@ -18,7 +18,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSecurity#http
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSecurity.ts#L138
 pub fn security_http(options : HttpApiSecurityOptions) -> HttpApiHttp {
-  ffi_security_http(@ffi.js(options)).cast()
+  ffi_security_http(options)
 }
 
 ///|
@@ -44,7 +44,7 @@ pub fn security_api_key(options? : HttpApiSecurityOptions) -> ApiKey {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -54,11 +54,8 @@ pub fn security_api_key(options? : HttpApiSecurityOptions) -> ApiKey {
 /// - **TS Signature**: `annotateMerge<A extends HttpApiSecurity, I>(self: A, annotations: Context<I>): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSecurity#annotateMerge
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSecurity.ts#L232
-pub fn security_annotate_merge(
-  self_ : @Schema.Unknown,
-  annotations : Context,
-) -> @Schema.Unknown {
-  ffi_security_annotate_merge(@ffi.js(self_), @ffi.js(annotations)).cast()
+pub fn[A] security_annotate_merge(self_ : A, annotations : Context) -> A {
+  ffi_security_annotate_merge(@ffi.js(self_), annotations).cast()
 }
 
 ///|
@@ -68,10 +65,6 @@ pub fn security_annotate_merge(
 /// - **TS Signature**: `annotate<A extends HttpApiSecurity, I, S>(self: A, service: Key<I, S>, value: S): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSecurity#annotate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSecurity.ts#L265
-pub fn security_annotate(
-  self_ : @Schema.Unknown,
-  service : Key,
-  value : @Schema.Unknown,
-) -> @Schema.Unknown {
-  ffi_security_annotate(@ffi.js(self_), @ffi.js(service), @ffi.js(value)).cast()
+pub fn[A, S] security_annotate(self_ : A, service : Key, value : S) -> A {
+  ffi_security_annotate(@ffi.js(self_), service, @ffi.js(value)).cast()
 }

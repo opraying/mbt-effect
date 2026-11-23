@@ -13,13 +13,22 @@
 /// - **TS Signature**: `decode<IE, Done>(options?: DecodeOptions | undefined): Channel<readonly [Event, ...Event[]], IE | Retry | SseError, Done, readonly [string, ...string[]], IE, Done, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Sse#decode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Sse.ts#L118
-pub fn sse_decode(options? : DecodeOptions) -> Channel {
+pub fn sse_decode(
+  max_event_size? : Int32,
+  dispatch_empty_named_events? : Bool,
+) -> Channel {
   ffi_sse_decode(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_sse_options(
+      match max_event_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match dispatch_empty_named_events {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -38,22 +47,36 @@ pub fn sse_decode(options? : DecodeOptions) -> Channel {
 /// - **TS Signature**: `decodeSchema<S extends EventCodec, IE, Done>(schema: S, options?: DecodeOptions | undefined, parseOptions?: ParseOptions | undefined): Channel<readonly [S["Type"], ...S["Type"][]], IE | Retry | SchemaError | SseError, Done, readonly [string, ...string[]], IE, Done, S["DecodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Sse#decodeSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Sse.ts#L198
-pub fn sse_decode_schema(
-  schema : @Schema.Unknown,
-  options? : DecodeOptions,
-  parse_options? : ParseOptions,
+pub fn[S] sse_decode_schema(
+  schema : S,
+  max_event_size? : Int32,
+  dispatch_empty_named_events? : Bool,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> Channel {
   ffi_sse_decode_schema(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    match parse_options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_sse_options_2(
+      match max_event_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match dispatch_empty_named_events {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+    ffi_opts_sse_parse_options(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -70,15 +93,22 @@ pub fn sse_decode_schema(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Sse.ts#L237
 pub fn sse_decode_data_schema(
   schema : ConstraintDecoder,
-  options? : DecodeOptions,
+  max_event_size? : Int32,
+  dispatch_empty_named_events? : Bool,
 ) -> Channel {
   ffi_sse_decode_data_schema(
-    @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    schema,
+    ffi_opts_sse_options_3(
+      match max_event_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match dispatch_empty_named_events {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -94,7 +124,7 @@ pub fn sse_decode_data_schema(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Sse#encode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Sse.ts#L452
 pub fn sse_encode() -> Channel {
-  ffi_sse_encode().cast()
+  ffi_sse_encode()
 }
 
 ///|
@@ -109,6 +139,6 @@ pub fn sse_encode() -> Channel {
 /// - **TS Signature**: `encodeSchema<S extends EventCodec, IE, Done>(schema: S): Channel<readonly [string, ...string[]], IE | SchemaError, void, readonly [S["Type"], ...S["Type"][]], IE | Retry, Done, S["EncodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Sse#encodeSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Sse.ts#L487
-pub fn sse_encode_schema(schema : @Schema.Unknown) -> Channel {
-  ffi_sse_encode_schema(@ffi.js(schema)).cast()
+pub fn[S] sse_encode_schema(schema : S) -> Channel {
+  ffi_sse_encode_schema(@ffi.js(schema))
 }

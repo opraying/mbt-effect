@@ -3,11 +3,6 @@
 ///|
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
 #external
-pub type AiAnthropicEffect
-
-///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
 pub type AnthropicClientCreateMessageOptions
 
 ///|
@@ -33,17 +28,7 @@ pub type AnthropicClientError
 ///|
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
 #external
-pub type AnthropicClientOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
 pub type AnthropicClientStreamRequestOut
-
-///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
-pub type AnthropicConfigTransform
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
@@ -174,11 +159,6 @@ pub type Service
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
 #external
 pub type Span
-
-///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
-pub type Tag
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.

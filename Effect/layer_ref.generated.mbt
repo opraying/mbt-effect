@@ -18,19 +18,21 @@
 /// - **TS Signature**: `make<I, E, R, X, Preload extends boolean, SE, SR>(layer: Layer<I, E, R>, options?: { readonly idleTimeToLive?: Input | undefined; readonly preload?: Preload | undefined; readonly invalidationSchedule?: Schedule<X, unknown, SE, SR> | undefined; } | undefined): Effect<LayerRef<I, E>, [Preload] extends [true] ? E : never, R | SR | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/LayerRef#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/LayerRef.ts#L136
-pub fn[E, R : HasScope] layer_ref_make(
-  layer : EffectLayer,
-  options? : LayerRefOptions,
+pub fn[I, E, R : HasScope] layer_ref_make(
+  layer : Layer[I, E, R],
+  idle_time_to_live? : Duration,
 ) -> Effect[LayerRef, E, R] {
   let _cap_scope : (R) -> Provided[Scope] = HasScope::scope_cap
   ignore(_cap_scope)
   unsafe_from_js(
     ffi_layer_ref_make(
       @ffi.js(layer),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_layer_ref_options(
+        match idle_time_to_live {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -54,5 +56,5 @@ pub fn[E, R : HasScope] layer_ref_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/LayerRef#Service
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/LayerRef.ts#L312
 pub fn layer_ref_service() -> LayerRefServiceOut {
-  ffi_layer_ref_service().cast()
+  ffi_layer_ref_service()
 }

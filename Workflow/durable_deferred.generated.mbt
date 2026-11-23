@@ -19,14 +19,12 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableDeferred#into
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableDeferred.ts#L220
 pub fn[E, R : HasWorkflowEngine] durable_deferred_into(
-  effect : WorkflowEffect,
+  effect : @Effect.Effect[DurableDeferredEffect, DurableDeferredEffect, R],
   self_ : WorkflowDurableDeferred,
 ) -> @Effect.Effect[DurableDeferredIntoResult, E, R] {
   let _cap_workflow_engine : (R) -> @Effect.Provided[WorkflowEngine] = HasWorkflowEngine::workflow_engine_cap
   ignore(_cap_workflow_engine)
-  @Effect.unsafe_from_js(
-    ffi_durable_deferred_into(@ffi.js(effect), @ffi.js(self_)),
-  )
+  @Effect.unsafe_from_js(ffi_durable_deferred_into(@ffi.js(effect), self_))
 }
 
 ///|
@@ -42,7 +40,7 @@ pub fn[E, R : HasWorkflowEngine] durable_deferred_race_all(
 ) -> @Effect.Effect[Success, E, R] {
   let _cap_workflow_engine : (R) -> @Effect.Provided[WorkflowEngine] = HasWorkflowEngine::workflow_engine_cap
   ignore(_cap_workflow_engine)
-  @Effect.unsafe_from_js(ffi_durable_deferred_race_all(@ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_durable_deferred_race_all(options))
 }
 
 ///|
@@ -53,11 +51,11 @@ pub fn[E, R : HasWorkflowEngine] durable_deferred_race_all(
 /// - **TS Signature**: `tokenFromExecutionId<Success extends Constraint, Error extends Constraint>(self: DurableDeferred<Success, Error>, options: { readonly workflow: Any; readonly executionId: string; }): Token`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableDeferred#tokenFromExecutionId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableDeferred.ts#L602
-pub fn durable_deferred_token_from_execution_id(
+pub fn WorkflowDurableDeferred::token_from_execution_id(
   self_ : WorkflowDurableDeferred,
   options : DurableDeferredOptions,
 ) -> Token {
-  ffi_durable_deferred_token_from_execution_id(@ffi.js(self_), @ffi.js(options)).cast()
+  ffi_workflow_durable_deferred_token_from_execution_id(self_, options)
 }
 
 ///|
@@ -68,12 +66,12 @@ pub fn durable_deferred_token_from_execution_id(
 /// - **TS Signature**: `tokenFromPayload<Success extends Constraint, Error extends Constraint, W extends Any>(self: DurableDeferred<Success, Error>, options: { readonly workflow: W; readonly payload: PayloadSchema<W>["~type.make.in"]; }): Effect<Token, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableDeferred#tokenFromPayload
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableDeferred.ts#L655
-pub fn[E, R] durable_deferred_token_from_payload(
+pub fn[E, R] WorkflowDurableDeferred::token_from_payload(
   self_ : WorkflowDurableDeferred,
   options : DurableDeferredOptions,
 ) -> @Effect.Effect[Token, E, R] {
   @Effect.unsafe_from_js(
-    ffi_durable_deferred_token_from_payload(@ffi.js(self_), @ffi.js(options)),
+    ffi_workflow_durable_deferred_token_from_payload(self_, options),
   )
 }
 
@@ -85,15 +83,13 @@ pub fn[E, R] durable_deferred_token_from_payload(
 /// - **TS Signature**: `done<Success extends Constraint, Error extends Constraint>(self: DurableDeferred<Success, Error>, options: { readonly token: Token; readonly exit: Exit<Success["Type"], Error["Type"]>; }): Effect<void, never, WorkflowEngine | Error["EncodingServices"] | Success["EncodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableDeferred#done
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableDeferred.ts#L719
-pub fn[E, R : HasWorkflowEngine] durable_deferred_done(
+pub fn[E, R : HasWorkflowEngine] WorkflowDurableDeferred::done(
   self_ : WorkflowDurableDeferred,
   options : DurableDeferredOptions,
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_workflow_engine : (R) -> @Effect.Provided[WorkflowEngine] = HasWorkflowEngine::workflow_engine_cap
   ignore(_cap_workflow_engine)
-  @Effect.unsafe_from_js(
-    ffi_durable_deferred_done(@ffi.js(self_), @ffi.js(options)),
-  )
+  @Effect.unsafe_from_js(ffi_workflow_durable_deferred_done(self_, options))
 }
 
 ///|
@@ -103,15 +99,13 @@ pub fn[E, R : HasWorkflowEngine] durable_deferred_done(
 /// - **TS Signature**: `fail<Success extends Constraint, Error extends Constraint>(self: DurableDeferred<Success, Error>, options: { readonly token: Token; readonly error: Error["Type"]; }): Effect<void, never, WorkflowEngine | Error["EncodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableDeferred#fail
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableDeferred.ts#L844
-pub fn[E, R : HasWorkflowEngine] durable_deferred_fail(
+pub fn[E, R : HasWorkflowEngine] WorkflowDurableDeferred::fail(
   self_ : WorkflowDurableDeferred,
   options : DurableDeferredOptions,
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_workflow_engine : (R) -> @Effect.Provided[WorkflowEngine] = HasWorkflowEngine::workflow_engine_cap
   ignore(_cap_workflow_engine)
-  @Effect.unsafe_from_js(
-    ffi_durable_deferred_fail(@ffi.js(self_), @ffi.js(options)),
-  )
+  @Effect.unsafe_from_js(ffi_workflow_durable_deferred_fail(self_, options))
 }
 
 ///|
@@ -121,13 +115,13 @@ pub fn[E, R : HasWorkflowEngine] durable_deferred_fail(
 /// - **TS Signature**: `failCause<Success extends Constraint, Error extends Constraint>(self: DurableDeferred<Success, Error>, options: { readonly token: Token; readonly cause: Cause<Error["Type"]>; }): Effect<void, never, WorkflowEngine | Error["EncodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableDeferred#failCause
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableDeferred.ts#L896
-pub fn[E, R : HasWorkflowEngine] durable_deferred_fail_cause(
+pub fn[E, R : HasWorkflowEngine] WorkflowDurableDeferred::fail_cause(
   self_ : WorkflowDurableDeferred,
   options : DurableDeferredOptions,
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_workflow_engine : (R) -> @Effect.Provided[WorkflowEngine] = HasWorkflowEngine::workflow_engine_cap
   ignore(_cap_workflow_engine)
   @Effect.unsafe_from_js(
-    ffi_durable_deferred_fail_cause(@ffi.js(self_), @ffi.js(options)),
+    ffi_workflow_durable_deferred_fail_cause(self_, options),
   )
 }

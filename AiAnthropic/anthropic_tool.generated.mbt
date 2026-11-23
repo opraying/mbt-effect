@@ -18,15 +18,17 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#Bash_20241022
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L75
 pub fn[E, R] anthropic_tool_bash_20241022(
-  args? : AnthropicToolArgs,
+  failure_mode? : @Schema.Unknown,
 ) -> @Effect.Effect[ProviderDefined, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_bash_20241022_run(
-        match args {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_anthropic_tool_args(
+          match failure_mode {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )
@@ -50,15 +52,17 @@ pub fn[E, R] anthropic_tool_bash_20241022(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#Bash_20250124
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L106
 pub fn[E, R] anthropic_tool_bash_20250124(
-  args? : AnthropicToolArgs,
+  failure_mode? : @Schema.Unknown,
 ) -> @Effect.Effect[ProviderDefined, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_bash_20250124_run(
-        match args {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_anthropic_tool_args_2(
+          match failure_mode {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )
@@ -225,15 +229,17 @@ pub fn[E, R] anthropic_tool_computer_use_20251124(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#Memory_20250818
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L1707
 pub fn[E, R] anthropic_tool_memory_20250818(
-  args? : AnthropicToolArgs,
+  failure_mode? : @Schema.Unknown,
 ) -> @Effect.Effect[AnthropicToolMemory20250818Out, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_memory_20250818_run(
-        match args {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_anthropic_tool_args_3(
+          match failure_mode {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )
@@ -257,15 +263,17 @@ pub fn[E, R] anthropic_tool_memory_20250818(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#TextEditor_20241022
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L2047
 pub fn[E, R] anthropic_tool_text_editor_20241022(
-  args? : AnthropicToolArgs,
+  failure_mode? : @Schema.Unknown,
 ) -> @Effect.Effect[AnthropicToolTextEditor20241022Out, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_text_editor_20241022_run(
-        match args {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_anthropic_tool_args_4(
+          match failure_mode {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )
@@ -289,15 +297,17 @@ pub fn[E, R] anthropic_tool_text_editor_20241022(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#TextEditor_20250124
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L2076
 pub fn[E, R] anthropic_tool_text_editor_20250124(
-  args? : AnthropicToolArgs,
+  failure_mode? : @Schema.Unknown,
 ) -> @Effect.Effect[AnthropicToolTextEditor20250124Out, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_text_editor_20250124_run(
-        match args {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_anthropic_tool_args_5(
+          match failure_mode {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )
@@ -322,15 +332,22 @@ pub fn[E, R] anthropic_tool_text_editor_20250124(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#TextEditor_20250429
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L2108
 pub fn[E, R] anthropic_tool_text_editor_20250429(
-  args? : AnthropicToolArgs,
+  failure_mode? : @Schema.Unknown,
+  max_characters? : Int32,
 ) -> @Effect.Effect[AnthropicToolTextEditor20250429Out, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_text_editor_20250429_run(
-        match args {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_anthropic_tool_args_6(
+          match failure_mode {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match max_characters {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )
@@ -353,15 +370,22 @@ pub fn[E, R] anthropic_tool_text_editor_20250429(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#TextEditor_20250728
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L2134
 pub fn[E, R] anthropic_tool_text_editor_20250728(
-  args? : AnthropicToolArgs,
+  failure_mode? : @Schema.Unknown,
+  max_characters? : Int32,
 ) -> @Effect.Effect[AnthropicToolTextEditor20250728Out, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_text_editor_20250728_run(
-        match args {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_anthropic_tool_args_7(
+          match failure_mode {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match max_characters {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )
@@ -385,15 +409,33 @@ pub fn[E, R] anthropic_tool_text_editor_20250728(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#WebSearch_20250305
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L2320
 pub fn[E, R] anthropic_tool_web_search_20250305(
-  args? : AnthropicToolArgs,
+  max_uses? : Int32,
+  allowed_domains? : Array[String],
+  blocked_domains? : Array[String],
 ) -> @Effect.Effect[AnthropicToolWebSearch20250305Out, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_web_search_20250305_run(
-        match args {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_anthropic_tool_args_8(
+          match max_uses {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match allowed_domains {
+            Some(_ov) =>
+              @ffi.js(
+                FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })),
+              )
+            None => @ffi.ffi_undefined()
+          },
+          match blocked_domains {
+            Some(_ov) =>
+              @ffi.js(
+                FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })),
+              )
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )
@@ -418,15 +460,38 @@ pub fn[E, R] anthropic_tool_web_search_20250305(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#WebFetch_20250910
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L2540
 pub fn[E, R] anthropic_tool_web_fetch_20250910(
-  args? : AnthropicToolArgs,
+  max_uses? : Int32,
+  allowed_domains? : Array[String],
+  blocked_domains? : Array[String],
+  max_content_tokens? : Int32,
 ) -> @Effect.Effect[AnthropicToolWebFetch20250910Out, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_anthropic_tool_web_fetch_20250910_run(
-        match args {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_anthropic_tool_args_9(
+          match max_uses {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match allowed_domains {
+            Some(_ov) =>
+              @ffi.js(
+                FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })),
+              )
+            None => @ffi.ffi_undefined()
+          },
+          match blocked_domains {
+            Some(_ov) =>
+              @ffi.js(
+                FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })),
+              )
+            None => @ffi.ffi_undefined()
+          },
+          match max_content_tokens {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )
@@ -498,7 +563,7 @@ pub fn[E, R : HasDeferLoading] defer_loading() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTool#DeferLoading
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTool.ts#L2679
 pub fn DeferLoading::value_of(self : DeferLoading) -> Bool {
-  ffi_svc_defer_loading_value_of(@ffi.js(self)).cast()
+  ffi_svc_defer_loading_value_of(self).cast()
 }
 
 ///|

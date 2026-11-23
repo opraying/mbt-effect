@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/MultipartParser#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/MultipartParser.ts#L107
 pub fn multipart_parser_make(options : HttpConfig) -> Parser {
-  ffi_multipart_parser_make(@ffi.js(options)).cast()
+  ffi_multipart_parser_make(options)
 }
 
 ///|
@@ -19,7 +19,7 @@ pub fn multipart_parser_make(options : HttpConfig) -> Parser {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/MultipartParser#defaultIsFile
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/MultipartParser.ts#L116
 pub fn multipart_parser_default_is_file(info : PartInfo) -> Bool {
-  ffi_multipart_parser_default_is_file(@ffi.js(info)).cast()
+  ffi_multipart_parser_default_is_file(info)
 }
 
 ///|
@@ -30,5 +30,5 @@ pub fn multipart_parser_default_is_file(info : PartInfo) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/MultipartParser#decodeField
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/MultipartParser.ts#L125
 pub fn multipart_parser_decode_field(info : PartInfo, value : Bytes) -> String {
-  ffi_multipart_parser_decode_field(@ffi.js(info), @ffi.js(value)).cast()
+  ffi_multipart_parser_decode_field(info, value)
 }

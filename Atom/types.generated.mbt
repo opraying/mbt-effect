@@ -8,17 +8,7 @@ pub type AtomAtomRef
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
-pub type AtomAutoDisposeOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
 pub type AtomCreate
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type AtomEffect
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
@@ -34,6 +24,11 @@ pub type AtomF
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
 pub type AtomFn
+
+///|
+/// - **Extension**: Generated opaque handle for `Atom`.
+#external
+pub type AtomFRet
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
@@ -59,11 +54,6 @@ pub type AtomHandle
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
 pub type AtomHttpApiServiceOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type AtomInitialValue
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
@@ -108,11 +98,6 @@ pub type AtomRegistryGetResultResult
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
-pub type AtomRegistryOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
 pub type AtomRegistryU
 
 ///|
@@ -128,22 +113,7 @@ pub type AtomRpcServiceOut
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
-pub type AtomSelf
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
 pub type AtomSerializableOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type AtomSetIdleTTLOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type AtomSetLazyOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
@@ -163,16 +133,6 @@ pub type AtomU
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
-pub type AtomValue
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type AtomWithEqualityOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
 pub type AtomWithFallbackOut
 
 ///|
@@ -183,17 +143,17 @@ pub type AtomWithReactivityOut
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
-pub type AtomWithServerValueInitialOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type AtomWithServerValueOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
 pub type Collection
+
+///|
+/// - **Extension**: Generated opaque handle for `Atom`.
+#external
+pub type DehydratedAtom
+
+///|
+/// - **Extension**: Generated opaque handle for `Atom`.
+#external
+pub type DehydratedAtomValue
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
@@ -203,27 +163,7 @@ pub type Dequeue
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
-pub type HydrationDehydrateOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
 pub type HydrationOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type HydrationState
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type HydrationToValuesOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type Iterable
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
@@ -248,17 +188,7 @@ pub type ReactivityMutationKeys
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
-pub type ReactivityMutationResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
 pub type ReactivityQueryKeys
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type ReactivityRegisterUnsafeHandler
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
@@ -278,12 +208,12 @@ pub type ReactivityStreamKeys
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
-pub type ReactivityWithBatchResult
+pub type SharedRuntimeFactory
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
-pub type SharedRuntimeFactory
+pub type Success
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.

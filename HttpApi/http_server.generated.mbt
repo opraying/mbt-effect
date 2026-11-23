@@ -55,13 +55,11 @@ pub fn[E, R : HasHttpServer] http_server() -> @Effect.Effect[HttpServer, E, R] {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServer.ts#L41
 pub fn[E, R : @Effect.HasScope] HttpServer::serve(
   self : HttpServer,
-  effect : HttpApiEffect,
+  effect : @Effect.Effect[HttpServerResponse, E, R],
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    ffi_svc_http_server_serve(@ffi.js(self), @ffi.js(effect)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_http_server_serve(self, @ffi.js(effect)))
 }
 
 ///|
@@ -78,7 +76,7 @@ pub fn http_server_make(options? : HttpServerOptions) -> HttpServerMakeOut {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -99,8 +97,8 @@ pub fn http_server_make(options? : HttpServerOptions) -> HttpServerMakeOut {
 /// - **TS Signature**: `serve<E, R>(effect: Effect<HttpServerResponse, E, R>): Layer<never, never, HttpServer | Exclude<R, HttpServerRequest | Scope>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServer#serve
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServer.ts#L101
-pub fn[E, RIn] http_server_serve(
-  effect : HttpApiEffect,
+pub fn[T, E, RIn] http_server_serve(
+  effect : @Effect.Effect[HttpServerResponse, E, T],
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(ffi_http_server_serve(@ffi.js(effect)))
 }
@@ -124,7 +122,7 @@ pub fn[E, RIn] http_server_serve(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServer#serveEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServer.ts#L243
 pub fn[E, R : @Effect.HasScope] http_server_serve_effect(
-  effect : HttpApiEffect,
+  effect : @Effect.Effect[HttpServerResponse, E, R],
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
@@ -144,7 +142,7 @@ pub fn[E, R : @Effect.HasScope] http_server_serve_effect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServer#formatAddress
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServer.ts#L372
 pub fn http_server_format_address(address : SocketAddress) -> String {
-  ffi_http_server_format_address(@ffi.js(address)).cast()
+  ffi_http_server_format_address(address)
 }
 
 ///|
@@ -156,9 +154,11 @@ pub fn http_server_format_address(address : SocketAddress) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServer#addressFormattedWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServer.ts#L382
 pub fn[E, R] http_server_address_formatted_with(
-  f : HttpServerF,
+  f : (String) -> @Effect.Effect[@Schema.Unknown, E, R],
 ) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_http_server_address_formatted_with(@ffi.js(f)))
+  @Effect.unsafe_from_js(
+    ffi_http_server_address_formatted_with(fn(_fx) { @ffi.js(f(_fx.cast())) }),
+  )
 }
 
 ///|
@@ -168,8 +168,8 @@ pub fn[E, R] http_server_address_formatted_with(
 /// - **TS Signature**: `withLogAddress<A, E, R>(layer: Layer<A, E, R>): Layer<A, E, R | Exclude<HttpServer, A>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServer#withLogAddress
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServer.ts#L408
-pub fn[E, RIn] http_server_with_log_address(
-  layer : Layer,
+pub fn[A, T, E, RIn] http_server_with_log_address(
+  layer : @Effect.Layer[A, E, T],
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(ffi_http_server_with_log_address(@ffi.js(layer)))
 }

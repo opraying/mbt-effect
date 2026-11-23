@@ -269,3 +269,22 @@ async test "Queue batch/status ops, Cache::make_with_ttl, and get_and_update on 
   })
   assert_eq(cache_prog |> @Async.wait, (11, 2, 4))
 }
+
+///|
+async test "State: Phase 8 generated Cache::get_option and Cache::get_success" {
+  let prog : @Effect.Effect[
+    (Int32?, Int32, Int32?),
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @Effect.gen(g => {
+    let c : @State.Cache[String, Int32, @Effect.NoError] = @State.Cache::make(
+      capacity=4,
+      fn(k : String) { @Effect.succeed(k.length()) },
+    ).bind(g)
+    let before = c.get_option("alpha").bind(g)
+    let hit = c.get("alpha").bind(g)
+    let after = c.get_success("alpha").bind(g)
+    (before, hit, after)
+  })
+  assert_eq(prog |> @Async.wait, (None, 5, Some(5)))
+}

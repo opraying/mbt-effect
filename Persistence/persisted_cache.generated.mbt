@@ -13,15 +13,15 @@
 /// - **TS Signature**: `make<K extends Any, R, ServiceMode extends "construction" | "lookup">(lookup: (key: K) => Effect<Success<K>, Error<K>, R>, options?: { readonly storeId: string; readonly timeToLive: TimeToLiveFn<K>; readonly inMemoryCapacity?: number | undefined; readonly inMemoryTTL?: TimeToLiveFn<K> | undefined; readonly requireServicesAt?: ServiceMode | undefined; }): Effect<PersistedCache<K, "lookup" extends ServiceMode ? R : never>, never, Persistence | Scope | ("lookup" extends ServiceMode ? never : R)>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/PersistedCache#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/PersistedCache.ts#L60
-pub fn[E, R : @Effect.HasScope] persisted_cache_make(
-  lookup : PersistedCacheLookup,
+pub fn[K, E, R : @Effect.HasScope] persisted_cache_make(
+  lookup : (K) -> @Effect.Effect[Success, PersistenceError, R],
   options? : PersistedCacheOptions,
 ) -> @Effect.Effect[PersistedCache, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_persisted_cache_make(
-      @ffi.js(lookup),
+      fn(_fx) { @ffi.js(lookup(_fx.cast())) },
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()

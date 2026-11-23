@@ -3,8 +3,6 @@
 ///|
 /// Creates an empty TxHashSet.
 ///
-/// **Example** (Creating an empty transactional hash set)
-///
 /// - **Upstream**: `effect/TxHashSet.empty`
 /// - **TS Signature**: `empty<V>(): Effect<TxHashSet<V>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#empty
@@ -16,22 +14,22 @@ pub fn[E, R] tx_hash_set_empty() -> @Effect.Effect[TxHashSet, E, R] {
 ///|
 /// Creates a TxHashSet from an iterable collection of values.
 ///
-/// **Example** (Creating a transactional hash set from an iterable)
-///
 /// - **Upstream**: `effect/TxHashSet.fromIterable`
 /// - **TS Signature**: `fromIterable<V>(values: Iterable<V>): Effect<TxHashSet<V>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#fromIterable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L252
-pub fn[E, R] tx_hash_set_from_iterable(
-  values : Iterable,
+pub fn[V, E, R] tx_hash_set_from_iterable(
+  values : Array[V],
 ) -> @Effect.Effect[TxHashSet, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_set_from_iterable(@ffi.js(values)))
+  @Effect.unsafe_from_js(
+    ffi_tx_hash_set_from_iterable(
+      FixedArray::from_array(values.map(fn(x) { @ffi.js(x) })),
+    ),
+  )
 }
 
 ///|
 /// Creates a TxHashSet from an existing HashSet.
-///
-/// **Example** (Creating a transactional hash set from a HashSet)
 ///
 /// - **Upstream**: `effect/TxHashSet.fromHashSet`
 /// - **TS Signature**: `fromHashSet<V>(hashSet: HashSet<V>): Effect<TxHashSet<V>, never, never>`
@@ -40,20 +38,18 @@ pub fn[E, R] tx_hash_set_from_iterable(
 pub fn[E, R] tx_hash_set_from_hash_set(
   hash_set : HashSet,
 ) -> @Effect.Effect[TxHashSet, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_set_from_hash_set(@ffi.js(hash_set)))
+  @Effect.unsafe_from_js(ffi_tx_hash_set_from_hash_set(hash_set))
 }
 
 ///|
 /// Checks whether a value is a TxHashSet.
-///
-/// **Example** (Checking for a TxHashSet)
 ///
 /// - **Upstream**: `effect/TxHashSet.isTxHashSet`
 /// - **TS Signature**: `isTxHashSet(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#isTxHashSet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L320
 pub fn tx_hash_set_is_tx_hash_set(u : TxHashSetU) -> Bool {
-  ffi_tx_hash_set_is_tx_hash_set(@ffi.js(u)).cast()
+  ffi_tx_hash_set_is_tx_hash_set(u)
 }
 
 ///|
@@ -63,17 +59,15 @@ pub fn tx_hash_set_is_tx_hash_set(u : TxHashSetU) -> Bool {
 ///
 /// This function mutates the original TxHashSet by adding the specified value. It does not return a new TxHashSet reference.
 ///
-/// **Example** (Adding values)
-///
 /// - **Upstream**: `effect/TxHashSet.add`
 /// - **TS Signature**: `add<V>(self: TxHashSet<V>, value: V): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#add
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L353
-pub fn[E, R] tx_hash_set_add(
+pub fn[V, E, R] TxHashSet::add(
   self_ : TxHashSet,
-  value : TxHashSetValue,
+  value : V,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_set_add(@ffi.js(self_), @ffi.js(value)))
+  @Effect.unsafe_from_js(ffi_tx_hash_set_add(self_, @ffi.js(value)))
 }
 
 ///|
@@ -83,78 +77,66 @@ pub fn[E, R] tx_hash_set_add(
 ///
 /// This function mutates the original TxHashSet by removing the specified value. It does not return a new TxHashSet reference.
 ///
-/// **Example** (Removing values)
-///
 /// - **Upstream**: `effect/TxHashSet.remove`
 /// - **TS Signature**: `remove<V>(self: TxHashSet<V>, value: V): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#remove
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L453
-pub fn[E, R] tx_hash_set_remove(
+pub fn[V, E, R] TxHashSet::remove(
   self_ : TxHashSet,
-  value : TxHashSetValue,
+  value : V,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_set_remove(@ffi.js(self_), @ffi.js(value)))
+  @Effect.unsafe_from_js(ffi_tx_hash_set_remove(self_, @ffi.js(value)))
 }
 
 ///|
 /// Checks whether the TxHashSet contains the specified value.
 ///
-/// **Example** (Checking membership)
-///
 /// - **Upstream**: `effect/TxHashSet.has`
 /// - **TS Signature**: `has<V>(self: TxHashSet<V>, value: V): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#has
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L567
-pub fn[E, R] tx_hash_set_has(
+pub fn[V, E, R] TxHashSet::has(
   self_ : TxHashSet,
-  value : TxHashSetValue,
+  value : V,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_set_has(@ffi.js(self_), @ffi.js(value)))
+  @Effect.unsafe_from_js(ffi_tx_hash_set_has(self_, @ffi.js(value)))
 }
 
 ///|
 /// Returns the number of values in the TxHashSet.
 ///
-/// **Example** (Getting the set size)
-///
 /// - **Upstream**: `effect/TxHashSet.size`
 /// - **TS Signature**: `size<V>(self: TxHashSet<V>): Effect<number, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#size
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L681
-pub fn[E, R] tx_hash_set_size(
-  self_ : TxHashSet,
-) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_set_size(@ffi.js(self_)))
+pub fn[E, R] TxHashSet::size(self_ : TxHashSet) -> @Effect.Effect[Double, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_hash_set_size(self_))
 }
 
 ///|
 /// Checks whether the TxHashSet is empty.
 ///
-/// **Example** (Checking whether a set is empty)
-///
 /// - **Upstream**: `effect/TxHashSet.isEmpty`
 /// - **TS Signature**: `isEmpty<V>(self: TxHashSet<V>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#isEmpty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L710
-pub fn[E, R] tx_hash_set_is_empty(
+pub fn[E, R] TxHashSet::is_empty(
   self_ : TxHashSet,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_set_is_empty(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_hash_set_is_empty(self_))
 }
 
 ///|
 /// Checks whether the TxHashSet is non-empty.
 ///
-/// **Example** (Checking whether a set is non-empty)
-///
 /// - **Upstream**: `effect/TxHashSet.isNonEmpty`
 /// - **TS Signature**: `isNonEmpty<V>(self: TxHashSet<V>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#isNonEmpty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L740
-pub fn[E, R] tx_hash_set_is_non_empty(
+pub fn[E, R] TxHashSet::is_non_empty(
   self_ : TxHashSet,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_set_is_non_empty(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_hash_set_is_non_empty(self_))
 }
 
 ///|
@@ -164,186 +146,154 @@ pub fn[E, R] tx_hash_set_is_non_empty(
 ///
 /// This function mutates the original TxHashSet by clearing all values. It does not return a new TxHashSet reference.
 ///
-/// **Example** (Clearing all values)
-///
 /// - **Upstream**: `effect/TxHashSet.clear`
 /// - **TS Signature**: `clear<V>(self: TxHashSet<V>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#clear
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L771
-pub fn[E, R] tx_hash_set_clear(self_ : TxHashSet) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_set_clear(@ffi.js(self_)))
+pub fn[E, R] TxHashSet::clear(self_ : TxHashSet) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_hash_set_clear(self_))
 }
 
 ///|
 /// Creates the union of two TxHashSets, returning a new TxHashSet.
 ///
-/// **Example** (Combining sets with union)
-///
 /// - **Upstream**: `effect/TxHashSet.union`
 /// - **TS Signature**: `union<V0, V1>(self: TxHashSet<V0>, that: TxHashSet<V1>): Effect<TxHashSet<V0 | V1>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#union
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L797
-pub fn[E, R] tx_hash_set_union(
+pub fn[E, R] TxHashSet::union(
   self_ : TxHashSet,
   that : TxHashSet,
 ) -> @Effect.Effect[TxHashSet, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_set_union(@ffi.js(self_), @ffi.js(that)))
+  @Effect.unsafe_from_js(ffi_tx_hash_set_union(self_, that))
 }
 
 ///|
 /// Creates the intersection of two TxHashSets, returning a new TxHashSet.
 ///
-/// **Example** (Finding common values)
-///
 /// - **Upstream**: `effect/TxHashSet.intersection`
 /// - **TS Signature**: `intersection<V0, V1>(self: TxHashSet<V0>, that: TxHashSet<V1>): Effect<TxHashSet<V0 & V1>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#intersection
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L888
-pub fn[E, R] tx_hash_set_intersection(
+pub fn[E, R] TxHashSet::intersection(
   self_ : TxHashSet,
   that : TxHashSet,
 ) -> @Effect.Effect[TxHashSet, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_tx_hash_set_intersection(@ffi.js(self_), @ffi.js(that)),
-  )
+  @Effect.unsafe_from_js(ffi_tx_hash_set_intersection(self_, that))
 }
 
 ///|
 /// Creates the difference of two TxHashSets (elements in the first set that are not in the second), returning a new TxHashSet.
 ///
-/// **Example** (Finding values absent from another set)
-///
 /// - **Upstream**: `effect/TxHashSet.difference`
 /// - **TS Signature**: `difference<V0, V1>(self: TxHashSet<V0>, that: TxHashSet<V1>): Effect<TxHashSet<V0>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#difference
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L979
-pub fn[E, R] tx_hash_set_difference(
+pub fn[E, R] TxHashSet::difference(
   self_ : TxHashSet,
   that : TxHashSet,
 ) -> @Effect.Effect[TxHashSet, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_tx_hash_set_difference(@ffi.js(self_), @ffi.js(that)),
-  )
+  @Effect.unsafe_from_js(ffi_tx_hash_set_difference(self_, that))
 }
 
 ///|
 /// Checks whether a TxHashSet is a subset of another TxHashSet.
 ///
-/// **Example** (Checking subset relationships)
-///
 /// - **Upstream**: `effect/TxHashSet.isSubset`
 /// - **TS Signature**: `isSubset<V0, V1>(self: TxHashSet<V0>, that: TxHashSet<V1>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#isSubset
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L1072
-pub fn[E, R] tx_hash_set_is_subset(
+pub fn[E, R] TxHashSet::is_subset(
   self_ : TxHashSet,
   that : TxHashSet,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_tx_hash_set_is_subset(@ffi.js(self_), @ffi.js(that)),
-  )
+  @Effect.unsafe_from_js(ffi_tx_hash_set_is_subset(self_, that))
 }
 
 ///|
 /// Checks whether at least one value in the TxHashSet satisfies the predicate.
 ///
-/// **Example** (Testing whether some values match)
-///
 /// - **Upstream**: `effect/TxHashSet.some`
 /// - **TS Signature**: `some<V>(self: TxHashSet<V>, predicate: Predicate<V>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#some
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L1162
-pub fn[E, R] tx_hash_set_some(
+pub fn[V, E, R] TxHashSet::some(
   self_ : TxHashSet,
-  predicate : Predicate,
+  predicate : (V) -> Bool,
 ) -> @Effect.Effect[Bool, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_hash_set_some(@ffi.js(self_), @ffi.js(predicate)),
+    ffi_tx_hash_set_some(self_, fn(_fx) { predicate(_fx.cast()) }),
   )
 }
 
 ///|
 /// Checks whether all values in the TxHashSet satisfy the predicate.
 ///
-/// **Example** (Testing whether every value matches)
-///
 /// - **Upstream**: `effect/TxHashSet.every`
 /// - **TS Signature**: `every<V>(self: TxHashSet<V>, predicate: Predicate<V>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#every
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L1249
-pub fn[E, R] tx_hash_set_every(
+pub fn[V, E, R] TxHashSet::every(
   self_ : TxHashSet,
-  predicate : Predicate,
+  predicate : (V) -> Bool,
 ) -> @Effect.Effect[Bool, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_hash_set_every(@ffi.js(self_), @ffi.js(predicate)),
+    ffi_tx_hash_set_every(self_, fn(_fx) { predicate(_fx.cast()) }),
   )
 }
 
 ///|
 /// Maps each value in the TxHashSet using the provided function, returning a new TxHashSet.
 ///
-/// **Example** (Mapping values)
-///
 /// - **Upstream**: `effect/TxHashSet.map`
 /// - **TS Signature**: `map<V, U>(self: TxHashSet<V>, f: (value: V) => U): Effect<TxHashSet<U>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#map
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L1339
-pub fn[E, R] tx_hash_set_map(
+pub fn[E, R] TxHashSet::map(
   self_ : TxHashSet,
   f : TxHashSetF,
 ) -> @Effect.Effect[TxHashSet, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_set_map(@ffi.js(self_), @ffi.js(f)))
+  @Effect.unsafe_from_js(ffi_tx_hash_set_map(self_, f))
 }
 
 ///|
 /// Filters the TxHashSet keeping only values that satisfy the predicate, returning a new TxHashSet.
 ///
-/// **Example** (Filtering values)
-///
 /// - **Upstream**: `effect/TxHashSet.filter`
 /// - **TS Signature**: `filter<V, U extends V>(self: TxHashSet<V>, refinement: Refinement<V, U>): Effect<TxHashSet<U>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#filter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L1431
-pub fn[E, R] tx_hash_set_filter(
+pub fn[E, R] TxHashSet::filter(
   self_ : TxHashSet,
   refinement : Refinement,
 ) -> @Effect.Effect[TxHashSet, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_tx_hash_set_filter(@ffi.js(self_), @ffi.js(refinement)),
-  )
+  @Effect.unsafe_from_js(ffi_tx_hash_set_filter(self_, refinement))
 }
 
 ///|
 /// Reduces the TxHashSet to a single value by iterating through the values and applying an accumulator function.
 ///
-/// **Example** (Reducing values)
-///
 /// - **Upstream**: `effect/TxHashSet.reduce`
 /// - **TS Signature**: `reduce<V, U>(self: TxHashSet<V>, zero: U, f: (accumulator: U, value: V) => U): Effect<U, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#reduce
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L1574
-pub fn[E, R] tx_hash_set_reduce(
+pub fn[U, E, R] TxHashSet::reduce(
   self_ : TxHashSet,
-  zero : TxHashSetZero,
+  zero : U,
   f : TxHashSetF,
-) -> @Effect.Effect[TxHashSetReduceResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_tx_hash_set_reduce(@ffi.js(self_), @ffi.js(zero), @ffi.js(f)),
-  )
+) -> @Effect.Effect[U, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_hash_set_reduce(self_, @ffi.js(zero), f))
 }
 
 ///|
 /// Converts the TxHashSet to an immutable HashSet snapshot.
 ///
-/// **Example** (Taking a HashSet snapshot)
-///
 /// - **Upstream**: `effect/TxHashSet.toHashSet`
 /// - **TS Signature**: `toHashSet<V>(self: TxHashSet<V>): Effect<HashSet<V>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#toHashSet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L1667
-pub fn[E, R] tx_hash_set_to_hash_set(
+pub fn[E, R] TxHashSet::to_hash_set(
   self_ : TxHashSet,
 ) -> @Effect.Effect[HashSet, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_set_to_hash_set(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_hash_set_to_hash_set(self_))
 }

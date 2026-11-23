@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVerRange#isSemVerRange
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVerRange.ts#L127
 pub fn sem_ver_range_is_sem_ver_range(u : @Schema.Unknown) -> Bool {
-  ffi_sem_ver_range_is_sem_ver_range(@ffi.js(u)).cast()
+  ffi_sem_ver_range_is_sem_ver_range(@ffi.js(u))
 }
 
 ///|
@@ -20,7 +20,7 @@ pub fn sem_ver_range_is_sem_ver_range(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVerRange#parseUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVerRange.ts#L240
 pub fn sem_ver_range_parse_unsafe(input : String) -> SemVerRange {
-  ffi_sem_ver_range_parse_unsafe(@ffi.js(input)).cast()
+  ffi_sem_ver_range_parse_unsafe(input)
 }
 
 ///|
@@ -57,7 +57,7 @@ pub fn[D : @Effect.ToDuration] sem_ver_range_from_input(
 pub fn[D : @Effect.ToDuration] sem_ver_range_from_input_unsafe(
   input : D,
 ) -> SemVerRange {
-  ffi_sem_ver_range_from_input_unsafe(@ffi.js(input.to_duration())).cast()
+  ffi_sem_ver_range_from_input_unsafe(@ffi.js(input.to_duration()))
 }
 
 ///|
@@ -68,14 +68,12 @@ pub fn[D : @Effect.ToDuration] sem_ver_range_from_input_unsafe(
 /// Build metadata is dropped because ranges cannot express it and it does not
 /// affect matching, so `1.2.3+a` and `1.2.3+b` both match. Throws `SemVerError` for an invalid `SemVer.Input`.
 ///
-/// **Example** (Building ranges from versions)
-///
 /// - **Upstream**: `effect/SemVerRange.exact`
 /// - **TS Signature**: `exact(version: Input): SemVerRange`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVerRange#exact
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVerRange.ts#L331
 pub fn[D : @Effect.ToDuration] sem_ver_range_exact(version : D) -> SemVerRange {
-  ffi_sem_ver_range_exact(@ffi.js(version.to_duration())).cast()
+  ffi_sem_ver_range_exact(@ffi.js(version.to_duration()))
 }
 
 ///|
@@ -92,7 +90,7 @@ pub fn[D : @Effect.ToDuration] sem_ver_range_exact(version : D) -> SemVerRange {
 pub fn[D : @Effect.ToDuration] sem_ver_range_greater_than(
   version : D,
 ) -> SemVerRange {
-  ffi_sem_ver_range_greater_than(@ffi.js(version.to_duration())).cast()
+  ffi_sem_ver_range_greater_than(@ffi.js(version.to_duration()))
 }
 
 ///|
@@ -109,7 +107,7 @@ pub fn[D : @Effect.ToDuration] sem_ver_range_greater_than(
 pub fn[D : @Effect.ToDuration] sem_ver_range_greater_than_or_equal_to(
   version : D,
 ) -> SemVerRange {
-  ffi_sem_ver_range_greater_than_or_equal_to(@ffi.js(version.to_duration())).cast()
+  ffi_sem_ver_range_greater_than_or_equal_to(@ffi.js(version.to_duration()))
 }
 
 ///|
@@ -126,7 +124,7 @@ pub fn[D : @Effect.ToDuration] sem_ver_range_greater_than_or_equal_to(
 pub fn[D : @Effect.ToDuration] sem_ver_range_less_than(
   version : D,
 ) -> SemVerRange {
-  ffi_sem_ver_range_less_than(@ffi.js(version.to_duration())).cast()
+  ffi_sem_ver_range_less_than(@ffi.js(version.to_duration()))
 }
 
 ///|
@@ -143,7 +141,7 @@ pub fn[D : @Effect.ToDuration] sem_ver_range_less_than(
 pub fn[D : @Effect.ToDuration] sem_ver_range_less_than_or_equal_to(
   version : D,
 ) -> SemVerRange {
-  ffi_sem_ver_range_less_than_or_equal_to(@ffi.js(version.to_duration())).cast()
+  ffi_sem_ver_range_less_than_or_equal_to(@ffi.js(version.to_duration()))
 }
 
 ///|
@@ -160,7 +158,7 @@ pub fn[D : @Effect.ToDuration] sem_ver_range_less_than_or_equal_to(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVerRange#caret
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVerRange.ts#L398
 pub fn[D : @Effect.ToDuration] sem_ver_range_caret(version : D) -> SemVerRange {
-  ffi_sem_ver_range_caret(@ffi.js(version.to_duration())).cast()
+  ffi_sem_ver_range_caret(@ffi.js(version.to_duration()))
 }
 
 ///|
@@ -176,7 +174,7 @@ pub fn[D : @Effect.ToDuration] sem_ver_range_caret(version : D) -> SemVerRange {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVerRange#tilde
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVerRange.ts#L412
 pub fn[D : @Effect.ToDuration] sem_ver_range_tilde(version : D) -> SemVerRange {
-  ffi_sem_ver_range_tilde(@ffi.js(version.to_duration())).cast()
+  ffi_sem_ver_range_tilde(@ffi.js(version.to_duration()))
 }
 
 ///|
@@ -193,7 +191,7 @@ pub fn[D : @Effect.ToDuration] sem_ver_range_tilde(version : D) -> SemVerRange {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVerRange#between
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVerRange.ts#L427
 pub fn sem_ver_range_between(options : SemVerRangeOptions) -> SemVerRange {
-  ffi_sem_ver_range_between(@ffi.js(options)).cast()
+  ffi_sem_ver_range_between(options)
 }
 
 ///|
@@ -205,24 +203,24 @@ pub fn sem_ver_range_between(options : SemVerRangeOptions) -> SemVerRange {
 /// highest precedence, the first one is returned. Throws `SemVerError` when a
 /// version is an invalid `SemVer.Input`.
 ///
-/// **Example** (Selecting the newest compatible version)
-///
 /// - **Upstream**: `effect/SemVerRange.maxSatisfying`
 /// - **TS Signature**: `maxSatisfying(self: SemVerRange, versions: Iterable<Input>, options?: MatchOptions | undefined): Option<SemVer>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVerRange#maxSatisfying
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVerRange.ts#L769
-pub fn sem_ver_range_max_satisfying(
+pub fn SemVerRange::max_satisfying(
   self_ : SemVerRange,
-  versions : Iterable,
-  options? : MatchOptions,
+  versions : Array[@Effect.Duration],
+  include_prerelease? : Bool,
 ) -> SemVer? {
   let _jo0 = ffi_sem_ver_range_max_satisfying(
-    @ffi.js(self_),
-    @ffi.js(versions),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    self_,
+    FixedArray::from_array(versions.map(fn(x) { @ffi.js(x) })),
+    ffi_opts_sem_ver_range_options(
+      match include_prerelease {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
@@ -244,18 +242,20 @@ pub fn sem_ver_range_max_satisfying(
 /// - **TS Signature**: `minSatisfying(self: SemVerRange, versions: Iterable<Input>, options?: MatchOptions | undefined): Option<SemVer>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVerRange#minSatisfying
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVerRange.ts#L844
-pub fn sem_ver_range_min_satisfying(
+pub fn SemVerRange::min_satisfying(
   self_ : SemVerRange,
-  versions : Iterable,
-  options? : MatchOptions,
+  versions : Array[@Effect.Duration],
+  include_prerelease? : Bool,
 ) -> SemVer? {
   let _jo0 = ffi_sem_ver_range_min_satisfying(
-    @ffi.js(self_),
-    @ffi.js(versions),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    self_,
+    FixedArray::from_array(versions.map(fn(x) { @ffi.js(x) })),
+    ffi_opts_sem_ver_range_options_2(
+      match include_prerelease {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())

@@ -2,50 +2,50 @@
 
 ///|
 extern "js" fn ffi_svc_sqlite_client_backup(
-  self_ : @ffi.Js,
-  destination : @ffi.Js,
+  self_ : SqliteClient,
+  destination : String,
 ) -> @ffi.Js =
   #| (self_, destination) => self_.backup(destination)
 
 ///|
 extern "js" fn ffi_svc_sqlite_client_load_extension(
-  self_ : @ffi.Js,
-  path : @ffi.Js,
+  self_ : SqliteClient,
+  path : String,
 ) -> @ffi.Js =
   #| (self_, path) => self_.loadExtension(path)
 
 ///|
 extern "js" fn ffi_svc_sqlite_client_unsafe_(
-  self_ : @ffi.Js,
-  sql : @ffi.Js,
+  self_ : SqliteClient,
+  sql : String,
   params : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, sql, params) => self_.unsafe(sql, params)
 
 ///|
 extern "js" fn ffi_svc_sqlite_client_literal(
-  self_ : @ffi.Js,
-  sql : @ffi.Js,
+  self_ : SqliteClient,
+  sql : String,
 ) -> @ffi.Js =
   #| (self_, sql) => self_.literal(sql)
 
 ///|
 extern "js" fn ffi_svc_sqlite_client_in_(
-  self_ : @ffi.Js,
-  value : @ffi.Js,
+  self_ : SqliteClient,
+  value : FixedArray[@ffi.Js],
 ) -> @ffi.Js =
   #| (self_, value) => self_.in(value)
 
 ///|
 extern "js" fn ffi_svc_sqlite_client_insert(
-  self_ : @ffi.Js,
-  value : @ffi.Js,
+  self_ : SqliteClient,
+  value : SqliteClientInsertValue,
 ) -> @ffi.Js =
   #| (self_, value) => self_.insert(value)
 
 ///|
 extern "js" fn ffi_svc_sqlite_client_update(
-  self_ : @ffi.Js,
+  self_ : SqliteClient,
   value : @ffi.Js,
   omit : @ffi.Js,
 ) -> @ffi.Js =
@@ -53,29 +53,29 @@ extern "js" fn ffi_svc_sqlite_client_update(
 
 ///|
 extern "js" fn ffi_svc_sqlite_client_and_(
-  self_ : @ffi.Js,
-  clauses : @ffi.Js,
+  self_ : SqliteClient,
+  clauses : FixedArray[@ffi.Js],
 ) -> @ffi.Js =
   #| (self_, clauses) => self_.and(clauses)
 
 ///|
 extern "js" fn ffi_svc_sqlite_client_or_(
-  self_ : @ffi.Js,
-  clauses : @ffi.Js,
+  self_ : SqliteClient,
+  clauses : FixedArray[@ffi.Js],
 ) -> @ffi.Js =
   #| (self_, clauses) => self_.or(clauses)
 
 ///|
 extern "js" fn ffi_svc_sqlite_client_csv(
-  self_ : @ffi.Js,
-  values : @ffi.Js,
+  self_ : SqliteClient,
+  values : FixedArray[@ffi.Js],
 ) -> @ffi.Js =
   #| (self_, values) => self_.csv(values)
 
 ///|
 extern "js" fn ffi_svc_sqlite_client_join(
-  self_ : @ffi.Js,
-  literal : @ffi.Js,
+  self_ : SqliteClient,
+  literal : String,
   add_parens : @ffi.Js,
   fallback : @ffi.Js,
 ) -> @ffi.Js =
@@ -83,50 +83,50 @@ extern "js" fn ffi_svc_sqlite_client_join(
 
 ///|
 extern "js" fn ffi_svc_sqlite_client_on_dialect(
-  self_ : @ffi.Js,
-  options : @ffi.Js,
+  self_ : SqliteClient,
+  options : SqliteClientOnDialectOptions,
 ) -> @ffi.Js =
   #| (self_, options) => self_.onDialect(options)
 
 ///|
 extern "js" fn ffi_svc_sqlite_client_on_dialect_or_else(
-  self_ : @ffi.Js,
+  self_ : SqliteClient,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, options) => self_.onDialectOrElse(options)
 
 ///|
 extern "js" fn ffi_svc_sqlite_client_without_transforms(
-  self_ : @ffi.Js,
+  self_ : SqliteClient,
 ) -> @ffi.Js =
   #| (self_) => self_.withoutTransforms()
 
 ///|
 extern "js" fn ffi_svc_sqlite_client_with_transaction(
-  self_ : @ffi.Js,
+  self_ : SqliteClient,
   self_ : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, arg_self) => self_.withTransaction(arg_self)
 
 ///|
 extern "js" fn ffi_svc_sqlite_client_after_commit(
-  self_ : @ffi.Js,
+  self_ : SqliteClient,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, effect) => self_.afterCommit(effect)
 
 ///|
 extern "js" fn ffi_svc_sqlite_client_reactive(
-  self_ : @ffi.Js,
-  keys : @ffi.Js,
+  self_ : SqliteClient,
+  keys : SqliteClientReactiveKeys,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactive(keys, effect)
 
 ///|
 extern "js" fn ffi_svc_sqlite_client_reactive_mailbox(
-  self_ : @ffi.Js,
-  keys : @ffi.Js,
+  self_ : SqliteClient,
+  keys : SqliteClientReactiveMailboxKeys,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactiveMailbox(keys, effect)

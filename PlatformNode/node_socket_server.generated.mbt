@@ -60,8 +60,8 @@ pub fn IncomingMessage::set_timeout(
   callback? : IncomingMessageSetTimeoutCallback,
 ) -> IncomingMessage {
   ffi_svc_incoming_message_set_timeout(
-    @ffi.js(self),
-    @ffi.js(msecs),
+    self,
+    msecs,
     match callback {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -81,7 +81,7 @@ pub fn IncomingMessage::destroy(
   error? : PlatformNodeError,
 ) -> IncomingMessage {
   ffi_svc_incoming_message_destroy(
-    @ffi.js(self),
+    self,
     match error {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -96,16 +96,12 @@ pub fn IncomingMessage::destroy(
 /// - **TS Signature**: `addListener<E extends keyof IncomingMessageEventMap>(eventName: E, listener: (...args: IncomingMessageEventMap[E]) => void): IncomingMessage`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocketServer.ts
-pub fn IncomingMessage::add_listener(
+pub fn[T] IncomingMessage::add_listener(
   self : IncomingMessage,
-  event_name : @Schema.Unknown,
+  event_name : T,
   listener : IncomingMessageAddListenerListener,
 ) -> IncomingMessage {
-  ffi_svc_incoming_message_add_listener(
-    @ffi.js(self),
-    @ffi.js(event_name),
-    @ffi.js(listener),
-  ).cast()
+  ffi_svc_incoming_message_add_listener(self, @ffi.js(event_name), listener).cast()
 }
 
 ///|
@@ -115,13 +111,13 @@ pub fn IncomingMessage::add_listener(
 /// - **TS Signature**: `listenerCount<E extends keyof IncomingMessageEventMap>(eventName: E, listener?: ((...args: IncomingMessageEventMap[E]) => void) | undefined): number`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocketServer.ts
-pub fn IncomingMessage::listener_count(
+pub fn[T] IncomingMessage::listener_count(
   self : IncomingMessage,
-  event_name : @Schema.Unknown,
+  event_name : T,
   listener? : IncomingMessageListenerCountListener,
 ) -> Double {
   ffi_svc_incoming_message_listener_count(
-    @ffi.js(self),
+    self,
     @ffi.js(event_name),
     match listener {
       Some(_pv) => @ffi.js(_pv)
@@ -137,11 +133,11 @@ pub fn IncomingMessage::listener_count(
 /// - **TS Signature**: `listeners<E extends keyof IncomingMessageEventMap>(eventName: E): ((...args: IncomingMessageEventMap[E]) => void)[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocketServer.ts
-pub fn IncomingMessage::listeners(
+pub fn[T] IncomingMessage::listeners(
   self : IncomingMessage,
-  event_name : @Schema.Unknown,
+  event_name : T,
 ) -> IncomingMessageListenersOut {
-  ffi_svc_incoming_message_listeners(@ffi.js(self), @ffi.js(event_name)).cast()
+  ffi_svc_incoming_message_listeners(self, @ffi.js(event_name)).cast()
 }
 
 ///|
@@ -151,16 +147,12 @@ pub fn IncomingMessage::listeners(
 /// - **TS Signature**: `off<E extends keyof IncomingMessageEventMap>(eventName: E, listener: (...args: IncomingMessageEventMap[E]) => void): IncomingMessage`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocketServer.ts
-pub fn IncomingMessage::off(
+pub fn[T] IncomingMessage::off(
   self : IncomingMessage,
-  event_name : @Schema.Unknown,
+  event_name : T,
   listener : IncomingMessageOffListener,
 ) -> IncomingMessage {
-  ffi_svc_incoming_message_off(
-    @ffi.js(self),
-    @ffi.js(event_name),
-    @ffi.js(listener),
-  ).cast()
+  ffi_svc_incoming_message_off(self, @ffi.js(event_name), listener).cast()
 }
 
 ///|
@@ -170,16 +162,12 @@ pub fn IncomingMessage::off(
 /// - **TS Signature**: `on<E extends keyof IncomingMessageEventMap>(eventName: E, listener: (...args: IncomingMessageEventMap[E]) => void): IncomingMessage`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocketServer.ts
-pub fn IncomingMessage::on(
+pub fn[T] IncomingMessage::on(
   self : IncomingMessage,
-  event_name : @Schema.Unknown,
+  event_name : T,
   listener : IncomingMessageOnListener,
 ) -> IncomingMessage {
-  ffi_svc_incoming_message_on(
-    @ffi.js(self),
-    @ffi.js(event_name),
-    @ffi.js(listener),
-  ).cast()
+  ffi_svc_incoming_message_on(self, @ffi.js(event_name), listener).cast()
 }
 
 ///|
@@ -189,16 +177,12 @@ pub fn IncomingMessage::on(
 /// - **TS Signature**: `once<E extends keyof IncomingMessageEventMap>(eventName: E, listener: (...args: IncomingMessageEventMap[E]) => void): IncomingMessage`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocketServer.ts
-pub fn IncomingMessage::once(
+pub fn[T] IncomingMessage::once(
   self : IncomingMessage,
-  event_name : @Schema.Unknown,
+  event_name : T,
   listener : IncomingMessageOnceListener,
 ) -> IncomingMessage {
-  ffi_svc_incoming_message_once(
-    @ffi.js(self),
-    @ffi.js(event_name),
-    @ffi.js(listener),
-  ).cast()
+  ffi_svc_incoming_message_once(self, @ffi.js(event_name), listener).cast()
 }
 
 ///|
@@ -208,16 +192,12 @@ pub fn IncomingMessage::once(
 /// - **TS Signature**: `prependListener<E extends keyof IncomingMessageEventMap>(eventName: E, listener: (...args: IncomingMessageEventMap[E]) => void): IncomingMessage`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocketServer.ts
-pub fn IncomingMessage::prepend_listener(
+pub fn[T] IncomingMessage::prepend_listener(
   self : IncomingMessage,
-  event_name : @Schema.Unknown,
+  event_name : T,
   listener : IncomingMessagePrependListenerListener,
 ) -> IncomingMessage {
-  ffi_svc_incoming_message_prepend_listener(
-    @ffi.js(self),
-    @ffi.js(event_name),
-    @ffi.js(listener),
-  ).cast()
+  ffi_svc_incoming_message_prepend_listener(self, @ffi.js(event_name), listener).cast()
 }
 
 ///|
@@ -227,15 +207,15 @@ pub fn IncomingMessage::prepend_listener(
 /// - **TS Signature**: `prependOnceListener<E extends keyof IncomingMessageEventMap>(eventName: E, listener: (...args: IncomingMessageEventMap[E]) => void): IncomingMessage`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocketServer.ts
-pub fn IncomingMessage::prepend_once_listener(
+pub fn[T] IncomingMessage::prepend_once_listener(
   self : IncomingMessage,
-  event_name : @Schema.Unknown,
+  event_name : T,
   listener : IncomingMessagePrependOnceListenerListener,
 ) -> IncomingMessage {
   ffi_svc_incoming_message_prepend_once_listener(
-    @ffi.js(self),
+    self,
     @ffi.js(event_name),
-    @ffi.js(listener),
+    listener,
   ).cast()
 }
 
@@ -246,11 +226,11 @@ pub fn IncomingMessage::prepend_once_listener(
 /// - **TS Signature**: `rawListeners<E extends keyof IncomingMessageEventMap>(eventName: E): ((...args: IncomingMessageEventMap[E]) => void)[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocketServer.ts
-pub fn IncomingMessage::raw_listeners(
+pub fn[T] IncomingMessage::raw_listeners(
   self : IncomingMessage,
-  event_name : @Schema.Unknown,
+  event_name : T,
 ) -> IncomingMessageRawListenersOut {
-  ffi_svc_incoming_message_raw_listeners(@ffi.js(self), @ffi.js(event_name)).cast()
+  ffi_svc_incoming_message_raw_listeners(self, @ffi.js(event_name)).cast()
 }
 
 ///|
@@ -260,12 +240,12 @@ pub fn IncomingMessage::raw_listeners(
 /// - **TS Signature**: `removeAllListeners<E extends keyof IncomingMessageEventMap>(eventName?: E | undefined): IncomingMessage`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocketServer.ts
-pub fn IncomingMessage::remove_all_listeners(
+pub fn[T] IncomingMessage::remove_all_listeners(
   self : IncomingMessage,
-  event_name? : @Schema.Unknown,
+  event_name? : T,
 ) -> IncomingMessage {
   ffi_svc_incoming_message_remove_all_listeners(
-    @ffi.js(self),
+    self,
     match event_name {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -280,16 +260,12 @@ pub fn IncomingMessage::remove_all_listeners(
 /// - **TS Signature**: `removeListener<E extends keyof IncomingMessageEventMap>(eventName: E, listener: (...args: IncomingMessageEventMap[E]) => void): IncomingMessage`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocketServer.ts
-pub fn IncomingMessage::remove_listener(
+pub fn[T] IncomingMessage::remove_listener(
   self : IncomingMessage,
-  event_name : @Schema.Unknown,
+  event_name : T,
   listener : IncomingMessageRemoveListenerListener,
 ) -> IncomingMessage {
-  ffi_svc_incoming_message_remove_listener(
-    @ffi.js(self),
-    @ffi.js(event_name),
-    @ffi.js(listener),
-  ).cast()
+  ffi_svc_incoming_message_remove_listener(self, @ffi.js(event_name), listener).cast()
 }
 
 ///|
@@ -301,8 +277,8 @@ pub fn IncomingMessage::remove_listener(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocketServer.ts
 pub fn IncomingMessage::event_names(
   self : IncomingMessage,
-) -> IncomingMessageEventNamesOut {
-  ffi_svc_incoming_message_event_names(@ffi.js(self)).cast()
+) -> Array[IncomingMessageEventNamesOutItem] {
+  ffi_svc_incoming_message_event_names(self).cast()
 }
 
 ///|
@@ -313,7 +289,7 @@ pub fn IncomingMessage::event_names(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocketServer.ts
 pub fn IncomingMessage::get_max_listeners(self : IncomingMessage) -> Double {
-  ffi_svc_incoming_message_get_max_listeners(@ffi.js(self)).cast()
+  ffi_svc_incoming_message_get_max_listeners(self).cast()
 }
 
 ///|
@@ -327,7 +303,7 @@ pub fn IncomingMessage::set_max_listeners(
   self : IncomingMessage,
   n : Int32,
 ) -> IncomingMessage {
-  ffi_svc_incoming_message_set_max_listeners(@ffi.js(self), @ffi.js(n)).cast()
+  ffi_svc_incoming_message_set_max_listeners(self, n).cast()
 }
 
 ///|
@@ -335,18 +311,20 @@ pub fn IncomingMessage::set_max_listeners(
 /// - **TS Signature**: `pipe<T extends WritableStream>(destination: T, options?: PipeOptions | undefined): T`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocketServer.ts
-pub fn IncomingMessage::pipe(
+pub fn[T] IncomingMessage::pipe(
   self : IncomingMessage,
-  destination : @Schema.Unknown,
-  options? : PipeOptions,
-) -> @Schema.Unknown {
+  destination : T,
+  end? : Bool,
+) -> T {
   ffi_svc_incoming_message_pipe(
-    @ffi.js(self),
+    self,
     @ffi.js(destination),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_incoming_message_pipe_options(
+      match end {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   ).cast()
 }
 
@@ -356,7 +334,7 @@ pub fn IncomingMessage::pipe(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocketServer.ts
 pub fn IncomingMessage::read(self : IncomingMessage, size : Int32) -> Unit {
-  ignore(ffi_svc_incoming_message_read(@ffi.js(self), @ffi.js(size)))
+  ignore(ffi_svc_incoming_message_read(self, size))
 }
 
 ///|
@@ -370,7 +348,7 @@ pub fn IncomingMessage::set_encoding(
   self : IncomingMessage,
   encoding : BufferEncoding,
 ) -> IncomingMessage {
-  ffi_svc_incoming_message_set_encoding(@ffi.js(self), @ffi.js(encoding)).cast()
+  ffi_svc_incoming_message_set_encoding(self, encoding).cast()
 }
 
 ///|
@@ -381,7 +359,7 @@ pub fn IncomingMessage::set_encoding(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocketServer.ts
 pub fn IncomingMessage::pause(self : IncomingMessage) -> IncomingMessage {
-  ffi_svc_incoming_message_pause(@ffi.js(self)).cast()
+  ffi_svc_incoming_message_pause(self).cast()
 }
 
 ///|
@@ -392,7 +370,7 @@ pub fn IncomingMessage::pause(self : IncomingMessage) -> IncomingMessage {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocketServer.ts
 pub fn IncomingMessage::resume_(self : IncomingMessage) -> IncomingMessage {
-  ffi_svc_incoming_message_resume_(@ffi.js(self)).cast()
+  ffi_svc_incoming_message_resume_(self).cast()
 }
 
 ///|
@@ -403,7 +381,7 @@ pub fn IncomingMessage::resume_(self : IncomingMessage) -> IncomingMessage {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocketServer.ts
 pub fn IncomingMessage::is_paused(self : IncomingMessage) -> Bool {
-  ffi_svc_incoming_message_is_paused(@ffi.js(self)).cast()
+  ffi_svc_incoming_message_is_paused(self).cast()
 }
 
 ///|
@@ -418,7 +396,7 @@ pub fn IncomingMessage::unpipe(
   destination? : WritableStream,
 ) -> IncomingMessage {
   ffi_svc_incoming_message_unpipe(
-    @ffi.js(self),
+    self,
     match destination {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -440,7 +418,7 @@ pub fn IncomingMessage::unshift(
 ) -> Unit {
   ignore(
     ffi_svc_incoming_message_unshift(
-      @ffi.js(self),
+      self,
       @ffi.js(chunk),
       match encoding {
         Some(_pv) => @ffi.js(_pv)
@@ -461,7 +439,7 @@ pub fn IncomingMessage::wrap(
   self : IncomingMessage,
   stream : ReadableStream,
 ) -> IncomingMessage {
-  ffi_svc_incoming_message_wrap(@ffi.js(self), @ffi.js(stream)).cast()
+  ffi_svc_incoming_message_wrap(self, stream).cast()
 }
 
 ///|
@@ -475,7 +453,7 @@ pub fn IncomingMessage::push(
   encoding? : BufferEncoding,
 ) -> Bool {
   ffi_svc_incoming_message_push(
-    @ffi.js(self),
+    self,
     @ffi.js(chunk),
     match encoding {
       Some(_pv) => @ffi.js(_pv)
@@ -497,8 +475,8 @@ pub fn IncomingMessage::compose(
   options? : Abortable,
 ) -> Duplex {
   ffi_svc_incoming_message_compose(
-    @ffi.js(self),
-    @ffi.js(stream),
+    self,
+    stream,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -515,14 +493,16 @@ pub fn IncomingMessage::compose(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocketServer.ts
 pub fn IncomingMessage::iterator(
   self : IncomingMessage,
-  options? : ReadableIteratorOptions,
+  destroy_on_return? : Bool,
 ) -> AsyncIterator {
   ffi_svc_incoming_message_iterator(
-    @ffi.js(self),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    self,
+    ffi_opts_incoming_message_iterator_options(
+      match destroy_on_return {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   ).cast()
 }
 
@@ -536,18 +516,25 @@ pub fn IncomingMessage::iterator(
 pub fn IncomingMessage::map(
   self : IncomingMessage,
   fn_? : IncomingMessageMapFn,
-  options? : ReadableOperatorOptions,
+  concurrency? : Int32,
+  high_water_mark? : Int32,
 ) -> Readable {
   ffi_svc_incoming_message_map(
-    @ffi.js(self),
+    self,
     match fn_ {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_incoming_message_map_options(
+      match concurrency {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match high_water_mark {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   ).cast()
 }
 
@@ -561,18 +548,25 @@ pub fn IncomingMessage::map(
 pub fn IncomingMessage::filter(
   self : IncomingMessage,
   fn_? : IncomingMessageFilterFn,
-  options? : ReadableOperatorOptions,
+  concurrency? : Int32,
+  high_water_mark? : Int32,
 ) -> Readable {
   ffi_svc_incoming_message_filter(
-    @ffi.js(self),
+    self,
     match fn_ {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_incoming_message_filter_options(
+      match concurrency {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match high_water_mark {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   ).cast()
 }
 
@@ -586,18 +580,20 @@ pub fn IncomingMessage::filter(
 pub fn IncomingMessage::for_each(
   self : IncomingMessage,
   fn_? : IncomingMessageForEachFn,
-  options? : IncomingMessageForEachOptions,
+  concurrency? : Int32,
 ) -> IncomingMessageForEachOut {
   ffi_svc_incoming_message_for_each(
-    @ffi.js(self),
+    self,
     match fn_ {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_incoming_message_for_each_options(
+      match concurrency {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   ).cast()
 }
 
@@ -613,7 +609,7 @@ pub fn IncomingMessage::to_array(
   options? : Abortable,
 ) -> IncomingMessageToArrayOut {
   ffi_svc_incoming_message_to_array(
-    @ffi.js(self),
+    self,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -631,18 +627,20 @@ pub fn IncomingMessage::to_array(
 pub fn IncomingMessage::some(
   self : IncomingMessage,
   fn_? : IncomingMessageSomeFn,
-  options? : IncomingMessageSomeOptions,
+  concurrency? : Int32,
 ) -> IncomingMessageSomeOut {
   ffi_svc_incoming_message_some(
-    @ffi.js(self),
+    self,
     match fn_ {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_incoming_message_some_options(
+      match concurrency {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   ).cast()
 }
 
@@ -656,18 +654,20 @@ pub fn IncomingMessage::some(
 pub fn IncomingMessage::find(
   self : IncomingMessage,
   fn_? : IncomingMessageFindFn,
-  options? : IncomingMessageFindOptions,
+  concurrency? : Int32,
 ) -> IncomingMessageFindOut {
   ffi_svc_incoming_message_find(
-    @ffi.js(self),
+    self,
     match fn_ {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_incoming_message_find_options(
+      match concurrency {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   ).cast()
 }
 
@@ -681,18 +681,20 @@ pub fn IncomingMessage::find(
 pub fn IncomingMessage::every(
   self : IncomingMessage,
   fn_? : IncomingMessageEveryFn,
-  options? : IncomingMessageEveryOptions,
+  concurrency? : Int32,
 ) -> IncomingMessageEveryOut {
   ffi_svc_incoming_message_every(
-    @ffi.js(self),
+    self,
     match fn_ {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_incoming_message_every_options(
+      match concurrency {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   ).cast()
 }
 
@@ -706,18 +708,20 @@ pub fn IncomingMessage::every(
 pub fn IncomingMessage::flat_map(
   self : IncomingMessage,
   fn_? : IncomingMessageFlatMapFn,
-  options? : IncomingMessageFlatMapOptions,
+  concurrency? : Int32,
 ) -> Readable {
   ffi_svc_incoming_message_flat_map(
-    @ffi.js(self),
+    self,
     match fn_ {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_incoming_message_flat_map_options(
+      match concurrency {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   ).cast()
 }
 
@@ -734,8 +738,8 @@ pub fn IncomingMessage::drop(
   options? : Abortable,
 ) -> Readable {
   ffi_svc_incoming_message_drop(
-    @ffi.js(self),
-    @ffi.js(limit),
+    self,
+    limit,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -756,8 +760,8 @@ pub fn IncomingMessage::take(
   options? : Abortable,
 ) -> Readable {
   ffi_svc_incoming_message_take(
-    @ffi.js(self),
-    @ffi.js(limit),
+    self,
+    limit,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -777,7 +781,7 @@ pub fn IncomingMessage::reduce(
   fn_? : IncomingMessageReduceFn,
 ) -> IncomingMessageReduceOut {
   ffi_svc_incoming_message_reduce(
-    @ffi.js(self),
+    self,
     match fn_ {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -786,40 +790,40 @@ pub fn IncomingMessage::reduce(
 }
 
 ///|
-/// - **Upstream**: `@effect/platform-node/NodeSocketServer.IncomingMessage.__@asyncIterator@281474976787226`
-/// - **TS Signature**: `__@asyncIterator@281474976787226(): AsyncIterator<any, undefined, any>`
+/// - **Upstream**: `@effect/platform-node/NodeSocketServer.IncomingMessage.__@asyncIterator@281474976787107`
+/// - **TS Signature**: `__@asyncIterator@281474976787107(): AsyncIterator<any, undefined, any>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocketServer.ts
-pub fn IncomingMessage::async_iterator_281474976787226(
+pub fn IncomingMessage::async_iterator_281474976787107(
   self : IncomingMessage,
 ) -> AsyncIterator {
-  ffi_svc_incoming_message_async_iterator_281474976787226(@ffi.js(self)).cast()
+  ffi_svc_incoming_message_async_iterator_281474976787107(self).cast()
 }
 
 ///|
 /// When the `--experimental-stream-iter` flag is enabled, `Readable` streams
 ///
-/// - **Upstream**: `@effect/platform-node/NodeSocketServer.IncomingMessage.__@toAsyncStreamable@281474979404566`
-/// - **TS Signature**: `__@toAsyncStreamable@281474979404566(): ByteReadableStream`
+/// - **Upstream**: `@effect/platform-node/NodeSocketServer.IncomingMessage.__@toAsyncStreamable@281474979392991`
+/// - **TS Signature**: `__@toAsyncStreamable@281474979392991(): ByteReadableStream`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocketServer.ts
-pub fn IncomingMessage::to_async_streamable_281474979404566(
+pub fn IncomingMessage::to_async_streamable_281474979392991(
   self : IncomingMessage,
 ) -> ByteReadableStream {
-  ffi_svc_incoming_message_to_async_streamable_281474979404566(@ffi.js(self)).cast()
+  ffi_svc_incoming_message_to_async_streamable_281474979392991(self).cast()
 }
 
 ///|
 /// Calls `readable.destroy()` with an `AbortError` and returns
 ///
-/// - **Upstream**: `@effect/platform-node/NodeSocketServer.IncomingMessage.__@asyncDispose@281474976727354`
-/// - **TS Signature**: `__@asyncDispose@281474976727354(): Promise<void>`
+/// - **Upstream**: `@effect/platform-node/NodeSocketServer.IncomingMessage.__@asyncDispose@281474976727472`
+/// - **TS Signature**: `__@asyncDispose@281474976727472(): Promise<void>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSocketServer#IncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSocketServer.ts
-pub fn IncomingMessage::async_dispose_281474976727354(
+pub fn IncomingMessage::async_dispose_281474976727472(
   self : IncomingMessage,
-) -> IncomingMessageAsyncDispose281474976727354Out {
-  ffi_svc_incoming_message_async_dispose_281474976727354(@ffi.js(self)).cast()
+) -> IncomingMessageAsyncDispose281474976727472Out {
+  ffi_svc_incoming_message_async_dispose_281474976727472(self).cast()
 }
 
 ///|

@@ -3,8 +3,6 @@
 ///|
 /// Creates a new TxReentrantLock.
 ///
-/// **Example** (Creating a reentrant lock)
-///
 /// - **Upstream**: `effect/TxReentrantLock.make`
 /// - **TS Signature**: `make(): Effect<TxReentrantLock, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#make
@@ -18,16 +16,14 @@ pub fn[E, R] tx_reentrant_lock_make() -> @Effect.Effect[TxReentrantLock, E, R] {
 /// If the current fiber already holds the write lock, the read lock is granted (reentrancy).
 /// Returns the current number of read locks held by this fiber.
 ///
-/// **Example** (Acquiring a read lock)
-///
 /// - **Upstream**: `effect/TxReentrantLock.acquireRead`
 /// - **TS Signature**: `acquireRead(self: TxReentrantLock): Effect<number, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#acquireRead
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L152
-pub fn[E, R] tx_reentrant_lock_acquire_read(
+pub fn[E, R] TxReentrantLock::acquire_read(
   self_ : TxReentrantLock,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_acquire_read(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_acquire_read(self_))
 }
 
 ///|
@@ -48,10 +44,10 @@ pub fn[E, R] tx_reentrant_lock_acquire_read(
 /// - **TS Signature**: `acquireWrite(self: TxReentrantLock): Effect<number, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#acquireWrite
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L209
-pub fn[E, R] tx_reentrant_lock_acquire_write(
+pub fn[E, R] TxReentrantLock::acquire_write(
   self_ : TxReentrantLock,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_acquire_write(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_acquire_write(self_))
 }
 
 ///|
@@ -69,10 +65,10 @@ pub fn[E, R] tx_reentrant_lock_acquire_write(
 /// - **TS Signature**: `releaseRead(self: TxReentrantLock): Effect<number, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#releaseRead
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L306
-pub fn[E, R] tx_reentrant_lock_release_read(
+pub fn[E, R] TxReentrantLock::release_read(
   self_ : TxReentrantLock,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_release_read(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_release_read(self_))
 }
 
 ///|
@@ -90,64 +86,58 @@ pub fn[E, R] tx_reentrant_lock_release_read(
 /// - **TS Signature**: `releaseWrite(self: TxReentrantLock): Effect<number, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#releaseWrite
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L367
-pub fn[E, R] tx_reentrant_lock_release_write(
+pub fn[E, R] TxReentrantLock::release_write(
   self_ : TxReentrantLock,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_release_write(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_release_write(self_))
 }
 
 ///|
 /// Acquires a read lock for the duration of the scope.
 /// The lock is automatically released when the scope closes.
 ///
-/// **Example** (Holding a scoped read lock)
-///
 /// - **Upstream**: `effect/TxReentrantLock.readLock`
 /// - **TS Signature**: `readLock(self: TxReentrantLock): Effect<number, never, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#readLock
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L400
-pub fn[E, R : @Effect.HasScope] tx_reentrant_lock_read_lock(
+pub fn[E, R : @Effect.HasScope] TxReentrantLock::read_lock(
   self_ : TxReentrantLock,
 ) -> @Effect.Effect[Double, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_read_lock(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_read_lock(self_))
 }
 
 ///|
 /// Acquires a write lock for the duration of the scope.
 /// The lock is automatically released when the scope closes.
 ///
-/// **Example** (Holding a scoped write lock)
-///
 /// - **Upstream**: `effect/TxReentrantLock.writeLock`
 /// - **TS Signature**: `writeLock(self: TxReentrantLock): Effect<number, never, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#writeLock
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L439
-pub fn[E, R : @Effect.HasScope] tx_reentrant_lock_write_lock(
+pub fn[E, R : @Effect.HasScope] TxReentrantLock::write_lock(
   self_ : TxReentrantLock,
 ) -> @Effect.Effect[Double, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_write_lock(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_write_lock(self_))
 }
 
 ///|
 /// Runs the provided effect while holding a read lock. The lock is automatically
 /// released after the effect completes, fails, or is interrupted.
 ///
-/// **Example** (Running an effect with a read lock)
-///
 /// - **Upstream**: `effect/TxReentrantLock.withReadLock`
 /// - **TS Signature**: `withReadLock<A, E, R>(self: TxReentrantLock, effect: Effect<A, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#withReadLock
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L486
-pub fn[E, R] tx_reentrant_lock_with_read_lock(
+pub fn[A, E, R] TxReentrantLock::with_read_lock(
   self_ : TxReentrantLock,
-  effect : StateEffect,
-) -> @Effect.Effect[TxReentrantLockWithReadLockResult, E, R] {
+  effect : @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_reentrant_lock_with_read_lock(@ffi.js(self_), @ffi.js(effect)),
+    ffi_tx_reentrant_lock_with_read_lock(self_, @ffi.js(effect)),
   )
 }
 
@@ -155,18 +145,16 @@ pub fn[E, R] tx_reentrant_lock_with_read_lock(
 /// Runs the provided effect while holding a write lock. The lock is automatically
 /// released after the effect completes, fails, or is interrupted.
 ///
-/// **Example** (Running an effect with a write lock)
-///
 /// - **Upstream**: `effect/TxReentrantLock.withWriteLock`
 /// - **TS Signature**: `withWriteLock<A, E, R>(self: TxReentrantLock, effect: Effect<A, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#withWriteLock
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L567
-pub fn[E, R] tx_reentrant_lock_with_write_lock(
+pub fn[A, E, R] TxReentrantLock::with_write_lock(
   self_ : TxReentrantLock,
-  effect : StateEffect,
-) -> @Effect.Effect[TxReentrantLockWithWriteLockResult, E, R] {
+  effect : @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_reentrant_lock_with_write_lock(@ffi.js(self_), @ffi.js(effect)),
+    ffi_tx_reentrant_lock_with_write_lock(self_, @ffi.js(effect)),
   )
 }
 
@@ -178,105 +166,91 @@ pub fn[E, R] tx_reentrant_lock_with_write_lock(
 /// Use when you need to run an effect with exclusive write access through a
 /// `TxReentrantLock` and prefer the concise lock helper.
 ///
-/// **Example** (Running an effect with exclusive access)
-///
 /// - **Upstream**: `effect/TxReentrantLock.withLock`
 /// - **TS Signature**: `withLock<A, E, R>(self: TxReentrantLock, effect: Effect<A, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#withLock
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L652
-pub fn[E, R] tx_reentrant_lock_with_lock(
+pub fn[A, E, R] TxReentrantLock::with_lock(
   self_ : TxReentrantLock,
-  effect : StateEffect,
-) -> @Effect.Effect[TxReentrantLockWithLockResult, E, R] {
+  effect : @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_reentrant_lock_with_lock(@ffi.js(self_), @ffi.js(effect)),
+    ffi_tx_reentrant_lock_with_lock(self_, @ffi.js(effect)),
   )
 }
 
 ///|
 /// Returns the total number of read locks held across all fibers.
 ///
-/// **Example** (Counting read locks)
-///
 /// - **Upstream**: `effect/TxReentrantLock.readLocks`
 /// - **TS Signature**: `readLocks(self: TxReentrantLock): Effect<number, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#readLocks
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L740
-pub fn[E, R] tx_reentrant_lock_read_locks(
+pub fn[E, R] TxReentrantLock::read_locks(
   self_ : TxReentrantLock,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_read_locks(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_read_locks(self_))
 }
 
 ///|
 /// Returns the number of write locks held (0 or the reentrant count).
 ///
-/// **Example** (Counting write locks)
-///
 /// - **Upstream**: `effect/TxReentrantLock.writeLocks`
 /// - **TS Signature**: `writeLocks(self: TxReentrantLock): Effect<number, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#writeLocks
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L770
-pub fn[E, R] tx_reentrant_lock_write_locks(
+pub fn[E, R] TxReentrantLock::write_locks(
   self_ : TxReentrantLock,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_write_locks(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_write_locks(self_))
 }
 
 ///|
 /// Checks whether the lock is held by any fiber (read or write).
 ///
-/// **Example** (Checking whether a lock is held)
-///
 /// - **Upstream**: `effect/TxReentrantLock.locked`
 /// - **TS Signature**: `locked(self: TxReentrantLock): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#locked
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L796
-pub fn[E, R] tx_reentrant_lock_locked(
+pub fn[E, R] TxReentrantLock::locked(
   self_ : TxReentrantLock,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_locked(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_locked(self_))
 }
 
 ///|
 /// Checks whether any fiber holds a read lock.
 ///
-/// **Example** (Checking whether a read lock is held)
-///
 /// - **Upstream**: `effect/TxReentrantLock.readLocked`
 /// - **TS Signature**: `readLocked(self: TxReentrantLock): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#readLocked
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L822
-pub fn[E, R] tx_reentrant_lock_read_locked(
+pub fn[E, R] TxReentrantLock::read_locked(
   self_ : TxReentrantLock,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_read_locked(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_read_locked(self_))
 }
 
 ///|
 /// Checks whether any fiber holds a write lock.
 ///
-/// **Example** (Checking whether a write lock is held)
-///
 /// - **Upstream**: `effect/TxReentrantLock.writeLocked`
 /// - **TS Signature**: `writeLocked(self: TxReentrantLock): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#writeLocked
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L848
-pub fn[E, R] tx_reentrant_lock_write_locked(
+pub fn[E, R] TxReentrantLock::write_locked(
   self_ : TxReentrantLock,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_write_locked(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_reentrant_lock_write_locked(self_))
 }
 
 ///|
 /// Checks whether the given value is a TxReentrantLock.
-///
-/// **Example** (Checking for TxReentrantLock values)
 ///
 /// - **Upstream**: `effect/TxReentrantLock.isTxReentrantLock`
 /// - **TS Signature**: `isTxReentrantLock(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxReentrantLock#isTxReentrantLock
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxReentrantLock.ts#L875
 pub fn tx_reentrant_lock_is_tx_reentrant_lock(u : TxReentrantLockU) -> Bool {
-  ffi_tx_reentrant_lock_is_tx_reentrant_lock(@ffi.js(u)).cast()
+  ffi_tx_reentrant_lock_is_tx_reentrant_lock(u)
 }

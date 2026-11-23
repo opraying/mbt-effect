@@ -33,11 +33,6 @@ pub type Dequeue
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
 #external
-pub type LayerSqlOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Persistence`.
-#external
 pub type LazyArg
 
 ///|
@@ -54,11 +49,6 @@ pub type Outcome
 /// - **Extension**: Generated opaque handle for `Persistence`.
 #external
 pub type PersistedCache
-
-///|
-/// - **Extension**: Generated opaque handle for `Persistence`.
-#external
-pub type PersistedCacheLookup
 
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
@@ -113,6 +103,11 @@ pub type PersistedQueueStoreTakeResult
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
 #external
+pub type PersistenceError
+
+///|
+/// - **Extension**: Generated opaque handle for `Persistence`.
+#external
 pub type RateLimiterMakeStoreRedisResult
 
 ///|
@@ -148,7 +143,7 @@ pub type RedisEvalOut
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
 #external
-pub type RedisF
+pub type RedisFItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
@@ -168,4 +163,9 @@ pub type Script
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
 #external
-pub type UserDirectoriesOptions
+pub type Storage
+
+///|
+/// - **Extension**: Generated opaque handle for `Persistence`.
+#external
+pub type Success

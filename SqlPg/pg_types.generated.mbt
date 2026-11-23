@@ -90,21 +90,19 @@ pub fn[E, R] pg_types_unregister(oid : Int32) -> @Effect.Effect[Unit, E, R] {
 /// and its type OID. A binary layout with no NUL bytes still decodes as
 /// garbled text, so register a codec for binary user-defined types.
 ///
-/// **Example** (Updating the reader after `RowDescription`)
-///
 /// - **Upstream**: `@effect/sql-pg/PgTypes.makeFieldReader`
 /// - **TS Signature**: `makeFieldReader(columns: readonly Column[], registry?: Registry | undefined): Result<FieldReader<unknown>, CodecError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#makeFieldReader
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L1807
 pub fn[E, R] pg_types_make_field_reader(
-  columns : PgTypesColumns,
+  columns : Array[Column],
   registry? : Registry,
 ) -> @Effect.Effect[Result[FieldReader, CodecError], E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(
       @ffi.ffi_promise(fn() {
         ffi_pg_types_make_field_reader_run(
-          @ffi.js(columns),
+          FixedArray::from_array(columns.map(fn(x) { @ffi.js(x) })),
           match registry {
             Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
@@ -243,7 +241,7 @@ pub fn[E, R] pg_types_is_parameter(
 pub fn[E, R] pg_types_encode_parameter(
   parameter : Parameter,
   registry? : Registry,
-) -> @Effect.Effect[Result[Bytes, CodecError], E, R] {
+) -> @Effect.Effect[Result[PgTypesEncodeParameterOutOk, CodecError], E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(
       @ffi.ffi_promise(fn() {
@@ -256,7 +254,7 @@ pub fn[E, R] pg_types_encode_parameter(
         )
       }),
       fn(_ev) {
-        let _ec : Result[Bytes, CodecError] = {
+        let _ec : Result[PgTypesEncodeParameterOutOk, CodecError] = {
           let _jr0 = _ev
           if @ffi.ffi_result_is_ok(_jr0) {
             Ok(@ffi.ffi_result_ok(_jr0).cast())
@@ -515,7 +513,9 @@ pub fn[E, R] pg_types_name(
 /// - **TS Signature**: `bytea(value: Uint8Array<ArrayBufferLike> | null): Parameter`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgTypes#bytea
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgTypes.ts#L2119
-pub fn[E, R] pg_types_bytea(value : Bytes) -> @Effect.Effect[Parameter, E, R] {
+pub fn[E, R] pg_types_bytea(
+  value : PgTypesValue,
+) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() { ffi_pg_types_bytea_run(@ffi.js(value)) }),
   )

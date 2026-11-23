@@ -19,16 +19,18 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/SqlMessageStorage#makeEncoded
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/SqlMessageStorage.ts#L81
 pub fn[E, R : @Sql.HasSqlClient] sql_message_storage_make_encoded(
-  options? : SqlMessageStorageOptions,
+  prefix? : String,
 ) -> @Effect.Effect[Encoded, E, R] {
   let _cap_sql_client : (R) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
   @Effect.unsafe_from_js(
     ffi_sql_message_storage_make_encoded(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_sql_message_storage_options(
+        match prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -52,16 +54,18 @@ pub fn[E, R : @Sql.HasSqlClient] sql_message_storage_make_encoded(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/SqlMessageStorage#makeEncodedStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/SqlMessageStorage.ts#L116
 pub fn[E, R : @Sql.HasSqlClient] sql_message_storage_make_encoded_storage(
-  options? : SqlMessageStorageOptions,
+  prefix? : String,
 ) -> @Effect.Effect[Encoded, E, R] {
   let _cap_sql_client : (R) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
   @Effect.unsafe_from_js(
     ffi_sql_message_storage_make_encoded_storage(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_sql_message_storage_options_2(
+        match prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -75,16 +79,18 @@ pub fn[E, R : @Sql.HasSqlClient] sql_message_storage_make_encoded_storage(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/SqlMessageStorage#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/SqlMessageStorage.ts#L1020
 pub fn[E, R : @Sql.HasSqlClient] sql_message_storage_make(
-  options? : SqlMessageStorageOptions,
+  prefix? : String,
 ) -> @Effect.Effect[SqlMessageStorageMakeResult, E, R] {
   let _cap_sql_client : (R) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
   @Effect.unsafe_from_js(
     ffi_sql_message_storage_make(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_sql_message_storage_options_3(
+        match prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -102,14 +108,16 @@ pub fn[E, R : @Sql.HasSqlClient] sql_message_storage_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/SqlMessageStorage#migrations
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/SqlMessageStorage.ts#L1040
 pub fn[E, R] sql_message_storage_migrations(
-  options? : SqlMessageStorageOptions,
-) -> @Effect.Effect[SqlMessageStorageMigrationsResult, E, R] {
+  prefix? : String,
+) -> @Effect.Effect[Array[ResolvedMigration], E, R] {
   @Effect.unsafe_from_js(
     ffi_sql_message_storage_migrations(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_sql_message_storage_options_4(
+        match prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -131,16 +139,18 @@ pub fn[E, R] sql_message_storage_migrations(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/SqlMessageStorage#layerMigrations
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/SqlMessageStorage.ts#L1408
 pub fn[E, RIn : @Sql.HasSqlClient] sql_message_storage_layer_migrations(
-  options? : SqlMessageStorageOptions,
+  prefix? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_sql_client : (RIn) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
   @Effect.unsafe_layer_from_js(
     ffi_sql_message_storage_layer_migrations(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_sql_message_storage_options_5(
+        match prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -158,16 +168,18 @@ pub fn[E, RIn : @Sql.HasSqlClient] sql_message_storage_layer_migrations(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/SqlMessageStorage#layerStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/SqlMessageStorage.ts#L1424
 pub fn[E, RIn : @Sql.HasSqlClient] sql_message_storage_layer_storage(
-  options? : SqlMessageStorageOptions,
+  prefix? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_sql_client : (RIn) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
   @Effect.unsafe_layer_from_js(
     ffi_sql_message_storage_layer_storage(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_sql_message_storage_options_6(
+        match prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -186,16 +198,18 @@ pub fn[E, RIn : @Sql.HasSqlClient] sql_message_storage_layer_storage(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/SqlMessageStorage#layerWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/SqlMessageStorage.ts#L1447
 pub fn[E, RIn : @Sql.HasSqlClient] sql_message_storage_layer_with(
-  options? : SqlMessageStorageOptions,
+  prefix? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_sql_client : (RIn) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
   @Effect.unsafe_layer_from_js(
     ffi_sql_message_storage_layer_with(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_sql_message_storage_options_7(
+        match prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

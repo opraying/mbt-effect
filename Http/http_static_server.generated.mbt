@@ -3,15 +3,17 @@
 ///|
 /// Creates an `HttpApp` that serves files from a directory.
 ///
-/// **Example** (Serving files from a directory)
-///
 /// - **Upstream**: `effect/http/HttpStaticServer.make`
 /// - **TS Signature**: `make(options?: { readonly root: string; readonly index?: string | undefined; readonly spa?: boolean | undefined; readonly cacheControl?: string | undefined; readonly mimeTypes?: Record<string, string> | undefined; }): Effect<Effect<HttpServerResponse, HttpServerError, HttpServerRequest>, PlatformError, FileSystem | HttpPlatform | Path>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpStaticServer#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpStaticServer.ts#L75
 pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] static_server_make(
   options? : HttpStaticServerOptions,
-) -> @Effect.Effect[HttpEffect, E, R] {
+) -> @Effect.Effect[
+  @Effect.Effect[HttpServerResponse, HttpServerError, HttpServerRequest],
+  E,
+  R,
+] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   let _cap_path : (R) -> @Effect.Provided[@Path.Path] = @Path.HasPath::path_cap
@@ -28,8 +30,6 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] static_server_make(
 
 ///|
 /// Creates a layer that mounts static files on an `HttpRouter`.
-///
-/// **Example** (Mounting static files on a router)
 ///
 /// - **Upstream**: `effect/http/HttpStaticServer.layer`
 /// - **TS Signature**: `layer(options?: { readonly root: string; readonly index?: string | undefined; readonly spa?: boolean | undefined; readonly cacheControl?: string | undefined; readonly mimeTypes?: Record<string, string> | undefined; readonly prefix?: string | undefined; }): Layer<never, PlatformError, FileSystem | HttpPlatform | HttpRouter | Path>`

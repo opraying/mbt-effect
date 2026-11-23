@@ -60,7 +60,7 @@ pub fn[E, R : HasCurrentScheduledTime] current_scheduled_time() -> @Effect.Effec
 pub fn CurrentScheduledTime::pipe(
   self : CurrentScheduledTime,
 ) -> @Schema.Unknown {
-  ffi_svc_current_scheduled_time_pipe(@ffi.js(self)).cast()
+  ffi_svc_current_scheduled_time_pipe(self).cast()
 }
 
 ///|
@@ -69,7 +69,7 @@ pub fn CurrentScheduledTime::pipe(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterCron#CurrentScheduledTime
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterCron.ts#L49
 pub fn CurrentScheduledTime::to_string(self : CurrentScheduledTime) -> String {
-  ffi_svc_current_scheduled_time_to_string(@ffi.js(self)).cast()
+  ffi_svc_current_scheduled_time_to_string(self).cast()
 }
 
 ///|
@@ -80,20 +80,18 @@ pub fn CurrentScheduledTime::to_string(self : CurrentScheduledTime) -> String {
 pub fn CurrentScheduledTime::to_json(
   self : CurrentScheduledTime,
 ) -> @Schema.Unknown {
-  ffi_svc_current_scheduled_time_to_json(@ffi.js(self)).cast()
+  ffi_svc_current_scheduled_time_to_json(self).cast()
 }
 
 ///|
-/// - **Upstream**: `effect/cluster/ClusterCron.CurrentScheduledTime.__@NodeInspectSymbol@281474976710704`
-/// - **TS Signature**: `__@NodeInspectSymbol@281474976710704(): unknown`
+/// - **Upstream**: `effect/cluster/ClusterCron.CurrentScheduledTime.__@NodeInspectSymbol@281474976710706`
+/// - **TS Signature**: `__@NodeInspectSymbol@281474976710706(): unknown`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterCron#CurrentScheduledTime
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterCron.ts#L49
-pub fn CurrentScheduledTime::node_inspect_symbol_281474976710704(
+pub fn CurrentScheduledTime::node_inspect_symbol_281474976710706(
   self : CurrentScheduledTime,
 ) -> @Schema.Unknown {
-  ffi_svc_current_scheduled_time_node_inspect_symbol_281474976710704(
-    @ffi.js(self),
-  ).cast()
+  ffi_svc_current_scheduled_time_node_inspect_symbol_281474976710706(self).cast()
 }
 
 ///|

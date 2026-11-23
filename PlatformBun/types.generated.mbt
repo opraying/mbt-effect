@@ -72,12 +72,12 @@ pub type BunRedisUseF
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type BunRequest
+pub type BunRedisUseFRet
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type BunRuntimeOptions
+pub type BunRequest
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
@@ -122,6 +122,11 @@ pub type BunStreamOptions
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
+pub type BunStreamReadableRet
+
+///|
+/// - **Extension**: Generated opaque handle for `PlatformBun`.
+#external
 pub type BunTerminalShouldQuit
 
 ///|
@@ -152,6 +157,11 @@ pub type DatagramSocket
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
+pub type DatagramSocketError
+
+///|
+/// - **Extension**: Generated opaque handle for `PlatformBun`.
+#external
 pub type Duplex
 
 ///|
@@ -172,7 +182,7 @@ pub type IncomingMessageAddListenerListener
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type IncomingMessageAsyncDispose281474976727354Out
+pub type IncomingMessageAsyncDispose281474976727472Out
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
@@ -182,17 +192,12 @@ pub type IncomingMessageComposeStream
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type IncomingMessageEventNamesOut
+pub type IncomingMessageEventNamesOutItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
 pub type IncomingMessageEveryFn
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type IncomingMessageEveryOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
@@ -212,11 +217,6 @@ pub type IncomingMessageFindFn
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type IncomingMessageFindOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
 pub type IncomingMessageFindOut
 
 ///|
@@ -227,17 +227,7 @@ pub type IncomingMessageFlatMapFn
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type IncomingMessageFlatMapOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
 pub type IncomingMessageForEachFn
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type IncomingMessageForEachOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
@@ -317,11 +307,6 @@ pub type IncomingMessageSomeFn
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type IncomingMessageSomeOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
 pub type IncomingMessageSomeOut
 
 ///|
@@ -347,7 +332,7 @@ pub type NetSocketAddressOut
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type NetSocketAsyncDispose281474976727354Out
+pub type NetSocketAsyncDispose281474976727472Out
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
@@ -377,17 +362,12 @@ pub type NetSocketEndCallback
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type NetSocketEventNamesOut
+pub type NetSocketEventNamesOutItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
 pub type NetSocketEveryFn
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type NetSocketEveryOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
@@ -412,11 +392,6 @@ pub type NetSocketFindFn
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type NetSocketFindOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
 pub type NetSocketFindOut
 
 ///|
@@ -427,17 +402,7 @@ pub type NetSocketFlatMapFn
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type NetSocketFlatMapOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
 pub type NetSocketForEachFn
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type NetSocketForEachOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
@@ -517,22 +482,12 @@ pub type NetSocketSomeFn
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type NetSocketSomeOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
 pub type NetSocketSomeOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
 pub type NetSocketToArrayOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type NetSocketWriteBuffer
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
@@ -547,12 +502,12 @@ pub type Options
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type Persisted
+pub type Part
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type PipeOptions
+pub type Persisted
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
@@ -572,27 +527,17 @@ pub type PlatformBunError
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type PlatformBunStream
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
 pub type Readable
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type ReadableIteratorOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type ReadableOperatorOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
 pub type ReadableStream
+
+///|
+/// - **Extension**: Generated opaque handle for `PlatformBun`.
+#external
+pub type RedisClient
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
@@ -622,12 +567,12 @@ pub type SetKeepAliveOptions
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type Sink
+pub type SocketConnectOpts
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type SocketConnectOpts
+pub type SocketError
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
@@ -657,11 +602,6 @@ pub type StreamBodyFallbackSearchRegexp
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type StreamBodyFallbackSplitOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
 pub type StreamBodyFallbackSplitSeparator
 
 ///|
@@ -678,6 +618,11 @@ pub type StreamBodyFallbackToLocaleUpperCaseLocales
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
 pub type StringIterator
+
+///|
+/// - **Extension**: Generated opaque handle for `PlatformBun`.
+#external
+pub type Worker
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.

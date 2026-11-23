@@ -33,7 +33,7 @@ pub type MigratorOptions
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
 #external
-pub type MssqlClientAndClauses
+pub type MssqlClientAndClausesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
@@ -43,17 +43,12 @@ pub type MssqlClientConfig
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
 #external
-pub type MssqlClientCsvValues
+pub type MssqlClientCsvValuesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
 #external
 pub type MssqlClientInsertValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type MssqlClientInValue
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
@@ -88,7 +83,7 @@ pub type MssqlClientOnDialectOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
 #external
-pub type MssqlClientOrClauses
+pub type MssqlClientOrClausesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
@@ -108,17 +103,7 @@ pub type MssqlClientTransform
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
 #external
-pub type MssqlClientUnsafeParams
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type MssqlClientUnsafeResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type MssqlClientUpdateOmit
+pub type MssqlClientUpdateOmitItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
@@ -133,32 +118,17 @@ pub type MssqlClientWithoutTransformsOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
 #external
-pub type MssqlMigratorFromBabelGlobResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type MssqlMigratorFromFileSystemResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type MssqlMigratorFromGlobResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type MssqlMigratorFromRecordResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
 pub type MssqlMigratorMakeOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
 #external
-pub type MssqlMigratorMigrations
+pub type MssqlMigratorMigrationsVal
+
+///|
+/// - **Extension**: Generated opaque handle for `SqlMssql`.
+#external
+pub type MssqlMigratorMigrationsValRet
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
@@ -174,11 +144,6 @@ pub type MssqlMigratorT0
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
 #external
 pub type Parameter
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type ParameterOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
@@ -228,12 +193,7 @@ pub type RecordUpdateHelperSingle
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
 #external
-pub type SqlMssqlEffect
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type SqlMssqlStream
+pub type ResolvedMigration
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.

@@ -2,21 +2,21 @@
 
 ///|
 extern "js" fn ffi_svc_anthropic_client_stream_request(
-  self_ : @ffi.Js,
+  self_ : AnthropicClient,
   schema : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, schema) => self_.streamRequest(schema)
 
 ///|
 extern "js" fn ffi_svc_anthropic_client_create_message(
-  self_ : @ffi.Js,
+  self_ : AnthropicClient,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, options) => self_.createMessage(options)
 
 ///|
 extern "js" fn ffi_svc_anthropic_client_create_message_stream(
-  self_ : @ffi.Js,
+  self_ : AnthropicClient,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, options) => self_.createMessageStream(options)
@@ -30,6 +30,20 @@ extern "js" fn ffi_anthropic_client_layer_load(options : @ffi.Js) -> @ffi.Js =
   #| (options) => import("@effect/ai-anthropic/AnthropicClient").then((m) => m.layer(options))
 
 ///|
+extern "js" fn ffi_opts_anthropic_client_options(
+  api_key : @ffi.Js,
+  api_url : @ffi.Js,
+  api_version : @ffi.Js,
+) -> @ffi.Js =
+  #| (apiKey, apiUrl, apiVersion) => {
+  #|   const _o = {};
+  #|   if (apiKey !== undefined) _o["apiKey"] = apiKey;
+  #|   if (apiUrl !== undefined) _o["apiUrl"] = apiUrl;
+  #|   if (apiVersion !== undefined) _o["apiVersion"] = apiVersion;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 extern "js" fn ffi_anthropic_client_layer_config_load(
   options : @ffi.Js,
 ) -> @ffi.Js =
@@ -38,7 +52,7 @@ extern "js" fn ffi_anthropic_client_layer_config_load(
 ///|
 extern "js" fn ffi_anthropic_config_with_client_transform_run(
   self_ : @ffi.Js,
-  transform : @ffi.Js,
+  transform : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js =
   #| (arg_self, transform) => import("@effect/ai-anthropic/AnthropicConfig").then((m) => m.withClientTransform(arg_self, transform))
 
@@ -76,8 +90,26 @@ extern "js" fn ffi_anthropic_telemetry_add_gen_ai_annotations_run(
   #| (span, options) => import("@effect/ai-anthropic/AnthropicTelemetry").then((m) => m.addGenAIAnnotations(span, options))
 
 ///|
+extern "js" fn ffi_opts_anthropic_tool_args(failure_mode : @ffi.Js) -> @ffi.Js =
+  #| (failureMode) => {
+  #|   const _o = {};
+  #|   if (failureMode !== undefined) _o["failureMode"] = failureMode;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 extern "js" fn ffi_anthropic_tool_bash_20241022_run(args : @ffi.Js) -> @ffi.Js =
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.Bash_20241022(args))
+
+///|
+extern "js" fn ffi_opts_anthropic_tool_args_2(
+  failure_mode : @ffi.Js,
+) -> @ffi.Js =
+  #| (failureMode) => {
+  #|   const _o = {};
+  #|   if (failureMode !== undefined) _o["failureMode"] = failureMode;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 extern "js" fn ffi_anthropic_tool_bash_20250124_run(args : @ffi.Js) -> @ffi.Js =
@@ -114,10 +146,30 @@ extern "js" fn ffi_anthropic_tool_computer_use_20251124_run(
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.ComputerUse_20251124(args))
 
 ///|
+extern "js" fn ffi_opts_anthropic_tool_args_3(
+  failure_mode : @ffi.Js,
+) -> @ffi.Js =
+  #| (failureMode) => {
+  #|   const _o = {};
+  #|   if (failureMode !== undefined) _o["failureMode"] = failureMode;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 extern "js" fn ffi_anthropic_tool_memory_20250818_run(
   args : @ffi.Js,
 ) -> @ffi.Js =
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.Memory_20250818(args))
+
+///|
+extern "js" fn ffi_opts_anthropic_tool_args_4(
+  failure_mode : @ffi.Js,
+) -> @ffi.Js =
+  #| (failureMode) => {
+  #|   const _o = {};
+  #|   if (failureMode !== undefined) _o["failureMode"] = failureMode;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 extern "js" fn ffi_anthropic_tool_text_editor_20241022_run(
@@ -126,10 +178,32 @@ extern "js" fn ffi_anthropic_tool_text_editor_20241022_run(
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.TextEditor_20241022(args))
 
 ///|
+extern "js" fn ffi_opts_anthropic_tool_args_5(
+  failure_mode : @ffi.Js,
+) -> @ffi.Js =
+  #| (failureMode) => {
+  #|   const _o = {};
+  #|   if (failureMode !== undefined) _o["failureMode"] = failureMode;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 extern "js" fn ffi_anthropic_tool_text_editor_20250124_run(
   args : @ffi.Js,
 ) -> @ffi.Js =
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.TextEditor_20250124(args))
+
+///|
+extern "js" fn ffi_opts_anthropic_tool_args_6(
+  failure_mode : @ffi.Js,
+  max_characters : @ffi.Js,
+) -> @ffi.Js =
+  #| (failureMode, max_characters) => {
+  #|   const _o = {};
+  #|   if (failureMode !== undefined) _o["failureMode"] = failureMode;
+  #|   if (max_characters !== undefined) _o["max_characters"] = max_characters;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 extern "js" fn ffi_anthropic_tool_text_editor_20250429_run(
@@ -138,10 +212,36 @@ extern "js" fn ffi_anthropic_tool_text_editor_20250429_run(
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.TextEditor_20250429(args))
 
 ///|
+extern "js" fn ffi_opts_anthropic_tool_args_7(
+  failure_mode : @ffi.Js,
+  max_characters : @ffi.Js,
+) -> @ffi.Js =
+  #| (failureMode, max_characters) => {
+  #|   const _o = {};
+  #|   if (failureMode !== undefined) _o["failureMode"] = failureMode;
+  #|   if (max_characters !== undefined) _o["max_characters"] = max_characters;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 extern "js" fn ffi_anthropic_tool_text_editor_20250728_run(
   args : @ffi.Js,
 ) -> @ffi.Js =
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.TextEditor_20250728(args))
+
+///|
+extern "js" fn ffi_opts_anthropic_tool_args_8(
+  max_uses : @ffi.Js,
+  allowed_domains : @ffi.Js,
+  blocked_domains : @ffi.Js,
+) -> @ffi.Js =
+  #| (maxUses, allowedDomains, blockedDomains) => {
+  #|   const _o = {};
+  #|   if (maxUses !== undefined) _o["maxUses"] = maxUses;
+  #|   if (allowedDomains !== undefined) _o["allowedDomains"] = allowedDomains;
+  #|   if (blockedDomains !== undefined) _o["blockedDomains"] = blockedDomains;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 extern "js" fn ffi_anthropic_tool_web_search_20250305_run(
@@ -150,13 +250,29 @@ extern "js" fn ffi_anthropic_tool_web_search_20250305_run(
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.WebSearch_20250305(args))
 
 ///|
+extern "js" fn ffi_opts_anthropic_tool_args_9(
+  max_uses : @ffi.Js,
+  allowed_domains : @ffi.Js,
+  blocked_domains : @ffi.Js,
+  max_content_tokens : @ffi.Js,
+) -> @ffi.Js =
+  #| (maxUses, allowedDomains, blockedDomains, maxContentTokens) => {
+  #|   const _o = {};
+  #|   if (maxUses !== undefined) _o["maxUses"] = maxUses;
+  #|   if (allowedDomains !== undefined) _o["allowedDomains"] = allowedDomains;
+  #|   if (blockedDomains !== undefined) _o["blockedDomains"] = blockedDomains;
+  #|   if (maxContentTokens !== undefined) _o["maxContentTokens"] = maxContentTokens;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 extern "js" fn ffi_anthropic_tool_web_fetch_20250910_run(
   args : @ffi.Js,
 ) -> @ffi.Js =
   #| (args) => import("@effect/ai-anthropic/AnthropicTool").then((m) => m.WebFetch_20250910(args))
 
 ///|
-extern "js" fn ffi_svc_defer_loading_value_of(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_defer_loading_value_of(self_ : DeferLoading) -> @ffi.Js =
   #| (self_) => self_.valueOf()
 
 ///|

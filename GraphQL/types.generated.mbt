@@ -43,11 +43,6 @@ pub type GraphQLResolverOptions
 ///|
 /// - **Extension**: Generated opaque handle for `GraphQL`.
 #external
-pub type GraphQLStream
-
-///|
-/// - **Extension**: Generated opaque handle for `GraphQL`.
-#external
 pub type Implementation
 
 ///|

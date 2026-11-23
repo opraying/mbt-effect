@@ -24,62 +24,64 @@ extern "js" fn ffi_pg_auth_scram_finish_run(
 
 ///|
 extern "js" fn ffi_svc_pg_client_json(
-  self_ : @ffi.Js,
+  self_ : PgClient,
   arg : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, _) => self_.json(_)
 
 ///|
 extern "js" fn ffi_svc_pg_client_listen(
-  self_ : @ffi.Js,
-  channel : @ffi.Js,
+  self_ : PgClient,
+  channel : String,
 ) -> @ffi.Js =
   #| (self_, channel) => self_.listen(channel)
 
 ///|
 extern "js" fn ffi_svc_pg_client_notify(
-  self_ : @ffi.Js,
-  channel : @ffi.Js,
-  payload : @ffi.Js,
+  self_ : PgClient,
+  channel : String,
+  payload : String,
 ) -> @ffi.Js =
   #| (self_, channel, payload) => self_.notify(channel, payload)
 
 ///|
-extern "js" fn ffi_svc_pg_client_without_transforms(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_client_without_transforms(
+  self_ : PgClient,
+) -> @ffi.Js =
   #| (self_) => self_.withoutTransforms()
 
 ///|
 extern "js" fn ffi_svc_pg_client_unsafe_(
-  self_ : @ffi.Js,
-  sql : @ffi.Js,
+  self_ : PgClient,
+  sql : String,
   params : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, sql, params) => self_.unsafe(sql, params)
 
 ///|
 extern "js" fn ffi_svc_pg_client_literal(
-  self_ : @ffi.Js,
-  sql : @ffi.Js,
+  self_ : PgClient,
+  sql : String,
 ) -> @ffi.Js =
   #| (self_, sql) => self_.literal(sql)
 
 ///|
 extern "js" fn ffi_svc_pg_client_in_(
-  self_ : @ffi.Js,
-  value : @ffi.Js,
+  self_ : PgClient,
+  value : FixedArray[@ffi.Js],
 ) -> @ffi.Js =
   #| (self_, value) => self_.in(value)
 
 ///|
 extern "js" fn ffi_svc_pg_client_insert(
-  self_ : @ffi.Js,
-  value : @ffi.Js,
+  self_ : PgClient,
+  value : PgClientInsertValue,
 ) -> @ffi.Js =
   #| (self_, value) => self_.insert(value)
 
 ///|
 extern "js" fn ffi_svc_pg_client_update(
-  self_ : @ffi.Js,
+  self_ : PgClient,
   value : @ffi.Js,
   omit : @ffi.Js,
 ) -> @ffi.Js =
@@ -87,37 +89,37 @@ extern "js" fn ffi_svc_pg_client_update(
 
 ///|
 extern "js" fn ffi_svc_pg_client_update_values(
-  self_ : @ffi.Js,
-  value : @ffi.Js,
-  alias_ : @ffi.Js,
+  self_ : PgClient,
+  value : PgClientUpdateValuesValue,
+  alias_ : String,
 ) -> @ffi.Js =
   #| (self_, value, arg_alias) => self_.updateValues(value, arg_alias)
 
 ///|
 extern "js" fn ffi_svc_pg_client_and_(
-  self_ : @ffi.Js,
-  clauses : @ffi.Js,
+  self_ : PgClient,
+  clauses : FixedArray[@ffi.Js],
 ) -> @ffi.Js =
   #| (self_, clauses) => self_.and(clauses)
 
 ///|
 extern "js" fn ffi_svc_pg_client_or_(
-  self_ : @ffi.Js,
-  clauses : @ffi.Js,
+  self_ : PgClient,
+  clauses : FixedArray[@ffi.Js],
 ) -> @ffi.Js =
   #| (self_, clauses) => self_.or(clauses)
 
 ///|
 extern "js" fn ffi_svc_pg_client_csv(
-  self_ : @ffi.Js,
-  values : @ffi.Js,
+  self_ : PgClient,
+  values : FixedArray[@ffi.Js],
 ) -> @ffi.Js =
   #| (self_, values) => self_.csv(values)
 
 ///|
 extern "js" fn ffi_svc_pg_client_join(
-  self_ : @ffi.Js,
-  literal : @ffi.Js,
+  self_ : PgClient,
+  literal : String,
   add_parens : @ffi.Js,
   fallback : @ffi.Js,
 ) -> @ffi.Js =
@@ -125,44 +127,44 @@ extern "js" fn ffi_svc_pg_client_join(
 
 ///|
 extern "js" fn ffi_svc_pg_client_on_dialect(
-  self_ : @ffi.Js,
-  options : @ffi.Js,
+  self_ : PgClient,
+  options : PgClientOnDialectOptions,
 ) -> @ffi.Js =
   #| (self_, options) => self_.onDialect(options)
 
 ///|
 extern "js" fn ffi_svc_pg_client_on_dialect_or_else(
-  self_ : @ffi.Js,
+  self_ : PgClient,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, options) => self_.onDialectOrElse(options)
 
 ///|
 extern "js" fn ffi_svc_pg_client_with_transaction(
-  self_ : @ffi.Js,
+  self_ : PgClient,
   self_ : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, arg_self) => self_.withTransaction(arg_self)
 
 ///|
 extern "js" fn ffi_svc_pg_client_after_commit(
-  self_ : @ffi.Js,
+  self_ : PgClient,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, effect) => self_.afterCommit(effect)
 
 ///|
 extern "js" fn ffi_svc_pg_client_reactive(
-  self_ : @ffi.Js,
-  keys : @ffi.Js,
+  self_ : PgClient,
+  keys : PgClientReactiveKeys,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactive(keys, effect)
 
 ///|
 extern "js" fn ffi_svc_pg_client_reactive_mailbox(
-  self_ : @ffi.Js,
-  keys : @ffi.Js,
+  self_ : PgClient,
+  keys : PgClientReactiveMailboxKeys,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactiveMailbox(keys, effect)
@@ -196,16 +198,16 @@ extern "js" fn ffi_pg_client_make_compiler_run(
 
 ///|
 extern "js" fn ffi_svc_pg_connection_stream(
-  self_ : @ffi.Js,
-  sql : @ffi.Js,
+  self_ : PgConnection,
+  sql : String,
   params : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, sql, params) => self_.stream(sql, params)
 
 ///|
 extern "js" fn ffi_svc_pg_connection_query(
-  self_ : @ffi.Js,
-  sql : @ffi.Js,
+  self_ : PgConnection,
+  sql : String,
   params : @ffi.Js,
   prepare : @ffi.Js,
 ) -> @ffi.Js =
@@ -213,8 +215,8 @@ extern "js" fn ffi_svc_pg_connection_query(
 
 ///|
 extern "js" fn ffi_svc_pg_connection_query_values(
-  self_ : @ffi.Js,
-  sql : @ffi.Js,
+  self_ : PgConnection,
+  sql : String,
   params : @ffi.Js,
   prepare : @ffi.Js,
 ) -> @ffi.Js =
@@ -222,8 +224,8 @@ extern "js" fn ffi_svc_pg_connection_query_values(
 
 ///|
 extern "js" fn ffi_svc_pg_connection_listen(
-  self_ : @ffi.Js,
-  channel : @ffi.Js,
+  self_ : PgConnection,
+  channel : String,
 ) -> @ffi.Js =
   #| (self_, channel) => self_.listen(channel)
 
@@ -264,19 +266,32 @@ extern "js" fn ffi_pg_migrator_from_file_system_run(
   #| (directory) => import("@effect/sql-pg/PgMigrator").then((m) => m.fromFileSystem(directory))
 
 ///|
-extern "js" fn ffi_svc_pg_pool_use_(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_pg_pool_use_(
+  self_ : PgPool,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js =
   #| (self_, f) => self_.use(f)
 
 ///|
 extern "js" fn ffi_svc_pg_pool_invalidate(
-  self_ : @ffi.Js,
-  connection : @ffi.Js,
+  self_ : PgPool,
+  connection : PgConnection,
 ) -> @ffi.Js =
   #| (self_, connection) => self_.invalidate(connection)
 
 ///|
 extern "js" fn ffi_pg_pool_make_run(options : @ffi.Js) -> @ffi.Js =
   #| (options) => import("@effect/sql-pg/PgPool").then((m) => m.make(options))
+
+///|
+extern "js" fn ffi_opts_pg_protocol_options(
+  max_message_size : @ffi.Js,
+) -> @ffi.Js =
+  #| (maxMessageSize) => {
+  #|   const _o = {};
+  #|   if (maxMessageSize !== undefined) _o["maxMessageSize"] = maxMessageSize;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 extern "js" fn ffi_pg_protocol_make_parser_run(options : @ffi.Js) -> @ffi.Js =
@@ -391,7 +406,7 @@ extern "js" fn ffi_pg_types_unregister_run(oid : @ffi.Js) -> @ffi.Js =
 
 ///|
 extern "js" fn ffi_pg_types_make_field_reader_run(
-  columns : @ffi.Js,
+  columns : FixedArray[@ffi.Js],
   registry : @ffi.Js,
 ) -> @ffi.Js =
   #| (columns, registry) => import("@effect/sql-pg/PgTypes").then((m) => m.makeFieldReader(columns, registry))

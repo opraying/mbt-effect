@@ -21,5 +21,5 @@
 pub fn language_model_default_codec_transformer(
   schema : ConstraintCodec,
 ) -> LanguageModelDefaultCodecTransformerOut {
-  ffi_language_model_default_codec_transformer(@ffi.js(schema)).cast()
+  ffi_language_model_default_codec_transformer(schema)
 }

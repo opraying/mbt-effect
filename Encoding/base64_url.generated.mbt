@@ -17,6 +17,6 @@
 /// - **TS Signature**: `encodePadded(input: string | Uint8Array<ArrayBufferLike>): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Base64Url#encodePadded
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Base64Url.ts#L73
-pub fn base64_url_encode_padded(input : Base64UrlInput) -> String {
-  ffi_base64_url_encode_padded(@ffi.js(input)).cast()
+pub fn base64_url_encode_padded(input : String) -> String {
+  ffi_base64_url_encode_padded(input)
 }

@@ -9,7 +9,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Snowflake#Snowflake
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Snowflake.ts#L51
 pub fn snowflake(input : SnowflakeInput) -> Snowflake {
-  ffi_snowflake(@ffi.js(input)).cast()
+  ffi_snowflake(input)
 }
 
 ///|
@@ -31,7 +31,7 @@ pub fn snowflake(input : SnowflakeInput) -> Snowflake {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Snowflake#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Snowflake.ts#L175
 pub fn snowflake_make(options : SnowflakeOptions) -> Snowflake {
-  ffi_snowflake_make(@ffi.js(options)).cast()
+  ffi_snowflake_make(options)
 }
 
 ///|
@@ -42,7 +42,7 @@ pub fn snowflake_make(options : SnowflakeOptions) -> Snowflake {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Snowflake#timestamp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Snowflake.ts#L191
 pub fn snowflake_timestamp(snowflake : Snowflake) -> Double {
-  ffi_snowflake_timestamp(@ffi.js(snowflake)).cast()
+  ffi_snowflake_timestamp(snowflake)
 }
 
 ///|
@@ -53,7 +53,7 @@ pub fn snowflake_timestamp(snowflake : Snowflake) -> Double {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Snowflake#dateTime
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Snowflake.ts#L200
 pub fn snowflake_date_time(snowflake : Snowflake) -> Utc {
-  ffi_snowflake_date_time(@ffi.js(snowflake)).cast()
+  ffi_snowflake_date_time(snowflake)
 }
 
 ///|
@@ -64,7 +64,7 @@ pub fn snowflake_date_time(snowflake : Snowflake) -> Utc {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Snowflake#machineId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Snowflake.ts#L209
 pub fn snowflake_machine_id(snowflake : Snowflake) -> SnowflakeMachineIdOut {
-  ffi_snowflake_machine_id(@ffi.js(snowflake)).cast()
+  ffi_snowflake_machine_id(snowflake)
 }
 
 ///|
@@ -75,7 +75,7 @@ pub fn snowflake_machine_id(snowflake : Snowflake) -> SnowflakeMachineIdOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Snowflake#sequence
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Snowflake.ts#L219
 pub fn snowflake_sequence(snowflake : Snowflake) -> Double {
-  ffi_snowflake_sequence(@ffi.js(snowflake)).cast()
+  ffi_snowflake_sequence(snowflake)
 }
 
 ///|
@@ -86,7 +86,7 @@ pub fn snowflake_sequence(snowflake : Snowflake) -> Double {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Snowflake#toParts
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Snowflake.ts#L228
 pub fn snowflake_to_parts(snowflake : Snowflake) -> Parts {
-  ffi_snowflake_to_parts(@ffi.js(snowflake)).cast()
+  ffi_snowflake_to_parts(snowflake)
 }
 
 ///|
@@ -138,7 +138,7 @@ pub fn[E, R : HasGenerator] generator() -> @Effect.Effect[Generator, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Snowflake#Generator
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Snowflake.ts#L288
 pub fn Generator::next_unsafe(self : Generator) -> Snowflake {
-  ffi_svc_generator_next_unsafe(@ffi.js(self)).cast()
+  ffi_svc_generator_next_unsafe(self).cast()
 }
 
 ///|
@@ -150,9 +150,7 @@ pub fn[E, R] Generator::set_machine_id(
   self : Generator,
   machine_id : GeneratorSetMachineIdMachineId,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_generator_set_machine_id(@ffi.js(self), @ffi.js(machine_id)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_generator_set_machine_id(self, machine_id))
 }
 
 ///|

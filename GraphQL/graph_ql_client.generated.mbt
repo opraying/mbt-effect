@@ -18,17 +18,19 @@
 /// - **TS Signature**: `pages<Op extends Any, C extends Connection, R2>(method: OperationMethod<Op>, options?: { readonly variables: PagingVariables<Variables<Op>>; readonly connection: (result: Result<Op>) => C | null | undefined; readonly options?: ... | undefined; }): Stream<C, Error<Op>, Exclude<...> | Exclude<...> | Exclude<...>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLClient#pages
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLClient.ts#L628
-pub fn client_pages(
+pub fn[E, R] client_pages(
   method_ : OperationMethod,
   options? : GraphQLClientOptions,
-) -> GraphQLStream {
-  ffi_client_pages(
-    @ffi.js(method_),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+) -> @Stream.Stream[@Schema.Unknown, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_client_pages(
+      method_,
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -37,21 +39,21 @@ pub fn client_pages(
 /// For connections selecting only `edges`, use {@link pages} with
 /// `Stream.flatMap`.
 ///
-/// **Example** (Flattening issue numbers across pages)
-///
 /// - **Upstream**: `effect/graphql/GraphQLClient.items`
 /// - **TS Signature**: `items<Op extends Any, Node, R2>(method: OperationMethod<Op>, options?: { readonly variables: PagingVariables<Variables<Op>>; readonly connection: (result: Result<Op>) => NodesConnection<Node> | null | undefined; readonly options?: ... | undefined; }): Stream<Node, Error<Op>, Exclude<...> | Exclude<...> | Exclude<...>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLClient#items
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLClient.ts#L727
-pub fn client_items(
+pub fn[E, R] client_items(
   method_ : OperationMethod,
   options? : GraphQLClientOptions,
-) -> GraphQLStream {
-  ffi_client_items(
-    @ffi.js(method_),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+) -> @Stream.Stream[@Schema.Unknown, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_client_items(
+      method_,
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }

@@ -22,6 +22,16 @@ extern "js" fn ffi_otel_logger_log_level_to_severity_number_run(
   #| (level) => import("@effect/opentelemetry/OtelLogger").then((m) => m.logLevelToSeverityNumber(level))
 
 ///|
+extern "js" fn ffi_opts_otel_logger_options(
+  merge_with_existing : @ffi.Js,
+) -> @ffi.Js =
+  #| (mergeWithExisting) => {
+  #|   const _o = {};
+  #|   if (mergeWithExisting !== undefined) _o["mergeWithExisting"] = mergeWithExisting;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 extern "js" fn ffi_otel_logger_layer_load(options : @ffi.Js) -> @ffi.Js =
   #| (options) => import("@effect/opentelemetry/OtelLogger").then((m) => m.layer(options))
 
@@ -39,16 +49,36 @@ extern "js" fn ffi_otel_metrics_make_producer_run(
   #| (temporality) => import("@effect/opentelemetry/OtelMetrics").then((m) => m.makeProducer(temporality))
 
 ///|
+extern "js" fn ffi_opts_otel_metrics_options(
+  shutdown_timeout : @ffi.Js,
+) -> @ffi.Js =
+  #| (shutdownTimeout) => {
+  #|   const _o = {};
+  #|   if (shutdownTimeout !== undefined) _o["shutdownTimeout"] = shutdownTimeout;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 extern "js" fn ffi_otel_metrics_register_producer_run(
   self_ : @ffi.Js,
-  metric_reader : @ffi.Js,
+  metric_reader : () -> @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (arg_self, metricReader, options) => import("@effect/opentelemetry/OtelMetrics").then((m) => m.registerProducer(arg_self, metricReader, options))
 
 ///|
+extern "js" fn ffi_opts_otel_metrics_options_2(
+  shutdown_timeout : @ffi.Js,
+) -> @ffi.Js =
+  #| (shutdownTimeout) => {
+  #|   const _o = {};
+  #|   if (shutdownTimeout !== undefined) _o["shutdownTimeout"] = shutdownTimeout;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 extern "js" fn ffi_otel_metrics_layer_load(
-  evaluate : @ffi.Js,
+  evaluate : () -> @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (evaluate, options) => import("@effect/opentelemetry/OtelMetrics").then((m) => m.layer(evaluate, options))

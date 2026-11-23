@@ -12,7 +12,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Envelope#isEnvelope
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Envelope.ts#L380
 pub fn envelope_is_envelope(u : @Schema.Unknown) -> Bool {
-  ffi_envelope_is_envelope(@ffi.js(u)).cast()
+  ffi_envelope_is_envelope(@ffi.js(u))
 }
 
 ///|
@@ -32,7 +32,7 @@ pub fn envelope_make_request(options? : EnvelopeOptions) -> Request {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -44,7 +44,7 @@ pub fn envelope_make_request(options? : EnvelopeOptions) -> Request {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Envelope#primaryKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Envelope.ts#L468
 pub fn envelope_primary_key(envelope : Envelope) -> EnvelopePrimaryKeyOut {
-  ffi_envelope_primary_key(@ffi.js(envelope)).cast()
+  ffi_envelope_primary_key(envelope)
 }
 
 ///|
@@ -56,5 +56,5 @@ pub fn envelope_primary_key(envelope : Envelope) -> EnvelopePrimaryKeyOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Envelope#primaryKeyByAddress
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Envelope.ts#L487
 pub fn envelope_primary_key_by_address(options : EnvelopeOptions) -> String {
-  ffi_envelope_primary_key_by_address(@ffi.js(options)).cast()
+  ffi_envelope_primary_key_by_address(options)
 }

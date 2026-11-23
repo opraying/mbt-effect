@@ -113,9 +113,7 @@ pub fn[E, R] Storage::get_or_create_session_auth_binding(
 ) -> @Effect.Effect[Bytes, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_storage_get_or_create_session_auth_binding(
-      @ffi.js(self),
-      @ffi.js(public_key),
-      @ffi.js(signing_public_key),
+      self, public_key, signing_public_key,
     ),
   )
 }
@@ -129,14 +127,14 @@ pub fn[E, R] Storage::write(
   self : Storage,
   public_key : String,
   store_id : StoreId,
-  batches : StorageWriteBatches,
-) -> @Effect.Effect[StorageWriteResult, E, R] {
+  batches : Array[EncryptedBatch],
+) -> @Effect.Effect[Array[EncryptedRemoteBatch], E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_storage_write(
-      @ffi.js(self),
-      @ffi.js(public_key),
-      @ffi.js(store_id),
-      @ffi.js(batches),
+      self,
+      public_key,
+      store_id,
+      FixedArray::from_array(batches.map(fn(x) { @ffi.js(x) })),
     ),
   )
 }
@@ -150,14 +148,14 @@ pub fn[E, R] Storage::entry_sequences(
   self : Storage,
   public_key : String,
   store_id : StoreId,
-  entry_ids : StorageEntrySequencesEntryIds,
-) -> @Effect.Effect[StorageEntrySequencesResult, E, R] {
+  entry_ids : Array[EntryId],
+) -> @Effect.Effect[Array[StorageEntrySequencesResultItem], E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_storage_entry_sequences(
-      @ffi.js(self),
-      @ffi.js(public_key),
-      @ffi.js(store_id),
-      @ffi.js(entry_ids),
+      self,
+      public_key,
+      store_id,
+      FixedArray::from_array(entry_ids.map(fn(x) { @ffi.js(x) })),
     ),
   )
 }
@@ -167,18 +165,15 @@ pub fn[E, R] Storage::entry_sequences(
 /// - **TS Signature**: `changes(publicKey: string, storeId: StoreId, startSequence: number): Stream<EncryptedRemoteBatch, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServerEncrypted#Storage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServerEncrypted.ts#L500
-pub fn Storage::changes(
+pub fn[E, R] Storage::changes(
   self : Storage,
   public_key : String,
   store_id : StoreId,
   start_sequence : Int32,
-) -> EventLogStream {
-  ffi_svc_storage_changes(
-    @ffi.js(self),
-    @ffi.js(public_key),
-    @ffi.js(store_id),
-    @ffi.js(start_sequence),
-  ).cast()
+) -> @Stream.Stream[EncryptedRemoteBatch, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_storage_changes(self, public_key, store_id, start_sequence),
+  )
 }
 
 ///|
@@ -195,14 +190,36 @@ pub fn Storage::changes(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServerEncrypted#makeCompactionConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServerEncrypted.ts#L801
 pub fn[E, R] server_encrypted_make_compaction_config(
-  options? : CompactionOptions,
+  grace? : @Effect.Duration,
+  lag? : @Effect.Duration,
+  stage_ttl? : @Effect.Duration,
+  threshold_floor? : Int32,
+  sweep_interval? : @Effect.Duration,
 ) -> @Effect.Effect[CompactionConfig, E, R] {
   @Effect.unsafe_from_js(
     ffi_server_encrypted_make_compaction_config(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_event_log_server_encrypted_options(
+        match grace {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match lag {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match stage_ttl {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match threshold_floor {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match sweep_interval {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

@@ -12,7 +12,7 @@ pub fn[E, R : @Crypto.HasSignature] jwk_generate_key_pair(
 ) -> @Effect.Effect[KeyPair, E, R] {
   let _cap_signature : (R) -> @Effect.Provided[@Crypto.Signature] = @Crypto.HasSignature::signature_cap
   ignore(_cap_signature)
-  @Effect.unsafe_from_js(ffi_jwk_generate_key_pair(@ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_jwk_generate_key_pair(options))
 }
 
 ///|
@@ -32,9 +32,7 @@ pub fn[E, R] jwk_import_public(
   jwk : JwkJwk,
   algorithm : String,
 ) -> @Effect.Effect[PublicKey, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_jwk_import_public(@ffi.js(jwk), @ffi.js(algorithm)),
-  )
+  @Effect.unsafe_from_js(ffi_jwk_import_public(jwk, algorithm))
 }
 
 ///|
@@ -54,7 +52,7 @@ pub fn[E, R] jwk_import_private(
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
-      @ffi.js(algorithm),
+      algorithm,
     ),
   )
 }
@@ -67,18 +65,20 @@ pub fn[E, R] jwk_import_private(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwk#importSpki
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwk.ts#L510
 pub fn[E, R] jwk_import_spki(
-  input : JwkInput,
+  input : String,
   algorithm : String,
-  options? : JwkOptions,
+  kid? : String,
 ) -> @Effect.Effect[PublicKey, E, R] {
   @Effect.unsafe_from_js(
     ffi_jwk_import_spki(
-      @ffi.js(input),
-      @ffi.js(algorithm),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      input,
+      algorithm,
+      ffi_opts_jwk_options(
+        match kid {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -91,18 +91,20 @@ pub fn[E, R] jwk_import_spki(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwk#importPkcs8
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwk.ts#L535
 pub fn[E, R] jwk_import_pkcs8(
-  input : @Providers.Redacted[JwkInputSecret],
+  input : @Providers.Redacted[String],
   algorithm : String,
-  options? : JwkOptions,
+  kid? : String,
 ) -> @Effect.Effect[PrivateKey, E, R] {
   @Effect.unsafe_from_js(
     ffi_jwk_import_pkcs8(
       @ffi.js(input),
-      @ffi.js(algorithm),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      algorithm,
+      ffi_opts_jwk_options_2(
+        match kid {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -117,7 +119,7 @@ pub fn[E, R] jwk_import_pkcs8(
 pub fn[E, R] jwk_export_public(
   key : PublicKey,
 ) -> @Effect.Effect[JwkExportPublicResult, E, R] {
-  @Effect.unsafe_from_js(ffi_jwk_export_public(@ffi.js(key)))
+  @Effect.unsafe_from_js(ffi_jwk_export_public(key))
 }
 
 ///|
@@ -130,7 +132,7 @@ pub fn[E, R] jwk_export_public(
 pub fn[E, R] jwk_export_private(
   key : PrivateKey,
 ) -> @Effect.Effect[@Providers.Redacted[JwkExportPrivateResultSecret], E, R] {
-  @Effect.unsafe_from_js(ffi_jwk_export_private(@ffi.js(key)))
+  @Effect.unsafe_from_js(ffi_jwk_export_private(key))
 }
 
 ///|
@@ -144,7 +146,7 @@ pub fn[E, R] jwk_export_spki(
   key : PublicKey,
   options : JwkOptions,
 ) -> @Effect.Effect[String, E, R] {
-  @Effect.unsafe_from_js(ffi_jwk_export_spki(@ffi.js(key), @ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_jwk_export_spki(key, options))
 }
 
 ///|
@@ -158,7 +160,7 @@ pub fn[E, R] jwk_export_pkcs8(
   key : PrivateKey,
   options : JwkOptions,
 ) -> @Effect.Effect[@Providers.Redacted[String], E, R] {
-  @Effect.unsafe_from_js(ffi_jwk_export_pkcs8(@ffi.js(key), @ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_jwk_export_pkcs8(key, options))
 }
 
 ///|
@@ -183,7 +185,7 @@ pub fn[E, R : @Crypto.HasDigest] jwk_thumbprint(
   ignore(_cap_digest)
   @Effect.unsafe_from_js(
     ffi_jwk_thumbprint(
-      @ffi.js(input),
+      input,
       match hash {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -207,7 +209,7 @@ pub fn[E, R : @Crypto.HasDigest] jwk_thumbprint_uri(
   ignore(_cap_digest)
   @Effect.unsafe_from_js(
     ffi_jwk_thumbprint_uri(
-      @ffi.js(input),
+      input,
       match hash {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()

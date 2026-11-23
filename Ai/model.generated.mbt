@@ -61,7 +61,7 @@ pub fn[E, R : HasProviderName] provider_name() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::to_string(self : ProviderName) -> String {
-  ffi_svc_provider_name_to_string(@ffi.js(self)).cast()
+  ffi_svc_provider_name_to_string(self).cast()
 }
 
 ///|
@@ -72,7 +72,7 @@ pub fn ProviderName::to_string(self : ProviderName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::char_at(self : ProviderName, pos : Int32) -> String {
-  ffi_svc_provider_name_char_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_provider_name_char_at(self, pos).cast()
 }
 
 ///|
@@ -83,7 +83,7 @@ pub fn ProviderName::char_at(self : ProviderName, pos : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::char_code_at(self : ProviderName, index : Int32) -> Double {
-  ffi_svc_provider_name_char_code_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_provider_name_char_code_at(self, index).cast()
 }
 
 ///|
@@ -99,8 +99,8 @@ pub fn ProviderName::index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_provider_name_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -121,8 +121,8 @@ pub fn ProviderName::last_index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_provider_name_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -141,7 +141,7 @@ pub fn ProviderName::locale_compare(
   self : ProviderName,
   that : String,
 ) -> Double {
-  ffi_svc_provider_name_locale_compare(@ffi.js(self), @ffi.js(that)).cast()
+  ffi_svc_provider_name_locale_compare(self, that).cast()
 }
 
 ///|
@@ -155,7 +155,7 @@ pub fn ProviderName::match_(
   self : ProviderName,
   regexp : ProviderNameMatchRegexp,
 ) -> ProviderNameMatchOut {
-  ffi_svc_provider_name_match_(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_provider_name_match_(self, regexp).cast()
 }
 
 ///|
@@ -170,11 +170,7 @@ pub fn ProviderName::replace(
   search_value : ProviderNameReplaceSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_provider_name_replace(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_provider_name_replace(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -188,7 +184,7 @@ pub fn ProviderName::search(
   self : ProviderName,
   regexp : ProviderNameSearchRegexp,
 ) -> Double {
-  ffi_svc_provider_name_search(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_provider_name_search(self, regexp).cast()
 }
 
 ///|
@@ -204,7 +200,7 @@ pub fn ProviderName::slice(
   end? : Int32,
 ) -> String {
   ffi_svc_provider_name_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -227,10 +223,10 @@ pub fn ProviderName::split(
   self : ProviderName,
   separator : ProviderNameSplitSeparator,
   limit? : Int32,
-) -> ProviderNameSplitOut {
+) -> Array[String] {
   ffi_svc_provider_name_split(
-    @ffi.js(self),
-    @ffi.js(separator),
+    self,
+    separator,
     match limit {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -251,8 +247,8 @@ pub fn ProviderName::substring(
   end? : Int32,
 ) -> String {
   ffi_svc_provider_name_substring(
-    @ffi.js(self),
-    @ffi.js(start),
+    self,
+    start,
     match end {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -268,7 +264,7 @@ pub fn ProviderName::substring(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::to_lower_case(self : ProviderName) -> String {
-  ffi_svc_provider_name_to_lower_case(@ffi.js(self)).cast()
+  ffi_svc_provider_name_to_lower_case(self).cast()
 }
 
 ///|
@@ -283,7 +279,7 @@ pub fn ProviderName::to_locale_lower_case(
   locales? : ProviderNameToLocaleLowerCaseLocales,
 ) -> String {
   ffi_svc_provider_name_to_locale_lower_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -299,7 +295,7 @@ pub fn ProviderName::to_locale_lower_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::to_upper_case(self : ProviderName) -> String {
-  ffi_svc_provider_name_to_upper_case(@ffi.js(self)).cast()
+  ffi_svc_provider_name_to_upper_case(self).cast()
 }
 
 ///|
@@ -314,7 +310,7 @@ pub fn ProviderName::to_locale_upper_case(
   locales? : ProviderNameToLocaleUpperCaseLocales,
 ) -> String {
   ffi_svc_provider_name_to_locale_upper_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -330,7 +326,7 @@ pub fn ProviderName::to_locale_upper_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::trim(self : ProviderName) -> String {
-  ffi_svc_provider_name_trim(@ffi.js(self)).cast()
+  ffi_svc_provider_name_trim(self).cast()
 }
 
 ///|
@@ -346,8 +342,8 @@ pub fn ProviderName::substr(
   length? : Int32,
 ) -> String {
   ffi_svc_provider_name_substr(
-    @ffi.js(self),
-    @ffi.js(from),
+    self,
+    from,
     match length {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -363,7 +359,7 @@ pub fn ProviderName::substr(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::value_of(self : ProviderName) -> String {
-  ffi_svc_provider_name_value_of(@ffi.js(self)).cast()
+  ffi_svc_provider_name_value_of(self).cast()
 }
 
 ///|
@@ -374,7 +370,7 @@ pub fn ProviderName::value_of(self : ProviderName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::code_point_at(self : ProviderName, pos : Int32) -> Double {
-  ffi_svc_provider_name_code_point_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_provider_name_code_point_at(self, pos).cast()
 }
 
 ///|
@@ -390,8 +386,8 @@ pub fn ProviderName::includes(
   position? : Int32,
 ) -> Bool {
   ffi_svc_provider_name_includes(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -412,8 +408,8 @@ pub fn ProviderName::ends_with(
   end_position? : Int32,
 ) -> Bool {
   ffi_svc_provider_name_ends_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match end_position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -429,7 +425,7 @@ pub fn ProviderName::ends_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::normalize(self : ProviderName, form : String) -> String {
-  ffi_svc_provider_name_normalize(@ffi.js(self), @ffi.js(form)).cast()
+  ffi_svc_provider_name_normalize(self, form).cast()
 }
 
 ///|
@@ -440,7 +436,7 @@ pub fn ProviderName::normalize(self : ProviderName, form : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::repeat(self : ProviderName, count : Int32) -> String {
-  ffi_svc_provider_name_repeat(@ffi.js(self), @ffi.js(count)).cast()
+  ffi_svc_provider_name_repeat(self, count).cast()
 }
 
 ///|
@@ -456,8 +452,8 @@ pub fn ProviderName::starts_with(
   position? : Int32,
 ) -> Bool {
   ffi_svc_provider_name_starts_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -473,7 +469,7 @@ pub fn ProviderName::starts_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::anchor(self : ProviderName, name : String) -> String {
-  ffi_svc_provider_name_anchor(@ffi.js(self), @ffi.js(name)).cast()
+  ffi_svc_provider_name_anchor(self, name).cast()
 }
 
 ///|
@@ -484,7 +480,7 @@ pub fn ProviderName::anchor(self : ProviderName, name : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::big(self : ProviderName) -> String {
-  ffi_svc_provider_name_big(@ffi.js(self)).cast()
+  ffi_svc_provider_name_big(self).cast()
 }
 
 ///|
@@ -495,7 +491,7 @@ pub fn ProviderName::big(self : ProviderName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::blink(self : ProviderName) -> String {
-  ffi_svc_provider_name_blink(@ffi.js(self)).cast()
+  ffi_svc_provider_name_blink(self).cast()
 }
 
 ///|
@@ -506,7 +502,7 @@ pub fn ProviderName::blink(self : ProviderName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::bold(self : ProviderName) -> String {
-  ffi_svc_provider_name_bold(@ffi.js(self)).cast()
+  ffi_svc_provider_name_bold(self).cast()
 }
 
 ///|
@@ -517,7 +513,7 @@ pub fn ProviderName::bold(self : ProviderName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::fixed(self : ProviderName) -> String {
-  ffi_svc_provider_name_fixed(@ffi.js(self)).cast()
+  ffi_svc_provider_name_fixed(self).cast()
 }
 
 ///|
@@ -528,7 +524,7 @@ pub fn ProviderName::fixed(self : ProviderName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::fontcolor(self : ProviderName, color : String) -> String {
-  ffi_svc_provider_name_fontcolor(@ffi.js(self), @ffi.js(color)).cast()
+  ffi_svc_provider_name_fontcolor(self, color).cast()
 }
 
 ///|
@@ -539,7 +535,7 @@ pub fn ProviderName::fontcolor(self : ProviderName, color : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::fontsize(self : ProviderName, size : Int32) -> String {
-  ffi_svc_provider_name_fontsize(@ffi.js(self), @ffi.js(size)).cast()
+  ffi_svc_provider_name_fontsize(self, size).cast()
 }
 
 ///|
@@ -550,7 +546,7 @@ pub fn ProviderName::fontsize(self : ProviderName, size : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::italics(self : ProviderName) -> String {
-  ffi_svc_provider_name_italics(@ffi.js(self)).cast()
+  ffi_svc_provider_name_italics(self).cast()
 }
 
 ///|
@@ -561,7 +557,7 @@ pub fn ProviderName::italics(self : ProviderName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::link(self : ProviderName, url : String) -> String {
-  ffi_svc_provider_name_link(@ffi.js(self), @ffi.js(url)).cast()
+  ffi_svc_provider_name_link(self, url).cast()
 }
 
 ///|
@@ -572,7 +568,7 @@ pub fn ProviderName::link(self : ProviderName, url : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::small(self : ProviderName) -> String {
-  ffi_svc_provider_name_small(@ffi.js(self)).cast()
+  ffi_svc_provider_name_small(self).cast()
 }
 
 ///|
@@ -583,7 +579,7 @@ pub fn ProviderName::small(self : ProviderName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::strike(self : ProviderName) -> String {
-  ffi_svc_provider_name_strike(@ffi.js(self)).cast()
+  ffi_svc_provider_name_strike(self).cast()
 }
 
 ///|
@@ -594,7 +590,7 @@ pub fn ProviderName::strike(self : ProviderName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::sub(self : ProviderName) -> String {
-  ffi_svc_provider_name_sub(@ffi.js(self)).cast()
+  ffi_svc_provider_name_sub(self).cast()
 }
 
 ///|
@@ -605,7 +601,7 @@ pub fn ProviderName::sub(self : ProviderName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::sup(self : ProviderName) -> String {
-  ffi_svc_provider_name_sup(@ffi.js(self)).cast()
+  ffi_svc_provider_name_sup(self).cast()
 }
 
 ///|
@@ -618,7 +614,7 @@ pub fn ProviderName::sup(self : ProviderName) -> String {
 pub fn ProviderName::iterator_281474976710661(
   self : ProviderName,
 ) -> StringIterator {
-  ffi_svc_provider_name_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_provider_name_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -634,8 +630,8 @@ pub fn ProviderName::pad_start(
   pad_string? : String,
 ) -> String {
   ffi_svc_provider_name_pad_start(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -656,8 +652,8 @@ pub fn ProviderName::pad_end(
   pad_string? : String,
 ) -> String {
   ffi_svc_provider_name_pad_end(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -673,7 +669,7 @@ pub fn ProviderName::pad_end(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::trim_end(self : ProviderName) -> String {
-  ffi_svc_provider_name_trim_end(@ffi.js(self)).cast()
+  ffi_svc_provider_name_trim_end(self).cast()
 }
 
 ///|
@@ -684,7 +680,7 @@ pub fn ProviderName::trim_end(self : ProviderName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::trim_start(self : ProviderName) -> String {
-  ffi_svc_provider_name_trim_start(@ffi.js(self)).cast()
+  ffi_svc_provider_name_trim_start(self).cast()
 }
 
 ///|
@@ -695,7 +691,7 @@ pub fn ProviderName::trim_start(self : ProviderName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::trim_left(self : ProviderName) -> String {
-  ffi_svc_provider_name_trim_left(@ffi.js(self)).cast()
+  ffi_svc_provider_name_trim_left(self).cast()
 }
 
 ///|
@@ -706,7 +702,7 @@ pub fn ProviderName::trim_left(self : ProviderName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::trim_right(self : ProviderName) -> String {
-  ffi_svc_provider_name_trim_right(@ffi.js(self)).cast()
+  ffi_svc_provider_name_trim_right(self).cast()
 }
 
 ///|
@@ -720,7 +716,7 @@ pub fn ProviderName::match_all(
   self : ProviderName,
   regexp : RegExp,
 ) -> RegExpStringIterator {
-  ffi_svc_provider_name_match_all(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_provider_name_match_all(self, regexp).cast()
 }
 
 ///|
@@ -735,11 +731,7 @@ pub fn ProviderName::replace_all(
   search_value : ProviderNameReplaceAllSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_provider_name_replace_all(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_provider_name_replace_all(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -750,7 +742,7 @@ pub fn ProviderName::replace_all(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::at(self : ProviderName, index : Int32) -> String? {
-  ffi_svc_provider_name_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_provider_name_at(self, index).cast()
 }
 
 ///|
@@ -761,7 +753,7 @@ pub fn ProviderName::at(self : ProviderName, index : Int32) -> String? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::is_well_formed(self : ProviderName) -> Bool {
-  ffi_svc_provider_name_is_well_formed(@ffi.js(self)).cast()
+  ffi_svc_provider_name_is_well_formed(self).cast()
 }
 
 ///|
@@ -772,7 +764,7 @@ pub fn ProviderName::is_well_formed(self : ProviderName) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ProviderName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L69
 pub fn ProviderName::to_well_formed(self : ProviderName) -> String {
-  ffi_svc_provider_name_to_well_formed(@ffi.js(self)).cast()
+  ffi_svc_provider_name_to_well_formed(self).cast()
 }
 
 ///|
@@ -832,7 +824,7 @@ pub fn[E, R : HasModelName] model_name() -> @Effect.Effect[ModelName, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::to_string(self : ModelName) -> String {
-  ffi_svc_model_name_to_string(@ffi.js(self)).cast()
+  ffi_svc_model_name_to_string(self).cast()
 }
 
 ///|
@@ -843,7 +835,7 @@ pub fn ModelName::to_string(self : ModelName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::char_at(self : ModelName, pos : Int32) -> String {
-  ffi_svc_model_name_char_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_model_name_char_at(self, pos).cast()
 }
 
 ///|
@@ -854,7 +846,7 @@ pub fn ModelName::char_at(self : ModelName, pos : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::char_code_at(self : ModelName, index : Int32) -> Double {
-  ffi_svc_model_name_char_code_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_model_name_char_code_at(self, index).cast()
 }
 
 ///|
@@ -870,8 +862,8 @@ pub fn ModelName::index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_model_name_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -892,8 +884,8 @@ pub fn ModelName::last_index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_model_name_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -909,7 +901,7 @@ pub fn ModelName::last_index_of(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::locale_compare(self : ModelName, that : String) -> Double {
-  ffi_svc_model_name_locale_compare(@ffi.js(self), @ffi.js(that)).cast()
+  ffi_svc_model_name_locale_compare(self, that).cast()
 }
 
 ///|
@@ -923,7 +915,7 @@ pub fn ModelName::match_(
   self : ModelName,
   regexp : ModelNameMatchRegexp,
 ) -> ModelNameMatchOut {
-  ffi_svc_model_name_match_(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_model_name_match_(self, regexp).cast()
 }
 
 ///|
@@ -938,11 +930,7 @@ pub fn ModelName::replace(
   search_value : ModelNameReplaceSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_model_name_replace(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_model_name_replace(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -956,7 +944,7 @@ pub fn ModelName::search(
   self : ModelName,
   regexp : ModelNameSearchRegexp,
 ) -> Double {
-  ffi_svc_model_name_search(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_model_name_search(self, regexp).cast()
 }
 
 ///|
@@ -972,7 +960,7 @@ pub fn ModelName::slice(
   end? : Int32,
 ) -> String {
   ffi_svc_model_name_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -995,10 +983,10 @@ pub fn ModelName::split(
   self : ModelName,
   separator : ModelNameSplitSeparator,
   limit? : Int32,
-) -> ModelNameSplitOut {
+) -> Array[String] {
   ffi_svc_model_name_split(
-    @ffi.js(self),
-    @ffi.js(separator),
+    self,
+    separator,
     match limit {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1019,8 +1007,8 @@ pub fn ModelName::substring(
   end? : Int32,
 ) -> String {
   ffi_svc_model_name_substring(
-    @ffi.js(self),
-    @ffi.js(start),
+    self,
+    start,
     match end {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1036,7 +1024,7 @@ pub fn ModelName::substring(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::to_lower_case(self : ModelName) -> String {
-  ffi_svc_model_name_to_lower_case(@ffi.js(self)).cast()
+  ffi_svc_model_name_to_lower_case(self).cast()
 }
 
 ///|
@@ -1051,7 +1039,7 @@ pub fn ModelName::to_locale_lower_case(
   locales? : ModelNameToLocaleLowerCaseLocales,
 ) -> String {
   ffi_svc_model_name_to_locale_lower_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1067,7 +1055,7 @@ pub fn ModelName::to_locale_lower_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::to_upper_case(self : ModelName) -> String {
-  ffi_svc_model_name_to_upper_case(@ffi.js(self)).cast()
+  ffi_svc_model_name_to_upper_case(self).cast()
 }
 
 ///|
@@ -1082,7 +1070,7 @@ pub fn ModelName::to_locale_upper_case(
   locales? : ModelNameToLocaleUpperCaseLocales,
 ) -> String {
   ffi_svc_model_name_to_locale_upper_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1098,7 +1086,7 @@ pub fn ModelName::to_locale_upper_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::trim(self : ModelName) -> String {
-  ffi_svc_model_name_trim(@ffi.js(self)).cast()
+  ffi_svc_model_name_trim(self).cast()
 }
 
 ///|
@@ -1114,8 +1102,8 @@ pub fn ModelName::substr(
   length? : Int32,
 ) -> String {
   ffi_svc_model_name_substr(
-    @ffi.js(self),
-    @ffi.js(from),
+    self,
+    from,
     match length {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1131,7 +1119,7 @@ pub fn ModelName::substr(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::value_of(self : ModelName) -> String {
-  ffi_svc_model_name_value_of(@ffi.js(self)).cast()
+  ffi_svc_model_name_value_of(self).cast()
 }
 
 ///|
@@ -1142,7 +1130,7 @@ pub fn ModelName::value_of(self : ModelName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::code_point_at(self : ModelName, pos : Int32) -> Double {
-  ffi_svc_model_name_code_point_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_model_name_code_point_at(self, pos).cast()
 }
 
 ///|
@@ -1158,8 +1146,8 @@ pub fn ModelName::includes(
   position? : Int32,
 ) -> Bool {
   ffi_svc_model_name_includes(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1180,8 +1168,8 @@ pub fn ModelName::ends_with(
   end_position? : Int32,
 ) -> Bool {
   ffi_svc_model_name_ends_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match end_position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1197,7 +1185,7 @@ pub fn ModelName::ends_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::normalize(self : ModelName, form : String) -> String {
-  ffi_svc_model_name_normalize(@ffi.js(self), @ffi.js(form)).cast()
+  ffi_svc_model_name_normalize(self, form).cast()
 }
 
 ///|
@@ -1208,7 +1196,7 @@ pub fn ModelName::normalize(self : ModelName, form : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::repeat(self : ModelName, count : Int32) -> String {
-  ffi_svc_model_name_repeat(@ffi.js(self), @ffi.js(count)).cast()
+  ffi_svc_model_name_repeat(self, count).cast()
 }
 
 ///|
@@ -1224,8 +1212,8 @@ pub fn ModelName::starts_with(
   position? : Int32,
 ) -> Bool {
   ffi_svc_model_name_starts_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1241,7 +1229,7 @@ pub fn ModelName::starts_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::anchor(self : ModelName, name : String) -> String {
-  ffi_svc_model_name_anchor(@ffi.js(self), @ffi.js(name)).cast()
+  ffi_svc_model_name_anchor(self, name).cast()
 }
 
 ///|
@@ -1252,7 +1240,7 @@ pub fn ModelName::anchor(self : ModelName, name : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::big(self : ModelName) -> String {
-  ffi_svc_model_name_big(@ffi.js(self)).cast()
+  ffi_svc_model_name_big(self).cast()
 }
 
 ///|
@@ -1263,7 +1251,7 @@ pub fn ModelName::big(self : ModelName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::blink(self : ModelName) -> String {
-  ffi_svc_model_name_blink(@ffi.js(self)).cast()
+  ffi_svc_model_name_blink(self).cast()
 }
 
 ///|
@@ -1274,7 +1262,7 @@ pub fn ModelName::blink(self : ModelName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::bold(self : ModelName) -> String {
-  ffi_svc_model_name_bold(@ffi.js(self)).cast()
+  ffi_svc_model_name_bold(self).cast()
 }
 
 ///|
@@ -1285,7 +1273,7 @@ pub fn ModelName::bold(self : ModelName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::fixed(self : ModelName) -> String {
-  ffi_svc_model_name_fixed(@ffi.js(self)).cast()
+  ffi_svc_model_name_fixed(self).cast()
 }
 
 ///|
@@ -1296,7 +1284,7 @@ pub fn ModelName::fixed(self : ModelName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::fontcolor(self : ModelName, color : String) -> String {
-  ffi_svc_model_name_fontcolor(@ffi.js(self), @ffi.js(color)).cast()
+  ffi_svc_model_name_fontcolor(self, color).cast()
 }
 
 ///|
@@ -1307,7 +1295,7 @@ pub fn ModelName::fontcolor(self : ModelName, color : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::fontsize(self : ModelName, size : Int32) -> String {
-  ffi_svc_model_name_fontsize(@ffi.js(self), @ffi.js(size)).cast()
+  ffi_svc_model_name_fontsize(self, size).cast()
 }
 
 ///|
@@ -1318,7 +1306,7 @@ pub fn ModelName::fontsize(self : ModelName, size : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::italics(self : ModelName) -> String {
-  ffi_svc_model_name_italics(@ffi.js(self)).cast()
+  ffi_svc_model_name_italics(self).cast()
 }
 
 ///|
@@ -1329,7 +1317,7 @@ pub fn ModelName::italics(self : ModelName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::link(self : ModelName, url : String) -> String {
-  ffi_svc_model_name_link(@ffi.js(self), @ffi.js(url)).cast()
+  ffi_svc_model_name_link(self, url).cast()
 }
 
 ///|
@@ -1340,7 +1328,7 @@ pub fn ModelName::link(self : ModelName, url : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::small(self : ModelName) -> String {
-  ffi_svc_model_name_small(@ffi.js(self)).cast()
+  ffi_svc_model_name_small(self).cast()
 }
 
 ///|
@@ -1351,7 +1339,7 @@ pub fn ModelName::small(self : ModelName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::strike(self : ModelName) -> String {
-  ffi_svc_model_name_strike(@ffi.js(self)).cast()
+  ffi_svc_model_name_strike(self).cast()
 }
 
 ///|
@@ -1362,7 +1350,7 @@ pub fn ModelName::strike(self : ModelName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::sub(self : ModelName) -> String {
-  ffi_svc_model_name_sub(@ffi.js(self)).cast()
+  ffi_svc_model_name_sub(self).cast()
 }
 
 ///|
@@ -1373,7 +1361,7 @@ pub fn ModelName::sub(self : ModelName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::sup(self : ModelName) -> String {
-  ffi_svc_model_name_sup(@ffi.js(self)).cast()
+  ffi_svc_model_name_sup(self).cast()
 }
 
 ///|
@@ -1384,7 +1372,7 @@ pub fn ModelName::sup(self : ModelName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::iterator_281474976710661(self : ModelName) -> StringIterator {
-  ffi_svc_model_name_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_model_name_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -1400,8 +1388,8 @@ pub fn ModelName::pad_start(
   pad_string? : String,
 ) -> String {
   ffi_svc_model_name_pad_start(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1422,8 +1410,8 @@ pub fn ModelName::pad_end(
   pad_string? : String,
 ) -> String {
   ffi_svc_model_name_pad_end(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1439,7 +1427,7 @@ pub fn ModelName::pad_end(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::trim_end(self : ModelName) -> String {
-  ffi_svc_model_name_trim_end(@ffi.js(self)).cast()
+  ffi_svc_model_name_trim_end(self).cast()
 }
 
 ///|
@@ -1450,7 +1438,7 @@ pub fn ModelName::trim_end(self : ModelName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::trim_start(self : ModelName) -> String {
-  ffi_svc_model_name_trim_start(@ffi.js(self)).cast()
+  ffi_svc_model_name_trim_start(self).cast()
 }
 
 ///|
@@ -1461,7 +1449,7 @@ pub fn ModelName::trim_start(self : ModelName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::trim_left(self : ModelName) -> String {
-  ffi_svc_model_name_trim_left(@ffi.js(self)).cast()
+  ffi_svc_model_name_trim_left(self).cast()
 }
 
 ///|
@@ -1472,7 +1460,7 @@ pub fn ModelName::trim_left(self : ModelName) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::trim_right(self : ModelName) -> String {
-  ffi_svc_model_name_trim_right(@ffi.js(self)).cast()
+  ffi_svc_model_name_trim_right(self).cast()
 }
 
 ///|
@@ -1486,7 +1474,7 @@ pub fn ModelName::match_all(
   self : ModelName,
   regexp : RegExp,
 ) -> RegExpStringIterator {
-  ffi_svc_model_name_match_all(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_model_name_match_all(self, regexp).cast()
 }
 
 ///|
@@ -1501,11 +1489,7 @@ pub fn ModelName::replace_all(
   search_value : ModelNameReplaceAllSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_model_name_replace_all(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_model_name_replace_all(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -1516,7 +1500,7 @@ pub fn ModelName::replace_all(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::at(self : ModelName, index : Int32) -> String? {
-  ffi_svc_model_name_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_model_name_at(self, index).cast()
 }
 
 ///|
@@ -1527,7 +1511,7 @@ pub fn ModelName::at(self : ModelName, index : Int32) -> String? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::is_well_formed(self : ModelName) -> Bool {
-  ffi_svc_model_name_is_well_formed(@ffi.js(self)).cast()
+  ffi_svc_model_name_is_well_formed(self).cast()
 }
 
 ///|
@@ -1538,24 +1522,22 @@ pub fn ModelName::is_well_formed(self : ModelName) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#ModelName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L86
 pub fn ModelName::to_well_formed(self : ModelName) -> String {
-  ffi_svc_model_name_to_well_formed(@ffi.js(self)).cast()
+  ffi_svc_model_name_to_well_formed(self).cast()
 }
 
 ///|
 /// Creates a Model from a provider name and a Layer that constructs AI services.
 ///
-/// **Example** (Providing model metadata)
-///
 /// - **Upstream**: `effect/ai/Model.make`
 /// - **TS Signature**: `make<Provider extends string, Name extends string, Provides, Requires>(provider: Provider, modelName: Name, layer: Layer<Provides, never, Requires>): Model<Provider, Provides, Requires>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Model#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Model.ts#L135
-pub fn[E, RIn] model_make(
+pub fn[T, E, RIn] model_make(
   provider : Provider,
-  model_name : Name,
-  layer : Layer,
+  model_name : T,
+  layer : @Effect.Layer[Provides, @Effect.NoError, Requires],
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
-    ffi_model_make(@ffi.js(provider), @ffi.js(model_name), @ffi.js(layer)),
+    ffi_model_make(provider, @ffi.js(model_name), @ffi.js(layer)),
   )
 }

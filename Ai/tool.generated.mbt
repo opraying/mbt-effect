@@ -3,40 +3,34 @@
 ///|
 /// Type guard to check if a value is a user-defined tool.
 ///
-/// **Example** (Checking for user-defined tools)
-///
 /// - **Upstream**: `effect/ai/Tool.isUserDefined`
 /// - **TS Signature**: `isUserDefined(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#isUserDefined
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L700
 pub fn tool_is_user_defined(u : @Schema.Unknown) -> Bool {
-  ffi_tool_is_user_defined(@ffi.js(u)).cast()
+  ffi_tool_is_user_defined(@ffi.js(u))
 }
 
 ///|
 /// Type guard to check if a value is a provider-defined tool.
-///
-/// **Example** (Checking for provider-defined tools)
 ///
 /// - **Upstream**: `effect/ai/Tool.isProviderDefined`
 /// - **TS Signature**: `isProviderDefined(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#isProviderDefined
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L745
 pub fn tool_is_provider_defined(u : @Schema.Unknown) -> Bool {
-  ffi_tool_is_provider_defined(@ffi.js(u)).cast()
+  ffi_tool_is_provider_defined(@ffi.js(u))
 }
 
 ///|
 /// Type guard to check if a value is a dynamic tool.
-///
-/// **Example** (Checking for dynamic tools)
 ///
 /// - **Upstream**: `effect/ai/Tool.isDynamic`
 /// - **TS Signature**: `isDynamic(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#isDynamic
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L774
 pub fn tool_is_dynamic(u : @Schema.Unknown) -> Bool {
-  ffi_tool_is_dynamic(@ffi.js(u)).cast()
+  ffi_tool_is_dynamic(@ffi.js(u))
 }
 
 ///|
@@ -52,8 +46,8 @@ pub fn tool_is_dynamic(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isClientExecuted<T extends Any>(tool: T): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#isClientExecuted
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L789
-pub fn tool_is_client_executed(tool : @Schema.Unknown) -> Bool {
-  ffi_tool_is_client_executed(@ffi.js(tool)).cast()
+pub fn[T] tool_is_client_executed(tool : T) -> Bool {
+  ffi_tool_is_client_executed(@ffi.js(tool))
 }
 
 ///|
@@ -74,8 +68,8 @@ pub fn tool_is_client_executed(tool : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `dynamic<Name extends string, Options extends DynamicOptions>(name: Name, options: Options): Dynamic<Name, DynamicConfig<Options>, never, Options extends { readonly execution: infer E extends Execution; } ? E : ...>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#dynamic
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L1759
-pub fn tool_dynamic(name : Name, options : Options) -> Dynamic {
-  ffi_tool_dynamic(@ffi.js(name), @ffi.js(options)).cast()
+pub fn[T] tool_dynamic(name : T, options : Options) -> Dynamic {
+  ffi_tool_dynamic(@ffi.js(name), options)
 }
 
 ///|
@@ -88,8 +82,6 @@ pub fn tool_dynamic(name : Name, options : Options) -> Dynamic {
 /// by your application. However, they can optionally require custom handlers
 /// implemented in your application to process provider generated results.
 ///
-/// **Example** (Creating a provider-defined tool)
-///
 /// - **Upstream**: `effect/ai/Tool.providerDefined`
 /// - **TS Signature**: `providerDefined<Identifier extends `${string}.${string}`, Name extends string, Args extends Constraint, Parameters extends Constraint, Success extends Constraint, Failure extends Constraint, RequiresHandler extends boolean>(options?: { readonly id: Identifier; readonly customName: Name; readonly providerName: string; readonly args?: Args | undefined; readonly requiresHandler?: RequiresHandler | undefined; readonly parameters?: Parameters | undefined; readonly success?: Success | undefined; readonly failure?: Failure | undefined; }): <Mode extends FailureMode | undefined = undefined>(args: RequiresHandler extends true ? { [K in keyof (Args["Encoded"] & { readonly failureMode?: Mode | undefined; })]: (Args["Encoded"] & ...)[K]; } : ...) => ProviderDefined<...>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#providerDefined
@@ -100,7 +92,7 @@ pub fn tool_provider_defined(options? : ToolOptions) -> ToolProviderDefinedOut {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -111,13 +103,11 @@ pub fn tool_provider_defined(options? : ToolOptions) -> ToolProviderDefinedOut {
 /// Returns the tool's description if explicitly set, otherwise attempts to
 /// extract it from the parameter schema's AST annotations.
 ///
-/// **Example** (Reading a tool description)
-///
 /// - **Upstream**: `effect/ai/Tool.getDescription`
 /// - **TS Signature**: `getDescription<Tool extends Any>(tool: Tool): string | undefined`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#getDescription
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2095
-pub fn tool_get_description(tool : AiTool) -> String? {
+pub fn[T] tool_get_description(tool : T) -> String? {
   ffi_tool_get_description(@ffi.js(tool)).cast()
 }
 
@@ -138,17 +128,14 @@ pub fn tool_get_description(tool : AiTool) -> String? {
 /// - **TS Signature**: `getJsonSchema<Tool extends Any>(tool: Tool, options?: { readonly transformer?: CodecTransformer | undefined; } | undefined): JsonSchema`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#getJsonSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2142
-pub fn tool_get_json_schema(
-  tool : AiTool,
-  options? : ToolOptions,
-) -> JsonSchema {
+pub fn[T] tool_get_json_schema(tool : T, options? : ToolOptions) -> JsonSchema {
   ffi_tool_get_json_schema(
     @ffi.js(tool),
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -165,8 +152,8 @@ pub fn tool_get_json_schema(
 /// - **TS Signature**: `getJsonSchemaFromSchema<S extends Constraint>(schema: S, options?: { readonly transformer?: CodecTransformer | undefined; } | undefined): JsonSchema`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#getJsonSchemaFromSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2165
-pub fn tool_get_json_schema_from_schema(
-  schema : @Schema.Unknown,
+pub fn[S] tool_get_json_schema_from_schema(
+  schema : S,
   options? : ToolOptions,
 ) -> JsonSchema {
   ffi_tool_get_json_schema_from_schema(
@@ -175,13 +162,11 @@ pub fn tool_get_json_schema_from_schema(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
 /// Annotation for providing a human-readable title for tools.
-///
-/// **Example** (Annotating a tool title)
 ///
 /// - **Upstream**: `effect/ai/Tool.Title`
 /// - **TS Signature**: `Title: typeof Title`
@@ -229,7 +214,7 @@ pub fn[E, R : HasTitle] title() -> @Effect.Effect[Title, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::to_string(self : Title) -> String {
-  ffi_svc_title_to_string(@ffi.js(self)).cast()
+  ffi_svc_title_to_string(self).cast()
 }
 
 ///|
@@ -240,7 +225,7 @@ pub fn Title::to_string(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::char_at(self : Title, pos : Int32) -> String {
-  ffi_svc_title_char_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_title_char_at(self, pos).cast()
 }
 
 ///|
@@ -251,7 +236,7 @@ pub fn Title::char_at(self : Title, pos : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::char_code_at(self : Title, index : Int32) -> Double {
-  ffi_svc_title_char_code_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_title_char_code_at(self, index).cast()
 }
 
 ///|
@@ -267,8 +252,8 @@ pub fn Title::index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_title_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -289,8 +274,8 @@ pub fn Title::last_index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_title_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -306,7 +291,7 @@ pub fn Title::last_index_of(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::locale_compare(self : Title, that : String) -> Double {
-  ffi_svc_title_locale_compare(@ffi.js(self), @ffi.js(that)).cast()
+  ffi_svc_title_locale_compare(self, that).cast()
 }
 
 ///|
@@ -317,7 +302,7 @@ pub fn Title::locale_compare(self : Title, that : String) -> Double {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::match_(self : Title, regexp : TitleMatchRegexp) -> TitleMatchOut {
-  ffi_svc_title_match_(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_title_match_(self, regexp).cast()
 }
 
 ///|
@@ -332,11 +317,7 @@ pub fn Title::replace(
   search_value : TitleReplaceSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_title_replace(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_title_replace(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -347,7 +328,7 @@ pub fn Title::replace(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::search(self : Title, regexp : TitleSearchRegexp) -> Double {
-  ffi_svc_title_search(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_title_search(self, regexp).cast()
 }
 
 ///|
@@ -359,7 +340,7 @@ pub fn Title::search(self : Title, regexp : TitleSearchRegexp) -> Double {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::slice(self : Title, start? : Int32, end? : Int32) -> String {
   ffi_svc_title_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -382,10 +363,10 @@ pub fn Title::split(
   self : Title,
   separator : TitleSplitSeparator,
   limit? : Int32,
-) -> TitleSplitOut {
+) -> Array[String] {
   ffi_svc_title_split(
-    @ffi.js(self),
-    @ffi.js(separator),
+    self,
+    separator,
     match limit {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -402,8 +383,8 @@ pub fn Title::split(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::substring(self : Title, start : Int32, end? : Int32) -> String {
   ffi_svc_title_substring(
-    @ffi.js(self),
-    @ffi.js(start),
+    self,
+    start,
     match end {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -419,7 +400,7 @@ pub fn Title::substring(self : Title, start : Int32, end? : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::to_lower_case(self : Title) -> String {
-  ffi_svc_title_to_lower_case(@ffi.js(self)).cast()
+  ffi_svc_title_to_lower_case(self).cast()
 }
 
 ///|
@@ -434,7 +415,7 @@ pub fn Title::to_locale_lower_case(
   locales? : TitleToLocaleLowerCaseLocales,
 ) -> String {
   ffi_svc_title_to_locale_lower_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -450,7 +431,7 @@ pub fn Title::to_locale_lower_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::to_upper_case(self : Title) -> String {
-  ffi_svc_title_to_upper_case(@ffi.js(self)).cast()
+  ffi_svc_title_to_upper_case(self).cast()
 }
 
 ///|
@@ -465,7 +446,7 @@ pub fn Title::to_locale_upper_case(
   locales? : TitleToLocaleUpperCaseLocales,
 ) -> String {
   ffi_svc_title_to_locale_upper_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -481,7 +462,7 @@ pub fn Title::to_locale_upper_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::trim(self : Title) -> String {
-  ffi_svc_title_trim(@ffi.js(self)).cast()
+  ffi_svc_title_trim(self).cast()
 }
 
 ///|
@@ -493,8 +474,8 @@ pub fn Title::trim(self : Title) -> String {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::substr(self : Title, from : Int32, length? : Int32) -> String {
   ffi_svc_title_substr(
-    @ffi.js(self),
-    @ffi.js(from),
+    self,
+    from,
     match length {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -510,7 +491,7 @@ pub fn Title::substr(self : Title, from : Int32, length? : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::value_of(self : Title) -> String {
-  ffi_svc_title_value_of(@ffi.js(self)).cast()
+  ffi_svc_title_value_of(self).cast()
 }
 
 ///|
@@ -521,7 +502,7 @@ pub fn Title::value_of(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::code_point_at(self : Title, pos : Int32) -> Double {
-  ffi_svc_title_code_point_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_title_code_point_at(self, pos).cast()
 }
 
 ///|
@@ -537,8 +518,8 @@ pub fn Title::includes(
   position? : Int32,
 ) -> Bool {
   ffi_svc_title_includes(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -559,8 +540,8 @@ pub fn Title::ends_with(
   end_position? : Int32,
 ) -> Bool {
   ffi_svc_title_ends_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match end_position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -576,7 +557,7 @@ pub fn Title::ends_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::normalize(self : Title, form : String) -> String {
-  ffi_svc_title_normalize(@ffi.js(self), @ffi.js(form)).cast()
+  ffi_svc_title_normalize(self, form).cast()
 }
 
 ///|
@@ -587,7 +568,7 @@ pub fn Title::normalize(self : Title, form : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::repeat(self : Title, count : Int32) -> String {
-  ffi_svc_title_repeat(@ffi.js(self), @ffi.js(count)).cast()
+  ffi_svc_title_repeat(self, count).cast()
 }
 
 ///|
@@ -603,8 +584,8 @@ pub fn Title::starts_with(
   position? : Int32,
 ) -> Bool {
   ffi_svc_title_starts_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -620,7 +601,7 @@ pub fn Title::starts_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::anchor(self : Title, name : String) -> String {
-  ffi_svc_title_anchor(@ffi.js(self), @ffi.js(name)).cast()
+  ffi_svc_title_anchor(self, name).cast()
 }
 
 ///|
@@ -631,7 +612,7 @@ pub fn Title::anchor(self : Title, name : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::big(self : Title) -> String {
-  ffi_svc_title_big(@ffi.js(self)).cast()
+  ffi_svc_title_big(self).cast()
 }
 
 ///|
@@ -642,7 +623,7 @@ pub fn Title::big(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::blink(self : Title) -> String {
-  ffi_svc_title_blink(@ffi.js(self)).cast()
+  ffi_svc_title_blink(self).cast()
 }
 
 ///|
@@ -653,7 +634,7 @@ pub fn Title::blink(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::bold(self : Title) -> String {
-  ffi_svc_title_bold(@ffi.js(self)).cast()
+  ffi_svc_title_bold(self).cast()
 }
 
 ///|
@@ -664,7 +645,7 @@ pub fn Title::bold(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::fixed(self : Title) -> String {
-  ffi_svc_title_fixed(@ffi.js(self)).cast()
+  ffi_svc_title_fixed(self).cast()
 }
 
 ///|
@@ -675,7 +656,7 @@ pub fn Title::fixed(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::fontcolor(self : Title, color : String) -> String {
-  ffi_svc_title_fontcolor(@ffi.js(self), @ffi.js(color)).cast()
+  ffi_svc_title_fontcolor(self, color).cast()
 }
 
 ///|
@@ -686,7 +667,7 @@ pub fn Title::fontcolor(self : Title, color : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::fontsize(self : Title, size : Int32) -> String {
-  ffi_svc_title_fontsize(@ffi.js(self), @ffi.js(size)).cast()
+  ffi_svc_title_fontsize(self, size).cast()
 }
 
 ///|
@@ -697,7 +678,7 @@ pub fn Title::fontsize(self : Title, size : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::italics(self : Title) -> String {
-  ffi_svc_title_italics(@ffi.js(self)).cast()
+  ffi_svc_title_italics(self).cast()
 }
 
 ///|
@@ -708,7 +689,7 @@ pub fn Title::italics(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::link(self : Title, url : String) -> String {
-  ffi_svc_title_link(@ffi.js(self), @ffi.js(url)).cast()
+  ffi_svc_title_link(self, url).cast()
 }
 
 ///|
@@ -719,7 +700,7 @@ pub fn Title::link(self : Title, url : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::small(self : Title) -> String {
-  ffi_svc_title_small(@ffi.js(self)).cast()
+  ffi_svc_title_small(self).cast()
 }
 
 ///|
@@ -730,7 +711,7 @@ pub fn Title::small(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::strike(self : Title) -> String {
-  ffi_svc_title_strike(@ffi.js(self)).cast()
+  ffi_svc_title_strike(self).cast()
 }
 
 ///|
@@ -741,7 +722,7 @@ pub fn Title::strike(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::sub(self : Title) -> String {
-  ffi_svc_title_sub(@ffi.js(self)).cast()
+  ffi_svc_title_sub(self).cast()
 }
 
 ///|
@@ -752,7 +733,7 @@ pub fn Title::sub(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::sup(self : Title) -> String {
-  ffi_svc_title_sup(@ffi.js(self)).cast()
+  ffi_svc_title_sup(self).cast()
 }
 
 ///|
@@ -763,7 +744,7 @@ pub fn Title::sup(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::iterator_281474976710661(self : Title) -> StringIterator {
-  ffi_svc_title_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_title_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -779,8 +760,8 @@ pub fn Title::pad_start(
   pad_string? : String,
 ) -> String {
   ffi_svc_title_pad_start(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -801,8 +782,8 @@ pub fn Title::pad_end(
   pad_string? : String,
 ) -> String {
   ffi_svc_title_pad_end(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -818,7 +799,7 @@ pub fn Title::pad_end(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::trim_end(self : Title) -> String {
-  ffi_svc_title_trim_end(@ffi.js(self)).cast()
+  ffi_svc_title_trim_end(self).cast()
 }
 
 ///|
@@ -829,7 +810,7 @@ pub fn Title::trim_end(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::trim_start(self : Title) -> String {
-  ffi_svc_title_trim_start(@ffi.js(self)).cast()
+  ffi_svc_title_trim_start(self).cast()
 }
 
 ///|
@@ -840,7 +821,7 @@ pub fn Title::trim_start(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::trim_left(self : Title) -> String {
-  ffi_svc_title_trim_left(@ffi.js(self)).cast()
+  ffi_svc_title_trim_left(self).cast()
 }
 
 ///|
@@ -851,7 +832,7 @@ pub fn Title::trim_left(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::trim_right(self : Title) -> String {
-  ffi_svc_title_trim_right(@ffi.js(self)).cast()
+  ffi_svc_title_trim_right(self).cast()
 }
 
 ///|
@@ -862,7 +843,7 @@ pub fn Title::trim_right(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::match_all(self : Title, regexp : RegExp) -> RegExpStringIterator {
-  ffi_svc_title_match_all(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_title_match_all(self, regexp).cast()
 }
 
 ///|
@@ -877,11 +858,7 @@ pub fn Title::replace_all(
   search_value : TitleReplaceAllSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_title_replace_all(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_title_replace_all(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -892,7 +869,7 @@ pub fn Title::replace_all(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::at(self : Title, index : Int32) -> String? {
-  ffi_svc_title_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_title_at(self, index).cast()
 }
 
 ///|
@@ -903,7 +880,7 @@ pub fn Title::at(self : Title, index : Int32) -> String? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::is_well_formed(self : Title) -> Bool {
-  ffi_svc_title_is_well_formed(@ffi.js(self)).cast()
+  ffi_svc_title_is_well_formed(self).cast()
 }
 
 ///|
@@ -914,13 +891,11 @@ pub fn Title::is_well_formed(self : Title) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2208
 pub fn Title::to_well_formed(self : Title) -> String {
-  ffi_svc_title_to_well_formed(@ffi.js(self)).cast()
+  ffi_svc_title_to_well_formed(self).cast()
 }
 
 ///|
 /// Annotation for providing tool metadata for MCP.
-///
-/// **Example** (Annotating MCP metadata)
 ///
 /// - **Upstream**: `effect/ai/Tool.Meta`
 /// - **TS Signature**: `Meta: typeof Meta`
@@ -968,8 +943,6 @@ pub fn[E, R : HasMeta] meta() -> @Effect.Effect[Meta, E, R] {
 /// This is emitted as the MCP `readOnlyHint`; unannotated tools default to
 /// `false`.
 ///
-/// **Example** (Marking a tool as read-only)
-///
 /// - **Upstream**: `effect/ai/Tool.Readonly`
 /// - **TS Signature**: `Readonly: Reference<boolean>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Readonly
@@ -1016,7 +989,7 @@ pub fn[E, R : HasReadonly] readonly_() -> @Effect.Effect[Readonly, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Readonly
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2253
 pub fn Readonly::value_of(self : Readonly) -> Bool {
-  ffi_svc_readonly_value_of(@ffi.js(self)).cast()
+  ffi_svc_readonly_value_of(self).cast()
 }
 
 ///|
@@ -1027,8 +1000,6 @@ pub fn Readonly::value_of(self : Readonly) -> Bool {
 /// This service defaults to `true`. MCP `tools/list` uses an explicit
 /// `Tool.Destructive` value for `destructiveHint`. When it is unset, the hint
 /// is `false` if `Tool.Readonly` is `true` and `true` otherwise.
-///
-/// **Example** (Marking a tool as non-destructive)
 ///
 /// - **Upstream**: `effect/ai/Tool.Destructive`
 /// - **TS Signature**: `Destructive: Reference<boolean>`
@@ -1078,7 +1049,7 @@ pub fn[E, R : HasDestructive] destructive() -> @Effect.Effect[Destructive, E, R]
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Destructive
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2281
 pub fn Destructive::value_of(self : Destructive) -> Bool {
-  ffi_svc_destructive_value_of(@ffi.js(self)).cast()
+  ffi_svc_destructive_value_of(self).cast()
 }
 
 ///|
@@ -1089,8 +1060,6 @@ pub fn Destructive::value_of(self : Destructive) -> Bool {
 ///
 /// This is emitted as the MCP `idempotentHint`; unannotated tools default to
 /// `false`.
-///
-/// **Example** (Marking a tool as idempotent)
 ///
 /// - **Upstream**: `effect/ai/Tool.Idempotent`
 /// - **TS Signature**: `Idempotent: Reference<boolean>`
@@ -1140,7 +1109,7 @@ pub fn[E, R : HasIdempotent] idempotent() -> @Effect.Effect[Idempotent, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#Idempotent
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2309
 pub fn Idempotent::value_of(self : Idempotent) -> Bool {
-  ffi_svc_idempotent_value_of(@ffi.js(self)).cast()
+  ffi_svc_idempotent_value_of(self).cast()
 }
 
 ///|
@@ -1151,8 +1120,6 @@ pub fn Idempotent::value_of(self : Idempotent) -> Bool {
 ///
 /// This is emitted as the MCP `openWorldHint`; unannotated tools default to
 /// `true`.
-///
-/// **Example** (Disabling open-world access)
 ///
 /// - **Upstream**: `effect/ai/Tool.OpenWorld`
 /// - **TS Signature**: `OpenWorld: Reference<boolean>`
@@ -1202,7 +1169,7 @@ pub fn[E, R : HasOpenWorld] open_world() -> @Effect.Effect[OpenWorld, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#OpenWorld
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2337
 pub fn OpenWorld::value_of(self : OpenWorld) -> Bool {
-  ffi_svc_open_world_value_of(@ffi.js(self)).cast()
+  ffi_svc_open_world_value_of(self).cast()
 }
 
 ///|
@@ -1273,7 +1240,7 @@ pub fn[E, R : HasStrict] strict() -> @Effect.Effect[Strict, E, R] {
 /// - **TS Signature**: `getStrictMode<T extends Any>(tool: T): boolean | undefined`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#getStrictMode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2391
-pub fn tool_get_strict_mode(tool : @Schema.Unknown) -> Bool? {
+pub fn[T] tool_get_strict_mode(tool : T) -> Bool? {
   ffi_tool_get_strict_mode(@ffi.js(tool)).cast()
 }
 
@@ -1296,7 +1263,7 @@ pub fn tool_get_strict_mode(tool : @Schema.Unknown) -> Bool? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#unsafeSecureJsonParse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2482
 pub fn tool_unsafe_secure_json_parse(text : String) -> @Schema.Unknown {
-  ffi_tool_unsafe_secure_json_parse(@ffi.js(text)).cast()
+  ffi_tool_unsafe_secure_json_parse(text).cast()
 }
 
 ///|
@@ -1311,6 +1278,6 @@ pub fn tool_unsafe_secure_json_parse(text : String) -> @Schema.Unknown {
 /// - **TS Signature**: `failureResultSchema<T extends Any>(tool: T): Union<readonly [typeof AiError, T["failureSchema"], Struct<{ readonly type: Literals<readonly ["execution-denied", "execution-interrupted"]>; readonly reason: String; }>]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#failureResultSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2517
-pub fn tool_failure_result_schema(tool : @Schema.Unknown) -> Union {
-  ffi_tool_failure_result_schema(@ffi.js(tool)).cast()
+pub fn[T] tool_failure_result_schema(tool : T) -> Union {
+  ffi_tool_failure_result_schema(@ffi.js(tool))
 }

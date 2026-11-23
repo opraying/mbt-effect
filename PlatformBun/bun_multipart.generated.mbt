@@ -7,11 +7,12 @@
 /// - **TS Signature**: `stream(source: Request): Stream<Part, MultipartError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunMultipart#stream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunMultipart.ts#L27
-pub fn[E, R] multipart_stream(
-  source : Request,
-) -> @Effect.Effect[PlatformBunStream, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_multipart_stream_run(@ffi.js(source)) }),
+pub fn[E, R] multipart_stream(source : Request) -> @Stream.Stream[Part, E, R] {
+  @Stream.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() { ffi_multipart_stream_run(@ffi.js(source)) }),
+      fn(s) { s },
+    ),
   )
 }
 

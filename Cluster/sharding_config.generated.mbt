@@ -94,5 +94,5 @@ pub fn[E, RIn] sharding_config_layer_from_env(
 pub fn sharding_config_shard_group_config(
   config : ShardingConfigConfig,
 ) -> ShardingConfigShardGroupConfigOut {
-  ffi_sharding_config_shard_group_config(@ffi.js(config)).cast()
+  ffi_sharding_config_shard_group_config(config)
 }

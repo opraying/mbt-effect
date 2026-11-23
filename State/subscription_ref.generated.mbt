@@ -13,7 +13,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SubscriptionRef#isSubscriptionRef
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SubscriptionRef.ts#L57
 pub fn subscription_ref_is_subscription_ref(u : SubscriptionRefU) -> Bool {
-  ffi_subscription_ref_is_subscription_ref(@ffi.js(u)).cast()
+  ffi_subscription_ref_is_subscription_ref(u)
 }
 
 ///|
@@ -25,14 +25,12 @@ pub fn subscription_ref_is_subscription_ref(u : SubscriptionRefU) -> Bool {
 /// The stream will first emit the current value, then emit all future changes
 /// as they occur.
 ///
-/// **Example** (Streaming changes)
-///
 /// - **Upstream**: `effect/SubscriptionRef.changes`
 /// - **TS Signature**: `changes<A>(self: SubscriptionRef<A>): Stream<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SubscriptionRef#changes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SubscriptionRef.ts#L166
-pub fn subscription_ref_changes(self_ : StateSubscriptionRef) -> StateStream {
-  ffi_subscription_ref_changes(@ffi.js(self_)).cast()
+pub fn[A] SubscriptionRef::changes(self_ : SubscriptionRef[A]) -> StateStream {
+  ffi_subscription_ref_changes(@ffi.js(self_))
 }
 
 ///|
@@ -53,9 +51,7 @@ pub fn subscription_ref_changes(self_ : StateSubscriptionRef) -> StateStream {
 /// - **TS Signature**: `getUnsafe<A>(self: SubscriptionRef<A>): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SubscriptionRef#getUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SubscriptionRef.ts#L200
-pub fn subscription_ref_get_unsafe(
-  self_ : StateSubscriptionRef,
-) -> SubscriptionRefGetUnsafeOut {
+pub fn[A] SubscriptionRef::get_unsafe(self_ : SubscriptionRef[A]) -> A {
   ffi_subscription_ref_get_unsafe(@ffi.js(self_)).cast()
 }
 
@@ -63,16 +59,14 @@ pub fn subscription_ref_get_unsafe(
 /// Retrieves the current value and sets a new value atomically, notifying
 /// subscribers of the change.
 ///
-/// **Example** (Getting and setting a value)
-///
 /// - **Upstream**: `effect/SubscriptionRef.getAndSet`
 /// - **TS Signature**: `getAndSet<A>(self: SubscriptionRef<A>, value: A): Effect<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SubscriptionRef#getAndSet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SubscriptionRef.ts#L249
-pub fn[E, R] subscription_ref_get_and_set(
-  self_ : StateSubscriptionRef,
-  value : SubscriptionRefValue,
-) -> @Effect.Effect[SubscriptionRefGetAndSetResult, E, R] {
+pub fn[A, E, R] SubscriptionRef::get_and_set(
+  self_ : SubscriptionRef[A],
+  value : A,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     ffi_subscription_ref_get_and_set(@ffi.js(self_), @ffi.js(value)),
   )
@@ -82,18 +76,18 @@ pub fn[E, R] subscription_ref_get_and_set(
 /// Retrieves the current value and updates it atomically with the result of
 /// applying an effectful function, notifying subscribers of the change.
 ///
-/// **Example** (Getting and updating with an effect)
-///
 /// - **Upstream**: `effect/SubscriptionRef.getAndUpdateEffect`
 /// - **TS Signature**: `getAndUpdateEffect<A, E, R>(self: SubscriptionRef<A>, update: (a: A) => Effect<A, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SubscriptionRef#getAndUpdateEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SubscriptionRef.ts#L422
-pub fn[E, R] subscription_ref_get_and_update_effect(
-  self_ : StateSubscriptionRef,
-  update : SubscriptionRefUpdate,
-) -> @Effect.Effect[SubscriptionRefGetAndUpdateEffectResult, E, R] {
+pub fn[A, E, R] SubscriptionRef::get_and_update_effect(
+  self_ : SubscriptionRef[A],
+  update : (A) -> @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_subscription_ref_get_and_update_effect(@ffi.js(self_), @ffi.js(update)),
+    ffi_subscription_ref_get_and_update_effect(@ffi.js(self_), fn(_fx) {
+      @ffi.js(update(_fx.cast()))
+    }),
   )
 }
 
@@ -115,12 +109,17 @@ pub fn[E, R] subscription_ref_get_and_update_effect(
 /// - **TS Signature**: `getAndUpdateSome<A>(self: SubscriptionRef<A>, update: (a: A) => Option<A>): Effect<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SubscriptionRef#getAndUpdateSome
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SubscriptionRef.ts#L528
-pub fn[E, R] subscription_ref_get_and_update_some(
-  self_ : StateSubscriptionRef,
-  update : SubscriptionRefUpdate,
-) -> @Effect.Effect[SubscriptionRefGetAndUpdateSomeResult, E, R] {
+pub fn[A, E, R] SubscriptionRef::get_and_update_some(
+  self_ : SubscriptionRef[A],
+  update : (A) -> A?,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_subscription_ref_get_and_update_some(@ffi.js(self_), @ffi.js(update)),
+    ffi_subscription_ref_get_and_update_some(@ffi.js(self_), fn(_fx) {
+      match update(_fx.cast()) {
+        Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
+        None => @ffi.ffi_option_none()
+      }
+    }),
   )
 }
 
@@ -142,15 +141,14 @@ pub fn[E, R] subscription_ref_get_and_update_some(
 /// - **TS Signature**: `getAndUpdateSomeEffect<A, R, E>(self: SubscriptionRef<A>, update: (a: A) => Effect<Option<A>, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SubscriptionRef#getAndUpdateSomeEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SubscriptionRef.ts#L656
-pub fn[E, R] subscription_ref_get_and_update_some_effect(
-  self_ : StateSubscriptionRef,
-  update : SubscriptionRefUpdate,
-) -> @Effect.Effect[SubscriptionRefGetAndUpdateSomeEffectResult, E, R] {
+pub fn[A, E, R] SubscriptionRef::get_and_update_some_effect(
+  self_ : SubscriptionRef[A],
+  update : (A) -> @Effect.Effect[A?, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_subscription_ref_get_and_update_some_effect(
-      @ffi.js(self_),
-      @ffi.js(update),
-    ),
+    ffi_subscription_ref_get_and_update_some_effect(@ffi.js(self_), fn(_fx) {
+      @ffi.js(update(_fx.cast()))
+    }),
   )
 }
 
@@ -159,18 +157,18 @@ pub fn[E, R] subscription_ref_get_and_update_some_effect(
 /// computes a return value and a new value, notifying subscribers of the
 /// change.
 ///
-/// **Example** (Modifying with an effect)
-///
 /// - **Upstream**: `effect/SubscriptionRef.modifyEffect`
 /// - **TS Signature**: `modifyEffect<A, B, E, R>(self: SubscriptionRef<A>, modify: (a: A) => Effect<readonly [B, A], E, R>): Effect<B, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SubscriptionRef#modifyEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SubscriptionRef.ts#L871
-pub fn[E, R] subscription_ref_modify_effect(
-  self_ : StateSubscriptionRef,
-  modify : SubscriptionRefModify,
+pub fn[A, E, R] SubscriptionRef::modify_effect(
+  self_ : SubscriptionRef[A],
+  modify : (A) -> @Effect.Effect[SubscriptionRefModifyRet, E, R],
 ) -> @Effect.Effect[SubscriptionRefModifyEffectResult, E, R] {
   @Effect.unsafe_from_js(
-    ffi_subscription_ref_modify_effect(@ffi.js(self_), @ffi.js(modify)),
+    ffi_subscription_ref_modify_effect(@ffi.js(self_), fn(_fx) {
+      @ffi.js(modify(_fx.cast()))
+    }),
   )
 }
 
@@ -192,12 +190,12 @@ pub fn[E, R] subscription_ref_modify_effect(
 /// - **TS Signature**: `modifySome<A, B>(self: SubscriptionRef<A>, modify: (a: A) => readonly [B, Option<A>]): Effect<B, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SubscriptionRef#modifySome
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SubscriptionRef.ts#L982
-pub fn[E, R] subscription_ref_modify_some(
-  self_ : StateSubscriptionRef,
+pub fn[A, E, R] SubscriptionRef::modify_some(
+  self_ : SubscriptionRef[A],
   modify : SubscriptionRefModify,
 ) -> @Effect.Effect[SubscriptionRefModifySomeResult, E, R] {
   @Effect.unsafe_from_js(
-    ffi_subscription_ref_modify_some(@ffi.js(self_), @ffi.js(modify)),
+    ffi_subscription_ref_modify_some(@ffi.js(self_), modify),
   )
 }
 
@@ -219,12 +217,14 @@ pub fn[E, R] subscription_ref_modify_some(
 /// - **TS Signature**: `modifySomeEffect<A, B, R, E>(self: SubscriptionRef<A>, modify: (a: A) => Effect<readonly [B, Option<A>], E, R>): Effect<B, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SubscriptionRef#modifySomeEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SubscriptionRef.ts#L1114
-pub fn[E, R] subscription_ref_modify_some_effect(
-  self_ : StateSubscriptionRef,
-  modify : SubscriptionRefModify,
+pub fn[A, E, R] SubscriptionRef::modify_some_effect(
+  self_ : SubscriptionRef[A],
+  modify : (A) -> @Effect.Effect[SubscriptionRefModifyRet, E, R],
 ) -> @Effect.Effect[SubscriptionRefModifySomeEffectResult, E, R] {
   @Effect.unsafe_from_js(
-    ffi_subscription_ref_modify_some_effect(@ffi.js(self_), @ffi.js(modify)),
+    ffi_subscription_ref_modify_some_effect(@ffi.js(self_), fn(_fx) {
+      @ffi.js(modify(_fx.cast()))
+    }),
   )
 }
 
@@ -232,16 +232,14 @@ pub fn[E, R] subscription_ref_modify_some_effect(
 /// Sets the value of the `SubscriptionRef` and returns the new value,
 /// notifying all subscribers of the change.
 ///
-/// **Example** (Setting and reading the new value)
-///
 /// - **Upstream**: `effect/SubscriptionRef.setAndGet`
 /// - **TS Signature**: `setAndGet<A>(self: SubscriptionRef<A>, value: A): Effect<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SubscriptionRef#setAndGet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SubscriptionRef.ts#L1318
-pub fn[E, R] subscription_ref_set_and_get(
-  self_ : StateSubscriptionRef,
-  value : SubscriptionRefValue,
-) -> @Effect.Effect[SubscriptionRefSetAndGetResult, E, R] {
+pub fn[A, E, R] SubscriptionRef::set_and_get(
+  self_ : SubscriptionRef[A],
+  value : A,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     ffi_subscription_ref_set_and_get(@ffi.js(self_), @ffi.js(value)),
   )
@@ -251,18 +249,18 @@ pub fn[E, R] subscription_ref_set_and_get(
 /// Updates the value of the `SubscriptionRef` with the result of applying an
 /// effectful function, notifying subscribers of the change.
 ///
-/// **Example** (Updating with an effect)
-///
 /// - **Upstream**: `effect/SubscriptionRef.updateEffect`
 /// - **TS Signature**: `updateEffect<A, E, R>(self: SubscriptionRef<A>, update: (a: A) => Effect<A, E, R>): Effect<void, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SubscriptionRef#updateEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SubscriptionRef.ts#L1476
-pub fn[E, R] subscription_ref_update_effect(
-  self_ : StateSubscriptionRef,
-  update : SubscriptionRefUpdate,
+pub fn[A, E, R] SubscriptionRef::update_effect(
+  self_ : SubscriptionRef[A],
+  update : (A) -> @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_subscription_ref_update_effect(@ffi.js(self_), @ffi.js(update)),
+    ffi_subscription_ref_update_effect(@ffi.js(self_), fn(_fx) {
+      @ffi.js(update(_fx.cast()))
+    }),
   )
 }
 
@@ -270,18 +268,18 @@ pub fn[E, R] subscription_ref_update_effect(
 /// Updates the value of the `SubscriptionRef` with the result of applying a
 /// function and returns the new value, notifying subscribers of the change.
 ///
-/// **Example** (Updating and reading the new value)
-///
 /// - **Upstream**: `effect/SubscriptionRef.updateAndGet`
 /// - **TS Signature**: `updateAndGet<A>(self: SubscriptionRef<A>, update: (a: A) => A): Effect<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SubscriptionRef#updateAndGet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SubscriptionRef.ts#L1557
-pub fn[E, R] subscription_ref_update_and_get(
-  self_ : StateSubscriptionRef,
-  update : SubscriptionRefUpdate,
-) -> @Effect.Effect[SubscriptionRefUpdateAndGetResult, E, R] {
+pub fn[A, E, R] SubscriptionRef::update_and_get(
+  self_ : SubscriptionRef[A],
+  update : (A) -> A,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_subscription_ref_update_and_get(@ffi.js(self_), @ffi.js(update)),
+    ffi_subscription_ref_update_and_get(@ffi.js(self_), fn(_fx) {
+      @ffi.js(update(_fx.cast()))
+    }),
   )
 }
 
@@ -290,18 +288,18 @@ pub fn[E, R] subscription_ref_update_and_get(
 /// effectful function and returns the new value, notifying subscribers of the
 /// change.
 ///
-/// **Example** (Updating with an effect and reading the new value)
-///
 /// - **Upstream**: `effect/SubscriptionRef.updateAndGetEffect`
 /// - **TS Signature**: `updateAndGetEffect<A, E, R>(self: SubscriptionRef<A>, update: (a: A) => Effect<A, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SubscriptionRef#updateAndGetEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SubscriptionRef.ts#L1637
-pub fn[E, R] subscription_ref_update_and_get_effect(
-  self_ : StateSubscriptionRef,
-  update : SubscriptionRefUpdate,
-) -> @Effect.Effect[SubscriptionRefUpdateAndGetEffectResult, E, R] {
+pub fn[A, E, R] SubscriptionRef::update_and_get_effect(
+  self_ : SubscriptionRef[A],
+  update : (A) -> @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_subscription_ref_update_and_get_effect(@ffi.js(self_), @ffi.js(update)),
+    ffi_subscription_ref_update_and_get_effect(@ffi.js(self_), fn(_fx) {
+      @ffi.js(update(_fx.cast()))
+    }),
   )
 }
 
@@ -310,18 +308,21 @@ pub fn[E, R] subscription_ref_update_and_get_effect(
 /// `Option.some`, sets and publishes that value; if it returns `Option.none`,
 /// leaves the reference unchanged and does not publish.
 ///
-/// **Example** (Conditionally updating a value)
-///
 /// - **Upstream**: `effect/SubscriptionRef.updateSome`
 /// - **TS Signature**: `updateSome<A>(self: SubscriptionRef<A>, update: (a: A) => Option<A>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SubscriptionRef#updateSome
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SubscriptionRef.ts#L1731
-pub fn[E, R] subscription_ref_update_some(
-  self_ : StateSubscriptionRef,
-  update : SubscriptionRefUpdate,
+pub fn[A, E, R] SubscriptionRef::update_some(
+  self_ : SubscriptionRef[A],
+  update : (A) -> A?,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_subscription_ref_update_some(@ffi.js(self_), @ffi.js(update)),
+    ffi_subscription_ref_update_some(@ffi.js(self_), fn(_fx) {
+      match update(_fx.cast()) {
+        Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
+        None => @ffi.ffi_option_none()
+      }
+    }),
   )
 }
 
@@ -343,12 +344,14 @@ pub fn[E, R] subscription_ref_update_some(
 /// - **TS Signature**: `updateSomeEffect<A, E, R>(self: SubscriptionRef<A>, update: (a: A) => Effect<Option<A>, E, R>): Effect<void, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SubscriptionRef#updateSomeEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SubscriptionRef.ts#L1837
-pub fn[E, R] subscription_ref_update_some_effect(
-  self_ : StateSubscriptionRef,
-  update : SubscriptionRefUpdate,
+pub fn[A, E, R] SubscriptionRef::update_some_effect(
+  self_ : SubscriptionRef[A],
+  update : (A) -> @Effect.Effect[A?, E, R],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_subscription_ref_update_some_effect(@ffi.js(self_), @ffi.js(update)),
+    ffi_subscription_ref_update_some_effect(@ffi.js(self_), fn(_fx) {
+      @ffi.js(update(_fx.cast()))
+    }),
   )
 }
 
@@ -370,12 +373,17 @@ pub fn[E, R] subscription_ref_update_some_effect(
 /// - **TS Signature**: `updateSomeAndGet<A>(self: SubscriptionRef<A>, update: (a: A) => Option<A>): Effect<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SubscriptionRef#updateSomeAndGet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SubscriptionRef.ts#L1963
-pub fn[E, R] subscription_ref_update_some_and_get(
-  self_ : StateSubscriptionRef,
-  update : SubscriptionRefUpdate,
-) -> @Effect.Effect[SubscriptionRefUpdateSomeAndGetResult, E, R] {
+pub fn[A, E, R] SubscriptionRef::update_some_and_get(
+  self_ : SubscriptionRef[A],
+  update : (A) -> A?,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_subscription_ref_update_some_and_get(@ffi.js(self_), @ffi.js(update)),
+    ffi_subscription_ref_update_some_and_get(@ffi.js(self_), fn(_fx) {
+      match update(_fx.cast()) {
+        Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
+        None => @ffi.ffi_option_none()
+      }
+    }),
   )
 }
 
@@ -397,14 +405,13 @@ pub fn[E, R] subscription_ref_update_some_and_get(
 /// - **TS Signature**: `updateSomeAndGetEffect<A, E, R>(self: SubscriptionRef<A>, update: (a: A) => Effect<Option<A>, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SubscriptionRef#updateSomeAndGetEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SubscriptionRef.ts#L2083
-pub fn[E, R] subscription_ref_update_some_and_get_effect(
-  self_ : StateSubscriptionRef,
-  update : SubscriptionRefUpdate,
-) -> @Effect.Effect[SubscriptionRefUpdateSomeAndGetEffectResult, E, R] {
+pub fn[A, E, R] SubscriptionRef::update_some_and_get_effect(
+  self_ : SubscriptionRef[A],
+  update : (A) -> @Effect.Effect[A?, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_subscription_ref_update_some_and_get_effect(
-      @ffi.js(self_),
-      @ffi.js(update),
-    ),
+    ffi_subscription_ref_update_some_and_get_effect(@ffi.js(self_), fn(_fx) {
+      @ffi.js(update(_fx.cast()))
+    }),
   )
 }

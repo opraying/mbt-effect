@@ -56,17 +56,18 @@ pub fn[E, R : HasAmazonBedrockConfig] amazon_bedrock_config() -> @Effect.Effect[
 /// - **TS Signature**: `withClientTransform<A, E, R>(self: Effect<A, E, R>, transform: (client: HttpClient) => HttpClient): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-amazon-bedrock/AmazonBedrockConfig#withClientTransform
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/amazon-bedrock/src/AmazonBedrockConfig.ts#L64
-pub fn[E, R] amazon_bedrock_config_with_client_transform(
-  self_ : AiBedrockEffect,
-  transform : AmazonBedrockConfigTransform,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+pub fn[A, E, R] amazon_bedrock_config_with_client_transform(
+  self_ : @Effect.Effect[A, E, R],
+  transform : (@Http.HttpClient) -> @Http.HttpClient,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_flat_map(
       @ffi.ffi_promise(fn() {
-        ffi_amazon_bedrock_config_with_client_transform_run(
-          @ffi.js(self_),
-          @ffi.js(transform),
-        )
+        ffi_amazon_bedrock_config_with_client_transform_run(@ffi.js(self_), fn(
+          _fx,
+        ) {
+          @ffi.js(transform(_fx.cast()))
+        })
       }),
       fn(eff) { eff },
     ),

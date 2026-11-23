@@ -17,7 +17,7 @@ pub fn message_get_extension(
   message : ProtobufObject,
   extension : ExtensionDescriptor,
 ) -> Result[@Schema.Unknown, ProtobufMessageError] {
-  let _jr0 = ffi_message_get_extension(@ffi.js(message), @ffi.js(extension))
+  let _jr0 = ffi_message_get_extension(message, extension)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
@@ -34,20 +34,18 @@ pub fn message_get_extension(
 /// Preserves other unknown fields, including occurrences of the extension's
 /// field number with an incompatible wire type and unknown closed-enum numbers.
 ///
-/// **Example** (Setting an extension)
-///
 /// - **Upstream**: `effect/protobuf/ProtobufMessage.setExtension`
 /// - **TS Signature**: `setExtension<A extends object>(message: A, extension: ExtensionDescriptor, value: unknown): Result<A & Message, ProtobufMessageError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/protobuf/ProtobufMessage#setExtension
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/protobuf/ProtobufMessage.ts#L269
-pub fn message_set_extension(
-  message : @Schema.Unknown,
+pub fn[A] message_set_extension(
+  message : A,
   extension : ExtensionDescriptor,
   value : @Schema.Unknown,
 ) -> Result[ProtobufMessageSetExtensionOutOk, ProtobufMessageError] {
   let _jr0 = ffi_message_set_extension(
     @ffi.js(message),
-    @ffi.js(extension),
+    extension,
     @ffi.js(value),
   )
   if @ffi.ffi_result_is_ok(_jr0) {

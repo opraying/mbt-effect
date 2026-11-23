@@ -3,16 +3,6 @@
 ///|
 /// - **Extension**: Generated opaque handle for `Encoding`.
 #external
-pub type Base64Input
-
-///|
-/// - **Extension**: Generated opaque handle for `Encoding`.
-#external
-pub type Base64UrlInput
-
-///|
-/// - **Extension**: Generated opaque handle for `Encoding`.
-#external
 pub type Channel
 
 ///|
@@ -43,17 +33,7 @@ pub type CsvOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Encoding`.
 #external
-pub type DecodeOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Encoding`.
-#external
 pub type Element
-
-///|
-/// - **Extension**: Generated opaque handle for `Encoding`.
-#external
-pub type ElementsOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Encoding`.
@@ -63,27 +43,12 @@ pub type Encoder
 ///|
 /// - **Extension**: Generated opaque handle for `Encoding`.
 #external
-pub type EncodingStream
-
-///|
-/// - **Extension**: Generated opaque handle for `Encoding`.
-#external
 pub type Entry
 
 ///|
 /// - **Extension**: Generated opaque handle for `Encoding`.
 #external
-pub type EntryOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Encoding`.
-#external
-pub type FileOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Encoding`.
-#external
-pub type FileStreamOptions
+pub type Event
 
 ///|
 /// - **Extension**: Generated opaque handle for `Encoding`.
@@ -123,16 +88,6 @@ pub type NdjsonOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Encoding`.
 #external
-pub type Options
-
-///|
-/// - **Extension**: Generated opaque handle for `Encoding`.
-#external
-pub type ParseOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Encoding`.
-#external
 pub type Parser
 
 ///|
@@ -158,24 +113,4 @@ pub type SchemaBinaryOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Encoding`.
 #external
-pub type TarContent
-
-///|
-/// - **Extension**: Generated opaque handle for `Encoding`.
-#external
 pub type ToCodec
-
-///|
-/// - **Extension**: Generated opaque handle for `Encoding`.
-#external
-pub type XmlPath
-
-///|
-/// - **Extension**: Generated opaque handle for `Encoding`.
-#external
-pub type XmlToEventsOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Encoding`.
-#external
-pub type ZipContent

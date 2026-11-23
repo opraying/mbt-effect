@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Ndjson#isNdjsonError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Ndjson.ts#L90
 pub fn ndjson_is_ndjson_error(u : @Schema.Unknown) -> Bool {
-  ffi_ndjson_is_ndjson_error(@ffi.js(u)).cast()
+  ffi_ndjson_is_ndjson_error(@ffi.js(u))
 }
 
 ///|
@@ -24,7 +24,7 @@ pub fn ndjson_is_ndjson_error(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Ndjson#encodeString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Ndjson.ts#L104
 pub fn ndjson_encode_string() -> Channel {
-  ffi_ndjson_encode_string().cast()
+  ffi_ndjson_encode_string()
 }
 
 ///|
@@ -35,7 +35,7 @@ pub fn ndjson_encode_string() -> Channel {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Ndjson#encode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Ndjson.ts#L137
 pub fn ndjson_encode_2() -> Channel {
-  ffi_ndjson_encode_2().cast()
+  ffi_ndjson_encode_2()
 }
 
 ///|
@@ -50,8 +50,8 @@ pub fn ndjson_encode_2() -> Channel {
 /// - **TS Signature**: `encodeSchema<S extends Constraint>(schema: S): <IE = never, Done = unknown>() => Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | NdjsonError | SchemaError, ... 4 more ..., S["EncodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Ndjson#encodeSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Ndjson.ts#L158
-pub fn ndjson_encode_schema(schema : @Schema.Unknown) -> NdjsonEncodeSchemaOut {
-  ffi_ndjson_encode_schema(@ffi.js(schema)).cast()
+pub fn[S] ndjson_encode_schema(schema : S) -> NdjsonEncodeSchemaOut {
+  ffi_ndjson_encode_schema(@ffi.js(schema))
 }
 
 ///|
@@ -72,13 +72,15 @@ pub fn ndjson_encode_schema(schema : @Schema.Unknown) -> NdjsonEncodeSchemaOut {
 /// - **TS Signature**: `decodeString<IE, Done>(options?: { readonly ignoreEmptyLines?: boolean | undefined; } | undefined): Channel<readonly [unknown, ...unknown[]], IE | NdjsonError, Done, readonly [string, ...string[]], IE, Done, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Ndjson#decodeString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Ndjson.ts#L273
-pub fn ndjson_decode_string(options? : NdjsonOptions) -> Channel {
+pub fn ndjson_decode_string(ignore_empty_lines? : Bool) -> Channel {
   ffi_ndjson_decode_string(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_ndjson_options(
+      match ignore_empty_lines {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -98,13 +100,22 @@ pub fn ndjson_decode_string(options? : NdjsonOptions) -> Channel {
 /// - **TS Signature**: `decode<IE, Done>(options?: { readonly ignoreEmptyLines?: boolean | undefined; readonly maxLineBytes?: number | undefined; } | undefined): Channel<readonly [unknown, ...unknown[]], IE | NdjsonError, Done, readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE, Done, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Ndjson#decode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Ndjson.ts#L334
-pub fn ndjson_decode_2(options? : NdjsonOptions) -> Channel {
+pub fn ndjson_decode_2(
+  ignore_empty_lines? : Bool,
+  max_line_bytes? : Int32,
+) -> Channel {
   ffi_ndjson_decode_2(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_ndjson_options_2(
+      match ignore_empty_lines {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_line_bytes {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -119,8 +130,8 @@ pub fn ndjson_decode_2(options? : NdjsonOptions) -> Channel {
 /// - **TS Signature**: `decodeSchema<S extends Constraint>(schema: S): <IE = never, Done = unknown>(options?: { readonly ignoreEmptyLines?: boolean | undefined; readonly maxLineBytes?: number | undefined; } | undefined) => Channel<readonly [S["Type"], ...S["Type"][]], IE | NdjsonError | SchemaError, ... 4 more ..., S["DecodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Ndjson#decodeSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Ndjson.ts#L439
-pub fn ndjson_decode_schema(schema : @Schema.Unknown) -> NdjsonDecodeSchemaOut {
-  ffi_ndjson_decode_schema(@ffi.js(schema)).cast()
+pub fn[S] ndjson_decode_schema(schema : S) -> NdjsonDecodeSchemaOut {
+  ffi_ndjson_decode_schema(@ffi.js(schema))
 }
 
 ///|
@@ -135,14 +146,24 @@ pub fn ndjson_decode_schema(schema : @Schema.Unknown) -> NdjsonDecodeSchemaOut {
 /// - **TS Signature**: `duplex<R, IE, OE, OutDone, InDone>(self: Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], OE, OutDone, readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<...>[]], IE | NdjsonError, InDone, R>, options?: { readonly ignoreEmptyLines?: boolean | undefined; readonly maxLineBytes?: number | undefined; } | undefined): Channel<readonly [unknown, ...unknown[]], OE | NdjsonError, OutDone, readonly [unknown, ...unknown[]], IE, InDone, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Ndjson#duplex
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Ndjson.ts#L494
-pub fn ndjson_duplex(self_ : Channel, options? : NdjsonOptions) -> Channel {
-  ffi_ndjson_duplex(
-    @ffi.js(self_),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+pub fn Channel::duplex(
+  self_ : Channel,
+  ignore_empty_lines? : Bool,
+  max_line_bytes? : Int32,
+) -> Channel {
+  ffi_channel_duplex(
+    self_,
+    ffi_opts_ndjson_options_3(
+      match ignore_empty_lines {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_line_bytes {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -157,17 +178,19 @@ pub fn ndjson_duplex(self_ : Channel, options? : NdjsonOptions) -> Channel {
 /// - **TS Signature**: `duplexString<R, IE, OE, OutDone, InDone>(self: Channel<readonly [string, ...string[]], OE, OutDone, readonly [string, ...string[]], IE | NdjsonError, InDone, R>, options?: { readonly ignoreEmptyLines?: boolean | undefined; } | undefined): Channel<readonly [unknown, ...unknown[]], OE | NdjsonError, OutDone, readonly [unknown, ...unknown[]], IE, InDone, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Ndjson#duplexString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Ndjson.ts#L606
-pub fn ndjson_duplex_string(
+pub fn Channel::duplex_string(
   self_ : Channel,
-  options? : NdjsonOptions,
+  ignore_empty_lines? : Bool,
 ) -> Channel {
-  ffi_ndjson_duplex_string(
-    @ffi.js(self_),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+  ffi_channel_duplex_string(
+    self_,
+    ffi_opts_ndjson_options_4(
+      match ignore_empty_lines {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -183,17 +206,17 @@ pub fn ndjson_duplex_string(
 /// - **TS Signature**: `duplexSchema<Out extends Constraint, In extends Constraint, OutErr, OutDone, InErr, InDone, R>(self: Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], OutErr, OutDone, readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<...>[]], InErr | ... 1 more ... | SchemaError, InDone, R>, options?: { readonly inputSchema: In; readonly outputSchema: Out; readonly ignoreEmptyLines?: boolean | undefined; readonly maxLineBytes?: number | undefined; }): Channel<readonly [Out["Type"], ...Out["Type"][]], OutErr | NdjsonError | SchemaError, OutDone, readonly [In["Type"], ...In["Type"][]], InErr, InDone, R | ... 1 more ... | Out["DecodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Ndjson#duplexSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Ndjson.ts#L716
-pub fn ndjson_duplex_schema(
+pub fn Channel::duplex_schema(
   self_ : Channel,
   options? : NdjsonOptions,
 ) -> Channel {
-  ffi_ndjson_duplex_schema(
-    @ffi.js(self_),
+  ffi_channel_duplex_schema(
+    self_,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -209,15 +232,15 @@ pub fn ndjson_duplex_schema(
 /// - **TS Signature**: `duplexSchemaString<Out extends Constraint, In extends Constraint, OutErr, OutDone, InErr, InDone, R>(self: Channel<readonly [string, ...string[]], OutErr, OutDone, readonly [string, ...string[]], InErr | NdjsonError | SchemaError, InDone, R>, options?: { readonly inputSchema: In; readonly outputSchema: Out; readonly ignoreEmptyLines?: boolean | undefined; }): Channel<readonly [Out["Type"], ...Out["Type"][]], OutErr | NdjsonError | SchemaError, OutDone, readonly [In["Type"], ...In["Type"][]], InErr, InDone, R | ... 1 more ... | Out["DecodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Ndjson#duplexSchemaString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Ndjson.ts#L833
-pub fn ndjson_duplex_schema_string(
+pub fn Channel::duplex_schema_string(
   self_ : Channel,
   options? : NdjsonOptions,
 ) -> Channel {
-  ffi_ndjson_duplex_schema_string(
-    @ffi.js(self_),
+  ffi_channel_duplex_schema_string(
+    self_,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }

@@ -188,3 +188,29 @@ async test "Http: Headers/UrlParams collections, native Json bodies, basic_auth,
     @Http.HttpClientError(reason=@Http.Decode, message="x"),
   )
 }
+
+///|
+test "Http: Phase 8 labelled optional cookies, Cookies methods, and Map headers" {
+  let c_res = @Http.cookies_make_cookie(
+    "sid",
+    "abc",
+    domain="example.com",
+    path="/",
+    http_only=true,
+    secure=true,
+  )
+  let cookie = match c_res {
+    Ok(c) => c
+    Err(_) => abort("expected valid cookie")
+  }
+  let bag = @Http.cookies_from_set_cookie(["theme=dark; Path=/", "lang=en"])
+  assert_eq(bag.is_empty(), false)
+  assert_eq(bag.get_value("theme"), Some("dark"))
+  let bag2 = bag.set_cookie(cookie)
+  assert_eq(bag2.get_value("sid"), Some("abc"))
+  let bag3 = bag2.remove("lang")
+  assert_eq(bag3.get_value("lang"), None)
+
+  let rec_headers = @Http.headers_from_record_unsafe({ "x-k": "v" })
+  assert_eq(rec_headers.get("x-k"), Some("v"))
+}

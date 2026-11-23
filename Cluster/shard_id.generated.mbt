@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ShardId#isShardId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ShardId.ts#L41
 pub fn shard_id_is_shard_id(u : @Schema.Unknown) -> Bool {
-  ffi_shard_id_is_shard_id(@ffi.js(u)).cast()
+  ffi_shard_id_is_shard_id(@ffi.js(u))
 }
 
 ///|
@@ -30,7 +30,7 @@ pub fn shard_id_is_shard_id(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ShardId#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ShardId.ts#L95
 pub fn shard_id_make(group : String, id : Int32) -> ShardId {
-  ffi_shard_id_make(@ffi.js(group), @ffi.js(id)).cast()
+  ffi_shard_id_make(group, id)
 }
 
 ///|
@@ -41,7 +41,7 @@ pub fn shard_id_make(group : String, id : Int32) -> ShardId {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ShardId#toString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ShardId.ts#L137
 pub fn shard_id_to_string(shard_id : ShardIdShardId) -> String {
-  ffi_shard_id_to_string(@ffi.js(shard_id)).cast()
+  ffi_shard_id_to_string(shard_id)
 }
 
 ///|
@@ -57,7 +57,7 @@ pub fn shard_id_to_string(shard_id : ShardIdShardId) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ShardId#fromStringEncoded
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ShardId.ts#L155
 pub fn shard_id_from_string_encoded(s : String) -> ShardIdFromStringEncodedOut {
-  ffi_shard_id_from_string_encoded(@ffi.js(s)).cast()
+  ffi_shard_id_from_string_encoded(s)
 }
 
 ///|
@@ -73,5 +73,5 @@ pub fn shard_id_from_string_encoded(s : String) -> ShardIdFromStringEncodedOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ShardId#fromString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ShardId.ts#L183
 pub fn shard_id_from_string(s : String) -> ShardId {
-  ffi_shard_id_from_string(@ffi.js(s)).cast()
+  ffi_shard_id_from_string(s)
 }

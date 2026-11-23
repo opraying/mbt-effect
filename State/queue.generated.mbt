@@ -13,7 +13,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#isQueue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L50
 pub fn queue_is_queue(u : QueueU) -> Bool {
-  ffi_queue_is_queue(@ffi.js(u)).cast()
+  ffi_queue_is_queue(u)
 }
 
 ///|
@@ -34,7 +34,7 @@ pub fn queue_is_queue(u : QueueU) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#isEnqueue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L75
 pub fn queue_is_enqueue(u : QueueU) -> Bool {
-  ffi_queue_is_enqueue(@ffi.js(u)).cast()
+  ffi_queue_is_enqueue(u)
 }
 
 ///|
@@ -50,7 +50,7 @@ pub fn queue_is_enqueue(u : QueueU) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#isDequeue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L96
 pub fn queue_is_dequeue(u : QueueU) -> Bool {
-  ffi_queue_is_dequeue(@ffi.js(u)).cast()
+  ffi_queue_is_dequeue(u)
 }
 
 ///|
@@ -70,8 +70,8 @@ pub fn queue_is_dequeue(u : QueueU) -> Bool {
 /// - **TS Signature**: `asEnqueue<A, E>(self: Queue<A, E>): Enqueue<A, E>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#asEnqueue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L120
-pub fn queue_as_enqueue(self_ : StateQueue) -> Enqueue {
-  ffi_queue_as_enqueue(@ffi.js(self_)).cast()
+pub fn[A] Queue::as_enqueue(self_ : Queue[A]) -> Enqueue {
+  ffi_queue_as_enqueue(@ffi.js(self_))
 }
 
 ///|
@@ -91,8 +91,8 @@ pub fn queue_as_enqueue(self_ : StateQueue) -> Enqueue {
 /// - **TS Signature**: `asDequeue<A, E>(self: Queue<A, E>): Dequeue<A, E>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#asDequeue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L142
-pub fn queue_as_dequeue(self_ : StateQueue) -> Dequeue {
-  ffi_queue_as_dequeue(@ffi.js(self_)).cast()
+pub fn[A] Queue::as_dequeue(self_ : Queue[A]) -> Dequeue {
+  ffi_queue_as_dequeue(@ffi.js(self_))
 }
 
 ///|
@@ -105,21 +105,21 @@ pub fn queue_as_dequeue(self_ : StateQueue) -> Dequeue {
 /// `"sliding"` to control what happens when the queue is full. The returned
 /// queue can be offered to, taken from, failed, ended, interrupted, or shut down.
 ///
-/// **Example** (Creating queues)
-///
 /// - **Upstream**: `effect/Queue.make`
 /// - **TS Signature**: `make<A, E>(options?: { readonly capacity?: number | undefined; readonly strategy?: "dropping" | "sliding" | "suspend" | undefined; } | undefined): Effect<Queue<A, E>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L482
 pub fn[E, R] queue_make(
-  options? : QueueOptions,
-) -> @Effect.Effect[StateQueue, E, R] {
+  capacity? : Int32,
+) -> @Effect.Effect[Queue[QueueMakeResult], E, R] {
   @Effect.unsafe_from_js(
     ffi_queue_make(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_queue_options(
+        match capacity {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -133,16 +133,14 @@ pub fn[E, R] queue_make(
 /// Use when you need producer offers not to block and can accept dropping the
 /// oldest messages, such as when maintaining a rolling window of recent values.
 ///
-/// **Example** (Creating sliding queues)
-///
 /// - **Upstream**: `effect/Queue.sliding`
 /// - **TS Signature**: `sliding<A, E>(capacity: number): Effect<Queue<A, E>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#sliding
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L573
 pub fn[E, R] queue_sliding(
   capacity : Int32,
-) -> @Effect.Effect[StateQueue, E, R] {
-  @Effect.unsafe_from_js(ffi_queue_sliding(@ffi.js(capacity)))
+) -> @Effect.Effect[Queue[QueueSlidingResult], E, R] {
+  @Effect.unsafe_from_js(ffi_queue_sliding(capacity))
 }
 
 ///|
@@ -154,16 +152,14 @@ pub fn[E, R] queue_sliding(
 /// Use when you need producer offers not to block while preserving existing
 /// queued messages, even if new messages may be dropped when the queue is full.
 ///
-/// **Example** (Creating dropping queues)
-///
 /// - **Upstream**: `effect/Queue.dropping`
 /// - **TS Signature**: `dropping<A, E>(capacity: number): Effect<Queue<A, E>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#dropping
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L610
 pub fn[E, R] queue_dropping(
   capacity : Int32,
-) -> @Effect.Effect[StateQueue, E, R] {
-  @Effect.unsafe_from_js(ffi_queue_dropping(@ffi.js(capacity)))
+) -> @Effect.Effect[Queue[QueueDroppingResult], E, R] {
+  @Effect.unsafe_from_js(ffi_queue_dropping(capacity))
 }
 
 ///|
@@ -184,8 +180,8 @@ pub fn[E, R] queue_dropping(
 /// - **TS Signature**: `offerUnsafe<A, E>(self: Enqueue<A, E>, message: NoInfer<A>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#offerUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L831
-pub fn queue_offer_unsafe(self_ : Enqueue, message : NoInfer) -> Bool {
-  ffi_queue_offer_unsafe(@ffi.js(self_), @ffi.js(message)).cast()
+pub fn Enqueue::offer_unsafe(self_ : Enqueue, message : NoInfer) -> Bool {
+  ffi_enqueue_offer_unsafe(self_, message)
 }
 
 ///|
@@ -205,45 +201,44 @@ pub fn queue_offer_unsafe(self_ : Enqueue, message : NoInfer) -> Bool {
 /// - **TS Signature**: `offerAllUnsafe<A, E>(self: Enqueue<A, E>, messages: Iterable<A>): A[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#offerAllUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L1033
-pub fn queue_offer_all_unsafe(
+pub fn[A] Enqueue::offer_all_unsafe(
   self_ : Enqueue,
-  messages : Iterable,
-) -> QueueOfferAllUnsafeOut {
-  ffi_queue_offer_all_unsafe(@ffi.js(self_), @ffi.js(messages)).cast()
+  messages : Array[A],
+) -> Array[A] {
+  ffi_enqueue_offer_all_unsafe(
+    self_,
+    FixedArray::from_array(messages.map(fn(x) { @ffi.js(x) })),
+  ).cast()
 }
 
 ///|
 /// Fails the queue with an error. If the queue is already done, `false` is
 /// returned.
 ///
-/// **Example** (Failing queues with an error)
-///
 /// - **Upstream**: `effect/Queue.fail`
 /// - **TS Signature**: `fail<A, E>(self: Enqueue<A, E>, error: E): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#fail
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L1093
-pub fn[E, R] queue_fail(
+pub fn[E, R] Enqueue::fail(
   self_ : Enqueue,
-  error : QueueError,
+  error : E,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_queue_fail(@ffi.js(self_), @ffi.js(error)))
+  @Effect.unsafe_from_js(ffi_enqueue_fail(self_, @ffi.js(error)))
 }
 
 ///|
 /// Fails the queue with a cause. If the queue is already done, `false` is
 /// returned.
 ///
-/// **Example** (Failing queues with a cause)
-///
 /// - **Upstream**: `effect/Queue.failCause`
 /// - **TS Signature**: `failCause<A, E>(self: Enqueue<A, E>, cause: Cause<E>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#failCause
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L1180
-pub fn[E, R] queue_fail_cause(
+pub fn[E, R] Enqueue::fail_cause(
   self_ : Enqueue,
   cause : Cause,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_queue_fail_cause(@ffi.js(self_), @ffi.js(cause)))
+  @Effect.unsafe_from_js(ffi_enqueue_fail_cause(self_, cause))
 }
 
 ///|
@@ -263,8 +258,8 @@ pub fn[E, R] queue_fail_cause(
 /// - **TS Signature**: `failCauseUnsafe<A, E>(self: Enqueue<A, E>, cause: Cause<E>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#failCauseUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L1282
-pub fn queue_fail_cause_unsafe(self_ : Enqueue, cause : Cause) -> Bool {
-  ffi_queue_fail_cause_unsafe(@ffi.js(self_), @ffi.js(cause)).cast()
+pub fn Enqueue::fail_cause_unsafe(self_ : Enqueue, cause : Cause) -> Bool {
+  ffi_enqueue_fail_cause_unsafe(self_, cause)
 }
 
 ///|
@@ -285,8 +280,8 @@ pub fn queue_fail_cause_unsafe(self_ : Enqueue, cause : Cause) -> Bool {
 /// - **TS Signature**: `endUnsafe<A, E>(self: Enqueue<A, E | Done<void>>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#endUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L1395
-pub fn queue_end_unsafe(self_ : Enqueue) -> Bool {
-  ffi_queue_end_unsafe(@ffi.js(self_)).cast()
+pub fn Enqueue::end_unsafe(self_ : Enqueue) -> Bool {
+  ffi_enqueue_end_unsafe(self_)
 }
 
 ///|
@@ -297,14 +292,12 @@ pub fn queue_end_unsafe(self_ : Enqueue) -> Bool {
 /// This operation stops accepting new offers but allows existing messages to be consumed.
 /// Once all messages are drained, the queue transitions to the Done state with an interrupt cause.
 ///
-/// **Example** (Interrupting queues gracefully)
-///
 /// - **Upstream**: `effect/Queue.interrupt`
 /// - **TS Signature**: `interrupt<A, E>(self: Enqueue<A, E>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#interrupt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L1440
-pub fn[E, R] queue_interrupt(self_ : Enqueue) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_queue_interrupt(@ffi.js(self_)))
+pub fn[E, R] Enqueue::interrupt(self_ : Enqueue) -> @Effect.Effect[Bool, E, R] {
+  @Effect.unsafe_from_js(ffi_enqueue_interrupt(self_))
 }
 
 ///|
@@ -316,14 +309,12 @@ pub fn[E, R] queue_interrupt(self_ : Enqueue) -> @Effect.Effect[Bool, E, R] {
 /// Returns `true` when the queue is shut down by this call, or `false` when it
 /// has already been shut down or completed.
 ///
-/// **Example** (Shutting down queues)
-///
 /// - **Upstream**: `effect/Queue.shutdown`
 /// - **TS Signature**: `shutdown<A, E>(self: Enqueue<A, E>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#shutdown
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L1480
-pub fn[E, R] queue_shutdown(self_ : Enqueue) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_queue_shutdown(@ffi.js(self_)))
+pub fn[E, R] Enqueue::shutdown(self_ : Enqueue) -> @Effect.Effect[Bool, E, R] {
+  @Effect.unsafe_from_js(ffi_enqueue_shutdown(self_))
 }
 
 ///|
@@ -344,8 +335,8 @@ pub fn[E, R] queue_shutdown(self_ : Enqueue) -> @Effect.Effect[Bool, E, R] {
 /// - **TS Signature**: `shutdownUnsafe<A, E>(self: Enqueue<A, E>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#shutdownUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L1504
-pub fn queue_shutdown_unsafe(self_ : Enqueue) -> Bool {
-  ffi_queue_shutdown_unsafe(@ffi.js(self_)).cast()
+pub fn Enqueue::shutdown_unsafe(self_ : Enqueue) -> Bool {
+  ffi_enqueue_shutdown_unsafe(self_)
 }
 
 ///|
@@ -366,25 +357,23 @@ pub fn queue_shutdown_unsafe(self_ : Enqueue) -> Bool {
 /// - **TS Signature**: `takeAll<A, E>(self: Dequeue<A, E>): Effect<[A, ...A[]], E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#takeAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L1601
-pub fn[E, R] queue_take_all(
+pub fn[E, R] Dequeue::take_all(
   self_ : Dequeue,
 ) -> @Effect.Effect[QueueTakeAllResult, E, R] {
-  @Effect.unsafe_from_js(ffi_queue_take_all(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_dequeue_take_all(self_))
 }
 
 ///|
 /// Takes all messages from the queue, until the queue has errored or is done.
 ///
-/// **Example** (Collecting values until completion)
-///
 /// - **Upstream**: `effect/Queue.collect`
 /// - **TS Signature**: `collect<A, E>(self: Dequeue<A, E | Done<void>>): Effect<A[], Exclude<E, Done<any>>, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#collect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L1630
-pub fn[E, R] queue_collect(
+pub fn[E, R] Dequeue::collect(
   self_ : Dequeue,
-) -> @Effect.Effect[QueueCollectResult, E, R] {
-  @Effect.unsafe_from_js(ffi_queue_collect(@ffi.js(self_)))
+) -> @Effect.Effect[Array[QueueCollectResultItem], E, R] {
+  @Effect.unsafe_from_js(ffi_dequeue_collect(self_))
 }
 
 ///|
@@ -399,17 +388,15 @@ pub fn[E, R] queue_collect(
 /// than `n` are available. Once the queue is done, the effect fails with the
 /// queue's terminal error.
 ///
-/// **Example** (Taking a fixed number of values)
-///
 /// - **Upstream**: `effect/Queue.takeN`
 /// - **TS Signature**: `takeN<A, E>(self: Dequeue<A, E>, n: number): Effect<A[], E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#takeN
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L1691
-pub fn[E, R] queue_take_n(
+pub fn[E, R] Dequeue::take_n(
   self_ : Dequeue,
   n : Int32,
-) -> @Effect.Effect[QueueTakeNResult, E, R] {
-  @Effect.unsafe_from_js(ffi_queue_take_n(@ffi.js(self_), @ffi.js(n)))
+) -> @Effect.Effect[Array[QueueTakeNResultItem], E, R] {
+  @Effect.unsafe_from_js(ffi_dequeue_take_n(self_, n))
 }
 
 ///|
@@ -424,20 +411,16 @@ pub fn[E, R] queue_take_n(
 /// than `min` are available. Once the queue is done, the effect fails with the
 /// queue's terminal error.
 ///
-/// **Example** (Taking a bounded batch of values)
-///
 /// - **Upstream**: `effect/Queue.takeBetween`
 /// - **TS Signature**: `takeBetween<A, E>(self: Dequeue<A, E>, min: number, max: number): Effect<A[], E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#takeBetween
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L1819
-pub fn[E, R] queue_take_between(
+pub fn[E, R] Dequeue::take_between(
   self_ : Dequeue,
   min : Int32,
   max : Int32,
-) -> @Effect.Effect[QueueTakeBetweenResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_queue_take_between(@ffi.js(self_), @ffi.js(min), @ffi.js(max)),
-  )
+) -> @Effect.Effect[Array[QueueTakeBetweenResultItem], E, R] {
+  @Effect.unsafe_from_js(ffi_dequeue_take_between(self_, min, max))
 }
 
 ///|
@@ -449,17 +432,15 @@ pub fn[E, R] queue_take_between(
 /// `Option.none` when no item is available, when the queue is done, or when the
 /// immediate take observes a queue failure.
 ///
-/// **Example** (Polling without blocking)
-///
 /// - **Upstream**: `effect/Queue.poll`
 /// - **TS Signature**: `poll<A, E>(self: Dequeue<A, E>): Effect<Option<A>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#poll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L1991
-pub fn[E, R] queue_poll(
+pub fn[E, R] Dequeue::poll(
   self_ : Dequeue,
 ) -> @Effect.Effect[QueuePollResultValue?, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_queue_poll(@ffi.js(self_)), fn(_ev) {
+    @ffi.ffi_map(ffi_dequeue_poll(self_), fn(_ev) {
       let _ec : QueuePollResultValue? = {
         let _jo0 = _ev
         if @ffi.ffi_option_is_some(_jo0) {
@@ -480,16 +461,14 @@ pub fn[E, R] queue_poll(
 ///
 /// Blocks until an item is available. If the queue is done or fails, the error is propagated.
 ///
-/// **Example** (Peeking at the next value)
-///
 /// - **Upstream**: `effect/Queue.peek`
 /// - **TS Signature**: `peek<A, E>(self: Dequeue<A, E>): Effect<A, E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#peek
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L2031
-pub fn[E, R] queue_peek(
+pub fn[E, R] Dequeue::peek(
   self_ : Dequeue,
 ) -> @Effect.Effect[QueuePeekResult, E, R] {
-  @Effect.unsafe_from_js(ffi_queue_peek(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_dequeue_peek(self_))
 }
 
 ///|
@@ -510,8 +489,8 @@ pub fn[E, R] queue_peek(
 /// - **TS Signature**: `flushUnsafe<A, E>(self: Enqueue<A, E>): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#flushUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L2140
-pub fn queue_flush_unsafe(self_ : Enqueue) -> Unit {
-  ignore(ffi_queue_flush_unsafe(@ffi.js(self_)))
+pub fn Enqueue::flush_unsafe(self_ : Enqueue) -> Unit {
+  ffi_enqueue_flush_unsafe(self_)
 }
 
 ///|
@@ -532,8 +511,8 @@ pub fn queue_flush_unsafe(self_ : Enqueue) -> Unit {
 /// - **TS Signature**: `flush<A, E>(self: Enqueue<A, E>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#flush
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L2179
-pub fn[E, R] queue_flush(self_ : Enqueue) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_queue_flush(@ffi.js(self_)))
+pub fn[E, R] Enqueue::flush(self_ : Enqueue) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(ffi_enqueue_flush(self_))
 }
 
 ///|
@@ -554,8 +533,8 @@ pub fn[E, R] queue_flush(self_ : Enqueue) -> @Effect.Effect[Unit, E, R] {
 /// - **TS Signature**: `sizeUnsafe<A, E>(self: Dequeue<A, E>): number`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#sizeUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L2349
-pub fn queue_size_unsafe(self_ : Dequeue) -> Double {
-  ffi_queue_size_unsafe(@ffi.js(self_)).cast()
+pub fn Dequeue::size_unsafe(self_ : Dequeue) -> Double {
+  ffi_dequeue_size_unsafe(self_)
 }
 
 ///|
@@ -566,31 +545,27 @@ pub fn queue_size_unsafe(self_ : Dequeue) -> Double {
 /// Use when an immediate `Queue` capacity snapshot is needed outside effectful
 /// code and racing queue changes are acceptable.
 ///
-/// **Example** (Checking fullness synchronously)
-///
 /// - **Upstream**: `effect/Queue.isFullUnsafe`
 /// - **TS Signature**: `isFullUnsafe<A, E>(self: Dequeue<A, E>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#isFullUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L2383
-pub fn queue_is_full_unsafe(self_ : Dequeue) -> Bool {
-  ffi_queue_is_full_unsafe(@ffi.js(self_)).cast()
+pub fn Dequeue::is_full_unsafe(self_ : Dequeue) -> Bool {
+  ffi_dequeue_is_full_unsafe(self_)
 }
 
 ///|
 /// Runs an `Effect` into a `Queue`, where success ends the queue and failure
 /// fails the queue.
 ///
-/// **Example** (Running effects into queues)
-///
 /// - **Upstream**: `effect/Queue.into`
 /// - **TS Signature**: `into<AX, E, EX extends E, RX, A>(effect: Effect<AX, EX, RX>, self: Enqueue<A, E | Done<void>>): Effect<boolean, never, RX>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#into
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L2420
-pub fn[E, R] queue_into(
-  effect : StateEffect,
+pub fn[T, U, W, E, R] queue_into(
+  effect : @Effect.Effect[T, U, W],
   self_ : Enqueue,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_queue_into(@ffi.js(effect), @ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_queue_into(@ffi.js(effect), self_))
 }
 
 ///|
@@ -600,6 +575,6 @@ pub fn[E, R] queue_into(
 /// - **TS Signature**: `await<A, E>(self: Dequeue<A, E>): Effect<void, Exclude<E, Done<void>>, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#await
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts
-pub fn[E, R] queue_await_(self_ : Dequeue) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_queue_await_(@ffi.js(self_)))
+pub fn[E, R] Dequeue::await_(self_ : Dequeue) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(ffi_dequeue_await_(self_))
 }

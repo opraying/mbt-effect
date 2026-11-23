@@ -16,7 +16,7 @@
 pub fn schema_find_non_empty(
   options : SqlSchemaOptions,
 ) -> SqlSchemaFindNonEmptyOut {
-  ffi_schema_find_non_empty(@ffi.js(options)).cast()
+  ffi_schema_find_non_empty(options)
 }
 
 ///|
@@ -28,5 +28,5 @@ pub fn schema_find_non_empty(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlSchema#findOne
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlSchema.ts#L123
 pub fn schema_find_one(options : SqlSchemaOptions) -> SqlSchemaFindOneOut {
-  ffi_schema_find_one(@ffi.js(options)).cast()
+  ffi_schema_find_one(options)
 }

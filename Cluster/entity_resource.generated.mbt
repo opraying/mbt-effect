@@ -100,7 +100,7 @@ pub fn[E, R : @Effect.HasScope + HasSharding] entity_resource_make(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/EntityResource.ts#L169
 pub fn[E, R : @Effect.HasScope + HasSharding] entity_resource_make_k8s_pod(
   spec : Pod,
-  options? : EntityResourceOptions,
+  idle_time_to_live? : @Effect.Duration,
 ) -> @Effect.Effect[EntityResource, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
@@ -108,11 +108,13 @@ pub fn[E, R : @Effect.HasScope + HasSharding] entity_resource_make_k8s_pod(
   ignore(_cap_sharding)
   @Effect.unsafe_from_js(
     ffi_entity_resource_make_k8s_pod(
-      @ffi.js(spec),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      spec,
+      ffi_opts_entity_resource_options(
+        match idle_time_to_live {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

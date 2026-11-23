@@ -76,7 +76,6 @@ fn[A, R] lift_stream(
 }
 
 ///|
-///   /**
 /// Waits for the child process to exit and returns the `ExitCode` of the
 /// command that was run.
 ///

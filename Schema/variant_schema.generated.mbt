@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/VariantSchema#isStruct
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/VariantSchema.ts#L62
 pub fn variant_schema_is_struct(u : Unknown) -> Bool {
-  ffi_variant_schema_is_struct(@ffi.js(u)).cast()
+  ffi_variant_schema_is_struct(u)
 }
 
 ///|
@@ -19,7 +19,7 @@ pub fn variant_schema_is_struct(u : Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/VariantSchema#isField
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/VariantSchema.ts#L132
 pub fn variant_schema_is_field(u : Unknown) -> Bool {
-  ffi_variant_schema_is_field(@ffi.js(u)).cast()
+  ffi_variant_schema_is_field(u)
 }
 
 ///|
@@ -29,8 +29,8 @@ pub fn variant_schema_is_field(u : Unknown) -> Bool {
 /// - **TS Signature**: `fields<A extends Struct<any>>(self: A): A["~effect/schema/VariantSchema"]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/VariantSchema#fields
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/VariantSchema.ts#L288
-pub fn variant_schema_fields(self_ : Unknown) -> VariantSchemaFieldsOut {
-  ffi_variant_schema_fields(@ffi.js(self_)).cast()
+pub fn[A] variant_schema_fields(self_ : A) -> VariantSchemaFieldsOut {
+  ffi_variant_schema_fields(@ffi.js(self_))
 }
 
 ///|
@@ -50,7 +50,7 @@ pub fn variant_schema_fields(self_ : Unknown) -> VariantSchemaFieldsOut {
 pub fn variant_schema_make(
   options : VariantSchemaOptions,
 ) -> VariantSchemaMakeOut {
-  ffi_variant_schema_make(@ffi.js(options)).cast()
+  ffi_variant_schema_make(options)
 }
 
 ///|
@@ -60,8 +60,8 @@ pub fn variant_schema_make(
 /// - **TS Signature**: `Override<A>(value: A): A & Brand<"Override">`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/VariantSchema#Override
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/VariantSchema.ts#L626
-pub fn variant_schema_override_(value : Unknown) -> VariantSchemaOverrideOut {
-  ffi_variant_schema_override_(@ffi.js(value)).cast()
+pub fn[A] variant_schema_override_(value : A) -> VariantSchemaOverrideOut {
+  ffi_variant_schema_override_(@ffi.js(value))
 }
 
 ///|
@@ -72,9 +72,9 @@ pub fn variant_schema_override_(value : Unknown) -> VariantSchemaOverrideOut {
 /// - **TS Signature**: `Overrideable<S extends Top & WithoutConstructorDefault>(schema: S, options: { readonly defaultValue: Effect<S["~type.make.in"], never, never>; }): Overrideable<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/VariantSchema#Overrideable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/VariantSchema.ts#L636
-pub fn variant_schema_overrideable(
-  schema : Unknown,
+pub fn[S] variant_schema_overrideable(
+  schema : S,
   options : VariantSchemaOptions,
 ) -> Overrideable {
-  ffi_variant_schema_overrideable(@ffi.js(schema), @ffi.js(options)).cast()
+  ffi_variant_schema_overrideable(@ffi.js(schema), options)
 }

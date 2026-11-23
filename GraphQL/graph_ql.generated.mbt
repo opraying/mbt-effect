@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQL#isOperation
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQL.ts#L234
 pub fn is_operation(u : @Schema.Unknown) -> Bool {
-  ffi_is_operation(@ffi.js(u)).cast()
+  ffi_is_operation(@ffi.js(u))
 }
 
 ///|
@@ -22,14 +22,12 @@ pub fn is_operation(u : @Schema.Unknown) -> Bool {
 /// later. Selected names are rejected so malformed selected results cannot
 /// fall through to the catch-all member.
 ///
-/// **Example** (The catch-all member of a union)
-///
 /// - **Upstream**: `effect/graphql/GraphQL.otherTypename`
 /// - **TS Signature**: `otherTypename<All extends string>(): <const Selected extends ReadonlyArray<All>>(selected: Selected) => refine<Exclude<All, Selected[number]>, String>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQL#otherTypename
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQL.ts#L445
 pub fn other_typename() -> GraphQLOtherTypenameOut {
-  ffi_other_typename().cast()
+  ffi_other_typename()
 }
 
 ///|
@@ -41,12 +39,10 @@ pub fn other_typename() -> GraphQLOtherTypenameOut {
 /// server adds later does not fail the whole query. Inputs stay strict: the
 /// generator uses `Schema.Literals` for enums in variables and input objects.
 ///
-/// **Example** (An enum that tolerates new values)
-///
 /// - **Upstream**: `effect/graphql/GraphQL.enumLiterals`
 /// - **TS Signature**: `enumLiterals<Literals extends readonly string[]>(literals: Literals): refine<Literals[number], String>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQL#enumLiterals
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQL.ts#L488
 pub fn enum_literals(literals : Literals) -> Refine {
-  ffi_enum_literals(@ffi.js(literals)).cast()
+  ffi_enum_literals(literals)
 }

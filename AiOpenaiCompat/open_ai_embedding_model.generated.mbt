@@ -165,19 +165,31 @@ pub fn[E, RIn] open_ai_embedding_model_layer(
 /// - **TS Signature**: `withConfigOverride<A, E, R>(self: Effect<A, E, R>, overrides?: { readonly model?: string | undefined; readonly encoding_format?: "base64" | "float" | undefined; readonly dimensions?: number | undefined; readonly user?: string | undefined; } & ...): Effect<A, E, Exclude<R, Config>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai-compat/OpenAiEmbeddingModel#withConfigOverride
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai-compat/src/OpenAiEmbeddingModel.ts#L191
-pub fn[E, R] open_ai_embedding_model_with_config_override(
-  self_ : AiOpenaiCompatEffect,
-  overrides? : OpenAiEmbeddingModelOverrides,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+pub fn[A, E, R] open_ai_embedding_model_with_config_override(
+  self_ : @Effect.Effect[A, E, R],
+  model? : String,
+  dimensions? : Int32,
+  user? : String,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_flat_map(
       @ffi.ffi_promise(fn() {
         ffi_open_ai_embedding_model_with_config_override_run(
           @ffi.js(self_),
-          match overrides {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
+          ffi_opts_open_ai_embedding_model_overrides(
+            match model {
+              Some(_ov) => @ffi.js(_ov)
+              None => @ffi.ffi_undefined()
+            },
+            match dimensions {
+              Some(_ov) => @ffi.js(_ov)
+              None => @ffi.ffi_undefined()
+            },
+            match user {
+              Some(_ov) => @ffi.js(_ov)
+              None => @ffi.ffi_undefined()
+            },
+          ),
         )
       }),
       fn(eff) { eff },

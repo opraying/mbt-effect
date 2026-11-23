@@ -19,9 +19,9 @@
 pub fn hydration_dehydrate(
   registry : Registry,
   options? : HydrationOptions,
-) -> HydrationDehydrateOut {
+) -> Array[DehydratedAtom] {
   ffi_hydration_dehydrate(
-    @ffi.js(registry),
+    registry,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -36,8 +36,12 @@ pub fn hydration_dehydrate(
 /// - **TS Signature**: `toValues(state: readonly DehydratedAtom[]): DehydratedAtomValue[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Hydration#toValues
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Hydration.ts#L146
-pub fn hydration_to_values(state : HydrationState) -> HydrationToValuesOut {
-  ffi_hydration_to_values(@ffi.js(state)).cast()
+pub fn hydration_to_values(
+  state : Array[DehydratedAtom],
+) -> Array[DehydratedAtomValue] {
+  ffi_hydration_to_values(
+    FixedArray::from_array(state.map(fn(x) { @ffi.js(x) })),
+  ).cast()
 }
 
 ///|
@@ -60,7 +64,10 @@ pub fn hydration_to_values(state : HydrationState) -> HydrationToValuesOut {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Hydration.ts#L166
 pub fn hydration_hydrate(
   registry : Registry,
-  dehydrated_state : Iterable,
+  dehydrated_state : Array[DehydratedAtom],
 ) -> Unit {
-  ignore(ffi_hydration_hydrate(@ffi.js(registry), @ffi.js(dehydrated_state)))
+  ffi_hydration_hydrate(
+    registry,
+    FixedArray::from_array(dehydrated_state.map(fn(x) { @ffi.js(x) })),
+  )
 }

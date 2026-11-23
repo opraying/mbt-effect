@@ -18,17 +18,19 @@
 /// - **TS Signature**: `middleware<E extends McpErrorBase, R, EX, RX, Global extends boolean>(middleware: Effect<Fn<never, E, R>, EX, RX>, options?: { readonly global?: Global | undefined; } | undefined): Made<Global, { provides: never; error: E; requires: Exclude<R, McpRequestContext>; layerError: EX; layerRequires: Exclude<RX, Scope>; }>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#middleware
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L501
-pub fn server_middleware(
-  middleware : McpEffect,
-  options? : McpServerOptions,
+pub fn[W, A] server_middleware(
+  middleware : @Effect.Effect[Fn, W, A],
+  global? : @Schema.Unknown,
 ) -> Made {
   ffi_server_middleware(
     @ffi.js(middleware),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_mcp_server_options(
+      match global {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -49,17 +51,19 @@ pub fn server_middleware(
 /// - **TS Signature**: `visibility<E extends McpErrorBase, R, EX, RX, Global extends boolean>(check: Effect<Check<E, R>, EX, RX>, options?: { readonly global?: Global | undefined; } | undefined): Made<Global, { provides: never; error: E; requires: Exclude<R, McpRequestContext>; layerError: EX; layerRequires: Exclude<RX, Scope>; }>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#visibility
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L614
-pub fn server_visibility(
-  check : McpEffect,
-  options? : McpServerOptions,
+pub fn[W, A] server_visibility(
+  check : @Effect.Effect[Check, W, A],
+  global? : @Schema.Unknown,
 ) -> Made {
   ffi_server_visibility(
     @ffi.js(check),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_mcp_server_options_2(
+      match global {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -243,9 +247,7 @@ pub fn[E, R] server_register_toolkit(
   toolkit : Toolkit,
   options : ToolkitOptions,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_server_register_toolkit(@ffi.js(toolkit), @ffi.js(options)),
-  )
+  @Effect.unsafe_from_js(ffi_server_register_toolkit(toolkit, options))
 }
 
 ///|
@@ -291,14 +293,12 @@ pub fn[E, R : HasMcpServer] server_register_skill(
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_mcp_server : (R) -> @Effect.Provided[McpServer] = HasMcpServer::mcp_server_cap
   ignore(_cap_mcp_server)
-  @Effect.unsafe_from_js(ffi_server_register_skill(@ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_server_register_skill(options))
 }
 
 ///|
 /// Creates a layer that registers an Agent Skill under the MCP Skills extension
 /// (SEP-2640).
-///
-/// **Example** (Publishing a skill with a supporting file)
 ///
 /// - **Upstream**: `effect/ai/McpServer.skill`
 /// - **TS Signature**: `skill(options: SkillOptions): Layer<never, IllegalArgumentError, McpServer>`
@@ -309,7 +309,7 @@ pub fn[E, RIn : HasMcpServer] server_skill(
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_mcp_server : (RIn) -> @Effect.Provided[McpServer] = HasMcpServer::mcp_server_cap
   ignore(_cap_mcp_server)
-  @Effect.unsafe_layer_from_js(ffi_server_skill(@ffi.js(options)))
+  @Effect.unsafe_layer_from_js(ffi_server_skill(options))
 }
 
 ///|
@@ -380,7 +380,7 @@ pub fn[E, RIn] server_prompt(
 pub fn[E, R] server_elicit(
   options : McpServerOptions,
 ) -> @Effect.Effect[McpServerElicitResult, E, R] {
-  @Effect.unsafe_from_js(ffi_server_elicit(@ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_server_elicit(options))
 }
 
 ///|
@@ -398,5 +398,5 @@ pub fn[E, R] server_elicit(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#decodeNameHeader
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L4352
 pub fn server_decode_name_header(value : String) -> String? {
-  ffi_server_decode_name_header(@ffi.js(value)).cast()
+  ffi_server_decode_name_header(value).cast()
 }

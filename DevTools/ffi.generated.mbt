@@ -6,7 +6,7 @@ extern "js" fn ffi_layer(url : @ffi.Js) -> @ffi.Js = "layer"
 
 ///|
 extern "js" fn ffi_svc_dev_tools_client_send_unsafe(
-  self_ : @ffi.Js,
+  self_ : DevToolsClient,
   arg : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, _) => self_.sendUnsafe(_)
@@ -21,4 +21,4 @@ extern "js" fn ffi_client_layer_tracer() -> @ffi.Js =
 
 ///|
 #module("effect/devtools/DevToolsServer")
-extern "js" fn ffi_server_run(handle : @ffi.Js) -> @ffi.Js = "run"
+extern "js" fn ffi_server_run(handle : DevToolsServerHandle) -> @ffi.Js = "run"

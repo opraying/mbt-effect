@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Prompt#isPrompt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Prompt.ts#L69
 pub fn prompt_is_prompt(u : @Schema.Unknown) -> Bool {
-  ffi_prompt_is_prompt(@ffi.js(u)).cast()
+  ffi_prompt_is_prompt(@ffi.js(u))
 }
 
 ///|
@@ -75,7 +75,7 @@ pub fn prompt_make_theme(options? : PromptOptions) -> Theme {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -88,13 +88,11 @@ pub fn prompt_make_theme(options? : PromptOptions) -> Theme {
 /// as an argument. Record inputs use own enumerable string and symbol properties.
 /// Non-enumerable and inherited properties are ignored.
 ///
-/// **Example** (Collecting prompt results)
-///
 /// - **Upstream**: `effect/cli/Prompt.all`
 /// - **TS Signature**: `all<Arg extends Iterable<Prompt<any>> | Record<PropertyKey, Prompt<any>>>(arg: Arg): Return<Arg>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Prompt#all
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Prompt.ts#L822
-pub fn[E, R] prompt_all(arg : Arg) -> @Effect.Effect[PromptAllResult, E, R] {
+pub fn[T, E, R] prompt_all(arg : T) -> @Effect.Effect[PromptAllResult, E, R] {
   @Effect.unsafe_from_js(ffi_prompt_all(@ffi.js(arg)))
 }
 
@@ -118,7 +116,7 @@ pub fn[E, R] prompt_all(arg : Arg) -> @Effect.Effect[PromptAllResult, E, R] {
 pub fn[E, R] prompt_confirm(
   options : ConfirmOptions,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_prompt_confirm(@ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_prompt_confirm(options))
 }
 
 ///|
@@ -141,10 +139,8 @@ pub fn[E, R] prompt_confirm(
 pub fn[E, R] prompt_custom(
   initial_state : PromptInitialState,
   handlers : Handlers,
-) -> @Effect.Effect[Output, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_prompt_custom(@ffi.js(initial_state), @ffi.js(handlers)),
-  )
+) -> @Effect.Effect[@Schema.Unknown, E, R] {
+  @Effect.unsafe_from_js(ffi_prompt_custom(initial_state, handlers))
 }
 
 ///|
@@ -167,7 +163,7 @@ pub fn[E, R] prompt_custom(
 pub fn[E, R] prompt_date(
   options : DateOptions,
 ) -> @Effect.Effect[@Data.Utc, E, R] {
-  @Effect.unsafe_from_js(ffi_prompt_date(@ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_prompt_date(options))
 }
 
 ///|
@@ -188,14 +184,31 @@ pub fn[E, R] prompt_date(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Prompt#File
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Prompt.ts#L1079
 pub fn[E, R] prompt_file(
-  options? : FileOptions,
+  message? : String,
+  starting_path? : String,
+  default_? : String,
+  max_per_page? : Int32,
 ) -> @Effect.Effect[String, E, R] {
   @Effect.unsafe_from_js(
     ffi_prompt_file(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_prompt_options(
+        match message {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match starting_path {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match default_ {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match max_per_page {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -207,11 +220,11 @@ pub fn[E, R] prompt_file(
 /// - **TS Signature**: `flatMap<Output, Output2>(self: Prompt<Output>, f: (output: Output) => Prompt<Output2>): Prompt<Output2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Prompt#flatMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Prompt.ts#L1126
-pub fn[E, R] prompt_flat_map(
+pub fn[E, R] Prompt::flat_map(
   self_ : Prompt,
   f : PromptF,
 ) -> @Effect.Effect[Output2, E, R] {
-  @Effect.unsafe_from_js(ffi_prompt_flat_map(@ffi.js(self_), @ffi.js(f)))
+  @Effect.unsafe_from_js(ffi_prompt_flat_map(self_, f))
 }
 
 ///|
@@ -229,7 +242,7 @@ pub fn[E, R] prompt_flat_map(
 pub fn[E, R] prompt_number(
   options : NumberOptions,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_prompt_number(@ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_prompt_number(options))
 }
 
 ///|
@@ -243,7 +256,7 @@ pub fn[E, R] prompt_number(
 pub fn[E, R] prompt_hidden(
   options : TextOptions,
 ) -> @Effect.Effect[@Providers.Redacted[String], E, R] {
-  @Effect.unsafe_from_js(ffi_prompt_hidden(@ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_prompt_hidden(options))
 }
 
 ///|
@@ -259,7 +272,7 @@ pub fn[E, R] prompt_hidden(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Prompt#Int
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Prompt.ts#L1221
 pub fn[E, R] prompt_int(options : IntOptions) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_prompt_int(@ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_prompt_int(options))
 }
 
 ///|
@@ -272,8 +285,8 @@ pub fn[E, R] prompt_int(options : IntOptions) -> @Effect.Effect[Double, E, R] {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Prompt.ts#L1260
 pub fn[E, R] prompt_list(
   options : ListOptions,
-) -> @Effect.Effect[PromptListResult, E, R] {
-  @Effect.unsafe_from_js(ffi_prompt_list(@ffi.js(options)))
+) -> @Effect.Effect[Array[String], E, R] {
+  @Effect.unsafe_from_js(ffi_prompt_list(options))
 }
 
 ///|
@@ -283,11 +296,11 @@ pub fn[E, R] prompt_list(
 /// - **TS Signature**: `map<Output, Output2>(self: Prompt<Output>, f: (output: Output) => Output2): Prompt<Output2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Prompt#map
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Prompt.ts#L1272
-pub fn[E, R] prompt_map(
+pub fn[E, R] Prompt::map(
   self_ : Prompt,
   f : PromptF,
 ) -> @Effect.Effect[Output2, E, R] {
-  @Effect.unsafe_from_js(ffi_prompt_map(@ffi.js(self_), @ffi.js(f)))
+  @Effect.unsafe_from_js(ffi_prompt_map(self_, f))
 }
 
 ///|
@@ -301,7 +314,7 @@ pub fn[E, R] prompt_map(
 pub fn[E, R] prompt_password(
   options : TextOptions,
 ) -> @Effect.Effect[@Providers.Redacted[String], E, R] {
-  @Effect.unsafe_from_js(ffi_prompt_password(@ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_prompt_password(options))
 }
 
 ///|
@@ -317,8 +330,10 @@ pub fn[E, R] prompt_password(
 /// - **TS Signature**: `run<Output>(self: Prompt<Output>): Effect<Output, QuitError, Environment>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Prompt#run
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Prompt.ts#L1319
-pub fn[E, R] prompt_run(self_ : Prompt) -> @Effect.Effect[Output, E, R] {
-  @Effect.unsafe_from_js(ffi_prompt_run(@ffi.js(self_)))
+pub fn[E, R] Prompt::run(
+  self_ : Prompt,
+) -> @Effect.Effect[@Schema.Unknown, E, R] {
+  @Effect.unsafe_from_js(ffi_prompt_run(self_))
 }
 
 ///|
@@ -336,7 +351,7 @@ pub fn[E, R] prompt_run(self_ : Prompt) -> @Effect.Effect[Output, E, R] {
 pub fn[E, R] prompt_select(
   options : SelectOptions,
 ) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_prompt_select(@ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_prompt_select(options))
 }
 
 ///|
@@ -348,8 +363,6 @@ pub fn[E, R] prompt_select(
 /// bound to the arrow keys, `tab`, and the `Ctrl+P` / `Ctrl+N` chords used by
 /// `readline` and `fzf` (`Ctrl+K` also moves up). `Ctrl+U` clears the query.
 ///
-/// **Example** (Filtering choices with autocomplete)
-///
 /// - **Upstream**: `effect/cli/Prompt.AutoComplete`
 /// - **TS Signature**: `AutoComplete<A>(options: AutoCompleteOptions<A>): Prompt<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Prompt#AutoComplete
@@ -357,7 +370,7 @@ pub fn[E, R] prompt_select(
 pub fn[E, R] prompt_auto_complete(
   options : AutoCompleteOptions,
 ) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_prompt_auto_complete(@ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_prompt_auto_complete(options))
 }
 
 ///|
@@ -375,8 +388,8 @@ pub fn[E, R] prompt_auto_complete(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Prompt.ts#L1448
 pub fn[E, R] prompt_multi_select(
   options : PromptOptions,
-) -> @Effect.Effect[PromptMultiSelectResult, E, R] {
-  @Effect.unsafe_from_js(ffi_prompt_multi_select(@ffi.js(options)))
+) -> @Effect.Effect[Array[@Schema.Unknown], E, R] {
+  @Effect.unsafe_from_js(ffi_prompt_multi_select(options))
 }
 
 ///|
@@ -391,9 +404,7 @@ pub fn[E, R] prompt_multi_select(
 /// - **TS Signature**: `succeed<A>(value: A): Prompt<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Prompt#succeed
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Prompt.ts#L1483
-pub fn[E, R] prompt_succeed(
-  value : @Schema.Unknown,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+pub fn[A, E, R] prompt_succeed(value : A) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(ffi_prompt_succeed(@ffi.js(value)))
 }
 
@@ -408,7 +419,7 @@ pub fn[E, R] prompt_succeed(
 pub fn[E, R] prompt_string(
   options : TextOptions,
 ) -> @Effect.Effect[String, E, R] {
-  @Effect.unsafe_from_js(ffi_prompt_string(@ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_prompt_string(options))
 }
 
 ///|
@@ -422,5 +433,5 @@ pub fn[E, R] prompt_string(
 pub fn[E, R] prompt_toggle(
   options : ToggleOptions,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_prompt_toggle(@ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_prompt_toggle(options))
 }

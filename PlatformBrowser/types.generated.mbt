@@ -15,22 +15,12 @@ pub type BrowserCrypto
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
 #external
-pub type BrowserKeyValueStoreOptions
+pub type BrowserStreamFromEventListenerDocumentElem
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
 #external
-pub type BrowserPersistenceOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
-#external
-pub type BrowserRuntimeOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
-#external
-pub type BrowserSocketOptions
+pub type BrowserStreamFromEventListenerWindowElem
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
@@ -56,6 +46,11 @@ pub type BrowserWorkerRunnerSelf
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
 #external
 pub type BrowserWorkerSpawn
+
+///|
+/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
+#external
+pub type BrowserWorkerSpawnRet
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
@@ -91,11 +86,6 @@ pub type CurrentXHRResponseTypeReplaceSearchValue
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
 #external
 pub type CurrentXHRResponseTypeSearchRegexp
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
-#external
-pub type CurrentXHRResponseTypeSplitOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
@@ -195,27 +185,7 @@ pub type InitialVersion
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
 #external
-pub type Name
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
-#external
 pub type PermissionsQueryResult
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
-#external
-pub type PlatformBrowserEffect
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
-#external
-pub type PlatformBrowserStream
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
-#external
-pub type PositionOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
@@ -231,3 +201,8 @@ pub type RegExpStringIterator
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
 #external
 pub type StringIterator
+
+///|
+/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
+#external
+pub type Transaction

@@ -19,16 +19,38 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunDatagramSocket#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunDatagramSocket.ts#L208
 pub fn[E, R] datagram_socket_make(
-  options? : Options,
+  reuse_address? : Bool,
+  reuse_port? : Bool,
+  ipv6_only? : Bool,
+  broadcast? : Bool,
+  ttl? : Int32,
 ) -> @Effect.Effect[DatagramSocket, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_flat_map(
       @ffi.ffi_promise(fn() {
         ffi_datagram_socket_make_run(
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
+          ffi_opts_bun_datagram_socket_options(
+            match reuse_address {
+              Some(_ov) => @ffi.js(_ov)
+              None => @ffi.ffi_undefined()
+            },
+            match reuse_port {
+              Some(_ov) => @ffi.js(_ov)
+              None => @ffi.ffi_undefined()
+            },
+            match ipv6_only {
+              Some(_ov) => @ffi.js(_ov)
+              None => @ffi.ffi_undefined()
+            },
+            match broadcast {
+              Some(_ov) => @ffi.js(_ov)
+              None => @ffi.ffi_undefined()
+            },
+            match ttl {
+              Some(_ov) => @ffi.js(_ov)
+              None => @ffi.ffi_undefined()
+            },
+          ),
         )
       }),
       fn(eff) { eff },
@@ -82,14 +104,36 @@ pub fn[E, R] datagram_socket_from_udp_socket(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunDatagramSocket#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunDatagramSocket.ts#L245
 pub fn[E, RIn] datagram_socket_layer(
-  options? : Options,
+  reuse_address? : Bool,
+  reuse_port? : Bool,
+  ipv6_only? : Bool,
+  broadcast? : Bool,
+  ttl? : Int32,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_datagram_socket_layer_load(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_bun_datagram_socket_options_2(
+        match reuse_address {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match reuse_port {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match ipv6_only {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match broadcast {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match ttl {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     )
   })
 }

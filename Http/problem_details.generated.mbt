@@ -15,5 +15,5 @@
 pub fn problem_details_to_response(
   problem : ProblemDetails,
 ) -> HttpServerResponse {
-  ffi_problem_details_to_response(@ffi.js(problem)).cast()
+  ffi_problem_details_to_response(problem)
 }

@@ -70,8 +70,8 @@ pub fn[E, R] ChatService::post(
 ) -> @Effect.Effect[Posted, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_chat_service_post(
-      @ffi.js(self),
-      @ffi.js(thread),
+      self,
+      thread,
       match content {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -93,9 +93,9 @@ pub fn[E, R] ChatService::edit(
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_chat_service_edit(
-      @ffi.js(self),
-      @ffi.js(thread),
-      @ffi.js(message_id),
+      self,
+      thread,
+      message_id,
       match content {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -114,13 +114,7 @@ pub fn[E, R] ChatService::delete_(
   thread : ChatServiceDeleteThread,
   message_id : String,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_chat_service_delete_(
-      @ffi.js(self),
-      @ffi.js(thread),
-      @ffi.js(message_id),
-    ),
-  )
+  @Effect.unsafe_from_js(ffi_svc_chat_service_delete_(self, thread, message_id))
 }
 
 ///|
@@ -134,11 +128,7 @@ pub fn[E, R] ChatService::fetch_message(
   message_id : String,
 ) -> @Effect.Effect[ChatServiceFetchMessageResult, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_chat_service_fetch_message(
-      @ffi.js(self),
-      @ffi.js(thread),
-      @ffi.js(message_id),
-    ),
+    ffi_svc_chat_service_fetch_message(self, thread, message_id),
   )
 }
 
@@ -147,19 +137,21 @@ pub fn[E, R] ChatService::fetch_message(
 /// - **TS Signature**: `history(thread: { readonly platform: string; readonly id: string; }, options?: { readonly direction: "backward" | "forward"; readonly from?: string | undefined; }): Stream<{ readonly id: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly author: { readonly id: string; readonly name?: string | undefined; readonly isBot: boolean; readonly isSelf: boolean; }; ... 5 more ...; readonly raw: Json; }, ChatError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/Chat#Chat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L58
-pub fn ChatService::history(
+pub fn[E, R] ChatService::history(
   self : ChatService,
   thread : ChatServiceHistoryThread,
   options? : ChatServiceHistoryOptions,
-) -> ChatStream {
-  ffi_svc_chat_service_history(
-    @ffi.js(self),
-    @ffi.js(thread),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+) -> @Stream.Stream[ChatServiceHistoryElem, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_chat_service_history(
+      self,
+      thread,
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -167,21 +159,23 @@ pub fn ChatService::history(
 /// - **TS Signature**: `download(thread: { readonly platform: string; readonly id: string; }, attachment?: { readonly id: string; readonly name?: string | undefined; readonly contentType?: string | undefined; readonly size?: number | undefined; }, options: { readonly maxBytes: number; }): Stream<Uint8Array<ArrayBufferLike>, ChatError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/Chat#Chat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L58
-pub fn ChatService::download(
+pub fn[E, R] ChatService::download(
   self : ChatService,
   thread : ChatServiceDownloadThread,
   attachment? : ChatServiceDownloadAttachment,
   options : ChatServiceDownloadOptions,
-) -> ChatStream {
-  ffi_svc_chat_service_download(
-    @ffi.js(self),
-    @ffi.js(thread),
-    match attachment {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    @ffi.js(options),
-  ).cast()
+) -> @Stream.Stream[Bytes, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_chat_service_download(
+      self,
+      thread,
+      match attachment {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+      options,
+    ),
+  )
 }
 
 ///|
@@ -193,17 +187,19 @@ pub fn[E, R] ChatService::start_thread(
   self : ChatService,
   thread : ChatServiceStartThreadThread,
   message_id : String,
-  options? : ChatServiceStartThreadOptions,
+  name? : String,
 ) -> @Effect.Effect[ChatServiceStartThreadResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_chat_service_start_thread(
-      @ffi.js(self),
-      @ffi.js(thread),
-      @ffi.js(message_id),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self,
+      thread,
+      message_id,
+      ffi_opts_chat_service_start_thread_options(
+        match name {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -217,9 +213,7 @@ pub fn[E, R] ChatService::get_thread(
   self : ChatService,
   thread : ChatServiceGetThreadThread,
 ) -> @Effect.Effect[ThreadInfo, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_chat_service_get_thread(@ffi.js(self), @ffi.js(thread)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_chat_service_get_thread(self, thread))
 }
 
 ///|
@@ -232,9 +226,7 @@ pub fn[E, R] ChatService::opener(
   thread : ChatServiceOpenerThread,
 ) -> @Effect.Effect[ChatServiceOpenerResultValue?, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_svc_chat_service_opener(@ffi.js(self), @ffi.js(thread)), fn(
-      _ev,
-    ) {
+    @ffi.ffi_map(ffi_svc_chat_service_opener(self, thread), fn(_ev) {
       let _ec : ChatServiceOpenerResultValue? = {
         let _jo0 = _ev
         if @ffi.ffi_option_is_some(_jo0) {
@@ -260,8 +252,8 @@ pub fn[E, R] ChatService::follow_up(
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_chat_service_follow_up(
-      @ffi.js(self),
-      @ffi.js(deferred),
+      self,
+      deferred,
       match content {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -283,9 +275,9 @@ pub fn[E, R] ChatService::get_user(
 ) -> @Effect.Effect[User, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_chat_service_get_user(
-      @ffi.js(self),
-      @ffi.js(platform),
-      @ffi.js(id),
+      self,
+      platform,
+      id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -303,9 +295,7 @@ pub fn[E, R] ChatService::descriptor(
   self : ChatService,
   platform : String,
 ) -> @Effect.Effect[Descriptor, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_chat_service_descriptor(@ffi.js(self), @ffi.js(platform)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_chat_service_descriptor(self, platform))
 }
 
 ///|
@@ -336,8 +326,8 @@ pub fn[E, RIn] layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
 /// - **TS Signature**: `withoutRetries<A, E, R>(effect: Effect<A, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/Chat#withoutRetries
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L163
-pub fn[E, R] without_retries(
-  effect : ChatEffect,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+pub fn[A, E, R] without_retries(
+  effect : @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(ffi_without_retries(@ffi.js(effect)))
 }

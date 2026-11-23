@@ -3,40 +3,34 @@
 ///|
 /// Checks whether the given value is a TxEnqueue.
 ///
-/// **Example** (Checking enqueue handles)
-///
 /// - **Upstream**: `effect/TxQueue.isTxEnqueue`
 /// - **TS Signature**: `isTxEnqueue<A, E>(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#isTxEnqueue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L273
 pub fn tx_queue_is_tx_enqueue(u : TxQueueU) -> Bool {
-  ffi_tx_queue_is_tx_enqueue(@ffi.js(u)).cast()
+  ffi_tx_queue_is_tx_enqueue(u)
 }
 
 ///|
 /// Checks whether the given value is a TxDequeue.
-///
-/// **Example** (Checking dequeue handles)
 ///
 /// - **Upstream**: `effect/TxQueue.isTxDequeue`
 /// - **TS Signature**: `isTxDequeue<A, E>(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#isTxDequeue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L291
 pub fn tx_queue_is_tx_dequeue(u : TxQueueU) -> Bool {
-  ffi_tx_queue_is_tx_dequeue(@ffi.js(u)).cast()
+  ffi_tx_queue_is_tx_dequeue(u)
 }
 
 ///|
 /// Checks whether the given value is a TxQueue.
-///
-/// **Example** (Checking queue handles)
 ///
 /// - **Upstream**: `effect/TxQueue.isTxQueue`
 /// - **TS Signature**: `isTxQueue<A, E>(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#isTxQueue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L309
 pub fn tx_queue_is_tx_queue(u : TxQueueU) -> Bool {
-  ffi_tx_queue_is_tx_queue(@ffi.js(u)).cast()
+  ffi_tx_queue_is_tx_queue(u)
 }
 
 ///|
@@ -46,8 +40,6 @@ pub fn tx_queue_is_tx_queue(u : TxQueueU) -> Bool {
 ///
 /// This function returns a new TxQueue reference with the specified capacity. No existing TxQueue instances are modified.
 ///
-/// **Example** (Creating bounded queues)
-///
 /// - **Upstream**: `effect/TxQueue.bounded`
 /// - **TS Signature**: `bounded<A, E>(capacity: number): Effect<TxQueue<A, E>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#bounded
@@ -55,7 +47,7 @@ pub fn tx_queue_is_tx_queue(u : TxQueueU) -> Bool {
 pub fn[E, R] tx_queue_bounded(
   capacity : Int32,
 ) -> @Effect.Effect[TxQueue, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_bounded(@ffi.js(capacity)))
+  @Effect.unsafe_from_js(ffi_tx_queue_bounded(capacity))
 }
 
 ///|
@@ -64,8 +56,6 @@ pub fn[E, R] tx_queue_bounded(
 /// **Details**
 ///
 /// This function returns a new TxQueue reference with unlimited capacity. No existing TxQueue instances are modified.
-///
-/// **Example** (Creating unbounded queues)
 ///
 /// - **Upstream**: `effect/TxQueue.unbounded`
 /// - **TS Signature**: `unbounded<A, E>(): Effect<TxQueue<A, E>, never, never>`
@@ -82,8 +72,6 @@ pub fn[E, R] tx_queue_unbounded() -> @Effect.Effect[TxQueue, E, R] {
 ///
 /// This function returns a new TxQueue reference with dropping strategy. No existing TxQueue instances are modified.
 ///
-/// **Example** (Creating dropping queues)
-///
 /// - **Upstream**: `effect/TxQueue.dropping`
 /// - **TS Signature**: `dropping<A, E>(capacity: number): Effect<TxQueue<A, E>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#dropping
@@ -91,7 +79,7 @@ pub fn[E, R] tx_queue_unbounded() -> @Effect.Effect[TxQueue, E, R] {
 pub fn[E, R] tx_queue_dropping(
   capacity : Int32,
 ) -> @Effect.Effect[TxQueue, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_dropping(@ffi.js(capacity)))
+  @Effect.unsafe_from_js(ffi_tx_queue_dropping(capacity))
 }
 
 ///|
@@ -101,8 +89,6 @@ pub fn[E, R] tx_queue_dropping(
 ///
 /// This function returns a new TxQueue reference with sliding strategy. No existing TxQueue instances are modified.
 ///
-/// **Example** (Creating sliding queues)
-///
 /// - **Upstream**: `effect/TxQueue.sliding`
 /// - **TS Signature**: `sliding<A, E>(capacity: number): Effect<TxQueue<A, E>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#sliding
@@ -110,7 +96,7 @@ pub fn[E, R] tx_queue_dropping(
 pub fn[E, R] tx_queue_sliding(
   capacity : Int32,
 ) -> @Effect.Effect[TxQueue, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_sliding(@ffi.js(capacity)))
+  @Effect.unsafe_from_js(ffi_tx_queue_sliding(capacity))
 }
 
 ///|
@@ -120,17 +106,15 @@ pub fn[E, R] tx_queue_sliding(
 ///
 /// Open unbounded queues always accept; open bounded queues retry while full; dropping queues return `false` when full; sliding queues evict the oldest item when full. Closing or done queues return `false`. This function mutates the original TxQueue by adding the item according to the queue's strategy. It does not return a new TxQueue reference.
 ///
-/// **Example** (Offering a value)
-///
 /// - **Upstream**: `effect/TxQueue.offer`
 /// - **TS Signature**: `offer<A, E>(self: TxEnqueue<A, E>, value: A): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#offer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L556
-pub fn[E, R] tx_queue_offer(
+pub fn[A, E, R] TxEnqueue::offer(
   self_ : TxEnqueue,
-  value : TxQueueValue,
+  value : A,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_offer(@ffi.js(self_), @ffi.js(value)))
+  @Effect.unsafe_from_js(ffi_tx_enqueue_offer(self_, @ffi.js(value)))
 }
 
 ///|
@@ -141,18 +125,19 @@ pub fn[E, R] tx_queue_offer(
 ///
 /// Each item follows `offer` semantics: bounded queues retry while full, dropping queues reject new items when full, sliding queues evict old items to accept new items, and closing or done queues reject all items. This function mutates the original TxQueue by adding items according to the queue's strategy. It does not return a new TxQueue reference.
 ///
-/// **Example** (Offering multiple values)
-///
 /// - **Upstream**: `effect/TxQueue.offerAll`
 /// - **TS Signature**: `offerAll<A, E>(self: TxEnqueue<A, E>, values: Iterable<A>): Effect<A[], never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#offerAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L685
-pub fn[E, R] tx_queue_offer_all(
+pub fn[A, E, R] TxEnqueue::offer_all(
   self_ : TxEnqueue,
-  values : Iterable,
-) -> @Effect.Effect[TxQueueOfferAllResult, E, R] {
+  values : Array[A],
+) -> @Effect.Effect[Array[A], E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_queue_offer_all(@ffi.js(self_), @ffi.js(values)),
+    ffi_tx_enqueue_offer_all(
+      self_,
+      FixedArray::from_array(values.map(fn(x) { @ffi.js(x) })),
+    ),
   )
 }
 
@@ -164,32 +149,28 @@ pub fn[E, R] tx_queue_offer_all(
 ///
 /// If the queue is done, the effect fails with the queue's completion cause. This function mutates the original TxQueue by removing the first item. It does not return a new TxQueue reference.
 ///
-/// **Example** (Taking a value)
-///
 /// - **Upstream**: `effect/TxQueue.take`
 /// - **TS Signature**: `take<A, E>(self: TxDequeue<A, E>): Effect<A, E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#take
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L795
-pub fn[E, R] tx_queue_take(
+pub fn[E, R] TxDequeue::take(
   self_ : TxDequeue,
 ) -> @Effect.Effect[TxQueueTakeResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_take(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_dequeue_take(self_))
 }
 
 ///|
 /// Tries to take an item from the queue without blocking.
 ///
-/// **Example** (Polling without blocking)
-///
 /// - **Upstream**: `effect/TxQueue.poll`
 /// - **TS Signature**: `poll<A, E>(self: TxDequeue<A, E>): Effect<Option<A>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#poll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L852
-pub fn[E, R] tx_queue_poll(
+pub fn[E, R] TxDequeue::poll(
   self_ : TxDequeue,
 ) -> @Effect.Effect[TxQueuePollResultValue?, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_tx_queue_poll(@ffi.js(self_)), fn(_ev) {
+    @ffi.ffi_map(ffi_tx_dequeue_poll(self_), fn(_ev) {
       let _ec : TxQueuePollResultValue? = {
         let _jo0 = _ev
         if @ffi.ffi_option_is_some(_jo0) {
@@ -210,16 +191,14 @@ pub fn[E, R] tx_queue_poll(
 ///
 /// If the queue is already in a failed state, the error is propagated through the E-channel. This follows the same patterns as `take` and waits when there are no elements. It returns a non-empty array because it blocks until at least one item is available. This function mutates the original TxQueue by removing all items. It does not return a new TxQueue reference.
 ///
-/// **Example** (Taking all queued values)
-///
 /// - **Upstream**: `effect/TxQueue.takeAll`
 /// - **TS Signature**: `takeAll<A, E>(self: TxDequeue<A, E>): Effect<[A, ...A[]], E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#takeAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L912
-pub fn[E, R] tx_queue_take_all(
+pub fn[E, R] TxDequeue::take_all(
   self_ : TxDequeue,
 ) -> @Effect.Effect[TxQueueTakeAllResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_take_all(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_dequeue_take_all(self_))
 }
 
 ///|
@@ -229,17 +208,15 @@ pub fn[E, R] tx_queue_take_all(
 ///
 /// For an open queue, waits until `min(n, capacity)` items are available, then removes that many items. Finite fractional values of `n` are rounded down. If `n` is `NaN` or non-positive, returns an empty array without modifying the queue. If the queue is closing, drains the currently available items and transitions to `Done`. If the queue is already done, the effect fails with the queue's completion cause. This function mutates the original TxQueue by removing the taken items. It does not return a new TxQueue reference.
 ///
-/// **Example** (Taking a fixed number of values)
-///
 /// - **Upstream**: `effect/TxQueue.takeN`
 /// - **TS Signature**: `takeN<A, E>(self: TxDequeue<A, E>, n: number): Effect<A[], E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#takeN
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L971
-pub fn[E, R] tx_queue_take_n(
+pub fn[E, R] TxDequeue::take_n(
   self_ : TxDequeue,
   n : Int32,
-) -> @Effect.Effect[TxQueueTakeNResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_take_n(@ffi.js(self_), @ffi.js(n)))
+) -> @Effect.Effect[Array[TxQueueTakeNResultItem], E, R] {
+  @Effect.unsafe_from_js(ffi_tx_dequeue_take_n(self_, n))
 }
 
 ///|
@@ -250,20 +227,16 @@ pub fn[E, R] tx_queue_take_n(
 ///
 /// Finite fractional bounds are rounded down, while `NaN` and non-positive bounds are treated as `0`. If the queue is closing, drains the currently available items even when fewer than `min` are available and transitions to `Done`. Invalid normalized ranges (`min <= 0`, `max <= 0`, or `min > max`) return an empty array. If the queue is already done, the effect fails with the queue's completion cause.
 ///
-/// **Example** (Taking batches within bounds)
-///
 /// - **Upstream**: `effect/TxQueue.takeBetween`
 /// - **TS Signature**: `takeBetween<A, E>(self: TxDequeue<A, E>, min: number, max: number): Effect<A[], E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#takeBetween
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1129
-pub fn[E, R] tx_queue_take_between(
+pub fn[E, R] TxDequeue::take_between(
   self_ : TxDequeue,
   min : Int32,
   max : Int32,
-) -> @Effect.Effect[TxQueueTakeBetweenResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_tx_queue_take_between(@ffi.js(self_), @ffi.js(min), @ffi.js(max)),
-  )
+) -> @Effect.Effect[Array[TxQueueTakeBetweenResultItem], E, R] {
+  @Effect.unsafe_from_js(ffi_tx_dequeue_take_between(self_, min, max))
 }
 
 ///|
@@ -273,76 +246,66 @@ pub fn[E, R] tx_queue_take_between(
 ///
 /// If the queue is open but empty, the transaction retries until an item is available or the queue completes. If the queue is done, the queue's completion cause is propagated through the error channel.
 ///
-/// **Example** (Peeking without removing values)
-///
 /// - **Upstream**: `effect/TxQueue.peek`
 /// - **TS Signature**: `peek<A, E>(self: TxDequeue<A, E>): Effect<A, E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#peek
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1299
-pub fn[E, R] tx_queue_peek(
+pub fn[E, R] TxDequeue::peek(
   self_ : TxDequeue,
 ) -> @Effect.Effect[TxQueuePeekResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_peek(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_dequeue_peek(self_))
 }
 
 ///|
 /// Gets the current size of the queue.
 ///
-/// **Example** (Reading queue size)
-///
 /// - **Upstream**: `effect/TxQueue.size`
 /// - **TS Signature**: `size(self: TxQueueState): Effect<number, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#size
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1337
-pub fn[E, R] tx_queue_size(
+pub fn[E, R] TxQueueState::size(
   self_ : TxQueueState,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_size(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_queue_state_size(self_))
 }
 
 ///|
 /// Checks whether the queue is empty.
 ///
-/// **Example** (Checking whether a queue is empty)
-///
 /// - **Upstream**: `effect/TxQueue.isEmpty`
 /// - **TS Signature**: `isEmpty(self: TxQueueState): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#isEmpty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1364
-pub fn[E, R] tx_queue_is_empty(
+pub fn[E, R] TxQueueState::is_empty(
   self_ : TxQueueState,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_is_empty(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_queue_state_is_empty(self_))
 }
 
 ///|
 /// Checks whether the queue is non-empty.
 ///
-/// **Example** (Checking whether a queue is non-empty)
-///
 /// - **Upstream**: `effect/TxQueue.isNonEmpty`
 /// - **TS Signature**: `isNonEmpty(self: TxQueueState): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#isNonEmpty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1391
-pub fn[E, R] tx_queue_is_non_empty(
+pub fn[E, R] TxQueueState::is_non_empty(
   self_ : TxQueueState,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_is_non_empty(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_queue_state_is_non_empty(self_))
 }
 
 ///|
 /// Checks whether the queue is at capacity.
 ///
-/// **Example** (Checking whether a queue is full)
-///
 /// - **Upstream**: `effect/TxQueue.isFull`
 /// - **TS Signature**: `isFull(self: TxQueueState): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#isFull
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1418
-pub fn[E, R] tx_queue_is_full(
+pub fn[E, R] TxQueueState::is_full(
   self_ : TxQueueState,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_is_full(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_queue_state_is_full(self_))
 }
 
 ///|
@@ -352,16 +315,14 @@ pub fn[E, R] tx_queue_is_full(
 ///
 /// If the queue still contains items, it enters the closing state so buffered items can be drained before consumers observe the interruption. If it is empty, it transitions directly to done. Returns `false` if the queue was already closing or done.
 ///
-/// **Example** (Interrupting queues)
-///
 /// - **Upstream**: `effect/TxQueue.interrupt`
 /// - **TS Signature**: `interrupt<A, E>(self: TxEnqueue<A, E>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#interrupt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1450
-pub fn[E, R] tx_queue_interrupt(
+pub fn[E, R] TxEnqueue::interrupt(
   self_ : TxEnqueue,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_interrupt(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_enqueue_interrupt(self_))
 }
 
 ///|
@@ -371,17 +332,15 @@ pub fn[E, R] tx_queue_interrupt(
 ///
 /// The queue transitions directly to done with `Cause.fail(error)`. Returns `false` if the queue was already closing or done.
 ///
-/// **Example** (Failing queues)
-///
 /// - **Upstream**: `effect/TxQueue.fail`
 /// - **TS Signature**: `fail<A, E>(self: TxEnqueue<A, E>, error: E): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#fail
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1479
-pub fn[E, R] tx_queue_fail(
+pub fn[E, R] TxEnqueue::fail(
   self_ : TxEnqueue,
-  error : TxQueueError,
+  error : E,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_fail(@ffi.js(self_), @ffi.js(error)))
+  @Effect.unsafe_from_js(ffi_tx_enqueue_fail(self_, @ffi.js(error)))
 }
 
 ///|
@@ -391,19 +350,15 @@ pub fn[E, R] tx_queue_fail(
 ///
 /// If the queue is empty, it transitions directly to done. If it still contains items, it enters the closing state so buffered items can be drained before the cause is observed. Returns `false` if the queue was already closing or done.
 ///
-/// **Example** (Failing queues with causes)
-///
 /// - **Upstream**: `effect/TxQueue.failCause`
 /// - **TS Signature**: `failCause<A, E>(self: TxEnqueue<A, E>, cause: Cause<E>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#failCause
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1580
-pub fn[E, R] tx_queue_fail_cause(
+pub fn[E, R] TxEnqueue::fail_cause(
   self_ : TxEnqueue,
   cause : Cause,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_tx_queue_fail_cause(@ffi.js(self_), @ffi.js(cause)),
-  )
+  @Effect.unsafe_from_js(ffi_tx_enqueue_fail_cause(self_, cause))
 }
 
 ///|
@@ -413,14 +368,12 @@ pub fn[E, R] tx_queue_fail_cause(
 ///
 /// This is a convenience wrapper around `failCause` for queues whose error channel can contain `Cause.Done`. If buffered items remain, the queue enters the closing state and those items may still be consumed before later `take` or `peek` operations fail with `Cause.Done`.
 ///
-/// **Example** (Ending queues)
-///
 /// - **Upstream**: `effect/TxQueue.end`
 /// - **TS Signature**: `end<A, E>(self: TxEnqueue<A, E | Done<void>>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#end
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1693
-pub fn[E, R] tx_queue_end(self_ : TxEnqueue) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_end(@ffi.js(self_)))
+pub fn[E, R] TxEnqueue::end(self_ : TxEnqueue) -> @Effect.Effect[Bool, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_enqueue_end(self_))
 }
 
 ///|
@@ -430,16 +383,14 @@ pub fn[E, R] tx_queue_end(self_ : TxEnqueue) -> @Effect.Effect[Bool, E, R] {
 ///
 /// If the queue is closing, draining its buffered elements transitions it to done. If the queue is already done with a `Cause.Done` error, returns an empty array. If the queue is done for any other cause, including interruption or failure, that cause is propagated.
 ///
-/// **Example** (Clearing queues)
-///
 /// - **Upstream**: `effect/TxQueue.clear`
 /// - **TS Signature**: `clear<A, E>(self: TxEnqueue<A, E>): Effect<A[], ExcludeDone<E>, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#clear
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1727
-pub fn[E, R] tx_queue_clear(
+pub fn[E, R] TxEnqueue::clear(
   self_ : TxEnqueue,
-) -> @Effect.Effect[TxQueueClearResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_clear(@ffi.js(self_)))
+) -> @Effect.Effect[Array[TxQueueClearResultItem], E, R] {
+  @Effect.unsafe_from_js(ffi_tx_enqueue_clear(self_))
 }
 
 ///|
@@ -449,87 +400,77 @@ pub fn[E, R] tx_queue_clear(
 ///
 /// This operation clears all items from the queue using `clear`, then interrupts the queue using `interrupt`. This function mutates the original TxQueue by clearing its contents and marking it as shutdown. It does not return a new TxQueue reference.
 ///
-/// **Example** (Shutting down queues)
-///
 /// - **Upstream**: `effect/TxQueue.shutdown`
 /// - **TS Signature**: `shutdown<A, E>(self: TxEnqueue<A, E>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#shutdown
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1778
-pub fn[E, R] tx_queue_shutdown(self_ : TxEnqueue) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_shutdown(@ffi.js(self_)))
+pub fn[E, R] TxEnqueue::shutdown(
+  self_ : TxEnqueue,
+) -> @Effect.Effect[Bool, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_enqueue_shutdown(self_))
 }
 
 ///|
 /// Checks whether the queue is in the open state.
 ///
-/// **Example** (Checking open state)
-///
 /// - **Upstream**: `effect/TxQueue.isOpen`
 /// - **TS Signature**: `isOpen(self: TxQueueState): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#isOpen
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1809
-pub fn[E, R] tx_queue_is_open(
+pub fn[E, R] TxQueueState::is_open(
   self_ : TxQueueState,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_is_open(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_queue_state_is_open(self_))
 }
 
 ///|
 /// Checks whether the queue is in the closing state.
 ///
-/// **Example** (Checking closing state)
-///
 /// - **Upstream**: `effect/TxQueue.isClosing`
 /// - **TS Signature**: `isClosing(self: TxQueueState): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#isClosing
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1838
-pub fn[E, R] tx_queue_is_closing(
+pub fn[E, R] TxQueueState::is_closing(
   self_ : TxQueueState,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_is_closing(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_queue_state_is_closing(self_))
 }
 
 ///|
 /// Checks whether the queue is done (completed or failed).
 ///
-/// **Example** (Checking done state)
-///
 /// - **Upstream**: `effect/TxQueue.isDone`
 /// - **TS Signature**: `isDone(self: TxQueueState): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#isDone
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1866
-pub fn[E, R] tx_queue_is_done(
+pub fn[E, R] TxQueueState::is_done(
   self_ : TxQueueState,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_is_done(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_queue_state_is_done(self_))
 }
 
 ///|
 /// Checks whether the queue is shutdown (legacy compatibility).
 ///
-/// **Example** (Checking shutdown state)
-///
 /// - **Upstream**: `effect/TxQueue.isShutdown`
 /// - **TS Signature**: `isShutdown(self: TxQueueState): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#isShutdown
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1894
-pub fn[E, R] tx_queue_is_shutdown(
+pub fn[E, R] TxQueueState::is_shutdown(
   self_ : TxQueueState,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_is_shutdown(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_queue_state_is_shutdown(self_))
 }
 
 ///|
 /// Waits for the queue to complete (either successfully or with failure).
 ///
-/// **Example** (Awaiting queue completion)
-///
 /// - **Upstream**: `effect/TxQueue.awaitCompletion`
 /// - **TS Signature**: `awaitCompletion(self: TxQueueState): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#awaitCompletion
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1921
-pub fn[E, R] tx_queue_await_completion(
+pub fn[E, R] TxQueueState::await_completion(
   self_ : TxQueueState,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_queue_await_completion(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_queue_state_await_completion(self_))
 }

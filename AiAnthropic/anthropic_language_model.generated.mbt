@@ -165,10 +165,10 @@ pub fn[E, RIn] anthropic_language_model_layer(
 /// - **TS Signature**: `withConfigOverride<A, E, R>(self: Effect<A, E, R>, overrides?: { readonly model?: string | undefined; readonly cache_control?: { readonly ttl?: "1h" | "5m" | undefined; readonly type: "ephemeral"; } | null | undefined; readonly compaction?: { readonly instructions?: string | ... 1 more ... | undefined; readonly type: "summarize"; } | null | undefined; ... 22 more ...; readonly ...): Effect<A, E, Exclude<R, Config>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicLanguageModel#withConfigOverride
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicLanguageModel.ts#L869
-pub fn[E, R] anthropic_language_model_with_config_override(
-  self_ : AiAnthropicEffect,
+pub fn[A, E, R] anthropic_language_model_with_config_override(
+  self_ : @Effect.Effect[A, E, R],
   overrides? : AnthropicLanguageModelOverrides,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_flat_map(
       @ffi.ffi_promise(fn() {

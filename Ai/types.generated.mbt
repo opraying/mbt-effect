@@ -8,17 +8,12 @@ pub type Agent
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
-pub type AgUiFromStreamPartsOut
+pub type AgUiFromStreamPartsElem
 
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
 pub type AgUiInput
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type AgUiOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
@@ -53,22 +48,7 @@ pub type AgUiWithRunLifecycleOut
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
-pub type AiPersistenceGetOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type AiPersistenceGetOrCreateOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type AiStream
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type AiTool
+pub type AnyPart
 
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
@@ -118,11 +98,6 @@ pub type FailureOriginSearchRegexp
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
-pub type FailureOriginSplitOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
 pub type FailureOriginSplitSeparator
 
 ///|
@@ -168,12 +143,12 @@ pub type LanguageModelDefaultCodecTransformerOut
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
-pub type Layer
+pub type MakeOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
-pub type MakeOptions
+pub type Message
 
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
@@ -208,11 +183,6 @@ pub type ModelNameSearchRegexp
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
-pub type ModelNameSplitOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
 pub type ModelNameSplitSeparator
 
 ///|
@@ -224,11 +194,6 @@ pub type ModelNameToLocaleLowerCaseLocales
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
 pub type ModelNameToLocaleUpperCaseLocales
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type Name
 
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
@@ -268,17 +233,7 @@ pub type PromptMakePartOut
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
-pub type PromptMessages
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
 pub type PromptParams
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type PromptParts
 
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
@@ -313,11 +268,6 @@ pub type ProviderNameSearchRegexp
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
-pub type ProviderNameSplitOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
 pub type ProviderNameSplitSeparator
 
 ///|
@@ -329,6 +279,11 @@ pub type ProviderNameToLocaleLowerCaseLocales
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
 pub type ProviderNameToLocaleUpperCaseLocales
+
+///|
+/// - **Extension**: Generated opaque handle for `Ai`.
+#external
+pub type Provides
 
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
@@ -353,7 +308,7 @@ pub type RegExpStringIterator
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
-pub type Role
+pub type Requires
 
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
@@ -374,11 +329,6 @@ pub type StringIterator
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
 pub type TelemetryAddSpanAttributesOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type TelemetryTransformKey
 
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
@@ -408,11 +358,6 @@ pub type TitleSearchRegexp
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
-pub type TitleSplitOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
 pub type TitleSplitSeparator
 
 ///|
@@ -429,11 +374,6 @@ pub type TitleToLocaleUpperCaseLocales
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
 pub type TokenizerOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type TokenizerTokenizeResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
@@ -458,6 +398,11 @@ pub type ToolMessage
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
+pub type ToolModelOutputPart
+
+///|
+/// - **Extension**: Generated opaque handle for `Ai`.
+#external
 pub type ToolOptions
 
 ///|
@@ -469,11 +414,6 @@ pub type ToolProviderDefinedOut
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
 pub type ToolResultPart
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type Type
 
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.

@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpClient#isMcpClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpClient.ts#L233
 pub fn client_is_mcp_client(value : @Schema.Unknown) -> Bool {
-  ffi_client_is_mcp_client(@ffi.js(value)).cast()
+  ffi_client_is_mcp_client(@ffi.js(value))
 }
 
 ///|
@@ -119,7 +119,7 @@ pub fn[E, R] client_toolkit(
 ) -> @Effect.Effect[WithHandler, E, R] {
   @Effect.unsafe_from_js(
     ffi_client_toolkit(
-      @ffi.js(client),
+      client,
       match prefix {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -176,7 +176,7 @@ pub fn[E, R : HasTransport] transport() -> @Effect.Effect[Transport, E, R] {
 }
 
 ///|
-///   /** Sends a request and waits for its response. `tool` supplies header routing for tool calls.
+/// Sends a request and waits for its response. `tool` supplies header routing for tool calls.
 ///
 /// - **Upstream**: `effect/ai/McpClient.Transport.request`
 /// - **TS Signature**: `request(message?: { readonly jsonrpc: "2.0"; readonly id: string | number; readonly method: string; readonly params?: { readonly [x: string]: unknown; } | undefined; }, tool?: Tool | undefined): Effect<JsonRpcResponse, McpClientError, never>`
@@ -189,7 +189,7 @@ pub fn[E, R] Transport::request(
 ) -> @Effect.Effect[JsonRpcResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_transport_request(
-      @ffi.js(self),
+      self,
       match message {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -203,7 +203,7 @@ pub fn[E, R] Transport::request(
 }
 
 ///|
-///   /** Sends a notification without waiting for a reply.
+/// Sends a notification without waiting for a reply.
 ///
 /// - **Upstream**: `effect/ai/McpClient.Transport.notify`
 /// - **TS Signature**: `notify(message: JsonRpcNotification): Effect<void, McpClientError, never>`
@@ -213,20 +213,18 @@ pub fn[E, R] Transport::notify(
   self : Transport,
   message : JsonRpcNotification,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_transport_notify(@ffi.js(self), @ffi.js(message)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_transport_notify(self, message))
 }
 
 ///|
-///   /** Returns whether the transport can route a call to the tool.
+/// Returns whether the transport can route a call to the tool.
 ///
 /// - **Upstream**: `effect/ai/McpClient.Transport.isCallable`
 /// - **TS Signature**: `isCallable(tool: Tool): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpClient#Transport
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpClient.ts#L848
 pub fn Transport::is_callable(self : Transport, tool : Tool) -> Bool {
-  ffi_svc_transport_is_callable(@ffi.js(self), @ffi.js(tool)).cast()
+  ffi_svc_transport_is_callable(self, tool).cast()
 }
 
 ///|
@@ -315,8 +313,6 @@ pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope] client_http(
 ///
 /// The layer scope owns the client and connection. The options are those of
 /// {@link make} and {@link http}.
-///
-/// **Example** (Providing an HTTP client connection)
 ///
 /// - **Upstream**: `effect/ai/McpClient.layerHttp`
 /// - **TS Signature**: `layerHttp(options?: { readonly name: string; readonly version: string; readonly title?: string | undefined; readonly description?: string | undefined; readonly websiteUrl?: string | undefined; readonly icons?: ... | undefined; ... 6 more ...; readonly maxMessageBytes?: Input | undefined; }): Layer<McpClient, McpClientError, HttpClient>`

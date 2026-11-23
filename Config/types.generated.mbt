@@ -3,11 +3,6 @@
 ///|
 /// - **Extension**: Generated opaque handle for `Config`.
 #external
-pub type ArrayOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Config`.
-#external
 pub type ByteSize
 
 ///|
@@ -18,12 +13,12 @@ pub type ConfigArrayResult
 ///|
 /// - **Extension**: Generated opaque handle for `Config`.
 #external
-pub type ConfigF
+pub type ConfigHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Config`.
 #external
-pub type ConfigHandle
+pub type ConfigPath
 
 ///|
 /// - **Extension**: Generated opaque handle for `Config`.
@@ -38,7 +33,7 @@ pub type ConfigProviderGet
 ///|
 /// - **Extension**: Generated opaque handle for `Config`.
 #external
-pub type ConfigProviderOptions
+pub type ConfigProviderGetRet
 
 ///|
 /// - **Extension**: Generated opaque handle for `Config`.
@@ -58,12 +53,12 @@ pub type ReadonlySet
 ///|
 /// - **Extension**: Generated opaque handle for `Config`.
 #external
-pub type RecordOptions
+pub type RedactedSecret
 
 ///|
 /// - **Extension**: Generated opaque handle for `Config`.
 #external
-pub type RedactedSecret
+pub type SourceError
 
 ///|
 /// - **Extension**: Generated opaque handle for `Config`.

@@ -19,7 +19,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Completions#fromCommand
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Completions.ts#L163
 pub fn completions_from_command(command : CliAny) -> CommandDescriptor {
-  ffi_completions_from_command(@ffi.js(command)).cast()
+  ffi_completions_from_command(command)
 }
 
 ///|
@@ -44,9 +44,5 @@ pub fn completions_generate(
   shell : Shell,
   descriptor : CommandDescriptor,
 ) -> String {
-  ffi_completions_generate(
-    @ffi.js(executable_name),
-    @ffi.js(shell),
-    @ffi.js(descriptor),
-  ).cast()
+  ffi_completions_generate(executable_name, shell, descriptor)
 }

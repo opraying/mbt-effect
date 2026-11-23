@@ -62,9 +62,7 @@ pub fn[E, R] RunnerHealth::is_alive(
   self : RunnerHealth,
   address : RunnerAddress,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_runner_health_is_alive(@ffi.js(self), @ffi.js(address)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_runner_health_is_alive(self, address))
 }
 
 ///|
@@ -115,14 +113,21 @@ pub fn[E, RIn] runner_health_layer_ping() -> @Effect.Layer[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/RunnerHealth#makeK8s
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/RunnerHealth.ts#L111
 pub fn[E, R] runner_health_make_k8s(
-  options? : RunnerHealthOptions,
+  namespace_? : String,
+  label_selector? : String,
 ) -> @Effect.Effect[RunnerHealthMakeK8sResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_runner_health_make_k8s(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_runner_health_options(
+        match namespace_ {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match label_selector {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -145,14 +150,21 @@ pub fn[E, R] runner_health_make_k8s(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/RunnerHealth#layerK8s
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/RunnerHealth.ts#L143
 pub fn[E, RIn] runner_health_layer_k8s(
-  options? : RunnerHealthOptions,
+  namespace_? : String,
+  label_selector? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_runner_health_layer_k8s(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_runner_health_options_2(
+        match namespace_ {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match label_selector {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

@@ -55,9 +55,7 @@ pub fn[E, R] Registry::register(
   self : Registry,
   adapter : ChatAdapter,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_registry_register(@ffi.js(self), @ffi.js(adapter)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_registry_register(self, adapter))
 }
 
 ///|
@@ -69,7 +67,7 @@ pub fn[E, R] Registry::get(
   self : Registry,
   platform : String,
 ) -> @Effect.Effect[ChatAdapter, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_registry_get(@ffi.js(self), @ffi.js(platform)))
+  @Effect.unsafe_from_js(ffi_svc_registry_get(self, platform))
 }
 
 ///|
@@ -84,8 +82,8 @@ pub fn[E, R] Registry::get(
 /// - **TS Signature**: `layer<E, R>(adapter: Effect<ChatAdapter, E, R>): Layer<never, E, Registry | Exclude<R, Scope>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatAdapter#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatAdapter.ts#L367
-pub fn[E, RIn] adapter_layer(
-  adapter : ChatEffect,
+pub fn[T, E, RIn] adapter_layer(
+  adapter : @Effect.Effect[ChatAdapter, E, T],
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(ffi_adapter_layer(@ffi.js(adapter)))
 }
@@ -112,15 +110,16 @@ pub fn[E, R] adapter_check_message_length(
   descriptor : Descriptor,
   op : String,
   markdown : String,
-  actions? : ChatAdapterActions,
+  actions? : Array[ChatAdapterActionsItem],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_adapter_check_message_length(
-      @ffi.js(descriptor),
-      @ffi.js(op),
-      @ffi.js(markdown),
+      descriptor,
+      op,
+      markdown,
       match actions {
-        Some(_pv) => @ffi.js(_pv)
+        Some(_pv) =>
+          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
         None => @ffi.ffi_undefined()
       },
     ),
@@ -142,8 +141,8 @@ pub fn[E, R] adapter_check_message_length(
 /// - **TS Signature**: `retrySafe<A, R>(effect: Effect<A, ChatError, R>): Effect<A, ChatError, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatAdapter#retrySafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatAdapter.ts#L428
-pub fn[E, R] adapter_retry_safe(
-  effect : ChatEffect,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+pub fn[A, E, R] adapter_retry_safe(
+  effect : @Effect.Effect[A, ChatError, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(ffi_adapter_retry_safe(@ffi.js(effect)))
 }

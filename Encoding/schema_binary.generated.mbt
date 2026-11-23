@@ -7,17 +7,16 @@
 /// - **TS Signature**: `toCodec<S extends Constraint>(schema: S, options?: Options | undefined): toCodec<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/SchemaBinary#toCodec
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/SchemaBinary.ts#L73
-pub fn schema_binary_to_codec(
-  schema : @Schema.Unknown,
-  options? : Options,
-) -> ToCodec {
+pub fn[S] schema_binary_to_codec(schema : S, fingerprint? : Bool) -> ToCodec {
   ffi_schema_binary_to_codec(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_binary_options(
+      match fingerprint {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -32,8 +31,8 @@ pub fn schema_binary_to_codec(
 /// - **TS Signature**: `parser<S extends Constraint>(schema: S, options?: (ParseOptions & Options & StreamOptions & { readonly maxFrameSize?: number | undefined; }) | undefined): Parser<S["Type"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/SchemaBinary#parser
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/SchemaBinary.ts#L343
-pub fn schema_binary_parser(
-  schema : @Schema.Unknown,
+pub fn[S] schema_binary_parser(
+  schema : S,
   options? : SchemaBinaryOptions,
 ) -> Parser {
   ffi_schema_binary_parser(
@@ -42,7 +41,7 @@ pub fn schema_binary_parser(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -60,8 +59,8 @@ pub fn schema_binary_parser(
 /// - **TS Signature**: `encoder<S extends Constraint>(schema: S, options?: (ParseOptions & Options & StreamOptions) | undefined): Encoder`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/SchemaBinary#encoder
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/SchemaBinary.ts#L413
-pub fn schema_binary_encoder(
-  schema : @Schema.Unknown,
+pub fn[S] schema_binary_encoder(
+  schema : S,
   options? : SchemaBinaryOptions,
 ) -> Encoder {
   ffi_schema_binary_encoder(
@@ -70,7 +69,7 @@ pub fn schema_binary_encoder(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -90,8 +89,8 @@ pub fn schema_binary_encoder(
 /// - **TS Signature**: `encode<S extends Constraint>(schema: S, options?: (ParseOptions & Options & { readonly maxFrameSize?: number | undefined; }) | undefined): <IE = never, Done = unknown>() => Channel<readonly [Uint8Array<ArrayBuffer>, ...Uint8Array<ArrayBuffer>[]], IE | SchemaError, Done, readonly [S["Type"], ...S["Type"][]], IE, Done, S["EncodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/SchemaBinary#encode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/SchemaBinary.ts#L679
-pub fn schema_binary_encode(
-  schema : @Schema.Unknown,
+pub fn[S] schema_binary_encode(
+  schema : S,
   options? : SchemaBinaryOptions,
 ) -> SchemaBinaryEncodeOut {
   ffi_schema_binary_encode(
@@ -100,7 +99,7 @@ pub fn schema_binary_encode(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -119,8 +118,8 @@ pub fn schema_binary_encode(
 /// - **TS Signature**: `decode<S extends Constraint>(schema: S, options?: (ParseOptions & Options & { readonly maxFrameSize?: number | undefined; }) | undefined): <IE = never, Done = unknown>() => Channel<readonly [S["Type"], ...S["Type"][]], IE | SchemaError, Done, readonly [Uint8Array<ArrayBuffer>, ...Uint8Array<ArrayBuffer>[]], IE, Done, S["DecodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/SchemaBinary#decode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/SchemaBinary.ts#L737
-pub fn schema_binary_decode(
-  schema : @Schema.Unknown,
+pub fn[S] schema_binary_decode(
+  schema : S,
   options? : SchemaBinaryOptions,
 ) -> SchemaBinaryDecodeOut {
   ffi_schema_binary_decode(
@@ -129,7 +128,7 @@ pub fn schema_binary_decode(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -150,12 +149,12 @@ pub fn schema_binary_duplex(
   options? : SchemaBinaryOptions,
 ) -> Channel {
   ffi_schema_binary_duplex(
-    @ffi.js(self_),
+    self_,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -169,12 +168,10 @@ pub fn schema_binary_duplex(
 ///
 /// Valid ids are integers from 1 through 4294967295.
 ///
-/// **Example** (Assigning a wire field id)
-///
 /// - **Upstream**: `effect/encoding/SchemaBinary.fieldId`
 /// - **TS Signature**: `fieldId(id: number): <S extends Schema.Top>(self: S) => S["Rebuild"]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/SchemaBinary#fieldId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/SchemaBinary.ts#L977
 pub fn schema_binary_field_id(id : Int32) -> SchemaBinaryFieldIdOut {
-  ffi_schema_binary_field_id(@ffi.js(id)).cast()
+  ffi_schema_binary_field_id(id)
 }

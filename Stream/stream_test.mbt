@@ -381,3 +381,19 @@ async test "stream: expanded constructors, transforms, error recovery, text/utf8
   )
   assert_eq(words.run(@Stream.Sink::mk_string()).run_sync(), "moon-effect")
 }
+
+///|
+test "Stream: Phase 8 generated generic combinators and drain" {
+  let xs : @Stream.Stream[Int32, @Effect.NoError, @Effect.NoEnv] = @Stream.Stream::make([
+      1, 2, 3, 4, 5,
+    ],
+  )
+  assert_eq(xs.take_right(2).run_collect().run_sync(), [4, 5])
+  let mut drained = false
+  let d : @Stream.Stream[Unit, @Effect.NoError, @Effect.NoEnv] = @Stream.from_effect_drain(
+    @Effect.sync(fn() { drained = true }),
+  )
+  let items = d.run_collect().run_sync()
+  assert_true(drained)
+  assert_eq(items.length(), 0)
+}

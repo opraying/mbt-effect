@@ -60,11 +60,7 @@ pub fn ClickhouseClient::param(
   data_type : String,
   value : @Schema.Unknown,
 ) -> Fragment {
-  ffi_svc_clickhouse_client_param(
-    @ffi.js(self),
-    @ffi.js(data_type),
-    @ffi.js(value),
-  ).cast()
+  ffi_svc_clickhouse_client_param(self, data_type, @ffi.js(value)).cast()
 }
 
 ///|
@@ -72,12 +68,12 @@ pub fn ClickhouseClient::param(
 /// - **TS Signature**: `asCommand<A, E, R>(effect: Effect<A, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClickhouseClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L135
-pub fn[E, R] ClickhouseClient::as_command(
+pub fn[A, E, R] ClickhouseClient::as_command(
   self : ClickhouseClient,
-  effect : SqlClickhouseEffect,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+  effect : @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_clickhouse_client_as_command(@ffi.js(self), @ffi.js(effect)),
+    ffi_svc_clickhouse_client_as_command(self, @ffi.js(effect)),
   )
 }
 
@@ -92,7 +88,7 @@ pub fn[E, R] ClickhouseClient::insert_query(
 ) -> @Effect.Effect[InsertResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_clickhouse_client_insert_query(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -106,17 +102,13 @@ pub fn[E, R] ClickhouseClient::insert_query(
 /// - **TS Signature**: `withQueryId<A, E, R>(effect: Effect<A, E, R>, queryId: string): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClickhouseClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L142
-pub fn[E, R] ClickhouseClient::with_query_id(
+pub fn[A, E, R] ClickhouseClient::with_query_id(
   self : ClickhouseClient,
-  effect : SqlClickhouseEffect,
+  effect : @Effect.Effect[A, E, R],
   query_id : String,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_clickhouse_client_with_query_id(
-      @ffi.js(self),
-      @ffi.js(effect),
-      @ffi.js(query_id),
-    ),
+    ffi_svc_clickhouse_client_with_query_id(self, @ffi.js(effect), query_id),
   )
 }
 
@@ -125,14 +117,14 @@ pub fn[E, R] ClickhouseClient::with_query_id(
 /// - **TS Signature**: `withClickhouseSettings<A, E, R>(effect: Effect<A, E, R>, settings?: Partial<ClickHouseServerSettings> & Partial<ClickHouseHTTPSettings> & Record<string, string | number | boolean | SettingsMap | undefined>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClickhouseClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L146
-pub fn[E, R] ClickhouseClient::with_clickhouse_settings(
+pub fn[A, E, R] ClickhouseClient::with_clickhouse_settings(
   self : ClickhouseClient,
-  effect : SqlClickhouseEffect,
+  effect : @Effect.Effect[A, E, R],
   settings? : ClickhouseClientWithClickhouseSettingsSettings,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_clickhouse_client_with_clickhouse_settings(
-      @ffi.js(self),
+      self,
       @ffi.js(effect),
       match settings {
         Some(_pv) => @ffi.js(_pv)
@@ -152,14 +144,15 @@ pub fn[E, R] ClickhouseClient::with_clickhouse_settings(
 pub fn[E, R] ClickhouseClient::unsafe_(
   self : ClickhouseClient,
   sql : String,
-  params? : ClickhouseClientUnsafeParams,
-) -> @Effect.Effect[ClickhouseClientUnsafeResult, E, R] {
+  params? : Array[@Schema.Unknown],
+) -> @Effect.Effect[Array[@Schema.Unknown], E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_clickhouse_client_unsafe_(
-      @ffi.js(self),
-      @ffi.js(sql),
+      self,
+      sql,
       match params {
-        Some(_pv) => @ffi.js(_pv)
+        Some(_pv) =>
+          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
         None => @ffi.ffi_undefined()
       },
     ),
@@ -175,7 +168,7 @@ pub fn ClickhouseClient::literal(
   self : ClickhouseClient,
   sql : String,
 ) -> Fragment {
-  ffi_svc_clickhouse_client_literal(@ffi.js(self), @ffi.js(sql)).cast()
+  ffi_svc_clickhouse_client_literal(self, sql).cast()
 }
 
 ///|
@@ -185,9 +178,12 @@ pub fn ClickhouseClient::literal(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L123
 pub fn ClickhouseClient::in_(
   self : ClickhouseClient,
-  value : ClickhouseClientInValue,
+  value : Array[@Schema.Unknown],
 ) -> ArrayHelper {
-  ffi_svc_clickhouse_client_in_(@ffi.js(self), @ffi.js(value)).cast()
+  ffi_svc_clickhouse_client_in_(
+    self,
+    FixedArray::from_array(value.map(fn(x) { @ffi.js(x) })),
+  ).cast()
 }
 
 ///|
@@ -199,7 +195,7 @@ pub fn ClickhouseClient::insert(
   self : ClickhouseClient,
   value : ClickhouseClientInsertValue,
 ) -> RecordInsertHelper {
-  ffi_svc_clickhouse_client_insert(@ffi.js(self), @ffi.js(value)).cast()
+  ffi_svc_clickhouse_client_insert(self, value).cast()
 }
 
 ///|
@@ -209,16 +205,17 @@ pub fn ClickhouseClient::insert(
 /// - **TS Signature**: `update<A extends Record<string, unknown>>(value: A, omit?: readonly (keyof A)[] | undefined): RecordUpdateHelperSingle`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClickhouseClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L123
-pub fn ClickhouseClient::update(
+pub fn[A] ClickhouseClient::update(
   self : ClickhouseClient,
-  value : @Schema.Unknown,
-  omit? : ClickhouseClientUpdateOmit,
+  value : A,
+  omit? : Array[ClickhouseClientUpdateOmitItem],
 ) -> RecordUpdateHelperSingle {
   ffi_svc_clickhouse_client_update(
-    @ffi.js(self),
+    self,
     @ffi.js(value),
     match omit {
-      Some(_pv) => @ffi.js(_pv)
+      Some(_pv) =>
+        @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -236,11 +233,7 @@ pub fn ClickhouseClient::update_values(
   value : ClickhouseClientUpdateValuesValue,
   alias_ : String,
 ) -> RecordUpdateHelper {
-  ffi_svc_clickhouse_client_update_values(
-    @ffi.js(self),
-    @ffi.js(value),
-    @ffi.js(alias_),
-  ).cast()
+  ffi_svc_clickhouse_client_update_values(self, value, alias_).cast()
 }
 
 ///|
@@ -252,9 +245,12 @@ pub fn ClickhouseClient::update_values(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L123
 pub fn ClickhouseClient::and_(
   self : ClickhouseClient,
-  clauses : ClickhouseClientAndClauses,
+  clauses : Array[ClickhouseClientAndClausesItem],
 ) -> Fragment {
-  ffi_svc_clickhouse_client_and_(@ffi.js(self), @ffi.js(clauses)).cast()
+  ffi_svc_clickhouse_client_and_(
+    self,
+    FixedArray::from_array(clauses.map(fn(x) { @ffi.js(x) })),
+  ).cast()
 }
 
 ///|
@@ -266,9 +262,12 @@ pub fn ClickhouseClient::and_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L123
 pub fn ClickhouseClient::or_(
   self : ClickhouseClient,
-  clauses : ClickhouseClientOrClauses,
+  clauses : Array[ClickhouseClientOrClausesItem],
 ) -> Fragment {
-  ffi_svc_clickhouse_client_or_(@ffi.js(self), @ffi.js(clauses)).cast()
+  ffi_svc_clickhouse_client_or_(
+    self,
+    FixedArray::from_array(clauses.map(fn(x) { @ffi.js(x) })),
+  ).cast()
 }
 
 ///|
@@ -280,9 +279,12 @@ pub fn ClickhouseClient::or_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L123
 pub fn ClickhouseClient::csv(
   self : ClickhouseClient,
-  values : ClickhouseClientCsvValues,
+  values : Array[ClickhouseClientCsvValuesItem],
 ) -> Fragment {
-  ffi_svc_clickhouse_client_csv(@ffi.js(self), @ffi.js(values)).cast()
+  ffi_svc_clickhouse_client_csv(
+    self,
+    FixedArray::from_array(values.map(fn(x) { @ffi.js(x) })),
+  ).cast()
 }
 
 ///|
@@ -297,8 +299,8 @@ pub fn ClickhouseClient::join(
   fallback? : String,
 ) -> ClickhouseClientJoinOut {
   ffi_svc_clickhouse_client_join(
-    @ffi.js(self),
-    @ffi.js(literal),
+    self,
+    literal,
     match add_parens {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -319,7 +321,7 @@ pub fn ClickhouseClient::on_dialect(
   self : ClickhouseClient,
   options : ClickhouseClientOnDialectOptions,
 ) -> ClickhouseClientOnDialectOut {
-  ffi_svc_clickhouse_client_on_dialect(@ffi.js(self), @ffi.js(options)).cast()
+  ffi_svc_clickhouse_client_on_dialect(self, options).cast()
 }
 
 ///|
@@ -332,7 +334,7 @@ pub fn ClickhouseClient::on_dialect_or_else(
   options? : ClickhouseClientOnDialectOrElseOptions,
 ) -> ClickhouseClientOnDialectOrElseOut {
   ffi_svc_clickhouse_client_on_dialect_or_else(
-    @ffi.js(self),
+    self,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -350,7 +352,7 @@ pub fn ClickhouseClient::on_dialect_or_else(
 pub fn ClickhouseClient::without_transforms(
   self : ClickhouseClient,
 ) -> ClickhouseClientWithoutTransformsOut {
-  ffi_svc_clickhouse_client_without_transforms(@ffi.js(self)).cast()
+  ffi_svc_clickhouse_client_without_transforms(self).cast()
 }
 
 ///|
@@ -360,12 +362,12 @@ pub fn ClickhouseClient::without_transforms(
 /// - **TS Signature**: `withTransaction<R, E, A>(self: Effect<A, E, R>): Effect<A, E | SqlError, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClickhouseClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L123
-pub fn[E, R] ClickhouseClient::with_transaction(
+pub fn[A, E, R] ClickhouseClient::with_transaction(
   self : ClickhouseClient,
-  self_ : SqlClickhouseEffect,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+  self_ : @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_clickhouse_client_with_transaction(@ffi.js(self), @ffi.js(self_)),
+    ffi_svc_clickhouse_client_with_transaction(self, @ffi.js(self_)),
   )
 }
 
@@ -378,10 +380,10 @@ pub fn[E, R] ClickhouseClient::with_transaction(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L123
 pub fn[E, R] ClickhouseClient::after_commit(
   self : ClickhouseClient,
-  effect : SqlClickhouseEffect,
+  effect : @Effect.Effect[Unit, @Effect.NoError, R],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_clickhouse_client_after_commit(@ffi.js(self), @ffi.js(effect)),
+    ffi_svc_clickhouse_client_after_commit(self, @ffi.js(effect)),
   )
 }
 
@@ -392,16 +394,14 @@ pub fn[E, R] ClickhouseClient::after_commit(
 /// - **TS Signature**: `reactive<A, E, R>(keys: readonly unknown[] | ReadonlyRecord<string, readonly unknown[]>, effect: Effect<A, E, R>): Stream<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClickhouseClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L123
-pub fn ClickhouseClient::reactive(
+pub fn[A, E, R] ClickhouseClient::reactive(
   self : ClickhouseClient,
   keys : ClickhouseClientReactiveKeys,
-  effect : SqlClickhouseEffect,
-) -> SqlClickhouseStream {
-  ffi_svc_clickhouse_client_reactive(
-    @ffi.js(self),
-    @ffi.js(keys),
-    @ffi.js(effect),
-  ).cast()
+  effect : @Effect.Effect[A, E, R],
+) -> @Stream.Stream[A, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_clickhouse_client_reactive(self, keys, @ffi.js(effect)),
+  )
 }
 
 ///|
@@ -411,19 +411,15 @@ pub fn ClickhouseClient::reactive(
 /// - **TS Signature**: `reactiveMailbox<A, E, R>(keys: readonly unknown[] | ReadonlyRecord<string, readonly unknown[]>, effect: Effect<A, E, R>): Effect<Dequeue<A, E>, never, R | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClickhouseClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L123
-pub fn[E, R : @Effect.HasScope] ClickhouseClient::reactive_mailbox(
+pub fn[A, E, R : @Effect.HasScope] ClickhouseClient::reactive_mailbox(
   self : ClickhouseClient,
   keys : ClickhouseClientReactiveMailboxKeys,
-  effect : SqlClickhouseEffect,
+  effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
-    ffi_svc_clickhouse_client_reactive_mailbox(
-      @ffi.js(self),
-      @ffi.js(keys),
-      @ffi.js(effect),
-    ),
+    ffi_svc_clickhouse_client_reactive_mailbox(self, keys, @ffi.js(effect)),
   )
 }
 
@@ -505,7 +501,7 @@ pub fn[E, R : HasClientMethod] client_method() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::to_string(self : ClientMethod) -> String {
-  ffi_svc_client_method_to_string(@ffi.js(self)).cast()
+  ffi_svc_client_method_to_string(self).cast()
 }
 
 ///|
@@ -516,7 +512,7 @@ pub fn ClientMethod::to_string(self : ClientMethod) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::char_at(self : ClientMethod, pos : Int32) -> String {
-  ffi_svc_client_method_char_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_client_method_char_at(self, pos).cast()
 }
 
 ///|
@@ -527,7 +523,7 @@ pub fn ClientMethod::char_at(self : ClientMethod, pos : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::char_code_at(self : ClientMethod, index : Int32) -> Double {
-  ffi_svc_client_method_char_code_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_client_method_char_code_at(self, index).cast()
 }
 
 ///|
@@ -543,8 +539,8 @@ pub fn ClientMethod::index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_client_method_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -565,8 +561,8 @@ pub fn ClientMethod::last_index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_client_method_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -585,7 +581,7 @@ pub fn ClientMethod::locale_compare(
   self : ClientMethod,
   that : String,
 ) -> Double {
-  ffi_svc_client_method_locale_compare(@ffi.js(self), @ffi.js(that)).cast()
+  ffi_svc_client_method_locale_compare(self, that).cast()
 }
 
 ///|
@@ -599,7 +595,7 @@ pub fn ClientMethod::match_(
   self : ClientMethod,
   regexp : ClientMethodMatchRegexp,
 ) -> ClientMethodMatchOut {
-  ffi_svc_client_method_match_(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_client_method_match_(self, regexp).cast()
 }
 
 ///|
@@ -614,11 +610,7 @@ pub fn ClientMethod::replace(
   search_value : ClientMethodReplaceSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_client_method_replace(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_client_method_replace(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -632,7 +624,7 @@ pub fn ClientMethod::search(
   self : ClientMethod,
   regexp : ClientMethodSearchRegexp,
 ) -> Double {
-  ffi_svc_client_method_search(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_client_method_search(self, regexp).cast()
 }
 
 ///|
@@ -648,7 +640,7 @@ pub fn ClientMethod::slice(
   end? : Int32,
 ) -> String {
   ffi_svc_client_method_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -671,10 +663,10 @@ pub fn ClientMethod::split(
   self : ClientMethod,
   separator : ClientMethodSplitSeparator,
   limit? : Int32,
-) -> ClientMethodSplitOut {
+) -> Array[String] {
   ffi_svc_client_method_split(
-    @ffi.js(self),
-    @ffi.js(separator),
+    self,
+    separator,
     match limit {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -695,8 +687,8 @@ pub fn ClientMethod::substring(
   end? : Int32,
 ) -> String {
   ffi_svc_client_method_substring(
-    @ffi.js(self),
-    @ffi.js(start),
+    self,
+    start,
     match end {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -712,7 +704,7 @@ pub fn ClientMethod::substring(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::to_lower_case(self : ClientMethod) -> String {
-  ffi_svc_client_method_to_lower_case(@ffi.js(self)).cast()
+  ffi_svc_client_method_to_lower_case(self).cast()
 }
 
 ///|
@@ -727,7 +719,7 @@ pub fn ClientMethod::to_locale_lower_case(
   locales? : ClientMethodToLocaleLowerCaseLocales,
 ) -> String {
   ffi_svc_client_method_to_locale_lower_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -743,7 +735,7 @@ pub fn ClientMethod::to_locale_lower_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::to_upper_case(self : ClientMethod) -> String {
-  ffi_svc_client_method_to_upper_case(@ffi.js(self)).cast()
+  ffi_svc_client_method_to_upper_case(self).cast()
 }
 
 ///|
@@ -758,7 +750,7 @@ pub fn ClientMethod::to_locale_upper_case(
   locales? : ClientMethodToLocaleUpperCaseLocales,
 ) -> String {
   ffi_svc_client_method_to_locale_upper_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -774,7 +766,7 @@ pub fn ClientMethod::to_locale_upper_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::trim(self : ClientMethod) -> String {
-  ffi_svc_client_method_trim(@ffi.js(self)).cast()
+  ffi_svc_client_method_trim(self).cast()
 }
 
 ///|
@@ -790,8 +782,8 @@ pub fn ClientMethod::substr(
   length? : Int32,
 ) -> String {
   ffi_svc_client_method_substr(
-    @ffi.js(self),
-    @ffi.js(from),
+    self,
+    from,
     match length {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -807,7 +799,7 @@ pub fn ClientMethod::substr(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::value_of(self : ClientMethod) -> String {
-  ffi_svc_client_method_value_of(@ffi.js(self)).cast()
+  ffi_svc_client_method_value_of(self).cast()
 }
 
 ///|
@@ -818,7 +810,7 @@ pub fn ClientMethod::value_of(self : ClientMethod) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::code_point_at(self : ClientMethod, pos : Int32) -> Double {
-  ffi_svc_client_method_code_point_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_client_method_code_point_at(self, pos).cast()
 }
 
 ///|
@@ -834,8 +826,8 @@ pub fn ClientMethod::includes(
   position? : Int32,
 ) -> Bool {
   ffi_svc_client_method_includes(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -856,8 +848,8 @@ pub fn ClientMethod::ends_with(
   end_position? : Int32,
 ) -> Bool {
   ffi_svc_client_method_ends_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match end_position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -873,7 +865,7 @@ pub fn ClientMethod::ends_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::normalize(self : ClientMethod, form : String) -> String {
-  ffi_svc_client_method_normalize(@ffi.js(self), @ffi.js(form)).cast()
+  ffi_svc_client_method_normalize(self, form).cast()
 }
 
 ///|
@@ -884,7 +876,7 @@ pub fn ClientMethod::normalize(self : ClientMethod, form : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::repeat(self : ClientMethod, count : Int32) -> String {
-  ffi_svc_client_method_repeat(@ffi.js(self), @ffi.js(count)).cast()
+  ffi_svc_client_method_repeat(self, count).cast()
 }
 
 ///|
@@ -900,8 +892,8 @@ pub fn ClientMethod::starts_with(
   position? : Int32,
 ) -> Bool {
   ffi_svc_client_method_starts_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -917,7 +909,7 @@ pub fn ClientMethod::starts_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::anchor(self : ClientMethod, name : String) -> String {
-  ffi_svc_client_method_anchor(@ffi.js(self), @ffi.js(name)).cast()
+  ffi_svc_client_method_anchor(self, name).cast()
 }
 
 ///|
@@ -928,7 +920,7 @@ pub fn ClientMethod::anchor(self : ClientMethod, name : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::big(self : ClientMethod) -> String {
-  ffi_svc_client_method_big(@ffi.js(self)).cast()
+  ffi_svc_client_method_big(self).cast()
 }
 
 ///|
@@ -939,7 +931,7 @@ pub fn ClientMethod::big(self : ClientMethod) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::blink(self : ClientMethod) -> String {
-  ffi_svc_client_method_blink(@ffi.js(self)).cast()
+  ffi_svc_client_method_blink(self).cast()
 }
 
 ///|
@@ -950,7 +942,7 @@ pub fn ClientMethod::blink(self : ClientMethod) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::bold(self : ClientMethod) -> String {
-  ffi_svc_client_method_bold(@ffi.js(self)).cast()
+  ffi_svc_client_method_bold(self).cast()
 }
 
 ///|
@@ -961,7 +953,7 @@ pub fn ClientMethod::bold(self : ClientMethod) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::fixed(self : ClientMethod) -> String {
-  ffi_svc_client_method_fixed(@ffi.js(self)).cast()
+  ffi_svc_client_method_fixed(self).cast()
 }
 
 ///|
@@ -972,7 +964,7 @@ pub fn ClientMethod::fixed(self : ClientMethod) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::fontcolor(self : ClientMethod, color : String) -> String {
-  ffi_svc_client_method_fontcolor(@ffi.js(self), @ffi.js(color)).cast()
+  ffi_svc_client_method_fontcolor(self, color).cast()
 }
 
 ///|
@@ -983,7 +975,7 @@ pub fn ClientMethod::fontcolor(self : ClientMethod, color : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::fontsize(self : ClientMethod, size : Int32) -> String {
-  ffi_svc_client_method_fontsize(@ffi.js(self), @ffi.js(size)).cast()
+  ffi_svc_client_method_fontsize(self, size).cast()
 }
 
 ///|
@@ -994,7 +986,7 @@ pub fn ClientMethod::fontsize(self : ClientMethod, size : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::italics(self : ClientMethod) -> String {
-  ffi_svc_client_method_italics(@ffi.js(self)).cast()
+  ffi_svc_client_method_italics(self).cast()
 }
 
 ///|
@@ -1005,7 +997,7 @@ pub fn ClientMethod::italics(self : ClientMethod) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::link(self : ClientMethod, url : String) -> String {
-  ffi_svc_client_method_link(@ffi.js(self), @ffi.js(url)).cast()
+  ffi_svc_client_method_link(self, url).cast()
 }
 
 ///|
@@ -1016,7 +1008,7 @@ pub fn ClientMethod::link(self : ClientMethod, url : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::small(self : ClientMethod) -> String {
-  ffi_svc_client_method_small(@ffi.js(self)).cast()
+  ffi_svc_client_method_small(self).cast()
 }
 
 ///|
@@ -1027,7 +1019,7 @@ pub fn ClientMethod::small(self : ClientMethod) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::strike(self : ClientMethod) -> String {
-  ffi_svc_client_method_strike(@ffi.js(self)).cast()
+  ffi_svc_client_method_strike(self).cast()
 }
 
 ///|
@@ -1038,7 +1030,7 @@ pub fn ClientMethod::strike(self : ClientMethod) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::sub(self : ClientMethod) -> String {
-  ffi_svc_client_method_sub(@ffi.js(self)).cast()
+  ffi_svc_client_method_sub(self).cast()
 }
 
 ///|
@@ -1049,7 +1041,7 @@ pub fn ClientMethod::sub(self : ClientMethod) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::sup(self : ClientMethod) -> String {
-  ffi_svc_client_method_sup(@ffi.js(self)).cast()
+  ffi_svc_client_method_sup(self).cast()
 }
 
 ///|
@@ -1062,7 +1054,7 @@ pub fn ClientMethod::sup(self : ClientMethod) -> String {
 pub fn ClientMethod::iterator_281474976710661(
   self : ClientMethod,
 ) -> StringIterator {
-  ffi_svc_client_method_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_client_method_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -1078,8 +1070,8 @@ pub fn ClientMethod::pad_start(
   pad_string? : String,
 ) -> String {
   ffi_svc_client_method_pad_start(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1100,8 +1092,8 @@ pub fn ClientMethod::pad_end(
   pad_string? : String,
 ) -> String {
   ffi_svc_client_method_pad_end(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1117,7 +1109,7 @@ pub fn ClientMethod::pad_end(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::trim_end(self : ClientMethod) -> String {
-  ffi_svc_client_method_trim_end(@ffi.js(self)).cast()
+  ffi_svc_client_method_trim_end(self).cast()
 }
 
 ///|
@@ -1128,7 +1120,7 @@ pub fn ClientMethod::trim_end(self : ClientMethod) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::trim_start(self : ClientMethod) -> String {
-  ffi_svc_client_method_trim_start(@ffi.js(self)).cast()
+  ffi_svc_client_method_trim_start(self).cast()
 }
 
 ///|
@@ -1139,7 +1131,7 @@ pub fn ClientMethod::trim_start(self : ClientMethod) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::trim_left(self : ClientMethod) -> String {
-  ffi_svc_client_method_trim_left(@ffi.js(self)).cast()
+  ffi_svc_client_method_trim_left(self).cast()
 }
 
 ///|
@@ -1150,7 +1142,7 @@ pub fn ClientMethod::trim_left(self : ClientMethod) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::trim_right(self : ClientMethod) -> String {
-  ffi_svc_client_method_trim_right(@ffi.js(self)).cast()
+  ffi_svc_client_method_trim_right(self).cast()
 }
 
 ///|
@@ -1164,7 +1156,7 @@ pub fn ClientMethod::match_all(
   self : ClientMethod,
   regexp : RegExp,
 ) -> RegExpStringIterator {
-  ffi_svc_client_method_match_all(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_client_method_match_all(self, regexp).cast()
 }
 
 ///|
@@ -1179,11 +1171,7 @@ pub fn ClientMethod::replace_all(
   search_value : ClientMethodReplaceAllSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_client_method_replace_all(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_client_method_replace_all(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -1194,7 +1182,7 @@ pub fn ClientMethod::replace_all(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::at(self : ClientMethod, index : Int32) -> String? {
-  ffi_svc_client_method_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_client_method_at(self, index).cast()
 }
 
 ///|
@@ -1205,7 +1193,7 @@ pub fn ClientMethod::at(self : ClientMethod, index : Int32) -> String? {
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::is_well_formed(self : ClientMethod) -> Bool {
-  ffi_svc_client_method_is_well_formed(@ffi.js(self)).cast()
+  ffi_svc_client_method_is_well_formed(self).cast()
 }
 
 ///|
@@ -1216,7 +1204,7 @@ pub fn ClientMethod::is_well_formed(self : ClientMethod) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClientMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L463
 pub fn ClientMethod::to_well_formed(self : ClientMethod) -> String {
-  ffi_svc_client_method_to_well_formed(@ffi.js(self)).cast()
+  ffi_svc_client_method_to_well_formed(self).cast()
 }
 
 ///|

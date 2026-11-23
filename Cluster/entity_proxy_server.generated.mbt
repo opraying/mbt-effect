@@ -21,11 +21,7 @@ pub fn[E, RIn : HasSharding] entity_proxy_server_layer_http_api(
   let _cap_sharding : (RIn) -> @Effect.Provided[Sharding] = HasSharding::sharding_cap
   ignore(_cap_sharding)
   @Effect.unsafe_layer_from_js(
-    ffi_entity_proxy_server_layer_http_api(
-      @ffi.js(api),
-      @ffi.js(identifier),
-      @ffi.js(entity),
-    ),
+    ffi_entity_proxy_server_layer_http_api(api, identifier, entity),
   )
 }
 
@@ -47,6 +43,6 @@ pub fn[E, RIn : HasSharding] entity_proxy_server_layer_rpc_handlers(
   let _cap_sharding : (RIn) -> @Effect.Provided[Sharding] = HasSharding::sharding_cap
   ignore(_cap_sharding)
   @Effect.unsafe_layer_from_js(
-    ffi_entity_proxy_server_layer_rpc_handlers(@ffi.js(entity)),
+    ffi_entity_proxy_server_layer_rpc_handlers(entity),
   )
 }

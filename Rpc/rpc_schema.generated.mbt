@@ -9,7 +9,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcSchema#isStreamSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcSchema.ts#L31
 pub fn schema_is_stream_schema(schema : Constraint) -> Bool {
-  ffi_schema_is_stream_schema(@ffi.js(schema)).cast()
+  ffi_schema_is_stream_schema(schema)
 }
 
 ///|
@@ -68,5 +68,5 @@ pub fn[E, R : HasClientAbort] client_abort() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcSchema#ClientAbort
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcSchema.ts#L99
 pub fn ClientAbort::value_of(self : ClientAbort) -> Bool {
-  ffi_svc_client_abort_value_of(@ffi.js(self)).cast()
+  ffi_svc_client_abort_value_of(self).cast()
 }

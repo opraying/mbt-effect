@@ -13,7 +13,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Deferred#isDeferred
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L77
 pub fn deferred_is_deferred(u : DeferredU) -> Bool {
-  ffi_deferred_is_deferred(@ffi.js(u)).cast()
+  ffi_deferred_is_deferred(u)
 }
 
 ///|
@@ -24,13 +24,14 @@ pub fn deferred_is_deferred(u : DeferredU) -> Bool {
 /// Use to allocate a `Deferred` synchronously when direct allocation outside
 /// `Effect` is required.
 ///
-/// **Example** (Creating a Deferred unsafely)
-///
 /// - **Upstream**: `effect/Deferred.makeUnsafe`
 /// - **TS Signature**: `makeUnsafe<A, E>(): Deferred<A, E>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Deferred#makeUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L151
-pub fn deferred_make_unsafe() -> StateDeferred {
+pub fn deferred_make_unsafe() -> Deferred[
+  DeferredMakeUnsafeOut,
+  DeferredMakeUnsafeOut,
+] {
   ffi_deferred_make_unsafe().cast()
 }
 
@@ -52,9 +53,9 @@ pub fn deferred_make_unsafe() -> StateDeferred {
 /// - **TS Signature**: `complete<A, E, R>(self: Deferred<A, E>, effect: Effect<A, E, R>): Effect<boolean, never, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Deferred#complete
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L269
-pub fn[E, R] deferred_complete(
-  self_ : StateDeferred,
-  effect : StateEffect,
+pub fn[A, E, R] Deferred::complete(
+  self_ : Deferred[A, E],
+  effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[Bool, E, R] {
   @Effect.unsafe_from_js(ffi_deferred_complete(@ffi.js(self_), @ffi.js(effect)))
 }
@@ -76,9 +77,9 @@ pub fn[E, R] deferred_complete(
 /// - **TS Signature**: `completeWith<A, E>(self: Deferred<A, E>, effect: Effect<A, E, never>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Deferred#completeWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L388
-pub fn[E, R] deferred_complete_with(
-  self_ : StateDeferred,
-  effect : StateEffect,
+pub fn[A, E, R] Deferred::complete_with(
+  self_ : Deferred[A, E],
+  effect : @Effect.Effect[A, E, @Effect.NoEnv],
 ) -> @Effect.Effect[Bool, E, R] {
   @Effect.unsafe_from_js(
     ffi_deferred_complete_with(@ffi.js(self_), @ffi.js(effect)),
@@ -102,11 +103,11 @@ pub fn[E, R] deferred_complete_with(
 /// - **TS Signature**: `done<A, E>(self: Deferred<A, E>, exit: Exit<A, E>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Deferred#done
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L513
-pub fn[E, R] deferred_done(
-  self_ : StateDeferred,
+pub fn[A, E, R] Deferred::done(
+  self_ : Deferred[A, E],
   exit : Exit,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_deferred_done(@ffi.js(self_), @ffi.js(exit)))
+  @Effect.unsafe_from_js(ffi_deferred_done(@ffi.js(self_), exit))
 }
 
 ///|
@@ -127,12 +128,12 @@ pub fn[E, R] deferred_done(
 /// - **TS Signature**: `failSync<A, E>(self: Deferred<A, E>, evaluate: LazyArg<E>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Deferred#failSync
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L725
-pub fn[E, R] deferred_fail_sync(
-  self_ : StateDeferred,
-  evaluate : LazyArg,
+pub fn[A, E, R] Deferred::fail_sync(
+  self_ : Deferred[A, E],
+  evaluate : () -> E,
 ) -> @Effect.Effect[Bool, E, R] {
   @Effect.unsafe_from_js(
-    ffi_deferred_fail_sync(@ffi.js(self_), @ffi.js(evaluate)),
+    ffi_deferred_fail_sync(@ffi.js(self_), fn() { @ffi.js(evaluate()) }),
   )
 }
 
@@ -153,13 +154,11 @@ pub fn[E, R] deferred_fail_sync(
 /// - **TS Signature**: `failCause<A, E>(self: Deferred<A, E>, cause: Cause<E>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Deferred#failCause
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L834
-pub fn[E, R] deferred_fail_cause(
-  self_ : StateDeferred,
+pub fn[A, E, R] Deferred::fail_cause(
+  self_ : Deferred[A, E],
   cause : Cause,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_deferred_fail_cause(@ffi.js(self_), @ffi.js(cause)),
-  )
+  @Effect.unsafe_from_js(ffi_deferred_fail_cause(@ffi.js(self_), cause))
 }
 
 ///|
@@ -180,13 +179,11 @@ pub fn[E, R] deferred_fail_cause(
 /// - **TS Signature**: `failCauseSync<A, E>(self: Deferred<A, E>, evaluate: LazyArg<Cause<E>>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Deferred#failCauseSync
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L940
-pub fn[E, R] deferred_fail_cause_sync(
-  self_ : StateDeferred,
+pub fn[A, E, R] Deferred::fail_cause_sync(
+  self_ : Deferred[A, E],
   evaluate : LazyArg,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_deferred_fail_cause_sync(@ffi.js(self_), @ffi.js(evaluate)),
-  )
+  @Effect.unsafe_from_js(ffi_deferred_fail_cause_sync(@ffi.js(self_), evaluate))
 }
 
 ///|
@@ -206,11 +203,11 @@ pub fn[E, R] deferred_fail_cause_sync(
 /// - **TS Signature**: `die<A, E>(self: Deferred<A, E>, defect: unknown): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Deferred#die
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L1050
-pub fn[E, R] deferred_die(
-  self_ : StateDeferred,
+pub fn[A, E, R] Deferred::die(
+  self_ : Deferred[A, E],
   defect : DeferredDefect,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_deferred_die(@ffi.js(self_), @ffi.js(defect)))
+  @Effect.unsafe_from_js(ffi_deferred_die(@ffi.js(self_), defect))
 }
 
 ///|
@@ -231,13 +228,11 @@ pub fn[E, R] deferred_die(
 /// - **TS Signature**: `dieSync<A, E>(self: Deferred<A, E>, evaluate: LazyArg<unknown>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Deferred#dieSync
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L1155
-pub fn[E, R] deferred_die_sync(
-  self_ : StateDeferred,
+pub fn[A, E, R] Deferred::die_sync(
+  self_ : Deferred[A, E],
   evaluate : LazyArg,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_deferred_die_sync(@ffi.js(self_), @ffi.js(evaluate)),
-  )
+  @Effect.unsafe_from_js(ffi_deferred_die_sync(@ffi.js(self_), evaluate))
 }
 
 ///|
@@ -258,8 +253,8 @@ pub fn[E, R] deferred_die_sync(
 /// - **TS Signature**: `interrupt<A, E>(self: Deferred<A, E>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Deferred#interrupt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L1267
-pub fn[E, R] deferred_interrupt(
-  self_ : StateDeferred,
+pub fn[A, E, R] Deferred::interrupt(
+  self_ : Deferred[A, E],
 ) -> @Effect.Effect[Bool, E, R] {
   @Effect.unsafe_from_js(ffi_deferred_interrupt(@ffi.js(self_)))
 }
@@ -282,13 +277,11 @@ pub fn[E, R] deferred_interrupt(
 /// - **TS Signature**: `interruptWith<A, E>(self: Deferred<A, E>, fiberId: number): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Deferred#interruptWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L1303
-pub fn[E, R] deferred_interrupt_with(
-  self_ : StateDeferred,
+pub fn[A, E, R] Deferred::interrupt_with(
+  self_ : Deferred[A, E],
   fiber_id : Int32,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_deferred_interrupt_with(@ffi.js(self_), @ffi.js(fiber_id)),
-  )
+  @Effect.unsafe_from_js(ffi_deferred_interrupt_with(@ffi.js(self_), fiber_id))
 }
 
 ///|
@@ -303,8 +296,8 @@ pub fn[E, R] deferred_interrupt_with(
 /// - **TS Signature**: `isDoneUnsafe<A, E>(self: Deferred<A, E>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Deferred#isDoneUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L1423
-pub fn deferred_is_done_unsafe(self_ : StateDeferred) -> Bool {
-  ffi_deferred_is_done_unsafe(@ffi.js(self_)).cast()
+pub fn[A, T] Deferred::is_done_unsafe(self_ : Deferred[A, T]) -> Bool {
+  ffi_deferred_is_done_unsafe(@ffi.js(self_))
 }
 
 ///|
@@ -317,18 +310,16 @@ pub fn deferred_is_done_unsafe(self_ : StateDeferred) -> Bool {
 /// Use to inspect whether a `Deferred` is already completed and retrieve its
 /// stored completion effect when available.
 ///
-/// **Example** (Polling Deferred completion)
-///
 /// - **Upstream**: `effect/Deferred.poll`
 /// - **TS Signature**: `poll<A, E>(self: Deferred<A, E>): Effect<Option<Effect<A, E, never>>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Deferred#poll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L1456
-pub fn[E, R] deferred_poll(
-  self_ : StateDeferred,
-) -> @Effect.Effect[StateEffect?, E, R] {
+pub fn[A, E, R] Deferred::poll(
+  self_ : Deferred[A, E],
+) -> @Effect.Effect[@Effect.Effect[A, E, @Effect.NoEnv]?, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(ffi_deferred_poll(@ffi.js(self_)), fn(_ev) {
-      let _ec : StateEffect? = {
+      let _ec : @Effect.Effect[A, E, @Effect.NoEnv]? = {
         let _jo0 = _ev
         if @ffi.ffi_option_is_some(_jo0) {
           Some(@ffi.ffi_option_value(_jo0).cast())
@@ -359,11 +350,13 @@ pub fn[E, R] deferred_poll(
 /// - **TS Signature**: `sync<A, E>(self: Deferred<A, E>, evaluate: LazyArg<A>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Deferred#sync
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L1594
-pub fn[E, R] deferred_sync(
-  self_ : StateDeferred,
-  evaluate : LazyArg,
+pub fn[A, E, R] Deferred::sync(
+  self_ : Deferred[A, E],
+  evaluate : () -> A,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_deferred_sync(@ffi.js(self_), @ffi.js(evaluate)))
+  @Effect.unsafe_from_js(
+    ffi_deferred_sync(@ffi.js(self_), fn() { @ffi.js(evaluate()) }),
+  )
 }
 
 ///|
@@ -384,11 +377,11 @@ pub fn[E, R] deferred_sync(
 /// - **TS Signature**: `doneUnsafe<A, E>(self: Deferred<A, E>, effect: Effect<A, E, never>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Deferred#doneUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L1697
-pub fn deferred_done_unsafe(
-  self_ : StateDeferred,
-  effect : StateEffect,
+pub fn[A, T] Deferred::done_unsafe(
+  self_ : Deferred[A, T],
+  effect : @Effect.Effect[A, T, @Effect.NoEnv],
 ) -> Bool {
-  ffi_deferred_done_unsafe(@ffi.js(self_), @ffi.js(effect)).cast()
+  ffi_deferred_done_unsafe(@ffi.js(self_), @ffi.js(effect))
 }
 
 ///|
@@ -409,9 +402,9 @@ pub fn deferred_done_unsafe(
 /// - **TS Signature**: `into<A, E, R>(self: Effect<A, E, R>, deferred: Deferred<A, E>): Effect<boolean, never, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Deferred#into
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L1750
-pub fn[E, R] deferred_into(
-  self_ : StateEffect,
-  deferred : StateDeferred,
+pub fn[A, E, R] deferred_into(
+  self_ : @Effect.Effect[A, E, R],
+  deferred : Deferred[A, E],
 ) -> @Effect.Effect[Bool, E, R] {
   @Effect.unsafe_from_js(ffi_deferred_into(@ffi.js(self_), @ffi.js(deferred)))
 }

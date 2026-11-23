@@ -39,7 +39,8 @@ pub fn[E, RIn] dns_layer_config(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeDns#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeDns.ts
 pub fn[E, R : @Effect.HasScope] dns_make(
-  options? : Options,
+  timeout? : @Effect.Duration,
+  tries? : Int32,
 ) -> @Effect.Effect[NodeDnsMakeResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
@@ -47,10 +48,16 @@ pub fn[E, R : @Effect.HasScope] dns_make(
     @ffi.ffi_flat_map(
       @ffi.ffi_promise(fn() {
         ffi_dns_make_run(
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
+          ffi_opts_node_dns_options(
+            match timeout {
+              Some(_ov) => @ffi.js(_ov)
+              None => @ffi.ffi_undefined()
+            },
+            match tries {
+              Some(_ov) => @ffi.js(_ov)
+              None => @ffi.ffi_undefined()
+            },
+          ),
         )
       }),
       fn(eff) { eff },

@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#isHttpServerResponse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L123
 pub fn server_response_is_http_server_response(u : @Schema.Unknown) -> Bool {
-  ffi_server_response_is_http_server_response(@ffi.js(u)).cast()
+  ffi_server_response_is_http_server_response(@ffi.js(u))
 }
 
 ///|
@@ -22,13 +22,27 @@ pub fn server_response_is_http_server_response(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `empty(options?: WithContent | undefined): HttpServerResponse`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#empty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L136
-pub fn server_response_empty(options? : WithContent) -> HttpServerResponse {
+pub fn server_response_empty(
+  status? : Int32,
+  status_text? : String,
+  headers? : @Effect.Duration,
+) -> HttpServerResponse {
   ffi_server_response_empty(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_http_server_response_options(
+      match status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match status_text {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -45,15 +59,27 @@ pub fn server_response_empty(options? : WithContent) -> HttpServerResponse {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L158
 pub fn server_response_redirect(
   location : HttpServerResponseLocation,
-  options? : WithContent,
+  status? : Int32,
+  status_text? : String,
+  headers? : @Effect.Duration,
 ) -> HttpServerResponse {
   ffi_server_response_redirect(
-    @ffi.js(location),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    location,
+    ffi_opts_http_server_response_options_2(
+      match status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match status_text {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -65,15 +91,32 @@ pub fn server_response_redirect(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L180
 pub fn server_response_uint8_array(
   body : Bytes,
-  options? : WithContentType,
+  status? : Int32,
+  status_text? : String,
+  headers? : @Effect.Duration,
+  content_type? : String,
 ) -> HttpServerResponse {
   ffi_server_response_uint8_array(
-    @ffi.js(body),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    body,
+    ffi_opts_http_server_response_options_3(
+      match status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match status_text {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -85,15 +128,32 @@ pub fn server_response_uint8_array(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L214
 pub fn server_response_text(
   body : String,
-  options? : WithContentType,
+  status? : Int32,
+  status_text? : String,
+  headers? : @Effect.Duration,
+  content_type? : String,
 ) -> HttpServerResponse {
   ffi_server_response_text(
-    @ffi.js(body),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    body,
+    ffi_opts_http_server_response_options_4(
+      match status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match status_text {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -110,15 +170,32 @@ pub fn server_response_text(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L333
 pub fn[E, R] server_response_json(
   body : @Schema.Unknown,
-  options? : WithContentType,
+  status? : Int32,
+  status_text? : String,
+  headers? : @Effect.Duration,
+  content_type? : String,
 ) -> @Effect.Effect[HttpServerResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_server_response_json(
       @ffi.js(body),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_http_server_response_options_5(
+        match status {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match status_text {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match content_type {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -138,15 +215,22 @@ pub fn[E, R] server_response_json(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L361
 pub fn server_response_schema_json(
   schema : ConstraintCodec,
-  options? : ParseOptions,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> HttpServerResponseSchemaJsonOut {
   ffi_server_response_schema_json(
-    @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    schema,
+    ffi_opts_http_server_response_options_6(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -168,15 +252,32 @@ pub fn server_response_schema_json(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L399
 pub fn server_response_json_unsafe(
   body : @Schema.Unknown,
-  options? : WithContentType,
+  status? : Int32,
+  status_text? : String,
+  headers? : @Effect.Duration,
+  content_type? : String,
 ) -> HttpServerResponse {
   ffi_server_response_json_unsafe(
     @ffi.js(body),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_http_server_response_options_7(
+      match status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match status_text {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -189,15 +290,32 @@ pub fn server_response_json_unsafe(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L421
 pub fn[D : @Effect.ToDuration] server_response_url_params(
   body : D,
-  options? : WithContentType,
+  status? : Int32,
+  status_text? : String,
+  headers? : @Effect.Duration,
+  content_type? : String,
 ) -> HttpServerResponse {
   ffi_server_response_url_params(
     @ffi.js(body.to_duration()),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_http_server_response_options_8(
+      match status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match status_text {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -215,15 +333,37 @@ pub fn[D : @Effect.ToDuration] server_response_url_params(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L451
 pub fn server_response_raw(
   body : @Schema.Unknown,
-  options? : Options,
+  status? : Int32,
+  status_text? : String,
+  headers? : @Effect.Duration,
+  content_type? : String,
+  content_length? : Int32,
 ) -> HttpServerResponse {
   ffi_server_response_raw(
     @ffi.js(body),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_http_server_response_options_9(
+      match status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match status_text {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_length {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -235,15 +375,27 @@ pub fn server_response_raw(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L473
 pub fn server_response_form_data(
   body : FormData,
-  options? : WithContent,
+  status? : Int32,
+  status_text? : String,
+  headers? : @Effect.Duration,
 ) -> HttpServerResponse {
   ffi_server_response_form_data(
-    @ffi.js(body),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    body,
+    ffi_opts_http_server_response_options_10(
+      match status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match status_text {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -258,17 +410,39 @@ pub fn server_response_form_data(
 /// - **TS Signature**: `stream<E>(body: Stream<Uint8Array<ArrayBufferLike>, E, never>, options?: Options | undefined): HttpServerResponse`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#stream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L497
-pub fn server_response_stream(
-  body : HttpStream,
-  options? : Options,
+pub fn[T] server_response_stream(
+  body : @Stream.Stream[Bytes, T, @Effect.NoEnv],
+  status? : Int32,
+  status_text? : String,
+  headers? : @Effect.Duration,
+  content_type? : String,
+  content_length? : Int32,
 ) -> HttpServerResponse {
   ffi_server_response_stream(
     @ffi.js(body),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_http_server_response_options_11(
+      match status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match status_text {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_length {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -289,7 +463,7 @@ pub fn[E, R] server_response_file(
 ) -> @Effect.Effect[HttpServerResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_server_response_file(
-      @ffi.js(path),
+      path,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -316,7 +490,7 @@ pub fn[E, R] server_response_file_web(
 ) -> @Effect.Effect[HttpServerResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_server_response_file_web(
-      @ffi.js(file),
+      file,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -332,12 +506,12 @@ pub fn[E, R] server_response_file_web(
 /// - **TS Signature**: `setHeader(self: HttpServerResponse, key: string, value: string): HttpServerResponse`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#setHeader
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L577
-pub fn server_response_set_header(
+pub fn HttpServerResponse::set_header(
   self_ : HttpServerResponse,
   key : String,
   value : String,
 ) -> HttpServerResponse {
-  ffi_server_response_set_header(@ffi.js(self_), @ffi.js(key), @ffi.js(value)).cast()
+  ffi_http_server_response_set_header(self_, key, value)
 }
 
 ///|
@@ -347,11 +521,11 @@ pub fn server_response_set_header(
 /// - **TS Signature**: `removeHeader(self: HttpServerResponse, key: string): HttpServerResponse`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#removeHeader
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L607
-pub fn server_response_remove_header(
+pub fn HttpServerResponse::remove_header(
   self_ : HttpServerResponse,
   key : String,
 ) -> HttpServerResponse {
-  ffi_server_response_remove_header(@ffi.js(self_), @ffi.js(key)).cast()
+  ffi_http_server_response_remove_header(self_, key)
 }
 
 ///|
@@ -361,11 +535,11 @@ pub fn server_response_remove_header(
 /// - **TS Signature**: `setHeaders(self: HttpServerResponse, input: Input): HttpServerResponse`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#setHeaders
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L636
-pub fn[D : @Effect.ToDuration] server_response_set_headers(
+pub fn[D : @Effect.ToDuration] HttpServerResponse::set_headers(
   self_ : HttpServerResponse,
   input : D,
 ) -> HttpServerResponse {
-  ffi_server_response_set_headers(@ffi.js(self_), @ffi.js(input.to_duration())).cast()
+  ffi_http_server_response_set_headers(self_, @ffi.js(input.to_duration()))
 }
 
 ///|
@@ -375,11 +549,11 @@ pub fn[D : @Effect.ToDuration] server_response_set_headers(
 /// - **TS Signature**: `removeCookie(self: HttpServerResponse, name: string): HttpServerResponse`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#removeCookie
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L666
-pub fn server_response_remove_cookie(
+pub fn HttpServerResponse::remove_cookie(
   self_ : HttpServerResponse,
   name : String,
 ) -> HttpServerResponse {
-  ffi_server_response_remove_cookie(@ffi.js(self_), @ffi.js(name)).cast()
+  ffi_http_server_response_remove_cookie(self_, name)
 }
 
 ///|
@@ -389,11 +563,11 @@ pub fn server_response_remove_cookie(
 /// - **TS Signature**: `replaceCookies(self: HttpServerResponse, cookies: Cookies): HttpServerResponse`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#replaceCookies
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L696
-pub fn server_response_replace_cookies(
+pub fn HttpServerResponse::replace_cookies(
   self_ : HttpServerResponse,
   cookies : Cookies,
 ) -> HttpServerResponse {
-  ffi_server_response_replace_cookies(@ffi.js(self_), @ffi.js(cookies)).cast()
+  ffi_http_server_response_replace_cookies(self_, cookies)
 }
 
 ///|
@@ -408,21 +582,58 @@ pub fn server_response_replace_cookies(
 /// - **TS Signature**: `setCookie(self: HttpServerResponse, name: string, value: string, options?: { readonly domain?: string | undefined; readonly expires?: Date | undefined; readonly maxAge?: Input | undefined; readonly path?: string | undefined; readonly priority?: "high" | "low" | "medium" | undefined; ... 4 more ...; readonly hostOnly?: boolean | undefined; } | undefined): Effect<HttpServerResponse, CookiesError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#setCookie
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L731
-pub fn[E, R] server_response_set_cookie(
+pub fn[E, R] HttpServerResponse::set_cookie(
   self_ : HttpServerResponse,
   name : String,
   value : String,
-  options? : HttpServerResponseOptions,
+  domain? : String,
+  expires? : @Data.Utc,
+  max_age? : @Effect.Duration,
+  path? : String,
+  http_only? : Bool,
+  secure? : Bool,
+  partitioned? : Bool,
+  host_only? : Bool,
 ) -> @Effect.Effect[HttpServerResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_server_response_set_cookie(
-      @ffi.js(self_),
-      @ffi.js(name),
-      @ffi.js(value),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+    ffi_http_server_response_set_cookie(
+      self_,
+      name,
+      value,
+      ffi_opts_http_server_response_options_12(
+        match domain {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match expires {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match max_age {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match path {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match http_only {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match secure {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match partitioned {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match host_only {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -439,19 +650,46 @@ pub fn[E, R] server_response_set_cookie(
 /// - **TS Signature**: `expireCookie(self: HttpServerResponse, name: string, options?: Omit<{ readonly domain?: string | undefined; readonly expires?: Date | undefined; readonly maxAge?: Input | undefined; readonly path?: string | undefined; readonly priority?: "high" | ... 2 more ... | undefined; ... 4 more ...; readonly hostOnly?: boolean | undefined; }, "expires" | "maxAge"> | undefined): Effect<HttpServerResponse, CookiesError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#expireCookie
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L791
-pub fn[E, R] server_response_expire_cookie(
+pub fn[E, R] HttpServerResponse::expire_cookie(
   self_ : HttpServerResponse,
   name : String,
-  options? : HttpServerResponseOptions,
+  domain? : String,
+  path? : String,
+  http_only? : Bool,
+  secure? : Bool,
+  partitioned? : Bool,
+  host_only? : Bool,
 ) -> @Effect.Effect[HttpServerResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_server_response_expire_cookie(
-      @ffi.js(self_),
-      @ffi.js(name),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+    ffi_http_server_response_expire_cookie(
+      self_,
+      name,
+      ffi_opts_http_server_response_options_13(
+        match domain {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match path {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match http_only {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match secure {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match partitioned {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match host_only {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -469,21 +707,58 @@ pub fn[E, R] server_response_expire_cookie(
 /// - **TS Signature**: `setCookieUnsafe(self: HttpServerResponse, name: string, value: string, options?: { readonly domain?: string | undefined; readonly expires?: Date | undefined; readonly maxAge?: Input | undefined; readonly path?: string | undefined; readonly priority?: "high" | "low" | "medium" | undefined; ... 4 more ...; readonly hostOnly?: boolean | undefined; } | undefined): HttpServerResponse`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#setCookieUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L853
-pub fn server_response_set_cookie_unsafe(
+pub fn HttpServerResponse::set_cookie_unsafe(
   self_ : HttpServerResponse,
   name : String,
   value : String,
-  options? : HttpServerResponseOptions,
+  domain? : String,
+  expires? : @Data.Utc,
+  max_age? : @Effect.Duration,
+  path? : String,
+  http_only? : Bool,
+  secure? : Bool,
+  partitioned? : Bool,
+  host_only? : Bool,
 ) -> HttpServerResponse {
-  ffi_server_response_set_cookie_unsafe(
-    @ffi.js(self_),
-    @ffi.js(name),
-    @ffi.js(value),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+  ffi_http_server_response_set_cookie_unsafe(
+    self_,
+    name,
+    value,
+    ffi_opts_http_server_response_options_14(
+      match domain {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expires {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_age {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match path {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match secure {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match partitioned {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match host_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -499,19 +774,46 @@ pub fn server_response_set_cookie_unsafe(
 /// - **TS Signature**: `expireCookieUnsafe(self: HttpServerResponse, name: string, options?: Omit<{ readonly domain?: string | undefined; readonly expires?: Date | undefined; readonly maxAge?: Input | undefined; readonly path?: string | undefined; readonly priority?: "high" | ... 2 more ... | undefined; ... 4 more ...; readonly hostOnly?: boolean | undefined; }, "expires" | "maxAge"> | undefined): HttpServerResponse`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#expireCookieUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L910
-pub fn server_response_expire_cookie_unsafe(
+pub fn HttpServerResponse::expire_cookie_unsafe(
   self_ : HttpServerResponse,
   name : String,
-  options? : HttpServerResponseOptions,
+  domain? : String,
+  path? : String,
+  http_only? : Bool,
+  secure? : Bool,
+  partitioned? : Bool,
+  host_only? : Bool,
 ) -> HttpServerResponse {
-  ffi_server_response_expire_cookie_unsafe(
-    @ffi.js(self_),
-    @ffi.js(name),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+  ffi_http_server_response_expire_cookie_unsafe(
+    self_,
+    name,
+    ffi_opts_http_server_response_options_15(
+      match domain {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match path {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match secure {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match partitioned {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match host_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -527,11 +829,11 @@ pub fn server_response_expire_cookie_unsafe(
 /// - **TS Signature**: `updateCookies(self: HttpServerResponse, f: (cookies: Cookies) => Cookies): HttpServerResponse`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#updateCookies
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L968
-pub fn server_response_update_cookies(
+pub fn HttpServerResponse::update_cookies(
   self_ : HttpServerResponse,
   f : HttpServerResponseF,
 ) -> HttpServerResponse {
-  ffi_server_response_update_cookies(@ffi.js(self_), @ffi.js(f)).cast()
+  ffi_http_server_response_update_cookies(self_, f)
 }
 
 ///|
@@ -547,11 +849,11 @@ pub fn server_response_update_cookies(
 /// - **TS Signature**: `mergeCookies(self: HttpServerResponse, cookies: Cookies): HttpServerResponse`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#mergeCookies
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L1018
-pub fn server_response_merge_cookies(
+pub fn HttpServerResponse::merge_cookies(
   self_ : HttpServerResponse,
   cookies : Cookies,
 ) -> HttpServerResponse {
-  ffi_server_response_merge_cookies(@ffi.js(self_), @ffi.js(cookies)).cast()
+  ffi_http_server_response_merge_cookies(self_, cookies)
 }
 
 ///|
@@ -566,15 +868,16 @@ pub fn server_response_merge_cookies(
 /// - **TS Signature**: `setCookies(self: HttpServerResponse, cookies?: Iterable<readonly [name: string, value: string, options?: { readonly domain?: string | undefined; readonly expires?: Date | undefined; readonly maxAge?: Input | undefined; readonly path?: string | undefined; ... 5 more ...; readonly hostOnly?: boolean | undefined; } | undefined]>): Effect<HttpServerResponse, CookiesError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#setCookies
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L1065
-pub fn[E, R] server_response_set_cookies(
+pub fn[E, R] HttpServerResponse::set_cookies(
   self_ : HttpServerResponse,
-  cookies? : Iterable,
+  cookies? : Array[HttpServerResponseCookiesItem],
 ) -> @Effect.Effect[HttpServerResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_server_response_set_cookies(
-      @ffi.js(self_),
+    ffi_http_server_response_set_cookies(
+      self_,
       match cookies {
-        Some(_pv) => @ffi.js(_pv)
+        Some(_pv) =>
+          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
         None => @ffi.ffi_undefined()
       },
     ),
@@ -594,17 +897,18 @@ pub fn[E, R] server_response_set_cookies(
 /// - **TS Signature**: `setCookiesUnsafe(self: HttpServerResponse, cookies?: Iterable<readonly [name: string, value: string, options?: { readonly domain?: string | undefined; readonly expires?: Date | undefined; readonly maxAge?: Input | undefined; readonly path?: string | undefined; ... 5 more ...; readonly hostOnly?: boolean | undefined; } | undefined]>): HttpServerResponse`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#setCookiesUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L1139
-pub fn server_response_set_cookies_unsafe(
+pub fn HttpServerResponse::set_cookies_unsafe(
   self_ : HttpServerResponse,
-  cookies? : Iterable,
+  cookies? : Array[HttpServerResponseCookiesItem],
 ) -> HttpServerResponse {
-  ffi_server_response_set_cookies_unsafe(
-    @ffi.js(self_),
+  ffi_http_server_response_set_cookies_unsafe(
+    self_,
     match cookies {
-      Some(_pv) => @ffi.js(_pv)
+      Some(_pv) =>
+        @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -619,11 +923,11 @@ pub fn server_response_set_cookies_unsafe(
 /// - **TS Signature**: `setBody(self: HttpServerResponse, body: HttpBody): HttpServerResponse`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#setBody
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L1211
-pub fn server_response_set_body(
+pub fn HttpServerResponse::set_body(
   self_ : HttpServerResponse,
   body : HttpBody,
 ) -> HttpServerResponse {
-  ffi_server_response_set_body(@ffi.js(self_), @ffi.js(body)).cast()
+  ffi_http_server_response_set_body(self_, body)
 }
 
 ///|
@@ -637,19 +941,19 @@ pub fn server_response_set_body(
 /// - **TS Signature**: `setStatus(self: HttpServerResponse, status: number, statusText?: string | undefined): HttpServerResponse`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#setStatus
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L1263
-pub fn server_response_set_status(
+pub fn HttpServerResponse::set_status(
   self_ : HttpServerResponse,
   status : Int32,
   status_text? : String,
 ) -> HttpServerResponse {
-  ffi_server_response_set_status(
-    @ffi.js(self_),
-    @ffi.js(status),
+  ffi_http_server_response_set_status(
+    self_,
+    status,
     match status_text {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -665,12 +969,12 @@ pub fn server_response_omits_body(
   without_body? : Bool,
 ) -> Bool {
   ffi_server_response_omits_body(
-    @ffi.js(response),
+    response,
     match without_body {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -692,15 +996,17 @@ pub fn server_response_omits_body(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L1345
 pub fn server_response_to_web(
   response : HttpServerResponse,
-  options? : HttpServerResponseOptions,
+  without_body? : Bool,
 ) -> Response {
   ffi_server_response_to_web(
-    @ffi.js(response),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    response,
+    ffi_opts_http_server_response_options_16(
+      match without_body {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -713,15 +1019,17 @@ pub fn server_response_to_web(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L1447
 pub fn server_response_to_client_response(
   response : HttpServerResponse,
-  options? : HttpServerResponseOptions,
+  request? : HttpClientRequest,
 ) -> HttpClientResponse {
   ffi_server_response_to_client_response(
-    @ffi.js(response),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    response,
+    ffi_opts_http_server_response_options_17(
+      match request {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -739,7 +1047,7 @@ pub fn server_response_to_client_response(
 pub fn server_response_from_client_response(
   response : HttpClientResponse,
 ) -> HttpServerResponse {
-  ffi_server_response_from_client_response(@ffi.js(response)).cast()
+  ffi_server_response_from_client_response(response)
 }
 
 ///|
@@ -761,5 +1069,5 @@ pub fn server_response_from_client_response(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#fromWeb
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L1810
 pub fn server_response_from_web(response : Response) -> HttpServerResponse {
-  ffi_server_response_from_web(@ffi.js(response)).cast()
+  ffi_server_response_from_web(response)
 }

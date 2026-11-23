@@ -20,9 +20,7 @@
 pub fn[E, R] session_auth_encode_session_auth_payload(
   payload : SessionAuthPayload,
 ) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_session_auth_encode_session_auth_payload(@ffi.js(payload)),
-  )
+  @Effect.unsafe_from_js(ffi_session_auth_encode_session_auth_payload(payload))
 }
 
 ///|
@@ -40,9 +38,7 @@ pub fn[E, R] session_auth_encode_session_auth_payload(
 pub fn[E, R] session_auth_decode_session_auth_payload(
   payload : Bytes,
 ) -> @Effect.Effect[SessionAuthPayload, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_session_auth_decode_session_auth_payload(@ffi.js(payload)),
-  )
+  @Effect.unsafe_from_js(ffi_session_auth_decode_session_auth_payload(payload))
 }
 
 ///|
@@ -61,7 +57,7 @@ pub fn[E, R] session_auth_sign_session_auth_payload_bytes(
   options : EventLogSessionAuthOptions,
 ) -> @Effect.Effect[Bytes, E, R] {
   @Effect.unsafe_from_js(
-    ffi_session_auth_sign_session_auth_payload_bytes(@ffi.js(options)),
+    ffi_session_auth_sign_session_auth_payload_bytes(options),
   )
 }
 
@@ -82,7 +78,7 @@ pub fn[E, R] session_auth_verify_session_auth_payload_bytes(
   options : EventLogSessionAuthOptions,
 ) -> @Effect.Effect[Bool, E, R] {
   @Effect.unsafe_from_js(
-    ffi_session_auth_verify_session_auth_payload_bytes(@ffi.js(options)),
+    ffi_session_auth_verify_session_auth_payload_bytes(options),
   )
 }
 
@@ -97,9 +93,7 @@ pub fn[E, R] session_auth_verify_session_auth_payload_bytes(
 pub fn[E, R] session_auth_sign_session_auth_payload(
   options : EventLogSessionAuthOptions,
 ) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_session_auth_sign_session_auth_payload(@ffi.js(options)),
-  )
+  @Effect.unsafe_from_js(ffi_session_auth_sign_session_auth_payload(options))
 }
 
 ///|
@@ -113,9 +107,7 @@ pub fn[E, R] session_auth_sign_session_auth_payload(
 pub fn[E, R] session_auth_verify_session_auth_payload(
   options : EventLogSessionAuthOptions,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_session_auth_verify_session_auth_payload(@ffi.js(options)),
-  )
+  @Effect.unsafe_from_js(ffi_session_auth_verify_session_auth_payload(options))
 }
 
 ///|
@@ -130,7 +122,7 @@ pub fn[E, R] session_auth_verify_session_authenticate_request(
   options : EventLogSessionAuthOptions,
 ) -> @Effect.Effect[Bool, E, R] {
   @Effect.unsafe_from_js(
-    ffi_session_auth_verify_session_authenticate_request(@ffi.js(options)),
+    ffi_session_auth_verify_session_authenticate_request(options),
   )
 }
 
@@ -155,7 +147,5 @@ pub fn[E, R] session_auth_verify_session_authenticate_request(
 pub fn[E, R] session_auth_derive_signing_public_key(
   identity : EventLogSessionAuthIdentity,
 ) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_session_auth_derive_signing_public_key(@ffi.js(identity)),
-  )
+  @Effect.unsafe_from_js(ffi_session_auth_derive_signing_public_key(identity))
 }

@@ -51,9 +51,14 @@ pub fn[E, R : HasCollector] collector() -> @Effect.Effect[Collector, E, R] {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workers/Transferable.ts#L29
 pub fn[E, R] Collector::add_all(
   self : Collector,
-  arg : Iterable,
+  arg : Array[Transferable],
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_collector_add_all(@ffi.js(self), @ffi.js(arg)))
+  @Effect.unsafe_from_js(
+    ffi_svc_collector_add_all(
+      self,
+      FixedArray::from_array(arg.map(fn(x) { @ffi.js(x) })),
+    ),
+  )
 }
 
 ///|
@@ -61,8 +66,16 @@ pub fn[E, R] Collector::add_all(
 /// - **TS Signature**: `addAllUnsafe(_: Iterable<Transferable>): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workers/Transferable#Collector
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workers/Transferable.ts#L29
-pub fn Collector::add_all_unsafe(self : Collector, arg : Iterable) -> Unit {
-  ignore(ffi_svc_collector_add_all_unsafe(@ffi.js(self), @ffi.js(arg)))
+pub fn Collector::add_all_unsafe(
+  self : Collector,
+  arg : Array[Transferable],
+) -> Unit {
+  ignore(
+    ffi_svc_collector_add_all_unsafe(
+      self,
+      FixedArray::from_array(arg.map(fn(x) { @ffi.js(x) })),
+    ),
+  )
 }
 
 ///|
@@ -70,8 +83,8 @@ pub fn Collector::add_all_unsafe(self : Collector, arg : Iterable) -> Unit {
 /// - **TS Signature**: `readUnsafe(): Transferable[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workers/Transferable#Collector
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workers/Transferable.ts#L29
-pub fn Collector::read_unsafe(self : Collector) -> CollectorReadUnsafeOut {
-  ffi_svc_collector_read_unsafe(@ffi.js(self)).cast()
+pub fn Collector::read_unsafe(self : Collector) -> Array[Transferable] {
+  ffi_svc_collector_read_unsafe(self).cast()
 }
 
 ///|
@@ -79,8 +92,8 @@ pub fn Collector::read_unsafe(self : Collector) -> CollectorReadUnsafeOut {
 /// - **TS Signature**: `clearUnsafe(): Transferable[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workers/Transferable#Collector
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workers/Transferable.ts#L29
-pub fn Collector::clear_unsafe(self : Collector) -> CollectorClearUnsafeOut {
-  ffi_svc_collector_clear_unsafe(@ffi.js(self)).cast()
+pub fn Collector::clear_unsafe(self : Collector) -> Array[Transferable] {
+  ffi_svc_collector_clear_unsafe(self).cast()
 }
 
 ///|
@@ -92,7 +105,7 @@ pub fn Collector::clear_unsafe(self : Collector) -> CollectorClearUnsafeOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workers/Transferable#makeCollectorUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workers/Transferable.ts#L48
 pub fn transferable_make_collector_unsafe() -> TransferableMakeCollectorUnsafeOut {
-  ffi_transferable_make_collector_unsafe().cast()
+  ffi_transferable_make_collector_unsafe()
 }
 
 ///|
@@ -104,9 +117,13 @@ pub fn transferable_make_collector_unsafe() -> TransferableMakeCollectorUnsafeOu
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workers/Transferable#addAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workers/Transferable.ts#L87
 pub fn[E, R] transferable_add_all(
-  tranferables : Iterable,
+  tranferables : Array[Transferable],
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_transferable_add_all(@ffi.js(tranferables)))
+  @Effect.unsafe_from_js(
+    ffi_transferable_add_all(
+      FixedArray::from_array(tranferables.map(fn(x) { @ffi.js(x) })),
+    ),
+  )
 }
 
 ///|
@@ -118,7 +135,7 @@ pub fn[E, R] transferable_add_all(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workers/Transferable#getterAddAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workers/Transferable.ts#L105
 pub fn transferable_getter_add_all(f : TransferableF) -> Getter {
-  ffi_transferable_getter_add_all(@ffi.js(f)).cast()
+  ffi_transferable_getter_add_all(f)
 }
 
 ///|
@@ -129,9 +146,6 @@ pub fn transferable_getter_add_all(f : TransferableF) -> Getter {
 /// - **TS Signature**: `schema<S extends Top>(self: S, f: (_: S["Encoded"]) => Iterable<Transferable>): Transferable<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workers/Transferable#schema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workers/Transferable.ts#L140
-pub fn transferable_schema(
-  self_ : @Schema.Unknown,
-  f : TransferableF,
-) -> Transferable {
-  ffi_transferable_schema(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn[S] transferable_schema(self_ : S, f : TransferableF) -> Transferable {
+  ffi_transferable_schema(@ffi.js(self_), f)
 }

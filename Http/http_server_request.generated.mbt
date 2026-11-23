@@ -65,15 +65,17 @@ pub fn[E, R : HasHttpServerRequest] http_server_request() -> @Effect.Effect[
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L109
 pub fn[E, R] HttpServerRequest::upgrade_with(
   self : HttpServerRequest,
-  options? : HttpServerRequestUpgradeWithOptions,
+  headers? : @Effect.Duration,
 ) -> @Effect.Effect[@Socket.Socket, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_http_server_request_upgrade_with(
-      @ffi.js(self),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self,
+      ffi_opts_http_server_request_upgrade_with_options(
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -85,14 +87,39 @@ pub fn[E, R] HttpServerRequest::upgrade_with(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L126
 pub fn HttpServerRequest::modify(
   self : HttpServerRequest,
-  options? : HttpServerRequestModifyOptions,
+  url? : String,
+  headers? : Headers,
+  remote_address? : String?,
+  peer_address? : String?,
 ) -> HttpServerRequest {
   ffi_svc_http_server_request_modify(
-    @ffi.js(self),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    self,
+    ffi_opts_http_server_request_modify_options(
+      match url {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match remote_address {
+        Some(_ov) =>
+          match _ov {
+            Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
+            None => @ffi.ffi_option_none()
+          }
+        None => @ffi.ffi_undefined()
+      },
+      match peer_address {
+        Some(_ov) =>
+          match _ov {
+            Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
+            None => @ffi.ffi_option_none()
+          }
+        None => @ffi.ffi_undefined()
+      },
+    ),
   ).cast()
 }
 
@@ -102,7 +129,7 @@ pub fn HttpServerRequest::modify(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#HttpServerRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L89
 pub fn HttpServerRequest::to_string(self : HttpServerRequest) -> String {
-  ffi_svc_http_server_request_to_string(@ffi.js(self)).cast()
+  ffi_svc_http_server_request_to_string(self).cast()
 }
 
 ///|
@@ -111,18 +138,18 @@ pub fn HttpServerRequest::to_string(self : HttpServerRequest) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#HttpServerRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L89
 pub fn HttpServerRequest::to_json(self : HttpServerRequest) -> @Schema.Unknown {
-  ffi_svc_http_server_request_to_json(@ffi.js(self)).cast()
+  ffi_svc_http_server_request_to_json(self).cast()
 }
 
 ///|
-/// - **Upstream**: `effect/http/HttpServerRequest.HttpServerRequest.__@NodeInspectSymbol@281474976710704`
-/// - **TS Signature**: `__@NodeInspectSymbol@281474976710704(): unknown`
+/// - **Upstream**: `effect/http/HttpServerRequest.HttpServerRequest.__@NodeInspectSymbol@281474976710706`
+/// - **TS Signature**: `__@NodeInspectSymbol@281474976710706(): unknown`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#HttpServerRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L89
-pub fn HttpServerRequest::node_inspect_symbol_281474976710704(
+pub fn HttpServerRequest::node_inspect_symbol_281474976710706(
   self : HttpServerRequest,
 ) -> @Schema.Unknown {
-  ffi_svc_http_server_request_node_inspect_symbol_281474976710704(@ffi.js(self)).cast()
+  ffi_svc_http_server_request_node_inspect_symbol_281474976710706(self).cast()
 }
 
 ///|
@@ -193,8 +220,14 @@ pub fn[E, R : HasParsedSearchParams] parsed_search_params() -> @Effect.Effect[
 /// - **TS Signature**: `searchParamsFromURL(url: URL): ReadonlyRecord<string, string | string[]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#searchParamsFromURL
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L186
-pub fn server_request_search_params_from_url(url : String) -> ReadonlyRecord {
-  ffi_server_request_search_params_from_url(@ffi.js(url)).cast()
+pub fn server_request_search_params_from_url(
+  url : String,
+) -> Map[String, Array[String]] {
+  @ffi.ffi_record_to_map(ffi_server_request_search_params_from_url(url), fn(
+    _mv0,
+  ) {
+    _mv0.cast()
+  })
 }
 
 ///|
@@ -210,7 +243,7 @@ pub fn server_request_search_params_from_url(url : String) -> ReadonlyRecord {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#upgradeChannel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L215
 pub fn server_request_upgrade_channel() -> Channel {
-  ffi_server_request_upgrade_channel().cast()
+  ffi_server_request_upgrade_channel()
 }
 
 ///|
@@ -222,15 +255,22 @@ pub fn server_request_upgrade_channel() -> Channel {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L237
 pub fn[E, R] server_request_schema_cookies(
   schema : ConstraintCodec,
-  options? : ParseOptions,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> @Effect.Effect[@Schema.Unknown, E, R] {
   @Effect.unsafe_from_js(
     ffi_server_request_schema_cookies(
-      @ffi.js(schema),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      schema,
+      ffi_opts_http_server_request_options(
+        match disable_checks {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match report_input {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -244,15 +284,22 @@ pub fn[E, R] server_request_schema_cookies(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L252
 pub fn[E, R] server_request_schema_headers(
   schema : ConstraintCodec,
-  options? : ParseOptions,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> @Effect.Effect[@Schema.Unknown, E, R] {
   @Effect.unsafe_from_js(
     ffi_server_request_schema_headers(
-      @ffi.js(schema),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      schema,
+      ffi_opts_http_server_request_options_2(
+        match disable_checks {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match report_input {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -266,15 +313,22 @@ pub fn[E, R] server_request_schema_headers(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L267
 pub fn[E, R] server_request_schema_search_params(
   schema : ConstraintCodec,
-  options? : ParseOptions,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> @Effect.Effect[@Schema.Unknown, E, R] {
   @Effect.unsafe_from_js(
     ffi_server_request_schema_search_params(
-      @ffi.js(schema),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      schema,
+      ffi_opts_http_server_request_options_3(
+        match disable_checks {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match report_input {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -297,7 +351,7 @@ pub fn[E, R] server_request_schema_body_json(
 ) -> @Effect.Effect[@Schema.Unknown, E, R] {
   @Effect.unsafe_from_js(
     ffi_server_request_schema_body_json(
-      @ffi.js(schema),
+      schema,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -320,7 +374,8 @@ pub fn[E, R] server_request_schema_body_json(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L314
 pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] server_request_schema_body_form(
   schema : ConstraintCodec,
-  options? : ParseOptions,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> @Effect.Effect[@Schema.Unknown, E, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
@@ -330,11 +385,17 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] serv
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_server_request_schema_body_form(
-      @ffi.js(schema),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      schema,
+      ffi_opts_http_server_request_options_4(
+        match disable_checks {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match report_input {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -349,15 +410,22 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] serv
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L343
 pub fn[E, R] server_request_schema_body_url_params(
   schema : ConstraintCodec,
-  options? : ParseOptions,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> @Effect.Effect[@Schema.Unknown, E, R] {
   @Effect.unsafe_from_js(
     ffi_server_request_schema_body_url_params(
-      @ffi.js(schema),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      schema,
+      ffi_opts_http_server_request_options_5(
+        match disable_checks {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match report_input {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -377,7 +445,8 @@ pub fn[E, R] server_request_schema_body_url_params(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L368
 pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] server_request_schema_body_multipart(
   schema : ConstraintCodec,
-  options? : ParseOptions,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> @Effect.Effect[@Schema.Unknown, E, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
@@ -387,11 +456,17 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] serv
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_server_request_schema_body_multipart(
-      @ffi.js(schema),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      schema,
+      ffi_opts_http_server_request_options_6(
+        match disable_checks {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match report_input {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -414,12 +489,12 @@ pub fn server_request_schema_body_form_json(
   options? : HttpServerRequestOptions,
 ) -> HttpServerRequestSchemaBodyFormJsonOut {
   ffi_server_request_schema_body_form_json(
-    @ffi.js(schema),
+    schema,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -437,7 +512,7 @@ pub fn server_request_schema_body_form_json(
 pub fn server_request_from_client_request(
   request : HttpClientRequest,
 ) -> HttpServerRequest {
-  ffi_server_request_from_client_request(@ffi.js(request)).cast()
+  ffi_server_request_from_client_request(request)
 }
 
 ///|
@@ -453,7 +528,7 @@ pub fn server_request_from_client_request(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#fromWeb
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L463
 pub fn server_request_from_web(request : Request) -> HttpServerRequest {
-  ffi_server_request_from_web(@ffi.js(request)).cast()
+  ffi_server_request_from_web(request)
 }
 
 ///|
@@ -471,7 +546,7 @@ pub fn server_request_from_web(request : Request) -> HttpServerRequest {
 pub fn server_request_to_client_request(
   request : HttpServerRequest,
 ) -> HttpClientRequest {
-  ffi_server_request_to_client_request(@ffi.js(request)).cast()
+  ffi_server_request_to_client_request(request)
 }
 
 ///|
@@ -491,8 +566,8 @@ pub fn server_request_to_client_request(
 /// - **TS Signature**: `toURL(self: HttpServerRequest): Option<URL>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#toURL
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L1191
-pub fn server_request_to_url(self_ : HttpServerRequest) -> String? {
-  let _jo0 = ffi_server_request_to_url(@ffi.js(self_))
+pub fn HttpServerRequest::to_url(self_ : HttpServerRequest) -> String? {
+  let _jo0 = ffi_http_server_request_to_url(self_)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -513,12 +588,12 @@ pub fn server_request_to_url(self_ : HttpServerRequest) -> String? {
 /// - **TS Signature**: `toWebResult(self: HttpServerRequest, options?: { readonly signal?: AbortSignal | undefined; readonly context?: Context<never> | undefined; } | undefined): Result<Request, RequestError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#toWebResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L1215
-pub fn server_request_to_web_result(
+pub fn HttpServerRequest::to_web_result(
   self_ : HttpServerRequest,
   options? : HttpServerRequestOptions,
 ) -> Result[Request, RequestError] {
-  let _jr0 = ffi_server_request_to_web_result(
-    @ffi.js(self_),
+  let _jr0 = ffi_http_server_request_to_web_result(
+    self_,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -543,13 +618,13 @@ pub fn server_request_to_web_result(
 /// - **TS Signature**: `toWeb(self: HttpServerRequest, options?: { readonly signal?: AbortSignal | undefined; } | undefined): Effect<Request, RequestError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#toWeb
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L1265
-pub fn[E, R] server_request_to_web(
+pub fn[E, R] HttpServerRequest::to_web(
   self_ : HttpServerRequest,
   options? : HttpServerRequestOptions,
 ) -> @Effect.Effect[Request, E, R] {
   @Effect.unsafe_from_js(
-    ffi_server_request_to_web(
-      @ffi.js(self_),
+    ffi_http_server_request_to_web(
+      self_,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()

@@ -13,7 +13,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpTraceContext#toHeaders
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpTraceContext.ts#L44
 pub fn trace_context_to_headers(span : Span) -> Headers {
-  ffi_trace_context_to_headers(@ffi.js(span)).cast()
+  ffi_trace_context_to_headers(span)
 }
 
 ///|
@@ -29,7 +29,7 @@ pub fn trace_context_to_headers(span : Span) -> Headers {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpTraceContext#fromHeaders
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpTraceContext.ts#L67
 pub fn trace_context_from_headers(headers : Headers) -> ExternalSpan? {
-  let _jo0 = ffi_trace_context_from_headers(@ffi.js(headers))
+  let _jo0 = ffi_trace_context_from_headers(headers)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -50,7 +50,7 @@ pub fn trace_context_from_headers(headers : Headers) -> ExternalSpan? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpTraceContext#b3
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpTraceContext.ts#L91
 pub fn trace_context_b3(headers : Headers) -> ExternalSpan? {
-  let _jo0 = ffi_trace_context_b3(@ffi.js(headers))
+  let _jo0 = ffi_trace_context_b3(headers)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -71,7 +71,7 @@ pub fn trace_context_b3(headers : Headers) -> ExternalSpan? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpTraceContext#xb3
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpTraceContext.ts#L118
 pub fn trace_context_xb3(headers : Headers) -> ExternalSpan? {
-  let _jo0 = ffi_trace_context_xb3(@ffi.js(headers))
+  let _jo0 = ffi_trace_context_xb3(headers)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -92,7 +92,7 @@ pub fn trace_context_xb3(headers : Headers) -> ExternalSpan? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpTraceContext#w3c
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpTraceContext.ts#L152
 pub fn trace_context_w3c(headers : Headers) -> ExternalSpan? {
-  let _jo0 = ffi_trace_context_w3c(@ffi.js(headers))
+  let _jo0 = ffi_trace_context_w3c(headers)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {

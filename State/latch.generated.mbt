@@ -12,8 +12,6 @@
 ///
 /// The latch starts closed by default; pass `true` to create it open.
 ///
-/// **Example** (Creating a latch unsafely)
-///
 /// - **Upstream**: `effect/Latch.makeUnsafe`
 /// - **TS Signature**: `makeUnsafe(open?: boolean | undefined): Latch`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Latch#makeUnsafe
@@ -24,7 +22,7 @@ pub fn latch_make_unsafe(open_? : Bool) -> Latch {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -45,8 +43,8 @@ pub fn latch_make_unsafe(open_? : Bool) -> Latch {
 /// - **TS Signature**: `openUnsafe(self: Latch): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Latch#openUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Latch.ts#L245
-pub fn latch_open_unsafe(self_ : Latch) -> Bool {
-  ffi_latch_open_unsafe(@ffi.js(self_)).cast()
+pub fn Latch::open_unsafe(self_ : Latch) -> Bool {
+  ffi_latch_open_unsafe(self_)
 }
 
 ///|
@@ -67,8 +65,8 @@ pub fn latch_open_unsafe(self_ : Latch) -> Bool {
 /// - **TS Signature**: `release(self: Latch): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Latch#release
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Latch.ts#L267
-pub fn[E, R] latch_release(self_ : Latch) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_latch_release(@ffi.js(self_)))
+pub fn[E, R] Latch::release(self_ : Latch) -> @Effect.Effect[Bool, E, R] {
+  @Effect.unsafe_from_js(ffi_latch_release(self_))
 }
 
 ///|
@@ -89,6 +87,6 @@ pub fn[E, R] latch_release(self_ : Latch) -> @Effect.Effect[Bool, E, R] {
 /// - **TS Signature**: `closeUnsafe(self: Latch): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Latch#closeUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Latch.ts#L346
-pub fn latch_close_unsafe(self_ : Latch) -> Bool {
-  ffi_latch_close_unsafe(@ffi.js(self_)).cast()
+pub fn Latch::close_unsafe(self_ : Latch) -> Bool {
+  ffi_latch_close_unsafe(self_)
 }

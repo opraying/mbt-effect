@@ -13,18 +13,16 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpMethod#hasBody
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpMethod.ts#L69
 pub fn method_has_body(method_ : HttpMethod) -> Bool {
-  ffi_method_has_body(@ffi.js(method_)).cast()
+  ffi_method_has_body(method_)
 }
 
 ///|
 /// Checks whether a value is a `HttpMethod`.
-///
-/// **Example** (Checking HTTP method values)
 ///
 /// - **Upstream**: `effect/http/HttpMethod.isHttpMethod`
 /// - **TS Signature**: `isHttpMethod(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpMethod#isHttpMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpMethod.ts#L141
 pub fn method_is_http_method(u : @Schema.Unknown) -> Bool {
-  ffi_method_is_http_method(@ffi.js(u)).cast()
+  ffi_method_is_http_method(@ffi.js(u))
 }

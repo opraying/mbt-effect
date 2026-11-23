@@ -67,5 +67,5 @@ pub fn config_make(options? : CliConfigOptions) -> Service {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }

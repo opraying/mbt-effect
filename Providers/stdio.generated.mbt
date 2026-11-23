@@ -19,5 +19,5 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stdio#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stdio.ts#L134
 pub fn stdio_make(options : StdioOptions) -> Stdio {
-  ffi_stdio_make(@ffi.js(options)).cast()
+  ffi_stdio_make(options)
 }

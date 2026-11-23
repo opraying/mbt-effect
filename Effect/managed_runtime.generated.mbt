@@ -19,5 +19,5 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ManagedRuntime#isManagedRuntime
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ManagedRuntime.ts#L51
 pub fn managed_runtime_is_managed_runtime(input : ManagedRuntimeInput) -> Bool {
-  ffi_managed_runtime_is_managed_runtime(@ffi.js(input)).cast()
+  ffi_managed_runtime_is_managed_runtime(input)
 }

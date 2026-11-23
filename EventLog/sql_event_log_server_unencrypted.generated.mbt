@@ -18,16 +18,28 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/SqlEventLogServerUnencrypted#makeStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/SqlEventLogServerUnencrypted.ts#L57
 pub fn[E, R : @Effect.HasScope] sql_event_log_server_unencrypted_make_storage(
-  options? : StorageOptions,
+  entry_table_prefix? : String,
+  remote_id_table? : String,
+  insert_batch_size? : Int32,
 ) -> @Effect.Effect[SqlEventLogServerUnencryptedMakeStorageResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_sql_event_log_server_unencrypted_make_storage(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_sql_event_log_server_unencrypted_options(
+        match entry_table_prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match remote_id_table {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match insert_batch_size {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -40,14 +52,26 @@ pub fn[E, R : @Effect.HasScope] sql_event_log_server_unencrypted_make_storage(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/SqlEventLogServerUnencrypted#layerStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/SqlEventLogServerUnencrypted.ts#L581
 pub fn[E, RIn] sql_event_log_server_unencrypted_layer_storage(
-  options? : StorageOptions,
+  entry_table_prefix? : String,
+  remote_id_table? : String,
+  insert_batch_size? : Int32,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_sql_event_log_server_unencrypted_layer_storage(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_sql_event_log_server_unencrypted_options_2(
+        match entry_table_prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match remote_id_table {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match insert_batch_size {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

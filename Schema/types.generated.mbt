@@ -43,6 +43,11 @@ pub type CauseReason
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
+pub type Check
+
+///|
+/// - **Extension**: Generated opaque handle for `Schema`.
+#external
 pub type Chunk
 
 ///|
@@ -69,11 +74,6 @@ pub type ConstraintCodec
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
 pub type Constructor
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
-pub type CryptoKeyOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
@@ -108,11 +108,6 @@ pub type Document
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
-pub type Edge
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
 pub type Enum
 
 ///|
@@ -128,17 +123,7 @@ pub type ErrorInstance
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
-pub type ErrorOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
 pub type Exit
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
-pub type Fields
 
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
@@ -213,6 +198,11 @@ pub type Iso
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
+pub type Issue
+
+///|
+/// - **Extension**: Generated opaque handle for `Schema`.
+#external
 pub type JsonFromString
 
 ///|
@@ -234,11 +224,6 @@ pub type KeyAgreementPrivateKey
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
 pub type KeyAgreementPublicKey
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
-pub type Keys
 
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
@@ -328,11 +313,6 @@ pub type NewFields
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
-pub type Node
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
 pub type NonEmptyArray
 
 ///|
@@ -393,16 +373,6 @@ pub type Overrideable
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
-pub type ParseOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
-pub type Parts
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
 pub type Records
 
 ///|
@@ -414,11 +384,6 @@ pub type RedactedFromValue
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
 pub type RedactedSecret
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
-pub type Rest
 
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
@@ -464,11 +429,6 @@ pub type SchemaCatchEncodingOut
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
 pub type SchemaCatchEncodingWithContextOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
-pub type SchemaChecks
 
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
@@ -543,17 +503,17 @@ pub type SchemaDecodeUnknownResultOut
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
+pub type SchemaDefaultValue
+
+///|
+/// - **Extension**: Generated opaque handle for `Schema`.
+#external
 pub type SchemaDerive
 
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
 pub type SchemaDeriveOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
-pub type SchemaEffect
 
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
@@ -649,6 +609,11 @@ pub type SchemaField
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
 pub type SchemaFlipOut
+
+///|
+/// - **Extension**: Generated opaque handle for `Schema`.
+#external
+pub type SchemaFRetValue
 
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
@@ -758,12 +723,17 @@ pub type SchemaRefinement
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
-pub type SchemaRefineOut
+pub type SchemaRefinementArg
 
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
-pub type SchemaSelf
+pub type SchemaRefinementRet
+
+///|
+/// - **Extension**: Generated opaque handle for `Schema`.
+#external
+pub type SchemaRefineOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
@@ -903,11 +873,6 @@ pub type TemplateLiteralParser
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
-pub type To
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
 pub type ToCodecArrayFromSingle
 
 ///|
@@ -978,11 +943,6 @@ pub type UuidV7Insert
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
-pub type Value
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
 pub type VariantSchemaFieldsOut
 
 ///|
@@ -1009,8 +969,3 @@ pub type WithConstructorDefault
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
 pub type WithDecodingDefaultKey
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
-pub type XmlEncoderOptions

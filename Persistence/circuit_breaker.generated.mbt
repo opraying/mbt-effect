@@ -46,13 +46,15 @@ pub fn[E, R : @Effect.HasScope] circuit_breaker_make(
 /// - **TS Signature**: `failure(options?: { readonly retryAfter?: Input | undefined; } | undefined): Outcome`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/CircuitBreaker#failure
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/CircuitBreaker.ts#L839
-pub fn circuit_breaker_failure(options? : CircuitBreakerOptions) -> Outcome {
+pub fn circuit_breaker_failure(retry_after? : @Effect.Duration) -> Outcome {
   ffi_circuit_breaker_failure(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_circuit_breaker_options(
+      match retry_after {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -74,14 +76,26 @@ pub fn circuit_breaker_failure(options? : CircuitBreakerOptions) -> Outcome {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/CircuitBreaker#layerStoreRedis
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/CircuitBreaker.ts#L1327
 pub fn[E, RIn] circuit_breaker_layer_store_redis(
-  options? : CircuitBreakerOptions,
+  prefix? : String,
+  probe_lease? : @Effect.Duration,
+  idle_time_to_live? : @Effect.Duration,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_circuit_breaker_layer_store_redis(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_circuit_breaker_options_2(
+        match prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match probe_lease {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match idle_time_to_live {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

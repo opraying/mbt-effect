@@ -54,23 +54,25 @@ pub fn[E, R : HasPgConnection] pg_connection() -> @Effect.Effect[
 /// - **TS Signature**: `stream(sql: string, params?: readonly unknown[] | undefined): Stream<Row, SqlError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgConnection#PgConnection
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgConnection.ts#L136
-pub fn PgConnection::stream(
+pub fn[E, R] PgConnection::stream(
   self : PgConnection,
   sql : String,
-  params? : PgConnectionStreamParams,
-) -> SqlPgStream {
-  ffi_svc_pg_connection_stream(
-    @ffi.js(self),
-    @ffi.js(sql),
-    match params {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+  params? : Array[@Schema.Unknown],
+) -> @Stream.Stream[Row, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_pg_connection_stream(
+      self,
+      sql,
+      match params {
+        Some(_pv) =>
+          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
-///   /**
 /// Runs a query and returns rows keyed by column name. Pass `false` to skip
 /// the prepared statement cache.
 ///
@@ -90,15 +92,16 @@ pub fn PgConnection::stream(
 pub fn[E, R] PgConnection::query(
   self : PgConnection,
   sql : String,
-  params? : PgConnectionQueryParams,
+  params? : Array[@Schema.Unknown],
   prepare? : Bool,
 ) -> @Effect.Effect[SqlPgResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_pg_connection_query(
-      @ffi.js(self),
-      @ffi.js(sql),
+      self,
+      sql,
       match params {
-        Some(_pv) => @ffi.js(_pv)
+        Some(_pv) =>
+          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
         None => @ffi.ffi_undefined()
       },
       match prepare {
@@ -110,7 +113,6 @@ pub fn[E, R] PgConnection::query(
 }
 
 ///|
-///   /**
 /// Runs a query and returns positional rows. Pass `false` to skip the
 /// prepared statement cache. Interruption behaves as for `query`.
 ///
@@ -121,15 +123,16 @@ pub fn[E, R] PgConnection::query(
 pub fn[E, R] PgConnection::query_values(
   self : PgConnection,
   sql : String,
-  params? : PgConnectionQueryValuesParams,
+  params? : Array[@Schema.Unknown],
   prepare? : Bool,
 ) -> @Effect.Effect[PgConnectionQueryValuesResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_pg_connection_query_values(
-      @ffi.js(self),
-      @ffi.js(sql),
+      self,
+      sql,
       match params {
-        Some(_pv) => @ffi.js(_pv)
+        Some(_pv) =>
+          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
         None => @ffi.ffi_undefined()
       },
       match prepare {
@@ -141,7 +144,6 @@ pub fn[E, R] PgConnection::query_values(
 }
 
 ///|
-///   /**
 /// Registers a channel listener and returns its notification queue after
 /// PostgreSQL confirms `LISTEN`. The session stays pinned until the scope
 /// closes, when it runs `UNLISTEN` and shuts down the queue. A session that
@@ -160,9 +162,7 @@ pub fn[E, R : @Effect.HasScope] PgConnection::listen(
 ) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    ffi_svc_pg_connection_listen(@ffi.js(self), @ffi.js(channel)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_pg_connection_listen(self, channel))
 }
 
 ///|

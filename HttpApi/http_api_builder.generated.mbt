@@ -19,12 +19,7 @@ pub fn builder_handler(
   endpoint_identifier : EndpointIdentifier,
   f : HandlerWithIdentifier,
 ) -> HandlerWithIdentifier {
-  ffi_builder_handler(
-    @ffi.js(api),
-    @ffi.js(group_identifier),
-    @ffi.js(endpoint_identifier),
-    @ffi.js(f),
-  ).cast()
+  ffi_builder_handler(api, group_identifier, endpoint_identifier, f)
 }
 
 ///|
@@ -40,18 +35,21 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] builder_endpoint(
   group_identifier : GroupIdentifier,
   endpoint_identifier : EndpointIdentifier,
   handler : HandlerWithIdentifier,
-) -> @Effect.Effect[HttpApiEffect, E, R] {
+) -> @Effect.Effect[
+  @Effect.Effect[
+    HttpServerResponse,
+    @Effect.NoError,
+    HttpApiBuilderEndpointResult,
+  ],
+  E,
+  R,
+] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   let _cap_path : (R) -> @Effect.Provided[@Path.Path] = @Path.HasPath::path_cap
   ignore(_cap_path)
   @Effect.unsafe_from_js(
-    ffi_builder_endpoint(
-      @ffi.js(api),
-      @ffi.js(group_identifier),
-      @ffi.js(endpoint_identifier),
-      @ffi.js(handler),
-    ),
+    ffi_builder_endpoint(api, group_identifier, endpoint_identifier, handler),
   )
 }
 
@@ -63,10 +61,10 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] builder_endpoint(
 /// - **TS Signature**: `securityDecode<Security extends HttpApiSecurity>(self: Security): Effect<Type<Security>, never, HttpServerRequest | ParsedSearchParams>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiBuilder#securityDecode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiBuilder.ts#L568
-pub fn[E, R] builder_security_decode(
+pub fn[E, R] Security::security_decode(
   self_ : Security,
 ) -> @Effect.Effect[Type, E, R] {
-  @Effect.unsafe_from_js(ffi_builder_security_decode(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_security_security_decode(self_))
 }
 
 ///|
@@ -77,19 +75,56 @@ pub fn[E, R] builder_security_decode(
 /// - **TS Signature**: `securitySetCookie(self: ApiKey, value: string | Redacted<string>, options?: { readonly domain?: string | undefined; readonly expires?: Date | undefined; readonly maxAge?: Input | undefined; readonly path?: string | undefined; readonly priority?: "high" | "low" | "medium" | undefined; ... 4 more ...; readonly hostOnly?: boolean | undefined; } | undefined): Effect<void, never, HttpServerRequest>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiBuilder#securitySetCookie
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiBuilder.ts#L635
-pub fn[E, R] builder_security_set_cookie(
+pub fn[E, R] ApiKey::security_set_cookie(
   self_ : ApiKey,
   value : @Providers.Redacted[String],
-  options? : HttpApiBuilderOptions,
+  domain? : String,
+  expires? : @Data.Utc,
+  max_age? : @Effect.Duration,
+  path? : String,
+  http_only? : Bool,
+  secure? : Bool,
+  partitioned? : Bool,
+  host_only? : Bool,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_builder_security_set_cookie(
-      @ffi.js(self_),
+    ffi_api_key_security_set_cookie(
+      self_,
       @ffi.js(value),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_http_api_builder_options(
+        match domain {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match expires {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match max_age {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match path {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match http_only {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match secure {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match partitioned {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match host_only {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

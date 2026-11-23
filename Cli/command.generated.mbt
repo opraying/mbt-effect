@@ -13,7 +13,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#isCommand
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L552
 pub fn command_is_command(u : @Schema.Unknown) -> Bool {
-  ffi_command_is_command(@ffi.js(u)).cast()
+  ffi_command_is_command(@ffi.js(u))
 }
 
 ///|
@@ -25,18 +25,16 @@ pub fn command_is_command(u : @Schema.Unknown) -> Bool {
 /// added with `validate` stay in the result type. When this replaces a handler,
 /// the previous handler's errors stay in the type as well.
 ///
-/// **Example** (Adding command handlers)
-///
 /// - **Upstream**: `effect/cli/Command.withHandler`
 /// - **TS Signature**: `withHandler<Name extends string, A, XR, XE, R, E, ContextInput>(self: Command<Name, A, ContextInput, XE, XR>, handler: (value: A) => Effect<void, E, R>): Command<Name, A, ContextInput, E | XE, Exclude<R, "effect/cli/GlobalFlag/log-level">>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#withHandler
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L1024
-pub fn[E, R] command_with_handler(
+pub fn[A, E, R] CliCommand::with_handler(
   self_ : CliCommand,
-  handler : CommandHandler,
+  handler : (A) -> @Effect.Effect[Unit, E, R],
 ) -> @Effect.Effect[ContextInput, E, R] {
   @Effect.unsafe_from_js(
-    ffi_command_with_handler(@ffi.js(self_), @ffi.js(handler)),
+    ffi_cli_command_with_handler(self_, fn(_fx) { @ffi.js(handler(_fx.cast())) }),
   )
 }
 
@@ -58,11 +56,13 @@ pub fn[E, R] command_with_handler(
 /// - **TS Signature**: `validate<Name extends string, Input, ContextInput, E, R, E2>(self: Command<Name, Input, ContextInput, E, R>, f: (input: Input) => Effect<void, E2, Environment>): Command<Name, Input, ContextInput, E | Exclude<E2, CliError>, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#validate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L1305
-pub fn[E, R] command_validate(
+pub fn[U, E, R] CliCommand::validate(
   self_ : CliCommand,
-  f : CommandF,
+  f : (U) -> @Effect.Effect[Unit, @Schema.Unknown, Environment],
 ) -> @Effect.Effect[ContextInput, E, R] {
-  @Effect.unsafe_from_js(ffi_command_validate(@ffi.js(self_), @ffi.js(f)))
+  @Effect.unsafe_from_js(
+    ffi_cli_command_validate(self_, fn(_fx) { @ffi.js(f(_fx.cast())) }),
+  )
 }
 
 ///|
@@ -80,13 +80,11 @@ pub fn[E, R] command_validate(
 /// - **TS Signature**: `withSharedFlags<Name extends string, Input, E, R, ContextInput, SharedFlags extends FlagConfig>(self: Command<Name, Input, ContextInput, E, R>, sharedFlags: SharedFlags): Command<Name, Simplify<...>, Simplify<...>, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#withSharedFlags
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L1987
-pub fn[E, R] command_with_shared_flags(
+pub fn[E, R] CliCommand::with_shared_flags(
   self_ : CliCommand,
   shared_flags : SharedFlags,
 ) -> @Effect.Effect[Simplify, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_command_with_shared_flags(@ffi.js(self_), @ffi.js(shared_flags)),
-  )
+  @Effect.unsafe_from_js(ffi_cli_command_with_shared_flags(self_, shared_flags))
 }
 
 ///|
@@ -100,13 +98,11 @@ pub fn[E, R] command_with_shared_flags(
 /// - **TS Signature**: `withGlobalFlags<Name extends string, Input, E, R, ContextInput, GlobalFlags extends readonly GlobalFlag<any>[]>(self: Command<Name, Input, ContextInput, E, R>, globalFlags: GlobalFlags): Command<Name, Input, ContextInput, E, Exclude<R, ExtractGlobalFlagContext<GlobalFlags>>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#withGlobalFlags
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L2112
-pub fn[E, R] command_with_global_flags(
+pub fn[E, R] CliCommand::with_global_flags(
   self_ : CliCommand,
   global_flags : GlobalFlags,
 ) -> @Effect.Effect[ContextInput, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_command_with_global_flags(@ffi.js(self_), @ffi.js(global_flags)),
-  )
+  @Effect.unsafe_from_js(ffi_cli_command_with_global_flags(self_, global_flags))
 }
 
 ///|
@@ -122,15 +118,12 @@ pub fn[E, R] command_with_global_flags(
 /// - **TS Signature**: `withShortDescription<Name extends string, Input, E, R, ContextInput>(self: Command<Name, Input, ContextInput, E, R>, shortDescription: string): Command<Name, Input, ContextInput, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#withShortDescription
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L2359
-pub fn[E, R] command_with_short_description(
+pub fn[E, R] CliCommand::with_short_description(
   self_ : CliCommand,
   short_description : String,
 ) -> @Effect.Effect[ContextInput, E, R] {
   @Effect.unsafe_from_js(
-    ffi_command_with_short_description(
-      @ffi.js(self_),
-      @ffi.js(short_description),
-    ),
+    ffi_cli_command_with_short_description(self_, short_description),
   )
 }
 
@@ -146,13 +139,11 @@ pub fn[E, R] command_with_short_description(
 /// - **TS Signature**: `withAlias<Name extends string, Input, E, R, ContextInput>(self: Command<Name, Input, ContextInput, E, R>, alias: string): Command<Name, Input, ContextInput, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#withAlias
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L2407
-pub fn[E, R] command_with_alias(
+pub fn[E, R] CliCommand::with_alias(
   self_ : CliCommand,
   alias_ : String,
 ) -> @Effect.Effect[ContextInput, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_command_with_alias(@ffi.js(self_), @ffi.js(alias_)),
-  )
+  @Effect.unsafe_from_js(ffi_cli_command_with_alias(self_, alias_))
 }
 
 ///|
@@ -164,16 +155,14 @@ pub fn[E, R] command_with_alias(
 /// Use when experimental or internal subcommands should be accepted but not advertised on
 /// the public CLI surface.
 ///
-/// **Example** (Unlisting a subcommand)
-///
 /// - **Upstream**: `effect/cli/Command.unlisted`
 /// - **TS Signature**: `unlisted<Name extends string, Input, E, R, ContextInput>(self: Command<Name, Input, ContextInput, E, R>): Command<Name, Input, ContextInput, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#unlisted
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L2472
-pub fn[E, R] command_unlisted(
+pub fn[E, R] CliCommand::unlisted(
   self_ : CliCommand,
 ) -> @Effect.Effect[ContextInput, E, R] {
-  @Effect.unsafe_from_js(ffi_command_unlisted(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_cli_command_unlisted(self_))
 }
 
 ///|
@@ -193,14 +182,12 @@ pub fn[E, R] command_unlisted(
 /// - **TS Signature**: `annotate<Name extends string, Input, E, R, ContextInput, I, S>(self: Command<Name, Input, ContextInput, E, R>, service: Key<I, S>, value: NoInfer<S>): Command<Name, Input, ContextInput, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#annotate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L2500
-pub fn[E, R] command_annotate(
+pub fn[E, R] CliCommand::annotate(
   self_ : CliCommand,
   service : Key,
   value : NoInfer,
 ) -> @Effect.Effect[ContextInput, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_command_annotate(@ffi.js(self_), @ffi.js(service), @ffi.js(value)),
-  )
+  @Effect.unsafe_from_js(ffi_cli_command_annotate(self_, service, value))
 }
 
 ///|
@@ -220,13 +207,11 @@ pub fn[E, R] command_annotate(
 /// - **TS Signature**: `annotateMerge<Name extends string, Input, E, R, ContextInput, I>(self: Command<Name, Input, ContextInput, E, R>, annotations: Context<I>): Command<Name, Input, ContextInput, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#annotateMerge
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L2588
-pub fn[E, R] command_annotate_merge(
+pub fn[E, R] CliCommand::annotate_merge(
   self_ : CliCommand,
   annotations : Context,
 ) -> @Effect.Effect[ContextInput, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_command_annotate_merge(@ffi.js(self_), @ffi.js(annotations)),
-  )
+  @Effect.unsafe_from_js(ffi_cli_command_annotate_merge(self_, annotations))
 }
 
 ///|
@@ -241,44 +226,40 @@ pub fn[E, R] command_annotate_merge(
 /// they stay correct wherever the command is mounted. The `examples` field
 /// resolves the function with the command's own name as the path.
 ///
-/// **Example** (Adding usage examples)
-///
 /// - **Upstream**: `effect/cli/Command.withExamples`
 /// - **TS Signature**: `withExamples<Name extends string, Input, E, R, ContextInput>(self: Command<Name, Input, ContextInput, E, R>, examples: readonly Example[] | ((context: { readonly commandPath: readonly string[]; }) => readonly Example[])): Command<Name, Input, ContextInput, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#withExamples
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L2697
-pub fn[E, R] command_with_examples(
+pub fn[E, R] CliCommand::with_examples(
   self_ : CliCommand,
   examples : CommandExamples,
 ) -> @Effect.Effect[ContextInput, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_command_with_examples(@ffi.js(self_), @ffi.js(examples)),
-  )
+  @Effect.unsafe_from_js(ffi_cli_command_with_examples(self_, examples))
 }
 
 ///|
 /// Provides the handler of a command with the services produced by a layer
 /// that optionally depends on the command-line input to be created.
 ///
-/// **Example** (Providing command services)
-///
 /// - **Upstream**: `effect/cli/Command.provide`
 /// - **TS Signature**: `provide<Name extends string, Input, E, R, ContextInput, LA, LE, LR>(self: Command<Name, Input, ContextInput, E, R>, layer: Layer<LA, LE, LR> | ((input: Input) => Layer<LA, LE, LR>), options?: { readonly local?: boolean | undefined; } | undefined): Command<Name, Input, ContextInput, E | LE, LR | Exclude<R, LA>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#provide
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L2891
-pub fn[E, R] command_provide(
+pub fn[E, R] CliCommand::provide(
   self_ : CliCommand,
   layer : CommandLayer,
-  options? : CommandOptions,
+  local_? : Bool,
 ) -> @Effect.Effect[ContextInput, E, R] {
   @Effect.unsafe_from_js(
-    ffi_command_provide(
-      @ffi.js(self_),
-      @ffi.js(layer),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+    ffi_cli_command_provide(
+      self_,
+      layer,
+      ffi_opts_command_options(
+        match local_ {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -296,17 +277,13 @@ pub fn[E, R] command_provide(
 /// - **TS Signature**: `provideSync<Name extends string, Input, E, R, ContextInput, I, S>(self: Command<Name, Input, ContextInput, E, R>, service: Key<I, S>, implementation: S | ((input: Input) => S)): Command<Name, Input, ContextInput, E, Exclude<R, I>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#provideSync
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L3056
-pub fn[E, R] command_provide_sync(
+pub fn[E, R] CliCommand::provide_sync(
   self_ : CliCommand,
   service : Key,
   implementation : CommandImplementation,
 ) -> @Effect.Effect[ContextInput, E, R] {
   @Effect.unsafe_from_js(
-    ffi_command_provide_sync(
-      @ffi.js(self_),
-      @ffi.js(service),
-      @ffi.js(implementation),
-    ),
+    ffi_cli_command_provide_sync(self_, service, implementation),
   )
 }
 
@@ -323,18 +300,12 @@ pub fn[E, R] command_provide_sync(
 /// - **TS Signature**: `provideEffect<Name extends string, Input, E, R, ContextInput, I, S, R2, E2>(self: Command<Name, Input, ContextInput, E, R>, service: Key<I, S>, effect: Effect<S, E2, R2> | ((input: Input) => Effect<S, E2, R2>)): Command<Name, Input, ContextInput, E | E2, R2 | Exclude<R, I>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#provideEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L3120
-pub fn[E, R] command_provide_effect(
+pub fn[E, R] CliCommand::provide_effect(
   self_ : CliCommand,
   service : Key,
   effect : CommandEffect,
 ) -> @Effect.Effect[ContextInput, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_command_provide_effect(
-      @ffi.js(self_),
-      @ffi.js(service),
-      @ffi.js(effect),
-    ),
-  )
+  @Effect.unsafe_from_js(ffi_cli_command_provide_effect(self_, service, effect))
 }
 
 ///|
@@ -345,13 +316,11 @@ pub fn[E, R] command_provide_effect(
 /// - **TS Signature**: `provideEffectDiscard<Name extends string, Input, E, R, ContextInput, _, E2, R2>(self: Command<Name, Input, ContextInput, E, R>, effect: Effect<_, E2, R2> | ((input: Input) => Effect<_, E2, R2>)): Command<Name, Input, ContextInput, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#provideEffectDiscard
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L3185
-pub fn[E, R] command_provide_effect_discard(
+pub fn[E, R] CliCommand::provide_effect_discard(
   self_ : CliCommand,
   effect : CommandEffect,
 ) -> @Effect.Effect[ContextInput, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_command_provide_effect_discard(@ffi.js(self_), @ffi.js(effect)),
-  )
+  @Effect.unsafe_from_js(ffi_cli_command_provide_effect_discard(self_, effect))
 }
 
 ///|
@@ -362,23 +331,24 @@ pub fn[E, R] command_provide_effect_discard(
 /// The returned arguments include the command name and can be inspected,
 /// modified, or passed to another command runner by the caller.
 ///
-/// **Example** (Constructing command arguments)
-///
 /// - **Upstream**: `effect/cli/Command.wizard`
 /// - **TS Signature**: `wizard<Name extends string, Input, E, R, ContextInput>(command: Command<Name, Input, ContextInput, E, R>, options?: { readonly prefix?: readonly string[] | undefined; } | undefined): Effect<string[], QuitError | CliError, Environment>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#wizard
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L3271
 pub fn[E, R] command_wizard(
   command : CliCommand,
-  options? : CommandOptions,
-) -> @Effect.Effect[CommandWizardResult, E, R] {
+  prefix? : Array[String],
+) -> @Effect.Effect[Array[String], E, R] {
   @Effect.unsafe_from_js(
     ffi_command_wizard(
-      @ffi.js(command),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      command,
+      ffi_opts_command_options_2(
+        match prefix {
+          Some(_ov) =>
+            @ffi.js(FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })))
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -407,7 +377,7 @@ pub fn[E, R] command_run(
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_command_run(
-      @ffi.js(command),
+      command,
       match config {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()

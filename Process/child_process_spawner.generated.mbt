@@ -9,5 +9,5 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/process/ChildProcessSpawner#ProcessId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/ChildProcessSpawner.ts#L50
 pub fn child_process_spawner_process_id(unbranded : Int32) -> ProcessId {
-  ffi_child_process_spawner_process_id(@ffi.js(unbranded)).cast()
+  ffi_child_process_spawner_process_id(unbranded)
 }

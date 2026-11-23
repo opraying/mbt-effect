@@ -7,8 +7,8 @@
 /// - **TS Signature**: `fields<A extends Struct<any>>(self: A): A["~effect/schema/VariantSchema"]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#fields
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts#L195
-pub fn model_fields(self_ : Unknown) -> ModelFieldsOut {
-  ffi_model_fields(@ffi.js(self_)).cast()
+pub fn[A] model_fields(self_ : A) -> ModelFieldsOut {
+  ffi_model_fields(@ffi.js(self_))
 }
 
 ///|
@@ -19,8 +19,8 @@ pub fn model_fields(self_ : Unknown) -> ModelFieldsOut {
 /// - **TS Signature**: `Override<A>(value: A): A & Brand<"Override">`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#Override
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts#L206
-pub fn model_override_(value : Unknown) -> ModelOverrideOut {
-  ffi_model_override_(@ffi.js(value)).cast()
+pub fn[A] model_override_(value : A) -> ModelOverrideOut {
+  ffi_model_override_(@ffi.js(value))
 }
 
 ///|
@@ -38,8 +38,8 @@ pub fn model_override_(value : Unknown) -> ModelOverrideOut {
 /// - **TS Signature**: `GeneratedByDb<S extends Top>(schema: S): GeneratedByDb<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#GeneratedByDb
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts#L224
-pub fn model_generated_by_db(schema : Unknown) -> GeneratedByDb {
-  ffi_model_generated_by_db(@ffi.js(schema)).cast()
+pub fn[S] model_generated_by_db(schema : S) -> GeneratedByDb {
+  ffi_model_generated_by_db(@ffi.js(schema))
 }
 
 ///|
@@ -51,8 +51,8 @@ pub fn model_generated_by_db(schema : Unknown) -> GeneratedByDb {
 /// - **TS Signature**: `GeneratedByApp<S extends Top>(schema: S): GeneratedByApp<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#GeneratedByApp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts#L264
-pub fn model_generated_by_app(schema : Unknown) -> GeneratedByApp {
-  ffi_model_generated_by_app(@ffi.js(schema)).cast()
+pub fn[S] model_generated_by_app(schema : S) -> GeneratedByApp {
+  ffi_model_generated_by_app(@ffi.js(schema))
 }
 
 ///|
@@ -63,8 +63,8 @@ pub fn model_generated_by_app(schema : Unknown) -> GeneratedByApp {
 /// - **TS Signature**: `Sensitive<S extends Top>(schema: S): Sensitive<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#Sensitive
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts#L298
-pub fn model_sensitive(schema : Unknown) -> Sensitive {
-  ffi_model_sensitive(@ffi.js(schema)).cast()
+pub fn[S] model_sensitive(schema : S) -> Sensitive {
+  ffi_model_sensitive(@ffi.js(schema))
 }
 
 ///|
@@ -75,8 +75,8 @@ pub fn model_sensitive(schema : Unknown) -> Sensitive {
 /// - **TS Signature**: `optionalOption<S extends Constraint>(schema: S): optionalOption<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#optionalOption
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts#L329
-pub fn model_optional_option(schema : Unknown) -> OptionalOption {
-  ffi_model_optional_option(@ffi.js(schema)).cast()
+pub fn[S] model_optional_option(schema : S) -> OptionalOption {
+  ffi_model_optional_option(@ffi.js(schema))
 }
 
 ///|
@@ -91,8 +91,8 @@ pub fn model_optional_option(schema : Unknown) -> OptionalOption {
 /// - **TS Signature**: `FieldOption<Field extends Field<any> | Top>(self: Field): Field extends Top ? FieldOption<Field> : Field extends Field<infer S extends Config> ? Field<{ readonly [K in keyof S]: S[K] extends Top ? ... : never; }> : never`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#FieldOption
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts#L364
-pub fn model_field_option(self_ : SchemaField) -> ModelFieldOptionOut {
-  ffi_model_field_option(@ffi.js(self_)).cast()
+pub fn[T] model_field_option(self_ : T) -> ModelFieldOptionOut {
+  ffi_model_field_option(@ffi.js(self_))
 }
 
 ///|
@@ -103,8 +103,8 @@ pub fn model_field_option(self_ : SchemaField) -> ModelFieldOptionOut {
 /// - **TS Signature**: `JsonFromString<S extends Top>(schema: S): JsonFromString<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#JsonFromString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts#L737
-pub fn model_json_from_string(schema : Unknown) -> JsonFromString {
-  ffi_model_json_from_string(@ffi.js(schema)).cast()
+pub fn[S] model_json_from_string(schema : S) -> JsonFromString {
+  ffi_model_json_from_string(@ffi.js(schema))
 }
 
 ///|
@@ -116,7 +116,7 @@ pub fn model_json_from_string(schema : Unknown) -> JsonFromString {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#UuidV4BytesInsert
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts#L781
 pub fn model_uuid_v4_bytes_insert(schema : Brand) -> UuidV4BytesInsert {
-  ffi_model_uuid_v4_bytes_insert(@ffi.js(schema)).cast()
+  ffi_model_uuid_v4_bytes_insert(schema)
 }
 
 ///|
@@ -130,7 +130,7 @@ pub fn model_uuid_v4_bytes_insert(schema : Brand) -> UuidV4BytesInsert {
 pub fn model_uuid_v4_bytes_with_generate(
   schema : Brand,
 ) -> WithConstructorDefault {
-  ffi_model_uuid_v4_bytes_with_generate(@ffi.js(schema)).cast()
+  ffi_model_uuid_v4_bytes_with_generate(schema)
 }
 
 ///|
@@ -142,7 +142,7 @@ pub fn model_uuid_v4_bytes_with_generate(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#UuidV4Insert
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts#L843
 pub fn model_uuid_v4_insert(schema : Brand) -> UuidV4Insert {
-  ffi_model_uuid_v4_insert(@ffi.js(schema)).cast()
+  ffi_model_uuid_v4_insert(schema)
 }
 
 ///|
@@ -153,7 +153,7 @@ pub fn model_uuid_v4_insert(schema : Brand) -> UuidV4Insert {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#UuidV4WithGenerate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts#L859
 pub fn model_uuid_v4_with_generate(schema : Brand) -> WithConstructorDefault {
-  ffi_model_uuid_v4_with_generate(@ffi.js(schema)).cast()
+  ffi_model_uuid_v4_with_generate(schema)
 }
 
 ///|
@@ -165,7 +165,7 @@ pub fn model_uuid_v4_with_generate(schema : Brand) -> WithConstructorDefault {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#UuidV7Insert
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts#L889
 pub fn model_uuid_v7_insert(schema : Brand) -> UuidV7Insert {
-  ffi_model_uuid_v7_insert(@ffi.js(schema)).cast()
+  ffi_model_uuid_v7_insert(schema)
 }
 
 ///|
@@ -187,7 +187,7 @@ pub fn model_uuid_v7_insert(schema : Brand) -> UuidV7Insert {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#UuidV7WithGenerate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts#L919
 pub fn model_uuid_v7_with_generate(schema : Brand) -> WithConstructorDefault {
-  ffi_model_uuid_v7_with_generate(@ffi.js(schema)).cast()
+  ffi_model_uuid_v7_with_generate(schema)
 }
 
 ///|
@@ -198,7 +198,7 @@ pub fn model_uuid_v7_with_generate(schema : Brand) -> WithConstructorDefault {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#Class
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts
 pub fn model_class_(identifier : String) -> ModelClassOut {
-  ffi_model_class_(@ffi.js(identifier)).cast()
+  ffi_model_class_(identifier)
 }
 
 ///|
@@ -208,8 +208,8 @@ pub fn model_class_(identifier : String) -> ModelClassOut {
 /// - **TS Signature**: `extract<V extends "insert" | "json" | "jsonCreate" | "jsonUpdate" | "select" | "update", A extends Struct<any>>(self: A, variant: V): Extract<V, A, V extends "select" ? true : false>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#extract
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts
-pub fn model_extract(self_ : Unknown, variant : Unknown) -> ModelExtractOut {
-  ffi_model_extract(@ffi.js(self_), @ffi.js(variant)).cast()
+pub fn[A, V] model_extract(self_ : A, variant : V) -> ModelExtractOut {
+  ffi_model_extract(@ffi.js(self_), @ffi.js(variant))
 }
 
 ///|
@@ -219,8 +219,8 @@ pub fn model_extract(self_ : Unknown, variant : Unknown) -> ModelExtractOut {
 /// - **TS Signature**: `fieldEvolve<Self extends Field<any> | Top, Mapping extends Self extends Field<infer S extends Config> ? { readonly [K in keyof S]?: ((variant: S[K]) => Top) | undefined; } : { readonly insert?: ((variant: Self) => Top) | undefined; ... 4 more ...; readonly update?: ... | undefined; }>(self: Self, f: Mapping): Field<Self extends Field<infer S extends Config> ? { readonly [K in keyof S]: K extends keyof Mapping ? Mapping[K] extends (arg: any) => any ? ReturnType<...> : S[K] : S[K]; } : ...>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#fieldEvolve
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts
-pub fn model_field_evolve(self_ : SchemaSelf, f : Mapping) -> SchemaField {
-  ffi_model_field_evolve(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn[T] model_field_evolve(self_ : T, f : Mapping) -> SchemaField {
+  ffi_model_field_evolve(@ffi.js(self_), f)
 }
 
 ///|
@@ -230,8 +230,8 @@ pub fn model_field_evolve(self_ : SchemaSelf, f : Mapping) -> SchemaField {
 /// - **TS Signature**: `FieldExcept<Keys extends readonly ("insert" | "json" | "jsonCreate" | "jsonUpdate" | "select" | "update")[]>(keys: Keys): <S extends Schema.Top>(schema: S) => Field<{ readonly [K in Exclude<...> | Exclude<...> | Exclude<...> | Exclude<...> | Exclude<...> | Exclude<...>]: S; }>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#FieldExcept
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts
-pub fn model_field_except(keys : Keys) -> ModelFieldExceptOut {
-  ffi_model_field_except(@ffi.js(keys)).cast()
+pub fn[T] model_field_except(keys : T) -> ModelFieldExceptOut {
+  ffi_model_field_except(@ffi.js(keys))
 }
 
 ///|
@@ -241,8 +241,8 @@ pub fn model_field_except(keys : Keys) -> ModelFieldExceptOut {
 /// - **TS Signature**: `FieldOnly<Keys extends readonly ("insert" | "json" | "jsonCreate" | "jsonUpdate" | "select" | "update")[]>(keys: Keys): <S extends Schema.Top>(schema: S) => Field<{ readonly [K in Keys[number]]: S; }>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#FieldOnly
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts
-pub fn model_field_only(keys : Keys) -> ModelFieldOnlyOut {
-  ffi_model_field_only(@ffi.js(keys)).cast()
+pub fn[T] model_field_only(keys : T) -> ModelFieldOnlyOut {
+  ffi_model_field_only(@ffi.js(keys))
 }
 
 ///|
@@ -253,7 +253,7 @@ pub fn model_field_only(keys : Keys) -> ModelFieldOnlyOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#Struct
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts
 pub fn model_struct_(fields : ModelFields) -> Struct {
-  ffi_model_struct_(@ffi.js(fields)).cast()
+  ffi_model_struct_(fields)
 }
 
 ///|
@@ -264,5 +264,5 @@ pub fn model_struct_(fields : ModelFields) -> Struct {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#Union
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts
 pub fn model_union(members : Members) -> Union {
-  ffi_model_union(@ffi.js(members)).cast()
+  ffi_model_union(members)
 }

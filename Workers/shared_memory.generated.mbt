@@ -13,7 +13,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workers/SharedMemory#isAvailable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workers/SharedMemory.ts#L158
 pub fn shared_memory_is_available() -> Bool {
-  ffi_shared_memory_is_available().cast()
+  ffi_shared_memory_is_available()
 }
 
 ///|
@@ -24,7 +24,7 @@ pub fn shared_memory_is_available() -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workers/SharedMemory#isShared
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workers/SharedMemory.ts#L168
 pub fn shared_memory_is_shared(view_ : ArrayBufferView) -> Bool {
-  ffi_shared_memory_is_shared(@ffi.js(view_)).cast()
+  ffi_shared_memory_is_shared(view_)
 }
 
 ///|
@@ -34,17 +34,12 @@ pub fn shared_memory_is_shared(view_ : ArrayBufferView) -> Bool {
 ///
 /// Throws {@link SharedMemoryError} when shared memory is unavailable.
 ///
-/// **Example** (Copying existing values into shared memory)
-///
 /// - **Upstream**: `effect/workers/SharedMemory.make`
 /// - **TS Signature**: `make<C extends TypedArrayConstructor>(constructor: C, length: number): Shared<InstanceType<C>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workers/SharedMemory#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workers/SharedMemory.ts#L194
-pub fn shared_memory_make(
-  constructor_ : @Schema.Unknown,
-  length : Int32,
-) -> Shared {
-  ffi_shared_memory_make(@ffi.js(constructor_), @ffi.js(length)).cast()
+pub fn[C] shared_memory_make(constructor_ : C, length : Int32) -> Shared {
+  ffi_shared_memory_make(@ffi.js(constructor_), length)
 }
 
 ///|
@@ -60,6 +55,6 @@ pub fn shared_memory_make(
 /// - **TS Signature**: `schema<C extends TypedArrayConstructor>(constructor: C): declare<Shared<InstanceType<C>>, Shared<InstanceType<C>>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workers/SharedMemory#schema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workers/SharedMemory.ts#L221
-pub fn shared_memory_schema(constructor_ : @Schema.Unknown) -> Declare {
-  ffi_shared_memory_schema(@ffi.js(constructor_)).cast()
+pub fn[C] shared_memory_schema(constructor_ : C) -> Declare {
+  ffi_shared_memory_schema(@ffi.js(constructor_))
 }

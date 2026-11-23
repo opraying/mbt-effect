@@ -61,17 +61,24 @@ pub fn[E, R] ChatTest::click(
   self : ChatTest,
   message_id : String,
   id : String,
-  options? : ChatTestClickOptions,
+  user_id? : String,
+  option? : String,
 ) -> @Effect.Effect[ChatTestClickResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_chat_test_click(
-      @ffi.js(self),
-      @ffi.js(message_id),
-      @ffi.js(id),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self,
+      message_id,
+      id,
+      ffi_opts_chat_test_click_options(
+        match user_id {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match option {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -86,21 +93,23 @@ pub fn[E, R] ChatTest::submit(
   from : ChatTestSubmitFrom,
   opened? : ChatTestSubmitOpened,
   values : ChatTestSubmitValues,
-  options? : ChatTestSubmitOptions,
+  user_id? : String,
 ) -> @Effect.Effect[ChatTestSubmitResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_chat_test_submit(
-      @ffi.js(self),
-      @ffi.js(from),
+      self,
+      from,
       match opened {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
-      @ffi.js(values),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      values,
+      ffi_opts_chat_test_submit_options(
+        match user_id {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -114,17 +123,24 @@ pub fn[E, R] ChatTest::command(
   self : ChatTest,
   thread : ChatTestCommandThread,
   id : String,
-  options? : ChatTestCommandOptions,
+  text? : String,
+  user_id? : String,
 ) -> @Effect.Effect[ChatTestCommandResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_chat_test_command(
-      @ffi.js(self),
-      @ffi.js(thread),
-      @ffi.js(id),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self,
+      thread,
+      id,
+      ffi_opts_chat_test_command_options(
+        match text {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match user_id {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -140,7 +156,7 @@ pub fn[E, R] ChatTest::make_thread(
 ) -> @Effect.Effect[ChatTestMakeThreadResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_chat_test_make_thread(
-      @ffi.js(self),
+      self,
       match kind {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -161,8 +177,8 @@ pub fn[E, R] ChatTest::user_posts(
 ) -> @Effect.Effect[ChatTestUserPostsResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_chat_test_user_posts(
-      @ffi.js(self),
-      @ffi.js(thread),
+      self,
+      thread,
       match message {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -180,9 +196,7 @@ pub fn[E, R] ChatTest::deliver(
   self : ChatTest,
   event : ChatTestDeliverEvent,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_chat_test_deliver(@ffi.js(self), @ffi.js(event)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_chat_test_deliver(self, event))
 }
 
 ///|
@@ -193,10 +207,8 @@ pub fn[E, R] ChatTest::deliver(
 pub fn[E, R] ChatTest::messages(
   self : ChatTest,
   thread : ChatTestMessagesThread,
-) -> @Effect.Effect[ChatTestMessagesResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_chat_test_messages(@ffi.js(self), @ffi.js(thread)),
-  )
+) -> @Effect.Effect[Array[ChatTestMessagesResultItem], E, R] {
+  @Effect.unsafe_from_js(ffi_svc_chat_test_messages(self, thread))
 }
 
 ///|
@@ -208,17 +220,24 @@ pub fn[E, R] ChatTest::fail_next(
   self : ChatTest,
   op : String,
   reason : ChatErrorReason,
-  options? : ChatTestFailNextOptions,
+  times? : Int32,
+  landed? : Bool,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_chat_test_fail_next(
-      @ffi.js(self),
-      @ffi.js(op),
-      @ffi.js(reason),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self,
+      op,
+      reason,
+      ffi_opts_chat_test_fail_next_options(
+        match times {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match landed {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -230,15 +249,17 @@ pub fn[E, R] ChatTest::fail_next(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L168
 pub fn[E, R] ChatTest::refuse_files(
   self : ChatTest,
-  options? : ChatTestRefuseFilesOptions,
+  times? : Int32,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_chat_test_refuse_files(
-      @ffi.js(self),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self,
+      ffi_opts_chat_test_refuse_files_options(
+        match times {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -252,9 +273,7 @@ pub fn[E, R] ChatTest::click_stop(
   self : ChatTest,
   message_id : String,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_chat_test_click_stop(@ffi.js(self), @ffi.js(message_id)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_chat_test_click_stop(self, message_id))
 }
 
 ///|
@@ -266,9 +285,7 @@ pub fn[E, R] ChatTest::close_stream(
   self : ChatTest,
   message_id : String,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_chat_test_close_stream(@ffi.js(self), @ffi.js(message_id)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_chat_test_close_stream(self, message_id))
 }
 
 ///|
@@ -280,9 +297,7 @@ pub fn[E, R] ChatTest::interact(
   self : ChatTest,
   event : ChatTestInteractEvent,
 ) -> @Effect.Effect[ChatTestInteractResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_chat_test_interact(@ffi.js(self), @ffi.js(event)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_chat_test_interact(self, event))
 }
 
 ///|
@@ -304,14 +319,32 @@ pub fn[E, R] ChatTest::interact(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatTest#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L1024
 pub fn[E, RIn] test_layer(
-  options? : ChatTestOptions,
+  platform? : String,
+  self_id? : String,
+  capabilities? : Array[String],
+  interaction_deadline? : @Effect.Duration,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_test_layer(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_chat_test_options(
+        match platform {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match self_id {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match capabilities {
+          Some(_ov) =>
+            @ffi.js(FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })))
+          None => @ffi.ffi_undefined()
+        },
+        match interaction_deadline {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -339,7 +372,7 @@ pub fn test_same_message(a? : ChatTestA, b? : ChatTestB) -> Bool {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -370,7 +403,7 @@ pub fn[E, R] test_check_message(
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
-      @ffi.js(options),
+      options,
     ),
   )
 }
@@ -396,7 +429,7 @@ pub fn[E, R] test_check_event(
   event : ChatTestEvent,
   options : ChatTestOptions,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_test_check_event(@ffi.js(event), @ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_test_check_event(event, options))
 }
 
 ///|
@@ -421,9 +454,7 @@ pub fn[E, R] test_check_interaction(
   interaction : ChatTestInteraction,
   options : ChatTestOptions,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_test_check_interaction(@ffi.js(interaction), @ffi.js(options)),
-  )
+  @Effect.unsafe_from_js(ffi_test_check_interaction(interaction, options))
 }
 
 ///|
@@ -450,5 +481,5 @@ pub fn test_conformance(options? : ChatTestOptions) -> ChatTestConformanceOut {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }

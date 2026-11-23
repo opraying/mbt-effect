@@ -57,7 +57,7 @@ pub fn OtlpSerialization::traces(
   self : OtlpSerialization,
   data : TraceData,
 ) -> HttpBody {
-  ffi_svc_otlp_serialization_traces(@ffi.js(self), @ffi.js(data)).cast()
+  ffi_svc_otlp_serialization_traces(self, data).cast()
 }
 
 ///|
@@ -69,7 +69,7 @@ pub fn OtlpSerialization::metrics(
   self : OtlpSerialization,
   data : MetricsData,
 ) -> HttpBody {
-  ffi_svc_otlp_serialization_metrics(@ffi.js(self), @ffi.js(data)).cast()
+  ffi_svc_otlp_serialization_metrics(self, data).cast()
 }
 
 ///|
@@ -81,7 +81,7 @@ pub fn OtlpSerialization::logs(
   self : OtlpSerialization,
   data : LogsData,
 ) -> HttpBody {
-  ffi_svc_otlp_serialization_logs(@ffi.js(self), @ffi.js(data)).cast()
+  ffi_svc_otlp_serialization_logs(self, data).cast()
 }
 
 ///|

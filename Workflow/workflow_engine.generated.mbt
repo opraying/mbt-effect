@@ -66,7 +66,7 @@ pub fn[E, R : HasWorkflowInstance] workflow_instance() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/WorkflowEngine#makeDeferredState
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/WorkflowEngine.ts#L369
 pub fn engine_make_deferred_state() -> DeferredState {
-  ffi_engine_make_deferred_state().cast()
+  ffi_engine_make_deferred_state()
 }
 
 ///|
@@ -87,5 +87,5 @@ pub fn engine_make_deferred_state() -> DeferredState {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/WorkflowEngine#makeUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/WorkflowEngine.ts#L514
 pub fn engine_make_unsafe(options : Encoded) -> WorkflowEngineMakeUnsafeOut {
-  ffi_engine_make_unsafe(@ffi.js(options)).cast()
+  ffi_engine_make_unsafe(options)
 }

@@ -48,11 +48,6 @@ pub type CurrentTraceLevelSearchRegexp
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
-pub type CurrentTraceLevelSplitOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
 pub type CurrentTraceLevelSplitSeparator
 
 ///|
@@ -73,11 +68,6 @@ pub type ExternalSpan
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
-pub type FormatOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
 pub type Hooks
 
 ///|
@@ -88,12 +78,7 @@ pub type HttpBody
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
-pub type HttpOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type Iterable
+pub type KeyValue
 
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
@@ -128,22 +113,7 @@ pub type Metric
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
-pub type MetricBoundariesFromIterableOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type MetricExponentialBoundariesOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
 pub type MetricF
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type MetricLinearBoundariesOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
@@ -164,11 +134,6 @@ pub type MetricRegistryGetOrInsertComputedCallback
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
 pub type MetricsData
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type MetricSnapshotUnsafeOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
@@ -198,11 +163,6 @@ pub type MinimumTraceLevelSearchRegexp
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
-pub type MinimumTraceLevelSplitOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
 pub type MinimumTraceLevelSplitSeparator
 
 ///|
@@ -214,11 +174,6 @@ pub type MinimumTraceLevelToLocaleLowerCaseLocales
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
 pub type MinimumTraceLevelToLocaleUpperCaseLocales
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type ObserveEffect
 
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
@@ -268,17 +223,17 @@ pub type OtlpProxyOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
-pub type OtlpResourceEntriesToAttributesOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type OtlpResourceOptions
+pub type OtlpResourceEntriesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
 pub type OtlpTracerOptions
+
+///|
+/// - **Extension**: Generated opaque handle for `Observe`.
+#external
+pub type Output2
 
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
@@ -309,6 +264,11 @@ pub type Resource
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
 pub type SetIterator
+
+///|
+/// - **Extension**: Generated opaque handle for `Observe`.
+#external
+pub type Snapshot
 
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.

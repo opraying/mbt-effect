@@ -7,8 +7,10 @@
 /// - **TS Signature**: `fragment(segments: readonly Segment[]): Fragment`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#fragment
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L87
-pub fn statement_fragment(segments : StatementSegments) -> Fragment {
-  ffi_statement_fragment(@ffi.js(segments)).cast()
+pub fn statement_fragment(segments : Array[Segment]) -> Fragment {
+  ffi_statement_fragment(
+    FixedArray::from_array(segments.map(fn(x) { @ffi.js(x) })),
+  )
 }
 
 ///|
@@ -124,7 +126,7 @@ pub fn[E, R : HasSpanPropagationEnabled] span_propagation_enabled() -> @Effect.E
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#SpanPropagationEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L167
 pub fn SpanPropagationEnabled::value_of(self : SpanPropagationEnabled) -> Bool {
-  ffi_svc_span_propagation_enabled_value_of(@ffi.js(self)).cast()
+  ffi_svc_span_propagation_enabled_value_of(self).cast()
 }
 
 ///|
@@ -135,7 +137,7 @@ pub fn SpanPropagationEnabled::value_of(self : SpanPropagationEnabled) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#isFragment
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L178
 pub fn statement_is_fragment(u : @Schema.Unknown) -> Bool {
-  ffi_statement_is_fragment(@ffi.js(u)).cast()
+  ffi_statement_is_fragment(@ffi.js(u))
 }
 
 ///|
@@ -146,7 +148,7 @@ pub fn statement_is_fragment(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#isCustom
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L187
 pub fn statement_is_custom(kind : StatementKind) -> StatementIsCustomOut {
-  ffi_statement_is_custom(@ffi.js(kind)).cast()
+  ffi_statement_is_custom(kind)
 }
 
 ///|
@@ -157,14 +159,18 @@ pub fn statement_is_custom(kind : StatementKind) -> StatementIsCustomOut {
 /// - **TS Signature**: `literal(value: string, params?: readonly unknown[] | undefined): Literal`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#literal
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L232
-pub fn statement_literal(value : String, params? : StatementParams) -> Literal {
+pub fn statement_literal(
+  value : String,
+  params? : Array[@Schema.Unknown],
+) -> Literal {
   ffi_statement_literal(
-    @ffi.js(value),
+    value,
     match params {
-      Some(_pv) => @ffi.js(_pv)
+      Some(_pv) =>
+        @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -176,7 +182,7 @@ pub fn statement_literal(value : String, params? : StatementParams) -> Literal {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L260
 pub fn statement_identifier(value : String) -> Identifier {
-  ffi_statement_identifier(@ffi.js(value)).cast()
+  ffi_statement_identifier(value)
 }
 
 ///|
@@ -187,7 +193,7 @@ pub fn statement_identifier(value : String) -> Identifier {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#parameter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L287
 pub fn statement_parameter(value : @Schema.Unknown) -> Parameter {
-  ffi_statement_parameter(@ffi.js(value)).cast()
+  ffi_statement_parameter(@ffi.js(value))
 }
 
 ///|
@@ -197,8 +203,10 @@ pub fn statement_parameter(value : @Schema.Unknown) -> Parameter {
 /// - **TS Signature**: `arrayHelper(value: readonly unknown[]): ArrayHelper`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#arrayHelper
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L314
-pub fn statement_array_helper(value : StatementValue) -> ArrayHelper {
-  ffi_statement_array_helper(@ffi.js(value)).cast()
+pub fn statement_array_helper(value : Array[@Schema.Unknown]) -> ArrayHelper {
+  ffi_statement_array_helper(
+    FixedArray::from_array(value.map(fn(x) { @ffi.js(x) })),
+  )
 }
 
 ///|
@@ -211,7 +219,7 @@ pub fn statement_array_helper(value : StatementValue) -> ArrayHelper {
 pub fn statement_record_insert_helper(
   value : StatementValue,
 ) -> RecordInsertHelper {
-  ffi_statement_record_insert_helper(@ffi.js(value)).cast()
+  ffi_statement_record_insert_helper(value)
 }
 
 ///|
@@ -226,7 +234,7 @@ pub fn statement_record_update_helper(
   value : StatementValue,
   alias_ : String,
 ) -> RecordUpdateHelper {
-  ffi_statement_record_update_helper(@ffi.js(value), @ffi.js(alias_)).cast()
+  ffi_statement_record_update_helper(value, alias_)
 }
 
 ///|
@@ -238,10 +246,13 @@ pub fn statement_record_update_helper(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#recordUpdateHelperSingle
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L442
 pub fn statement_record_update_helper_single(
-  value : StatementValue,
-  omit : StatementOmit,
+  value : Map[String, @Schema.Unknown],
+  omit : Array[String],
 ) -> RecordUpdateHelperSingle {
-  ffi_statement_record_update_helper_single(@ffi.js(value), @ffi.js(omit)).cast()
+  ffi_statement_record_update_helper_single(
+    @ffi.ffi_map_to_record(value, fn(_mv0) { @ffi.js(_mv0) }),
+    FixedArray::from_array(omit.map(fn(x) { @ffi.js(x) })),
+  )
 }
 
 ///|
@@ -253,7 +264,7 @@ pub fn statement_record_update_helper_single(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#custom
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L482
 pub fn statement_custom(kind : StatementKind) -> StatementCustomOut {
-  ffi_statement_custom(@ffi.js(kind)).cast()
+  ffi_statement_custom(kind)
 }
 
 ///|
@@ -272,9 +283,9 @@ pub fn statement_make(
   borrower? : Borrower,
 ) -> Constructor {
   ffi_statement_make(
-    @ffi.js(acquirer),
-    @ffi.js(compiler),
-    @ffi.js(span_attributes),
+    acquirer,
+    compiler,
+    span_attributes,
     match transform_rows {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -283,7 +294,7 @@ pub fn statement_make(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -299,18 +310,18 @@ pub fn[E, R] statement(
   acquirer : Acquirer,
   compiler : Compiler,
   strings : TemplateStringsArray,
-  args : StatementArgs,
+  args : Array[@Schema.Unknown],
   span_attributes : StatementSpanAttributes,
   transform_rows? : StatementTransformRows,
   borrower? : Borrower,
-) -> @Effect.Effect[StatementStatementResult, E, R] {
+) -> @Effect.Effect[Array[@Schema.Unknown], E, R] {
   @Effect.unsafe_from_js(
     ffi_statement(
-      @ffi.js(acquirer),
-      @ffi.js(compiler),
-      @ffi.js(strings),
-      @ffi.js(args),
-      @ffi.js(span_attributes),
+      acquirer,
+      compiler,
+      strings,
+      FixedArray::from_array(args.map(fn(x) { @ffi.js(x) })),
+      span_attributes,
       match transform_rows {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -338,7 +349,7 @@ pub fn statement_join(
   fallback? : String,
 ) -> StatementJoinOut {
   ffi_statement_join(
-    @ffi.js(lit),
+    lit,
     match add_parens {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -347,7 +358,7 @@ pub fn statement_join(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -358,8 +369,8 @@ pub fn statement_join(
 /// - **TS Signature**: `and(clauses: readonly (string | Fragment)[]): Fragment`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#and
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L801
-pub fn statement_and_(clauses : StatementClauses) -> Fragment {
-  ffi_statement_and_(@ffi.js(clauses)).cast()
+pub fn statement_and_(clauses : Array[StatementClausesItem]) -> Fragment {
+  ffi_statement_and_(FixedArray::from_array(clauses.map(fn(x) { @ffi.js(x) })))
 }
 
 ///|
@@ -370,8 +381,8 @@ pub fn statement_and_(clauses : StatementClauses) -> Fragment {
 /// - **TS Signature**: `or(clauses: readonly (string | Fragment)[]): Fragment`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#or
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L811
-pub fn statement_or_(clauses : StatementClauses) -> Fragment {
-  ffi_statement_or_(@ffi.js(clauses)).cast()
+pub fn statement_or_(clauses : Array[StatementClausesItem]) -> Fragment {
+  ffi_statement_or_(FixedArray::from_array(clauses.map(fn(x) { @ffi.js(x) })))
 }
 
 ///|
@@ -382,8 +393,8 @@ pub fn statement_or_(clauses : StatementClauses) -> Fragment {
 /// - **TS Signature**: `csv(values: readonly (string | Fragment)[]): Fragment`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#csv
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L821
-pub fn statement_csv(values : StatementValues) -> Fragment {
-  ffi_statement_csv(@ffi.js(values)).cast()
+pub fn statement_csv(values : Array[StatementValuesItem]) -> Fragment {
+  ffi_statement_csv(FixedArray::from_array(values.map(fn(x) { @ffi.js(x) })))
 }
 
 ///|
@@ -394,7 +405,7 @@ pub fn statement_csv(values : StatementValues) -> Fragment {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#makeCompiler
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L927
 pub fn statement_make_compiler(options : CompilerOptions) -> Compiler {
-  ffi_statement_make_compiler(@ffi.js(options)).cast()
+  ffi_statement_make_compiler(options)
 }
 
 ///|
@@ -407,7 +418,7 @@ pub fn statement_make_compiler(options : CompilerOptions) -> Compiler {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#defaultEscape
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L1234
 pub fn statement_default_escape(c : String) -> StatementDefaultEscapeOut {
-  ffi_statement_default_escape(@ffi.js(c)).cast()
+  ffi_statement_default_escape(c)
 }
 
 ///|
@@ -419,7 +430,7 @@ pub fn statement_default_escape(c : String) -> StatementDefaultEscapeOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#primitiveKind
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L1251
 pub fn statement_primitive_kind(value : @Schema.Unknown) -> PrimitiveKind {
-  ffi_statement_primitive_kind(@ffi.js(value)).cast()
+  ffi_statement_primitive_kind(@ffi.js(value))
 }
 
 ///|
@@ -431,16 +442,16 @@ pub fn statement_primitive_kind(value : @Schema.Unknown) -> PrimitiveKind {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#defaultTransforms
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L1286
 pub fn statement_default_transforms(
-  transformer : StatementTransformer,
+  transformer : (String) -> String,
   nested? : Bool,
 ) -> StatementDefaultTransformsOut {
   ffi_statement_default_transforms(
-    @ffi.js(transformer),
+    fn(_fx) { @ffi.js(transformer(_fx.cast())) },
     match nested {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -455,7 +466,7 @@ pub fn statement_default_transforms(
 pub fn statement_span_target(
   span_attributes : StatementSpanAttributes,
 ) -> String? {
-  ffi_statement_span_target(@ffi.js(span_attributes)).cast()
+  ffi_statement_span_target(span_attributes).cast()
 }
 
 ///|
@@ -468,5 +479,5 @@ pub fn statement_span_target(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#spanName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L1392
 pub fn statement_span_name(span_attributes : StatementSpanAttributes) -> String {
-  ffi_statement_span_name(@ffi.js(span_attributes)).cast()
+  ffi_statement_span_name(span_attributes)
 }

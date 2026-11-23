@@ -60,7 +60,7 @@ pub fn[E, R] PersistedQueueFactory::make(
 ) -> @Effect.Effect[PersistedQueue, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_persisted_queue_factory_make(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -130,14 +130,26 @@ pub fn[E, RIn] persisted_queue_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/PersistedQueue#layerCleanup
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/PersistedQueue.ts#L365
 pub fn[E, RIn] persisted_queue_layer_cleanup(
-  options? : PersistedQueueOptions,
+  interval? : @Effect.Duration,
+  time_to_live? : @Effect.Duration,
+  failed_time_to_live? : @Effect.Duration,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_persisted_queue_layer_cleanup(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_persisted_queue_options(
+        match interval {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match time_to_live {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match failed_time_to_live {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -200,7 +212,6 @@ pub fn[E, R : HasPersistedQueueStore] persisted_queue_store() -> @Effect.Effect[
 }
 
 ///|
-///   /**
 /// Adds an element to the queue and returns the id of the enqueued element.
 ///
 /// **Details**
@@ -212,6 +223,7 @@ pub fn[E, R : HasPersistedQueueStore] persisted_queue_store() -> @Effect.Effect[
 /// - `"untilRemoved"` (default): until `layerCleanup` removes the completed
 ///   or failed element. The id works as an idempotency key.
 /// - `"untilExecuted"`: until the element completes or fails its final
+///   attempt. Offers while it is pending, processing or waiting to retry are
 ///
 /// - **Upstream**: `effect/persistence/PersistedQueue.PersistedQueueStore.offer`
 /// - **TS Signature**: `offer(options?: { readonly name: string; readonly id: string; readonly element: unknown; readonly isCustomId: boolean; readonly delay?: Duration | undefined; readonly deduplicate?: "untilExecuted" | "untilRemoved" | undefined; }): Effect<void, PersistedQueueError, never>`
@@ -223,7 +235,7 @@ pub fn[E, R] PersistedQueueStore::offer(
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_persisted_queue_store_offer(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -233,7 +245,6 @@ pub fn[E, R] PersistedQueueStore::offer(
 }
 
 ///|
-///   /**
 /// Takes an element from the queue, waiting until one is available when the
 /// queue is empty.
 ///
@@ -245,6 +256,7 @@ pub fn[E, R] PersistedQueueStore::offer(
 ///
 /// An attempt is counted when the element is claimed, so `attempts` in the
 /// handler metadata is 1-based ("this is attempt 3"). A handler crash that
+/// takes down the process still consumes an attempt.
 ///
 /// - **Upstream**: `effect/persistence/PersistedQueue.PersistedQueueStore.take`
 /// - **TS Signature**: `take(options: { readonly name: string; readonly maxAttempts: number; readonly retryDelay: (attempts: number) => Effect<Duration, never, never>; }): Effect<{ readonly id: string; readonly attempts: number; readonly element: unknown; }, PersistedQueueError, Scope>`
@@ -256,9 +268,7 @@ pub fn[E, R : @Effect.HasScope] PersistedQueueStore::take(
 ) -> @Effect.Effect[PersistedQueueStoreTakeResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    ffi_svc_persisted_queue_store_take(@ffi.js(self), @ffi.js(options)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_persisted_queue_store_take(self, options))
 }
 
 ///|
@@ -274,7 +284,7 @@ pub fn[E, R] PersistedQueueStore::cleanup(
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_persisted_queue_store_cleanup(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -302,7 +312,7 @@ pub fn[E, R] PersistedQueueStore::cleanup(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/PersistedQueue#isDeadLetterCause
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/PersistedQueue.ts#L592
 pub fn persisted_queue_is_dead_letter_cause(cause : Cause) -> Bool {
-  ffi_persisted_queue_is_dead_letter_cause(@ffi.js(cause)).cast()
+  ffi_persisted_queue_is_dead_letter_cause(cause)
 }
 
 ///|
@@ -348,16 +358,33 @@ pub fn[E, RIn] persisted_queue_layer_store_memory() -> @Effect.Layer[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/PersistedQueue#makeStoreRedis
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/PersistedQueue.ts#L781
 pub fn[E, R : @Effect.HasScope] persisted_queue_make_store_redis(
-  options? : PersistedQueueOptions,
+  prefix? : String,
+  poll_interval? : @Effect.Duration,
+  lock_refresh_interval? : @Effect.Duration,
+  lock_expiration? : @Effect.Duration,
 ) -> @Effect.Effect[PersistedQueueMakeStoreRedisResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_persisted_queue_make_store_redis(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_persisted_queue_options_2(
+        match prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match poll_interval {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match lock_refresh_interval {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match lock_expiration {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -370,14 +397,31 @@ pub fn[E, R : @Effect.HasScope] persisted_queue_make_store_redis(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/PersistedQueue#layerStoreRedis
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/PersistedQueue.ts#L1565
 pub fn[E, RIn] persisted_queue_layer_store_redis(
-  options? : PersistedQueueOptions,
+  prefix? : String,
+  poll_interval? : @Effect.Duration,
+  lock_refresh_interval? : @Effect.Duration,
+  lock_expiration? : @Effect.Duration,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_persisted_queue_layer_store_redis(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_persisted_queue_options_3(
+        match prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match poll_interval {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match lock_refresh_interval {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match lock_expiration {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -400,16 +444,33 @@ pub fn[E, RIn] persisted_queue_layer_store_redis(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/PersistedQueue#makeStoreSql
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/PersistedQueue.ts#L1609
 pub fn[E, R : @Effect.HasScope] persisted_queue_make_store_sql(
-  options? : PersistedQueueOptions,
+  table_name? : String,
+  poll_interval? : @Effect.Duration,
+  lock_refresh_interval? : @Effect.Duration,
+  lock_expiration? : @Effect.Duration,
 ) -> @Effect.Effect[PersistedQueueMakeStoreSqlResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_persisted_queue_make_store_sql(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_persisted_queue_options_4(
+        match table_name {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match poll_interval {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match lock_refresh_interval {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match lock_expiration {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -422,14 +483,31 @@ pub fn[E, R : @Effect.HasScope] persisted_queue_make_store_sql(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/PersistedQueue#layerStoreSql
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/PersistedQueue.ts#L2447
 pub fn[E, RIn] persisted_queue_layer_store_sql(
-  options? : PersistedQueueOptions,
+  table_name? : String,
+  poll_interval? : @Effect.Duration,
+  lock_refresh_interval? : @Effect.Duration,
+  lock_expiration? : @Effect.Duration,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_persisted_queue_layer_store_sql(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_persisted_queue_options_5(
+        match table_name {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match poll_interval {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match lock_refresh_interval {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match lock_expiration {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

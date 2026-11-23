@@ -1050,3 +1050,41 @@ pub extern "js" fn ffi_layer_from_build_memo(build : (Js, Js) -> Js) -> Js = "fr
 ///|
 #module("effect/Context")
 pub extern "js" fn ffi_context_get(ctx : Js, key : Js) -> Js = "get"
+
+///|
+pub extern "js" fn ffi_record_from_entries(
+  keys : FixedArray[String],
+  values : FixedArray[Js],
+) -> Js =
+  #| (keys, values) => { const o = {}; for (let i = 0; i < keys.length; i++) o[keys[i]] = values[i]; return o; }
+
+///|
+pub extern "js" fn ffi_record_keys(obj : Js) -> FixedArray[String] =
+  #| (obj) => obj && typeof obj === "object" ? Object.keys(obj) : []
+
+///|
+pub extern "js" fn ffi_record_get(obj : Js, key : String) -> Js =
+  #| (obj, key) => obj[key]
+
+///|
+pub fn[V] ffi_map_to_record(m : Map[String, V], encode : (V) -> Js) -> Js {
+  let keys : Array[String] = []
+  let vals : Array[Js] = []
+  m.each(fn(k, v) {
+    keys.push(k)
+    vals.push(encode(v))
+  })
+  ffi_record_from_entries(
+    FixedArray::from_array(keys),
+    FixedArray::from_array(vals),
+  )
+}
+
+///|
+pub fn[V] ffi_record_to_map(obj : Js, decode : (Js) -> V) -> Map[String, V] {
+  let out : Map[String, V] = Map([])
+  for k in ffi_record_keys(obj) {
+    out[k] = decode(ffi_record_get(obj, k))
+  }
+  out
+}

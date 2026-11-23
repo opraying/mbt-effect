@@ -2,7 +2,7 @@
 
 ///|
 extern "js" fn ffi_hooks_use_atom_initial_values_run(
-  initial_values : @ffi.Js,
+  initial_values : FixedArray[@ffi.Js],
 ) -> @ffi.Js =
   #| (initialValues) => import("@effect/atom-react/Hooks").then((m) => m.useAtomInitialValues(initialValues))
 
@@ -33,6 +33,14 @@ extern "js" fn ffi_hooks_use_atom_run(
   #| (atom, options) => import("@effect/atom-react/Hooks").then((m) => m.useAtom(atom, options))
 
 ///|
+extern "js" fn ffi_opts_hooks_options(suspend_on_waiting : @ffi.Js) -> @ffi.Js =
+  #| (suspendOnWaiting) => {
+  #|   const _o = {};
+  #|   if (suspendOnWaiting !== undefined) _o["suspendOnWaiting"] = suspendOnWaiting;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 extern "js" fn ffi_hooks_use_atom_suspense_run(
   atom : @ffi.Js,
   options : @ffi.Js,
@@ -40,9 +48,17 @@ extern "js" fn ffi_hooks_use_atom_suspense_run(
   #| (atom, options) => import("@effect/atom-react/Hooks").then((m) => m.useAtomSuspense(atom, options))
 
 ///|
+extern "js" fn ffi_opts_hooks_options_2(immediate : @ffi.Js) -> @ffi.Js =
+  #| (immediate) => {
+  #|   const _o = {};
+  #|   if (immediate !== undefined) _o["immediate"] = immediate;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 extern "js" fn ffi_hooks_use_atom_subscribe_run(
   atom : @ffi.Js,
-  f : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (atom, f, options) => import("@effect/atom-react/Hooks").then((m) => m.useAtomSubscribe(atom, f, options))
@@ -66,8 +82,24 @@ extern "js" fn ffi_hooks_use_atom_ref_prop_value_run(
   #| (arg_ref, prop) => import("@effect/atom-react/Hooks").then((m) => m.useAtomRefPropValue(arg_ref, prop))
 
 ///|
-extern "js" fn ffi_registry_context_schedule_task_run(f : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_registry_context_schedule_task_run(
+  f : () -> @ffi.Js,
+) -> @ffi.Js =
   #| (f) => import("@effect/atom-react/RegistryContext").then((m) => m.scheduleTask(f))
+
+///|
+extern "js" fn ffi_opts_registry_context_options(
+  children : @ffi.Js,
+  timeout_resolution : @ffi.Js,
+  default_idle_ttl : @ffi.Js,
+) -> @ffi.Js =
+  #| (children, timeoutResolution, defaultIdleTTL) => {
+  #|   const _o = {};
+  #|   if (children !== undefined) _o["children"] = children;
+  #|   if (timeoutResolution !== undefined) _o["timeoutResolution"] = timeoutResolution;
+  #|   if (defaultIdleTTL !== undefined) _o["defaultIdleTTL"] = defaultIdleTTL;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 extern "js" fn ffi_registry_context_registry_provider_run(

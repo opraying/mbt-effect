@@ -11,23 +11,23 @@
 /// waits only one scheduler turn after each woken sleep. Prefer `layer` when
 /// forked fibers sleep.
 ///
-/// **Example** (Creating a test clock)
-///
 /// - **Upstream**: `effect/testing/TestClock.make`
 /// - **TS Signature**: `make(options?: Options | undefined): Effect<TestClock, never, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/testing/TestClock#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/testing/TestClock.ts#L279
 pub fn[E, R : @Effect.HasScope] test_clock_make(
-  options? : Options,
+  warning_delay? : @Effect.Duration,
 ) -> @Effect.Effect[TestClock, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_test_clock_make(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_test_clock_options(
+        match warning_delay {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -36,8 +36,6 @@ pub fn[E, R : @Effect.HasScope] test_clock_make(
 /// Retrieves the `TestClock` service for this test and uses it to run the
 /// specified workflow.
 ///
-/// **Example** (Accessing the test clock)
-///
 /// - **Upstream**: `effect/testing/TestClock.testClockWith`
 /// - **TS Signature**: `testClockWith<A, E, R>(f: (testClock: TestClock) => Effect<A, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/testing/TestClock#testClockWith
@@ -45,5 +43,5 @@ pub fn[E, R : @Effect.HasScope] test_clock_make(
 pub fn[E, R] test_clock_with(
   f : TestClockF,
 ) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_test_clock_with(@ffi.js(f)))
+  @Effect.unsafe_from_js(ffi_test_clock_with(f))
 }

@@ -12,14 +12,12 @@
 /// When this function returns `true`, TypeScript narrows the value to
 /// `Redacted<unknown>`.
 ///
-/// **Example** (Checking for redacted values)
-///
 /// - **Upstream**: `effect/Redacted.isRedacted`
 /// - **TS Signature**: `isRedacted(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Redacted#isRedacted
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Redacted.ts#L163
 pub fn redacted_is_redacted(u : @Schema.Unknown) -> Bool {
-  ffi_redacted_is_redacted(@ffi.js(u)).cast()
+  ffi_redacted_is_redacted(@ffi.js(u))
 }
 
 ///|
@@ -40,8 +38,8 @@ pub fn redacted_is_redacted(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `wipeUnsafe<T>(self: Redacted<T>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Redacted#wipeUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Redacted.ts#L290
-pub fn redacted_wipe_unsafe(self_ : Redacted[@Schema.Unknown]) -> Bool {
-  ffi_redacted_wipe_unsafe(@ffi.js(self_)).cast()
+pub fn[T] Redacted::wipe_unsafe(self_ : Redacted[T]) -> Bool {
+  ffi_redacted_wipe_unsafe(@ffi.js(self_))
 }
 
 ///|
@@ -54,12 +52,10 @@ pub fn redacted_wipe_unsafe(self_ : Redacted[@Schema.Unknown]) -> Bool {
 /// Use when you need to compare wrapped secrets through an approved equality
 /// rule without exposing the underlying values at each comparison site.
 ///
-/// **Example** (Comparing redacted values)
-///
 /// - **Upstream**: `effect/Redacted.makeEquivalence`
 /// - **TS Signature**: `makeEquivalence<A>(isEquivalent: Equivalence<A>): Equivalence<Redacted<A>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Redacted#makeEquivalence
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Redacted.ts#L321
 pub fn redacted_make_equivalence(is_equivalent : Equivalence) -> Equivalence {
-  ffi_redacted_make_equivalence(@ffi.js(is_equivalent)).cast()
+  ffi_redacted_make_equivalence(is_equivalent)
 }

@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#isHttpClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L63
 pub fn client_is_http_client(u : @Schema.Unknown) -> Bool {
-  ffi_client_is_http_client(@ffi.js(u)).cast()
+  ffi_client_is_http_client(@ffi.js(u))
 }
 
 ///|
@@ -23,7 +23,7 @@ pub fn[E, R : HasHttpClient] client_execute(
 ) -> @Effect.Effect[HttpClientResponse, E, R] {
   let _cap_http_client : (R) -> @Effect.Provided[HttpClient] = HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.unsafe_from_js(ffi_client_execute(@ffi.js(request)))
+  @Effect.unsafe_from_js(ffi_client_execute(request))
 }
 
 ///|
@@ -35,17 +35,39 @@ pub fn[E, R : HasHttpClient] client_execute(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L197
 pub fn[E, R : HasHttpClient] client_get(
   url : HttpClientUrl,
-  options? : NoUrl,
+  url_params? : @Effect.Duration,
+  hash? : String,
+  headers? : @Effect.Duration,
+  accept? : String,
+  accept_json? : Bool,
 ) -> @Effect.Effect[HttpClientResponse, E, R] {
   let _cap_http_client : (R) -> @Effect.Provided[HttpClient] = HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   @Effect.unsafe_from_js(
     ffi_client_get(
-      @ffi.js(url),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      url,
+      ffi_opts_http_client_options(
+        match url_params {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match hash {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept_json {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -59,17 +81,39 @@ pub fn[E, R : HasHttpClient] client_get(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L210
 pub fn[E, R : HasHttpClient] client_query(
   url : HttpClientUrl,
-  options? : NoUrl,
+  url_params? : @Effect.Duration,
+  hash? : String,
+  headers? : @Effect.Duration,
+  accept? : String,
+  accept_json? : Bool,
 ) -> @Effect.Effect[HttpClientResponse, E, R] {
   let _cap_http_client : (R) -> @Effect.Provided[HttpClient] = HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   @Effect.unsafe_from_js(
     ffi_client_query(
-      @ffi.js(url),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      url,
+      ffi_opts_http_client_options_2(
+        match url_params {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match hash {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept_json {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -83,17 +127,39 @@ pub fn[E, R : HasHttpClient] client_query(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L223
 pub fn[E, R : HasHttpClient] client_head(
   url : HttpClientUrl,
-  options? : NoUrl,
+  url_params? : @Effect.Duration,
+  hash? : String,
+  headers? : @Effect.Duration,
+  accept? : String,
+  accept_json? : Bool,
 ) -> @Effect.Effect[HttpClientResponse, E, R] {
   let _cap_http_client : (R) -> @Effect.Provided[HttpClient] = HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   @Effect.unsafe_from_js(
     ffi_client_head(
-      @ffi.js(url),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      url,
+      ffi_opts_http_client_options_3(
+        match url_params {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match hash {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept_json {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -107,17 +173,39 @@ pub fn[E, R : HasHttpClient] client_head(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L236
 pub fn[E, R : HasHttpClient] client_post(
   url : HttpClientUrl,
-  options? : NoUrl,
+  url_params? : @Effect.Duration,
+  hash? : String,
+  headers? : @Effect.Duration,
+  accept? : String,
+  accept_json? : Bool,
 ) -> @Effect.Effect[HttpClientResponse, E, R] {
   let _cap_http_client : (R) -> @Effect.Provided[HttpClient] = HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   @Effect.unsafe_from_js(
     ffi_client_post(
-      @ffi.js(url),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      url,
+      ffi_opts_http_client_options_4(
+        match url_params {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match hash {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept_json {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -131,17 +219,39 @@ pub fn[E, R : HasHttpClient] client_post(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L249
 pub fn[E, R : HasHttpClient] client_patch(
   url : HttpClientUrl,
-  options? : NoUrl,
+  url_params? : @Effect.Duration,
+  hash? : String,
+  headers? : @Effect.Duration,
+  accept? : String,
+  accept_json? : Bool,
 ) -> @Effect.Effect[HttpClientResponse, E, R] {
   let _cap_http_client : (R) -> @Effect.Provided[HttpClient] = HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   @Effect.unsafe_from_js(
     ffi_client_patch(
-      @ffi.js(url),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      url,
+      ffi_opts_http_client_options_5(
+        match url_params {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match hash {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept_json {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -155,17 +265,39 @@ pub fn[E, R : HasHttpClient] client_patch(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L262
 pub fn[E, R : HasHttpClient] client_put(
   url : HttpClientUrl,
-  options? : NoUrl,
+  url_params? : @Effect.Duration,
+  hash? : String,
+  headers? : @Effect.Duration,
+  accept? : String,
+  accept_json? : Bool,
 ) -> @Effect.Effect[HttpClientResponse, E, R] {
   let _cap_http_client : (R) -> @Effect.Provided[HttpClient] = HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   @Effect.unsafe_from_js(
     ffi_client_put(
-      @ffi.js(url),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      url,
+      ffi_opts_http_client_options_6(
+        match url_params {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match hash {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept_json {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -179,17 +311,39 @@ pub fn[E, R : HasHttpClient] client_put(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L275
 pub fn[E, R : HasHttpClient] client_del(
   url : HttpClientUrl,
-  options? : NoUrl,
+  url_params? : @Effect.Duration,
+  hash? : String,
+  headers? : @Effect.Duration,
+  accept? : String,
+  accept_json? : Bool,
 ) -> @Effect.Effect[HttpClientResponse, E, R] {
   let _cap_http_client : (R) -> @Effect.Provided[HttpClient] = HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   @Effect.unsafe_from_js(
     ffi_client_del(
-      @ffi.js(url),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      url,
+      ffi_opts_http_client_options_7(
+        match url_params {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match hash {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept_json {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -203,17 +357,39 @@ pub fn[E, R : HasHttpClient] client_del(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L288
 pub fn[E, R : HasHttpClient] client_options(
   url : HttpClientUrl,
-  options? : NoUrl,
+  url_params? : @Effect.Duration,
+  hash? : String,
+  headers? : @Effect.Duration,
+  accept? : String,
+  accept_json? : Bool,
 ) -> @Effect.Effect[HttpClientResponse, E, R] {
   let _cap_http_client : (R) -> @Effect.Provided[HttpClient] = HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   @Effect.unsafe_from_js(
     ffi_client_options(
-      @ffi.js(url),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      url,
+      ffi_opts_http_client_options_8(
+        match url_params {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match hash {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept_json {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -229,8 +405,8 @@ pub fn[E, R : HasHttpClient] client_options(
 /// - **TS Signature**: `transform<E, R, E1, R1>(self: With<E, R>, f: (effect: Effect<HttpClientResponse, E, R>, request: HttpClientRequest) => Effect<HttpClientResponse, E1, R1>): With<E | E1, R | R1>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#transform
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L305
-pub fn client_transform(self_ : With, f : HttpClientF) -> With {
-  ffi_client_transform(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn With::transform(self_ : With, f : HttpClientF) -> With {
+  ffi_with_transform(self_, f)
 }
 
 ///|
@@ -240,8 +416,15 @@ pub fn client_transform(self_ : With, f : HttpClientF) -> With {
 /// - **TS Signature**: `transformResponse<E, R, E1, R1>(self: With<E, R>, f: (effect: Effect<HttpClientResponse, E, R>) => Effect<HttpClientResponse, E1, R1>): With<E1, R1>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#transformResponse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L360
-pub fn client_transform_response(self_ : With, f : HttpClientF) -> With {
-  ffi_client_transform_response(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn[T, U] With::transform_response(
+  self_ : With,
+  f : (@Effect.Effect[HttpClientResponse, T, U]) -> @Effect.Effect[
+    HttpClientResponse,
+    @Schema.Unknown,
+    @Schema.Unknown,
+  ],
+) -> With {
+  ffi_with_transform_response(self_, fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
 
 ///|
@@ -251,12 +434,8 @@ pub fn client_transform_response(self_ : With, f : HttpClientF) -> With {
 /// - **TS Signature**: `catchTag<R, E, K extends readonly [Tags<E>, ...Tags<E>[]] | Tags<E>, R1, E1>(self: With<E, R>, tag: K, f: (e: ExtractTag<E, K extends readonly [string, ...string[]] ? K[number] : K>) => Effect<HttpClientResponse, E1, R1>): With<E1 | ExcludeTag<E, K extends readonly [string, ...string[]] ? K[number] : K>, R | R1>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#catchTag
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L430
-pub fn client_catch_tag(
-  self_ : With,
-  tag : @Schema.Unknown,
-  f : HttpClientF,
-) -> With {
-  ffi_client_catch_tag(@ffi.js(self_), @ffi.js(tag), @ffi.js(f)).cast()
+pub fn[K] With::catch_tag(self_ : With, tag : K, f : HttpClientF) -> With {
+  ffi_with_catch_tag(self_, @ffi.js(tag), f)
 }
 
 ///|
@@ -266,8 +445,8 @@ pub fn client_catch_tag(
 /// - **TS Signature**: `catchTags<E extends { _tag: string; }, R, Cases extends { [K in Extract<E, { _tag: string; }>["_tag"]]+?: ((error: Extract<E, { _tag: K; }>) => Effect<HttpClientResponse, any, any>) | undefined; } & ...>(self: With<E, R>, cases: Cases): With<{ [K in keyof Cases]: Cases[K] extends (...args: any[]) => Effect<any, infer E, any> ? E : never; }[keyof Cases] | Exclude<E, { _tag: keyof Cases; }>, R | ...[keyof Cases]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#catchTags
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L494
-pub fn client_catch_tags(self_ : With, cases : Cases) -> With {
-  ffi_client_catch_tags(@ffi.js(self_), @ffi.js(cases)).cast()
+pub fn[W] With::catch_tags(self_ : With, cases : W) -> With {
+  ffi_with_catch_tags(self_, @ffi.js(cases))
 }
 
 ///|
@@ -277,16 +456,12 @@ pub fn client_catch_tags(self_ : With, cases : Cases) -> With {
 /// - **TS Signature**: `filterOrElse<E, R, B extends HttpClientResponse, E2, R2>(self: With<E, R>, refinement: Refinement<HttpClientResponse, B>, orElse: (response: EqualsWith<HttpClientResponse, B, HttpClientResponse, Exclude<HttpClientResponse, B>>) => Effect<...>): With<E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#filterOrElse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L598
-pub fn client_filter_or_else(
+pub fn With::filter_or_else(
   self_ : With,
   refinement : Refinement,
   or_else : HttpClientOrElse,
 ) -> With {
-  ffi_client_filter_or_else(
-    @ffi.js(self_),
-    @ffi.js(refinement),
-    @ffi.js(or_else),
-  ).cast()
+  ffi_with_filter_or_else(self_, refinement, or_else)
 }
 
 ///|
@@ -296,16 +471,14 @@ pub fn client_filter_or_else(
 /// - **TS Signature**: `filterOrFail<E, R, B extends HttpClientResponse, E2>(self: With<E, R>, refinement: Refinement<HttpClientResponse, B>, orFailWith: (response: HttpClientResponse) => E2): With<E | E2, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#filterOrFail
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L672
-pub fn client_filter_or_fail(
+pub fn With::filter_or_fail(
   self_ : With,
   refinement : Refinement,
-  or_fail_with : HttpClientOrFailWith,
+  or_fail_with : (HttpClientResponse) -> @Schema.Unknown,
 ) -> With {
-  ffi_client_filter_or_fail(
-    @ffi.js(self_),
-    @ffi.js(refinement),
-    @ffi.js(or_fail_with),
-  ).cast()
+  ffi_with_filter_or_fail(self_, refinement, fn(_fx) {
+    @ffi.js(or_fail_with(_fx.cast()))
+  })
 }
 
 ///|
@@ -315,8 +488,8 @@ pub fn client_filter_or_fail(
 /// - **TS Signature**: `filterStatus<E, R>(self: With<E, R>, f: (status: number) => boolean): With<E | HttpClientError, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#filterStatus
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L728
-pub fn client_filter_status(self_ : With, f : HttpClientF) -> With {
-  ffi_client_filter_status(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn With::filter_status(self_ : With, f : (Int32) -> Bool) -> With {
+  ffi_with_filter_status(self_, fn(_fx) { f(_fx.cast()) })
 }
 
 ///|
@@ -330,11 +503,15 @@ pub fn client_filter_status(self_ : With, f : HttpClientF) -> With {
 /// - **TS Signature**: `makeWith<E2, R2, E, R>(postprocess: (request: Effect<HttpClientRequest, E2, R2>) => Effect<HttpClientResponse, E, R>, preprocess: Preprocess<E2, R2>): With<E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#makeWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L772
-pub fn client_make_with(
-  postprocess : HttpClientPostprocess,
+pub fn[E2, R2] client_make_with(
+  postprocess : (@Effect.Effect[HttpClientRequest, E2, R2]) -> @Effect.Effect[
+    HttpClientResponse,
+    @Schema.Unknown,
+    @Schema.Unknown,
+  ],
   preprocess : Preprocess,
 ) -> With {
-  ffi_client_make_with(@ffi.js(postprocess), @ffi.js(preprocess)).cast()
+  ffi_client_make_with(fn(_fx) { @ffi.js(postprocess(_fx.cast())) }, preprocess)
 }
 
 ///|
@@ -344,8 +521,15 @@ pub fn client_make_with(
 /// - **TS Signature**: `mapRequestEffect<E, R, E2, R2>(self: With<E, R>, f: (a: HttpClientRequest) => Effect<HttpClientRequest, E2, R2>): With<E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#mapRequestEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L979
-pub fn client_map_request_effect(self_ : With, f : HttpClientF) -> With {
-  ffi_client_map_request_effect(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn With::map_request_effect(
+  self_ : With,
+  f : (HttpClientRequest) -> @Effect.Effect[
+    HttpClientRequest,
+    @Schema.Unknown,
+    @Schema.Unknown,
+  ],
+) -> With {
+  ffi_with_map_request_effect(self_, fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
 
 ///|
@@ -355,8 +539,11 @@ pub fn client_map_request_effect(self_ : With, f : HttpClientF) -> With {
 /// - **TS Signature**: `mapRequestInput<E, R>(self: With<E, R>, f: (a: HttpClientRequest) => HttpClientRequest): With<E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#mapRequestInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L1017
-pub fn client_map_request_input(self_ : With, f : HttpClientF) -> With {
-  ffi_client_map_request_input(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn With::map_request_input(
+  self_ : With,
+  f : (HttpClientRequest) -> HttpClientRequest,
+) -> With {
+  ffi_with_map_request_input(self_, fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
 
 ///|
@@ -366,8 +553,15 @@ pub fn client_map_request_input(self_ : With, f : HttpClientF) -> With {
 /// - **TS Signature**: `mapRequestInputEffect<E, R, E2, R2>(self: With<E, R>, f: (a: HttpClientRequest) => Effect<HttpClientRequest, E2, R2>): With<E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#mapRequestInputEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L1054
-pub fn client_map_request_input_effect(self_ : With, f : HttpClientF) -> With {
-  ffi_client_map_request_input_effect(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn With::map_request_input_effect(
+  self_ : With,
+  f : (HttpClientRequest) -> @Effect.Effect[
+    HttpClientRequest,
+    @Schema.Unknown,
+    @Schema.Unknown,
+  ],
+) -> With {
+  ffi_with_map_request_input_effect(self_, fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
 
 ///|
@@ -377,8 +571,8 @@ pub fn client_map_request_input_effect(self_ : With, f : HttpClientF) -> With {
 /// - **TS Signature**: `retry<E, R, O extends NoExcessProperties<Options<E>, O>>(self: With<E, R>, options: O): With<(O extends { schedule: Schedule<infer _O, infer _I, infer _E, infer _R>; } ? E | _E : O extends { times: number; } ? E : O extends ... ? E2 : E) | ... | ..., R | ... 2 more ... | ...>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#retry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L1124
-pub fn client_retry(self_ : With, options : @Schema.Unknown) -> With {
-  ffi_client_retry(@ffi.js(self_), @ffi.js(options)).cast()
+pub fn[O] With::retry(self_ : With, options : O) -> With {
+  ffi_with_retry(self_, @ffi.js(options))
 }
 
 ///|
@@ -399,17 +593,16 @@ pub fn client_retry(self_ : With, options : @Schema.Unknown) -> With {
 /// - **TS Signature**: `retryTransient<E, R, B, ES, R1, RetryOn extends "errors-and-responses" | "errors-only" | "response-only", Input>(self: With<E, R>, options?: { readonly retryOn?: RetryOn | undefined; readonly while?: Predicate<NoInfer<E | ES>> | undefined; readonly schedule?: Schedule<B, NoInfer<Input>, ES, R1> | undefined; readonly times?: number | undefined; }): With<E | ES, R | R1>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#retryTransient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L1184
-pub fn client_retry_transient(
-  self_ : With,
-  options? : HttpClientOptions,
-) -> With {
-  ffi_client_retry_transient(
-    @ffi.js(self_),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+pub fn With::retry_transient(self_ : With, times? : Int32) -> With {
+  ffi_with_retry_transient(
+    self_,
+    ffi_opts_http_client_options_9(
+      match times {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -430,11 +623,11 @@ pub fn client_retry_transient(
 /// - **TS Signature**: `timeout<E, R>(self: With<E, R>, duration: Input): With<E | HttpClientError, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#timeout
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L1416
-pub fn[D : @Effect.ToDuration] client_timeout(
+pub fn[D : @Effect.ToDuration] With::timeout(
   self_ : With,
   duration : D,
 ) -> With {
-  ffi_client_timeout(@ffi.js(self_), @ffi.js(duration.to_duration())).cast()
+  ffi_with_timeout(self_, @ffi.js(duration.to_duration()))
 }
 
 ///|
@@ -454,8 +647,8 @@ pub fn[D : @Effect.ToDuration] client_timeout(
 /// - **TS Signature**: `withRateLimiter<E, R>(self: With<E, R>, options: Options): With<E | RateLimiterError, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#withRateLimiter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L1682
-pub fn client_with_rate_limiter(self_ : With, options : Options) -> With {
-  ffi_client_with_rate_limiter(@ffi.js(self_), @ffi.js(options)).cast()
+pub fn With::with_rate_limiter(self_ : With, options : Options) -> With {
+  ffi_with_with_rate_limiter(self_, options)
 }
 
 ///|
@@ -476,8 +669,8 @@ pub fn client_with_rate_limiter(self_ : With, options : Options) -> With {
 /// - **TS Signature**: `withCircuitBreaker<E, R, R2>(self: With<E, R>, options: Options<E, R2>): With<E | CircuitBreakerError, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#withCircuitBreaker
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L2061
-pub fn client_with_circuit_breaker(self_ : With, options : Options) -> With {
-  ffi_client_with_circuit_breaker(@ffi.js(self_), @ffi.js(options)).cast()
+pub fn With::with_circuit_breaker(self_ : With, options : Options) -> With {
+  ffi_with_with_circuit_breaker(self_, options)
 }
 
 ///|
@@ -501,7 +694,7 @@ pub fn client_with_circuit_breaker(self_ : With, options : Options) -> With {
 pub fn[E, R] client_circuit_breaker_classifier(
   exit : Exit,
 ) -> @Effect.Effect[Outcome, E, R] {
-  @Effect.unsafe_from_js(ffi_client_circuit_breaker_classifier(@ffi.js(exit)))
+  @Effect.unsafe_from_js(ffi_client_circuit_breaker_classifier(exit))
 }
 
 ///|
@@ -511,8 +704,15 @@ pub fn[E, R] client_circuit_breaker_classifier(
 /// - **TS Signature**: `tap<E, R, _, E2, R2>(self: With<E, R>, f: (response: HttpClientResponse) => Effect<_, E2, R2>): With<E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#tap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L2583
-pub fn client_tap(self_ : With, f : HttpClientF) -> With {
-  ffi_client_tap(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn With::tap(
+  self_ : With,
+  f : (HttpClientResponse) -> @Effect.Effect[
+    THandle,
+    @Schema.Unknown,
+    @Schema.Unknown,
+  ],
+) -> With {
+  ffi_with_tap(self_, fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
 
 ///|
@@ -522,8 +722,8 @@ pub fn client_tap(self_ : With, f : HttpClientF) -> With {
 /// - **TS Signature**: `tapError<E, R, _, E2, R2>(self: With<E, R>, f: (e: NoInfer<E>) => Effect<_, E2, R2>): With<E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#tapError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L2620
-pub fn client_tap_error(self_ : With, f : HttpClientF) -> With {
-  ffi_client_tap_error(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn With::tap_error(self_ : With, f : HttpClientF) -> With {
+  ffi_with_tap_error(self_, f)
 }
 
 ///|
@@ -533,8 +733,15 @@ pub fn client_tap_error(self_ : With, f : HttpClientF) -> With {
 /// - **TS Signature**: `tapRequest<E, R, _, E2, R2>(self: With<E, R>, f: (a: HttpClientRequest) => Effect<_, E2, R2>): With<E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#tapRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L2655
-pub fn client_tap_request(self_ : With, f : HttpClientF) -> With {
-  ffi_client_tap_request(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn With::tap_request(
+  self_ : With,
+  f : (HttpClientRequest) -> @Effect.Effect[
+    THandle,
+    @Schema.Unknown,
+    @Schema.Unknown,
+  ],
+) -> With {
+  ffi_with_tap_request(self_, fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
 
 ///|
@@ -555,8 +762,11 @@ pub fn client_tap_request(self_ : With, f : HttpClientF) -> With {
 /// - **TS Signature**: `withCookiesRef<E, R>(self: With<E, R>, ref: Ref<readonly Cookie[]>): With<E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#withCookiesRef
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L2706
-pub fn client_with_cookies_ref(self_ : With, ref_ : HttpRef) -> With {
-  ffi_client_with_cookies_ref(@ffi.js(self_), @ffi.js(ref_)).cast()
+pub fn With::with_cookies_ref(
+  self_ : With,
+  ref_ : @State.Ref[Array[Cookie]],
+) -> With {
+  ffi_with_with_cookies_ref(self_, @ffi.js(ref_))
 }
 
 ///|
@@ -577,8 +787,8 @@ pub fn client_with_cookies_ref(self_ : With, ref_ : HttpRef) -> With {
 /// - **TS Signature**: `withScope<E, R>(self: With<E, R>): With<E, R | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#withScope
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L2815
-pub fn client_with_scope(self_ : With) -> With {
-  ffi_client_with_scope(@ffi.js(self_)).cast()
+pub fn With::with_scope(self_ : With) -> With {
+  ffi_with_with_scope(self_)
 }
 
 ///|
@@ -750,7 +960,7 @@ pub fn[E, R : HasTracerPropagationEnabled] tracer_propagation_enabled() -> @Effe
 pub fn TracerPropagationEnabled::value_of(
   self : TracerPropagationEnabled,
 ) -> Bool {
-  ffi_svc_tracer_propagation_enabled_value_of(@ffi.js(self)).cast()
+  ffi_svc_tracer_propagation_enabled_value_of(self).cast()
 }
 
 ///|
@@ -811,8 +1021,8 @@ pub fn[E, R : HasSpanNameGenerator] span_name_generator() -> @Effect.Effect[
 /// - **TS Signature**: `layerMergedContext<E, R>(effect: Effect<HttpClient, E, R>): Layer<HttpClient, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#layerMergedContext
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L3085
-pub fn[E, RIn] client_layer_merged_context(
-  effect : HttpEffect,
+pub fn[T, E, RIn] client_layer_merged_context(
+  effect : @Effect.Effect[HttpClient, E, T],
 ) -> @Effect.Layer[@Effect.Provided[HttpClient], E, RIn] {
   @Effect.unsafe_layer_from_js(ffi_client_layer_merged_context(@ffi.js(effect)))
 }
@@ -826,14 +1036,12 @@ pub fn[E, RIn] client_layer_merged_context(
 /// Use to classify failures the same way `retryTransient` does, for example in a
 /// custom retry policy or a circuit breaker.
 ///
-/// **Example** (Classifying client errors)
-///
 /// - **Upstream**: `effect/http/HttpClient.isTransientError`
 /// - **TS Signature**: `isTransientError(error: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#isTransientError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L3298
 pub fn client_is_transient_error(error : @Schema.Unknown) -> Bool {
-  ffi_client_is_transient_error(@ffi.js(error)).cast()
+  ffi_client_is_transient_error(@ffi.js(error))
 }
 
 ///|
@@ -849,7 +1057,7 @@ pub fn client_is_transient_error(error : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#isTransientResponse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L3346
 pub fn client_is_transient_response(response : HttpClientResponse) -> Bool {
-  ffi_client_is_transient_response(@ffi.js(response)).cast()
+  ffi_client_is_transient_response(response)
 }
 
 ///|
@@ -859,6 +1067,13 @@ pub fn client_is_transient_response(response : HttpClientResponse) -> Bool {
 /// - **TS Signature**: `catch<E, R, E2, R2>(self: With<E, R>, f: (e: E) => Effect<HttpClientResponse, E2, R2>): With<E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#catch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts
-pub fn client_catch_(self_ : With, f : HttpClientF) -> With {
-  ffi_client_catch_(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn[T] With::catch_(
+  self_ : With,
+  f : (T) -> @Effect.Effect[
+    HttpClientResponse,
+    @Schema.Unknown,
+    @Schema.Unknown,
+  ],
+) -> With {
+  ffi_with_catch_(self_, fn(_fx) { @ffi.js(f(_fx.cast())) })
 }

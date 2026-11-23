@@ -12,11 +12,14 @@
 pub fn[E, R] multipart_stream(
   source : Readable,
   headers : IncomingHttpHeaders,
-) -> @Effect.Effect[PlatformNodeStream, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_multipart_stream_run(@ffi.js(source), @ffi.js(headers))
-    }),
+) -> @Stream.Stream[Part, E, R] {
+  @Stream.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_multipart_stream_run(@ffi.js(source), @ffi.js(headers))
+      }),
+      fn(s) { s },
+    ),
   )
 }
 

@@ -19,7 +19,7 @@ pub fn[E, RIn] scalar_layer(
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_scalar_layer(
-      @ffi.js(api),
+      api,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -43,15 +43,17 @@ pub fn[E, RIn] scalar_layer(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiScalar.ts#L262
 pub fn[E, RIn] scalar_layer_cdn(
   api : HttpApi,
-  options? : HttpApiScalarOptions,
+  version? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_scalar_layer_cdn(
-      @ffi.js(api),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      api,
+      ffi_opts_http_api_scalar_options(
+        match version {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

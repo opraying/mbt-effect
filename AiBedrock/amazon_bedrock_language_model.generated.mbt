@@ -67,15 +67,17 @@ pub fn[E, R : HasAiBedrockConfig] ai_bedrock_config() -> @Effect.Effect[
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/amazon-bedrock/src/AmazonBedrockLanguageModel.ts#L364
 pub fn[E, RIn] amazon_bedrock_language_model_model(
   model : String,
-  config? : AmazonBedrockLanguageModelConfig,
+  structured_outputs? : Bool,
 ) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_amazon_bedrock_language_model_model_load(
       @ffi.js(model),
-      match config {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_amazon_bedrock_language_model_config(
+        match structured_outputs {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     )
   })
 }
@@ -133,19 +135,26 @@ pub fn[E, RIn] amazon_bedrock_language_model_layer(
 /// - **TS Signature**: `withConfigOverride<A, E, R>(self: Effect<A, E, R>, overrides?: { readonly modelId?: string | undefined; readonly inferenceConfig?: { readonly maxTokens?: number | undefined; readonly stopSequences?: readonly string[] | undefined; readonly temperature?: number | undefined; readonly topP?: number | undefined; } | undefined; readonly additionalModelRequestFields?: ... | undefined;...): Effect<A, E, Exclude<R, Config>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-amazon-bedrock/AmazonBedrockLanguageModel#withConfigOverride
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/amazon-bedrock/src/AmazonBedrockLanguageModel.ts#L511
-pub fn[E, R] amazon_bedrock_language_model_with_config_override(
-  self_ : AiBedrockEffect,
-  overrides? : AmazonBedrockLanguageModelOverrides,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+pub fn[A, E, R] amazon_bedrock_language_model_with_config_override(
+  self_ : @Effect.Effect[A, E, R],
+  model_id? : String,
+  structured_outputs? : Bool,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_flat_map(
       @ffi.ffi_promise(fn() {
         ffi_amazon_bedrock_language_model_with_config_override_run(
           @ffi.js(self_),
-          match overrides {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
+          ffi_opts_amazon_bedrock_language_model_overrides(
+            match model_id {
+              Some(_ov) => @ffi.js(_ov)
+              None => @ffi.ffi_undefined()
+            },
+            match structured_outputs {
+              Some(_ov) => @ffi.js(_ov)
+              None => @ffi.ffi_undefined()
+            },
+          ),
         )
       }),
       fn(eff) { eff },

@@ -63,7 +63,7 @@ pub fn[E, R] Clipboard::write(
   self : Clipboard,
   items : ClipboardItems,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_clipboard_write(@ffi.js(self), @ffi.js(items)))
+  @Effect.unsafe_from_js(ffi_svc_clipboard_write(self, items))
 }
 
 ///|
@@ -75,9 +75,7 @@ pub fn[E, R] Clipboard::write_string(
   self : Clipboard,
   text : String,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_clipboard_write_string(@ffi.js(self), @ffi.js(text)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_clipboard_write_string(self, text))
 }
 
 ///|
@@ -89,9 +87,7 @@ pub fn[E, R] Clipboard::write_blob(
   self : Clipboard,
   blob : Blob,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_clipboard_write_blob(@ffi.js(self), @ffi.js(blob)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_clipboard_write_blob(self, blob))
 }
 
 ///|

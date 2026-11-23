@@ -57,14 +57,15 @@ pub fn[E, R : HasMysqlClient] mysql_client() -> @Effect.Effect[
 pub fn[E, R] MysqlClient::unsafe_(
   self : MysqlClient,
   sql : String,
-  params? : MysqlClientUnsafeParams,
-) -> @Effect.Effect[MysqlClientUnsafeResult, E, R] {
+  params? : Array[@Schema.Unknown],
+) -> @Effect.Effect[Array[@Schema.Unknown], E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_mysql_client_unsafe_(
-      @ffi.js(self),
-      @ffi.js(sql),
+      self,
+      sql,
       match params {
-        Some(_pv) => @ffi.js(_pv)
+        Some(_pv) =>
+          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
         None => @ffi.ffi_undefined()
       },
     ),
@@ -77,7 +78,7 @@ pub fn[E, R] MysqlClient::unsafe_(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mysql2/MysqlClient#MysqlClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L175
 pub fn MysqlClient::literal(self : MysqlClient, sql : String) -> Fragment {
-  ffi_svc_mysql_client_literal(@ffi.js(self), @ffi.js(sql)).cast()
+  ffi_svc_mysql_client_literal(self, sql).cast()
 }
 
 ///|
@@ -87,9 +88,12 @@ pub fn MysqlClient::literal(self : MysqlClient, sql : String) -> Fragment {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L175
 pub fn MysqlClient::in_(
   self : MysqlClient,
-  value : MysqlClientInValue,
+  value : Array[@Schema.Unknown],
 ) -> ArrayHelper {
-  ffi_svc_mysql_client_in_(@ffi.js(self), @ffi.js(value)).cast()
+  ffi_svc_mysql_client_in_(
+    self,
+    FixedArray::from_array(value.map(fn(x) { @ffi.js(x) })),
+  ).cast()
 }
 
 ///|
@@ -101,7 +105,7 @@ pub fn MysqlClient::insert(
   self : MysqlClient,
   value : MysqlClientInsertValue,
 ) -> RecordInsertHelper {
-  ffi_svc_mysql_client_insert(@ffi.js(self), @ffi.js(value)).cast()
+  ffi_svc_mysql_client_insert(self, value).cast()
 }
 
 ///|
@@ -111,16 +115,17 @@ pub fn MysqlClient::insert(
 /// - **TS Signature**: `update<A extends Record<string, unknown>>(value: A, omit?: readonly (keyof A)[] | undefined): RecordUpdateHelperSingle`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mysql2/MysqlClient#MysqlClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L175
-pub fn MysqlClient::update(
+pub fn[A] MysqlClient::update(
   self : MysqlClient,
-  value : @Schema.Unknown,
-  omit? : MysqlClientUpdateOmit,
+  value : A,
+  omit? : Array[MysqlClientUpdateOmitItem],
 ) -> RecordUpdateHelperSingle {
   ffi_svc_mysql_client_update(
-    @ffi.js(self),
+    self,
     @ffi.js(value),
     match omit {
-      Some(_pv) => @ffi.js(_pv)
+      Some(_pv) =>
+        @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -138,11 +143,7 @@ pub fn MysqlClient::update_values(
   value : MysqlClientUpdateValuesValue,
   alias_ : String,
 ) -> RecordUpdateHelper {
-  ffi_svc_mysql_client_update_values(
-    @ffi.js(self),
-    @ffi.js(value),
-    @ffi.js(alias_),
-  ).cast()
+  ffi_svc_mysql_client_update_values(self, value, alias_).cast()
 }
 
 ///|
@@ -154,9 +155,12 @@ pub fn MysqlClient::update_values(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L175
 pub fn MysqlClient::and_(
   self : MysqlClient,
-  clauses : MysqlClientAndClauses,
+  clauses : Array[MysqlClientAndClausesItem],
 ) -> Fragment {
-  ffi_svc_mysql_client_and_(@ffi.js(self), @ffi.js(clauses)).cast()
+  ffi_svc_mysql_client_and_(
+    self,
+    FixedArray::from_array(clauses.map(fn(x) { @ffi.js(x) })),
+  ).cast()
 }
 
 ///|
@@ -168,9 +172,12 @@ pub fn MysqlClient::and_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L175
 pub fn MysqlClient::or_(
   self : MysqlClient,
-  clauses : MysqlClientOrClauses,
+  clauses : Array[MysqlClientOrClausesItem],
 ) -> Fragment {
-  ffi_svc_mysql_client_or_(@ffi.js(self), @ffi.js(clauses)).cast()
+  ffi_svc_mysql_client_or_(
+    self,
+    FixedArray::from_array(clauses.map(fn(x) { @ffi.js(x) })),
+  ).cast()
 }
 
 ///|
@@ -182,9 +189,12 @@ pub fn MysqlClient::or_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L175
 pub fn MysqlClient::csv(
   self : MysqlClient,
-  values : MysqlClientCsvValues,
+  values : Array[MysqlClientCsvValuesItem],
 ) -> Fragment {
-  ffi_svc_mysql_client_csv(@ffi.js(self), @ffi.js(values)).cast()
+  ffi_svc_mysql_client_csv(
+    self,
+    FixedArray::from_array(values.map(fn(x) { @ffi.js(x) })),
+  ).cast()
 }
 
 ///|
@@ -199,8 +209,8 @@ pub fn MysqlClient::join(
   fallback? : String,
 ) -> MysqlClientJoinOut {
   ffi_svc_mysql_client_join(
-    @ffi.js(self),
-    @ffi.js(literal),
+    self,
+    literal,
     match add_parens {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -221,7 +231,7 @@ pub fn MysqlClient::on_dialect(
   self : MysqlClient,
   options : MysqlClientOnDialectOptions,
 ) -> MysqlClientOnDialectOut {
-  ffi_svc_mysql_client_on_dialect(@ffi.js(self), @ffi.js(options)).cast()
+  ffi_svc_mysql_client_on_dialect(self, options).cast()
 }
 
 ///|
@@ -234,7 +244,7 @@ pub fn MysqlClient::on_dialect_or_else(
   options? : MysqlClientOnDialectOrElseOptions,
 ) -> MysqlClientOnDialectOrElseOut {
   ffi_svc_mysql_client_on_dialect_or_else(
-    @ffi.js(self),
+    self,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -252,7 +262,7 @@ pub fn MysqlClient::on_dialect_or_else(
 pub fn MysqlClient::without_transforms(
   self : MysqlClient,
 ) -> MysqlClientWithoutTransformsOut {
-  ffi_svc_mysql_client_without_transforms(@ffi.js(self)).cast()
+  ffi_svc_mysql_client_without_transforms(self).cast()
 }
 
 ///|
@@ -262,12 +272,12 @@ pub fn MysqlClient::without_transforms(
 /// - **TS Signature**: `withTransaction<R, E, A>(self: Effect<A, E, R>): Effect<A, E | SqlError, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mysql2/MysqlClient#MysqlClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L175
-pub fn[E, R] MysqlClient::with_transaction(
+pub fn[A, E, R] MysqlClient::with_transaction(
   self : MysqlClient,
-  self_ : SqlMysql2Effect,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+  self_ : @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_mysql_client_with_transaction(@ffi.js(self), @ffi.js(self_)),
+    ffi_svc_mysql_client_with_transaction(self, @ffi.js(self_)),
   )
 }
 
@@ -280,10 +290,10 @@ pub fn[E, R] MysqlClient::with_transaction(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L175
 pub fn[E, R] MysqlClient::after_commit(
   self : MysqlClient,
-  effect : SqlMysql2Effect,
+  effect : @Effect.Effect[Unit, @Effect.NoError, R],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_mysql_client_after_commit(@ffi.js(self), @ffi.js(effect)),
+    ffi_svc_mysql_client_after_commit(self, @ffi.js(effect)),
   )
 }
 
@@ -294,12 +304,14 @@ pub fn[E, R] MysqlClient::after_commit(
 /// - **TS Signature**: `reactive<A, E, R>(keys: readonly unknown[] | ReadonlyRecord<string, readonly unknown[]>, effect: Effect<A, E, R>): Stream<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mysql2/MysqlClient#MysqlClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L175
-pub fn MysqlClient::reactive(
+pub fn[A, E, R] MysqlClient::reactive(
   self : MysqlClient,
   keys : MysqlClientReactiveKeys,
-  effect : SqlMysql2Effect,
-) -> SqlMysql2Stream {
-  ffi_svc_mysql_client_reactive(@ffi.js(self), @ffi.js(keys), @ffi.js(effect)).cast()
+  effect : @Effect.Effect[A, E, R],
+) -> @Stream.Stream[A, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_mysql_client_reactive(self, keys, @ffi.js(effect)),
+  )
 }
 
 ///|
@@ -309,19 +321,15 @@ pub fn MysqlClient::reactive(
 /// - **TS Signature**: `reactiveMailbox<A, E, R>(keys: readonly unknown[] | ReadonlyRecord<string, readonly unknown[]>, effect: Effect<A, E, R>): Effect<Dequeue<A, E>, never, R | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mysql2/MysqlClient#MysqlClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mysql2/src/MysqlClient.ts#L175
-pub fn[E, R : @Effect.HasScope] MysqlClient::reactive_mailbox(
+pub fn[A, E, R : @Effect.HasScope] MysqlClient::reactive_mailbox(
   self : MysqlClient,
   keys : MysqlClientReactiveMailboxKeys,
-  effect : SqlMysql2Effect,
+  effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
-    ffi_svc_mysql_client_reactive_mailbox(
-      @ffi.js(self),
-      @ffi.js(keys),
-      @ffi.js(effect),
-    ),
+    ffi_svc_mysql_client_reactive_mailbox(self, keys, @ffi.js(effect)),
   )
 }
 

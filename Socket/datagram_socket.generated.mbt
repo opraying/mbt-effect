@@ -55,7 +55,7 @@ pub fn[E, R : HasDatagramSocket] datagram_socket() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/DatagramSocket#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/DatagramSocket.ts#L221
 pub fn datagram_socket_make(options : DatagramSocketOptions) -> DatagramSocket {
-  ffi_datagram_socket_make(@ffi.js(options)).cast()
+  ffi_datagram_socket_make(options)
 }
 
 ///|
@@ -66,7 +66,7 @@ pub fn datagram_socket_make(options : DatagramSocketOptions) -> DatagramSocket {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/DatagramSocket#isDatagramSocketError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/DatagramSocket.ts#L449
 pub fn datagram_socket_is_datagram_socket_error(u : DatagramSocketU) -> Bool {
-  ffi_datagram_socket_is_datagram_socket_error(@ffi.js(u)).cast()
+  ffi_datagram_socket_is_datagram_socket_error(u)
 }
 
 ///|
@@ -93,7 +93,7 @@ pub fn[E, R] datagram_socket_make_from_backing_socket(
 ) -> @Effect.Effect[DatagramSocket, E, R] {
   @Effect.unsafe_from_js(
     ffi_datagram_socket_make_from_backing_socket(
-      @ffi.js(open_),
+      open_,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()

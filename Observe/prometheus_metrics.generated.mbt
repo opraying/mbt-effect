@@ -14,15 +14,17 @@
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/PrometheusMetrics.ts#L129
 pub fn prometheus_metrics_format_unsafe(
   context : Context,
-  options? : FormatOptions,
+  prefix? : String,
 ) -> String {
   ffi_prometheus_metrics_format_unsafe(
-    @ffi.js(context),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    context,
+    ffi_opts_prometheus_metrics_options(
+      match prefix {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -35,21 +37,21 @@ pub fn prometheus_metrics_format_unsafe(
 /// metrics in Prometheus exposition format. By default, the endpoint is
 /// registered at `/metrics`, but this can be customized via the `path` option.
 ///
-/// **Example** (Serving metrics over HTTP)
-///
 /// - **Upstream**: `effect/observability/PrometheusMetrics.layerHttp`
 /// - **TS Signature**: `layerHttp(options?: HttpOptions | undefined): Layer<never, never, HttpRouter>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/PrometheusMetrics#layerHttp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/PrometheusMetrics.ts#L191
 pub fn[E, RIn] prometheus_metrics_layer_http(
-  options? : HttpOptions,
+  prefix? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_prometheus_metrics_layer_http(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_prometheus_metrics_options_2(
+        match prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

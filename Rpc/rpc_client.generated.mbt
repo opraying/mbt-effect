@@ -17,7 +17,7 @@ pub fn[E, R : @Effect.HasScope] client_make_no_serialization(
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_client_make_no_serialization(
-      @ffi.js(group),
+      group,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -80,18 +80,15 @@ pub fn[E, R : HasCurrentHeaders] current_headers() -> @Effect.Effect[
 }
 
 ///|
-/// - **Upstream**: `effect/rpc/RpcClient.CurrentHeaders.__@symbolRedactable@50021`
-/// - **TS Signature**: `__@symbolRedactable@50021(context: Context<never>): unknown`
+/// - **Upstream**: `effect/rpc/RpcClient.CurrentHeaders.__@symbolRedactable@76091`
+/// - **TS Signature**: `__@symbolRedactable@76091(context: Context<never>): unknown`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcClient#CurrentHeaders
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcClient.ts#L885
-pub fn CurrentHeaders::symbol_redactable_50021(
+pub fn CurrentHeaders::symbol_redactable_76091(
   self : CurrentHeaders,
   context : Context,
 ) -> @Schema.Unknown {
-  ffi_svc_current_headers_symbol_redactable_50021(
-    @ffi.js(self),
-    @ffi.js(context),
-  ).cast()
+  ffi_svc_current_headers_symbol_redactable_76091(self, context).cast()
 }
 
 ///|
@@ -102,10 +99,10 @@ pub fn CurrentHeaders::symbol_redactable_50021(
 /// - **TS Signature**: `withHeaders<A, E, R>(effect: Effect<A, E, R>, headers: Input): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcClient#withHeaders
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcClient.ts#L897
-pub fn[E, R, D : @Effect.ToDuration] client_with_headers(
-  effect : RpcEffect,
+pub fn[A, E, R, D : @Effect.ToDuration] client_with_headers(
+  effect : @Effect.Effect[A, E, R],
   headers : D,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     ffi_client_with_headers(@ffi.js(effect), @ffi.js(headers.to_duration())),
   )
@@ -173,9 +170,7 @@ pub fn[E, R] Protocol::run(
   client_id : Int32,
   f : ProtocolRunF,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_protocol_run(@ffi.js(self), @ffi.js(client_id), @ffi.js(f)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_protocol_run(self, client_id, f))
 }
 
 ///|
@@ -187,15 +182,16 @@ pub fn[E, R] Protocol::send(
   self : Protocol,
   client_id : Int32,
   request : FromClientEncoded,
-  transferables? : ProtocolSendTransferables,
+  transferables? : Array[Transferable],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_protocol_send(
-      @ffi.js(self),
-      @ffi.js(client_id),
-      @ffi.js(request),
+      self,
+      client_id,
+      request,
       match transferables {
-        Some(_pv) => @ffi.js(_pv)
+        Some(_pv) =>
+          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
         None => @ffi.ffi_undefined()
       },
     ),
@@ -209,8 +205,8 @@ pub fn[E, R] Protocol::send(
 /// - **TS Signature**: `codecFor<S extends Top>(schema: S): Codec<S["Type"], unknown, S["DecodingServices"], S["EncodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcClient#Protocol
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcClient.ts#L945
-pub fn Protocol::codec_for(self : Protocol, schema : @Schema.Unknown) -> Codec {
-  ffi_svc_protocol_codec_for(@ffi.js(self), @ffi.js(schema)).cast()
+pub fn[S] Protocol::codec_for(self : Protocol, schema : S) -> Codec {
+  ffi_svc_protocol_codec_for(self, @ffi.js(schema)).cast()
 }
 
 ///|

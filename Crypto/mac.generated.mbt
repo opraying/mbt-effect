@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Mac#isKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Mac.ts#L115
 pub fn mac_is_key(u : @Schema.Unknown) -> Bool {
-  ffi_mac_is_key(@ffi.js(u)).cast()
+  ffi_mac_is_key(@ffi.js(u))
 }
 
 ///|
@@ -81,11 +81,11 @@ pub fn[E, RIn : HasSecureRandom] mac_layer_web_crypto() -> @Effect.Layer[
 /// - **TS Signature**: `key<A extends Algorithm>(algorithm: A, bytes: Uint8Array<ArrayBufferLike>): Effect<Key<A>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Mac#key
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Mac.ts#L295
-pub fn[E, R] mac_key(
-  algorithm : @Schema.Unknown,
+pub fn[A, E, R] mac_key(
+  algorithm : A,
   bytes : Bytes,
 ) -> @Effect.Effect[Key, E, R] {
-  @Effect.unsafe_from_js(ffi_mac_key(@ffi.js(algorithm), @ffi.js(bytes)))
+  @Effect.unsafe_from_js(ffi_mac_key(@ffi.js(algorithm), bytes))
 }
 
 ///|
@@ -102,12 +102,12 @@ pub fn[E, R] mac_key(
 /// - **TS Signature**: `fromCryptoKey<A extends Algorithm>(algorithm: A, cryptoKey: CryptoKey): Effect<Key<A>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Mac#fromCryptoKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Mac.ts#L322
-pub fn[E, R] mac_from_crypto_key(
-  algorithm : @Schema.Unknown,
+pub fn[A, E, R] mac_from_crypto_key(
+  algorithm : A,
   crypto_key : CryptoKey,
 ) -> @Effect.Effect[Key, E, R] {
   @Effect.unsafe_from_js(
-    ffi_mac_from_crypto_key(@ffi.js(algorithm), @ffi.js(crypto_key)),
+    ffi_mac_from_crypto_key(@ffi.js(algorithm), crypto_key),
   )
 }
 
@@ -125,7 +125,7 @@ pub fn[E, R] mac_from_crypto_key(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Mac#toBytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Mac.ts#L350
 pub fn[E, R] mac_to_bytes(key : Key) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(ffi_mac_to_bytes(@ffi.js(key)))
+  @Effect.unsafe_from_js(ffi_mac_to_bytes(key))
 }
 
 ///|
@@ -147,5 +147,5 @@ pub fn[E, R] mac_to_bytes(key : Key) -> @Effect.Effect[Bytes, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Mac#timingSafeEqual
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Mac.ts#L381
 pub fn mac_timing_safe_equal(a : Bytes, b : Bytes) -> Bool {
-  ffi_mac_timing_safe_equal(@ffi.js(a), @ffi.js(b)).cast()
+  ffi_mac_timing_safe_equal(a, b)
 }

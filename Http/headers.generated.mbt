@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#isHeaders
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L59
 pub fn headers_is_headers(u : @Schema.Unknown) -> Bool {
-  ffi_headers_is_headers(@ffi.js(u)).cast()
+  ffi_headers_is_headers(@ffi.js(u))
 }
 
 ///|
@@ -19,8 +19,8 @@ pub fn headers_is_headers(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `Equivalence(self: Headers, that: Headers): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#Equivalence
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L123
-pub fn headers_equivalence(self_ : Headers, that : Headers) -> Bool {
-  ffi_headers_equivalence(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn Headers::equivalence(self_ : Headers, that : Headers) -> Bool {
+  ffi_headers_equivalence(self_, that)
 }
 
 ///|
@@ -34,8 +34,10 @@ pub fn headers_equivalence(self_ : Headers, that : Headers) -> Bool {
 /// - **TS Signature**: `fromRecordUnsafe(input: ReadonlyRecord<string, string>): Headers`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#fromRecordUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L197
-pub fn headers_from_record_unsafe(input : ReadonlyRecord) -> Headers {
-  ffi_headers_from_record_unsafe(@ffi.js(input)).cast()
+pub fn headers_from_record_unsafe(input : Map[String, String]) -> Headers {
+  ffi_headers_from_record_unsafe(
+    @ffi.ffi_map_to_record(input, fn(_mv0) { @ffi.js(_mv0) }),
+  )
 }
 
 ///|
@@ -49,8 +51,13 @@ pub fn headers_from_record_unsafe(input : ReadonlyRecord) -> Headers {
 /// - **TS Signature**: `redact(self: Headers, key: string | readonly (string | RegExp)[] | RegExp): Record<string, string | Redacted<string>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#redact
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L520
-pub fn headers_redact(self_ : Headers, key : HeadersKey) -> HeadersRedactOut {
-  ffi_headers_redact(@ffi.js(self_), @ffi.js(key)).cast()
+pub fn Headers::redact(
+  self_ : Headers,
+  key : HeadersKey,
+) -> Map[String, RedactedSecret] {
+  @ffi.ffi_record_to_map(ffi_headers_redact(self_, key), fn(_mv0) {
+    _mv0.cast()
+  })
 }
 
 ///|
@@ -68,9 +75,12 @@ pub fn headers_redact(self_ : Headers, key : HeadersKey) -> HeadersRedactOut {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L590
 pub fn headers_is_redacted_name(
   name : String,
-  patterns : HeadersPatterns,
+  patterns : Array[HeadersPatternsItem],
 ) -> Bool {
-  ffi_headers_is_redacted_name(@ffi.js(name), @ffi.js(patterns)).cast()
+  ffi_headers_is_redacted_name(
+    name,
+    FixedArray::from_array(patterns.map(fn(x) { @ffi.js(x) })),
+  )
 }
 
 ///|
@@ -134,7 +144,7 @@ pub fn[E, R : HasCurrentRedactedNames] current_redacted_names() -> @Effect.Effec
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
 pub fn CurrentRedactedNames::to_string(self : CurrentRedactedNames) -> String {
-  ffi_svc_current_redacted_names_to_string(@ffi.js(self)).cast()
+  ffi_svc_current_redacted_names_to_string(self).cast()
 }
 
 ///|
@@ -147,7 +157,7 @@ pub fn CurrentRedactedNames::to_string(self : CurrentRedactedNames) -> String {
 pub fn CurrentRedactedNames::to_locale_string(
   self : CurrentRedactedNames,
 ) -> String {
-  ffi_svc_current_redacted_names_to_locale_string(@ffi.js(self)).cast()
+  ffi_svc_current_redacted_names_to_locale_string(self).cast()
 }
 
 ///|
@@ -162,7 +172,7 @@ pub fn CurrentRedactedNames::join(
   separator? : String,
 ) -> String {
   ffi_svc_current_redacted_names_join(
-    @ffi.js(self),
+    self,
     match separator {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -181,9 +191,9 @@ pub fn CurrentRedactedNames::slice(
   self : CurrentRedactedNames,
   start? : Int32,
   end? : Int32,
-) -> CurrentRedactedNamesSliceOut {
+) -> Array[CurrentRedactedNamesSliceOutItem] {
   ffi_svc_current_redacted_names_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -208,8 +218,8 @@ pub fn CurrentRedactedNames::index_of(
   from_index? : Int32,
 ) -> Double {
   ffi_svc_current_redacted_names_index_of(
-    @ffi.js(self),
-    @ffi.js(search_element),
+    self,
+    search_element,
     match from_index {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -230,8 +240,8 @@ pub fn CurrentRedactedNames::last_index_of(
   from_index? : Int32,
 ) -> Double {
   ffi_svc_current_redacted_names_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_element),
+    self,
+    search_element,
     match from_index {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -251,11 +261,7 @@ pub fn CurrentRedactedNames::every(
   predicate : CurrentRedactedNamesEveryPredicate,
   this_arg : @Schema.Unknown,
 ) -> Bool {
-  ffi_svc_current_redacted_names_every(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_current_redacted_names_every(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -270,11 +276,7 @@ pub fn CurrentRedactedNames::some(
   predicate : CurrentRedactedNamesSomePredicate,
   this_arg : @Schema.Unknown,
 ) -> Bool {
-  ffi_svc_current_redacted_names_some(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_current_redacted_names_some(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -290,11 +292,7 @@ pub fn CurrentRedactedNames::for_each(
   this_arg : @Schema.Unknown,
 ) -> Unit {
   ignore(
-    ffi_svc_current_redacted_names_for_each(
-      @ffi.js(self),
-      @ffi.js(callbackfn),
-      @ffi.js(this_arg),
-    ),
+    ffi_svc_current_redacted_names_for_each(self, callbackfn, @ffi.js(this_arg)),
   )
 }
 
@@ -309,12 +307,8 @@ pub fn CurrentRedactedNames::map(
   self : CurrentRedactedNames,
   callbackfn : CurrentRedactedNamesMapCallbackfn,
   this_arg : @Schema.Unknown,
-) -> CurrentRedactedNamesMapOut {
-  ffi_svc_current_redacted_names_map(
-    @ffi.js(self),
-    @ffi.js(callbackfn),
-    @ffi.js(this_arg),
-  ).cast()
+) -> Array[@Schema.Unknown] {
+  ffi_svc_current_redacted_names_map(self, callbackfn, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -328,12 +322,8 @@ pub fn CurrentRedactedNames::filter(
   self : CurrentRedactedNames,
   predicate : CurrentRedactedNamesFilterPredicate,
   this_arg : @Schema.Unknown,
-) -> CurrentRedactedNamesFilterOut {
-  ffi_svc_current_redacted_names_filter(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+) -> Array[@Schema.Unknown] {
+  ffi_svc_current_redacted_names_filter(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -347,7 +337,7 @@ pub fn CurrentRedactedNames::reduce(
   self : CurrentRedactedNames,
   callbackfn : CurrentRedactedNamesReduceCallbackfn,
 ) -> CurrentRedactedNamesReduceOut {
-  ffi_svc_current_redacted_names_reduce(@ffi.js(self), @ffi.js(callbackfn)).cast()
+  ffi_svc_current_redacted_names_reduce(self, callbackfn).cast()
 }
 
 ///|
@@ -361,10 +351,7 @@ pub fn CurrentRedactedNames::reduce_right(
   self : CurrentRedactedNames,
   callbackfn : CurrentRedactedNamesReduceRightCallbackfn,
 ) -> CurrentRedactedNamesReduceRightOut {
-  ffi_svc_current_redacted_names_reduce_right(
-    @ffi.js(self),
-    @ffi.js(callbackfn),
-  ).cast()
+  ffi_svc_current_redacted_names_reduce_right(self, callbackfn).cast()
 }
 
 ///|
@@ -379,11 +366,7 @@ pub fn CurrentRedactedNames::find(
   predicate : CurrentRedactedNamesFindPredicate,
   this_arg : @Schema.Unknown,
 ) -> @Schema.Unknown? {
-  ffi_svc_current_redacted_names_find(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_current_redacted_names_find(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -398,11 +381,7 @@ pub fn CurrentRedactedNames::find_index(
   predicate : CurrentRedactedNamesFindIndexPredicate,
   this_arg : @Schema.Unknown,
 ) -> Double {
-  ffi_svc_current_redacted_names_find_index(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_current_redacted_names_find_index(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -415,7 +394,7 @@ pub fn CurrentRedactedNames::find_index(
 pub fn CurrentRedactedNames::iterator_281474976710661(
   self : CurrentRedactedNames,
 ) -> ArrayIterator {
-  ffi_svc_current_redacted_names_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_current_redacted_names_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -428,7 +407,7 @@ pub fn CurrentRedactedNames::iterator_281474976710661(
 pub fn CurrentRedactedNames::entries(
   self : CurrentRedactedNames,
 ) -> ArrayIterator {
-  ffi_svc_current_redacted_names_entries(@ffi.js(self)).cast()
+  ffi_svc_current_redacted_names_entries(self).cast()
 }
 
 ///|
@@ -439,7 +418,7 @@ pub fn CurrentRedactedNames::entries(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
 pub fn CurrentRedactedNames::keys(self : CurrentRedactedNames) -> ArrayIterator {
-  ffi_svc_current_redacted_names_keys(@ffi.js(self)).cast()
+  ffi_svc_current_redacted_names_keys(self).cast()
 }
 
 ///|
@@ -452,7 +431,7 @@ pub fn CurrentRedactedNames::keys(self : CurrentRedactedNames) -> ArrayIterator 
 pub fn CurrentRedactedNames::values(
   self : CurrentRedactedNames,
 ) -> ArrayIterator {
-  ffi_svc_current_redacted_names_values(@ffi.js(self)).cast()
+  ffi_svc_current_redacted_names_values(self).cast()
 }
 
 ///|
@@ -468,8 +447,8 @@ pub fn CurrentRedactedNames::includes(
   from_index? : Int32,
 ) -> Bool {
   ffi_svc_current_redacted_names_includes(
-    @ffi.js(self),
-    @ffi.js(search_element),
+    self,
+    search_element,
     match from_index {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -484,14 +463,14 @@ pub fn CurrentRedactedNames::includes(
 /// - **TS Signature**: `flatMap<U, This>(callback: (this: This, value: string | RegExp, index: number, array: (string | RegExp)[]) => U | readonly U[], thisArg?: This | undefined): U[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::flat_map(
+pub fn[T] CurrentRedactedNames::flat_map(
   self : CurrentRedactedNames,
   callback : CurrentRedactedNamesFlatMapCallback,
-  this_arg? : This,
-) -> CurrentRedactedNamesFlatMapOut {
+  this_arg? : T,
+) -> Array[@Schema.Unknown] {
   ffi_svc_current_redacted_names_flat_map(
-    @ffi.js(self),
-    @ffi.js(callback),
+    self,
+    callback,
     match this_arg {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -506,12 +485,12 @@ pub fn CurrentRedactedNames::flat_map(
 /// - **TS Signature**: `flat<A, D extends number>(depth?: D | undefined): FlatArray<A, D>[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#CurrentRedactedNames
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
-pub fn CurrentRedactedNames::flat(
+pub fn[T] CurrentRedactedNames::flat(
   self : CurrentRedactedNames,
-  depth? : @Schema.Unknown,
-) -> CurrentRedactedNamesFlatOut {
+  depth? : T,
+) -> Array[FlatArray] {
   ffi_svc_current_redacted_names_flat(
-    @ffi.js(self),
+    self,
     match depth {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -530,7 +509,7 @@ pub fn CurrentRedactedNames::at(
   self : CurrentRedactedNames,
   index : Int32,
 ) -> CurrentRedactedNamesAtOut {
-  ffi_svc_current_redacted_names_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_current_redacted_names_at(self, index).cast()
 }
 
 ///|
@@ -545,11 +524,7 @@ pub fn CurrentRedactedNames::find_last(
   predicate : CurrentRedactedNamesFindLastPredicate,
   this_arg : @Schema.Unknown,
 ) -> @Schema.Unknown? {
-  ffi_svc_current_redacted_names_find_last(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_current_redacted_names_find_last(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -565,8 +540,8 @@ pub fn CurrentRedactedNames::find_last_index(
   this_arg : @Schema.Unknown,
 ) -> Double {
   ffi_svc_current_redacted_names_find_last_index(
-    @ffi.js(self),
-    @ffi.js(predicate),
+    self,
+    predicate,
     @ffi.js(this_arg),
   ).cast()
 }
@@ -580,8 +555,8 @@ pub fn CurrentRedactedNames::find_last_index(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L621
 pub fn CurrentRedactedNames::to_reversed(
   self : CurrentRedactedNames,
-) -> CurrentRedactedNamesToReversedOut {
-  ffi_svc_current_redacted_names_to_reversed(@ffi.js(self)).cast()
+) -> Array[CurrentRedactedNamesToReversedOutItem] {
+  ffi_svc_current_redacted_names_to_reversed(self).cast()
 }
 
 ///|
@@ -594,9 +569,9 @@ pub fn CurrentRedactedNames::to_reversed(
 pub fn CurrentRedactedNames::to_sorted(
   self : CurrentRedactedNames,
   compare_fn? : CurrentRedactedNamesToSortedCompareFn,
-) -> CurrentRedactedNamesToSortedOut {
+) -> Array[CurrentRedactedNamesToSortedOutItem] {
   ffi_svc_current_redacted_names_to_sorted(
-    @ffi.js(self),
+    self,
     match compare_fn {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -615,12 +590,8 @@ pub fn CurrentRedactedNames::with_(
   self : CurrentRedactedNames,
   index : Int32,
   value : CurrentRedactedNamesWithValue,
-) -> CurrentRedactedNamesWithOut {
-  ffi_svc_current_redacted_names_with_(
-    @ffi.js(self),
-    @ffi.js(index),
-    @ffi.js(value),
-  ).cast()
+) -> Array[CurrentRedactedNamesWithOutItem] {
+  ffi_svc_current_redacted_names_with_(self, index, value).cast()
 }
 
 ///|
@@ -631,7 +602,7 @@ pub fn CurrentRedactedNames::with_(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#isHeaderParseError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L704
 pub fn headers_is_header_parse_error(u : @Schema.Unknown) -> Bool {
-  ffi_headers_is_header_parse_error(@ffi.js(u)).cast()
+  ffi_headers_is_header_parse_error(@ffi.js(u))
 }
 
 ///|
@@ -652,7 +623,7 @@ pub fn headers_is_header_parse_error(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#parseHttpDate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L779
 pub fn headers_parse_http_date(input : String) -> Result[Utc, HeaderParseError] {
-  let _jr0 = ffi_headers_parse_http_date(@ffi.js(input))
+  let _jr0 = ffi_headers_parse_http_date(input)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
@@ -668,8 +639,8 @@ pub fn headers_parse_http_date(input : String) -> Result[Utc, HeaderParseError] 
 /// - **TS Signature**: `formatHttpDate(self: DateTime): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#formatHttpDate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L794
-pub fn headers_format_http_date(self_ : DateTime) -> String {
-  ffi_headers_format_http_date(@ffi.js(self_)).cast()
+pub fn DateTime::format_http_date(self_ : DateTime) -> String {
+  ffi_date_time_format_http_date(self_)
 }
 
 ///|
@@ -692,7 +663,7 @@ pub fn headers_format_http_date(self_ : DateTime) -> String {
 pub fn[D : @Effect.ToDuration] headers_retry_after_duration(
   input : D,
 ) -> RetryAfter {
-  ffi_headers_retry_after_duration(@ffi.js(input.to_duration())).cast()
+  ffi_headers_retry_after_duration(@ffi.js(input.to_duration()))
 }
 
 ///|
@@ -703,7 +674,7 @@ pub fn[D : @Effect.ToDuration] headers_retry_after_duration(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#retryAfterDateTime
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L876
 pub fn headers_retry_after_date_time(date_time : Utc) -> RetryAfter {
-  ffi_headers_retry_after_date_time(@ffi.js(date_time)).cast()
+  ffi_headers_retry_after_date_time(date_time)
 }
 
 ///|
@@ -723,7 +694,7 @@ pub fn headers_retry_after_date_time(date_time : Utc) -> RetryAfter {
 pub fn headers_parse_retry_after(
   input : String,
 ) -> Result[RetryAfter, HeaderParseError] {
-  let _jr0 = ffi_headers_parse_retry_after(@ffi.js(input))
+  let _jr0 = ffi_headers_parse_retry_after(input)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
@@ -744,8 +715,8 @@ pub fn headers_parse_retry_after(
 /// - **TS Signature**: `formatRetryAfter(self: RetryAfter): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#formatRetryAfter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L924
-pub fn headers_format_retry_after(self_ : RetryAfter) -> String {
-  ffi_headers_format_retry_after(@ffi.js(self_)).cast()
+pub fn RetryAfter::format_retry_after(self_ : RetryAfter) -> String {
+  ffi_retry_after_format_retry_after(self_)
 }
 
 ///|
@@ -762,11 +733,11 @@ pub fn headers_format_retry_after(self_ : RetryAfter) -> String {
 /// - **TS Signature**: `retryAfterDelay(self: RetryAfter, now: number): Duration`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#retryAfterDelay
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L943
-pub fn headers_retry_after_delay(
+pub fn RetryAfter::retry_after_delay(
   self_ : RetryAfter,
   now : Int32,
 ) -> @Effect.Duration {
-  ffi_headers_retry_after_delay(@ffi.js(self_), @ffi.js(now)).cast()
+  ffi_retry_after_retry_after_delay(self_, now).cast()
 }
 
 ///|
@@ -776,9 +747,9 @@ pub fn headers_retry_after_delay(
 /// - **TS Signature**: `RetryAfterEquivalence(self: RetryAfter, that: RetryAfter): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#RetryAfterEquivalence
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L955
-pub fn headers_retry_after_equivalence(
+pub fn RetryAfter::retry_after_equivalence(
   self_ : RetryAfter,
   that : RetryAfter,
 ) -> Bool {
-  ffi_headers_retry_after_equivalence(@ffi.js(self_), @ffi.js(that)).cast()
+  ffi_retry_after_retry_after_equivalence(self_, that)
 }

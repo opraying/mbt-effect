@@ -112,7 +112,7 @@ pub fn[E, R : HasChunkedMessageState] chunked_message_state() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServer#ChunkedMessageState
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServer.ts#L292
 pub fn ChunkedMessageState::clear(self : ChunkedMessageState) -> Unit {
-  ignore(ffi_svc_chunked_message_state_clear(@ffi.js(self)))
+  ignore(ffi_svc_chunked_message_state_clear(self))
 }
 
 ///|
@@ -124,7 +124,7 @@ pub fn ChunkedMessageState::delete_(
   self : ChunkedMessageState,
   key : Int32,
 ) -> Bool {
-  ffi_svc_chunked_message_state_delete_(@ffi.js(self), @ffi.js(key)).cast()
+  ffi_svc_chunked_message_state_delete_(self, key).cast()
 }
 
 ///|
@@ -140,11 +140,7 @@ pub fn ChunkedMessageState::for_each(
   this_arg : @Schema.Unknown,
 ) -> Unit {
   ignore(
-    ffi_svc_chunked_message_state_for_each(
-      @ffi.js(self),
-      @ffi.js(callbackfn),
-      @ffi.js(this_arg),
-    ),
+    ffi_svc_chunked_message_state_for_each(self, callbackfn, @ffi.js(this_arg)),
   )
 }
 
@@ -159,7 +155,7 @@ pub fn ChunkedMessageState::get(
   self : ChunkedMessageState,
   key : Int32,
 ) -> ChunkedMessageStateGetOut? {
-  ffi_svc_chunked_message_state_get(@ffi.js(self), @ffi.js(key)).cast()
+  ffi_svc_chunked_message_state_get(self, key).cast()
 }
 
 ///|
@@ -171,7 +167,7 @@ pub fn ChunkedMessageState::has(
   self : ChunkedMessageState,
   key : Int32,
 ) -> Bool {
-  ffi_svc_chunked_message_state_has(@ffi.js(self), @ffi.js(key)).cast()
+  ffi_svc_chunked_message_state_has(self, key).cast()
 }
 
 ///|
@@ -186,7 +182,7 @@ pub fn ChunkedMessageState::set(
   key : Int32,
   value : ChunkedMessageStateSetValue,
 ) -> EventLogMap {
-  ffi_svc_chunked_message_state_set(@ffi.js(self), @ffi.js(key), @ffi.js(value)).cast()
+  ffi_svc_chunked_message_state_set(self, key, value).cast()
 }
 
 ///|
@@ -199,7 +195,7 @@ pub fn ChunkedMessageState::set(
 pub fn ChunkedMessageState::iterator_281474976710661(
   self : ChunkedMessageState,
 ) -> MapIterator {
-  ffi_svc_chunked_message_state_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_chunked_message_state_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -210,7 +206,7 @@ pub fn ChunkedMessageState::iterator_281474976710661(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServer#ChunkedMessageState
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServer.ts#L292
 pub fn ChunkedMessageState::entries(self : ChunkedMessageState) -> MapIterator {
-  ffi_svc_chunked_message_state_entries(@ffi.js(self)).cast()
+  ffi_svc_chunked_message_state_entries(self).cast()
 }
 
 ///|
@@ -221,7 +217,7 @@ pub fn ChunkedMessageState::entries(self : ChunkedMessageState) -> MapIterator {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServer#ChunkedMessageState
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServer.ts#L292
 pub fn ChunkedMessageState::keys(self : ChunkedMessageState) -> MapIterator {
-  ffi_svc_chunked_message_state_keys(@ffi.js(self)).cast()
+  ffi_svc_chunked_message_state_keys(self).cast()
 }
 
 ///|
@@ -232,7 +228,7 @@ pub fn ChunkedMessageState::keys(self : ChunkedMessageState) -> MapIterator {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServer#ChunkedMessageState
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServer.ts#L292
 pub fn ChunkedMessageState::values(self : ChunkedMessageState) -> MapIterator {
-  ffi_svc_chunked_message_state_values(@ffi.js(self)).cast()
+  ffi_svc_chunked_message_state_values(self).cast()
 }
 
 ///|
@@ -247,11 +243,7 @@ pub fn ChunkedMessageState::get_or_insert(
   key : Int32,
   default_value : ChunkedMessageStateGetOrInsertDefaultValue,
 ) -> ChunkedMessageStateGetOrInsertOut {
-  ffi_svc_chunked_message_state_get_or_insert(
-    @ffi.js(self),
-    @ffi.js(key),
-    @ffi.js(default_value),
-  ).cast()
+  ffi_svc_chunked_message_state_get_or_insert(self, key, default_value).cast()
 }
 
 ///|
@@ -266,11 +258,7 @@ pub fn ChunkedMessageState::get_or_insert_computed(
   key : Int32,
   callback : ChunkedMessageStateGetOrInsertComputedCallback,
 ) -> ChunkedMessageStateGetOrInsertComputedOut {
-  ffi_svc_chunked_message_state_get_or_insert_computed(
-    @ffi.js(self),
-    @ffi.js(key),
-    @ffi.js(callback),
-  ).cast()
+  ffi_svc_chunked_message_state_get_or_insert_computed(self, key, callback).cast()
 }
 
 ///|
@@ -333,7 +321,7 @@ pub fn AuthenticatedIdentities::add(
   self : AuthenticatedIdentities,
   value : String,
 ) -> EventLogSet {
-  ffi_svc_authenticated_identities_add(@ffi.js(self), @ffi.js(value)).cast()
+  ffi_svc_authenticated_identities_add(self, value).cast()
 }
 
 ///|
@@ -344,7 +332,7 @@ pub fn AuthenticatedIdentities::add(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServer#AuthenticatedIdentities
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServer.ts#L451
 pub fn AuthenticatedIdentities::clear(self : AuthenticatedIdentities) -> Unit {
-  ignore(ffi_svc_authenticated_identities_clear(@ffi.js(self)))
+  ignore(ffi_svc_authenticated_identities_clear(self))
 }
 
 ///|
@@ -358,7 +346,7 @@ pub fn AuthenticatedIdentities::delete_(
   self : AuthenticatedIdentities,
   value : String,
 ) -> Bool {
-  ffi_svc_authenticated_identities_delete_(@ffi.js(self), @ffi.js(value)).cast()
+  ffi_svc_authenticated_identities_delete_(self, value).cast()
 }
 
 ///|
@@ -375,8 +363,8 @@ pub fn AuthenticatedIdentities::for_each(
 ) -> Unit {
   ignore(
     ffi_svc_authenticated_identities_for_each(
-      @ffi.js(self),
-      @ffi.js(callbackfn),
+      self,
+      callbackfn,
       @ffi.js(this_arg),
     ),
   )
@@ -391,7 +379,7 @@ pub fn AuthenticatedIdentities::has(
   self : AuthenticatedIdentities,
   value : String,
 ) -> Bool {
-  ffi_svc_authenticated_identities_has(@ffi.js(self), @ffi.js(value)).cast()
+  ffi_svc_authenticated_identities_has(self, value).cast()
 }
 
 ///|
@@ -404,7 +392,7 @@ pub fn AuthenticatedIdentities::has(
 pub fn AuthenticatedIdentities::iterator_281474976710661(
   self : AuthenticatedIdentities,
 ) -> SetIterator {
-  ffi_svc_authenticated_identities_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_authenticated_identities_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -417,7 +405,7 @@ pub fn AuthenticatedIdentities::iterator_281474976710661(
 pub fn AuthenticatedIdentities::entries(
   self : AuthenticatedIdentities,
 ) -> SetIterator {
-  ffi_svc_authenticated_identities_entries(@ffi.js(self)).cast()
+  ffi_svc_authenticated_identities_entries(self).cast()
 }
 
 ///|
@@ -430,7 +418,7 @@ pub fn AuthenticatedIdentities::entries(
 pub fn AuthenticatedIdentities::keys(
   self : AuthenticatedIdentities,
 ) -> SetIterator {
-  ffi_svc_authenticated_identities_keys(@ffi.js(self)).cast()
+  ffi_svc_authenticated_identities_keys(self).cast()
 }
 
 ///|
@@ -443,7 +431,7 @@ pub fn AuthenticatedIdentities::keys(
 pub fn AuthenticatedIdentities::values(
   self : AuthenticatedIdentities,
 ) -> SetIterator {
-  ffi_svc_authenticated_identities_values(@ffi.js(self)).cast()
+  ffi_svc_authenticated_identities_values(self).cast()
 }
 
 ///|
@@ -455,7 +443,7 @@ pub fn AuthenticatedIdentities::union(
   self : AuthenticatedIdentities,
   other : ReadonlySetLike,
 ) -> EventLogSet {
-  ffi_svc_authenticated_identities_union(@ffi.js(self), @ffi.js(other)).cast()
+  ffi_svc_authenticated_identities_union(self, other).cast()
 }
 
 ///|
@@ -467,7 +455,7 @@ pub fn AuthenticatedIdentities::intersection(
   self : AuthenticatedIdentities,
   other : ReadonlySetLike,
 ) -> EventLogSet {
-  ffi_svc_authenticated_identities_intersection(@ffi.js(self), @ffi.js(other)).cast()
+  ffi_svc_authenticated_identities_intersection(self, other).cast()
 }
 
 ///|
@@ -479,7 +467,7 @@ pub fn AuthenticatedIdentities::difference(
   self : AuthenticatedIdentities,
   other : ReadonlySetLike,
 ) -> EventLogSet {
-  ffi_svc_authenticated_identities_difference(@ffi.js(self), @ffi.js(other)).cast()
+  ffi_svc_authenticated_identities_difference(self, other).cast()
 }
 
 ///|
@@ -491,10 +479,7 @@ pub fn AuthenticatedIdentities::symmetric_difference(
   self : AuthenticatedIdentities,
   other : ReadonlySetLike,
 ) -> EventLogSet {
-  ffi_svc_authenticated_identities_symmetric_difference(
-    @ffi.js(self),
-    @ffi.js(other),
-  ).cast()
+  ffi_svc_authenticated_identities_symmetric_difference(self, other).cast()
 }
 
 ///|
@@ -506,7 +491,7 @@ pub fn AuthenticatedIdentities::is_subset_of(
   self : AuthenticatedIdentities,
   other : ReadonlySetLike,
 ) -> Bool {
-  ffi_svc_authenticated_identities_is_subset_of(@ffi.js(self), @ffi.js(other)).cast()
+  ffi_svc_authenticated_identities_is_subset_of(self, other).cast()
 }
 
 ///|
@@ -518,7 +503,7 @@ pub fn AuthenticatedIdentities::is_superset_of(
   self : AuthenticatedIdentities,
   other : ReadonlySetLike,
 ) -> Bool {
-  ffi_svc_authenticated_identities_is_superset_of(@ffi.js(self), @ffi.js(other)).cast()
+  ffi_svc_authenticated_identities_is_superset_of(self, other).cast()
 }
 
 ///|
@@ -530,8 +515,5 @@ pub fn AuthenticatedIdentities::is_disjoint_from(
   self : AuthenticatedIdentities,
   other : ReadonlySetLike,
 ) -> Bool {
-  ffi_svc_authenticated_identities_is_disjoint_from(
-    @ffi.js(self),
-    @ffi.js(other),
-  ).cast()
+  ffi_svc_authenticated_identities_is_disjoint_from(self, other).cast()
 }

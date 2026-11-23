@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlError#isSqlError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlError.ts#L471
 pub fn error_is_sql_error(u : @Schema.Unknown) -> Bool {
-  ffi_error_is_sql_error(@ffi.js(u)).cast()
+  ffi_error_is_sql_error(@ffi.js(u))
 }
 
 ///|
@@ -19,7 +19,7 @@ pub fn error_is_sql_error(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlError#isSqlErrorReason
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlError.ts#L480
 pub fn error_is_sql_error_reason(u : @Schema.Unknown) -> Bool {
-  ffi_error_is_sql_error_reason(@ffi.js(u)).cast()
+  ffi_error_is_sql_error_reason(@ffi.js(u))
 }
 
 ///|
@@ -32,15 +32,22 @@ pub fn error_is_sql_error_reason(u : @Schema.Unknown) -> Bool {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlError.ts#L557
 pub fn[E, R] error_classify_sqlite_error(
   cause : @Schema.Unknown,
-  p_1? : SqliteClassifyOptions,
+  message? : String,
+  operation? : String,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_error_classify_sqlite_error(
       @ffi.js(cause),
-      match p_1 {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_sql_error_p_1(
+        match message {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match operation {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

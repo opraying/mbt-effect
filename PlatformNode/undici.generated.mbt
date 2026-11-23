@@ -30,17 +30,24 @@ pub fn[E, R] undici_fetch(
 pub fn[E, R] undici_delete_cookie(
   headers : Headers,
   name : String,
-  attributes? : UndiciAttributes,
+  path? : String,
+  domain? : String,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_undici_delete_cookie_run(
         @ffi.js(headers),
         @ffi.js(name),
-        match attributes {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_undici_attributes(
+          match path {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match domain {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )
@@ -53,9 +60,17 @@ pub fn[E, R] undici_delete_cookie(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/Undici.ts
 pub fn[E, R] undici_get_cookies(
   headers : Headers,
-) -> @Effect.Effect[UndiciGetCookiesOut, E, R] {
+) -> @Effect.Effect[Map[String, String], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_undici_get_cookies_run(@ffi.js(headers)) }),
+    @ffi.ffi_map(
+      @ffi.ffi_promise(fn() { ffi_undici_get_cookies_run(@ffi.js(headers)) }),
+      fn(_ev) {
+        let _ec : Map[String, String] = @ffi.ffi_record_to_map(_ev, fn(_mv0) {
+          _mv0.cast()
+        })
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -66,7 +81,7 @@ pub fn[E, R] undici_get_cookies(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/Undici.ts
 pub fn[E, R] undici_get_set_cookies(
   headers : Headers,
-) -> @Effect.Effect[UndiciGetSetCookiesOut, E, R] {
+) -> @Effect.Effect[Array[Cookie], E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() { ffi_undici_get_set_cookies_run(@ffi.js(headers)) }),
   )
@@ -161,15 +176,32 @@ pub fn[E, R] undici_serialize_a_mime_type(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/Undici#buildConnector
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/Undici.ts
 pub fn[E, R] undici_build_connector(
-  options? : BuildOptions,
+  port? : Int32,
+  timeout? : Int32,
+  allow_h2? : Bool,
+  prefer_h2? : Bool,
 ) -> @Effect.Effect[Connector, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_undici_build_connector_run(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_undici_options(
+          match port {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match timeout {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match allow_h2 {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match prefer_h2 {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )

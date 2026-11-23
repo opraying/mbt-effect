@@ -18,8 +18,8 @@
 /// - **TS Signature**: `endpoint<Name extends string, Path extends PathInput>(name: Name, path: Path): HttpApiEndpoint<Name, "POST", Path, never, never, toCodecJson<Struct<{ readonly threadId: String; readonly runId: String; readonly protocolVersion: optionalKey<String>; ... 6 more ...; readonly resume: optionalKey<...>; }>>, ... 4 more ..., never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/AgUiServer#endpoint
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/AgUiServer.ts#L79
-pub fn ag_ui_server_endpoint(name : Name, path : @Path.Path) -> HttpApiEndpoint {
-  ffi_ag_ui_server_endpoint(@ffi.js(name), @ffi.js(path)).cast()
+pub fn[T, U] ag_ui_server_endpoint(name : T, path : U) -> HttpApiEndpoint {
+  ffi_ag_ui_server_endpoint(@ffi.js(name), @ffi.js(path))
 }
 
 ///|
@@ -45,7 +45,7 @@ pub fn ag_ui_server_handler(run? : AgUiServerRun) -> AgUiServerHandlerOut {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -73,7 +73,7 @@ pub fn[E, RIn : @FileSystem.HasFileSystem + @Path.HasPath] ag_ui_server_layer_ht
   ignore(_cap_file_system)
   let _cap_path : (RIn) -> @Effect.Provided[@Path.Path] = @Path.HasPath::path_cap
   ignore(_cap_path)
-  @Effect.unsafe_layer_from_js(ffi_ag_ui_server_layer_http(@ffi.js(options)))
+  @Effect.unsafe_layer_from_js(ffi_ag_ui_server_layer_http(options))
 }
 
 ///|
@@ -97,7 +97,7 @@ pub fn[E, RIn : @FileSystem.HasFileSystem + @Path.HasPath] ag_ui_server_layer_ht
 pub fn[E, R] ag_ui_server_agent_handler(
   agent : Agent,
 ) -> @Effect.Effect[AgUiServerAgentHandlerResult, E, R] {
-  @Effect.unsafe_from_js(ffi_ag_ui_server_agent_handler(@ffi.js(agent)))
+  @Effect.unsafe_from_js(ffi_ag_ui_server_agent_handler(agent))
 }
 
 ///|
@@ -171,5 +171,5 @@ pub fn ag_ui_server_agent(options? : AgUiServerOptions) -> Agent {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }

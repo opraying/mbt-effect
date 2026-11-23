@@ -38,11 +38,6 @@ pub type JwkExportPublicResult
 ///|
 /// - **Extension**: Generated opaque handle for `Jose`.
 #external
-pub type JwkInput
-
-///|
-/// - **Extension**: Generated opaque handle for `Jose`.
-#external
 pub type JwkInputSecret
 
 ///|
@@ -144,11 +139,6 @@ pub type Unverified
 /// - **Extension**: Generated opaque handle for `Jose`.
 #external
 pub type Verified
-
-///|
-/// - **Extension**: Generated opaque handle for `Jose`.
-#external
-pub type VerifyOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Jose`.

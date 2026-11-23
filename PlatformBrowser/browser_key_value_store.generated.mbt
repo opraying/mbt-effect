@@ -49,14 +49,16 @@ pub fn[E, RIn] key_value_store_layer_session_storage() -> @Effect.Layer[
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserKeyValueStore#layerIndexedDb
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserKeyValueStore.ts#L69
 pub fn[E, RIn] key_value_store_layer_indexed_db(
-  options? : BrowserKeyValueStoreOptions,
+  database? : String,
 ) -> @Effect.Layer[@Effect.Provided[@Persistence.KeyValueStore], E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_key_value_store_layer_indexed_db_load(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_browser_key_value_store_options(
+        match database {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     )
   })
 }

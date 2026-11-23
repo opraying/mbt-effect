@@ -67,12 +67,14 @@ pub fn[E, R] mssql_migrator_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/MssqlMigrator#fromGlob
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlMigrator.ts
 pub fn[E, R] mssql_migrator_from_glob(
-  migrations : MssqlMigratorMigrations,
-) -> @Effect.Effect[MssqlMigratorFromGlobResult, E, R] {
+  migrations : Map[String, MssqlMigratorMigrationsVal],
+) -> @Effect.Effect[Array[ResolvedMigration], E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_flat_map(
       @ffi.ffi_promise(fn() {
-        ffi_mssql_migrator_from_glob_run(@ffi.js(migrations))
+        ffi_mssql_migrator_from_glob_run(
+          @ffi.ffi_map_to_record(migrations, fn(_mv0) { @ffi.js(_mv0) }),
+        )
       }),
       fn(eff) { eff },
     ),
@@ -87,12 +89,14 @@ pub fn[E, R] mssql_migrator_from_glob(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/MssqlMigrator#fromBabelGlob
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlMigrator.ts
 pub fn[E, R] mssql_migrator_from_babel_glob(
-  migrations : MssqlMigratorMigrations,
-) -> @Effect.Effect[MssqlMigratorFromBabelGlobResult, E, R] {
+  migrations : Map[String, @Schema.Unknown],
+) -> @Effect.Effect[Array[ResolvedMigration], E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_flat_map(
       @ffi.ffi_promise(fn() {
-        ffi_mssql_migrator_from_babel_glob_run(@ffi.js(migrations))
+        ffi_mssql_migrator_from_babel_glob_run(
+          @ffi.ffi_map_to_record(migrations, fn(_mv0) { @ffi.js(_mv0) }),
+        )
       }),
       fn(eff) { eff },
     ),
@@ -107,12 +111,17 @@ pub fn[E, R] mssql_migrator_from_babel_glob(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/MssqlMigrator#fromRecord
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlMigrator.ts
 pub fn[E, R] mssql_migrator_from_record(
-  migrations : MssqlMigratorMigrations,
-) -> @Effect.Effect[MssqlMigratorFromRecordResult, E, R] {
+  migrations : Map[
+    String,
+    @Effect.Effect[Unit, @Schema.Unknown, @Sql.SqlClient],
+  ],
+) -> @Effect.Effect[Array[ResolvedMigration], E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_flat_map(
       @ffi.ffi_promise(fn() {
-        ffi_mssql_migrator_from_record_run(@ffi.js(migrations))
+        ffi_mssql_migrator_from_record_run(
+          @ffi.ffi_map_to_record(migrations, fn(_mv0) { @ffi.js(_mv0) }),
+        )
       }),
       fn(eff) { eff },
     ),
@@ -126,7 +135,7 @@ pub fn[E, R] mssql_migrator_from_record(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlMigrator.ts
 pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] mssql_migrator_from_file_system(
   directory : String,
-) -> @Effect.Effect[MssqlMigratorFromFileSystemResult, E, R] {
+) -> @Effect.Effect[Array[ResolvedMigration], E, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   let _cap_path : (R) -> @Effect.Provided[@Path.Path] = @Path.HasPath::path_cap

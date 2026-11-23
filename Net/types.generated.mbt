@@ -18,11 +18,6 @@ pub type AddressResolverResolveOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
 #external
-pub type AddressResolverResolveResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Net`.
-#external
 pub type AddressResolverResolveTarget
 
 ///|
@@ -43,11 +38,6 @@ pub type DnsLookupOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
 #external
-pub type DnsLookupResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Net`.
-#external
 pub type DnsMakeOut
 
 ///|
@@ -63,16 +53,6 @@ pub type DnsRecord
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
 #external
-pub type DnsResolveResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Net`.
-#external
-pub type DnsReverseResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Net`.
-#external
 pub type DomainName
 
 ///|
@@ -84,6 +64,11 @@ pub type DomainNameInput
 /// - **Extension**: Generated opaque handle for `Net`.
 #external
 pub type Family
+
+///|
+/// - **Extension**: Generated opaque handle for `Net`.
+#external
+pub type FamilyAddress
 
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
@@ -109,6 +94,11 @@ pub type HostPortInput
 /// - **Extension**: Generated opaque handle for `Net`.
 #external
 pub type HostsTable
+
+///|
+/// - **Extension**: Generated opaque handle for `Net`.
+#external
+pub type Inet
 
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
@@ -228,11 +218,6 @@ pub type Ipv6NetworkInput
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
 #external
-pub type Iterable
-
-///|
-/// - **Extension**: Generated opaque handle for `Net`.
-#external
 pub type MacAddress
 
 ///|
@@ -248,22 +233,17 @@ pub type MakeOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
 #external
-pub type NetAddressAddresses
-
-///|
-/// - **Extension**: Generated opaque handle for `Net`.
-#external
 pub type NetAddressError
 
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
 #external
-pub type NetAddressIpv4ToOctetsOut
+pub type NetAddressInterfacesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
 #external
-pub type NetAddressIpv6ToOctetsOut
+pub type NetAddressIpv4ToOctetsOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
@@ -308,12 +288,12 @@ pub type NetAddressSelf
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
 #external
-pub type NetAddressWidthOut
+pub type NetMap
 
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.
 #external
-pub type NetMap
+pub type NetworkInterfaceAddress
 
 ///|
 /// - **Extension**: Generated opaque handle for `Net`.

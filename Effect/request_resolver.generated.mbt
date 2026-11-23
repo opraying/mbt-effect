@@ -13,7 +13,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#isRequestResolver
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L159
 pub fn request_resolver_is_request_resolver(u : RequestResolverU) -> Bool {
-  ffi_request_resolver_is_request_resolver(@ffi.js(u)).cast()
+  ffi_request_resolver_is_request_resolver(u)
 }
 
 ///|
@@ -42,7 +42,7 @@ pub fn request_resolver_make_with(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -66,7 +66,7 @@ pub fn request_resolver_make_with(
 pub fn request_resolver_make(
   run_all : RequestResolverRunAll,
 ) -> RequestResolver {
-  ffi_request_resolver_make(@ffi.js(run_all)).cast()
+  ffi_request_resolver_make(run_all)
 }
 
 ///|
@@ -90,28 +90,24 @@ pub fn request_resolver_make(
 pub fn request_resolver_make_grouped(
   options : RequestResolverOptions,
 ) -> RequestResolver {
-  ffi_request_resolver_make_grouped(@ffi.js(options)).cast()
+  ffi_request_resolver_make_grouped(options)
 }
 
 ///|
 /// Constructs a request resolver from a pure function.
-///
-/// **Example** (Creating a resolver from a pure function)
 ///
 /// - **Upstream**: `effect/RequestResolver.fromFunction`
 /// - **TS Signature**: `fromFunction<A extends Any>(f: (entry: Entry<A>) => Success<A>): RequestResolver<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#fromFunction
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L372
 pub fn request_resolver_from_function(f : RequestResolverF) -> RequestResolver {
-  ffi_request_resolver_from_function(@ffi.js(f)).cast()
+  ffi_request_resolver_from_function(f)
 }
 
 ///|
 /// Constructs a request resolver from a pure function that takes a list of requests
 /// and returns a list of results of the same size. Each item in the result
 /// list must correspond to the item at the same index in the request list.
-///
-/// **Example** (Batching pure request handling)
 ///
 /// - **Upstream**: `effect/RequestResolver.fromFunctionBatched`
 /// - **TS Signature**: `fromFunctionBatched<A extends Any>(f: (entries: [Entry<A>, ...Entry<A>[]]) => Iterable<Success<A>>): RequestResolver<A>`
@@ -120,7 +116,7 @@ pub fn request_resolver_from_function(f : RequestResolverF) -> RequestResolver {
 pub fn request_resolver_from_function_batched(
   f : RequestResolverF,
 ) -> RequestResolver {
-  ffi_request_resolver_from_function_batched(@ffi.js(f)).cast()
+  ffi_request_resolver_from_function_batched(f)
 }
 
 ///|
@@ -135,14 +131,12 @@ pub fn request_resolver_from_function_batched(
 /// With `withSpan`, spans created inside `f` are children of the caller's span,
 /// not the resolver span. The resolver span still links to each caller's span.
 ///
-/// **Example** (Creating a resolver from an effectful function)
-///
 /// - **Upstream**: `effect/RequestResolver.fromEffect`
 /// - **TS Signature**: `fromEffect<A extends Any>(f: (entry: Entry<A>) => Effect<Success<A>, Error<A>, never>): RequestResolver<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#fromEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L474
 pub fn request_resolver_from_effect(f : RequestResolverF) -> RequestResolver {
-  ffi_request_resolver_from_effect(@ffi.js(f)).cast()
+  ffi_request_resolver_from_effect(f)
 }
 
 ///|
@@ -151,66 +145,55 @@ pub fn request_resolver_from_effect(f : RequestResolverF) -> RequestResolver {
 /// in the result list must correspond to the item at the same index in the
 /// request list.
 ///
-/// **Example** (Handling tagged request batches)
-///
 /// - **Upstream**: `effect/RequestResolver.fromEffectTagged`
 /// - **TS Signature**: `fromEffectTagged<A extends Any & { readonly _tag: string; }>(): <Fns extends { readonly [Tag in A["_tag"]]: [Extract<A, { readonly _tag: Tag; }>] extends [infer Req] ? Req extends Request.Request<infer ReqA, infer ReqE, infer _ReqR> ? (requests: Array<Request.Entry<Req>>) => Effect.Effect<Iterable<ReqA>, ReqE> : never : never; }>(fns: Fns) => RequestResolver<...>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#fromEffectTagged
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L545
 pub fn request_resolver_from_effect_tagged() -> RequestResolverFromEffectTaggedOut {
-  ffi_request_resolver_from_effect_tagged().cast()
+  ffi_request_resolver_from_effect_tagged()
 }
 
 ///|
 /// Sets the batch delay effect for this request resolver.
 ///
-/// **Example** (Setting an effectful batch delay)
-///
 /// - **Upstream**: `effect/RequestResolver.setDelayEffect`
 /// - **TS Signature**: `setDelayEffect<A extends Any>(self: RequestResolver<A>, delay: Effect<void, never, never>): RequestResolver<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#setDelayEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L630
-pub fn request_resolver_set_delay_effect(
+pub fn RequestResolver::set_delay_effect(
   self_ : RequestResolver,
-  delay : EffectHandle,
+  delay : Effect[Unit, NoError, NoEnv],
 ) -> RequestResolver {
-  ffi_request_resolver_set_delay_effect(@ffi.js(self_), @ffi.js(delay)).cast()
+  ffi_request_resolver_set_delay_effect(self_, @ffi.js(delay))
 }
 
 ///|
 /// Sets the batch delay window for this request resolver to the specified duration.
 ///
-/// **Example** (Setting a batch delay)
-///
 /// - **Upstream**: `effect/RequestResolver.setDelay`
 /// - **TS Signature**: `setDelay<A extends Any>(self: RequestResolver<A>, duration: Input): RequestResolver<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#setDelay
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L752
-pub fn[D : ToDuration] request_resolver_set_delay(
+pub fn[D : ToDuration] RequestResolver::set_delay(
   self_ : RequestResolver,
   duration : D,
 ) -> RequestResolver {
-  ffi_request_resolver_set_delay(
-    @ffi.js(self_),
-    @ffi.js(duration.to_duration()),
-  ).cast()
+  ffi_request_resolver_set_delay(self_, @ffi.js(duration.to_duration()))
 }
 
 ///|
 /// Wraps request resolver execution between `before` and `after` effects.
 ///
-/// **Example** (Running effects around request resolution)
-///
 /// - **Upstream**: `effect/RequestResolver.around`
 /// - **TS Signature**: `around<A extends Any, A2, X>(self: RequestResolver<A>, before: (entries: [Entry<NoInfer<A>>, ...Entry<NoInfer<A>>[]]) => Effect<A2, Error<A>, never>, after: (entries: [Entry<NoInfer<A>>, ...Entry<NoInfer<A>>[]], a: A2) => Effect<X, Error<A>, never>): RequestResolver<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#around
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L876
-pub fn request_resolver_around(
+pub fn RequestResolver::around(
   self_ : RequestResolver,
   before : RequestResolverBefore,
   after : RequestResolverAfter,
 ) -> RequestResolver {
-  ffi_request_resolver_around(@ffi.js(self_), @ffi.js(before), @ffi.js(after)).cast()
+  ffi_request_resolver_around(self_, before, after)
 }
 
 ///|
@@ -224,34 +207,30 @@ pub fn request_resolver_around(
 /// batches. Finite fractional values of `n` are rounded down. `NaN` and
 /// non-positive values are treated as `1` so that every batch remains non-empty.
 ///
-/// **Example** (Limiting parallel request batches)
-///
 /// - **Upstream**: `effect/RequestResolver.batchN`
 /// - **TS Signature**: `batchN<A extends Any>(self: RequestResolver<A>, n: number): RequestResolver<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#batchN
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L1072
-pub fn request_resolver_batch_n(
+pub fn RequestResolver::batch_n(
   self_ : RequestResolver,
   n : Int32,
 ) -> RequestResolver {
-  ffi_request_resolver_batch_n(@ffi.js(self_), @ffi.js(n)).cast()
+  ffi_request_resolver_batch_n(self_, n)
 }
 
 ///|
 /// Transforms a request resolver by grouping requests using the specified key
 /// function.
 ///
-/// **Example** (Grouping resolver requests)
-///
 /// - **Upstream**: `effect/RequestResolver.grouped`
 /// - **TS Signature**: `grouped<A extends Any, K>(self: RequestResolver<A>, f: (entry: Entry<A>) => K): RequestResolver<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#grouped
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L1252
-pub fn request_resolver_grouped(
+pub fn RequestResolver::grouped(
   self_ : RequestResolver,
   f : RequestResolverF,
 ) -> RequestResolver {
-  ffi_request_resolver_grouped(@ffi.js(self_), @ffi.js(f)).cast()
+  ffi_request_resolver_grouped(self_, f)
 }
 
 ///|
@@ -263,42 +242,38 @@ pub fn request_resolver_grouped(
 /// The losing resolver run is interrupted after the winning resolver completes
 /// the batch.
 ///
-/// **Example** (Racing request resolvers)
-///
 /// - **Upstream**: `effect/RequestResolver.race`
 /// - **TS Signature**: `race<A extends Any, A2 extends Any>(self: RequestResolver<A>, that: RequestResolver<A2>): RequestResolver<A & A2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#race
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L1436
-pub fn request_resolver_race(
+pub fn RequestResolver::race(
   self_ : RequestResolver,
   that : RequestResolver,
 ) -> RequestResolver {
-  ffi_request_resolver_race(@ffi.js(self_), @ffi.js(that)).cast()
+  ffi_request_resolver_race(self_, that)
 }
 
 ///|
 /// Adds a tracing span to the request resolver, which will also add any span
 /// links from the request's.
 ///
-/// **Example** (Adding a tracing span)
-///
 /// - **Upstream**: `effect/RequestResolver.withSpan`
 /// - **TS Signature**: `withSpan<A extends Any>(self: RequestResolver<A>, name: string, options?: SpanOptions | ((entries: [Entry<A>, ...Entry<A>[]]) => SpanOptions) | undefined): RequestResolver<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#withSpan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L1591
-pub fn request_resolver_with_span(
+pub fn RequestResolver::with_span(
   self_ : RequestResolver,
   name : String,
   options? : RequestResolverOptions,
 ) -> RequestResolver {
   ffi_request_resolver_with_span(
-    @ffi.js(self_),
-    @ffi.js(name),
+    self_,
+    name,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -319,13 +294,13 @@ pub fn request_resolver_with_span(
 /// - **TS Signature**: `asCache<A extends Any, ServiceMode extends "construction" | "lookup">(self: RequestResolver<A>, options?: { readonly capacity: number; readonly timeToLive?: ((exit: Result<A>, request: A) => Input) | undefined; readonly requireServicesAt?: ServiceMode | undefined; }): Effect<Cache<A, Success<A>, Error<A>, "construction" extends ServiceMode ? never : Services<A>>, never, "construction" extends ServiceMode ? Services<...> : never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#asCache
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L1746
-pub fn[E, R] request_resolver_as_cache(
+pub fn[E, R] RequestResolver::as_cache(
   self_ : RequestResolver,
   options? : RequestResolverOptions,
 ) -> Effect[Cache, E, R] {
   unsafe_from_js(
     ffi_request_resolver_as_cache(
-      @ffi.js(self_),
+      self_,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -352,13 +327,13 @@ pub fn[E, R] request_resolver_as_cache(
 /// - **TS Signature**: `withCache<A extends Any>(self: RequestResolver<A>, options?: { readonly capacity: number; readonly strategy?: "fifo" | "lru" | undefined; }): Effect<RequestResolver<A>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#withCache
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L1899
-pub fn[E, R] request_resolver_with_cache(
+pub fn[E, R] RequestResolver::with_cache(
   self_ : RequestResolver,
   options? : RequestResolverOptions,
 ) -> Effect[RequestResolver, E, R] {
   unsafe_from_js(
     ffi_request_resolver_with_cache(
-      @ffi.js(self_),
+      self_,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -385,7 +360,7 @@ pub fn[E, R] request_resolver_with_cache(
 /// - **TS Signature**: `persisted<A extends Request<any, PersistenceError | SchemaError, any> & Any>(self: RequestResolver<A>, options?: { readonly storeId: string; readonly timeToLive?: ((exit: Result<A>, request: A) => Input) | undefined; readonly staleWhileRevalidate?: ((exit: Result<A>, request: A) => boolean) | undefined; }): Effect<RequestResolver<A>, never, Persistence | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#persisted
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L2059
-pub fn[E, R : HasScope] request_resolver_persisted(
+pub fn[E, R : HasScope] RequestResolver::persisted(
   self_ : RequestResolver,
   options? : RequestResolverOptions,
 ) -> Effect[RequestResolver, E, R] {
@@ -393,7 +368,7 @@ pub fn[E, R : HasScope] request_resolver_persisted(
   ignore(_cap_scope)
   unsafe_from_js(
     ffi_request_resolver_persisted(
-      @ffi.js(self_),
+      self_,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()

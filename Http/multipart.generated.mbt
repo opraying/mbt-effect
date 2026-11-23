@@ -13,7 +13,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#isPart
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L118
 pub fn multipart_is_part(u : @Schema.Unknown) -> Bool {
-  ffi_multipart_is_part(@ffi.js(u)).cast()
+  ffi_multipart_is_part(@ffi.js(u))
 }
 
 ///|
@@ -24,7 +24,7 @@ pub fn multipart_is_part(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#isStreamPart
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L127
 pub fn multipart_is_stream_part(u : @Schema.Unknown) -> Bool {
-  ffi_multipart_is_stream_part(@ffi.js(u)).cast()
+  ffi_multipart_is_stream_part(@ffi.js(u))
 }
 
 ///|
@@ -35,7 +35,7 @@ pub fn multipart_is_stream_part(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#isField
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L136
 pub fn multipart_is_field(u : @Schema.Unknown) -> Bool {
-  ffi_multipart_is_field(@ffi.js(u)).cast()
+  ffi_multipart_is_field(@ffi.js(u))
 }
 
 ///|
@@ -46,7 +46,7 @@ pub fn multipart_is_field(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#isFile
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L166
 pub fn multipart_is_file(u : @Schema.Unknown) -> Bool {
-  ffi_multipart_is_file(@ffi.js(u)).cast()
+  ffi_multipart_is_file(@ffi.js(u))
 }
 
 ///|
@@ -57,7 +57,7 @@ pub fn multipart_is_file(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#isPersistedFile
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L195
 pub fn multipart_is_persisted_file(u : @Schema.Unknown) -> Bool {
-  ffi_multipart_is_persisted_file(@ffi.js(u)).cast()
+  ffi_multipart_is_persisted_file(@ffi.js(u))
 }
 
 ///|
@@ -68,7 +68,7 @@ pub fn multipart_is_persisted_file(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#isMultipartError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L316
 pub fn multipart_is_multipart_error(u : @Schema.Unknown) -> Bool {
-  ffi_multipart_is_multipart_error(@ffi.js(u)).cast()
+  ffi_multipart_is_multipart_error(@ffi.js(u))
 }
 
 ///|
@@ -86,7 +86,7 @@ pub fn multipart_is_multipart_error(u : @Schema.Unknown) -> Bool {
 pub fn multipart_schema_persisted(
   schema : ConstraintCodec,
 ) -> MultipartSchemaPersistedOut {
-  ffi_multipart_schema_persisted(@ffi.js(schema)).cast()
+  ffi_multipart_schema_persisted(schema)
 }
 
 ///|
@@ -106,12 +106,12 @@ pub fn multipart_schema_json(
   options? : MultipartOptions,
 ) -> MultipartSchemaJsonOut {
   ffi_multipart_schema_json(
-    @ffi.js(schema),
+    schema,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -128,9 +128,13 @@ pub fn multipart_schema_json(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#makeConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L471
 pub fn[E, R] multipart_make_config(
-  headers : MultipartHeaders,
+  headers : Map[String, String],
 ) -> @Effect.Effect[BaseConfig, E, R] {
-  @Effect.unsafe_from_js(ffi_multipart_make_config(@ffi.js(headers)))
+  @Effect.unsafe_from_js(
+    ffi_multipart_make_config(
+      @ffi.ffi_map_to_record(headers, fn(_mv0) { @ffi.js(_mv0) }),
+    ),
+  )
 }
 
 ///|
@@ -146,8 +150,10 @@ pub fn[E, R] multipart_make_config(
 /// - **TS Signature**: `makeChannel<IE>(headers: Record<string, string>): Channel<readonly [Part, ...Part[]], IE | MultipartError, void, readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE, unknown, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#makeChannel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L502
-pub fn multipart_make_channel(headers : MultipartHeaders) -> Channel {
-  ffi_multipart_make_channel(@ffi.js(headers)).cast()
+pub fn multipart_make_channel(headers : Map[String, String]) -> Channel {
+  ffi_multipart_make_channel(
+    @ffi.ffi_map_to_record(headers, fn(_mv0) { @ffi.js(_mv0) }),
+  )
 }
 
 ///|
@@ -164,10 +170,10 @@ pub fn multipart_make_channel(headers : MultipartHeaders) -> Channel {
 /// - **TS Signature**: `collectUint8Array<OE, OD, R>(self: Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], OE, OD, unknown, unknown, unknown, R>): Effect<Uint8Array<ArrayBuffer>, OE, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#collectUint8Array
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L722
-pub fn[E, R] multipart_collect_uint8_array(
+pub fn[E, R] Channel::collect_uint8_array(
   self_ : Channel,
 ) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(ffi_multipart_collect_uint8_array(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_channel_collect_uint8_array(self_))
 }
 
 ///|
@@ -187,7 +193,7 @@ pub fn[E, R] multipart_collect_uint8_array(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#toPersisted
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L742
 pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] multipart_to_persisted(
-  stream : HttpStream,
+  stream : @Stream.Stream[Part, MultipartError, @Effect.NoEnv],
   write_file? : MultipartWriteFile,
 ) -> @Effect.Effect[Persisted, E, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
@@ -219,13 +225,38 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] mult
 /// - **TS Signature**: `limitsServices(options?: { readonly maxParts?: number | undefined; readonly maxFieldSize?: Input | undefined; readonly maxFileSize?: Input | undefined; readonly maxTotalSize?: Input | undefined; readonly fieldMimeTypes?: ... | undefined; }): Context<never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#limitsServices
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L835
-pub fn multipart_limits_services(options? : MultipartOptions) -> Context {
+pub fn multipart_limits_services(
+  max_parts? : Int32,
+  max_field_size? : @Effect.Duration,
+  max_file_size? : @Effect.Duration,
+  max_total_size? : @Effect.Duration,
+  field_mime_types? : Array[String],
+) -> Context {
   ffi_multipart_limits_services(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_multipart_options(
+      match max_parts {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_field_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_file_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_total_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match field_mime_types {
+        Some(_ov) =>
+          @ffi.js(FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })))
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -333,7 +364,7 @@ pub fn[E, R : HasMaxFieldSize] max_field_size() -> @Effect.Effect[
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L915
 pub fn MaxFieldSize::to_string(self : MaxFieldSize, radix? : Int32) -> String {
   ffi_svc_max_field_size_to_string(
-    @ffi.js(self),
+    self,
     match radix {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -354,8 +385,8 @@ pub fn MaxFieldSize::to_locale_string(
   options? : BigIntToLocaleStringOptions,
 ) -> String {
   ffi_svc_max_field_size_to_locale_string(
-    @ffi.js(self),
-    @ffi.js(locales),
+    self,
+    locales,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -371,7 +402,7 @@ pub fn MaxFieldSize::to_locale_string(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#MaxFieldSize
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L915
 pub fn MaxFieldSize::value_of(self : MaxFieldSize) -> Int64 {
-  ffi_svc_max_field_size_value_of(@ffi.js(self)).cast()
+  ffi_svc_max_field_size_value_of(self).cast()
 }
 
 ///|
@@ -485,7 +516,7 @@ pub fn[E, R : HasFieldMimeTypes] field_mime_types() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
 pub fn FieldMimeTypes::to_string(self : FieldMimeTypes) -> String {
-  ffi_svc_field_mime_types_to_string(@ffi.js(self)).cast()
+  ffi_svc_field_mime_types_to_string(self).cast()
 }
 
 ///|
@@ -496,7 +527,7 @@ pub fn FieldMimeTypes::to_string(self : FieldMimeTypes) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
 pub fn FieldMimeTypes::to_locale_string(self : FieldMimeTypes) -> String {
-  ffi_svc_field_mime_types_to_locale_string(@ffi.js(self)).cast()
+  ffi_svc_field_mime_types_to_locale_string(self).cast()
 }
 
 ///|
@@ -511,7 +542,7 @@ pub fn FieldMimeTypes::join(
   separator? : String,
 ) -> String {
   ffi_svc_field_mime_types_join(
-    @ffi.js(self),
+    self,
     match separator {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -530,9 +561,9 @@ pub fn FieldMimeTypes::slice(
   self : FieldMimeTypes,
   start? : Int32,
   end? : Int32,
-) -> FieldMimeTypesSliceOut {
+) -> Array[String] {
   ffi_svc_field_mime_types_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -557,8 +588,8 @@ pub fn FieldMimeTypes::index_of(
   from_index? : Int32,
 ) -> Double {
   ffi_svc_field_mime_types_index_of(
-    @ffi.js(self),
-    @ffi.js(search_element),
+    self,
+    search_element,
     match from_index {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -579,8 +610,8 @@ pub fn FieldMimeTypes::last_index_of(
   from_index? : Int32,
 ) -> Double {
   ffi_svc_field_mime_types_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_element),
+    self,
+    search_element,
     match from_index {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -600,11 +631,7 @@ pub fn FieldMimeTypes::every(
   predicate : FieldMimeTypesEveryPredicate,
   this_arg : @Schema.Unknown,
 ) -> Bool {
-  ffi_svc_field_mime_types_every(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_field_mime_types_every(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -619,11 +646,7 @@ pub fn FieldMimeTypes::some(
   predicate : FieldMimeTypesSomePredicate,
   this_arg : @Schema.Unknown,
 ) -> Bool {
-  ffi_svc_field_mime_types_some(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_field_mime_types_some(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -638,13 +661,7 @@ pub fn FieldMimeTypes::for_each(
   callbackfn : FieldMimeTypesForEachCallbackfn,
   this_arg : @Schema.Unknown,
 ) -> Unit {
-  ignore(
-    ffi_svc_field_mime_types_for_each(
-      @ffi.js(self),
-      @ffi.js(callbackfn),
-      @ffi.js(this_arg),
-    ),
-  )
+  ignore(ffi_svc_field_mime_types_for_each(self, callbackfn, @ffi.js(this_arg)))
 }
 
 ///|
@@ -658,12 +675,8 @@ pub fn FieldMimeTypes::map(
   self : FieldMimeTypes,
   callbackfn : FieldMimeTypesMapCallbackfn,
   this_arg : @Schema.Unknown,
-) -> FieldMimeTypesMapOut {
-  ffi_svc_field_mime_types_map(
-    @ffi.js(self),
-    @ffi.js(callbackfn),
-    @ffi.js(this_arg),
-  ).cast()
+) -> Array[@Schema.Unknown] {
+  ffi_svc_field_mime_types_map(self, callbackfn, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -677,12 +690,8 @@ pub fn FieldMimeTypes::filter(
   self : FieldMimeTypes,
   predicate : FieldMimeTypesFilterPredicate,
   this_arg : @Schema.Unknown,
-) -> FieldMimeTypesFilterOut {
-  ffi_svc_field_mime_types_filter(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+) -> Array[@Schema.Unknown] {
+  ffi_svc_field_mime_types_filter(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -696,7 +705,7 @@ pub fn FieldMimeTypes::reduce(
   self : FieldMimeTypes,
   callbackfn : FieldMimeTypesReduceCallbackfn,
 ) -> String {
-  ffi_svc_field_mime_types_reduce(@ffi.js(self), @ffi.js(callbackfn)).cast()
+  ffi_svc_field_mime_types_reduce(self, callbackfn).cast()
 }
 
 ///|
@@ -710,7 +719,7 @@ pub fn FieldMimeTypes::reduce_right(
   self : FieldMimeTypes,
   callbackfn : FieldMimeTypesReduceRightCallbackfn,
 ) -> String {
-  ffi_svc_field_mime_types_reduce_right(@ffi.js(self), @ffi.js(callbackfn)).cast()
+  ffi_svc_field_mime_types_reduce_right(self, callbackfn).cast()
 }
 
 ///|
@@ -725,11 +734,7 @@ pub fn FieldMimeTypes::find(
   predicate : FieldMimeTypesFindPredicate,
   this_arg : @Schema.Unknown,
 ) -> @Schema.Unknown? {
-  ffi_svc_field_mime_types_find(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_field_mime_types_find(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -744,11 +749,7 @@ pub fn FieldMimeTypes::find_index(
   predicate : FieldMimeTypesFindIndexPredicate,
   this_arg : @Schema.Unknown,
 ) -> Double {
-  ffi_svc_field_mime_types_find_index(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_field_mime_types_find_index(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -761,7 +762,7 @@ pub fn FieldMimeTypes::find_index(
 pub fn FieldMimeTypes::iterator_281474976710661(
   self : FieldMimeTypes,
 ) -> ArrayIterator {
-  ffi_svc_field_mime_types_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_field_mime_types_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -772,7 +773,7 @@ pub fn FieldMimeTypes::iterator_281474976710661(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
 pub fn FieldMimeTypes::entries(self : FieldMimeTypes) -> ArrayIterator {
-  ffi_svc_field_mime_types_entries(@ffi.js(self)).cast()
+  ffi_svc_field_mime_types_entries(self).cast()
 }
 
 ///|
@@ -783,7 +784,7 @@ pub fn FieldMimeTypes::entries(self : FieldMimeTypes) -> ArrayIterator {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
 pub fn FieldMimeTypes::keys(self : FieldMimeTypes) -> ArrayIterator {
-  ffi_svc_field_mime_types_keys(@ffi.js(self)).cast()
+  ffi_svc_field_mime_types_keys(self).cast()
 }
 
 ///|
@@ -794,7 +795,7 @@ pub fn FieldMimeTypes::keys(self : FieldMimeTypes) -> ArrayIterator {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
 pub fn FieldMimeTypes::values(self : FieldMimeTypes) -> ArrayIterator {
-  ffi_svc_field_mime_types_values(@ffi.js(self)).cast()
+  ffi_svc_field_mime_types_values(self).cast()
 }
 
 ///|
@@ -810,8 +811,8 @@ pub fn FieldMimeTypes::includes(
   from_index? : Int32,
 ) -> Bool {
   ffi_svc_field_mime_types_includes(
-    @ffi.js(self),
-    @ffi.js(search_element),
+    self,
+    search_element,
     match from_index {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -826,14 +827,14 @@ pub fn FieldMimeTypes::includes(
 /// - **TS Signature**: `flatMap<U, This>(callback: (this: This, value: string, index: number, array: string[]) => U | readonly U[], thisArg?: This | undefined): U[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::flat_map(
+pub fn[T] FieldMimeTypes::flat_map(
   self : FieldMimeTypes,
   callback : FieldMimeTypesFlatMapCallback,
-  this_arg? : This,
-) -> FieldMimeTypesFlatMapOut {
+  this_arg? : T,
+) -> Array[@Schema.Unknown] {
   ffi_svc_field_mime_types_flat_map(
-    @ffi.js(self),
-    @ffi.js(callback),
+    self,
+    callback,
     match this_arg {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -848,12 +849,12 @@ pub fn FieldMimeTypes::flat_map(
 /// - **TS Signature**: `flat<A, D extends number>(depth?: D | undefined): FlatArray<A, D>[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::flat(
+pub fn[T] FieldMimeTypes::flat(
   self : FieldMimeTypes,
-  depth? : @Schema.Unknown,
-) -> FieldMimeTypesFlatOut {
+  depth? : T,
+) -> Array[FlatArray] {
   ffi_svc_field_mime_types_flat(
-    @ffi.js(self),
+    self,
     match depth {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -869,7 +870,7 @@ pub fn FieldMimeTypes::flat(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
 pub fn FieldMimeTypes::at(self : FieldMimeTypes, index : Int32) -> String? {
-  ffi_svc_field_mime_types_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_field_mime_types_at(self, index).cast()
 }
 
 ///|
@@ -884,11 +885,7 @@ pub fn FieldMimeTypes::find_last(
   predicate : FieldMimeTypesFindLastPredicate,
   this_arg : @Schema.Unknown,
 ) -> @Schema.Unknown? {
-  ffi_svc_field_mime_types_find_last(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_field_mime_types_find_last(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -903,11 +900,7 @@ pub fn FieldMimeTypes::find_last_index(
   predicate : FieldMimeTypesFindLastIndexPredicate,
   this_arg : @Schema.Unknown,
 ) -> Double {
-  ffi_svc_field_mime_types_find_last_index(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_field_mime_types_find_last_index(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -917,10 +910,8 @@ pub fn FieldMimeTypes::find_last_index(
 /// - **TS Signature**: `toReversed(): string[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#FieldMimeTypes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L947
-pub fn FieldMimeTypes::to_reversed(
-  self : FieldMimeTypes,
-) -> FieldMimeTypesToReversedOut {
-  ffi_svc_field_mime_types_to_reversed(@ffi.js(self)).cast()
+pub fn FieldMimeTypes::to_reversed(self : FieldMimeTypes) -> Array[String] {
+  ffi_svc_field_mime_types_to_reversed(self).cast()
 }
 
 ///|
@@ -933,9 +924,9 @@ pub fn FieldMimeTypes::to_reversed(
 pub fn FieldMimeTypes::to_sorted(
   self : FieldMimeTypes,
   compare_fn? : FieldMimeTypesToSortedCompareFn,
-) -> FieldMimeTypesToSortedOut {
+) -> Array[String] {
   ffi_svc_field_mime_types_to_sorted(
-    @ffi.js(self),
+    self,
     match compare_fn {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -954,6 +945,6 @@ pub fn FieldMimeTypes::with_(
   self : FieldMimeTypes,
   index : Int32,
   value : String,
-) -> FieldMimeTypesWithOut {
-  ffi_svc_field_mime_types_with_(@ffi.js(self), @ffi.js(index), @ffi.js(value)).cast()
+) -> Array[String] {
+  ffi_svc_field_mime_types_with_(self, index, value).cast()
 }

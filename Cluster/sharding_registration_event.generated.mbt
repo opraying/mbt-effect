@@ -10,7 +10,7 @@
 pub fn sharding_registration_event_entity_registered(
   args : ShardingRegistrationEventArgs,
 ) -> EntityRegistered {
-  ffi_sharding_registration_event_entity_registered(@ffi.js(args)).cast()
+  ffi_sharding_registration_event_entity_registered(args)
 }
 
 ///|
@@ -24,7 +24,7 @@ pub fn sharding_registration_event_entity_registered(
 pub fn sharding_registration_event_singleton_registered(
   args : ShardingRegistrationEventArgs,
 ) -> SingletonRegistered {
-  ffi_sharding_registration_event_singleton_registered(@ffi.js(args)).cast()
+  ffi_sharding_registration_event_singleton_registered(args)
 }
 
 ///|
@@ -34,9 +34,9 @@ pub fn sharding_registration_event_singleton_registered(
 /// - **TS Signature**: `match<Cases extends { readonly EntityRegistered: (args: EntityRegistered) => any; readonly SingletonRegistered: (args: SingletonRegistered) => any; }>(value: ShardingRegistrationEvent, cases: Cases): Unify<ReturnType<Cases["EntityRegistered" | "SingletonRegistered"]>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ShardingRegistrationEvent#match
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ShardingRegistrationEvent.ts
-pub fn sharding_registration_event_match_(
+pub fn[T] sharding_registration_event_match_(
   value : ShardingRegistrationEvent,
-  cases : Cases,
+  cases : T,
 ) -> Unify {
-  ffi_sharding_registration_event_match_(@ffi.js(value), @ffi.js(cases)).cast()
+  ffi_sharding_registration_event_match_(value, @ffi.js(cases))
 }

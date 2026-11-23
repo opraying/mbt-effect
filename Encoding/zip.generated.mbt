@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Zip#isZipError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Zip.ts#L89
 pub fn zip_is_zip_error(u : @Schema.Unknown) -> Bool {
-  ffi_zip_is_zip_error(@ffi.js(u)).cast()
+  ffi_zip_is_zip_error(@ffi.js(u))
 }
 
 ///|
@@ -26,17 +26,24 @@ pub fn zip_is_zip_error(u : @Schema.Unknown) -> Bool {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Zip.ts#L265
 pub fn zip_file(
   path : String,
-  content : ZipContent,
-  options? : FileOptions,
+  content : String,
+  mtime? : Double,
+  mode? : Int32,
 ) -> ContentEntry {
   ffi_zip_file(
-    @ffi.js(path),
-    @ffi.js(content),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    path,
+    content,
+    ffi_opts_zip_options(
+      match mtime {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match mode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -56,19 +63,31 @@ pub fn zip_file(
 /// - **TS Signature**: `fileStream<E, R>(path: string, body: Stream<Uint8Array<ArrayBufferLike>, E, R>, options?: FileStreamOptions | undefined): Entry<E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Zip#fileStream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Zip.ts#L302
-pub fn zip_file_stream(
+pub fn[T, U] zip_file_stream(
   path : String,
-  body : EncodingStream,
-  options? : FileStreamOptions,
+  body : @Stream.Stream[Bytes, T, U],
+  mtime? : Double,
+  mode? : Int32,
+  size? : Int32,
 ) -> Entry {
   ffi_zip_file_stream(
-    @ffi.js(path),
+    path,
     @ffi.js(body),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_zip_options_2(
+      match mtime {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match mode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -83,14 +102,24 @@ pub fn zip_file_stream(
 /// - **TS Signature**: `directory(path: string, options?: EntryOptions | undefined): ContentEntry`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Zip#directory
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Zip.ts#L323
-pub fn zip_directory(path : String, options? : EntryOptions) -> ContentEntry {
+pub fn zip_directory(
+  path : String,
+  mtime? : Double,
+  mode? : Int32,
+) -> ContentEntry {
   ffi_zip_directory(
-    @ffi.js(path),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    path,
+    ffi_opts_zip_options_3(
+      match mtime {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match mode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -111,7 +140,7 @@ pub fn zip_directory(path : String, options? : EntryOptions) -> ContentEntry {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Zip#decode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Zip.ts#L394
 pub fn zip_decode() -> Channel {
-  ffi_zip_decode().cast()
+  ffi_zip_decode()
 }
 
 ///|
@@ -133,5 +162,5 @@ pub fn zip_decode() -> Channel {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Zip#encode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Zip.ts#L526
 pub fn zip_encode() -> Channel {
-  ffi_zip_encode().cast()
+  ffi_zip_encode()
 }

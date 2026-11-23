@@ -7,8 +7,8 @@
 /// - **TS Signature**: `toString(self: Etag): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Etag#toString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Etag.ts#L67
-pub fn etag_to_string(self_ : Etag) -> String {
-  ffi_etag_to_string(@ffi.js(self_)).cast()
+pub fn Etag::to_string(self_ : Etag) -> String {
+  ffi_etag_to_string(self_)
 }
 
 ///|
@@ -63,9 +63,7 @@ pub fn[E, R] Generator::from_file_info(
   self : Generator,
   info : Info,
 ) -> @Effect.Effect[Etag, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_generator_from_file_info(@ffi.js(self), @ffi.js(info)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_generator_from_file_info(self, info))
 }
 
 ///|
@@ -77,9 +75,7 @@ pub fn[E, R] Generator::from_file_web(
   self : Generator,
   file : FileLike,
 ) -> @Effect.Effect[Etag, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_generator_from_file_web(@ffi.js(self), @ffi.js(file)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_generator_from_file_web(self, file))
 }
 
 ///|

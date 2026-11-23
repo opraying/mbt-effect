@@ -7,10 +7,10 @@
 /// - **TS Signature**: `fromWritable<E, A>(options?: { readonly evaluate: LazyArg<Writable | WritableStream>; readonly onError: (error: unknown) => E; readonly endOnDone?: boolean | undefined; readonly encoding?: BufferEncoding | undefined; }): Sink<void, A, never, E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSink#fromWritable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSink.ts
-pub fn[E, R] sink_from_writable(
+pub fn[A, E, R] sink_from_writable(
   options? : BunSinkOptions,
-) -> @Effect.Effect[Sink, E, R] {
-  @Effect.unsafe_from_js(
+) -> @Stream.Sink[Unit, A, E, R] {
+  @Stream.unsafe_sink_from_js(
     @ffi.ffi_promise(fn() {
       ffi_sink_from_writable_run(
         match options {

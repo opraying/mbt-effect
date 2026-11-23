@@ -10,8 +10,8 @@
 /// - **TS Signature**: `makeRepository<S extends Any, Id extends keyof S["Type"] & keyof S["update"]["Type"] & keyof S["fields"], SoftDelete extends keyof S["fields"]>(Model: S, options?: { readonly tableName: string; readonly spanPrefix: string; readonly idColumn: Id; readonly softDeleteColumn?: SoftDelete | undefined; }): Effect<{ readonly insert: (insert: S["insert"]["Type"]) => Effect<S["Type"], SchemaError | SqlError, S["DecodingServices"] | S["insert"]["EncodingServices"]>; ... 4 more ...; readonly delete: ...; }, never, SqlClient>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlModel#makeRepository
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlModel.ts#L35
-pub fn[E, R : HasSqlClient] model_make_repository(
-  model : @Schema.Unknown,
+pub fn[S, E, R : HasSqlClient] model_make_repository(
+  model : S,
   options? : SqlModelOptions,
 ) -> @Effect.Effect[SqlModelMakeRepositoryResult, E, R] {
   let _cap_sql_client : (R) -> @Effect.Provided[SqlClient] = HasSqlClient::sql_client_cap
@@ -35,8 +35,8 @@ pub fn[E, R : HasSqlClient] model_make_repository(
 /// - **TS Signature**: `makeResolvers<S extends Any, Id extends keyof S["Type"] & keyof S["update"]["Type"] & keyof S["fields"], SoftDelete extends keyof S["fields"]>(Model: S, options?: { readonly tableName: string; readonly spanPrefix: string; readonly idColumn: Id; readonly softDeleteColumn?: SoftDelete | undefined; }): Effect<{ readonly insert: RequestResolver<SqlRequest<S["insert"]["Type"], S["Type"], ResultLengthMismatch | SqlError, S["DecodingServices"] | S["insert"]["EncodingServices"]>>; readonly insertVoid: RequestResolver<...>; readonly findById: RequestResolver<...>; readonly delete: RequestResolver<...>; }, never, Scope |...`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlModel#makeResolvers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlModel.ts#L237
-pub fn[E, R : @Effect.HasScope + HasSqlClient] model_make_resolvers(
-  model : @Schema.Unknown,
+pub fn[S, E, R : @Effect.HasScope + HasSqlClient] model_make_resolvers(
+  model : S,
   options? : SqlModelOptions,
 ) -> @Effect.Effect[SqlModelMakeResolversResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap

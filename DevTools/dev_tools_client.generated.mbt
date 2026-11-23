@@ -59,7 +59,7 @@ pub fn DevToolsClient::send_unsafe(
 ) -> Unit {
   ignore(
     ffi_svc_dev_tools_client_send_unsafe(
-      @ffi.js(self),
+      self,
       match arg {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()

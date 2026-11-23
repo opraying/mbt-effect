@@ -11,13 +11,11 @@
 /// arrow function, as in the first example. To use `Effect.fn`, declare `E`
 /// and `R` type parameters and annotate `app` with them.
 ///
-/// **Example** (Defining middleware)
-///
 /// - **Upstream**: `effect/http/HttpMiddleware.make`
 /// - **TS Signature**: `make<M extends HttpMiddleware>(middleware: M): M`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpMiddleware#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpMiddleware.ts#L138
-pub fn middleware_make(middleware : @Schema.Unknown) -> @Schema.Unknown {
+pub fn[M] middleware_make(middleware : M) -> M {
   ffi_middleware_make(@ffi.js(middleware)).cast()
 }
 
@@ -28,9 +26,9 @@ pub fn middleware_make(middleware : @Schema.Unknown) -> @Schema.Unknown {
 /// - **TS Signature**: `withLoggerDisabled<A, E, R>(self: Effect<A, E, R>): Effect<A, E, R | HttpServerRequest>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpMiddleware#withLoggerDisabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpMiddleware.ts#L147
-pub fn[E, R] middleware_with_logger_disabled(
-  self_ : HttpEffect,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+pub fn[A, E, R] middleware_with_logger_disabled(
+  self_ : @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(ffi_middleware_with_logger_disabled(@ffi.js(self_)))
 }
 
@@ -42,10 +40,12 @@ pub fn[E, R] middleware_with_logger_disabled(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpMiddleware#layerTracerDisabledForUrls
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpMiddleware.ts#L173
 pub fn[E, RIn] middleware_layer_tracer_disabled_for_urls(
-  urls : HttpMiddlewareUrls,
+  urls : Array[String],
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
-    ffi_middleware_layer_tracer_disabled_for_urls(@ffi.js(urls)),
+    ffi_middleware_layer_tracer_disabled_for_urls(
+      FixedArray::from_array(urls.map(fn(x) { @ffi.js(x) })),
+    ),
   )
 }
 
@@ -57,7 +57,7 @@ pub fn[E, RIn] middleware_layer_tracer_disabled_for_urls(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpMiddleware#logger
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpMiddleware.ts#L218
 pub fn[E, R] middleware_logger(
-  http_app : HttpEffect,
+  http_app : @Effect.Effect[HttpServerResponse, E, HttpMiddlewareHttpApp],
 ) -> @Effect.Effect[HttpServerResponse, E, R] {
   @Effect.unsafe_from_js(ffi_middleware_logger(@ffi.js(http_app)))
 }
@@ -70,7 +70,7 @@ pub fn[E, R] middleware_logger(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpMiddleware#tracer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpMiddleware.ts#L316
 pub fn[E, R] middleware_tracer(
-  http_app : HttpEffect,
+  http_app : @Effect.Effect[HttpServerResponse, E, HttpMiddlewareHttpApp],
 ) -> @Effect.Effect[HttpServerResponse, E, R] {
   @Effect.unsafe_from_js(ffi_middleware_tracer(@ffi.js(http_app)))
 }
@@ -96,7 +96,7 @@ pub fn[E, R] middleware_tracer(
 pub fn middleware_x_forwarded_headers(
   options : TrustedProxyOptions,
 ) -> HttpMiddlewareXForwardedHeadersOut {
-  ffi_middleware_x_forwarded_headers(@ffi.js(options)).cast()
+  ffi_middleware_x_forwarded_headers(options)
 }
 
 ///|
@@ -107,7 +107,7 @@ pub fn middleware_x_forwarded_headers(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpMiddleware#searchParamsParser
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpMiddleware.ts#L519
 pub fn[E, R] middleware_search_params_parser(
-  http_app : HttpEffect,
+  http_app : @Effect.Effect[HttpServerResponse, E, R],
 ) -> @Effect.Effect[HttpServerResponse, E, R] {
   @Effect.unsafe_from_js(ffi_middleware_search_params_parser(@ffi.js(http_app)))
 }
@@ -120,14 +120,39 @@ pub fn[E, R] middleware_search_params_parser(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpMiddleware#cors
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpMiddleware.ts#L540
 pub fn middleware_cors(
-  options? : HttpMiddlewareOptions,
+  allowed_methods? : Array[String],
+  allowed_headers? : Array[String],
+  exposed_headers? : Array[String],
+  max_age? : Int32,
+  credentials? : Bool,
 ) -> HttpMiddlewareCorsOut {
   ffi_middleware_cors(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_http_middleware_options(
+      match allowed_methods {
+        Some(_ov) =>
+          @ffi.js(FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })))
+        None => @ffi.ffi_undefined()
+      },
+      match allowed_headers {
+        Some(_ov) =>
+          @ffi.js(FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })))
+        None => @ffi.ffi_undefined()
+      },
+      match exposed_headers {
+        Some(_ov) =>
+          @ffi.js(FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })))
+        None => @ffi.ffi_undefined()
+      },
+      match max_age {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match credentials {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -155,7 +180,7 @@ pub fn middleware_compression(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -176,12 +201,14 @@ pub fn middleware_compression(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpMiddleware#decompression
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpMiddleware.ts#L846
 pub fn middleware_decompression(
-  options? : HttpMiddlewareOptions,
+  max_decompressed_size? : @Effect.Duration,
 ) -> HttpMiddlewareDecompressionOut {
   ffi_middleware_decompression(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_http_middleware_options_2(
+      match max_decompressed_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }

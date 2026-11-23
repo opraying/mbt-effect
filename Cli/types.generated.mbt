@@ -8,47 +8,12 @@ pub type Action
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
-pub type Arg
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type ArgumentF
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type ArgumentOnError
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type ArgumentOnFalse
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type ArgumentOnNone
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
 pub type ArgumentOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
-pub type ArgumentPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
 pub type AutoCompleteOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type Choice
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
@@ -103,32 +68,12 @@ pub type CommandExamples
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
-pub type CommandF
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type CommandHandler
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
 pub type CommandImplementation
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
 pub type CommandLayer
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type CommandOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type CommandWizardResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
@@ -163,12 +108,12 @@ pub type DateOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
-pub type FallbackPrompt
+pub type Environment
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
-pub type FileOptions
+pub type FallbackPrompt
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
@@ -178,32 +123,7 @@ pub type FileParseOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
-pub type FlagF
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type FlagOnError
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type FlagOnFalse
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type FlagOnNone
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
 pub type FlagOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type FlagPredicate
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
@@ -224,11 +144,6 @@ pub type GlobalFlagSettingOut
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
 pub type Handlers
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type Id
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
@@ -273,11 +188,6 @@ pub type OptionIterator
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
-pub type Output
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
 pub type Output2
 
 ///|
@@ -299,16 +209,6 @@ pub type PromptF
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
 pub type PromptInitialState
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type PromptListResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type PromptMultiSelectResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.

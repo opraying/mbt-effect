@@ -8,11 +8,6 @@ pub type Activities
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
 #external
-pub type ActivityOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Workflow`.
-#external
 pub type ActivityRaceAllResult
 
 ///|
@@ -38,6 +33,11 @@ pub type DurableClockOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
 #external
+pub type DurableDeferredEffect
+
+///|
+/// - **Extension**: Generated opaque handle for `Workflow`.
+#external
 pub type DurableDeferredIntoResult
 
 ///|
@@ -54,6 +54,16 @@ pub type DurableQueue
 /// - **Extension**: Generated opaque handle for `Workflow`.
 #external
 pub type DurableQueueF
+
+///|
+/// - **Extension**: Generated opaque handle for `Workflow`.
+#external
+pub type DurableQueueFArg
+
+///|
+/// - **Extension**: Generated opaque handle for `Workflow`.
+#external
+pub type DurableQueueFRet
 
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
@@ -78,17 +88,17 @@ pub type Encoded
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
 #external
+pub type Exit
+
+///|
+/// - **Extension**: Generated opaque handle for `Workflow`.
+#external
 pub type HttpApiGroup
 
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
 #external
 pub type Identifier
-
-///|
-/// - **Extension**: Generated opaque handle for `Workflow`.
-#external
-pub type Name
 
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
@@ -128,11 +138,6 @@ pub type WorkflowDurableDeferred
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
 #external
-pub type WorkflowEffect
-
-///|
-/// - **Extension**: Generated opaque handle for `Workflow`.
-#external
 pub type WorkflowEngineMakeUnsafeOut
 
 ///|
@@ -148,22 +153,7 @@ pub type WorkflowHttpApi
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
 #external
-pub type WorkflowIsSuspend
-
-///|
-/// - **Extension**: Generated opaque handle for `Workflow`.
-#external
 pub type WorkflowOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Workflow`.
-#external
-pub type WorkflowProxyOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Workflow`.
-#external
-pub type WorkflowProxyServerOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.

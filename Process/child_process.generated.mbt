@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/process/ChildProcess#isCommand
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/ChildProcess.ts#L636
 pub fn child_process_is_command(u : @Schema.Unknown) -> Bool {
-  ffi_child_process_is_command(@ffi.js(u)).cast()
+  ffi_child_process_is_command(@ffi.js(u))
 }
 
 ///|
@@ -19,7 +19,7 @@ pub fn child_process_is_command(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/process/ChildProcess#isStandardCommand
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/ChildProcess.ts#L645
 pub fn child_process_is_standard_command(command : Command) -> Bool {
-  ffi_child_process_is_standard_command(@ffi.js(command)).cast()
+  ffi_child_process_is_standard_command(command)
 }
 
 ///|
@@ -30,7 +30,7 @@ pub fn child_process_is_standard_command(command : Command) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/process/ChildProcess#isPipedCommand
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/ChildProcess.ts#L654
 pub fn child_process_is_piped_command(command : Command) -> Bool {
-  ffi_child_process_is_piped_command(@ffi.js(command)).cast()
+  ffi_child_process_is_piped_command(command)
 }
 
 ///|
@@ -40,27 +40,26 @@ pub fn child_process_is_piped_command(command : Command) -> Bool {
 ///
 /// For pipelines, only the leftmost command is prefixed.
 ///
-/// **Example** (Prefixing commands)
-///
 /// - **Upstream**: `effect/process/ChildProcess.prefix`
 /// - **TS Signature**: `prefix(self: Command, command: string, args?: readonly Word[] | undefined): Command`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/process/ChildProcess#prefix
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/ChildProcess.ts#L1131
-pub fn[E, R : HasChildProcessSpawner + @Effect.HasScope] child_process_prefix(
+pub fn[E, R : HasChildProcessSpawner + @Effect.HasScope] Command::prefix(
   self_ : Command,
   command : String,
-  args? : ChildProcessArgs,
+  args? : Array[Word],
 ) -> @Effect.Effect[ChildProcessHandle, E, R] {
   let _cap_child_process_spawner : (R) -> @Effect.Provided[ChildProcessSpawner] = HasChildProcessSpawner::child_process_spawner_cap
   ignore(_cap_child_process_spawner)
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
-    ffi_child_process_prefix(
-      @ffi.js(self_),
-      @ffi.js(command),
+    ffi_command_prefix(
+      self_,
+      command,
       match args {
-        Some(_pv) => @ffi.js(_pv)
+        Some(_pv) =>
+          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
         None => @ffi.ffi_undefined()
       },
     ),
@@ -76,7 +75,7 @@ pub fn[E, R : HasChildProcessSpawner + @Effect.HasScope] child_process_prefix(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/process/ChildProcess#parseFdName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/ChildProcess.ts#L1446
 pub fn child_process_parse_fd_name(name : String) -> Double {
-  ffi_child_process_parse_fd_name(@ffi.js(name)).cast()
+  ffi_child_process_parse_fd_name(name)
 }
 
 ///|
@@ -87,5 +86,5 @@ pub fn child_process_parse_fd_name(name : String) -> Double {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/process/ChildProcess#fdName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/ChildProcess.ts#L1460
 pub fn child_process_fd_name(fd : Int32) -> String {
-  ffi_child_process_fd_name(@ffi.js(fd)).cast()
+  ffi_child_process_fd_name(fd)
 }

@@ -8,10 +8,10 @@
 /// - **TS Signature**: `retry<A, E, R, O extends NoExcessProperties<Omit<Options<E>, "schedule">, O>>(self: Effect<A, E, R>, options: O): Effect<A, (O extends { schedule: Schedule<infer _O, infer _I, infer _E1, infer _R>; } ? E : O extends { times: number; } ? E : O extends { until: Refinement<...>; } ? E2 : ...) | ... | ... | ..., R | ... 2 more ... | ...>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Activity#retry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Activity.ts#L227
-pub fn[E, R] activity_retry(
-  self_ : WorkflowEffect,
-  options : @Schema.Unknown,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+pub fn[A, O, E, R] activity_retry(
+  self_ : @Effect.Effect[A, E, R],
+  options : O,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(ffi_activity_retry(@ffi.js(self_), @ffi.js(options)))
 }
 
@@ -75,7 +75,7 @@ pub fn CurrentAttempt::to_string(
   radix? : Int32,
 ) -> String {
   ffi_svc_current_attempt_to_string(
-    @ffi.js(self),
+    self,
     match radix {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -95,7 +95,7 @@ pub fn CurrentAttempt::to_fixed(
   fraction_digits? : Int32,
 ) -> String {
   ffi_svc_current_attempt_to_fixed(
-    @ffi.js(self),
+    self,
     match fraction_digits {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -115,7 +115,7 @@ pub fn CurrentAttempt::to_exponential(
   fraction_digits? : Int32,
 ) -> String {
   ffi_svc_current_attempt_to_exponential(
-    @ffi.js(self),
+    self,
     match fraction_digits {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -135,7 +135,7 @@ pub fn CurrentAttempt::to_precision(
   precision? : Int32,
 ) -> String {
   ffi_svc_current_attempt_to_precision(
-    @ffi.js(self),
+    self,
     match precision {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -151,7 +151,7 @@ pub fn CurrentAttempt::to_precision(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Activity#CurrentAttempt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Activity.ts#L263
 pub fn CurrentAttempt::value_of(self : CurrentAttempt) -> Double {
-  ffi_svc_current_attempt_value_of(@ffi.js(self)).cast()
+  ffi_svc_current_attempt_value_of(self).cast()
 }
 
 ///|
@@ -167,7 +167,7 @@ pub fn CurrentAttempt::to_locale_string(
   options? : NumberFormatOptions,
 ) -> String {
   ffi_svc_current_attempt_to_locale_string(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -189,15 +189,17 @@ pub fn CurrentAttempt::to_locale_string(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Activity.ts#L276
 pub fn[E, R] activity_idempotency_key(
   name : String,
-  options? : ActivityOptions,
+  include_attempt? : Bool,
 ) -> @Effect.Effect[String, E, R] {
   @Effect.unsafe_from_js(
     ffi_activity_idempotency_key(
-      @ffi.js(name),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      name,
+      ffi_opts_activity_options(
+        match include_attempt {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -216,7 +218,5 @@ pub fn[E, R : HasWorkflowEngine] activity_race_all(
 ) -> @Effect.Effect[ActivityRaceAllResult, E, R] {
   let _cap_workflow_engine : (R) -> @Effect.Provided[WorkflowEngine] = HasWorkflowEngine::workflow_engine_cap
   ignore(_cap_workflow_engine)
-  @Effect.unsafe_from_js(
-    ffi_activity_race_all(@ffi.js(name), @ffi.js(activities)),
-  )
+  @Effect.unsafe_from_js(ffi_activity_race_all(name, activities))
 }

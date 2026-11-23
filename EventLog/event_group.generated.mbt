@@ -8,5 +8,5 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventGroup#isEventGroup
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventGroup.ts#L44
 pub fn event_group_is_event_group(u : @Schema.Unknown) -> Bool {
-  ffi_event_group_is_event_group(@ffi.js(u)).cast()
+  ffi_event_group_is_event_group(@ffi.js(u))
 }

@@ -16,15 +16,17 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiTool#ApplyPatch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiTool.ts#L48
 pub fn[E, R] open_ai_tool_apply_patch(
-  args? : OpenAiToolArgs,
+  failure_mode? : @Schema.Unknown,
 ) -> @Effect.Effect[OpenAiToolApplyPatchOut, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_open_ai_tool_apply_patch_run(
-        match args {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_open_ai_tool_args(
+          match failure_mode {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )
@@ -115,15 +117,32 @@ pub fn[E, R] open_ai_tool_file_search(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiTool#ImageGeneration
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiTool.ts#L172
 pub fn[E, R] open_ai_tool_image_generation(
-  args? : OpenAiToolArgs,
+  model? : String,
+  output_compression? : Int32,
+  partial_images? : Int32,
+  size? : String,
 ) -> @Effect.Effect[OpenAiToolImageGenerationOut, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_open_ai_tool_image_generation_run(
-        match args {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_open_ai_tool_args_2(
+          match model {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match output_compression {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match partial_images {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match size {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )
@@ -148,15 +167,17 @@ pub fn[E, R] open_ai_tool_image_generation(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiTool#LocalShell
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiTool.ts#L219
 pub fn[E, R] open_ai_tool_local_shell(
-  args? : OpenAiToolArgs,
+  failure_mode? : @Schema.Unknown,
 ) -> @Effect.Effect[OpenAiToolLocalShellOut, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_open_ai_tool_local_shell_run(
-        match args {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_open_ai_tool_args_3(
+          match failure_mode {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )
@@ -214,15 +235,17 @@ pub fn[E, R] open_ai_tool_mcp(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiTool#Shell
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiTool.ts#L304
 pub fn[E, R] open_ai_tool_shell(
-  args? : OpenAiToolArgs,
+  failure_mode? : @Schema.Unknown,
 ) -> @Effect.Effect[ProviderDefined, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_open_ai_tool_shell_run(
-        match args {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_open_ai_tool_args_4(
+          match failure_mode {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )

@@ -76,7 +76,6 @@ fn[A, R] lift_stream(stream : @ffi.Js) -> @Stream.Stream[A, PlatformError, R] {
 }
 
 ///|
-///   /**
 /// Checks whether a file can be accessed.
 /// You can optionally specify the level of access to check for.
 ///
@@ -95,7 +94,6 @@ pub fn[R] FileSystem::access(
 }
 
 ///|
-///   /**
 /// Copy a file or directory from `fromPath` to `toPath`.
 ///
 /// **Details**
@@ -119,7 +117,6 @@ pub fn[R] FileSystem::copy(
 }
 
 ///|
-///   /**
 /// Copy a file from `fromPath` to `toPath`.
 ///
 /// - **Upstream**: `effect/FileSystem.FileSystem.copyFile`
@@ -135,7 +132,6 @@ pub fn[R] FileSystem::copy_file(
 }
 
 ///|
-///   /**
 /// Change the permissions of a file.
 ///
 /// - **Upstream**: `effect/FileSystem.FileSystem.chmod`
@@ -151,7 +147,6 @@ pub fn[R] FileSystem::chmod(
 }
 
 ///|
-///   /**
 /// Change the owner and group of a file.
 ///
 /// - **Upstream**: `effect/FileSystem.FileSystem.chown`
@@ -168,7 +163,6 @@ pub fn[R] FileSystem::chown(
 }
 
 ///|
-///   /**
 /// Finds paths under `root` that match a glob pattern.
 ///
 /// **Details**
@@ -180,6 +174,7 @@ pub fn[R] FileSystem::chown(
 /// each directory's entries sorted by name. `**` does not traverse symbolic
 /// links to directories, but a link named by another segment is followed.
 /// Paths that match an `exclude` pattern are dropped, and excluded
+/// directories are not read. Entries whose type cannot be determined, such
 ///
 /// - **Upstream**: `effect/FileSystem.FileSystem.glob`
 /// - **TS Signature**: `glob(pattern: string, options?: { readonly root?: string | undefined; readonly exclude?: ReadonlyArray<string> | undefined; readonly dot?: boolean | undefined; }): Effect.Effect<Array<string>, PlatformError>`
@@ -195,7 +190,6 @@ pub fn[R] FileSystem::glob(
 }
 
 ///|
-///   /**
 /// Checks whether a path exists.
 ///
 /// - **Upstream**: `effect/FileSystem.FileSystem.exists`
@@ -210,7 +204,6 @@ pub fn[R] FileSystem::exists(
 }
 
 ///|
-///   /**
 /// Create a hard link from `fromPath` to `toPath`.
 ///
 /// - **Upstream**: `effect/FileSystem.FileSystem.link`
@@ -226,7 +219,6 @@ pub fn[R] FileSystem::link(
 }
 
 ///|
-///   /**
 /// Get information about a file at `path` without following symbolic links.
 /// See `File.Info` for metadata limits.
 ///
@@ -242,7 +234,6 @@ pub fn[R] FileSystem::lstat(
 }
 
 ///|
-///   /**
 /// Create a directory at `path`. You can optionally specify the mode and
 /// whether to recursively create nested directories.
 ///
@@ -260,7 +251,6 @@ pub fn[R] FileSystem::make_directory(
 }
 
 ///|
-///   /**
 /// Create a temporary directory.
 ///
 /// **Details**
@@ -285,7 +275,6 @@ pub fn[R] FileSystem::make_temp_directory(
 }
 
 ///|
-///   /**
 /// Create a temporary directory inside a scope.
 ///
 /// **Details**
@@ -307,7 +296,6 @@ pub fn[R : @Effect.HasScope] FileSystem::make_temp_directory_scoped(
 }
 
 ///|
-///   /**
 /// Create a temporary file.
 /// The directory creation is functionally equivalent to `makeTempDirectory`.
 /// The file name will be a randomly generated string.
@@ -326,7 +314,6 @@ pub fn[R] FileSystem::make_temp_file(
 }
 
 ///|
-///   /**
 /// Create a temporary file inside a scope.
 ///
 /// **Details**
@@ -349,7 +336,6 @@ pub fn[R : @Effect.HasScope] FileSystem::make_temp_file_scoped(
 }
 
 ///|
-///   /**
 /// List the contents of a directory.
 ///
 /// **Details**
@@ -370,7 +356,6 @@ pub fn[R] FileSystem::read_directory(
 }
 
 ///|
-///   /**
 /// Read the contents of a file.
 ///
 /// - **Upstream**: `effect/FileSystem.FileSystem.readFile`
@@ -385,7 +370,6 @@ pub fn[R] FileSystem::read_file(
 }
 
 ///|
-///   /**
 /// Read the contents of a file.
 ///
 /// - **Upstream**: `effect/FileSystem.FileSystem.readFileString`
@@ -401,7 +385,6 @@ pub fn[R] FileSystem::read_file_string(
 }
 
 ///|
-///   /**
 /// Read the destination of a symbolic link.
 ///
 /// - **Upstream**: `effect/FileSystem.FileSystem.readLink`
@@ -416,7 +399,6 @@ pub fn[R] FileSystem::read_link(
 }
 
 ///|
-///   /**
 /// Resolve a path to its canonicalized absolute pathname.
 ///
 /// - **Upstream**: `effect/FileSystem.FileSystem.realPath`
@@ -431,7 +413,6 @@ pub fn[R] FileSystem::real_path(
 }
 
 ///|
-///   /**
 /// Remove a file or directory.
 ///
 /// - **Upstream**: `effect/FileSystem.FileSystem.remove`
@@ -448,7 +429,6 @@ pub fn[R] FileSystem::remove(
 }
 
 ///|
-///   /**
 /// Rename a file or directory.
 ///
 /// - **Upstream**: `effect/FileSystem.FileSystem.rename`
@@ -464,7 +444,6 @@ pub fn[R] FileSystem::rename(
 }
 
 ///|
-///   /**
 /// Create a writable `Sink` for the specified `path`.
 ///
 /// - **Upstream**: `effect/FileSystem.FileSystem.sink`
@@ -488,7 +467,6 @@ pub fn[R] FileSystem::sink(
 }
 
 ///|
-///   /**
 /// Get information about a file at `path`. See `File.Info` for metadata limits.
 ///
 /// - **Upstream**: `effect/FileSystem.FileSystem.stat`
@@ -503,7 +481,6 @@ pub fn[R] FileSystem::stat(
 }
 
 ///|
-///   /**
 /// Create a readable `Stream` for the specified `path`.
 ///
 /// **Details**
@@ -515,6 +492,7 @@ pub fn[R] FileSystem::stat(
 /// stream. It defaults to 64kb.
 ///
 /// Changing `offset` and `bytesToRead` will change the offset and the number
+/// of bytes to read from the file.
 ///
 /// - **Upstream**: `effect/FileSystem.FileSystem.stream`
 /// - **TS Signature**: `stream(path: string, options?: { readonly bytesToRead?: ByteSize.Input | undefined; readonly chunkSize?: number | undefined; readonly offset?: ByteSize.Input | undefined; }): Stream.Stream<Uint8Array, PlatformError>`
@@ -533,7 +511,6 @@ pub fn[R] FileSystem::stream(
 }
 
 ///|
-///   /**
 /// Create a symbolic link from `fromPath` to `toPath`.
 ///
 /// - **Upstream**: `effect/FileSystem.FileSystem.symlink`
@@ -549,7 +526,6 @@ pub fn[R] FileSystem::symlink(
 }
 
 ///|
-///   /**
 /// Truncate a file to a specified length. If the `length` is not specified,
 /// the file will be truncated to length `0`.
 ///
@@ -566,7 +542,6 @@ pub fn[R] FileSystem::truncate(
 }
 
 ///|
-///   /**
 /// Change the file system timestamps of the file at `path`.
 ///
 /// - **Upstream**: `effect/FileSystem.FileSystem.utimes`
@@ -583,7 +558,6 @@ pub fn[R] FileSystem::utimes(
 }
 
 ///|
-///   /**
 /// Watch a directory or file for changes.
 ///
 /// **Details**
@@ -605,7 +579,6 @@ pub fn[R] FileSystem::watch(
 }
 
 ///|
-///   /**
 /// Write data to a file at `path`.
 ///
 /// - **Upstream**: `effect/FileSystem.FileSystem.writeFile`
@@ -623,7 +596,6 @@ pub fn[R] FileSystem::write_file(
 }
 
 ///|
-///   /**
 /// Write a string to a file at `path`.
 ///
 /// - **Upstream**: `effect/FileSystem.FileSystem.writeFileString`

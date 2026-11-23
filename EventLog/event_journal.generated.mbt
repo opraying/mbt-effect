@@ -18,7 +18,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventJournal#makeRemoteIdUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventJournal.ts#L254
 pub fn event_journal_make_remote_id_unsafe() -> RemoteId {
-  ffi_event_journal_make_remote_id_unsafe().cast()
+  ffi_event_journal_make_remote_id_unsafe()
 }
 
 ///|
@@ -28,11 +28,8 @@ pub fn event_journal_make_remote_id_unsafe() -> RemoteId {
 /// - **TS Signature**: `EntryIdOrder(self: EntryId, that: EntryId): Ordering`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventJournal#EntryIdOrder
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventJournal.ts#L301
-pub fn event_journal_entry_id_order(
-  self_ : EntryId,
-  that : EntryId,
-) -> Ordering {
-  ffi_event_journal_entry_id_order(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn EntryId::entry_id_order(self_ : EntryId, that : EntryId) -> Ordering {
+  ffi_entry_id_entry_id_order(self_, that)
 }
 
 ///|
@@ -53,15 +50,15 @@ pub fn event_journal_entry_id_order(
 /// - **TS Signature**: `makeEntryIdUnsafe(options?: { msecs?: number | undefined; } | undefined): EntryId`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventJournal#makeEntryIdUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventJournal.ts#L389
-pub fn event_journal_make_entry_id_unsafe(
-  options? : EventJournalOptions,
-) -> EntryId {
+pub fn event_journal_make_entry_id_unsafe(msecs? : Int32) -> EntryId {
   ffi_event_journal_make_entry_id_unsafe(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_event_journal_options(
+      match msecs {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -72,7 +69,7 @@ pub fn event_journal_make_entry_id_unsafe(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventJournal#entryIdMillis
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventJournal.ts#L422
 pub fn event_journal_entry_id_millis(entry_id : EntryId) -> Double {
-  ffi_event_journal_entry_id_millis(@ffi.js(entry_id)).cast()
+  ffi_event_journal_entry_id_millis(entry_id)
 }
 
 ///|
@@ -109,16 +106,18 @@ pub fn[E, RIn] event_journal_layer_memory() -> @Effect.Layer[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventJournal#makeIndexedDb
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventJournal.ts#L796
 pub fn[E, R : @Effect.HasScope] event_journal_make_indexed_db(
-  options? : EventJournalOptions,
+  database? : String,
 ) -> @Effect.Effect[EventJournalMakeIndexedDbResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_event_journal_make_indexed_db(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_event_journal_options_2(
+        match database {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -132,14 +131,16 @@ pub fn[E, R : @Effect.HasScope] event_journal_make_indexed_db(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventJournal#layerIndexedDb
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventJournal.ts#L1190
 pub fn[E, RIn] event_journal_layer_indexed_db(
-  options? : EventJournalOptions,
+  database? : String,
 ) -> @Effect.Layer[@Effect.Provided[EventJournal], E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_event_journal_layer_indexed_db(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_event_journal_options_3(
+        match database {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

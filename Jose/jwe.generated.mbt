@@ -3,8 +3,6 @@
 ///|
 /// Encrypts plaintext as a compact JWE with a random 96-bit IV.
 ///
-/// **Example** (Encrypting and decrypting a message)
-///
 /// - **Upstream**: `effect/jose/Jwe.encrypt`
 /// - **TS Signature**: `encrypt<H extends object & { readonly [P in keyof H]: Json | undefined; }>(plaintext: Uint8Array<ArrayBufferLike>, key: SecretKey<"dir">, header?: (Header & H) | undefined): Effect<Redacted<string>, JoseError, Aead | SecureRandom>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwe#encrypt
@@ -20,8 +18,8 @@ pub fn[E, R : @Crypto.HasAead + @Crypto.HasSecureRandom] jwe_encrypt(
   ignore(_cap_secure_random)
   @Effect.unsafe_from_js(
     ffi_jwe_encrypt(
-      @ffi.js(plaintext),
-      @ffi.js(key),
+      plaintext,
+      key,
       match header {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()

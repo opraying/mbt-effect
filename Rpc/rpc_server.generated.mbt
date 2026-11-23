@@ -26,7 +26,7 @@ pub fn[E, R : @Effect.HasScope] server_make_no_serialization(
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_server_make_no_serialization(
-      @ffi.js(group),
+      group,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -55,15 +55,32 @@ pub fn[E, R : @Effect.HasScope] server_make_no_serialization(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcServer.ts#L666
 pub fn[E, R] server_make(
   group : RpcGroup,
-  options? : RpcServerOptions,
+  disable_tracing? : Bool,
+  span_prefix? : String,
+  span_attributes? : Map[String, @Schema.Unknown],
+  disable_fatal_defects? : Bool,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_server_make(
-      @ffi.js(group),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      group,
+      ffi_opts_rpc_server_options(
+        match disable_tracing {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match span_prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match span_attributes {
+          Some(_ov) => @ffi.ffi_map_to_record(_ov, fn(_mv0) { @ffi.js(_mv0) })
+          None => @ffi.ffi_undefined()
+        },
+        match disable_fatal_defects {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -78,15 +95,32 @@ pub fn[E, R] server_make(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcServer.ts#L1058
 pub fn[E, RIn] server_layer(
   group : RpcGroup,
-  options? : RpcServerOptions,
+  disable_tracing? : Bool,
+  span_prefix? : String,
+  span_attributes? : Map[String, @Schema.Unknown],
+  disable_fatal_defects? : Bool,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_server_layer(
-      @ffi.js(group),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      group,
+      ffi_opts_rpc_server_options_2(
+        match disable_tracing {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match span_prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match span_attributes {
+          Some(_ov) => @ffi.ffi_map_to_record(_ov, fn(_mv0) { @ffi.js(_mv0) })
+          None => @ffi.ffi_undefined()
+        },
+        match disable_fatal_defects {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -142,7 +176,7 @@ pub fn[E, RIn] server_layer_protocol_socket_server() -> @Effect.Layer[
 pub fn[E, R] server_make_protocol_websocket(
   options : RpcServerOptions,
 ) -> @Effect.Effect[RpcServerMakeProtocolWebsocketResult, E, R] {
-  @Effect.unsafe_from_js(ffi_server_make_protocol_websocket(@ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_server_make_protocol_websocket(options))
 }
 
 ///|
@@ -155,9 +189,7 @@ pub fn[E, R] server_make_protocol_websocket(
 pub fn[E, RIn] server_layer_protocol_websocket(
   options : RpcServerOptions,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(
-    ffi_server_layer_protocol_websocket(@ffi.js(options)),
-  )
+  @Effect.unsafe_layer_from_js(ffi_server_layer_protocol_websocket(options))
 }
 
 ///|
@@ -235,12 +267,20 @@ pub fn[E, RIn] server_layer_protocol_http(
 pub fn[E, R : @Effect.HasScope] server_to_http_effect(
   group : RpcGroup,
   options? : RpcServerOptions,
-) -> @Effect.Effect[RpcEffect, E, R] {
+) -> @Effect.Effect[
+  @Effect.Effect[
+    HttpServerResponse,
+    @Effect.NoError,
+    RpcServerToHttpEffectResult,
+  ],
+  E,
+  R,
+] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_server_to_http_effect(
-      @ffi.js(group),
+      group,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -259,17 +299,42 @@ pub fn[E, R : @Effect.HasScope] server_to_http_effect(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcServer.ts#L1552
 pub fn[E, R : @Effect.HasScope] server_to_http_effect_websocket(
   group : RpcGroup,
-  options? : RpcServerOptions,
-) -> @Effect.Effect[RpcEffect, E, R] {
+  disable_tracing? : Bool,
+  span_prefix? : String,
+  span_attributes? : Map[String, @Schema.Unknown],
+  disable_fatal_defects? : Bool,
+) -> @Effect.Effect[
+  @Effect.Effect[
+    HttpServerResponse,
+    @Effect.NoError,
+    RpcServerToHttpEffectWebsocketResult,
+  ],
+  E,
+  R,
+] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_server_to_http_effect_websocket(
-      @ffi.js(group),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      group,
+      ffi_opts_rpc_server_options_3(
+        match disable_tracing {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match span_prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match span_attributes {
+          Some(_ov) => @ffi.ffi_map_to_record(_ov, fn(_mv0) { @ffi.js(_mv0) })
+          None => @ffi.ffi_undefined()
+        },
+        match disable_fatal_defects {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

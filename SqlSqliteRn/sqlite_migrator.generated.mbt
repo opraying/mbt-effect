@@ -67,12 +67,14 @@ pub fn[E, R] sqlite_migrator_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-react-native/SqliteMigrator#fromGlob
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-react-native/src/SqliteMigrator.ts
 pub fn[E, R] sqlite_migrator_from_glob(
-  migrations : SqliteMigratorMigrations,
-) -> @Effect.Effect[SqliteMigratorFromGlobResult, E, R] {
+  migrations : Map[String, SqliteMigratorMigrationsVal],
+) -> @Effect.Effect[Array[ResolvedMigration], E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_flat_map(
       @ffi.ffi_promise(fn() {
-        ffi_sqlite_migrator_from_glob_run(@ffi.js(migrations))
+        ffi_sqlite_migrator_from_glob_run(
+          @ffi.ffi_map_to_record(migrations, fn(_mv0) { @ffi.js(_mv0) }),
+        )
       }),
       fn(eff) { eff },
     ),
@@ -87,12 +89,14 @@ pub fn[E, R] sqlite_migrator_from_glob(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-react-native/SqliteMigrator#fromBabelGlob
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-react-native/src/SqliteMigrator.ts
 pub fn[E, R] sqlite_migrator_from_babel_glob(
-  migrations : SqliteMigratorMigrations,
-) -> @Effect.Effect[SqliteMigratorFromBabelGlobResult, E, R] {
+  migrations : Map[String, @Schema.Unknown],
+) -> @Effect.Effect[Array[ResolvedMigration], E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_flat_map(
       @ffi.ffi_promise(fn() {
-        ffi_sqlite_migrator_from_babel_glob_run(@ffi.js(migrations))
+        ffi_sqlite_migrator_from_babel_glob_run(
+          @ffi.ffi_map_to_record(migrations, fn(_mv0) { @ffi.js(_mv0) }),
+        )
       }),
       fn(eff) { eff },
     ),
@@ -107,12 +111,17 @@ pub fn[E, R] sqlite_migrator_from_babel_glob(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-react-native/SqliteMigrator#fromRecord
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-react-native/src/SqliteMigrator.ts
 pub fn[E, R] sqlite_migrator_from_record(
-  migrations : SqliteMigratorMigrations,
-) -> @Effect.Effect[SqliteMigratorFromRecordResult, E, R] {
+  migrations : Map[
+    String,
+    @Effect.Effect[Unit, @Schema.Unknown, @Sql.SqlClient],
+  ],
+) -> @Effect.Effect[Array[ResolvedMigration], E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_flat_map(
       @ffi.ffi_promise(fn() {
-        ffi_sqlite_migrator_from_record_run(@ffi.js(migrations))
+        ffi_sqlite_migrator_from_record_run(
+          @ffi.ffi_map_to_record(migrations, fn(_mv0) { @ffi.js(_mv0) }),
+        )
       }),
       fn(eff) { eff },
     ),

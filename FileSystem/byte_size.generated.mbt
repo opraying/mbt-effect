@@ -15,7 +15,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#fromStringUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L252
 pub fn byte_size_from_string_unsafe(input : String) -> ByteSize {
-  ffi_byte_size_from_string_unsafe(@ffi.js(input)).cast()
+  ffi_byte_size_from_string_unsafe(input)
 }
 
 ///|
@@ -32,7 +32,7 @@ pub fn byte_size_from_string_unsafe(input : String) -> ByteSize {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#fromString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L276
 pub fn byte_size_from_string(input : String) -> ByteSize? {
-  let _jo0 = ffi_byte_size_from_string(@ffi.js(input))
+  let _jo0 = ffi_byte_size_from_string(input)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -50,7 +50,7 @@ pub fn byte_size_from_string(input : String) -> ByteSize? {
 pub fn[D : @Effect.ToDuration] byte_size_from_input_unsafe(
   input : D,
 ) -> ByteSize {
-  ffi_byte_size_from_input_unsafe(@ffi.js(input.to_duration())).cast()
+  ffi_byte_size_from_input_unsafe(@ffi.js(input.to_duration()))
 }
 
 ///|
@@ -77,7 +77,7 @@ pub fn[D : @Effect.ToDuration] byte_size_from_input(input : D) -> ByteSize? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#kilobytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L327
 pub fn byte_size_kilobytes(value : ByteSizeValue) -> ByteSize {
-  ffi_byte_size_kilobytes(@ffi.js(value)).cast()
+  ffi_byte_size_kilobytes(value)
 }
 
 ///|
@@ -88,7 +88,7 @@ pub fn byte_size_kilobytes(value : ByteSizeValue) -> ByteSize {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#megabytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L335
 pub fn byte_size_megabytes(value : ByteSizeValue) -> ByteSize {
-  ffi_byte_size_megabytes(@ffi.js(value)).cast()
+  ffi_byte_size_megabytes(value)
 }
 
 ///|
@@ -99,7 +99,7 @@ pub fn byte_size_megabytes(value : ByteSizeValue) -> ByteSize {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#gigabytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L343
 pub fn byte_size_gigabytes(value : ByteSizeValue) -> ByteSize {
-  ffi_byte_size_gigabytes(@ffi.js(value)).cast()
+  ffi_byte_size_gigabytes(value)
 }
 
 ///|
@@ -110,7 +110,7 @@ pub fn byte_size_gigabytes(value : ByteSizeValue) -> ByteSize {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#terabytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L351
 pub fn byte_size_terabytes(value : ByteSizeValue) -> ByteSize {
-  ffi_byte_size_terabytes(@ffi.js(value)).cast()
+  ffi_byte_size_terabytes(value)
 }
 
 ///|
@@ -121,7 +121,7 @@ pub fn byte_size_terabytes(value : ByteSizeValue) -> ByteSize {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#petabytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L359
 pub fn byte_size_petabytes(value : ByteSizeValue) -> ByteSize {
-  ffi_byte_size_petabytes(@ffi.js(value)).cast()
+  ffi_byte_size_petabytes(value)
 }
 
 ///|
@@ -132,7 +132,7 @@ pub fn byte_size_petabytes(value : ByteSizeValue) -> ByteSize {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#exabytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L367
 pub fn byte_size_exabytes(value : ByteSizeValue) -> ByteSize {
-  ffi_byte_size_exabytes(@ffi.js(value)).cast()
+  ffi_byte_size_exabytes(value)
 }
 
 ///|
@@ -143,7 +143,7 @@ pub fn byte_size_exabytes(value : ByteSizeValue) -> ByteSize {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#zettabytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L375
 pub fn byte_size_zettabytes(value : ByteSizeValue) -> ByteSize {
-  ffi_byte_size_zettabytes(@ffi.js(value)).cast()
+  ffi_byte_size_zettabytes(value)
 }
 
 ///|
@@ -154,7 +154,7 @@ pub fn byte_size_zettabytes(value : ByteSizeValue) -> ByteSize {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#yottabytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L383
 pub fn byte_size_yottabytes(value : ByteSizeValue) -> ByteSize {
-  ffi_byte_size_yottabytes(@ffi.js(value)).cast()
+  ffi_byte_size_yottabytes(value)
 }
 
 ///|
@@ -165,7 +165,7 @@ pub fn byte_size_yottabytes(value : ByteSizeValue) -> ByteSize {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#ronnabytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L391
 pub fn byte_size_ronnabytes(value : ByteSizeValue) -> ByteSize {
-  ffi_byte_size_ronnabytes(@ffi.js(value)).cast()
+  ffi_byte_size_ronnabytes(value)
 }
 
 ///|
@@ -176,7 +176,7 @@ pub fn byte_size_ronnabytes(value : ByteSizeValue) -> ByteSize {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#quettabytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L399
 pub fn byte_size_quettabytes(value : ByteSizeValue) -> ByteSize {
-  ffi_byte_size_quettabytes(@ffi.js(value)).cast()
+  ffi_byte_size_quettabytes(value)
 }
 
 ///|
@@ -187,7 +187,7 @@ pub fn byte_size_quettabytes(value : ByteSizeValue) -> ByteSize {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#kibibytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L407
 pub fn byte_size_kibibytes(value : ByteSizeValue) -> ByteSize {
-  ffi_byte_size_kibibytes(@ffi.js(value)).cast()
+  ffi_byte_size_kibibytes(value)
 }
 
 ///|
@@ -198,7 +198,7 @@ pub fn byte_size_kibibytes(value : ByteSizeValue) -> ByteSize {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#mebibytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L415
 pub fn byte_size_mebibytes(value : ByteSizeValue) -> ByteSize {
-  ffi_byte_size_mebibytes(@ffi.js(value)).cast()
+  ffi_byte_size_mebibytes(value)
 }
 
 ///|
@@ -209,7 +209,7 @@ pub fn byte_size_mebibytes(value : ByteSizeValue) -> ByteSize {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#gibibytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L423
 pub fn byte_size_gibibytes(value : ByteSizeValue) -> ByteSize {
-  ffi_byte_size_gibibytes(@ffi.js(value)).cast()
+  ffi_byte_size_gibibytes(value)
 }
 
 ///|
@@ -220,7 +220,7 @@ pub fn byte_size_gibibytes(value : ByteSizeValue) -> ByteSize {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#tebibytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L431
 pub fn byte_size_tebibytes(value : ByteSizeValue) -> ByteSize {
-  ffi_byte_size_tebibytes(@ffi.js(value)).cast()
+  ffi_byte_size_tebibytes(value)
 }
 
 ///|
@@ -231,7 +231,7 @@ pub fn byte_size_tebibytes(value : ByteSizeValue) -> ByteSize {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#pebibytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L439
 pub fn byte_size_pebibytes(value : ByteSizeValue) -> ByteSize {
-  ffi_byte_size_pebibytes(@ffi.js(value)).cast()
+  ffi_byte_size_pebibytes(value)
 }
 
 ///|
@@ -242,7 +242,7 @@ pub fn byte_size_pebibytes(value : ByteSizeValue) -> ByteSize {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#exbibytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L447
 pub fn byte_size_exbibytes(value : ByteSizeValue) -> ByteSize {
-  ffi_byte_size_exbibytes(@ffi.js(value)).cast()
+  ffi_byte_size_exbibytes(value)
 }
 
 ///|
@@ -253,7 +253,7 @@ pub fn byte_size_exbibytes(value : ByteSizeValue) -> ByteSize {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#zebibytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L455
 pub fn byte_size_zebibytes(value : ByteSizeValue) -> ByteSize {
-  ffi_byte_size_zebibytes(@ffi.js(value)).cast()
+  ffi_byte_size_zebibytes(value)
 }
 
 ///|
@@ -264,7 +264,7 @@ pub fn byte_size_zebibytes(value : ByteSizeValue) -> ByteSize {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#yobibytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L463
 pub fn byte_size_yobibytes(value : ByteSizeValue) -> ByteSize {
-  ffi_byte_size_yobibytes(@ffi.js(value)).cast()
+  ffi_byte_size_yobibytes(value)
 }
 
 ///|
@@ -275,7 +275,7 @@ pub fn byte_size_yobibytes(value : ByteSizeValue) -> ByteSize {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#isByteSize
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L472
 pub fn byte_size_is_byte_size(input : ByteSizeInput) -> Bool {
-  ffi_byte_size_is_byte_size(@ffi.js(input)).cast()
+  ffi_byte_size_is_byte_size(input)
 }
 
 ///|
@@ -285,8 +285,8 @@ pub fn byte_size_is_byte_size(input : ByteSizeInput) -> Bool {
 /// - **TS Signature**: `isZero(self: ByteSize): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#isZero
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L481
-pub fn byte_size_is_zero(self_ : ByteSize) -> Bool {
-  ffi_byte_size_is_zero(@ffi.js(self_)).cast()
+pub fn ByteSize::is_zero(self_ : ByteSize) -> Bool {
+  ffi_byte_size_is_zero(self_)
 }
 
 ///|
@@ -296,8 +296,8 @@ pub fn byte_size_is_zero(self_ : ByteSize) -> Bool {
 /// - **TS Signature**: `toNumber(self: ByteSize): Option<number>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#toNumber
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L499
-pub fn byte_size_to_number(self_ : ByteSize) -> Double? {
-  let _jo0 = ffi_byte_size_to_number(@ffi.js(self_))
+pub fn ByteSize::to_number(self_ : ByteSize) -> Double? {
+  let _jo0 = ffi_byte_size_to_number(self_)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -312,8 +312,8 @@ pub fn byte_size_to_number(self_ : ByteSize) -> Double? {
 /// - **TS Signature**: `toNumberUnsafe(self: ByteSize): number`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#toNumberUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L508
-pub fn byte_size_to_number_unsafe(self_ : ByteSize) -> Double {
-  ffi_byte_size_to_number_unsafe(@ffi.js(self_)).cast()
+pub fn ByteSize::to_number_unsafe(self_ : ByteSize) -> Double {
+  ffi_byte_size_to_number_unsafe(self_)
 }
 
 ///|
@@ -323,8 +323,8 @@ pub fn byte_size_to_number_unsafe(self_ : ByteSize) -> Double {
 /// - **TS Signature**: `toUnit(self: ByteSize, unit: Unit): number`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#toUnit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L518
-pub fn byte_size_to_unit(self_ : ByteSize, unit : FileSystemUnit) -> Double {
-  ffi_byte_size_to_unit(@ffi.js(self_), @ffi.js(unit)).cast()
+pub fn ByteSize::to_unit(self_ : ByteSize, unit : FileSystemUnit) -> Double {
+  ffi_byte_size_to_unit(self_, unit)
 }
 
 ///|
@@ -334,8 +334,8 @@ pub fn byte_size_to_unit(self_ : ByteSize, unit : FileSystemUnit) -> Double {
 /// - **TS Signature**: `Order(self: ByteSize, that: ByteSize): Ordering`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#Order
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L544
-pub fn byte_size_order(self_ : ByteSize, that : ByteSize) -> Ordering {
-  ffi_byte_size_order(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn ByteSize::order(self_ : ByteSize, that : ByteSize) -> Ordering {
+  ffi_byte_size_order(self_, that)
 }
 
 ///|
@@ -345,8 +345,8 @@ pub fn byte_size_order(self_ : ByteSize, that : ByteSize) -> Ordering {
 /// - **TS Signature**: `Equivalence(self: ByteSize, that: ByteSize): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#Equivalence
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L553
-pub fn byte_size_equivalence(self_ : ByteSize, that : ByteSize) -> Bool {
-  ffi_byte_size_equivalence(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn ByteSize::equivalence(self_ : ByteSize, that : ByteSize) -> Bool {
+  ffi_byte_size_equivalence(self_, that)
 }
 
 ///|
@@ -356,8 +356,8 @@ pub fn byte_size_equivalence(self_ : ByteSize, that : ByteSize) -> Bool {
 /// - **TS Signature**: `between(self: ByteSize, options: { minimum: ByteSize; maximum: ByteSize; }): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#between
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L562
-pub fn byte_size_between(self_ : ByteSize, options : ByteSizeOptions) -> Bool {
-  ffi_byte_size_between(@ffi.js(self_), @ffi.js(options)).cast()
+pub fn ByteSize::between(self_ : ByteSize, options : ByteSizeOptions) -> Bool {
+  ffi_byte_size_between(self_, options)
 }
 
 ///|
@@ -367,8 +367,8 @@ pub fn byte_size_between(self_ : ByteSize, options : ByteSizeOptions) -> Bool {
 /// - **TS Signature**: `min(self: ByteSize, that: ByteSize): ByteSize`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#min
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L588
-pub fn byte_size_min(self_ : ByteSize, that : ByteSize) -> ByteSize {
-  ffi_byte_size_min(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn ByteSize::min(self_ : ByteSize, that : ByteSize) -> ByteSize {
+  ffi_byte_size_min(self_, that)
 }
 
 ///|
@@ -378,8 +378,8 @@ pub fn byte_size_min(self_ : ByteSize, that : ByteSize) -> ByteSize {
 /// - **TS Signature**: `max(self: ByteSize, that: ByteSize): ByteSize`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#max
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L614
-pub fn byte_size_max(self_ : ByteSize, that : ByteSize) -> ByteSize {
-  ffi_byte_size_max(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn ByteSize::max(self_ : ByteSize, that : ByteSize) -> ByteSize {
+  ffi_byte_size_max(self_, that)
 }
 
 ///|
@@ -389,8 +389,8 @@ pub fn byte_size_max(self_ : ByteSize, that : ByteSize) -> ByteSize {
 /// - **TS Signature**: `clamp(self: ByteSize, options: { minimum: ByteSize; maximum: ByteSize; }): ByteSize`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#clamp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L640
-pub fn byte_size_clamp(self_ : ByteSize, options : ByteSizeOptions) -> ByteSize {
-  ffi_byte_size_clamp(@ffi.js(self_), @ffi.js(options)).cast()
+pub fn ByteSize::clamp(self_ : ByteSize, options : ByteSizeOptions) -> ByteSize {
+  ffi_byte_size_clamp(self_, options)
 }
 
 ///|
@@ -400,8 +400,8 @@ pub fn byte_size_clamp(self_ : ByteSize, options : ByteSizeOptions) -> ByteSize 
 /// - **TS Signature**: `isLessThan(self: ByteSize, that: ByteSize): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#isLessThan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L666
-pub fn byte_size_is_less_than(self_ : ByteSize, that : ByteSize) -> Bool {
-  ffi_byte_size_is_less_than(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn ByteSize::is_less_than(self_ : ByteSize, that : ByteSize) -> Bool {
+  ffi_byte_size_is_less_than(self_, that)
 }
 
 ///|
@@ -411,11 +411,11 @@ pub fn byte_size_is_less_than(self_ : ByteSize, that : ByteSize) -> Bool {
 /// - **TS Signature**: `isLessThanOrEqualTo(self: ByteSize, that: ByteSize): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#isLessThanOrEqualTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L692
-pub fn byte_size_is_less_than_or_equal_to(
+pub fn ByteSize::is_less_than_or_equal_to(
   self_ : ByteSize,
   that : ByteSize,
 ) -> Bool {
-  ffi_byte_size_is_less_than_or_equal_to(@ffi.js(self_), @ffi.js(that)).cast()
+  ffi_byte_size_is_less_than_or_equal_to(self_, that)
 }
 
 ///|
@@ -425,8 +425,8 @@ pub fn byte_size_is_less_than_or_equal_to(
 /// - **TS Signature**: `isGreaterThan(self: ByteSize, that: ByteSize): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#isGreaterThan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L718
-pub fn byte_size_is_greater_than(self_ : ByteSize, that : ByteSize) -> Bool {
-  ffi_byte_size_is_greater_than(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn ByteSize::is_greater_than(self_ : ByteSize, that : ByteSize) -> Bool {
+  ffi_byte_size_is_greater_than(self_, that)
 }
 
 ///|
@@ -436,11 +436,11 @@ pub fn byte_size_is_greater_than(self_ : ByteSize, that : ByteSize) -> Bool {
 /// - **TS Signature**: `isGreaterThanOrEqualTo(self: ByteSize, that: ByteSize): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#isGreaterThanOrEqualTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L744
-pub fn byte_size_is_greater_than_or_equal_to(
+pub fn ByteSize::is_greater_than_or_equal_to(
   self_ : ByteSize,
   that : ByteSize,
 ) -> Bool {
-  ffi_byte_size_is_greater_than_or_equal_to(@ffi.js(self_), @ffi.js(that)).cast()
+  ffi_byte_size_is_greater_than_or_equal_to(self_, that)
 }
 
 ///|
@@ -450,8 +450,8 @@ pub fn byte_size_is_greater_than_or_equal_to(
 /// - **TS Signature**: `equals(self: ByteSize, that: ByteSize): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#equals
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L770
-pub fn byte_size_equals(self_ : ByteSize, that : ByteSize) -> Bool {
-  ffi_byte_size_equals(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn ByteSize::equals(self_ : ByteSize, that : ByteSize) -> Bool {
+  ffi_byte_size_equals(self_, that)
 }
 
 ///|
@@ -461,8 +461,8 @@ pub fn byte_size_equals(self_ : ByteSize, that : ByteSize) -> Bool {
 /// - **TS Signature**: `sum(self: ByteSize, that: ByteSize): ByteSize`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#sum
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L796
-pub fn byte_size_sum(self_ : ByteSize, that : ByteSize) -> ByteSize {
-  ffi_byte_size_sum(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn ByteSize::sum(self_ : ByteSize, that : ByteSize) -> ByteSize {
+  ffi_byte_size_sum(self_, that)
 }
 
 ///|
@@ -472,8 +472,8 @@ pub fn byte_size_sum(self_ : ByteSize, that : ByteSize) -> ByteSize {
 /// - **TS Signature**: `subtract(self: ByteSize, that: ByteSize): Option<ByteSize>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#subtract
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L822
-pub fn byte_size_subtract(self_ : ByteSize, that : ByteSize) -> ByteSize? {
-  let _jo0 = ffi_byte_size_subtract(@ffi.js(self_), @ffi.js(that))
+pub fn ByteSize::subtract(self_ : ByteSize, that : ByteSize) -> ByteSize? {
+  let _jo0 = ffi_byte_size_subtract(self_, that)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -488,8 +488,8 @@ pub fn byte_size_subtract(self_ : ByteSize, that : ByteSize) -> ByteSize? {
 /// - **TS Signature**: `subtractUnsafe(self: ByteSize, that: ByteSize): ByteSize`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#subtractUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L851
-pub fn byte_size_subtract_unsafe(self_ : ByteSize, that : ByteSize) -> ByteSize {
-  ffi_byte_size_subtract_unsafe(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn ByteSize::subtract_unsafe(self_ : ByteSize, that : ByteSize) -> ByteSize {
+  ffi_byte_size_subtract_unsafe(self_, that)
 }
 
 ///|
@@ -499,11 +499,11 @@ pub fn byte_size_subtract_unsafe(self_ : ByteSize, that : ByteSize) -> ByteSize 
 /// - **TS Signature**: `times(self: ByteSize, multiplier: number | bigint): Option<ByteSize>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#times
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L885
-pub fn byte_size_times(
+pub fn ByteSize::times(
   self_ : ByteSize,
   multiplier : ByteSizeMultiplier,
 ) -> ByteSize? {
-  let _jo0 = ffi_byte_size_times(@ffi.js(self_), @ffi.js(multiplier))
+  let _jo0 = ffi_byte_size_times(self_, multiplier)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -518,11 +518,11 @@ pub fn byte_size_times(
 /// - **TS Signature**: `divide(self: ByteSize, divisor: number | bigint): Option<ByteSize>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#divide
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L914
-pub fn byte_size_divide(
+pub fn ByteSize::divide(
   self_ : ByteSize,
   divisor : ByteSizeDivisor,
 ) -> ByteSize? {
-  let _jo0 = ffi_byte_size_divide(@ffi.js(self_), @ffi.js(divisor))
+  let _jo0 = ffi_byte_size_divide(self_, divisor)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -537,12 +537,22 @@ pub fn byte_size_divide(
 /// - **TS Signature**: `format(self: ByteSize, options?: FormatOptions | undefined): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ByteSize#format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ByteSize.ts#L960
-pub fn byte_size_format(self_ : ByteSize, options? : FormatOptions) -> String {
+pub fn ByteSize::format(
+  self_ : ByteSize,
+  precision? : Int32,
+  trailing_zeros? : Bool,
+) -> String {
   ffi_byte_size_format(
-    @ffi.js(self_),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    self_,
+    ffi_opts_byte_size_options(
+      match precision {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match trailing_zeros {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }

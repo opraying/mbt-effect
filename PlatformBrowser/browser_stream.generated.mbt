@@ -13,20 +13,23 @@
 /// - **TS Signature**: `fromEventListenerWindow<K extends keyof WindowEventMap>(type: K, options?: boolean | { readonly capture?: boolean | undefined; readonly passive?: boolean | undefined; readonly once?: boolean | undefined; readonly bufferSize?: number | undefined; } | undefined): Stream<WindowEventMap[K], never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserStream#fromEventListenerWindow
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserStream.ts#L27
-pub fn[E, R] stream_from_event_listener_window(
-  type_ : @Schema.Unknown,
+pub fn[K, E, R] stream_from_event_listener_window(
+  type_ : K,
   options? : BrowserStreamOptions,
-) -> @Effect.Effect[PlatformBrowserStream, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_stream_from_event_listener_window_run(
-        @ffi.js(type_),
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+) -> @Stream.Stream[BrowserStreamFromEventListenerWindowElem, E, R] {
+  @Stream.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_stream_from_event_listener_window_run(
+          @ffi.js(type_),
+          match options {
+            Some(_pv) => @ffi.js(_pv)
+            None => @ffi.ffi_undefined()
+          },
+        )
+      }),
+      fn(s) { s },
+    ),
   )
 }
 
@@ -43,19 +46,22 @@ pub fn[E, R] stream_from_event_listener_window(
 /// - **TS Signature**: `fromEventListenerDocument<K extends keyof DocumentEventMap>(type: K, options?: boolean | { readonly capture?: boolean | undefined; readonly passive?: boolean | undefined; readonly once?: boolean | undefined; readonly bufferSize?: number | undefined; } | undefined): Stream<DocumentEventMap[K], never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserStream#fromEventListenerDocument
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserStream.ts#L50
-pub fn[E, R] stream_from_event_listener_document(
-  type_ : @Schema.Unknown,
+pub fn[K, E, R] stream_from_event_listener_document(
+  type_ : K,
   options? : BrowserStreamOptions,
-) -> @Effect.Effect[PlatformBrowserStream, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_stream_from_event_listener_document_run(
-        @ffi.js(type_),
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+) -> @Stream.Stream[BrowserStreamFromEventListenerDocumentElem, E, R] {
+  @Stream.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_stream_from_event_listener_document_run(
+          @ffi.js(type_),
+          match options {
+            Some(_pv) => @ffi.js(_pv)
+            None => @ffi.ffi_undefined()
+          },
+        )
+      }),
+      fn(s) { s },
+    ),
   )
 }

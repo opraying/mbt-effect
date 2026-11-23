@@ -3,7 +3,7 @@
 ///|
 #module("effect/Cache")
 extern "js" fn ffi_cache_make_with(
-  lookup : @ffi.Js,
+  lookup : (@ffi.Js) -> @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "makeWith"
 
@@ -20,7 +20,7 @@ extern "js" fn ffi_cache_get_success(self_ : @ffi.Js, key : @ffi.Js) -> @ffi.Js 
 extern "js" fn ffi_cache_invalidate_when(
   self_ : @ffi.Js,
   key : @ffi.Js,
-  f : @ffi.Js,
+  f : (@ffi.Js) -> Bool,
 ) -> @ffi.Js = "invalidateWhen"
 
 ///|
@@ -41,7 +41,7 @@ extern "js" fn ffi_cache_entries(self_ : @ffi.Js) -> @ffi.Js = "entries"
 
 ///|
 #module("effect/Deferred")
-extern "js" fn ffi_deferred_is_deferred(u : @ffi.Js) -> @ffi.Js = "isDeferred"
+extern "js" fn ffi_deferred_is_deferred(u : DeferredU) -> Bool = "isDeferred"
 
 ///|
 #module("effect/Deferred")
@@ -63,38 +63,41 @@ extern "js" fn ffi_deferred_complete_with(
 
 ///|
 #module("effect/Deferred")
-extern "js" fn ffi_deferred_done(self_ : @ffi.Js, exit : @ffi.Js) -> @ffi.Js = "done"
+extern "js" fn ffi_deferred_done(self_ : @ffi.Js, exit : Exit) -> @ffi.Js = "done"
 
 ///|
 #module("effect/Deferred")
 extern "js" fn ffi_deferred_fail_sync(
   self_ : @ffi.Js,
-  evaluate : @ffi.Js,
+  evaluate : () -> @ffi.Js,
 ) -> @ffi.Js = "failSync"
 
 ///|
 #module("effect/Deferred")
 extern "js" fn ffi_deferred_fail_cause(
   self_ : @ffi.Js,
-  cause : @ffi.Js,
+  cause : Cause,
 ) -> @ffi.Js = "failCause"
 
 ///|
 #module("effect/Deferred")
 extern "js" fn ffi_deferred_fail_cause_sync(
   self_ : @ffi.Js,
-  evaluate : @ffi.Js,
+  evaluate : LazyArg,
 ) -> @ffi.Js = "failCauseSync"
 
 ///|
 #module("effect/Deferred")
-extern "js" fn ffi_deferred_die(self_ : @ffi.Js, defect : @ffi.Js) -> @ffi.Js = "die"
+extern "js" fn ffi_deferred_die(
+  self_ : @ffi.Js,
+  defect : DeferredDefect,
+) -> @ffi.Js = "die"
 
 ///|
 #module("effect/Deferred")
 extern "js" fn ffi_deferred_die_sync(
   self_ : @ffi.Js,
-  evaluate : @ffi.Js,
+  evaluate : LazyArg,
 ) -> @ffi.Js = "dieSync"
 
 ///|
@@ -105,12 +108,12 @@ extern "js" fn ffi_deferred_interrupt(self_ : @ffi.Js) -> @ffi.Js = "interrupt"
 #module("effect/Deferred")
 extern "js" fn ffi_deferred_interrupt_with(
   self_ : @ffi.Js,
-  fiber_id : @ffi.Js,
+  fiber_id : Int32,
 ) -> @ffi.Js = "interruptWith"
 
 ///|
 #module("effect/Deferred")
-extern "js" fn ffi_deferred_is_done_unsafe(self_ : @ffi.Js) -> @ffi.Js = "isDoneUnsafe"
+extern "js" fn ffi_deferred_is_done_unsafe(self_ : @ffi.Js) -> Bool = "isDoneUnsafe"
 
 ///|
 #module("effect/Deferred")
@@ -120,7 +123,7 @@ extern "js" fn ffi_deferred_poll(self_ : @ffi.Js) -> @ffi.Js = "poll"
 #module("effect/Deferred")
 extern "js" fn ffi_deferred_sync(
   self_ : @ffi.Js,
-  evaluate : @ffi.Js,
+  evaluate : () -> @ffi.Js,
 ) -> @ffi.Js = "sync"
 
 ///|
@@ -128,7 +131,7 @@ extern "js" fn ffi_deferred_sync(
 extern "js" fn ffi_deferred_done_unsafe(
   self_ : @ffi.Js,
   effect : @ffi.Js,
-) -> @ffi.Js = "doneUnsafe"
+) -> Bool = "doneUnsafe"
 
 ///|
 #module("effect/Deferred")
@@ -139,7 +142,7 @@ extern "js" fn ffi_deferred_into(
 
 ///|
 #module("effect/FiberMap")
-extern "js" fn ffi_fiber_map_is_fiber_map(u : @ffi.Js) -> @ffi.Js = "isFiberMap"
+extern "js" fn ffi_fiber_map_is_fiber_map(u : FiberMapU) -> Bool = "isFiberMap"
 
 ///|
 #module("effect/FiberMap")
@@ -150,13 +153,37 @@ extern "js" fn ffi_fiber_map_make_runtime() -> @ffi.Js = "makeRuntime"
 extern "js" fn ffi_fiber_map_make_runtime_promise() -> @ffi.Js = "makeRuntimePromise"
 
 ///|
+extern "js" fn ffi_opts_fiber_map_options(
+  only_if_missing : @ffi.Js,
+  propagate_interruption : @ffi.Js,
+) -> @ffi.Js =
+  #| (onlyIfMissing, propagateInterruption) => {
+  #|   const _o = {};
+  #|   if (onlyIfMissing !== undefined) _o["onlyIfMissing"] = onlyIfMissing;
+  #|   if (propagateInterruption !== undefined) _o["propagateInterruption"] = propagateInterruption;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/FiberMap")
 extern "js" fn ffi_fiber_map_set_unsafe(
   self_ : @ffi.Js,
   key : @ffi.Js,
   fiber : @ffi.Js,
   options : @ffi.Js,
-) -> @ffi.Js = "setUnsafe"
+) -> Unit = "setUnsafe"
+
+///|
+extern "js" fn ffi_opts_fiber_map_options_2(
+  only_if_missing : @ffi.Js,
+  propagate_interruption : @ffi.Js,
+) -> @ffi.Js =
+  #| (onlyIfMissing, propagateInterruption) => {
+  #|   const _o = {};
+  #|   if (onlyIfMissing !== undefined) _o["onlyIfMissing"] = onlyIfMissing;
+  #|   if (propagateInterruption !== undefined) _o["propagateInterruption"] = propagateInterruption;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/FiberMap")
@@ -180,22 +207,21 @@ extern "js" fn ffi_fiber_map_get(self_ : @ffi.Js, key : @ffi.Js) -> @ffi.Js = "g
 
 ///|
 #module("effect/FiberMap")
-extern "js" fn ffi_fiber_map_has_unsafe(
+extern "js" fn ffi_fiber_map_has_unsafe(self_ : @ffi.Js, key : @ffi.Js) -> Bool = "hasUnsafe"
+
+///|
+#module("effect/FiberMap")
+extern "js" fn ffi_fiber_map_runtime(self_ : @ffi.Js) -> FiberMapRuntimeOut = "runtime"
+
+///|
+#module("effect/FiberMap")
+extern "js" fn ffi_fiber_map_runtime_promise(
   self_ : @ffi.Js,
-  key : @ffi.Js,
-) -> @ffi.Js = "hasUnsafe"
-
-///|
-#module("effect/FiberMap")
-extern "js" fn ffi_fiber_map_runtime(self_ : @ffi.Js) -> @ffi.Js = "runtime"
-
-///|
-#module("effect/FiberMap")
-extern "js" fn ffi_fiber_map_runtime_promise(self_ : @ffi.Js) -> @ffi.Js = "runtimePromise"
+) -> FiberMapRuntimePromiseOut = "runtimePromise"
 
 ///|
 #module("effect/FiberSet")
-extern "js" fn ffi_fiber_set_is_fiber_set(u : @ffi.Js) -> @ffi.Js = "isFiberSet"
+extern "js" fn ffi_fiber_set_is_fiber_set(u : FiberSetU) -> Bool = "isFiberSet"
 
 ///|
 #module("effect/FiberSet")
@@ -206,12 +232,32 @@ extern "js" fn ffi_fiber_set_make_runtime() -> @ffi.Js = "makeRuntime"
 extern "js" fn ffi_fiber_set_make_runtime_promise() -> @ffi.Js = "makeRuntimePromise"
 
 ///|
+extern "js" fn ffi_opts_fiber_set_options(
+  propagate_interruption : @ffi.Js,
+) -> @ffi.Js =
+  #| (propagateInterruption) => {
+  #|   const _o = {};
+  #|   if (propagateInterruption !== undefined) _o["propagateInterruption"] = propagateInterruption;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/FiberSet")
 extern "js" fn ffi_fiber_set_add_unsafe(
   self_ : @ffi.Js,
   fiber : @ffi.Js,
   options : @ffi.Js,
-) -> @ffi.Js = "addUnsafe"
+) -> Unit = "addUnsafe"
+
+///|
+extern "js" fn ffi_opts_fiber_set_options_2(
+  propagate_interruption : @ffi.Js,
+) -> @ffi.Js =
+  #| (propagateInterruption) => {
+  #|   const _o = {};
+  #|   if (propagateInterruption !== undefined) _o["propagateInterruption"] = propagateInterruption;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/FiberSet")
@@ -223,74 +269,82 @@ extern "js" fn ffi_fiber_set_add(
 
 ///|
 #module("effect/FiberSet")
-extern "js" fn ffi_fiber_set_runtime(self_ : @ffi.Js) -> @ffi.Js = "runtime"
+extern "js" fn ffi_fiber_set_runtime(self_ : @ffi.Js) -> FiberSetRuntimeOut = "runtime"
 
 ///|
 #module("effect/FiberSet")
-extern "js" fn ffi_fiber_set_runtime_promise(self_ : @ffi.Js) -> @ffi.Js = "runtimePromise"
+extern "js" fn ffi_fiber_set_runtime_promise(
+  self_ : @ffi.Js,
+) -> FiberSetRuntimePromiseOut = "runtimePromise"
 
 ///|
 #module("effect/Latch")
-extern "js" fn ffi_latch_make_unsafe(open_ : @ffi.Js) -> @ffi.Js = "makeUnsafe"
+extern "js" fn ffi_latch_make_unsafe(open_ : @ffi.Js) -> Latch = "makeUnsafe"
 
 ///|
 #module("effect/Latch")
-extern "js" fn ffi_latch_open_unsafe(self_ : @ffi.Js) -> @ffi.Js = "openUnsafe"
+extern "js" fn ffi_latch_open_unsafe(self_ : Latch) -> Bool = "openUnsafe"
 
 ///|
 #module("effect/Latch")
-extern "js" fn ffi_latch_release(self_ : @ffi.Js) -> @ffi.Js = "release"
+extern "js" fn ffi_latch_release(self_ : Latch) -> @ffi.Js = "release"
 
 ///|
 #module("effect/Latch")
-extern "js" fn ffi_latch_close_unsafe(self_ : @ffi.Js) -> @ffi.Js = "closeUnsafe"
+extern "js" fn ffi_latch_close_unsafe(self_ : Latch) -> Bool = "closeUnsafe"
 
 ///|
 #module("effect/PartitionedSemaphore")
 extern "js" fn ffi_partitioned_semaphore_make_unsafe(
-  options : @ffi.Js,
-) -> @ffi.Js = "makeUnsafe"
+  options : PartitionedSemaphoreOptions,
+) -> PartitionedSemaphore = "makeUnsafe"
 
 ///|
 #module("effect/PartitionedSemaphore")
-extern "js" fn ffi_partitioned_semaphore_make(options : @ffi.Js) -> @ffi.Js = "make"
+extern "js" fn ffi_partitioned_semaphore_make(
+  options : PartitionedSemaphoreOptions,
+) -> @ffi.Js = "make"
 
 ///|
 #module("effect/PartitionedSemaphore")
-extern "js" fn ffi_partitioned_semaphore_available(self_ : @ffi.Js) -> @ffi.Js = "available"
+extern "js" fn ffi_partitioned_semaphore_available(
+  self_ : PartitionedSemaphore,
+) -> @ffi.Js = "available"
 
 ///|
 #module("effect/PartitionedSemaphore")
-extern "js" fn ffi_partitioned_semaphore_capacity(self_ : @ffi.Js) -> @ffi.Js = "capacity"
+extern "js" fn ffi_partitioned_semaphore_capacity(
+  self_ : PartitionedSemaphore,
+) -> Double = "capacity"
 
 ///|
 #module("effect/PartitionedSemaphore")
 extern "js" fn ffi_partitioned_semaphore_take(
-  self_ : @ffi.Js,
+  self_ : PartitionedSemaphore,
   key : @ffi.Js,
-  permits : @ffi.Js,
+  permits : Int32,
 ) -> @ffi.Js = "take"
 
 ///|
 #module("effect/PartitionedSemaphore")
 extern "js" fn ffi_partitioned_semaphore_release(
-  self_ : @ffi.Js,
-  permits : @ffi.Js,
+  self_ : PartitionedSemaphore,
+  permits : Int32,
 ) -> @ffi.Js = "release"
 
 ///|
 #module("effect/PartitionedSemaphore")
 extern "js" fn ffi_partitioned_semaphore_with_permits(
-  self_ : @ffi.Js,
+  self_ : PartitionedSemaphore,
   key : @ffi.Js,
-  permits : @ffi.Js,
+  permits : Int32,
   effect : @ffi.Js,
 ) -> @ffi.Js = "withPermits"
 
 ///|
 #module("effect/PartitionedSemaphore")
 extern "js" fn ffi_partitioned_semaphore_with_permit(
-  self_ : @ffi.Js,
+  self_ : PartitionedSemaphore,
   key : @ffi.Js,
   effect : @ffi.Js,
 ) -> @ffi.Js = "withPermit"
@@ -298,14 +352,14 @@ extern "js" fn ffi_partitioned_semaphore_with_permit(
 ///|
 #module("effect/PartitionedSemaphore")
 extern "js" fn ffi_partitioned_semaphore_with_permits_if_available(
-  self_ : @ffi.Js,
-  permits : @ffi.Js,
+  self_ : PartitionedSemaphore,
+  permits : Int32,
   effect : @ffi.Js,
 ) -> @ffi.Js = "withPermitsIfAvailable"
 
 ///|
 #module("effect/Pool")
-extern "js" fn ffi_pool_is_pool(u : @ffi.Js) -> @ffi.Js = "isPool"
+extern "js" fn ffi_pool_is_pool(u : PoolU) -> Bool = "isPool"
 
 ///|
 #module("effect/Pool")
@@ -317,7 +371,10 @@ extern "js" fn ffi_pool_make_with_strategy(options : @ffi.Js) -> @ffi.Js = "make
 
 ///|
 #module("effect/Pool")
-extern "js" fn ffi_pool_use_(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "use"
+extern "js" fn ffi_pool_use_(
+  self_ : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "use"
 
 ///|
 #module("effect/Pool")
@@ -329,27 +386,35 @@ extern "js" fn ffi_pool_stats(self_ : @ffi.Js) -> @ffi.Js = "stats"
 
 ///|
 #module("effect/PubSub")
-extern "js" fn ffi_pub_sub_is_pub_sub(u : @ffi.Js) -> @ffi.Js = "isPubSub"
+extern "js" fn ffi_pub_sub_is_pub_sub(u : PubSubU) -> Bool = "isPubSub"
 
 ///|
 #module("effect/PubSub")
-extern "js" fn ffi_pub_sub_make(options : @ffi.Js) -> @ffi.Js = "make"
+extern "js" fn ffi_pub_sub_make(options : PubSubOptions) -> @ffi.Js = "make"
 
 ///|
 #module("effect/PubSub")
-extern "js" fn ffi_pub_sub_make_atomic_bounded(capacity : @ffi.Js) -> @ffi.Js = "makeAtomicBounded"
+extern "js" fn ffi_pub_sub_make_atomic_bounded(capacity : @ffi.Js) -> Atomic = "makeAtomicBounded"
+
+///|
+extern "js" fn ffi_opts_pub_sub_options(replay : @ffi.Js) -> @ffi.Js =
+  #| (replay) => {
+  #|   const _o = {};
+  #|   if (replay !== undefined) _o["replay"] = replay;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/PubSub")
-extern "js" fn ffi_pub_sub_make_atomic_unbounded(options : @ffi.Js) -> @ffi.Js = "makeAtomicUnbounded"
+extern "js" fn ffi_pub_sub_make_atomic_unbounded(options : @ffi.Js) -> Atomic = "makeAtomicUnbounded"
 
 ///|
 #module("effect/PubSub")
-extern "js" fn ffi_pub_sub_capacity(self_ : @ffi.Js) -> @ffi.Js = "capacity"
+extern "js" fn ffi_pub_sub_capacity(self_ : @ffi.Js) -> Double = "capacity"
 
 ///|
 #module("effect/PubSub")
-extern "js" fn ffi_pub_sub_size_unsafe(self_ : @ffi.Js) -> @ffi.Js = "sizeUnsafe"
+extern "js" fn ffi_pub_sub_size_unsafe(self_ : @ffi.Js) -> Double = "sizeUnsafe"
 
 ///|
 #module("effect/PubSub")
@@ -361,10 +426,7 @@ extern "js" fn ffi_pub_sub_is_empty(self_ : @ffi.Js) -> @ffi.Js = "isEmpty"
 
 ///|
 #module("effect/PubSub")
-extern "js" fn ffi_pub_sub_end_unsafe(
-  self_ : @ffi.Js,
-  value : @ffi.Js,
-) -> @ffi.Js = "endUnsafe"
+extern "js" fn ffi_pub_sub_end_unsafe(self_ : @ffi.Js, value : @ffi.Js) -> Bool = "endUnsafe"
 
 ///|
 #module("effect/PubSub")
@@ -372,7 +434,7 @@ extern "js" fn ffi_pub_sub_is_shutdown(self_ : @ffi.Js) -> @ffi.Js = "isShutdown
 
 ///|
 #module("effect/PubSub")
-extern "js" fn ffi_pub_sub_is_shutdown_unsafe(self_ : @ffi.Js) -> @ffi.Js = "isShutdownUnsafe"
+extern "js" fn ffi_pub_sub_is_shutdown_unsafe(self_ : @ffi.Js) -> Bool = "isShutdownUnsafe"
 
 ///|
 #module("effect/PubSub")
@@ -383,54 +445,68 @@ extern "js" fn ffi_pub_sub_await_shutdown(self_ : @ffi.Js) -> @ffi.Js = "awaitSh
 extern "js" fn ffi_pub_sub_publish_unsafe(
   self_ : @ffi.Js,
   value : @ffi.Js,
-) -> @ffi.Js = "publishUnsafe"
+) -> Bool = "publishUnsafe"
 
 ///|
 #module("effect/PubSub")
-extern "js" fn ffi_pub_sub_take_all(self_ : @ffi.Js) -> @ffi.Js = "takeAll"
+extern "js" fn ffi_state_subscription_take_all(
+  self_ : StateSubscription,
+) -> @ffi.Js = "takeAll"
 
 ///|
 #module("effect/PubSub")
-extern "js" fn ffi_pub_sub_take_up_to(
-  self_ : @ffi.Js,
-  max : @ffi.Js,
+extern "js" fn ffi_state_subscription_take_up_to(
+  self_ : StateSubscription,
+  max : Int32,
 ) -> @ffi.Js = "takeUpTo"
 
 ///|
 #module("effect/PubSub")
-extern "js" fn ffi_pub_sub_take_between(
-  self_ : @ffi.Js,
-  min : @ffi.Js,
-  max : @ffi.Js,
+extern "js" fn ffi_state_subscription_take_between(
+  self_ : StateSubscription,
+  min : Int32,
+  max : Int32,
 ) -> @ffi.Js = "takeBetween"
 
 ///|
 #module("effect/PubSub")
-extern "js" fn ffi_pub_sub_remaining(self_ : @ffi.Js) -> @ffi.Js = "remaining"
+extern "js" fn ffi_state_subscription_remaining(
+  self_ : StateSubscription,
+) -> @ffi.Js = "remaining"
 
 ///|
 #module("effect/PubSub")
-extern "js" fn ffi_pub_sub_remaining_unsafe(self_ : @ffi.Js) -> @ffi.Js = "remainingUnsafe"
+extern "js" fn ffi_state_subscription_remaining_unsafe(
+  self_ : StateSubscription,
+) -> @ffi.Js = "remainingUnsafe"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_is_queue(u : @ffi.Js) -> @ffi.Js = "isQueue"
+extern "js" fn ffi_queue_is_queue(u : QueueU) -> Bool = "isQueue"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_is_enqueue(u : @ffi.Js) -> @ffi.Js = "isEnqueue"
+extern "js" fn ffi_queue_is_enqueue(u : QueueU) -> Bool = "isEnqueue"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_is_dequeue(u : @ffi.Js) -> @ffi.Js = "isDequeue"
+extern "js" fn ffi_queue_is_dequeue(u : QueueU) -> Bool = "isDequeue"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_as_enqueue(self_ : @ffi.Js) -> @ffi.Js = "asEnqueue"
+extern "js" fn ffi_queue_as_enqueue(self_ : @ffi.Js) -> Enqueue = "asEnqueue"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_as_dequeue(self_ : @ffi.Js) -> @ffi.Js = "asDequeue"
+extern "js" fn ffi_queue_as_dequeue(self_ : @ffi.Js) -> Dequeue = "asDequeue"
+
+///|
+extern "js" fn ffi_opts_queue_options(capacity : @ffi.Js) -> @ffi.Js =
+  #| (capacity) => {
+  #|   const _o = {};
+  #|   if (capacity !== undefined) _o["capacity"] = capacity;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Queue")
@@ -438,111 +514,111 @@ extern "js" fn ffi_queue_make(options : @ffi.Js) -> @ffi.Js = "make"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_sliding(capacity : @ffi.Js) -> @ffi.Js = "sliding"
+extern "js" fn ffi_queue_sliding(capacity : Int32) -> @ffi.Js = "sliding"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_dropping(capacity : @ffi.Js) -> @ffi.Js = "dropping"
+extern "js" fn ffi_queue_dropping(capacity : Int32) -> @ffi.Js = "dropping"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_offer_unsafe(
-  self_ : @ffi.Js,
-  message : @ffi.Js,
-) -> @ffi.Js = "offerUnsafe"
+extern "js" fn ffi_enqueue_offer_unsafe(
+  self_ : Enqueue,
+  message : NoInfer,
+) -> Bool = "offerUnsafe"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_offer_all_unsafe(
-  self_ : @ffi.Js,
-  messages : @ffi.Js,
+extern "js" fn ffi_enqueue_offer_all_unsafe(
+  self_ : Enqueue,
+  messages : FixedArray[@ffi.Js],
 ) -> @ffi.Js = "offerAllUnsafe"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_fail(self_ : @ffi.Js, error : @ffi.Js) -> @ffi.Js = "fail"
+extern "js" fn ffi_enqueue_fail(self_ : Enqueue, error : @ffi.Js) -> @ffi.Js = "fail"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_fail_cause(
-  self_ : @ffi.Js,
-  cause : @ffi.Js,
+extern "js" fn ffi_enqueue_fail_cause(
+  self_ : Enqueue,
+  cause : Cause,
 ) -> @ffi.Js = "failCause"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_fail_cause_unsafe(
-  self_ : @ffi.Js,
-  cause : @ffi.Js,
-) -> @ffi.Js = "failCauseUnsafe"
+extern "js" fn ffi_enqueue_fail_cause_unsafe(
+  self_ : Enqueue,
+  cause : Cause,
+) -> Bool = "failCauseUnsafe"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_end_unsafe(self_ : @ffi.Js) -> @ffi.Js = "endUnsafe"
+extern "js" fn ffi_enqueue_end_unsafe(self_ : Enqueue) -> Bool = "endUnsafe"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_interrupt(self_ : @ffi.Js) -> @ffi.Js = "interrupt"
+extern "js" fn ffi_enqueue_interrupt(self_ : Enqueue) -> @ffi.Js = "interrupt"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_shutdown(self_ : @ffi.Js) -> @ffi.Js = "shutdown"
+extern "js" fn ffi_enqueue_shutdown(self_ : Enqueue) -> @ffi.Js = "shutdown"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_shutdown_unsafe(self_ : @ffi.Js) -> @ffi.Js = "shutdownUnsafe"
+extern "js" fn ffi_enqueue_shutdown_unsafe(self_ : Enqueue) -> Bool = "shutdownUnsafe"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_take_all(self_ : @ffi.Js) -> @ffi.Js = "takeAll"
+extern "js" fn ffi_dequeue_take_all(self_ : Dequeue) -> @ffi.Js = "takeAll"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_collect(self_ : @ffi.Js) -> @ffi.Js = "collect"
+extern "js" fn ffi_dequeue_collect(self_ : Dequeue) -> @ffi.Js = "collect"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_take_n(self_ : @ffi.Js, n : @ffi.Js) -> @ffi.Js = "takeN"
+extern "js" fn ffi_dequeue_take_n(self_ : Dequeue, n : Int32) -> @ffi.Js = "takeN"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_take_between(
-  self_ : @ffi.Js,
-  min : @ffi.Js,
-  max : @ffi.Js,
+extern "js" fn ffi_dequeue_take_between(
+  self_ : Dequeue,
+  min : Int32,
+  max : Int32,
 ) -> @ffi.Js = "takeBetween"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_poll(self_ : @ffi.Js) -> @ffi.Js = "poll"
+extern "js" fn ffi_dequeue_poll(self_ : Dequeue) -> @ffi.Js = "poll"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_peek(self_ : @ffi.Js) -> @ffi.Js = "peek"
+extern "js" fn ffi_dequeue_peek(self_ : Dequeue) -> @ffi.Js = "peek"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_flush_unsafe(self_ : @ffi.Js) -> @ffi.Js = "flushUnsafe"
+extern "js" fn ffi_enqueue_flush_unsafe(self_ : Enqueue) -> Unit = "flushUnsafe"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_flush(self_ : @ffi.Js) -> @ffi.Js = "flush"
+extern "js" fn ffi_enqueue_flush(self_ : Enqueue) -> @ffi.Js = "flush"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_size_unsafe(self_ : @ffi.Js) -> @ffi.Js = "sizeUnsafe"
+extern "js" fn ffi_dequeue_size_unsafe(self_ : Dequeue) -> Double = "sizeUnsafe"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_is_full_unsafe(self_ : @ffi.Js) -> @ffi.Js = "isFullUnsafe"
+extern "js" fn ffi_dequeue_is_full_unsafe(self_ : Dequeue) -> Bool = "isFullUnsafe"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_into(effect : @ffi.Js, self_ : @ffi.Js) -> @ffi.Js = "into"
+extern "js" fn ffi_queue_into(effect : @ffi.Js, self_ : Enqueue) -> @ffi.Js = "into"
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_await_(self_ : @ffi.Js) -> @ffi.Js = "await"
+extern "js" fn ffi_dequeue_await_(self_ : Dequeue) -> @ffi.Js = "await"
 
 ///|
 #module("effect/Ref")
@@ -552,7 +628,7 @@ extern "js" fn ffi_ref_make_unsafe(value : @ffi.Js) -> @ffi.Js = "makeUnsafe"
 #module("effect/Ref")
 extern "js" fn ffi_ref_get_and_update_some(
   self_ : @ffi.Js,
-  pf : @ffi.Js,
+  pf : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "getAndUpdateSome"
 
 ///|
@@ -561,17 +637,20 @@ extern "js" fn ffi_ref_set_and_get(self_ : @ffi.Js, value : @ffi.Js) -> @ffi.Js 
 
 ///|
 #module("effect/Ref")
-extern "js" fn ffi_ref_modify_some(self_ : @ffi.Js, pf : @ffi.Js) -> @ffi.Js = "modifySome"
+extern "js" fn ffi_ref_modify_some(self_ : @ffi.Js, pf : RefPf) -> @ffi.Js = "modifySome"
 
 ///|
 #module("effect/Ref")
-extern "js" fn ffi_ref_update_some(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "updateSome"
+extern "js" fn ffi_ref_update_some(
+  self_ : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "updateSome"
 
 ///|
 #module("effect/Ref")
 extern "js" fn ffi_ref_update_some_and_get(
   self_ : @ffi.Js,
-  pf : @ffi.Js,
+  pf : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "updateSomeAndGet"
 
 ///|
@@ -588,141 +667,149 @@ extern "js" fn ffi_scoped_cache_make(options : @ffi.Js) -> @ffi.Js = "make"
 
 ///|
 #module("effect/ScopedCache")
-extern "js" fn ffi_scoped_cache_get(self_ : @ffi.Js, key : @ffi.Js) -> @ffi.Js = "get"
+extern "js" fn ffi_scoped_cache_get(
+  self_ : ScopedCache,
+  key : @ffi.Js,
+) -> @ffi.Js = "get"
 
 ///|
 #module("effect/ScopedCache")
 extern "js" fn ffi_scoped_cache_get_option(
-  self_ : @ffi.Js,
+  self_ : ScopedCache,
   key : @ffi.Js,
 ) -> @ffi.Js = "getOption"
 
 ///|
 #module("effect/ScopedCache")
 extern "js" fn ffi_scoped_cache_get_success(
-  self_ : @ffi.Js,
+  self_ : ScopedCache,
   key : @ffi.Js,
 ) -> @ffi.Js = "getSuccess"
 
 ///|
 #module("effect/ScopedCache")
 extern "js" fn ffi_scoped_cache_set(
-  self_ : @ffi.Js,
+  self_ : ScopedCache,
   key : @ffi.Js,
   value : @ffi.Js,
 ) -> @ffi.Js = "set"
 
 ///|
 #module("effect/ScopedCache")
-extern "js" fn ffi_scoped_cache_has(self_ : @ffi.Js, key : @ffi.Js) -> @ffi.Js = "has"
+extern "js" fn ffi_scoped_cache_has(
+  self_ : ScopedCache,
+  key : @ffi.Js,
+) -> @ffi.Js = "has"
 
 ///|
 #module("effect/ScopedCache")
 extern "js" fn ffi_scoped_cache_invalidate(
-  self_ : @ffi.Js,
+  self_ : ScopedCache,
   key : @ffi.Js,
 ) -> @ffi.Js = "invalidate"
 
 ///|
 #module("effect/ScopedCache")
 extern "js" fn ffi_scoped_cache_invalidate_when(
-  self_ : @ffi.Js,
+  self_ : ScopedCache,
   key : @ffi.Js,
-  f : @ffi.Js,
+  f : (@ffi.Js) -> Bool,
 ) -> @ffi.Js = "invalidateWhen"
 
 ///|
 #module("effect/ScopedCache")
 extern "js" fn ffi_scoped_cache_refresh(
-  self_ : @ffi.Js,
+  self_ : ScopedCache,
   key : @ffi.Js,
 ) -> @ffi.Js = "refresh"
 
 ///|
 #module("effect/ScopedCache")
-extern "js" fn ffi_scoped_cache_invalidate_all(self_ : @ffi.Js) -> @ffi.Js = "invalidateAll"
+extern "js" fn ffi_scoped_cache_invalidate_all(self_ : ScopedCache) -> @ffi.Js = "invalidateAll"
 
 ///|
 #module("effect/ScopedCache")
-extern "js" fn ffi_scoped_cache_size(self_ : @ffi.Js) -> @ffi.Js = "size"
+extern "js" fn ffi_scoped_cache_size(self_ : ScopedCache) -> @ffi.Js = "size"
 
 ///|
 #module("effect/ScopedCache")
-extern "js" fn ffi_scoped_cache_keys(self_ : @ffi.Js) -> @ffi.Js = "keys"
+extern "js" fn ffi_scoped_cache_keys(self_ : ScopedCache) -> @ffi.Js = "keys"
 
 ///|
 #module("effect/ScopedCache")
-extern "js" fn ffi_scoped_cache_values(self_ : @ffi.Js) -> @ffi.Js = "values"
+extern "js" fn ffi_scoped_cache_values(self_ : ScopedCache) -> @ffi.Js = "values"
 
 ///|
 #module("effect/ScopedCache")
-extern "js" fn ffi_scoped_cache_entries(self_ : @ffi.Js) -> @ffi.Js = "entries"
+extern "js" fn ffi_scoped_cache_entries(self_ : ScopedCache) -> @ffi.Js = "entries"
 
 ///|
 #module("effect/Semaphore")
-extern "js" fn ffi_semaphore_make_unsafe(permits : @ffi.Js) -> @ffi.Js = "makeUnsafe"
+extern "js" fn ffi_semaphore_make_unsafe(permits : Int32) -> Semaphore = "makeUnsafe"
 
 ///|
 #module("effect/Semaphore")
 extern "js" fn ffi_semaphore_resize(
-  self_ : @ffi.Js,
-  permits : @ffi.Js,
+  self_ : Semaphore,
+  permits : Int32,
 ) -> @ffi.Js = "resize"
 
 ///|
 #module("effect/Semaphore")
 extern "js" fn ffi_semaphore_with_permit(
-  self_ : @ffi.Js,
+  self_ : Semaphore,
   effect : @ffi.Js,
 ) -> @ffi.Js = "withPermit"
 
 ///|
 #module("effect/Semaphore")
 extern "js" fn ffi_semaphore_with_permits_if_available(
-  self_ : @ffi.Js,
-  permits : @ffi.Js,
+  self_ : Semaphore,
+  permits : Int32,
   effect : @ffi.Js,
 ) -> @ffi.Js = "withPermitsIfAvailable"
 
 ///|
 #module("effect/Semaphore")
 extern "js" fn ffi_semaphore_take(
-  self_ : @ffi.Js,
-  permits : @ffi.Js,
+  self_ : Semaphore,
+  permits : Int32,
 ) -> @ffi.Js = "take"
 
 ///|
 #module("effect/Semaphore")
 extern "js" fn ffi_semaphore_take_scoped(
-  self_ : @ffi.Js,
-  permits : @ffi.Js,
+  self_ : Semaphore,
+  permits : Int32,
 ) -> @ffi.Js = "takeScoped"
 
 ///|
 #module("effect/Semaphore")
 extern "js" fn ffi_semaphore_take_if_available(
-  self_ : @ffi.Js,
-  permits : @ffi.Js,
+  self_ : Semaphore,
+  permits : Int32,
 ) -> @ffi.Js = "takeIfAvailable"
 
 ///|
 #module("effect/Semaphore")
 extern "js" fn ffi_semaphore_release(
-  self_ : @ffi.Js,
-  permits : @ffi.Js,
+  self_ : Semaphore,
+  permits : Int32,
 ) -> @ffi.Js = "release"
 
 ///|
 #module("effect/Semaphore")
-extern "js" fn ffi_semaphore_release_all(self_ : @ffi.Js) -> @ffi.Js = "releaseAll"
+extern "js" fn ffi_semaphore_release_all(self_ : Semaphore) -> @ffi.Js = "releaseAll"
 
 ///|
 #module("effect/SubscriptionRef")
-extern "js" fn ffi_subscription_ref_is_subscription_ref(u : @ffi.Js) -> @ffi.Js = "isSubscriptionRef"
+extern "js" fn ffi_subscription_ref_is_subscription_ref(
+  u : SubscriptionRefU,
+) -> Bool = "isSubscriptionRef"
 
 ///|
 #module("effect/SubscriptionRef")
-extern "js" fn ffi_subscription_ref_changes(self_ : @ffi.Js) -> @ffi.Js = "changes"
+extern "js" fn ffi_subscription_ref_changes(self_ : @ffi.Js) -> StateStream = "changes"
 
 ///|
 #module("effect/SubscriptionRef")
@@ -739,42 +826,42 @@ extern "js" fn ffi_subscription_ref_get_and_set(
 #module("effect/SubscriptionRef")
 extern "js" fn ffi_subscription_ref_get_and_update_effect(
   self_ : @ffi.Js,
-  update : @ffi.Js,
+  update : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "getAndUpdateEffect"
 
 ///|
 #module("effect/SubscriptionRef")
 extern "js" fn ffi_subscription_ref_get_and_update_some(
   self_ : @ffi.Js,
-  update : @ffi.Js,
+  update : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "getAndUpdateSome"
 
 ///|
 #module("effect/SubscriptionRef")
 extern "js" fn ffi_subscription_ref_get_and_update_some_effect(
   self_ : @ffi.Js,
-  update : @ffi.Js,
+  update : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "getAndUpdateSomeEffect"
 
 ///|
 #module("effect/SubscriptionRef")
 extern "js" fn ffi_subscription_ref_modify_effect(
   self_ : @ffi.Js,
-  modify : @ffi.Js,
+  modify : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "modifyEffect"
 
 ///|
 #module("effect/SubscriptionRef")
 extern "js" fn ffi_subscription_ref_modify_some(
   self_ : @ffi.Js,
-  modify : @ffi.Js,
+  modify : SubscriptionRefModify,
 ) -> @ffi.Js = "modifySome"
 
 ///|
 #module("effect/SubscriptionRef")
 extern "js" fn ffi_subscription_ref_modify_some_effect(
   self_ : @ffi.Js,
-  modify : @ffi.Js,
+  modify : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "modifySomeEffect"
 
 ///|
@@ -788,49 +875,49 @@ extern "js" fn ffi_subscription_ref_set_and_get(
 #module("effect/SubscriptionRef")
 extern "js" fn ffi_subscription_ref_update_effect(
   self_ : @ffi.Js,
-  update : @ffi.Js,
+  update : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "updateEffect"
 
 ///|
 #module("effect/SubscriptionRef")
 extern "js" fn ffi_subscription_ref_update_and_get(
   self_ : @ffi.Js,
-  update : @ffi.Js,
+  update : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "updateAndGet"
 
 ///|
 #module("effect/SubscriptionRef")
 extern "js" fn ffi_subscription_ref_update_and_get_effect(
   self_ : @ffi.Js,
-  update : @ffi.Js,
+  update : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "updateAndGetEffect"
 
 ///|
 #module("effect/SubscriptionRef")
 extern "js" fn ffi_subscription_ref_update_some(
   self_ : @ffi.Js,
-  update : @ffi.Js,
+  update : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "updateSome"
 
 ///|
 #module("effect/SubscriptionRef")
 extern "js" fn ffi_subscription_ref_update_some_effect(
   self_ : @ffi.Js,
-  update : @ffi.Js,
+  update : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "updateSomeEffect"
 
 ///|
 #module("effect/SubscriptionRef")
 extern "js" fn ffi_subscription_ref_update_some_and_get(
   self_ : @ffi.Js,
-  update : @ffi.Js,
+  update : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "updateSomeAndGet"
 
 ///|
 #module("effect/SubscriptionRef")
 extern "js" fn ffi_subscription_ref_update_some_and_get_effect(
   self_ : @ffi.Js,
-  update : @ffi.Js,
+  update : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "updateSomeAndGetEffect"
 
 ///|
@@ -852,35 +939,35 @@ extern "js" fn ffi_synchronized_ref_get_and_set(
 #module("effect/SynchronizedRef")
 extern "js" fn ffi_synchronized_ref_get_and_update_effect(
   self_ : @ffi.Js,
-  f : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "getAndUpdateEffect"
 
 ///|
 #module("effect/SynchronizedRef")
 extern "js" fn ffi_synchronized_ref_get_and_update_some(
   self_ : @ffi.Js,
-  pf : @ffi.Js,
+  pf : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "getAndUpdateSome"
 
 ///|
 #module("effect/SynchronizedRef")
 extern "js" fn ffi_synchronized_ref_get_and_update_some_effect(
   self_ : @ffi.Js,
-  pf : @ffi.Js,
+  pf : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "getAndUpdateSomeEffect"
 
 ///|
 #module("effect/SynchronizedRef")
 extern "js" fn ffi_synchronized_ref_modify_some(
   self_ : @ffi.Js,
-  pf : @ffi.Js,
+  pf : SynchronizedRefPf,
 ) -> @ffi.Js = "modifySome"
 
 ///|
 #module("effect/SynchronizedRef")
 extern "js" fn ffi_synchronized_ref_modify_some_effect(
   self_ : @ffi.Js,
-  pf : @ffi.Js,
+  pf : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "modifySomeEffect"
 
 ///|
@@ -894,47 +981,47 @@ extern "js" fn ffi_synchronized_ref_set_and_get(
 #module("effect/SynchronizedRef")
 extern "js" fn ffi_synchronized_ref_update_and_get(
   self_ : @ffi.Js,
-  f : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "updateAndGet"
 
 ///|
 #module("effect/SynchronizedRef")
 extern "js" fn ffi_synchronized_ref_update_and_get_effect(
   self_ : @ffi.Js,
-  f : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "updateAndGetEffect"
 
 ///|
 #module("effect/SynchronizedRef")
 extern "js" fn ffi_synchronized_ref_update_some(
   self_ : @ffi.Js,
-  f : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "updateSome"
 
 ///|
 #module("effect/SynchronizedRef")
 extern "js" fn ffi_synchronized_ref_update_some_effect(
   self_ : @ffi.Js,
-  pf : @ffi.Js,
+  pf : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "updateSomeEffect"
 
 ///|
 #module("effect/SynchronizedRef")
 extern "js" fn ffi_synchronized_ref_update_some_and_get(
   self_ : @ffi.Js,
-  pf : @ffi.Js,
+  pf : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "updateSomeAndGet"
 
 ///|
 #module("effect/SynchronizedRef")
 extern "js" fn ffi_synchronized_ref_update_some_and_get_effect(
   self_ : @ffi.Js,
-  pf : @ffi.Js,
+  pf : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "updateSomeAndGetEffect"
 
 ///|
 #module("effect/TxChunk")
-extern "js" fn ffi_tx_chunk_make(initial : @ffi.Js) -> @ffi.Js = "make"
+extern "js" fn ffi_tx_chunk_make(initial : Chunk) -> @ffi.Js = "make"
 
 ///|
 #module("effect/TxChunk")
@@ -942,102 +1029,107 @@ extern "js" fn ffi_tx_chunk_empty() -> @ffi.Js = "empty"
 
 ///|
 #module("effect/TxChunk")
-extern "js" fn ffi_tx_chunk_from_iterable(iterable : @ffi.Js) -> @ffi.Js = "fromIterable"
+extern "js" fn ffi_tx_chunk_from_iterable(
+  iterable : FixedArray[@ffi.Js],
+) -> @ffi.Js = "fromIterable"
 
 ///|
 #module("effect/TxChunk")
-extern "js" fn ffi_tx_chunk_make_unsafe(ref_ : @ffi.Js) -> @ffi.Js = "makeUnsafe"
+extern "js" fn ffi_tx_chunk_make_unsafe(ref_ : @ffi.Js) -> TxChunk = "makeUnsafe"
 
 ///|
 #module("effect/TxChunk")
-extern "js" fn ffi_tx_chunk_is_tx_chunk(u : @ffi.Js) -> @ffi.Js = "isTxChunk"
+extern "js" fn ffi_tx_chunk_is_tx_chunk(u : TxChunkU) -> Bool = "isTxChunk"
 
 ///|
 #module("effect/TxChunk")
-extern "js" fn ffi_tx_chunk_modify(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "modify"
+extern "js" fn ffi_tx_chunk_modify(self_ : TxChunk, f : TxChunkF) -> @ffi.Js = "modify"
 
 ///|
 #module("effect/TxChunk")
-extern "js" fn ffi_tx_chunk_update(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "update"
+extern "js" fn ffi_tx_chunk_update(self_ : TxChunk, f : TxChunkF) -> @ffi.Js = "update"
 
 ///|
 #module("effect/TxChunk")
-extern "js" fn ffi_tx_chunk_get(self_ : @ffi.Js) -> @ffi.Js = "get"
+extern "js" fn ffi_tx_chunk_get(self_ : TxChunk) -> @ffi.Js = "get"
 
 ///|
 #module("effect/TxChunk")
-extern "js" fn ffi_tx_chunk_set(self_ : @ffi.Js, chunk : @ffi.Js) -> @ffi.Js = "set"
+extern "js" fn ffi_tx_chunk_set(self_ : TxChunk, chunk : Chunk) -> @ffi.Js = "set"
 
 ///|
 #module("effect/TxChunk")
 extern "js" fn ffi_tx_chunk_append(
-  self_ : @ffi.Js,
+  self_ : TxChunk,
   element : @ffi.Js,
 ) -> @ffi.Js = "append"
 
 ///|
 #module("effect/TxChunk")
 extern "js" fn ffi_tx_chunk_prepend(
-  self_ : @ffi.Js,
+  self_ : TxChunk,
   element : @ffi.Js,
 ) -> @ffi.Js = "prepend"
 
 ///|
 #module("effect/TxChunk")
-extern "js" fn ffi_tx_chunk_size(self_ : @ffi.Js) -> @ffi.Js = "size"
+extern "js" fn ffi_tx_chunk_size(self_ : TxChunk) -> @ffi.Js = "size"
 
 ///|
 #module("effect/TxChunk")
-extern "js" fn ffi_tx_chunk_is_empty(self_ : @ffi.Js) -> @ffi.Js = "isEmpty"
+extern "js" fn ffi_tx_chunk_is_empty(self_ : TxChunk) -> @ffi.Js = "isEmpty"
 
 ///|
 #module("effect/TxChunk")
-extern "js" fn ffi_tx_chunk_is_non_empty(self_ : @ffi.Js) -> @ffi.Js = "isNonEmpty"
+extern "js" fn ffi_tx_chunk_is_non_empty(self_ : TxChunk) -> @ffi.Js = "isNonEmpty"
 
 ///|
 #module("effect/TxChunk")
-extern "js" fn ffi_tx_chunk_take(self_ : @ffi.Js, n : @ffi.Js) -> @ffi.Js = "take"
+extern "js" fn ffi_tx_chunk_take(self_ : TxChunk, n : Int32) -> @ffi.Js = "take"
 
 ///|
 #module("effect/TxChunk")
-extern "js" fn ffi_tx_chunk_drop(self_ : @ffi.Js, n : @ffi.Js) -> @ffi.Js = "drop"
+extern "js" fn ffi_tx_chunk_drop(self_ : TxChunk, n : Int32) -> @ffi.Js = "drop"
 
 ///|
 #module("effect/TxChunk")
 extern "js" fn ffi_tx_chunk_slice(
-  self_ : @ffi.Js,
-  start : @ffi.Js,
-  end : @ffi.Js,
+  self_ : TxChunk,
+  start : Int32,
+  end : Int32,
 ) -> @ffi.Js = "slice"
 
 ///|
 #module("effect/TxChunk")
-extern "js" fn ffi_tx_chunk_map(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "map"
+extern "js" fn ffi_tx_chunk_map(
+  self_ : TxChunk,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "map"
 
 ///|
 #module("effect/TxChunk")
 extern "js" fn ffi_tx_chunk_filter(
-  self_ : @ffi.Js,
-  refinement : @ffi.Js,
+  self_ : TxChunk,
+  refinement : TxChunkRefinement,
 ) -> @ffi.Js = "filter"
 
 ///|
 #module("effect/TxChunk")
 extern "js" fn ffi_tx_chunk_append_all(
-  self_ : @ffi.Js,
-  other : @ffi.Js,
+  self_ : TxChunk,
+  other : Chunk,
 ) -> @ffi.Js = "appendAll"
 
 ///|
 #module("effect/TxChunk")
 extern "js" fn ffi_tx_chunk_prepend_all(
-  self_ : @ffi.Js,
-  other : @ffi.Js,
+  self_ : TxChunk,
+  other : Chunk,
 ) -> @ffi.Js = "prependAll"
 
 ///|
 #module("effect/TxChunk")
-extern "js" fn ffi_tx_chunk_concat(self_ : @ffi.Js, other : @ffi.Js) -> @ffi.Js = "concat"
+extern "js" fn ffi_tx_chunk_concat(self_ : TxChunk, other : TxChunk) -> @ffi.Js = "concat"
 
 ///|
 #module("effect/TxDeferred")
@@ -1045,36 +1137,36 @@ extern "js" fn ffi_tx_deferred_make() -> @ffi.Js = "make"
 
 ///|
 #module("effect/TxDeferred")
-extern "js" fn ffi_tx_deferred_poll(self_ : @ffi.Js) -> @ffi.Js = "poll"
+extern "js" fn ffi_tx_deferred_poll(self_ : TxDeferred) -> @ffi.Js = "poll"
 
 ///|
 #module("effect/TxDeferred")
 extern "js" fn ffi_tx_deferred_done(
-  self_ : @ffi.Js,
+  self_ : TxDeferred,
   result : @ffi.Js,
 ) -> @ffi.Js = "done"
 
 ///|
 #module("effect/TxDeferred")
 extern "js" fn ffi_tx_deferred_succeed(
-  self_ : @ffi.Js,
+  self_ : TxDeferred,
   value : @ffi.Js,
 ) -> @ffi.Js = "succeed"
 
 ///|
 #module("effect/TxDeferred")
 extern "js" fn ffi_tx_deferred_fail(
-  self_ : @ffi.Js,
+  self_ : TxDeferred,
   error : @ffi.Js,
 ) -> @ffi.Js = "fail"
 
 ///|
 #module("effect/TxDeferred")
-extern "js" fn ffi_tx_deferred_is_tx_deferred(u : @ffi.Js) -> @ffi.Js = "isTxDeferred"
+extern "js" fn ffi_tx_deferred_is_tx_deferred(u : TxDeferredU) -> Bool = "isTxDeferred"
 
 ///|
 #module("effect/TxDeferred")
-extern "js" fn ffi_tx_deferred_await_(self_ : @ffi.Js) -> @ffi.Js = "await"
+extern "js" fn ffi_tx_deferred_await_(self_ : TxDeferred) -> @ffi.Js = "await"
 
 ///|
 #module("effect/TxHashMap")
@@ -1082,199 +1174,204 @@ extern "js" fn ffi_tx_hash_map_empty() -> @ffi.Js = "empty"
 
 ///|
 #module("effect/TxHashMap")
-extern "js" fn ffi_tx_hash_map_from_iterable(entries : @ffi.Js) -> @ffi.Js = "fromIterable"
+extern "js" fn ffi_tx_hash_map_from_iterable(
+  entries : FixedArray[@ffi.Js],
+) -> @ffi.Js = "fromIterable"
 
 ///|
 #module("effect/TxHashMap")
-extern "js" fn ffi_tx_hash_map_get(self_ : @ffi.Js, key : @ffi.Js) -> @ffi.Js = "get"
+extern "js" fn ffi_tx_hash_map_get(self_ : TxHashMap, key : @ffi.Js) -> @ffi.Js = "get"
 
 ///|
 #module("effect/TxHashMap")
 extern "js" fn ffi_tx_hash_map_set(
-  self_ : @ffi.Js,
+  self_ : TxHashMap,
   key : @ffi.Js,
   value : @ffi.Js,
 ) -> @ffi.Js = "set"
 
 ///|
 #module("effect/TxHashMap")
-extern "js" fn ffi_tx_hash_map_has(self_ : @ffi.Js, key : @ffi.Js) -> @ffi.Js = "has"
+extern "js" fn ffi_tx_hash_map_has(self_ : TxHashMap, key : @ffi.Js) -> @ffi.Js = "has"
 
 ///|
 #module("effect/TxHashMap")
 extern "js" fn ffi_tx_hash_map_remove(
-  self_ : @ffi.Js,
+  self_ : TxHashMap,
   key : @ffi.Js,
 ) -> @ffi.Js = "remove"
 
 ///|
 #module("effect/TxHashMap")
-extern "js" fn ffi_tx_hash_map_clear(self_ : @ffi.Js) -> @ffi.Js = "clear"
+extern "js" fn ffi_tx_hash_map_clear(self_ : TxHashMap) -> @ffi.Js = "clear"
 
 ///|
 #module("effect/TxHashMap")
-extern "js" fn ffi_tx_hash_map_size(self_ : @ffi.Js) -> @ffi.Js = "size"
+extern "js" fn ffi_tx_hash_map_size(self_ : TxHashMap) -> @ffi.Js = "size"
 
 ///|
 #module("effect/TxHashMap")
-extern "js" fn ffi_tx_hash_map_is_empty(self_ : @ffi.Js) -> @ffi.Js = "isEmpty"
+extern "js" fn ffi_tx_hash_map_is_empty(self_ : TxHashMap) -> @ffi.Js = "isEmpty"
 
 ///|
 #module("effect/TxHashMap")
-extern "js" fn ffi_tx_hash_map_is_non_empty(self_ : @ffi.Js) -> @ffi.Js = "isNonEmpty"
+extern "js" fn ffi_tx_hash_map_is_non_empty(self_ : TxHashMap) -> @ffi.Js = "isNonEmpty"
 
 ///|
 #module("effect/TxHashMap")
 extern "js" fn ffi_tx_hash_map_modify(
-  self_ : @ffi.Js,
+  self_ : TxHashMap,
   key : @ffi.Js,
-  f : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "modify"
 
 ///|
 #module("effect/TxHashMap")
 extern "js" fn ffi_tx_hash_map_modify_at(
-  self_ : @ffi.Js,
+  self_ : TxHashMap,
   key : @ffi.Js,
-  f : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "modifyAt"
 
 ///|
 #module("effect/TxHashMap")
-extern "js" fn ffi_tx_hash_map_keys(self_ : @ffi.Js) -> @ffi.Js = "keys"
+extern "js" fn ffi_tx_hash_map_keys(self_ : TxHashMap) -> @ffi.Js = "keys"
 
 ///|
 #module("effect/TxHashMap")
-extern "js" fn ffi_tx_hash_map_values(self_ : @ffi.Js) -> @ffi.Js = "values"
+extern "js" fn ffi_tx_hash_map_values(self_ : TxHashMap) -> @ffi.Js = "values"
 
 ///|
 #module("effect/TxHashMap")
-extern "js" fn ffi_tx_hash_map_entries(self_ : @ffi.Js) -> @ffi.Js = "entries"
+extern "js" fn ffi_tx_hash_map_entries(self_ : TxHashMap) -> @ffi.Js = "entries"
 
 ///|
 #module("effect/TxHashMap")
-extern "js" fn ffi_tx_hash_map_snapshot(self_ : @ffi.Js) -> @ffi.Js = "snapshot"
+extern "js" fn ffi_tx_hash_map_snapshot(self_ : TxHashMap) -> @ffi.Js = "snapshot"
 
 ///|
 #module("effect/TxHashMap")
 extern "js" fn ffi_tx_hash_map_union(
-  self_ : @ffi.Js,
-  other : @ffi.Js,
+  self_ : TxHashMap,
+  other : HashMap,
 ) -> @ffi.Js = "union"
 
 ///|
 #module("effect/TxHashMap")
 extern "js" fn ffi_tx_hash_map_remove_many(
-  self_ : @ffi.Js,
-  keys : @ffi.Js,
+  self_ : TxHashMap,
+  keys : FixedArray[@ffi.Js],
 ) -> @ffi.Js = "removeMany"
 
 ///|
 #module("effect/TxHashMap")
 extern "js" fn ffi_tx_hash_map_set_many(
-  self_ : @ffi.Js,
-  entries : @ffi.Js,
+  self_ : TxHashMap,
+  entries : FixedArray[@ffi.Js],
 ) -> @ffi.Js = "setMany"
 
 ///|
 #module("effect/TxHashMap")
-extern "js" fn ffi_tx_hash_map_is_tx_hash_map(value : @ffi.Js) -> @ffi.Js = "isTxHashMap"
+extern "js" fn ffi_tx_hash_map_is_tx_hash_map(value : TxHashMapValue) -> Bool = "isTxHashMap"
 
 ///|
 #module("effect/TxHashMap")
 extern "js" fn ffi_tx_hash_map_get_hash(
-  self_ : @ffi.Js,
+  self_ : TxHashMap,
   key : @ffi.Js,
-  hash : @ffi.Js,
+  hash : Int32,
 ) -> @ffi.Js = "getHash"
 
 ///|
 #module("effect/TxHashMap")
 extern "js" fn ffi_tx_hash_map_has_hash(
-  self_ : @ffi.Js,
+  self_ : TxHashMap,
   key : @ffi.Js,
-  hash : @ffi.Js,
+  hash : Int32,
 ) -> @ffi.Js = "hasHash"
 
 ///|
 #module("effect/TxHashMap")
-extern "js" fn ffi_tx_hash_map_map(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "map"
+extern "js" fn ffi_tx_hash_map_map(
+  self_ : TxHashMap,
+  f : TxHashMapF,
+) -> @ffi.Js = "map"
 
 ///|
 #module("effect/TxHashMap")
 extern "js" fn ffi_tx_hash_map_filter(
-  self_ : @ffi.Js,
-  predicate : @ffi.Js,
+  self_ : TxHashMap,
+  predicate : TxHashMapPredicate,
 ) -> @ffi.Js = "filter"
 
 ///|
 #module("effect/TxHashMap")
 extern "js" fn ffi_tx_hash_map_reduce(
-  self_ : @ffi.Js,
+  self_ : TxHashMap,
   zero : @ffi.Js,
-  f : @ffi.Js,
+  f : TxHashMapF,
 ) -> @ffi.Js = "reduce"
 
 ///|
 #module("effect/TxHashMap")
 extern "js" fn ffi_tx_hash_map_filter_map(
-  self_ : @ffi.Js,
-  f : @ffi.Js,
+  self_ : TxHashMap,
+  f : TxHashMapF,
 ) -> @ffi.Js = "filterMap"
 
 ///|
 #module("effect/TxHashMap")
 extern "js" fn ffi_tx_hash_map_has_by(
-  self_ : @ffi.Js,
-  predicate : @ffi.Js,
+  self_ : TxHashMap,
+  predicate : TxHashMapPredicate,
 ) -> @ffi.Js = "hasBy"
 
 ///|
 #module("effect/TxHashMap")
 extern "js" fn ffi_tx_hash_map_find_first(
-  self_ : @ffi.Js,
-  predicate : @ffi.Js,
+  self_ : TxHashMap,
+  predicate : TxHashMapPredicate,
 ) -> @ffi.Js = "findFirst"
 
 ///|
 #module("effect/TxHashMap")
 extern "js" fn ffi_tx_hash_map_some(
-  self_ : @ffi.Js,
-  predicate : @ffi.Js,
+  self_ : TxHashMap,
+  predicate : TxHashMapPredicate,
 ) -> @ffi.Js = "some"
 
 ///|
 #module("effect/TxHashMap")
 extern "js" fn ffi_tx_hash_map_every(
-  self_ : @ffi.Js,
-  predicate : @ffi.Js,
+  self_ : TxHashMap,
+  predicate : TxHashMapPredicate,
 ) -> @ffi.Js = "every"
 
 ///|
 #module("effect/TxHashMap")
 extern "js" fn ffi_tx_hash_map_for_each(
-  self_ : @ffi.Js,
-  f : @ffi.Js,
+  self_ : TxHashMap,
+  f : TxHashMapF,
 ) -> @ffi.Js = "forEach"
 
 ///|
 #module("effect/TxHashMap")
 extern "js" fn ffi_tx_hash_map_flat_map(
-  self_ : @ffi.Js,
-  f : @ffi.Js,
+  self_ : TxHashMap,
+  f : TxHashMapF,
 ) -> @ffi.Js = "flatMap"
 
 ///|
 #module("effect/TxHashMap")
-extern "js" fn ffi_tx_hash_map_compact(self_ : @ffi.Js) -> @ffi.Js = "compact"
+extern "js" fn ffi_tx_hash_map_compact(self_ : TxHashMap) -> @ffi.Js = "compact"
 
 ///|
 #module("effect/TxHashMap")
-extern "js" fn ffi_tx_hash_map_to_entries(self_ : @ffi.Js) -> @ffi.Js = "toEntries"
+extern "js" fn ffi_tx_hash_map_to_entries(self_ : TxHashMap) -> @ffi.Js = "toEntries"
 
 ///|
 #module("effect/TxHashMap")
-extern "js" fn ffi_tx_hash_map_to_values(self_ : @ffi.Js) -> @ffi.Js = "toValues"
+extern "js" fn ffi_tx_hash_map_to_values(self_ : TxHashMap) -> @ffi.Js = "toValues"
 
 ///|
 #module("effect/TxHashSet")
@@ -1282,215 +1379,240 @@ extern "js" fn ffi_tx_hash_set_empty() -> @ffi.Js = "empty"
 
 ///|
 #module("effect/TxHashSet")
-extern "js" fn ffi_tx_hash_set_from_iterable(values : @ffi.Js) -> @ffi.Js = "fromIterable"
+extern "js" fn ffi_tx_hash_set_from_iterable(
+  values : FixedArray[@ffi.Js],
+) -> @ffi.Js = "fromIterable"
 
 ///|
 #module("effect/TxHashSet")
-extern "js" fn ffi_tx_hash_set_from_hash_set(hash_set : @ffi.Js) -> @ffi.Js = "fromHashSet"
+extern "js" fn ffi_tx_hash_set_from_hash_set(hash_set : HashSet) -> @ffi.Js = "fromHashSet"
 
 ///|
 #module("effect/TxHashSet")
-extern "js" fn ffi_tx_hash_set_is_tx_hash_set(u : @ffi.Js) -> @ffi.Js = "isTxHashSet"
+extern "js" fn ffi_tx_hash_set_is_tx_hash_set(u : TxHashSetU) -> Bool = "isTxHashSet"
 
 ///|
 #module("effect/TxHashSet")
-extern "js" fn ffi_tx_hash_set_add(self_ : @ffi.Js, value : @ffi.Js) -> @ffi.Js = "add"
+extern "js" fn ffi_tx_hash_set_add(
+  self_ : TxHashSet,
+  value : @ffi.Js,
+) -> @ffi.Js = "add"
 
 ///|
 #module("effect/TxHashSet")
 extern "js" fn ffi_tx_hash_set_remove(
-  self_ : @ffi.Js,
+  self_ : TxHashSet,
   value : @ffi.Js,
 ) -> @ffi.Js = "remove"
 
 ///|
 #module("effect/TxHashSet")
-extern "js" fn ffi_tx_hash_set_has(self_ : @ffi.Js, value : @ffi.Js) -> @ffi.Js = "has"
+extern "js" fn ffi_tx_hash_set_has(
+  self_ : TxHashSet,
+  value : @ffi.Js,
+) -> @ffi.Js = "has"
 
 ///|
 #module("effect/TxHashSet")
-extern "js" fn ffi_tx_hash_set_size(self_ : @ffi.Js) -> @ffi.Js = "size"
+extern "js" fn ffi_tx_hash_set_size(self_ : TxHashSet) -> @ffi.Js = "size"
 
 ///|
 #module("effect/TxHashSet")
-extern "js" fn ffi_tx_hash_set_is_empty(self_ : @ffi.Js) -> @ffi.Js = "isEmpty"
+extern "js" fn ffi_tx_hash_set_is_empty(self_ : TxHashSet) -> @ffi.Js = "isEmpty"
 
 ///|
 #module("effect/TxHashSet")
-extern "js" fn ffi_tx_hash_set_is_non_empty(self_ : @ffi.Js) -> @ffi.Js = "isNonEmpty"
+extern "js" fn ffi_tx_hash_set_is_non_empty(self_ : TxHashSet) -> @ffi.Js = "isNonEmpty"
 
 ///|
 #module("effect/TxHashSet")
-extern "js" fn ffi_tx_hash_set_clear(self_ : @ffi.Js) -> @ffi.Js = "clear"
+extern "js" fn ffi_tx_hash_set_clear(self_ : TxHashSet) -> @ffi.Js = "clear"
 
 ///|
 #module("effect/TxHashSet")
 extern "js" fn ffi_tx_hash_set_union(
-  self_ : @ffi.Js,
-  that : @ffi.Js,
+  self_ : TxHashSet,
+  that : TxHashSet,
 ) -> @ffi.Js = "union"
 
 ///|
 #module("effect/TxHashSet")
 extern "js" fn ffi_tx_hash_set_intersection(
-  self_ : @ffi.Js,
-  that : @ffi.Js,
+  self_ : TxHashSet,
+  that : TxHashSet,
 ) -> @ffi.Js = "intersection"
 
 ///|
 #module("effect/TxHashSet")
 extern "js" fn ffi_tx_hash_set_difference(
-  self_ : @ffi.Js,
-  that : @ffi.Js,
+  self_ : TxHashSet,
+  that : TxHashSet,
 ) -> @ffi.Js = "difference"
 
 ///|
 #module("effect/TxHashSet")
 extern "js" fn ffi_tx_hash_set_is_subset(
-  self_ : @ffi.Js,
-  that : @ffi.Js,
+  self_ : TxHashSet,
+  that : TxHashSet,
 ) -> @ffi.Js = "isSubset"
 
 ///|
 #module("effect/TxHashSet")
 extern "js" fn ffi_tx_hash_set_some(
-  self_ : @ffi.Js,
-  predicate : @ffi.Js,
+  self_ : TxHashSet,
+  predicate : (@ffi.Js) -> Bool,
 ) -> @ffi.Js = "some"
 
 ///|
 #module("effect/TxHashSet")
 extern "js" fn ffi_tx_hash_set_every(
-  self_ : @ffi.Js,
-  predicate : @ffi.Js,
+  self_ : TxHashSet,
+  predicate : (@ffi.Js) -> Bool,
 ) -> @ffi.Js = "every"
 
 ///|
 #module("effect/TxHashSet")
-extern "js" fn ffi_tx_hash_set_map(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "map"
+extern "js" fn ffi_tx_hash_set_map(
+  self_ : TxHashSet,
+  f : TxHashSetF,
+) -> @ffi.Js = "map"
 
 ///|
 #module("effect/TxHashSet")
 extern "js" fn ffi_tx_hash_set_filter(
-  self_ : @ffi.Js,
-  refinement : @ffi.Js,
+  self_ : TxHashSet,
+  refinement : Refinement,
 ) -> @ffi.Js = "filter"
 
 ///|
 #module("effect/TxHashSet")
 extern "js" fn ffi_tx_hash_set_reduce(
-  self_ : @ffi.Js,
+  self_ : TxHashSet,
   zero : @ffi.Js,
-  f : @ffi.Js,
+  f : TxHashSetF,
 ) -> @ffi.Js = "reduce"
 
 ///|
 #module("effect/TxHashSet")
-extern "js" fn ffi_tx_hash_set_to_hash_set(self_ : @ffi.Js) -> @ffi.Js = "toHashSet"
+extern "js" fn ffi_tx_hash_set_to_hash_set(self_ : TxHashSet) -> @ffi.Js = "toHashSet"
 
 ///|
 #module("effect/TxPriorityQueue")
-extern "js" fn ffi_tx_priority_queue_empty(order : @ffi.Js) -> @ffi.Js = "empty"
+extern "js" fn ffi_tx_priority_queue_empty(order : Order) -> @ffi.Js = "empty"
 
 ///|
 #module("effect/TxPriorityQueue")
 extern "js" fn ffi_tx_priority_queue_from_iterable(
-  order : @ffi.Js,
-  iterable : @ffi.Js,
+  order : Order,
+  iterable : FixedArray[@ffi.Js],
 ) -> @ffi.Js = "fromIterable"
 
 ///|
 #module("effect/TxPriorityQueue")
-extern "js" fn ffi_tx_priority_queue_make(order : @ffi.Js) -> @ffi.Js = "make"
+extern "js" fn ffi_tx_priority_queue_make(
+  order : Order,
+) -> TxPriorityQueueMakeOut = "make"
 
 ///|
 #module("effect/TxPriorityQueue")
-extern "js" fn ffi_tx_priority_queue_size(self_ : @ffi.Js) -> @ffi.Js = "size"
+extern "js" fn ffi_tx_priority_queue_size(self_ : TxPriorityQueue) -> @ffi.Js = "size"
 
 ///|
 #module("effect/TxPriorityQueue")
-extern "js" fn ffi_tx_priority_queue_is_empty(self_ : @ffi.Js) -> @ffi.Js = "isEmpty"
+extern "js" fn ffi_tx_priority_queue_is_empty(
+  self_ : TxPriorityQueue,
+) -> @ffi.Js = "isEmpty"
 
 ///|
 #module("effect/TxPriorityQueue")
-extern "js" fn ffi_tx_priority_queue_is_non_empty(self_ : @ffi.Js) -> @ffi.Js = "isNonEmpty"
+extern "js" fn ffi_tx_priority_queue_is_non_empty(
+  self_ : TxPriorityQueue,
+) -> @ffi.Js = "isNonEmpty"
 
 ///|
 #module("effect/TxPriorityQueue")
-extern "js" fn ffi_tx_priority_queue_peek(self_ : @ffi.Js) -> @ffi.Js = "peek"
+extern "js" fn ffi_tx_priority_queue_peek(self_ : TxPriorityQueue) -> @ffi.Js = "peek"
 
 ///|
 #module("effect/TxPriorityQueue")
-extern "js" fn ffi_tx_priority_queue_peek_option(self_ : @ffi.Js) -> @ffi.Js = "peekOption"
+extern "js" fn ffi_tx_priority_queue_peek_option(
+  self_ : TxPriorityQueue,
+) -> @ffi.Js = "peekOption"
 
 ///|
 #module("effect/TxPriorityQueue")
 extern "js" fn ffi_tx_priority_queue_offer(
-  self_ : @ffi.Js,
+  self_ : TxPriorityQueue,
   value : @ffi.Js,
 ) -> @ffi.Js = "offer"
 
 ///|
 #module("effect/TxPriorityQueue")
 extern "js" fn ffi_tx_priority_queue_offer_all(
-  self_ : @ffi.Js,
-  values : @ffi.Js,
+  self_ : TxPriorityQueue,
+  values : FixedArray[@ffi.Js],
 ) -> @ffi.Js = "offerAll"
 
 ///|
 #module("effect/TxPriorityQueue")
-extern "js" fn ffi_tx_priority_queue_take(self_ : @ffi.Js) -> @ffi.Js = "take"
+extern "js" fn ffi_tx_priority_queue_take(self_ : TxPriorityQueue) -> @ffi.Js = "take"
 
 ///|
 #module("effect/TxPriorityQueue")
-extern "js" fn ffi_tx_priority_queue_take_all(self_ : @ffi.Js) -> @ffi.Js = "takeAll"
+extern "js" fn ffi_tx_priority_queue_take_all(
+  self_ : TxPriorityQueue,
+) -> @ffi.Js = "takeAll"
 
 ///|
 #module("effect/TxPriorityQueue")
-extern "js" fn ffi_tx_priority_queue_take_option(self_ : @ffi.Js) -> @ffi.Js = "takeOption"
+extern "js" fn ffi_tx_priority_queue_take_option(
+  self_ : TxPriorityQueue,
+) -> @ffi.Js = "takeOption"
 
 ///|
 #module("effect/TxPriorityQueue")
 extern "js" fn ffi_tx_priority_queue_take_up_to(
-  self_ : @ffi.Js,
-  n : @ffi.Js,
+  self_ : TxPriorityQueue,
+  n : Int32,
 ) -> @ffi.Js = "takeUpTo"
 
 ///|
 #module("effect/TxPriorityQueue")
 extern "js" fn ffi_tx_priority_queue_remove_if(
-  self_ : @ffi.Js,
-  predicate : @ffi.Js,
+  self_ : TxPriorityQueue,
+  predicate : (@ffi.Js) -> Bool,
 ) -> @ffi.Js = "removeIf"
 
 ///|
 #module("effect/TxPriorityQueue")
 extern "js" fn ffi_tx_priority_queue_retain_if(
-  self_ : @ffi.Js,
-  predicate : @ffi.Js,
+  self_ : TxPriorityQueue,
+  predicate : (@ffi.Js) -> Bool,
 ) -> @ffi.Js = "retainIf"
 
 ///|
 #module("effect/TxPriorityQueue")
-extern "js" fn ffi_tx_priority_queue_to_array(self_ : @ffi.Js) -> @ffi.Js = "toArray"
+extern "js" fn ffi_tx_priority_queue_to_array(
+  self_ : TxPriorityQueue,
+) -> @ffi.Js = "toArray"
 
 ///|
 #module("effect/TxPriorityQueue")
 extern "js" fn ffi_tx_priority_queue_is_tx_priority_queue(
-  u : @ffi.Js,
-) -> @ffi.Js = "isTxPriorityQueue"
+  u : TxPriorityQueueU,
+) -> Bool = "isTxPriorityQueue"
 
 ///|
 #module("effect/TxPubSub")
-extern "js" fn ffi_tx_pub_sub_bounded(capacity : @ffi.Js) -> @ffi.Js = "bounded"
+extern "js" fn ffi_tx_pub_sub_bounded(capacity : Int32) -> @ffi.Js = "bounded"
 
 ///|
 #module("effect/TxPubSub")
-extern "js" fn ffi_tx_pub_sub_dropping(capacity : @ffi.Js) -> @ffi.Js = "dropping"
+extern "js" fn ffi_tx_pub_sub_dropping(capacity : Int32) -> @ffi.Js = "dropping"
 
 ///|
 #module("effect/TxPubSub")
-extern "js" fn ffi_tx_pub_sub_sliding(capacity : @ffi.Js) -> @ffi.Js = "sliding"
+extern "js" fn ffi_tx_pub_sub_sliding(capacity : Int32) -> @ffi.Js = "sliding"
 
 ///|
 #module("effect/TxPubSub")
@@ -1498,84 +1620,84 @@ extern "js" fn ffi_tx_pub_sub_unbounded() -> @ffi.Js = "unbounded"
 
 ///|
 #module("effect/TxPubSub")
-extern "js" fn ffi_tx_pub_sub_capacity(self_ : @ffi.Js) -> @ffi.Js = "capacity"
+extern "js" fn ffi_tx_pub_sub_capacity(self_ : TxPubSub) -> Double = "capacity"
 
 ///|
 #module("effect/TxPubSub")
-extern "js" fn ffi_tx_pub_sub_size(self_ : @ffi.Js) -> @ffi.Js = "size"
+extern "js" fn ffi_tx_pub_sub_size(self_ : TxPubSub) -> @ffi.Js = "size"
 
 ///|
 #module("effect/TxPubSub")
-extern "js" fn ffi_tx_pub_sub_is_empty(self_ : @ffi.Js) -> @ffi.Js = "isEmpty"
+extern "js" fn ffi_tx_pub_sub_is_empty(self_ : TxPubSub) -> @ffi.Js = "isEmpty"
 
 ///|
 #module("effect/TxPubSub")
-extern "js" fn ffi_tx_pub_sub_is_non_empty(self_ : @ffi.Js) -> @ffi.Js = "isNonEmpty"
+extern "js" fn ffi_tx_pub_sub_is_non_empty(self_ : TxPubSub) -> @ffi.Js = "isNonEmpty"
 
 ///|
 #module("effect/TxPubSub")
-extern "js" fn ffi_tx_pub_sub_is_full(self_ : @ffi.Js) -> @ffi.Js = "isFull"
+extern "js" fn ffi_tx_pub_sub_is_full(self_ : TxPubSub) -> @ffi.Js = "isFull"
 
 ///|
 #module("effect/TxPubSub")
-extern "js" fn ffi_tx_pub_sub_is_shutdown(self_ : @ffi.Js) -> @ffi.Js = "isShutdown"
+extern "js" fn ffi_tx_pub_sub_is_shutdown(self_ : TxPubSub) -> @ffi.Js = "isShutdown"
 
 ///|
 #module("effect/TxPubSub")
 extern "js" fn ffi_tx_pub_sub_publish(
-  self_ : @ffi.Js,
+  self_ : TxPubSub,
   value : @ffi.Js,
 ) -> @ffi.Js = "publish"
 
 ///|
 #module("effect/TxPubSub")
 extern "js" fn ffi_tx_pub_sub_publish_all(
-  self_ : @ffi.Js,
-  values : @ffi.Js,
+  self_ : TxPubSub,
+  values : FixedArray[@ffi.Js],
 ) -> @ffi.Js = "publishAll"
 
 ///|
 #module("effect/TxPubSub")
-extern "js" fn ffi_tx_pub_sub_subscribe(self_ : @ffi.Js) -> @ffi.Js = "subscribe"
+extern "js" fn ffi_tx_pub_sub_subscribe(self_ : TxPubSub) -> @ffi.Js = "subscribe"
 
 ///|
 #module("effect/TxPubSub")
-extern "js" fn ffi_tx_pub_sub_acquire_subscriber(self_ : @ffi.Js) -> @ffi.Js = "acquireSubscriber"
+extern "js" fn ffi_tx_pub_sub_acquire_subscriber(self_ : TxPubSub) -> @ffi.Js = "acquireSubscriber"
 
 ///|
 #module("effect/TxPubSub")
 extern "js" fn ffi_tx_pub_sub_release_subscriber(
-  self_ : @ffi.Js,
-  queue : @ffi.Js,
+  self_ : TxPubSub,
+  queue : TxQueue,
 ) -> @ffi.Js = "releaseSubscriber"
 
 ///|
 #module("effect/TxPubSub")
-extern "js" fn ffi_tx_pub_sub_shutdown(self_ : @ffi.Js) -> @ffi.Js = "shutdown"
+extern "js" fn ffi_tx_pub_sub_shutdown(self_ : TxPubSub) -> @ffi.Js = "shutdown"
 
 ///|
 #module("effect/TxPubSub")
-extern "js" fn ffi_tx_pub_sub_await_shutdown(self_ : @ffi.Js) -> @ffi.Js = "awaitShutdown"
+extern "js" fn ffi_tx_pub_sub_await_shutdown(self_ : TxPubSub) -> @ffi.Js = "awaitShutdown"
 
 ///|
 #module("effect/TxPubSub")
-extern "js" fn ffi_tx_pub_sub_is_tx_pub_sub(u : @ffi.Js) -> @ffi.Js = "isTxPubSub"
+extern "js" fn ffi_tx_pub_sub_is_tx_pub_sub(u : TxPubSubU) -> Bool = "isTxPubSub"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_is_tx_enqueue(u : @ffi.Js) -> @ffi.Js = "isTxEnqueue"
+extern "js" fn ffi_tx_queue_is_tx_enqueue(u : TxQueueU) -> Bool = "isTxEnqueue"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_is_tx_dequeue(u : @ffi.Js) -> @ffi.Js = "isTxDequeue"
+extern "js" fn ffi_tx_queue_is_tx_dequeue(u : TxQueueU) -> Bool = "isTxDequeue"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_is_tx_queue(u : @ffi.Js) -> @ffi.Js = "isTxQueue"
+extern "js" fn ffi_tx_queue_is_tx_queue(u : TxQueueU) -> Bool = "isTxQueue"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_bounded(capacity : @ffi.Js) -> @ffi.Js = "bounded"
+extern "js" fn ffi_tx_queue_bounded(capacity : Int32) -> @ffi.Js = "bounded"
 
 ///|
 #module("effect/TxQueue")
@@ -1583,113 +1705,121 @@ extern "js" fn ffi_tx_queue_unbounded() -> @ffi.Js = "unbounded"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_dropping(capacity : @ffi.Js) -> @ffi.Js = "dropping"
+extern "js" fn ffi_tx_queue_dropping(capacity : Int32) -> @ffi.Js = "dropping"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_sliding(capacity : @ffi.Js) -> @ffi.Js = "sliding"
+extern "js" fn ffi_tx_queue_sliding(capacity : Int32) -> @ffi.Js = "sliding"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_offer(self_ : @ffi.Js, value : @ffi.Js) -> @ffi.Js = "offer"
+extern "js" fn ffi_tx_enqueue_offer(
+  self_ : TxEnqueue,
+  value : @ffi.Js,
+) -> @ffi.Js = "offer"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_offer_all(
-  self_ : @ffi.Js,
-  values : @ffi.Js,
+extern "js" fn ffi_tx_enqueue_offer_all(
+  self_ : TxEnqueue,
+  values : FixedArray[@ffi.Js],
 ) -> @ffi.Js = "offerAll"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_take(self_ : @ffi.Js) -> @ffi.Js = "take"
+extern "js" fn ffi_tx_dequeue_take(self_ : TxDequeue) -> @ffi.Js = "take"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_poll(self_ : @ffi.Js) -> @ffi.Js = "poll"
+extern "js" fn ffi_tx_dequeue_poll(self_ : TxDequeue) -> @ffi.Js = "poll"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_take_all(self_ : @ffi.Js) -> @ffi.Js = "takeAll"
+extern "js" fn ffi_tx_dequeue_take_all(self_ : TxDequeue) -> @ffi.Js = "takeAll"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_take_n(self_ : @ffi.Js, n : @ffi.Js) -> @ffi.Js = "takeN"
+extern "js" fn ffi_tx_dequeue_take_n(self_ : TxDequeue, n : Int32) -> @ffi.Js = "takeN"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_take_between(
-  self_ : @ffi.Js,
-  min : @ffi.Js,
-  max : @ffi.Js,
+extern "js" fn ffi_tx_dequeue_take_between(
+  self_ : TxDequeue,
+  min : Int32,
+  max : Int32,
 ) -> @ffi.Js = "takeBetween"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_peek(self_ : @ffi.Js) -> @ffi.Js = "peek"
+extern "js" fn ffi_tx_dequeue_peek(self_ : TxDequeue) -> @ffi.Js = "peek"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_size(self_ : @ffi.Js) -> @ffi.Js = "size"
+extern "js" fn ffi_tx_queue_state_size(self_ : TxQueueState) -> @ffi.Js = "size"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_is_empty(self_ : @ffi.Js) -> @ffi.Js = "isEmpty"
+extern "js" fn ffi_tx_queue_state_is_empty(self_ : TxQueueState) -> @ffi.Js = "isEmpty"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_is_non_empty(self_ : @ffi.Js) -> @ffi.Js = "isNonEmpty"
+extern "js" fn ffi_tx_queue_state_is_non_empty(self_ : TxQueueState) -> @ffi.Js = "isNonEmpty"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_is_full(self_ : @ffi.Js) -> @ffi.Js = "isFull"
+extern "js" fn ffi_tx_queue_state_is_full(self_ : TxQueueState) -> @ffi.Js = "isFull"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_interrupt(self_ : @ffi.Js) -> @ffi.Js = "interrupt"
+extern "js" fn ffi_tx_enqueue_interrupt(self_ : TxEnqueue) -> @ffi.Js = "interrupt"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_fail(self_ : @ffi.Js, error : @ffi.Js) -> @ffi.Js = "fail"
+extern "js" fn ffi_tx_enqueue_fail(
+  self_ : TxEnqueue,
+  error : @ffi.Js,
+) -> @ffi.Js = "fail"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_fail_cause(
-  self_ : @ffi.Js,
-  cause : @ffi.Js,
+extern "js" fn ffi_tx_enqueue_fail_cause(
+  self_ : TxEnqueue,
+  cause : Cause,
 ) -> @ffi.Js = "failCause"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_end(self_ : @ffi.Js) -> @ffi.Js = "end"
+extern "js" fn ffi_tx_enqueue_end(self_ : TxEnqueue) -> @ffi.Js = "end"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_clear(self_ : @ffi.Js) -> @ffi.Js = "clear"
+extern "js" fn ffi_tx_enqueue_clear(self_ : TxEnqueue) -> @ffi.Js = "clear"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_shutdown(self_ : @ffi.Js) -> @ffi.Js = "shutdown"
+extern "js" fn ffi_tx_enqueue_shutdown(self_ : TxEnqueue) -> @ffi.Js = "shutdown"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_is_open(self_ : @ffi.Js) -> @ffi.Js = "isOpen"
+extern "js" fn ffi_tx_queue_state_is_open(self_ : TxQueueState) -> @ffi.Js = "isOpen"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_is_closing(self_ : @ffi.Js) -> @ffi.Js = "isClosing"
+extern "js" fn ffi_tx_queue_state_is_closing(self_ : TxQueueState) -> @ffi.Js = "isClosing"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_is_done(self_ : @ffi.Js) -> @ffi.Js = "isDone"
+extern "js" fn ffi_tx_queue_state_is_done(self_ : TxQueueState) -> @ffi.Js = "isDone"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_is_shutdown(self_ : @ffi.Js) -> @ffi.Js = "isShutdown"
+extern "js" fn ffi_tx_queue_state_is_shutdown(self_ : TxQueueState) -> @ffi.Js = "isShutdown"
 
 ///|
 #module("effect/TxQueue")
-extern "js" fn ffi_tx_queue_await_completion(self_ : @ffi.Js) -> @ffi.Js = "awaitCompletion"
+extern "js" fn ffi_tx_queue_state_await_completion(
+  self_ : TxQueueState,
+) -> @ffi.Js = "awaitCompletion"
 
 ///|
 #module("effect/TxReentrantLock")
@@ -1697,74 +1827,94 @@ extern "js" fn ffi_tx_reentrant_lock_make() -> @ffi.Js = "make"
 
 ///|
 #module("effect/TxReentrantLock")
-extern "js" fn ffi_tx_reentrant_lock_acquire_read(self_ : @ffi.Js) -> @ffi.Js = "acquireRead"
+extern "js" fn ffi_tx_reentrant_lock_acquire_read(
+  self_ : TxReentrantLock,
+) -> @ffi.Js = "acquireRead"
 
 ///|
 #module("effect/TxReentrantLock")
-extern "js" fn ffi_tx_reentrant_lock_acquire_write(self_ : @ffi.Js) -> @ffi.Js = "acquireWrite"
+extern "js" fn ffi_tx_reentrant_lock_acquire_write(
+  self_ : TxReentrantLock,
+) -> @ffi.Js = "acquireWrite"
 
 ///|
 #module("effect/TxReentrantLock")
-extern "js" fn ffi_tx_reentrant_lock_release_read(self_ : @ffi.Js) -> @ffi.Js = "releaseRead"
+extern "js" fn ffi_tx_reentrant_lock_release_read(
+  self_ : TxReentrantLock,
+) -> @ffi.Js = "releaseRead"
 
 ///|
 #module("effect/TxReentrantLock")
-extern "js" fn ffi_tx_reentrant_lock_release_write(self_ : @ffi.Js) -> @ffi.Js = "releaseWrite"
+extern "js" fn ffi_tx_reentrant_lock_release_write(
+  self_ : TxReentrantLock,
+) -> @ffi.Js = "releaseWrite"
 
 ///|
 #module("effect/TxReentrantLock")
-extern "js" fn ffi_tx_reentrant_lock_read_lock(self_ : @ffi.Js) -> @ffi.Js = "readLock"
+extern "js" fn ffi_tx_reentrant_lock_read_lock(
+  self_ : TxReentrantLock,
+) -> @ffi.Js = "readLock"
 
 ///|
 #module("effect/TxReentrantLock")
-extern "js" fn ffi_tx_reentrant_lock_write_lock(self_ : @ffi.Js) -> @ffi.Js = "writeLock"
+extern "js" fn ffi_tx_reentrant_lock_write_lock(
+  self_ : TxReentrantLock,
+) -> @ffi.Js = "writeLock"
 
 ///|
 #module("effect/TxReentrantLock")
 extern "js" fn ffi_tx_reentrant_lock_with_read_lock(
-  self_ : @ffi.Js,
+  self_ : TxReentrantLock,
   effect : @ffi.Js,
 ) -> @ffi.Js = "withReadLock"
 
 ///|
 #module("effect/TxReentrantLock")
 extern "js" fn ffi_tx_reentrant_lock_with_write_lock(
-  self_ : @ffi.Js,
+  self_ : TxReentrantLock,
   effect : @ffi.Js,
 ) -> @ffi.Js = "withWriteLock"
 
 ///|
 #module("effect/TxReentrantLock")
 extern "js" fn ffi_tx_reentrant_lock_with_lock(
-  self_ : @ffi.Js,
+  self_ : TxReentrantLock,
   effect : @ffi.Js,
 ) -> @ffi.Js = "withLock"
 
 ///|
 #module("effect/TxReentrantLock")
-extern "js" fn ffi_tx_reentrant_lock_read_locks(self_ : @ffi.Js) -> @ffi.Js = "readLocks"
+extern "js" fn ffi_tx_reentrant_lock_read_locks(
+  self_ : TxReentrantLock,
+) -> @ffi.Js = "readLocks"
 
 ///|
 #module("effect/TxReentrantLock")
-extern "js" fn ffi_tx_reentrant_lock_write_locks(self_ : @ffi.Js) -> @ffi.Js = "writeLocks"
+extern "js" fn ffi_tx_reentrant_lock_write_locks(
+  self_ : TxReentrantLock,
+) -> @ffi.Js = "writeLocks"
 
 ///|
 #module("effect/TxReentrantLock")
-extern "js" fn ffi_tx_reentrant_lock_locked(self_ : @ffi.Js) -> @ffi.Js = "locked"
+extern "js" fn ffi_tx_reentrant_lock_locked(self_ : TxReentrantLock) -> @ffi.Js = "locked"
 
 ///|
 #module("effect/TxReentrantLock")
-extern "js" fn ffi_tx_reentrant_lock_read_locked(self_ : @ffi.Js) -> @ffi.Js = "readLocked"
+extern "js" fn ffi_tx_reentrant_lock_read_locked(
+  self_ : TxReentrantLock,
+) -> @ffi.Js = "readLocked"
 
 ///|
 #module("effect/TxReentrantLock")
-extern "js" fn ffi_tx_reentrant_lock_write_locked(self_ : @ffi.Js) -> @ffi.Js = "writeLocked"
+extern "js" fn ffi_tx_reentrant_lock_write_locked(
+  self_ : TxReentrantLock,
+) -> @ffi.Js = "writeLocked"
 
 ///|
 #module("effect/TxReentrantLock")
 extern "js" fn ffi_tx_reentrant_lock_is_tx_reentrant_lock(
-  u : @ffi.Js,
-) -> @ffi.Js = "isTxReentrantLock"
+  u : TxReentrantLockU,
+) -> Bool = "isTxReentrantLock"
 
 ///|
 #module("effect/TxRef")
@@ -1772,71 +1922,73 @@ extern "js" fn ffi_tx_ref_make_unsafe(initial : @ffi.Js) -> @ffi.Js = "makeUnsaf
 
 ///|
 #module("effect/TxSemaphore")
-extern "js" fn ffi_tx_semaphore_make(permits : @ffi.Js) -> @ffi.Js = "make"
+extern "js" fn ffi_tx_semaphore_make(permits : Int32) -> @ffi.Js = "make"
 
 ///|
 #module("effect/TxSemaphore")
-extern "js" fn ffi_tx_semaphore_available(self_ : @ffi.Js) -> @ffi.Js = "available"
+extern "js" fn ffi_tx_semaphore_available(self_ : TxSemaphore) -> @ffi.Js = "available"
 
 ///|
 #module("effect/TxSemaphore")
-extern "js" fn ffi_tx_semaphore_capacity(self_ : @ffi.Js) -> @ffi.Js = "capacity"
+extern "js" fn ffi_tx_semaphore_capacity(self_ : TxSemaphore) -> @ffi.Js = "capacity"
 
 ///|
 #module("effect/TxSemaphore")
-extern "js" fn ffi_tx_semaphore_acquire(self_ : @ffi.Js) -> @ffi.Js = "acquire"
+extern "js" fn ffi_tx_semaphore_acquire(self_ : TxSemaphore) -> @ffi.Js = "acquire"
 
 ///|
 #module("effect/TxSemaphore")
 extern "js" fn ffi_tx_semaphore_acquire_n(
-  self_ : @ffi.Js,
-  n : @ffi.Js,
+  self_ : TxSemaphore,
+  n : Int32,
 ) -> @ffi.Js = "acquireN"
 
 ///|
 #module("effect/TxSemaphore")
-extern "js" fn ffi_tx_semaphore_try_acquire(self_ : @ffi.Js) -> @ffi.Js = "tryAcquire"
+extern "js" fn ffi_tx_semaphore_try_acquire(self_ : TxSemaphore) -> @ffi.Js = "tryAcquire"
 
 ///|
 #module("effect/TxSemaphore")
 extern "js" fn ffi_tx_semaphore_try_acquire_n(
-  self_ : @ffi.Js,
-  n : @ffi.Js,
+  self_ : TxSemaphore,
+  n : Int32,
 ) -> @ffi.Js = "tryAcquireN"
 
 ///|
 #module("effect/TxSemaphore")
-extern "js" fn ffi_tx_semaphore_release(self_ : @ffi.Js) -> @ffi.Js = "release"
+extern "js" fn ffi_tx_semaphore_release(self_ : TxSemaphore) -> @ffi.Js = "release"
 
 ///|
 #module("effect/TxSemaphore")
 extern "js" fn ffi_tx_semaphore_release_n(
-  self_ : @ffi.Js,
-  n : @ffi.Js,
+  self_ : TxSemaphore,
+  n : Int32,
 ) -> @ffi.Js = "releaseN"
 
 ///|
 #module("effect/TxSemaphore")
 extern "js" fn ffi_tx_semaphore_with_permit(
-  self_ : @ffi.Js,
+  self_ : TxSemaphore,
   effect : @ffi.Js,
 ) -> @ffi.Js = "withPermit"
 
 ///|
 #module("effect/TxSemaphore")
 extern "js" fn ffi_tx_semaphore_with_permits(
-  self_ : @ffi.Js,
-  n : @ffi.Js,
+  self_ : TxSemaphore,
+  n : Int32,
   effect : @ffi.Js,
 ) -> @ffi.Js = "withPermits"
 
 ///|
 #module("effect/TxSemaphore")
-extern "js" fn ffi_tx_semaphore_with_permit_scoped(self_ : @ffi.Js) -> @ffi.Js = "withPermitScoped"
+extern "js" fn ffi_tx_semaphore_with_permit_scoped(
+  self_ : TxSemaphore,
+) -> @ffi.Js = "withPermitScoped"
 
 ///|
 #module("effect/TxSemaphore")
-extern "js" fn ffi_tx_semaphore_is_tx_semaphore(u : @ffi.Js) -> @ffi.Js = "isTxSemaphore"
+extern "js" fn ffi_tx_semaphore_is_tx_semaphore(u : TxSemaphoreU) -> Bool = "isTxSemaphore"
 
 ///|
 #module("effect/TxSubscriptionRef")
@@ -1844,62 +1996,66 @@ extern "js" fn ffi_tx_subscription_ref_make(value : @ffi.Js) -> @ffi.Js = "make"
 
 ///|
 #module("effect/TxSubscriptionRef")
-extern "js" fn ffi_tx_subscription_ref_get(self_ : @ffi.Js) -> @ffi.Js = "get"
+extern "js" fn ffi_tx_subscription_ref_get(
+  self_ : TxSubscriptionRef,
+) -> @ffi.Js = "get"
 
 ///|
 #module("effect/TxSubscriptionRef")
 extern "js" fn ffi_tx_subscription_ref_modify(
-  self_ : @ffi.Js,
-  f : @ffi.Js,
+  self_ : TxSubscriptionRef,
+  f : TxSubscriptionRefF,
 ) -> @ffi.Js = "modify"
 
 ///|
 #module("effect/TxSubscriptionRef")
 extern "js" fn ffi_tx_subscription_ref_set(
-  self_ : @ffi.Js,
+  self_ : TxSubscriptionRef,
   value : @ffi.Js,
 ) -> @ffi.Js = "set"
 
 ///|
 #module("effect/TxSubscriptionRef")
 extern "js" fn ffi_tx_subscription_ref_update(
-  self_ : @ffi.Js,
-  f : @ffi.Js,
+  self_ : TxSubscriptionRef,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "update"
 
 ///|
 #module("effect/TxSubscriptionRef")
 extern "js" fn ffi_tx_subscription_ref_get_and_set(
-  self_ : @ffi.Js,
+  self_ : TxSubscriptionRef,
   value : @ffi.Js,
 ) -> @ffi.Js = "getAndSet"
 
 ///|
 #module("effect/TxSubscriptionRef")
 extern "js" fn ffi_tx_subscription_ref_get_and_update(
-  self_ : @ffi.Js,
-  f : @ffi.Js,
+  self_ : TxSubscriptionRef,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "getAndUpdate"
 
 ///|
 #module("effect/TxSubscriptionRef")
 extern "js" fn ffi_tx_subscription_ref_update_and_get(
-  self_ : @ffi.Js,
-  f : @ffi.Js,
+  self_ : TxSubscriptionRef,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "updateAndGet"
 
 ///|
 #module("effect/TxSubscriptionRef")
-extern "js" fn ffi_tx_subscription_ref_changes(self_ : @ffi.Js) -> @ffi.Js = "changes"
+extern "js" fn ffi_tx_subscription_ref_changes(
+  self_ : TxSubscriptionRef,
+) -> @ffi.Js = "changes"
 
 ///|
 #module("effect/TxSubscriptionRef")
 extern "js" fn ffi_tx_subscription_ref_changes_stream(
-  self_ : @ffi.Js,
-) -> @ffi.Js = "changesStream"
+  self_ : TxSubscriptionRef,
+) -> StateStream = "changesStream"
 
 ///|
 #module("effect/TxSubscriptionRef")
 extern "js" fn ffi_tx_subscription_ref_is_tx_subscription_ref(
-  u : @ffi.Js,
-) -> @ffi.Js = "isTxSubscriptionRef"
+  u : TxSubscriptionRefU,
+) -> Bool = "isTxSubscriptionRef"

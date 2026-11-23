@@ -13,5 +13,5 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/AtomRpc#Service
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/AtomRpc.ts#L151
 pub fn rpc_service() -> AtomRpcServiceOut {
-  ffi_rpc_service().cast()
+  ffi_rpc_service()
 }

@@ -178,3 +178,21 @@ test "Data: Cron, SemVer, SemVerRange, and DateTime" {
   }
   assert_true(bad_tz is Err(_))
 }
+
+///|
+test "Data: Phase 8 generated DateTime constructors, zone helpers, and SemVer methods" {
+  let u = @Data.date_time_from_epoch_seconds(1700000000)
+  assert_true(@Data.date_time_is_date_time(@Schema.Unknown::from(u)))
+  assert_true(
+    @Data.date_time_is_time_zone(@Schema.Unknown::from(@Data.TimeZone::utc())),
+  )
+  assert_eq(u.format_iso_date(), "2023-11-14")
+  let zoned_opt = @Data.date_time_make_zoned_from_string(
+    "2023-11-14T22:13:20.000Z[UTC]",
+  )
+  assert_true(zoned_opt is Some(_))
+  let bad_zone = @Data.date_time_zone_from_string("Not/A_Zone_Name")
+  assert_true(bad_zone is None)
+  let sv = @Data.SemVer::parse("1.2.3").bump_minor()
+  assert_eq(sv.format(), "1.3.0")
+}

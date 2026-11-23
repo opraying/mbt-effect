@@ -79,7 +79,7 @@ pub fn[E, R] RateLimiterStore::adaptive_consume(
   options : AdaptiveConsumeOptions,
 ) -> @Effect.Effect[AdaptiveConsumeResult, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_rate_limiter_store_adaptive_consume(@ffi.js(self), @ffi.js(options)),
+    ffi_svc_rate_limiter_store_adaptive_consume(self, options),
   )
 }
 
@@ -95,10 +95,7 @@ pub fn[E, R] RateLimiterStore::adaptive_feedback(
   options : AdaptiveFeedbackOptions,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_rate_limiter_store_adaptive_feedback(
-      @ffi.js(self),
-      @ffi.js(options),
-    ),
+    ffi_svc_rate_limiter_store_adaptive_feedback(self, options),
   )
 }
 
@@ -115,7 +112,7 @@ pub fn[E, R] RateLimiterStore::fixed_window(
 ) -> @Effect.Effect[RateLimiterStoreFixedWindowResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_rate_limiter_store_fixed_window(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -135,9 +132,7 @@ pub fn[E, R] RateLimiterStore::token_bucket(
   self : RateLimiterStore,
   options : RateLimiterStoreTokenBucketOptions,
 ) -> @Effect.Effect[RateLimiterStoreTokenBucketResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_rate_limiter_store_token_bucket(@ffi.js(self), @ffi.js(options)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_rate_limiter_store_token_bucket(self, options))
 }
 
 ///|
@@ -156,14 +151,16 @@ pub fn[E, R] RateLimiterStore::token_bucket(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/RateLimiter#makeStoreRedis
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/RateLimiter.ts#L1021
 pub fn[E, R] rate_limiter_make_store_redis(
-  options? : RateLimiterOptions,
+  prefix? : String,
 ) -> @Effect.Effect[RateLimiterMakeStoreRedisResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_rate_limiter_make_store_redis(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_rate_limiter_options(
+        match prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -176,14 +173,16 @@ pub fn[E, R] rate_limiter_make_store_redis(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/RateLimiter#layerStoreRedis
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/RateLimiter.ts#L1481
 pub fn[E, RIn] rate_limiter_layer_store_redis(
-  options? : RateLimiterOptions,
+  prefix? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_rate_limiter_layer_store_redis(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_rate_limiter_options_2(
+        match prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

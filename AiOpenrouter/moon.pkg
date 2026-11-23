@@ -5,7 +5,6 @@ import {
   "opraying/effect/Effect",
   "opraying/effect/Http",
   "opraying/effect/Providers",
-  "opraying/effect/Schema",
   "opraying/effect/internal/ffi",
 }
 

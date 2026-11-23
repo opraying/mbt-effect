@@ -18,5 +18,5 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/EntityType#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/EntityType.ts#L56
 pub fn entity_type_make(value : String) -> EntityTypeMakeOut {
-  ffi_entity_type_make(@ffi.js(value)).cast()
+  ffi_entity_type_make(value)
 }

@@ -51,8 +51,10 @@ pub fn[E, R : HasDispatcher] dispatcher() -> @Effect.Effect[Dispatcher, E, R] {
 /// - **TS Signature**: `eventNames(): (string | symbol)[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::event_names(self : Dispatcher) -> DispatcherEventNamesOut {
-  ffi_svc_dispatcher_event_names(@ffi.js(self)).cast()
+pub fn Dispatcher::event_names(
+  self : Dispatcher,
+) -> Array[DispatcherEventNamesOutItem] {
+  ffi_svc_dispatcher_event_names(self).cast()
 }
 
 ///|
@@ -63,7 +65,7 @@ pub fn Dispatcher::event_names(self : Dispatcher) -> DispatcherEventNamesOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
 pub fn Dispatcher::get_max_listeners(self : Dispatcher) -> Double {
-  ffi_svc_dispatcher_get_max_listeners(@ffi.js(self)).cast()
+  ffi_svc_dispatcher_get_max_listeners(self).cast()
 }
 
 ///|
@@ -79,8 +81,8 @@ pub fn Dispatcher::listener_count(
   listener? : DispatcherListenerCountListener,
 ) -> Double {
   ffi_svc_dispatcher_listener_count(
-    @ffi.js(self),
-    @ffi.js(event_name),
+    self,
+    event_name,
     match listener {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -100,7 +102,7 @@ pub fn Dispatcher::dispatch(
   options : DispatchOptions,
   handler : DispatchHandler,
 ) -> Bool {
-  ffi_svc_dispatcher_dispatch(@ffi.js(self), @ffi.js(options), @ffi.js(handler)).cast()
+  ffi_svc_dispatcher_dispatch(self, options, handler).cast()
 }
 
 ///|
@@ -115,13 +117,7 @@ pub fn Dispatcher::connect(
   options : ConnectOptions,
   callback : DispatcherConnectCallback,
 ) -> Unit {
-  ignore(
-    ffi_svc_dispatcher_connect(
-      @ffi.js(self),
-      @ffi.js(options),
-      @ffi.js(callback),
-    ),
-  )
+  ignore(ffi_svc_dispatcher_connect(self, options, callback))
 }
 
 ///|
@@ -133,9 +129,12 @@ pub fn Dispatcher::connect(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
 pub fn Dispatcher::compose(
   self : Dispatcher,
-  dispatchers : DispatcherComposeDispatchers,
+  dispatchers : Array[DispatcherComposeInterceptor],
 ) -> ComposedDispatcher {
-  ffi_svc_dispatcher_compose(@ffi.js(self), @ffi.js(dispatchers)).cast()
+  ffi_svc_dispatcher_compose(
+    self,
+    FixedArray::from_array(dispatchers.map(fn(x) { @ffi.js(x) })),
+  ).cast()
 }
 
 ///|
@@ -150,13 +149,7 @@ pub fn Dispatcher::request(
   options : RequestOptions,
   callback : DispatcherRequestCallback,
 ) -> Unit {
-  ignore(
-    ffi_svc_dispatcher_request(
-      @ffi.js(self),
-      @ffi.js(options),
-      @ffi.js(callback),
-    ),
-  )
+  ignore(ffi_svc_dispatcher_request(self, options, callback))
 }
 
 ///|
@@ -171,7 +164,7 @@ pub fn Dispatcher::pipeline(
   options : PipelineOptions,
   handler : PipelineHandler,
 ) -> Duplex {
-  ffi_svc_dispatcher_pipeline(@ffi.js(self), @ffi.js(options), @ffi.js(handler)).cast()
+  ffi_svc_dispatcher_pipeline(self, options, handler).cast()
 }
 
 ///|
@@ -187,14 +180,7 @@ pub fn Dispatcher::stream(
   factory : StreamFactory,
   callback : DispatcherStreamCallback,
 ) -> Unit {
-  ignore(
-    ffi_svc_dispatcher_stream(
-      @ffi.js(self),
-      @ffi.js(options),
-      @ffi.js(factory),
-      @ffi.js(callback),
-    ),
-  )
+  ignore(ffi_svc_dispatcher_stream(self, options, factory, callback))
 }
 
 ///|
@@ -209,13 +195,7 @@ pub fn Dispatcher::upgrade(
   options : UpgradeOptions,
   callback : DispatcherUpgradeCallback,
 ) -> Unit {
-  ignore(
-    ffi_svc_dispatcher_upgrade(
-      @ffi.js(self),
-      @ffi.js(options),
-      @ffi.js(callback),
-    ),
-  )
+  ignore(ffi_svc_dispatcher_upgrade(self, options, callback))
 }
 
 ///|
@@ -225,11 +205,8 @@ pub fn Dispatcher::upgrade(
 /// - **TS Signature**: `close(callback: () => void): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::close(
-  self : Dispatcher,
-  callback : DispatcherCloseCallback,
-) -> Unit {
-  ignore(ffi_svc_dispatcher_close(@ffi.js(self), @ffi.js(callback)))
+pub fn Dispatcher::close(self : Dispatcher, callback : () -> Unit) -> Unit {
+  ignore(ffi_svc_dispatcher_close(self, fn() { @ffi.js(callback()) }))
 }
 
 ///|
@@ -242,11 +219,9 @@ pub fn Dispatcher::close(
 pub fn Dispatcher::destroy(
   self : Dispatcher,
   err : DispatcherDestroyErr,
-  callback : DispatcherDestroyCallback,
+  callback : () -> Unit,
 ) -> Unit {
-  ignore(
-    ffi_svc_dispatcher_destroy(@ffi.js(self), @ffi.js(err), @ffi.js(callback)),
-  )
+  ignore(ffi_svc_dispatcher_destroy(self, err, fn() { @ffi.js(callback()) }))
 }
 
 ///|
@@ -261,7 +236,7 @@ pub fn Dispatcher::on(
   event_name : String,
   callback : DispatcherOnCallback,
 ) -> Dispatcher {
-  ffi_svc_dispatcher_on(@ffi.js(self), @ffi.js(event_name), @ffi.js(callback)).cast()
+  ffi_svc_dispatcher_on(self, event_name, callback).cast()
 }
 
 ///|
@@ -276,7 +251,7 @@ pub fn Dispatcher::once(
   event_name : String,
   callback : DispatcherOnceCallback,
 ) -> Dispatcher {
-  ffi_svc_dispatcher_once(@ffi.js(self), @ffi.js(event_name), @ffi.js(callback)).cast()
+  ffi_svc_dispatcher_once(self, event_name, callback).cast()
 }
 
 ///|
@@ -291,7 +266,7 @@ pub fn Dispatcher::off(
   event_name : String,
   callback : DispatcherOffCallback,
 ) -> Dispatcher {
-  ffi_svc_dispatcher_off(@ffi.js(self), @ffi.js(event_name), @ffi.js(callback)).cast()
+  ffi_svc_dispatcher_off(self, event_name, callback).cast()
 }
 
 ///|
@@ -306,11 +281,7 @@ pub fn Dispatcher::add_listener(
   event_name : String,
   callback : DispatcherAddListenerCallback,
 ) -> Dispatcher {
-  ffi_svc_dispatcher_add_listener(
-    @ffi.js(self),
-    @ffi.js(event_name),
-    @ffi.js(callback),
-  ).cast()
+  ffi_svc_dispatcher_add_listener(self, event_name, callback).cast()
 }
 
 ///|
@@ -325,11 +296,7 @@ pub fn Dispatcher::remove_listener(
   event_name : String,
   callback : DispatcherRemoveListenerCallback,
 ) -> Dispatcher {
-  ffi_svc_dispatcher_remove_listener(
-    @ffi.js(self),
-    @ffi.js(event_name),
-    @ffi.js(callback),
-  ).cast()
+  ffi_svc_dispatcher_remove_listener(self, event_name, callback).cast()
 }
 
 ///|
@@ -344,11 +311,7 @@ pub fn Dispatcher::prepend_listener(
   event_name : String,
   callback : DispatcherPrependListenerCallback,
 ) -> Dispatcher {
-  ffi_svc_dispatcher_prepend_listener(
-    @ffi.js(self),
-    @ffi.js(event_name),
-    @ffi.js(callback),
-  ).cast()
+  ffi_svc_dispatcher_prepend_listener(self, event_name, callback).cast()
 }
 
 ///|
@@ -363,11 +326,7 @@ pub fn Dispatcher::prepend_once_listener(
   event_name : String,
   callback : DispatcherPrependOnceListenerCallback,
 ) -> Dispatcher {
-  ffi_svc_dispatcher_prepend_once_listener(
-    @ffi.js(self),
-    @ffi.js(event_name),
-    @ffi.js(callback),
-  ).cast()
+  ffi_svc_dispatcher_prepend_once_listener(self, event_name, callback).cast()
 }
 
 ///|
@@ -381,7 +340,7 @@ pub fn Dispatcher::listeners(
   self : Dispatcher,
   event_name : String,
 ) -> DispatcherListenersOut {
-  ffi_svc_dispatcher_listeners(@ffi.js(self), @ffi.js(event_name)).cast()
+  ffi_svc_dispatcher_listeners(self, event_name).cast()
 }
 
 ///|
@@ -395,7 +354,7 @@ pub fn Dispatcher::raw_listeners(
   self : Dispatcher,
   event_name : String,
 ) -> DispatcherRawListenersOut {
-  ffi_svc_dispatcher_raw_listeners(@ffi.js(self), @ffi.js(event_name)).cast()
+  ffi_svc_dispatcher_raw_listeners(self, event_name).cast()
 }
 
 ///|
@@ -409,13 +368,13 @@ pub fn Dispatcher::emit(
   self : Dispatcher,
   event_name : String,
   origin : String,
-  targets : DispatcherEmitTargets,
+  targets : Array[Dispatcher],
 ) -> Bool {
   ffi_svc_dispatcher_emit(
-    @ffi.js(self),
-    @ffi.js(event_name),
-    @ffi.js(origin),
-    @ffi.js(targets),
+    self,
+    event_name,
+    origin,
+    FixedArray::from_array(targets.map(fn(x) { @ffi.js(x) })),
   ).cast()
 }
 
@@ -431,7 +390,7 @@ pub fn Dispatcher::remove_all_listeners(
   event_name? : DispatcherRemoveAllListenersEventName,
 ) -> Dispatcher {
   ffi_svc_dispatcher_remove_all_listeners(
-    @ffi.js(self),
+    self,
     match event_name {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -450,7 +409,7 @@ pub fn Dispatcher::set_max_listeners(
   self : Dispatcher,
   n : Int32,
 ) -> Dispatcher {
-  ffi_svc_dispatcher_set_max_listeners(@ffi.js(self), @ffi.js(n)).cast()
+  ffi_svc_dispatcher_set_max_listeners(self, n).cast()
 }
 
 ///|

@@ -33,7 +33,7 @@ pub fn[E, R] datagram_socket_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeDatagramSocket#fromSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeDatagramSocket.ts
 pub fn[E, R] datagram_socket_from_socket(
-  acquire : PlatformNodeEffect,
+  acquire : @Effect.Effect[@Socket.Socket, DatagramSocketError, R],
   options? : FromSocketOptions,
 ) -> @Effect.Effect[DatagramSocket, E, R] {
   @Effect.unsafe_from_js(

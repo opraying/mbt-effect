@@ -23,22 +23,7 @@ pub type CronValues
 ///|
 /// - **Extension**: Generated opaque handle for `Data`.
 #external
-pub type DataEffect
-
-///|
-/// - **Extension**: Generated opaque handle for `Data`.
-#external
-pub type DataSelf
-
-///|
-/// - **Extension**: Generated opaque handle for `Data`.
-#external
 pub type DateTimeClampOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Data`.
-#external
-pub type DateTimeF
 
 ///|
 /// - **Extension**: Generated opaque handle for `Data`.
@@ -78,17 +63,7 @@ pub type DateTimeParts
 ///|
 /// - **Extension**: Generated opaque handle for `Data`.
 #external
-pub type Iterable
-
-///|
-/// - **Extension**: Generated opaque handle for `Data`.
-#external
 pub type IterableIterator
-
-///|
-/// - **Extension**: Generated opaque handle for `Data`.
-#external
-pub type MatchOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Data`.
@@ -118,11 +93,6 @@ pub type ReleaseType
 ///|
 /// - **Extension**: Generated opaque handle for `Data`.
 #external
-pub type SemVerBuild
-
-///|
-/// - **Extension**: Generated opaque handle for `Data`.
-#external
 pub type SemVerError
 
 ///|
@@ -133,17 +103,12 @@ pub type SemVerOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Data`.
 #external
-pub type SemVerPrerelease
+pub type SemVerPrereleaseItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `Data`.
 #external
 pub type SemVerRangeOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Data`.
-#external
-pub type That
 
 ///|
 /// - **Extension**: Generated opaque handle for `Data`.

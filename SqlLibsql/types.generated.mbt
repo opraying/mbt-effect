@@ -18,7 +18,7 @@ pub type Fragment
 ///|
 /// - **Extension**: Generated opaque handle for `SqlLibsql`.
 #external
-pub type LibsqlClientAndClauses
+pub type LibsqlClientAndClausesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlLibsql`.
@@ -28,17 +28,12 @@ pub type LibsqlClientConfig
 ///|
 /// - **Extension**: Generated opaque handle for `SqlLibsql`.
 #external
-pub type LibsqlClientCsvValues
+pub type LibsqlClientCsvValuesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlLibsql`.
 #external
 pub type LibsqlClientInsertValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlLibsql`.
-#external
-pub type LibsqlClientInValue
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlLibsql`.
@@ -73,7 +68,7 @@ pub type LibsqlClientOnDialectOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlLibsql`.
 #external
-pub type LibsqlClientOrClauses
+pub type LibsqlClientOrClausesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlLibsql`.
@@ -88,17 +83,7 @@ pub type LibsqlClientReactiveMailboxKeys
 ///|
 /// - **Extension**: Generated opaque handle for `SqlLibsql`.
 #external
-pub type LibsqlClientUnsafeParams
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlLibsql`.
-#external
-pub type LibsqlClientUnsafeResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlLibsql`.
-#external
-pub type LibsqlClientUpdateOmit
+pub type LibsqlClientUpdateOmitItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlLibsql`.
@@ -113,32 +98,17 @@ pub type LibsqlClientWithoutTransformsOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlLibsql`.
 #external
-pub type LibsqlMigratorFromBabelGlobResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlLibsql`.
-#external
-pub type LibsqlMigratorFromFileSystemResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlLibsql`.
-#external
-pub type LibsqlMigratorFromGlobResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlLibsql`.
-#external
-pub type LibsqlMigratorFromRecordResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlLibsql`.
-#external
 pub type LibsqlMigratorMakeOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlLibsql`.
 #external
-pub type LibsqlMigratorMigrations
+pub type LibsqlMigratorMigrationsVal
+
+///|
+/// - **Extension**: Generated opaque handle for `SqlLibsql`.
+#external
+pub type LibsqlMigratorMigrationsValRet
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlLibsql`.
@@ -173,12 +143,7 @@ pub type RecordUpdateHelperSingle
 ///|
 /// - **Extension**: Generated opaque handle for `SqlLibsql`.
 #external
-pub type SqlLibsqlEffect
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlLibsql`.
-#external
-pub type SqlLibsqlStream
+pub type ResolvedMigration
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlLibsql`.

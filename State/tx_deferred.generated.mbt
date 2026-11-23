@@ -7,8 +7,6 @@
 ///
 /// Use to create a transactional deferred that can be completed exactly once.
 ///
-/// **Example** (Creating a transactional deferred)
-///
 /// - **Upstream**: `effect/TxDeferred.make`
 /// - **TS Signature**: `make<A, E>(): Effect<TxDeferred<A, E>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxDeferred#make
@@ -25,25 +23,16 @@ pub fn[E, R] tx_deferred_make() -> @Effect.Effect[TxDeferred, E, R] {
 ///
 /// Use to inspect a `TxDeferred` without retrying when it is not completed yet.
 ///
-/// **Example** (Polling a deferred)
-///
 /// - **Upstream**: `effect/TxDeferred.poll`
 /// - **TS Signature**: `poll<A, E>(self: TxDeferred<A, E>): Effect<Option<Result<A, E>>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxDeferred#poll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxDeferred.ts#L198
-pub fn[E, R] tx_deferred_poll(
+pub fn[E, R] TxDeferred::poll(
   self_ : TxDeferred,
-) -> @Effect.Effect[
-  Result[TxDeferredPollResultValueOk, TxDeferredPollResultValueError]?,
-  E,
-  R,
-] {
+) -> @Effect.Effect[Result[TxDeferredPollResultValueOk, E]?, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_tx_deferred_poll(@ffi.js(self_)), fn(_ev) {
-      let _ec : Result[
-        TxDeferredPollResultValueOk,
-        TxDeferredPollResultValueError,
-      ]? = {
+    @ffi.ffi_map(ffi_tx_deferred_poll(self_), fn(_ev) {
+      let _ec : Result[TxDeferredPollResultValueOk, E]? = {
         let _jo0 = _ev
         if @ffi.ffi_option_is_some(_jo0) {
           Some(
@@ -73,19 +62,17 @@ pub fn[E, R] tx_deferred_poll(
 ///
 /// Use to complete a `TxDeferred` with an already computed `Result`.
 ///
-/// **Example** (Completing with a result)
-///
 /// - **Upstream**: `effect/TxDeferred.done`
 /// - **TS Signature**: `done<A, E>(self: TxDeferred<A, E>, result: Result<A, E>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxDeferred#done
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxDeferred.ts#L227
-pub fn[E, R] tx_deferred_done(
+pub fn[A, E, R] TxDeferred::done(
   self_ : TxDeferred,
-  result : Result[TxDeferredResultOk, TxDeferredResultError],
+  result : Result[A, E],
 ) -> @Effect.Effect[Bool, E, R] {
   @Effect.unsafe_from_js(
     ffi_tx_deferred_done(
-      @ffi.js(self_),
+      self_,
       match result {
         Ok(_rv0) => @ffi.ffi_result_succeed(@ffi.js(_rv0))
         Err(_re0) => @ffi.ffi_result_fail(@ffi.js(_re0))
@@ -102,19 +89,15 @@ pub fn[E, R] tx_deferred_done(
 ///
 /// Use to complete a `TxDeferred` with a successful value.
 ///
-/// **Example** (Completing with a success value)
-///
 /// - **Upstream**: `effect/TxDeferred.succeed`
 /// - **TS Signature**: `succeed<A, E>(self: TxDeferred<A, E>, value: A): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxDeferred#succeed
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxDeferred.ts#L322
-pub fn[E, R] tx_deferred_succeed(
+pub fn[A, E, R] TxDeferred::succeed(
   self_ : TxDeferred,
-  value : TxDeferredValue,
+  value : A,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_tx_deferred_succeed(@ffi.js(self_), @ffi.js(value)),
-  )
+  @Effect.unsafe_from_js(ffi_tx_deferred_succeed(self_, @ffi.js(value)))
 }
 
 ///|
@@ -125,17 +108,15 @@ pub fn[E, R] tx_deferred_succeed(
 ///
 /// Use to complete a `TxDeferred` with a typed failure value.
 ///
-/// **Example** (Completing with a failure)
-///
 /// - **Upstream**: `effect/TxDeferred.fail`
 /// - **TS Signature**: `fail<A, E>(self: TxDeferred<A, E>, error: E): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxDeferred#fail
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxDeferred.ts#L412
-pub fn[E, R] tx_deferred_fail(
+pub fn[E, R] TxDeferred::fail(
   self_ : TxDeferred,
-  error : TxDeferredError,
+  error : E,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_deferred_fail(@ffi.js(self_), @ffi.js(error)))
+  @Effect.unsafe_from_js(ffi_tx_deferred_fail(self_, @ffi.js(error)))
 }
 
 ///|
@@ -145,14 +126,12 @@ pub fn[E, R] tx_deferred_fail(
 ///
 /// Use to narrow an unknown value before treating it as a transactional deferred.
 ///
-/// **Example** (Checking transactional deferreds)
-///
 /// - **Upstream**: `effect/TxDeferred.isTxDeferred`
 /// - **TS Signature**: `isTxDeferred(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxDeferred#isTxDeferred
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxDeferred.ts#L500
 pub fn tx_deferred_is_tx_deferred(u : TxDeferredU) -> Bool {
-  ffi_tx_deferred_is_tx_deferred(@ffi.js(u)).cast()
+  ffi_tx_deferred_is_tx_deferred(u)
 }
 
 ///|
@@ -162,8 +141,8 @@ pub fn tx_deferred_is_tx_deferred(u : TxDeferredU) -> Bool {
 /// - **TS Signature**: `await<A, E>(self: TxDeferred<A, E>): Effect<A, E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxDeferred#await
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxDeferred.ts
-pub fn[E, R] tx_deferred_await_(
+pub fn[E, R] TxDeferred::await_(
   self_ : TxDeferred,
 ) -> @Effect.Effect[TxDeferredAwaitResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_deferred_await_(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_deferred_await_(self_))
 }

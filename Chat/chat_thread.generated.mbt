@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatThread#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatThread.ts#L54
 pub fn thread_make(platform : String, id : String) -> ChatThreadMakeOut {
-  ffi_thread_make(@ffi.js(platform), @ffi.js(id)).cast()
+  ffi_thread_make(platform, id)
 }
 
 ///|
@@ -18,8 +18,11 @@ pub fn thread_make(platform : String, id : String) -> ChatThreadMakeOut {
 /// - **TS Signature**: `equals(self: { readonly platform: string; readonly id: string; }, that: { readonly platform: string; readonly id: string; }): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatThread#equals
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatThread.ts#L63
-pub fn thread_equals(self_ : ChatThreadSelf, that : ChatThreadThat) -> Bool {
-  ffi_thread_equals(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn ChatThreadSelf::equals(
+  self_ : ChatThreadSelf,
+  that : ChatThreadThat,
+) -> Bool {
+  ffi_chat_thread_self_equals(self_, that)
 }
 
 ///|
@@ -38,7 +41,7 @@ pub fn thread_equals(self_ : ChatThreadSelf, that : ChatThreadThat) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatThread#toString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatThread.ts#L83
 pub fn thread_to_string(thread : ChatThreadThread) -> String {
-  ffi_thread_to_string(@ffi.js(thread)).cast()
+  ffi_thread_to_string(thread)
 }
 
 ///|
@@ -54,7 +57,7 @@ pub fn thread_to_string(thread : ChatThreadThread) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatThread#fromString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatThread.ts#L99
 pub fn thread_from_string(value : String) -> ChatThreadFromStringOutValue? {
-  let _jo0 = ffi_thread_from_string(@ffi.js(value))
+  let _jo0 = ffi_thread_from_string(value)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {

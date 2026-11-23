@@ -57,9 +57,7 @@ pub fn[E, R] WorkerPlatform::spawn(
   self : WorkerPlatform,
   id : Int32,
 ) -> @Effect.Effect[Worker, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_worker_platform_spawn(@ffi.js(self), @ffi.js(id)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_worker_platform_spawn(self, id))
 }
 
 ///|
@@ -77,7 +75,7 @@ pub fn worker_make_unsafe(options? : WorkerOptions) -> Worker {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -132,7 +130,7 @@ pub fn[E, R : HasSpawner] spawner() -> @Effect.Effect[Spawner, E, R] {
 pub fn[E, RIn] worker_layer_spawner(
   spawner : SpawnerFn,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(ffi_worker_layer_spawner(@ffi.js(spawner)))
+  @Effect.unsafe_layer_from_js(ffi_worker_layer_spawner(spawner))
 }
 
 ///|
@@ -145,5 +143,5 @@ pub fn[E, RIn] worker_layer_spawner(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workers/Worker#makePlatform
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workers/Worker.ts#L155
 pub fn worker_make_platform() -> WorkerMakePlatformOut {
-  ffi_worker_make_platform().cast()
+  ffi_worker_make_platform()
 }

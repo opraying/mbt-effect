@@ -51,7 +51,7 @@ pub fn[E, R : HasIdentifier] identifier() -> @Effect.Effect[Identifier, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::to_string(self : Identifier) -> String {
-  ffi_svc_identifier_to_string(@ffi.js(self)).cast()
+  ffi_svc_identifier_to_string(self).cast()
 }
 
 ///|
@@ -62,7 +62,7 @@ pub fn Identifier::to_string(self : Identifier) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::char_at(self : Identifier, pos : Int32) -> String {
-  ffi_svc_identifier_char_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_identifier_char_at(self, pos).cast()
 }
 
 ///|
@@ -73,7 +73,7 @@ pub fn Identifier::char_at(self : Identifier, pos : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::char_code_at(self : Identifier, index : Int32) -> Double {
-  ffi_svc_identifier_char_code_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_identifier_char_code_at(self, index).cast()
 }
 
 ///|
@@ -89,8 +89,8 @@ pub fn Identifier::index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_identifier_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -111,8 +111,8 @@ pub fn Identifier::last_index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_identifier_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -128,7 +128,7 @@ pub fn Identifier::last_index_of(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::locale_compare(self : Identifier, that : String) -> Double {
-  ffi_svc_identifier_locale_compare(@ffi.js(self), @ffi.js(that)).cast()
+  ffi_svc_identifier_locale_compare(self, that).cast()
 }
 
 ///|
@@ -142,7 +142,7 @@ pub fn Identifier::match_(
   self : Identifier,
   regexp : IdentifierMatchRegexp,
 ) -> IdentifierMatchOut {
-  ffi_svc_identifier_match_(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_identifier_match_(self, regexp).cast()
 }
 
 ///|
@@ -157,11 +157,7 @@ pub fn Identifier::replace(
   search_value : IdentifierReplaceSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_identifier_replace(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_identifier_replace(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -175,7 +171,7 @@ pub fn Identifier::search(
   self : Identifier,
   regexp : IdentifierSearchRegexp,
 ) -> Double {
-  ffi_svc_identifier_search(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_identifier_search(self, regexp).cast()
 }
 
 ///|
@@ -191,7 +187,7 @@ pub fn Identifier::slice(
   end? : Int32,
 ) -> String {
   ffi_svc_identifier_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -214,10 +210,10 @@ pub fn Identifier::split(
   self : Identifier,
   separator : IdentifierSplitSeparator,
   limit? : Int32,
-) -> IdentifierSplitOut {
+) -> Array[String] {
   ffi_svc_identifier_split(
-    @ffi.js(self),
-    @ffi.js(separator),
+    self,
+    separator,
     match limit {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -238,8 +234,8 @@ pub fn Identifier::substring(
   end? : Int32,
 ) -> String {
   ffi_svc_identifier_substring(
-    @ffi.js(self),
-    @ffi.js(start),
+    self,
+    start,
     match end {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -255,7 +251,7 @@ pub fn Identifier::substring(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::to_lower_case(self : Identifier) -> String {
-  ffi_svc_identifier_to_lower_case(@ffi.js(self)).cast()
+  ffi_svc_identifier_to_lower_case(self).cast()
 }
 
 ///|
@@ -270,7 +266,7 @@ pub fn Identifier::to_locale_lower_case(
   locales? : IdentifierToLocaleLowerCaseLocales,
 ) -> String {
   ffi_svc_identifier_to_locale_lower_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -286,7 +282,7 @@ pub fn Identifier::to_locale_lower_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::to_upper_case(self : Identifier) -> String {
-  ffi_svc_identifier_to_upper_case(@ffi.js(self)).cast()
+  ffi_svc_identifier_to_upper_case(self).cast()
 }
 
 ///|
@@ -301,7 +297,7 @@ pub fn Identifier::to_locale_upper_case(
   locales? : IdentifierToLocaleUpperCaseLocales,
 ) -> String {
   ffi_svc_identifier_to_locale_upper_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -317,7 +313,7 @@ pub fn Identifier::to_locale_upper_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::trim(self : Identifier) -> String {
-  ffi_svc_identifier_trim(@ffi.js(self)).cast()
+  ffi_svc_identifier_trim(self).cast()
 }
 
 ///|
@@ -333,8 +329,8 @@ pub fn Identifier::substr(
   length? : Int32,
 ) -> String {
   ffi_svc_identifier_substr(
-    @ffi.js(self),
-    @ffi.js(from),
+    self,
+    from,
     match length {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -350,7 +346,7 @@ pub fn Identifier::substr(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::value_of(self : Identifier) -> String {
-  ffi_svc_identifier_value_of(@ffi.js(self)).cast()
+  ffi_svc_identifier_value_of(self).cast()
 }
 
 ///|
@@ -361,7 +357,7 @@ pub fn Identifier::value_of(self : Identifier) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::code_point_at(self : Identifier, pos : Int32) -> Double {
-  ffi_svc_identifier_code_point_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_identifier_code_point_at(self, pos).cast()
 }
 
 ///|
@@ -377,8 +373,8 @@ pub fn Identifier::includes(
   position? : Int32,
 ) -> Bool {
   ffi_svc_identifier_includes(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -399,8 +395,8 @@ pub fn Identifier::ends_with(
   end_position? : Int32,
 ) -> Bool {
   ffi_svc_identifier_ends_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match end_position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -416,7 +412,7 @@ pub fn Identifier::ends_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::normalize(self : Identifier, form : String) -> String {
-  ffi_svc_identifier_normalize(@ffi.js(self), @ffi.js(form)).cast()
+  ffi_svc_identifier_normalize(self, form).cast()
 }
 
 ///|
@@ -427,7 +423,7 @@ pub fn Identifier::normalize(self : Identifier, form : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::repeat(self : Identifier, count : Int32) -> String {
-  ffi_svc_identifier_repeat(@ffi.js(self), @ffi.js(count)).cast()
+  ffi_svc_identifier_repeat(self, count).cast()
 }
 
 ///|
@@ -443,8 +439,8 @@ pub fn Identifier::starts_with(
   position? : Int32,
 ) -> Bool {
   ffi_svc_identifier_starts_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -460,7 +456,7 @@ pub fn Identifier::starts_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::anchor(self : Identifier, name : String) -> String {
-  ffi_svc_identifier_anchor(@ffi.js(self), @ffi.js(name)).cast()
+  ffi_svc_identifier_anchor(self, name).cast()
 }
 
 ///|
@@ -471,7 +467,7 @@ pub fn Identifier::anchor(self : Identifier, name : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::big(self : Identifier) -> String {
-  ffi_svc_identifier_big(@ffi.js(self)).cast()
+  ffi_svc_identifier_big(self).cast()
 }
 
 ///|
@@ -482,7 +478,7 @@ pub fn Identifier::big(self : Identifier) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::blink(self : Identifier) -> String {
-  ffi_svc_identifier_blink(@ffi.js(self)).cast()
+  ffi_svc_identifier_blink(self).cast()
 }
 
 ///|
@@ -493,7 +489,7 @@ pub fn Identifier::blink(self : Identifier) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::bold(self : Identifier) -> String {
-  ffi_svc_identifier_bold(@ffi.js(self)).cast()
+  ffi_svc_identifier_bold(self).cast()
 }
 
 ///|
@@ -504,7 +500,7 @@ pub fn Identifier::bold(self : Identifier) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::fixed(self : Identifier) -> String {
-  ffi_svc_identifier_fixed(@ffi.js(self)).cast()
+  ffi_svc_identifier_fixed(self).cast()
 }
 
 ///|
@@ -515,7 +511,7 @@ pub fn Identifier::fixed(self : Identifier) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::fontcolor(self : Identifier, color : String) -> String {
-  ffi_svc_identifier_fontcolor(@ffi.js(self), @ffi.js(color)).cast()
+  ffi_svc_identifier_fontcolor(self, color).cast()
 }
 
 ///|
@@ -526,7 +522,7 @@ pub fn Identifier::fontcolor(self : Identifier, color : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::fontsize(self : Identifier, size : Int32) -> String {
-  ffi_svc_identifier_fontsize(@ffi.js(self), @ffi.js(size)).cast()
+  ffi_svc_identifier_fontsize(self, size).cast()
 }
 
 ///|
@@ -537,7 +533,7 @@ pub fn Identifier::fontsize(self : Identifier, size : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::italics(self : Identifier) -> String {
-  ffi_svc_identifier_italics(@ffi.js(self)).cast()
+  ffi_svc_identifier_italics(self).cast()
 }
 
 ///|
@@ -548,7 +544,7 @@ pub fn Identifier::italics(self : Identifier) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::link(self : Identifier, url : String) -> String {
-  ffi_svc_identifier_link(@ffi.js(self), @ffi.js(url)).cast()
+  ffi_svc_identifier_link(self, url).cast()
 }
 
 ///|
@@ -559,7 +555,7 @@ pub fn Identifier::link(self : Identifier, url : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::small(self : Identifier) -> String {
-  ffi_svc_identifier_small(@ffi.js(self)).cast()
+  ffi_svc_identifier_small(self).cast()
 }
 
 ///|
@@ -570,7 +566,7 @@ pub fn Identifier::small(self : Identifier) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::strike(self : Identifier) -> String {
-  ffi_svc_identifier_strike(@ffi.js(self)).cast()
+  ffi_svc_identifier_strike(self).cast()
 }
 
 ///|
@@ -581,7 +577,7 @@ pub fn Identifier::strike(self : Identifier) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::sub(self : Identifier) -> String {
-  ffi_svc_identifier_sub(@ffi.js(self)).cast()
+  ffi_svc_identifier_sub(self).cast()
 }
 
 ///|
@@ -592,7 +588,7 @@ pub fn Identifier::sub(self : Identifier) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::sup(self : Identifier) -> String {
-  ffi_svc_identifier_sup(@ffi.js(self)).cast()
+  ffi_svc_identifier_sup(self).cast()
 }
 
 ///|
@@ -605,7 +601,7 @@ pub fn Identifier::sup(self : Identifier) -> String {
 pub fn Identifier::iterator_281474976710661(
   self : Identifier,
 ) -> StringIterator {
-  ffi_svc_identifier_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_identifier_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -621,8 +617,8 @@ pub fn Identifier::pad_start(
   pad_string? : String,
 ) -> String {
   ffi_svc_identifier_pad_start(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -643,8 +639,8 @@ pub fn Identifier::pad_end(
   pad_string? : String,
 ) -> String {
   ffi_svc_identifier_pad_end(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -660,7 +656,7 @@ pub fn Identifier::pad_end(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::trim_end(self : Identifier) -> String {
-  ffi_svc_identifier_trim_end(@ffi.js(self)).cast()
+  ffi_svc_identifier_trim_end(self).cast()
 }
 
 ///|
@@ -671,7 +667,7 @@ pub fn Identifier::trim_end(self : Identifier) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::trim_start(self : Identifier) -> String {
-  ffi_svc_identifier_trim_start(@ffi.js(self)).cast()
+  ffi_svc_identifier_trim_start(self).cast()
 }
 
 ///|
@@ -682,7 +678,7 @@ pub fn Identifier::trim_start(self : Identifier) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::trim_left(self : Identifier) -> String {
-  ffi_svc_identifier_trim_left(@ffi.js(self)).cast()
+  ffi_svc_identifier_trim_left(self).cast()
 }
 
 ///|
@@ -693,7 +689,7 @@ pub fn Identifier::trim_left(self : Identifier) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::trim_right(self : Identifier) -> String {
-  ffi_svc_identifier_trim_right(@ffi.js(self)).cast()
+  ffi_svc_identifier_trim_right(self).cast()
 }
 
 ///|
@@ -707,7 +703,7 @@ pub fn Identifier::match_all(
   self : Identifier,
   regexp : RegExp,
 ) -> RegExpStringIterator {
-  ffi_svc_identifier_match_all(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_identifier_match_all(self, regexp).cast()
 }
 
 ///|
@@ -722,11 +718,7 @@ pub fn Identifier::replace_all(
   search_value : IdentifierReplaceAllSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_identifier_replace_all(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_identifier_replace_all(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -737,7 +729,7 @@ pub fn Identifier::replace_all(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::at(self : Identifier, index : Int32) -> String? {
-  ffi_svc_identifier_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_identifier_at(self, index).cast()
 }
 
 ///|
@@ -748,7 +740,7 @@ pub fn Identifier::at(self : Identifier, index : Int32) -> String? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::is_well_formed(self : Identifier) -> Bool {
-  ffi_svc_identifier_is_well_formed(@ffi.js(self)).cast()
+  ffi_svc_identifier_is_well_formed(self).cast()
 }
 
 ///|
@@ -759,7 +751,7 @@ pub fn Identifier::is_well_formed(self : Identifier) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Identifier
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L42
 pub fn Identifier::to_well_formed(self : Identifier) -> String {
-  ffi_svc_identifier_to_well_formed(@ffi.js(self)).cast()
+  ffi_svc_identifier_to_well_formed(self).cast()
 }
 
 ///|
@@ -811,7 +803,7 @@ pub fn[E, R : HasTitle] title() -> @Effect.Effect[Title, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::to_string(self : Title) -> String {
-  ffi_svc_title_to_string(@ffi.js(self)).cast()
+  ffi_svc_title_to_string(self).cast()
 }
 
 ///|
@@ -822,7 +814,7 @@ pub fn Title::to_string(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::char_at(self : Title, pos : Int32) -> String {
-  ffi_svc_title_char_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_title_char_at(self, pos).cast()
 }
 
 ///|
@@ -833,7 +825,7 @@ pub fn Title::char_at(self : Title, pos : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::char_code_at(self : Title, index : Int32) -> Double {
-  ffi_svc_title_char_code_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_title_char_code_at(self, index).cast()
 }
 
 ///|
@@ -849,8 +841,8 @@ pub fn Title::index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_title_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -871,8 +863,8 @@ pub fn Title::last_index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_title_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -888,7 +880,7 @@ pub fn Title::last_index_of(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::locale_compare(self : Title, that : String) -> Double {
-  ffi_svc_title_locale_compare(@ffi.js(self), @ffi.js(that)).cast()
+  ffi_svc_title_locale_compare(self, that).cast()
 }
 
 ///|
@@ -899,7 +891,7 @@ pub fn Title::locale_compare(self : Title, that : String) -> Double {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::match_(self : Title, regexp : TitleMatchRegexp) -> TitleMatchOut {
-  ffi_svc_title_match_(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_title_match_(self, regexp).cast()
 }
 
 ///|
@@ -914,11 +906,7 @@ pub fn Title::replace(
   search_value : TitleReplaceSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_title_replace(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_title_replace(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -929,7 +917,7 @@ pub fn Title::replace(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::search(self : Title, regexp : TitleSearchRegexp) -> Double {
-  ffi_svc_title_search(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_title_search(self, regexp).cast()
 }
 
 ///|
@@ -941,7 +929,7 @@ pub fn Title::search(self : Title, regexp : TitleSearchRegexp) -> Double {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::slice(self : Title, start? : Int32, end? : Int32) -> String {
   ffi_svc_title_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -964,10 +952,10 @@ pub fn Title::split(
   self : Title,
   separator : TitleSplitSeparator,
   limit? : Int32,
-) -> TitleSplitOut {
+) -> Array[String] {
   ffi_svc_title_split(
-    @ffi.js(self),
-    @ffi.js(separator),
+    self,
+    separator,
     match limit {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -984,8 +972,8 @@ pub fn Title::split(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::substring(self : Title, start : Int32, end? : Int32) -> String {
   ffi_svc_title_substring(
-    @ffi.js(self),
-    @ffi.js(start),
+    self,
+    start,
     match end {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1001,7 +989,7 @@ pub fn Title::substring(self : Title, start : Int32, end? : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::to_lower_case(self : Title) -> String {
-  ffi_svc_title_to_lower_case(@ffi.js(self)).cast()
+  ffi_svc_title_to_lower_case(self).cast()
 }
 
 ///|
@@ -1016,7 +1004,7 @@ pub fn Title::to_locale_lower_case(
   locales? : TitleToLocaleLowerCaseLocales,
 ) -> String {
   ffi_svc_title_to_locale_lower_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1032,7 +1020,7 @@ pub fn Title::to_locale_lower_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::to_upper_case(self : Title) -> String {
-  ffi_svc_title_to_upper_case(@ffi.js(self)).cast()
+  ffi_svc_title_to_upper_case(self).cast()
 }
 
 ///|
@@ -1047,7 +1035,7 @@ pub fn Title::to_locale_upper_case(
   locales? : TitleToLocaleUpperCaseLocales,
 ) -> String {
   ffi_svc_title_to_locale_upper_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1063,7 +1051,7 @@ pub fn Title::to_locale_upper_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::trim(self : Title) -> String {
-  ffi_svc_title_trim(@ffi.js(self)).cast()
+  ffi_svc_title_trim(self).cast()
 }
 
 ///|
@@ -1075,8 +1063,8 @@ pub fn Title::trim(self : Title) -> String {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::substr(self : Title, from : Int32, length? : Int32) -> String {
   ffi_svc_title_substr(
-    @ffi.js(self),
-    @ffi.js(from),
+    self,
+    from,
     match length {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1092,7 +1080,7 @@ pub fn Title::substr(self : Title, from : Int32, length? : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::value_of(self : Title) -> String {
-  ffi_svc_title_value_of(@ffi.js(self)).cast()
+  ffi_svc_title_value_of(self).cast()
 }
 
 ///|
@@ -1103,7 +1091,7 @@ pub fn Title::value_of(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::code_point_at(self : Title, pos : Int32) -> Double {
-  ffi_svc_title_code_point_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_title_code_point_at(self, pos).cast()
 }
 
 ///|
@@ -1119,8 +1107,8 @@ pub fn Title::includes(
   position? : Int32,
 ) -> Bool {
   ffi_svc_title_includes(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1141,8 +1129,8 @@ pub fn Title::ends_with(
   end_position? : Int32,
 ) -> Bool {
   ffi_svc_title_ends_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match end_position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1158,7 +1146,7 @@ pub fn Title::ends_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::normalize(self : Title, form : String) -> String {
-  ffi_svc_title_normalize(@ffi.js(self), @ffi.js(form)).cast()
+  ffi_svc_title_normalize(self, form).cast()
 }
 
 ///|
@@ -1169,7 +1157,7 @@ pub fn Title::normalize(self : Title, form : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::repeat(self : Title, count : Int32) -> String {
-  ffi_svc_title_repeat(@ffi.js(self), @ffi.js(count)).cast()
+  ffi_svc_title_repeat(self, count).cast()
 }
 
 ///|
@@ -1185,8 +1173,8 @@ pub fn Title::starts_with(
   position? : Int32,
 ) -> Bool {
   ffi_svc_title_starts_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1202,7 +1190,7 @@ pub fn Title::starts_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::anchor(self : Title, name : String) -> String {
-  ffi_svc_title_anchor(@ffi.js(self), @ffi.js(name)).cast()
+  ffi_svc_title_anchor(self, name).cast()
 }
 
 ///|
@@ -1213,7 +1201,7 @@ pub fn Title::anchor(self : Title, name : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::big(self : Title) -> String {
-  ffi_svc_title_big(@ffi.js(self)).cast()
+  ffi_svc_title_big(self).cast()
 }
 
 ///|
@@ -1224,7 +1212,7 @@ pub fn Title::big(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::blink(self : Title) -> String {
-  ffi_svc_title_blink(@ffi.js(self)).cast()
+  ffi_svc_title_blink(self).cast()
 }
 
 ///|
@@ -1235,7 +1223,7 @@ pub fn Title::blink(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::bold(self : Title) -> String {
-  ffi_svc_title_bold(@ffi.js(self)).cast()
+  ffi_svc_title_bold(self).cast()
 }
 
 ///|
@@ -1246,7 +1234,7 @@ pub fn Title::bold(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::fixed(self : Title) -> String {
-  ffi_svc_title_fixed(@ffi.js(self)).cast()
+  ffi_svc_title_fixed(self).cast()
 }
 
 ///|
@@ -1257,7 +1245,7 @@ pub fn Title::fixed(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::fontcolor(self : Title, color : String) -> String {
-  ffi_svc_title_fontcolor(@ffi.js(self), @ffi.js(color)).cast()
+  ffi_svc_title_fontcolor(self, color).cast()
 }
 
 ///|
@@ -1268,7 +1256,7 @@ pub fn Title::fontcolor(self : Title, color : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::fontsize(self : Title, size : Int32) -> String {
-  ffi_svc_title_fontsize(@ffi.js(self), @ffi.js(size)).cast()
+  ffi_svc_title_fontsize(self, size).cast()
 }
 
 ///|
@@ -1279,7 +1267,7 @@ pub fn Title::fontsize(self : Title, size : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::italics(self : Title) -> String {
-  ffi_svc_title_italics(@ffi.js(self)).cast()
+  ffi_svc_title_italics(self).cast()
 }
 
 ///|
@@ -1290,7 +1278,7 @@ pub fn Title::italics(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::link(self : Title, url : String) -> String {
-  ffi_svc_title_link(@ffi.js(self), @ffi.js(url)).cast()
+  ffi_svc_title_link(self, url).cast()
 }
 
 ///|
@@ -1301,7 +1289,7 @@ pub fn Title::link(self : Title, url : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::small(self : Title) -> String {
-  ffi_svc_title_small(@ffi.js(self)).cast()
+  ffi_svc_title_small(self).cast()
 }
 
 ///|
@@ -1312,7 +1300,7 @@ pub fn Title::small(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::strike(self : Title) -> String {
-  ffi_svc_title_strike(@ffi.js(self)).cast()
+  ffi_svc_title_strike(self).cast()
 }
 
 ///|
@@ -1323,7 +1311,7 @@ pub fn Title::strike(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::sub(self : Title) -> String {
-  ffi_svc_title_sub(@ffi.js(self)).cast()
+  ffi_svc_title_sub(self).cast()
 }
 
 ///|
@@ -1334,7 +1322,7 @@ pub fn Title::sub(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::sup(self : Title) -> String {
-  ffi_svc_title_sup(@ffi.js(self)).cast()
+  ffi_svc_title_sup(self).cast()
 }
 
 ///|
@@ -1345,7 +1333,7 @@ pub fn Title::sup(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::iterator_281474976710661(self : Title) -> StringIterator {
-  ffi_svc_title_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_title_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -1361,8 +1349,8 @@ pub fn Title::pad_start(
   pad_string? : String,
 ) -> String {
   ffi_svc_title_pad_start(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1383,8 +1371,8 @@ pub fn Title::pad_end(
   pad_string? : String,
 ) -> String {
   ffi_svc_title_pad_end(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1400,7 +1388,7 @@ pub fn Title::pad_end(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::trim_end(self : Title) -> String {
-  ffi_svc_title_trim_end(@ffi.js(self)).cast()
+  ffi_svc_title_trim_end(self).cast()
 }
 
 ///|
@@ -1411,7 +1399,7 @@ pub fn Title::trim_end(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::trim_start(self : Title) -> String {
-  ffi_svc_title_trim_start(@ffi.js(self)).cast()
+  ffi_svc_title_trim_start(self).cast()
 }
 
 ///|
@@ -1422,7 +1410,7 @@ pub fn Title::trim_start(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::trim_left(self : Title) -> String {
-  ffi_svc_title_trim_left(@ffi.js(self)).cast()
+  ffi_svc_title_trim_left(self).cast()
 }
 
 ///|
@@ -1433,7 +1421,7 @@ pub fn Title::trim_left(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::trim_right(self : Title) -> String {
-  ffi_svc_title_trim_right(@ffi.js(self)).cast()
+  ffi_svc_title_trim_right(self).cast()
 }
 
 ///|
@@ -1444,7 +1432,7 @@ pub fn Title::trim_right(self : Title) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::match_all(self : Title, regexp : RegExp) -> RegExpStringIterator {
-  ffi_svc_title_match_all(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_title_match_all(self, regexp).cast()
 }
 
 ///|
@@ -1459,11 +1447,7 @@ pub fn Title::replace_all(
   search_value : TitleReplaceAllSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_title_replace_all(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_title_replace_all(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -1474,7 +1458,7 @@ pub fn Title::replace_all(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::at(self : Title, index : Int32) -> String? {
-  ffi_svc_title_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_title_at(self, index).cast()
 }
 
 ///|
@@ -1485,7 +1469,7 @@ pub fn Title::at(self : Title, index : Int32) -> String? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::is_well_formed(self : Title) -> Bool {
-  ffi_svc_title_is_well_formed(@ffi.js(self)).cast()
+  ffi_svc_title_is_well_formed(self).cast()
 }
 
 ///|
@@ -1496,7 +1480,7 @@ pub fn Title::is_well_formed(self : Title) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Title
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L51
 pub fn Title::to_well_formed(self : Title) -> String {
-  ffi_svc_title_to_well_formed(@ffi.js(self)).cast()
+  ffi_svc_title_to_well_formed(self).cast()
 }
 
 ///|
@@ -1548,7 +1532,7 @@ pub fn[E, R : HasVersion] version() -> @Effect.Effect[Version, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::to_string(self : Version) -> String {
-  ffi_svc_version_to_string(@ffi.js(self)).cast()
+  ffi_svc_version_to_string(self).cast()
 }
 
 ///|
@@ -1559,7 +1543,7 @@ pub fn Version::to_string(self : Version) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::char_at(self : Version, pos : Int32) -> String {
-  ffi_svc_version_char_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_version_char_at(self, pos).cast()
 }
 
 ///|
@@ -1570,7 +1554,7 @@ pub fn Version::char_at(self : Version, pos : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::char_code_at(self : Version, index : Int32) -> Double {
-  ffi_svc_version_char_code_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_version_char_code_at(self, index).cast()
 }
 
 ///|
@@ -1586,8 +1570,8 @@ pub fn Version::index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_version_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1608,8 +1592,8 @@ pub fn Version::last_index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_version_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1625,7 +1609,7 @@ pub fn Version::last_index_of(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::locale_compare(self : Version, that : String) -> Double {
-  ffi_svc_version_locale_compare(@ffi.js(self), @ffi.js(that)).cast()
+  ffi_svc_version_locale_compare(self, that).cast()
 }
 
 ///|
@@ -1639,7 +1623,7 @@ pub fn Version::match_(
   self : Version,
   regexp : VersionMatchRegexp,
 ) -> VersionMatchOut {
-  ffi_svc_version_match_(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_version_match_(self, regexp).cast()
 }
 
 ///|
@@ -1654,11 +1638,7 @@ pub fn Version::replace(
   search_value : VersionReplaceSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_version_replace(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_version_replace(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -1669,7 +1649,7 @@ pub fn Version::replace(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::search(self : Version, regexp : VersionSearchRegexp) -> Double {
-  ffi_svc_version_search(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_version_search(self, regexp).cast()
 }
 
 ///|
@@ -1681,7 +1661,7 @@ pub fn Version::search(self : Version, regexp : VersionSearchRegexp) -> Double {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::slice(self : Version, start? : Int32, end? : Int32) -> String {
   ffi_svc_version_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1704,10 +1684,10 @@ pub fn Version::split(
   self : Version,
   separator : VersionSplitSeparator,
   limit? : Int32,
-) -> VersionSplitOut {
+) -> Array[String] {
   ffi_svc_version_split(
-    @ffi.js(self),
-    @ffi.js(separator),
+    self,
+    separator,
     match limit {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1728,8 +1708,8 @@ pub fn Version::substring(
   end? : Int32,
 ) -> String {
   ffi_svc_version_substring(
-    @ffi.js(self),
-    @ffi.js(start),
+    self,
+    start,
     match end {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1745,7 +1725,7 @@ pub fn Version::substring(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::to_lower_case(self : Version) -> String {
-  ffi_svc_version_to_lower_case(@ffi.js(self)).cast()
+  ffi_svc_version_to_lower_case(self).cast()
 }
 
 ///|
@@ -1760,7 +1740,7 @@ pub fn Version::to_locale_lower_case(
   locales? : VersionToLocaleLowerCaseLocales,
 ) -> String {
   ffi_svc_version_to_locale_lower_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1776,7 +1756,7 @@ pub fn Version::to_locale_lower_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::to_upper_case(self : Version) -> String {
-  ffi_svc_version_to_upper_case(@ffi.js(self)).cast()
+  ffi_svc_version_to_upper_case(self).cast()
 }
 
 ///|
@@ -1791,7 +1771,7 @@ pub fn Version::to_locale_upper_case(
   locales? : VersionToLocaleUpperCaseLocales,
 ) -> String {
   ffi_svc_version_to_locale_upper_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1807,7 +1787,7 @@ pub fn Version::to_locale_upper_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::trim(self : Version) -> String {
-  ffi_svc_version_trim(@ffi.js(self)).cast()
+  ffi_svc_version_trim(self).cast()
 }
 
 ///|
@@ -1819,8 +1799,8 @@ pub fn Version::trim(self : Version) -> String {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::substr(self : Version, from : Int32, length? : Int32) -> String {
   ffi_svc_version_substr(
-    @ffi.js(self),
-    @ffi.js(from),
+    self,
+    from,
     match length {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1836,7 +1816,7 @@ pub fn Version::substr(self : Version, from : Int32, length? : Int32) -> String 
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::value_of(self : Version) -> String {
-  ffi_svc_version_value_of(@ffi.js(self)).cast()
+  ffi_svc_version_value_of(self).cast()
 }
 
 ///|
@@ -1847,7 +1827,7 @@ pub fn Version::value_of(self : Version) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::code_point_at(self : Version, pos : Int32) -> Double {
-  ffi_svc_version_code_point_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_version_code_point_at(self, pos).cast()
 }
 
 ///|
@@ -1863,8 +1843,8 @@ pub fn Version::includes(
   position? : Int32,
 ) -> Bool {
   ffi_svc_version_includes(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1885,8 +1865,8 @@ pub fn Version::ends_with(
   end_position? : Int32,
 ) -> Bool {
   ffi_svc_version_ends_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match end_position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1902,7 +1882,7 @@ pub fn Version::ends_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::normalize(self : Version, form : String) -> String {
-  ffi_svc_version_normalize(@ffi.js(self), @ffi.js(form)).cast()
+  ffi_svc_version_normalize(self, form).cast()
 }
 
 ///|
@@ -1913,7 +1893,7 @@ pub fn Version::normalize(self : Version, form : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::repeat(self : Version, count : Int32) -> String {
-  ffi_svc_version_repeat(@ffi.js(self), @ffi.js(count)).cast()
+  ffi_svc_version_repeat(self, count).cast()
 }
 
 ///|
@@ -1929,8 +1909,8 @@ pub fn Version::starts_with(
   position? : Int32,
 ) -> Bool {
   ffi_svc_version_starts_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1946,7 +1926,7 @@ pub fn Version::starts_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::anchor(self : Version, name : String) -> String {
-  ffi_svc_version_anchor(@ffi.js(self), @ffi.js(name)).cast()
+  ffi_svc_version_anchor(self, name).cast()
 }
 
 ///|
@@ -1957,7 +1937,7 @@ pub fn Version::anchor(self : Version, name : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::big(self : Version) -> String {
-  ffi_svc_version_big(@ffi.js(self)).cast()
+  ffi_svc_version_big(self).cast()
 }
 
 ///|
@@ -1968,7 +1948,7 @@ pub fn Version::big(self : Version) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::blink(self : Version) -> String {
-  ffi_svc_version_blink(@ffi.js(self)).cast()
+  ffi_svc_version_blink(self).cast()
 }
 
 ///|
@@ -1979,7 +1959,7 @@ pub fn Version::blink(self : Version) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::bold(self : Version) -> String {
-  ffi_svc_version_bold(@ffi.js(self)).cast()
+  ffi_svc_version_bold(self).cast()
 }
 
 ///|
@@ -1990,7 +1970,7 @@ pub fn Version::bold(self : Version) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::fixed(self : Version) -> String {
-  ffi_svc_version_fixed(@ffi.js(self)).cast()
+  ffi_svc_version_fixed(self).cast()
 }
 
 ///|
@@ -2001,7 +1981,7 @@ pub fn Version::fixed(self : Version) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::fontcolor(self : Version, color : String) -> String {
-  ffi_svc_version_fontcolor(@ffi.js(self), @ffi.js(color)).cast()
+  ffi_svc_version_fontcolor(self, color).cast()
 }
 
 ///|
@@ -2012,7 +1992,7 @@ pub fn Version::fontcolor(self : Version, color : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::fontsize(self : Version, size : Int32) -> String {
-  ffi_svc_version_fontsize(@ffi.js(self), @ffi.js(size)).cast()
+  ffi_svc_version_fontsize(self, size).cast()
 }
 
 ///|
@@ -2023,7 +2003,7 @@ pub fn Version::fontsize(self : Version, size : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::italics(self : Version) -> String {
-  ffi_svc_version_italics(@ffi.js(self)).cast()
+  ffi_svc_version_italics(self).cast()
 }
 
 ///|
@@ -2034,7 +2014,7 @@ pub fn Version::italics(self : Version) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::link(self : Version, url : String) -> String {
-  ffi_svc_version_link(@ffi.js(self), @ffi.js(url)).cast()
+  ffi_svc_version_link(self, url).cast()
 }
 
 ///|
@@ -2045,7 +2025,7 @@ pub fn Version::link(self : Version, url : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::small(self : Version) -> String {
-  ffi_svc_version_small(@ffi.js(self)).cast()
+  ffi_svc_version_small(self).cast()
 }
 
 ///|
@@ -2056,7 +2036,7 @@ pub fn Version::small(self : Version) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::strike(self : Version) -> String {
-  ffi_svc_version_strike(@ffi.js(self)).cast()
+  ffi_svc_version_strike(self).cast()
 }
 
 ///|
@@ -2067,7 +2047,7 @@ pub fn Version::strike(self : Version) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::sub(self : Version) -> String {
-  ffi_svc_version_sub(@ffi.js(self)).cast()
+  ffi_svc_version_sub(self).cast()
 }
 
 ///|
@@ -2078,7 +2058,7 @@ pub fn Version::sub(self : Version) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::sup(self : Version) -> String {
-  ffi_svc_version_sup(@ffi.js(self)).cast()
+  ffi_svc_version_sup(self).cast()
 }
 
 ///|
@@ -2089,7 +2069,7 @@ pub fn Version::sup(self : Version) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::iterator_281474976710661(self : Version) -> StringIterator {
-  ffi_svc_version_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_version_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -2105,8 +2085,8 @@ pub fn Version::pad_start(
   pad_string? : String,
 ) -> String {
   ffi_svc_version_pad_start(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2127,8 +2107,8 @@ pub fn Version::pad_end(
   pad_string? : String,
 ) -> String {
   ffi_svc_version_pad_end(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2144,7 +2124,7 @@ pub fn Version::pad_end(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::trim_end(self : Version) -> String {
-  ffi_svc_version_trim_end(@ffi.js(self)).cast()
+  ffi_svc_version_trim_end(self).cast()
 }
 
 ///|
@@ -2155,7 +2135,7 @@ pub fn Version::trim_end(self : Version) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::trim_start(self : Version) -> String {
-  ffi_svc_version_trim_start(@ffi.js(self)).cast()
+  ffi_svc_version_trim_start(self).cast()
 }
 
 ///|
@@ -2166,7 +2146,7 @@ pub fn Version::trim_start(self : Version) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::trim_left(self : Version) -> String {
-  ffi_svc_version_trim_left(@ffi.js(self)).cast()
+  ffi_svc_version_trim_left(self).cast()
 }
 
 ///|
@@ -2177,7 +2157,7 @@ pub fn Version::trim_left(self : Version) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::trim_right(self : Version) -> String {
-  ffi_svc_version_trim_right(@ffi.js(self)).cast()
+  ffi_svc_version_trim_right(self).cast()
 }
 
 ///|
@@ -2191,7 +2171,7 @@ pub fn Version::match_all(
   self : Version,
   regexp : RegExp,
 ) -> RegExpStringIterator {
-  ffi_svc_version_match_all(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_version_match_all(self, regexp).cast()
 }
 
 ///|
@@ -2206,11 +2186,7 @@ pub fn Version::replace_all(
   search_value : VersionReplaceAllSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_version_replace_all(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_version_replace_all(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -2221,7 +2197,7 @@ pub fn Version::replace_all(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::at(self : Version, index : Int32) -> String? {
-  ffi_svc_version_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_version_at(self, index).cast()
 }
 
 ///|
@@ -2232,7 +2208,7 @@ pub fn Version::at(self : Version, index : Int32) -> String? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::is_well_formed(self : Version) -> Bool {
-  ffi_svc_version_is_well_formed(@ffi.js(self)).cast()
+  ffi_svc_version_is_well_formed(self).cast()
 }
 
 ///|
@@ -2243,7 +2219,7 @@ pub fn Version::is_well_formed(self : Version) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Version
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L60
 pub fn Version::to_well_formed(self : Version) -> String {
-  ffi_svc_version_to_well_formed(@ffi.js(self)).cast()
+  ffi_svc_version_to_well_formed(self).cast()
 }
 
 ///|
@@ -2297,7 +2273,7 @@ pub fn[E, R : HasDescription] description() -> @Effect.Effect[Description, E, R]
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::to_string(self : Description) -> String {
-  ffi_svc_description_to_string(@ffi.js(self)).cast()
+  ffi_svc_description_to_string(self).cast()
 }
 
 ///|
@@ -2308,7 +2284,7 @@ pub fn Description::to_string(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::char_at(self : Description, pos : Int32) -> String {
-  ffi_svc_description_char_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_description_char_at(self, pos).cast()
 }
 
 ///|
@@ -2319,7 +2295,7 @@ pub fn Description::char_at(self : Description, pos : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::char_code_at(self : Description, index : Int32) -> Double {
-  ffi_svc_description_char_code_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_description_char_code_at(self, index).cast()
 }
 
 ///|
@@ -2335,8 +2311,8 @@ pub fn Description::index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_description_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2357,8 +2333,8 @@ pub fn Description::last_index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_description_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2374,7 +2350,7 @@ pub fn Description::last_index_of(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::locale_compare(self : Description, that : String) -> Double {
-  ffi_svc_description_locale_compare(@ffi.js(self), @ffi.js(that)).cast()
+  ffi_svc_description_locale_compare(self, that).cast()
 }
 
 ///|
@@ -2388,7 +2364,7 @@ pub fn Description::match_(
   self : Description,
   regexp : DescriptionMatchRegexp,
 ) -> DescriptionMatchOut {
-  ffi_svc_description_match_(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_description_match_(self, regexp).cast()
 }
 
 ///|
@@ -2403,11 +2379,7 @@ pub fn Description::replace(
   search_value : DescriptionReplaceSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_description_replace(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_description_replace(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -2421,7 +2393,7 @@ pub fn Description::search(
   self : Description,
   regexp : DescriptionSearchRegexp,
 ) -> Double {
-  ffi_svc_description_search(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_description_search(self, regexp).cast()
 }
 
 ///|
@@ -2437,7 +2409,7 @@ pub fn Description::slice(
   end? : Int32,
 ) -> String {
   ffi_svc_description_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2460,10 +2432,10 @@ pub fn Description::split(
   self : Description,
   separator : DescriptionSplitSeparator,
   limit? : Int32,
-) -> DescriptionSplitOut {
+) -> Array[String] {
   ffi_svc_description_split(
-    @ffi.js(self),
-    @ffi.js(separator),
+    self,
+    separator,
     match limit {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2484,8 +2456,8 @@ pub fn Description::substring(
   end? : Int32,
 ) -> String {
   ffi_svc_description_substring(
-    @ffi.js(self),
-    @ffi.js(start),
+    self,
+    start,
     match end {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2501,7 +2473,7 @@ pub fn Description::substring(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::to_lower_case(self : Description) -> String {
-  ffi_svc_description_to_lower_case(@ffi.js(self)).cast()
+  ffi_svc_description_to_lower_case(self).cast()
 }
 
 ///|
@@ -2516,7 +2488,7 @@ pub fn Description::to_locale_lower_case(
   locales? : DescriptionToLocaleLowerCaseLocales,
 ) -> String {
   ffi_svc_description_to_locale_lower_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2532,7 +2504,7 @@ pub fn Description::to_locale_lower_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::to_upper_case(self : Description) -> String {
-  ffi_svc_description_to_upper_case(@ffi.js(self)).cast()
+  ffi_svc_description_to_upper_case(self).cast()
 }
 
 ///|
@@ -2547,7 +2519,7 @@ pub fn Description::to_locale_upper_case(
   locales? : DescriptionToLocaleUpperCaseLocales,
 ) -> String {
   ffi_svc_description_to_locale_upper_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2563,7 +2535,7 @@ pub fn Description::to_locale_upper_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::trim(self : Description) -> String {
-  ffi_svc_description_trim(@ffi.js(self)).cast()
+  ffi_svc_description_trim(self).cast()
 }
 
 ///|
@@ -2579,8 +2551,8 @@ pub fn Description::substr(
   length? : Int32,
 ) -> String {
   ffi_svc_description_substr(
-    @ffi.js(self),
-    @ffi.js(from),
+    self,
+    from,
     match length {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2596,7 +2568,7 @@ pub fn Description::substr(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::value_of(self : Description) -> String {
-  ffi_svc_description_value_of(@ffi.js(self)).cast()
+  ffi_svc_description_value_of(self).cast()
 }
 
 ///|
@@ -2607,7 +2579,7 @@ pub fn Description::value_of(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::code_point_at(self : Description, pos : Int32) -> Double {
-  ffi_svc_description_code_point_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_description_code_point_at(self, pos).cast()
 }
 
 ///|
@@ -2623,8 +2595,8 @@ pub fn Description::includes(
   position? : Int32,
 ) -> Bool {
   ffi_svc_description_includes(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2645,8 +2617,8 @@ pub fn Description::ends_with(
   end_position? : Int32,
 ) -> Bool {
   ffi_svc_description_ends_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match end_position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2662,7 +2634,7 @@ pub fn Description::ends_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::normalize(self : Description, form : String) -> String {
-  ffi_svc_description_normalize(@ffi.js(self), @ffi.js(form)).cast()
+  ffi_svc_description_normalize(self, form).cast()
 }
 
 ///|
@@ -2673,7 +2645,7 @@ pub fn Description::normalize(self : Description, form : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::repeat(self : Description, count : Int32) -> String {
-  ffi_svc_description_repeat(@ffi.js(self), @ffi.js(count)).cast()
+  ffi_svc_description_repeat(self, count).cast()
 }
 
 ///|
@@ -2689,8 +2661,8 @@ pub fn Description::starts_with(
   position? : Int32,
 ) -> Bool {
   ffi_svc_description_starts_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2706,7 +2678,7 @@ pub fn Description::starts_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::anchor(self : Description, name : String) -> String {
-  ffi_svc_description_anchor(@ffi.js(self), @ffi.js(name)).cast()
+  ffi_svc_description_anchor(self, name).cast()
 }
 
 ///|
@@ -2717,7 +2689,7 @@ pub fn Description::anchor(self : Description, name : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::big(self : Description) -> String {
-  ffi_svc_description_big(@ffi.js(self)).cast()
+  ffi_svc_description_big(self).cast()
 }
 
 ///|
@@ -2728,7 +2700,7 @@ pub fn Description::big(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::blink(self : Description) -> String {
-  ffi_svc_description_blink(@ffi.js(self)).cast()
+  ffi_svc_description_blink(self).cast()
 }
 
 ///|
@@ -2739,7 +2711,7 @@ pub fn Description::blink(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::bold(self : Description) -> String {
-  ffi_svc_description_bold(@ffi.js(self)).cast()
+  ffi_svc_description_bold(self).cast()
 }
 
 ///|
@@ -2750,7 +2722,7 @@ pub fn Description::bold(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::fixed(self : Description) -> String {
-  ffi_svc_description_fixed(@ffi.js(self)).cast()
+  ffi_svc_description_fixed(self).cast()
 }
 
 ///|
@@ -2761,7 +2733,7 @@ pub fn Description::fixed(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::fontcolor(self : Description, color : String) -> String {
-  ffi_svc_description_fontcolor(@ffi.js(self), @ffi.js(color)).cast()
+  ffi_svc_description_fontcolor(self, color).cast()
 }
 
 ///|
@@ -2772,7 +2744,7 @@ pub fn Description::fontcolor(self : Description, color : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::fontsize(self : Description, size : Int32) -> String {
-  ffi_svc_description_fontsize(@ffi.js(self), @ffi.js(size)).cast()
+  ffi_svc_description_fontsize(self, size).cast()
 }
 
 ///|
@@ -2783,7 +2755,7 @@ pub fn Description::fontsize(self : Description, size : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::italics(self : Description) -> String {
-  ffi_svc_description_italics(@ffi.js(self)).cast()
+  ffi_svc_description_italics(self).cast()
 }
 
 ///|
@@ -2794,7 +2766,7 @@ pub fn Description::italics(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::link(self : Description, url : String) -> String {
-  ffi_svc_description_link(@ffi.js(self), @ffi.js(url)).cast()
+  ffi_svc_description_link(self, url).cast()
 }
 
 ///|
@@ -2805,7 +2777,7 @@ pub fn Description::link(self : Description, url : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::small(self : Description) -> String {
-  ffi_svc_description_small(@ffi.js(self)).cast()
+  ffi_svc_description_small(self).cast()
 }
 
 ///|
@@ -2816,7 +2788,7 @@ pub fn Description::small(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::strike(self : Description) -> String {
-  ffi_svc_description_strike(@ffi.js(self)).cast()
+  ffi_svc_description_strike(self).cast()
 }
 
 ///|
@@ -2827,7 +2799,7 @@ pub fn Description::strike(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::sub(self : Description) -> String {
-  ffi_svc_description_sub(@ffi.js(self)).cast()
+  ffi_svc_description_sub(self).cast()
 }
 
 ///|
@@ -2838,7 +2810,7 @@ pub fn Description::sub(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::sup(self : Description) -> String {
-  ffi_svc_description_sup(@ffi.js(self)).cast()
+  ffi_svc_description_sup(self).cast()
 }
 
 ///|
@@ -2851,7 +2823,7 @@ pub fn Description::sup(self : Description) -> String {
 pub fn Description::iterator_281474976710661(
   self : Description,
 ) -> StringIterator {
-  ffi_svc_description_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_description_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -2867,8 +2839,8 @@ pub fn Description::pad_start(
   pad_string? : String,
 ) -> String {
   ffi_svc_description_pad_start(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2889,8 +2861,8 @@ pub fn Description::pad_end(
   pad_string? : String,
 ) -> String {
   ffi_svc_description_pad_end(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2906,7 +2878,7 @@ pub fn Description::pad_end(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::trim_end(self : Description) -> String {
-  ffi_svc_description_trim_end(@ffi.js(self)).cast()
+  ffi_svc_description_trim_end(self).cast()
 }
 
 ///|
@@ -2917,7 +2889,7 @@ pub fn Description::trim_end(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::trim_start(self : Description) -> String {
-  ffi_svc_description_trim_start(@ffi.js(self)).cast()
+  ffi_svc_description_trim_start(self).cast()
 }
 
 ///|
@@ -2928,7 +2900,7 @@ pub fn Description::trim_start(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::trim_left(self : Description) -> String {
-  ffi_svc_description_trim_left(@ffi.js(self)).cast()
+  ffi_svc_description_trim_left(self).cast()
 }
 
 ///|
@@ -2939,7 +2911,7 @@ pub fn Description::trim_left(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::trim_right(self : Description) -> String {
-  ffi_svc_description_trim_right(@ffi.js(self)).cast()
+  ffi_svc_description_trim_right(self).cast()
 }
 
 ///|
@@ -2953,7 +2925,7 @@ pub fn Description::match_all(
   self : Description,
   regexp : RegExp,
 ) -> RegExpStringIterator {
-  ffi_svc_description_match_all(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_description_match_all(self, regexp).cast()
 }
 
 ///|
@@ -2968,11 +2940,7 @@ pub fn Description::replace_all(
   search_value : DescriptionReplaceAllSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_description_replace_all(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_description_replace_all(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -2983,7 +2951,7 @@ pub fn Description::replace_all(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::at(self : Description, index : Int32) -> String? {
-  ffi_svc_description_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_description_at(self, index).cast()
 }
 
 ///|
@@ -2994,7 +2962,7 @@ pub fn Description::at(self : Description, index : Int32) -> String? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::is_well_formed(self : Description) -> Bool {
-  ffi_svc_description_is_well_formed(@ffi.js(self)).cast()
+  ffi_svc_description_is_well_formed(self).cast()
 }
 
 ///|
@@ -3005,7 +2973,7 @@ pub fn Description::is_well_formed(self : Description) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L69
 pub fn Description::to_well_formed(self : Description) -> String {
-  ffi_svc_description_to_well_formed(@ffi.js(self)).cast()
+  ffi_svc_description_to_well_formed(self).cast()
 }
 
 ///|
@@ -3145,7 +3113,7 @@ pub fn[E, R : HasServers] servers() -> @Effect.Effect[Servers, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Servers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L98
 pub fn Servers::to_string(self : Servers) -> String {
-  ffi_svc_servers_to_string(@ffi.js(self)).cast()
+  ffi_svc_servers_to_string(self).cast()
 }
 
 ///|
@@ -3156,7 +3124,7 @@ pub fn Servers::to_string(self : Servers) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Servers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L98
 pub fn Servers::to_locale_string(self : Servers) -> String {
-  ffi_svc_servers_to_locale_string(@ffi.js(self)).cast()
+  ffi_svc_servers_to_locale_string(self).cast()
 }
 
 ///|
@@ -3168,7 +3136,7 @@ pub fn Servers::to_locale_string(self : Servers) -> String {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L98
 pub fn Servers::join(self : Servers, separator? : String) -> String {
   ffi_svc_servers_join(
-    @ffi.js(self),
+    self,
     match separator {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -3187,9 +3155,9 @@ pub fn Servers::slice(
   self : Servers,
   start? : Int32,
   end? : Int32,
-) -> ServersSliceOut {
+) -> Array[OpenAPISpecServer] {
   ffi_svc_servers_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -3214,8 +3182,8 @@ pub fn Servers::index_of(
   from_index? : Int32,
 ) -> Double {
   ffi_svc_servers_index_of(
-    @ffi.js(self),
-    @ffi.js(search_element),
+    self,
+    search_element,
     match from_index {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -3236,8 +3204,8 @@ pub fn Servers::last_index_of(
   from_index? : Int32,
 ) -> Double {
   ffi_svc_servers_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_element),
+    self,
+    search_element,
     match from_index {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -3257,7 +3225,7 @@ pub fn Servers::every(
   predicate : ServersEveryPredicate,
   this_arg : @Schema.Unknown,
 ) -> Bool {
-  ffi_svc_servers_every(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+  ffi_svc_servers_every(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -3272,7 +3240,7 @@ pub fn Servers::some(
   predicate : ServersSomePredicate,
   this_arg : @Schema.Unknown,
 ) -> Bool {
-  ffi_svc_servers_some(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+  ffi_svc_servers_some(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -3287,13 +3255,7 @@ pub fn Servers::for_each(
   callbackfn : ServersForEachCallbackfn,
   this_arg : @Schema.Unknown,
 ) -> Unit {
-  ignore(
-    ffi_svc_servers_for_each(
-      @ffi.js(self),
-      @ffi.js(callbackfn),
-      @ffi.js(this_arg),
-    ),
-  )
+  ignore(ffi_svc_servers_for_each(self, callbackfn, @ffi.js(this_arg)))
 }
 
 ///|
@@ -3307,8 +3269,8 @@ pub fn Servers::map(
   self : Servers,
   callbackfn : ServersMapCallbackfn,
   this_arg : @Schema.Unknown,
-) -> ServersMapOut {
-  ffi_svc_servers_map(@ffi.js(self), @ffi.js(callbackfn), @ffi.js(this_arg)).cast()
+) -> Array[@Schema.Unknown] {
+  ffi_svc_servers_map(self, callbackfn, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -3322,8 +3284,8 @@ pub fn Servers::filter(
   self : Servers,
   predicate : ServersFilterPredicate,
   this_arg : @Schema.Unknown,
-) -> ServersFilterOut {
-  ffi_svc_servers_filter(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+) -> Array[@Schema.Unknown] {
+  ffi_svc_servers_filter(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -3337,7 +3299,7 @@ pub fn Servers::reduce(
   self : Servers,
   callbackfn : ServersReduceCallbackfn,
 ) -> OpenAPISpecServer {
-  ffi_svc_servers_reduce(@ffi.js(self), @ffi.js(callbackfn)).cast()
+  ffi_svc_servers_reduce(self, callbackfn).cast()
 }
 
 ///|
@@ -3351,7 +3313,7 @@ pub fn Servers::reduce_right(
   self : Servers,
   callbackfn : ServersReduceRightCallbackfn,
 ) -> OpenAPISpecServer {
-  ffi_svc_servers_reduce_right(@ffi.js(self), @ffi.js(callbackfn)).cast()
+  ffi_svc_servers_reduce_right(self, callbackfn).cast()
 }
 
 ///|
@@ -3366,7 +3328,7 @@ pub fn Servers::find(
   predicate : ServersFindPredicate,
   this_arg : @Schema.Unknown,
 ) -> @Schema.Unknown? {
-  ffi_svc_servers_find(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+  ffi_svc_servers_find(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -3381,11 +3343,7 @@ pub fn Servers::find_index(
   predicate : ServersFindIndexPredicate,
   this_arg : @Schema.Unknown,
 ) -> Double {
-  ffi_svc_servers_find_index(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_servers_find_index(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -3396,7 +3354,7 @@ pub fn Servers::find_index(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Servers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L98
 pub fn Servers::iterator_281474976710661(self : Servers) -> ArrayIterator {
-  ffi_svc_servers_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_servers_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -3407,7 +3365,7 @@ pub fn Servers::iterator_281474976710661(self : Servers) -> ArrayIterator {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Servers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L98
 pub fn Servers::entries(self : Servers) -> ArrayIterator {
-  ffi_svc_servers_entries(@ffi.js(self)).cast()
+  ffi_svc_servers_entries(self).cast()
 }
 
 ///|
@@ -3418,7 +3376,7 @@ pub fn Servers::entries(self : Servers) -> ArrayIterator {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Servers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L98
 pub fn Servers::keys(self : Servers) -> ArrayIterator {
-  ffi_svc_servers_keys(@ffi.js(self)).cast()
+  ffi_svc_servers_keys(self).cast()
 }
 
 ///|
@@ -3429,7 +3387,7 @@ pub fn Servers::keys(self : Servers) -> ArrayIterator {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Servers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L98
 pub fn Servers::values(self : Servers) -> ArrayIterator {
-  ffi_svc_servers_values(@ffi.js(self)).cast()
+  ffi_svc_servers_values(self).cast()
 }
 
 ///|
@@ -3445,8 +3403,8 @@ pub fn Servers::includes(
   from_index? : Int32,
 ) -> Bool {
   ffi_svc_servers_includes(
-    @ffi.js(self),
-    @ffi.js(search_element),
+    self,
+    search_element,
     match from_index {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -3461,14 +3419,14 @@ pub fn Servers::includes(
 /// - **TS Signature**: `flatMap<U, This>(callback: (this: This, value: OpenAPISpecServer, index: number, array: OpenAPISpecServer[]) => U | readonly U[], thisArg?: This | undefined): U[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Servers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L98
-pub fn Servers::flat_map(
+pub fn[T] Servers::flat_map(
   self : Servers,
   callback : ServersFlatMapCallback,
-  this_arg? : This,
-) -> ServersFlatMapOut {
+  this_arg? : T,
+) -> Array[@Schema.Unknown] {
   ffi_svc_servers_flat_map(
-    @ffi.js(self),
-    @ffi.js(callback),
+    self,
+    callback,
     match this_arg {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -3483,12 +3441,9 @@ pub fn Servers::flat_map(
 /// - **TS Signature**: `flat<A, D extends number>(depth?: D | undefined): FlatArray<A, D>[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Servers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L98
-pub fn Servers::flat(
-  self : Servers,
-  depth? : @Schema.Unknown,
-) -> ServersFlatOut {
+pub fn[T] Servers::flat(self : Servers, depth? : T) -> Array[FlatArray] {
   ffi_svc_servers_flat(
-    @ffi.js(self),
+    self,
     match depth {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -3504,7 +3459,7 @@ pub fn Servers::flat(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Servers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L98
 pub fn Servers::at(self : Servers, index : Int32) -> OpenAPISpecServer? {
-  ffi_svc_servers_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_servers_at(self, index).cast()
 }
 
 ///|
@@ -3519,11 +3474,7 @@ pub fn Servers::find_last(
   predicate : ServersFindLastPredicate,
   this_arg : @Schema.Unknown,
 ) -> @Schema.Unknown? {
-  ffi_svc_servers_find_last(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_servers_find_last(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -3538,11 +3489,7 @@ pub fn Servers::find_last_index(
   predicate : ServersFindLastIndexPredicate,
   this_arg : @Schema.Unknown,
 ) -> Double {
-  ffi_svc_servers_find_last_index(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_servers_find_last_index(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -3552,8 +3499,8 @@ pub fn Servers::find_last_index(
 /// - **TS Signature**: `toReversed(): OpenAPISpecServer[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Servers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L98
-pub fn Servers::to_reversed(self : Servers) -> ServersToReversedOut {
-  ffi_svc_servers_to_reversed(@ffi.js(self)).cast()
+pub fn Servers::to_reversed(self : Servers) -> Array[OpenAPISpecServer] {
+  ffi_svc_servers_to_reversed(self).cast()
 }
 
 ///|
@@ -3566,9 +3513,9 @@ pub fn Servers::to_reversed(self : Servers) -> ServersToReversedOut {
 pub fn Servers::to_sorted(
   self : Servers,
   compare_fn? : ServersToSortedCompareFn,
-) -> ServersToSortedOut {
+) -> Array[OpenAPISpecServer] {
   ffi_svc_servers_to_sorted(
-    @ffi.js(self),
+    self,
     match compare_fn {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -3587,8 +3534,8 @@ pub fn Servers::with_(
   self : Servers,
   index : Int32,
   value : OpenAPISpecServer,
-) -> ServersWithOut {
-  ffi_svc_servers_with_(@ffi.js(self), @ffi.js(index), @ffi.js(value)).cast()
+) -> Array[OpenAPISpecServer] {
+  ffi_svc_servers_with_(self, index, value).cast()
 }
 
 ///|
@@ -3640,7 +3587,7 @@ pub fn[E, R : HasFormat] format() -> @Effect.Effect[Format, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::to_string(self : Format) -> String {
-  ffi_svc_format_to_string(@ffi.js(self)).cast()
+  ffi_svc_format_to_string(self).cast()
 }
 
 ///|
@@ -3651,7 +3598,7 @@ pub fn Format::to_string(self : Format) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::char_at(self : Format, pos : Int32) -> String {
-  ffi_svc_format_char_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_format_char_at(self, pos).cast()
 }
 
 ///|
@@ -3662,7 +3609,7 @@ pub fn Format::char_at(self : Format, pos : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::char_code_at(self : Format, index : Int32) -> Double {
-  ffi_svc_format_char_code_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_format_char_code_at(self, index).cast()
 }
 
 ///|
@@ -3678,8 +3625,8 @@ pub fn Format::index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_format_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -3700,8 +3647,8 @@ pub fn Format::last_index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_format_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -3717,7 +3664,7 @@ pub fn Format::last_index_of(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::locale_compare(self : Format, that : String) -> Double {
-  ffi_svc_format_locale_compare(@ffi.js(self), @ffi.js(that)).cast()
+  ffi_svc_format_locale_compare(self, that).cast()
 }
 
 ///|
@@ -3731,7 +3678,7 @@ pub fn Format::match_(
   self : Format,
   regexp : FormatMatchRegexp,
 ) -> FormatMatchOut {
-  ffi_svc_format_match_(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_format_match_(self, regexp).cast()
 }
 
 ///|
@@ -3746,11 +3693,7 @@ pub fn Format::replace(
   search_value : FormatReplaceSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_format_replace(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_format_replace(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -3761,7 +3704,7 @@ pub fn Format::replace(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::search(self : Format, regexp : FormatSearchRegexp) -> Double {
-  ffi_svc_format_search(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_format_search(self, regexp).cast()
 }
 
 ///|
@@ -3773,7 +3716,7 @@ pub fn Format::search(self : Format, regexp : FormatSearchRegexp) -> Double {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::slice(self : Format, start? : Int32, end? : Int32) -> String {
   ffi_svc_format_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -3796,10 +3739,10 @@ pub fn Format::split(
   self : Format,
   separator : FormatSplitSeparator,
   limit? : Int32,
-) -> FormatSplitOut {
+) -> Array[String] {
   ffi_svc_format_split(
-    @ffi.js(self),
-    @ffi.js(separator),
+    self,
+    separator,
     match limit {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -3816,8 +3759,8 @@ pub fn Format::split(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::substring(self : Format, start : Int32, end? : Int32) -> String {
   ffi_svc_format_substring(
-    @ffi.js(self),
-    @ffi.js(start),
+    self,
+    start,
     match end {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -3833,7 +3776,7 @@ pub fn Format::substring(self : Format, start : Int32, end? : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::to_lower_case(self : Format) -> String {
-  ffi_svc_format_to_lower_case(@ffi.js(self)).cast()
+  ffi_svc_format_to_lower_case(self).cast()
 }
 
 ///|
@@ -3848,7 +3791,7 @@ pub fn Format::to_locale_lower_case(
   locales? : FormatToLocaleLowerCaseLocales,
 ) -> String {
   ffi_svc_format_to_locale_lower_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -3864,7 +3807,7 @@ pub fn Format::to_locale_lower_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::to_upper_case(self : Format) -> String {
-  ffi_svc_format_to_upper_case(@ffi.js(self)).cast()
+  ffi_svc_format_to_upper_case(self).cast()
 }
 
 ///|
@@ -3879,7 +3822,7 @@ pub fn Format::to_locale_upper_case(
   locales? : FormatToLocaleUpperCaseLocales,
 ) -> String {
   ffi_svc_format_to_locale_upper_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -3895,7 +3838,7 @@ pub fn Format::to_locale_upper_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::trim(self : Format) -> String {
-  ffi_svc_format_trim(@ffi.js(self)).cast()
+  ffi_svc_format_trim(self).cast()
 }
 
 ///|
@@ -3907,8 +3850,8 @@ pub fn Format::trim(self : Format) -> String {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::substr(self : Format, from : Int32, length? : Int32) -> String {
   ffi_svc_format_substr(
-    @ffi.js(self),
-    @ffi.js(from),
+    self,
+    from,
     match length {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -3924,7 +3867,7 @@ pub fn Format::substr(self : Format, from : Int32, length? : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::value_of(self : Format) -> String {
-  ffi_svc_format_value_of(@ffi.js(self)).cast()
+  ffi_svc_format_value_of(self).cast()
 }
 
 ///|
@@ -3935,7 +3878,7 @@ pub fn Format::value_of(self : Format) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::code_point_at(self : Format, pos : Int32) -> Double {
-  ffi_svc_format_code_point_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_format_code_point_at(self, pos).cast()
 }
 
 ///|
@@ -3951,8 +3894,8 @@ pub fn Format::includes(
   position? : Int32,
 ) -> Bool {
   ffi_svc_format_includes(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -3973,8 +3916,8 @@ pub fn Format::ends_with(
   end_position? : Int32,
 ) -> Bool {
   ffi_svc_format_ends_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match end_position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -3990,7 +3933,7 @@ pub fn Format::ends_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::normalize(self : Format, form : String) -> String {
-  ffi_svc_format_normalize(@ffi.js(self), @ffi.js(form)).cast()
+  ffi_svc_format_normalize(self, form).cast()
 }
 
 ///|
@@ -4001,7 +3944,7 @@ pub fn Format::normalize(self : Format, form : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::repeat(self : Format, count : Int32) -> String {
-  ffi_svc_format_repeat(@ffi.js(self), @ffi.js(count)).cast()
+  ffi_svc_format_repeat(self, count).cast()
 }
 
 ///|
@@ -4017,8 +3960,8 @@ pub fn Format::starts_with(
   position? : Int32,
 ) -> Bool {
   ffi_svc_format_starts_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -4034,7 +3977,7 @@ pub fn Format::starts_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::anchor(self : Format, name : String) -> String {
-  ffi_svc_format_anchor(@ffi.js(self), @ffi.js(name)).cast()
+  ffi_svc_format_anchor(self, name).cast()
 }
 
 ///|
@@ -4045,7 +3988,7 @@ pub fn Format::anchor(self : Format, name : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::big(self : Format) -> String {
-  ffi_svc_format_big(@ffi.js(self)).cast()
+  ffi_svc_format_big(self).cast()
 }
 
 ///|
@@ -4056,7 +3999,7 @@ pub fn Format::big(self : Format) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::blink(self : Format) -> String {
-  ffi_svc_format_blink(@ffi.js(self)).cast()
+  ffi_svc_format_blink(self).cast()
 }
 
 ///|
@@ -4067,7 +4010,7 @@ pub fn Format::blink(self : Format) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::bold(self : Format) -> String {
-  ffi_svc_format_bold(@ffi.js(self)).cast()
+  ffi_svc_format_bold(self).cast()
 }
 
 ///|
@@ -4078,7 +4021,7 @@ pub fn Format::bold(self : Format) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::fixed(self : Format) -> String {
-  ffi_svc_format_fixed(@ffi.js(self)).cast()
+  ffi_svc_format_fixed(self).cast()
 }
 
 ///|
@@ -4089,7 +4032,7 @@ pub fn Format::fixed(self : Format) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::fontcolor(self : Format, color : String) -> String {
-  ffi_svc_format_fontcolor(@ffi.js(self), @ffi.js(color)).cast()
+  ffi_svc_format_fontcolor(self, color).cast()
 }
 
 ///|
@@ -4100,7 +4043,7 @@ pub fn Format::fontcolor(self : Format, color : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::fontsize(self : Format, size : Int32) -> String {
-  ffi_svc_format_fontsize(@ffi.js(self), @ffi.js(size)).cast()
+  ffi_svc_format_fontsize(self, size).cast()
 }
 
 ///|
@@ -4111,7 +4054,7 @@ pub fn Format::fontsize(self : Format, size : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::italics(self : Format) -> String {
-  ffi_svc_format_italics(@ffi.js(self)).cast()
+  ffi_svc_format_italics(self).cast()
 }
 
 ///|
@@ -4122,7 +4065,7 @@ pub fn Format::italics(self : Format) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::link(self : Format, url : String) -> String {
-  ffi_svc_format_link(@ffi.js(self), @ffi.js(url)).cast()
+  ffi_svc_format_link(self, url).cast()
 }
 
 ///|
@@ -4133,7 +4076,7 @@ pub fn Format::link(self : Format, url : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::small(self : Format) -> String {
-  ffi_svc_format_small(@ffi.js(self)).cast()
+  ffi_svc_format_small(self).cast()
 }
 
 ///|
@@ -4144,7 +4087,7 @@ pub fn Format::small(self : Format) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::strike(self : Format) -> String {
-  ffi_svc_format_strike(@ffi.js(self)).cast()
+  ffi_svc_format_strike(self).cast()
 }
 
 ///|
@@ -4155,7 +4098,7 @@ pub fn Format::strike(self : Format) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::sub(self : Format) -> String {
-  ffi_svc_format_sub(@ffi.js(self)).cast()
+  ffi_svc_format_sub(self).cast()
 }
 
 ///|
@@ -4166,7 +4109,7 @@ pub fn Format::sub(self : Format) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::sup(self : Format) -> String {
-  ffi_svc_format_sup(@ffi.js(self)).cast()
+  ffi_svc_format_sup(self).cast()
 }
 
 ///|
@@ -4177,7 +4120,7 @@ pub fn Format::sup(self : Format) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::iterator_281474976710661(self : Format) -> StringIterator {
-  ffi_svc_format_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_format_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -4193,8 +4136,8 @@ pub fn Format::pad_start(
   pad_string? : String,
 ) -> String {
   ffi_svc_format_pad_start(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -4215,8 +4158,8 @@ pub fn Format::pad_end(
   pad_string? : String,
 ) -> String {
   ffi_svc_format_pad_end(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -4232,7 +4175,7 @@ pub fn Format::pad_end(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::trim_end(self : Format) -> String {
-  ffi_svc_format_trim_end(@ffi.js(self)).cast()
+  ffi_svc_format_trim_end(self).cast()
 }
 
 ///|
@@ -4243,7 +4186,7 @@ pub fn Format::trim_end(self : Format) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::trim_start(self : Format) -> String {
-  ffi_svc_format_trim_start(@ffi.js(self)).cast()
+  ffi_svc_format_trim_start(self).cast()
 }
 
 ///|
@@ -4254,7 +4197,7 @@ pub fn Format::trim_start(self : Format) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::trim_left(self : Format) -> String {
-  ffi_svc_format_trim_left(@ffi.js(self)).cast()
+  ffi_svc_format_trim_left(self).cast()
 }
 
 ///|
@@ -4265,7 +4208,7 @@ pub fn Format::trim_left(self : Format) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::trim_right(self : Format) -> String {
-  ffi_svc_format_trim_right(@ffi.js(self)).cast()
+  ffi_svc_format_trim_right(self).cast()
 }
 
 ///|
@@ -4279,7 +4222,7 @@ pub fn Format::match_all(
   self : Format,
   regexp : RegExp,
 ) -> RegExpStringIterator {
-  ffi_svc_format_match_all(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_format_match_all(self, regexp).cast()
 }
 
 ///|
@@ -4294,11 +4237,7 @@ pub fn Format::replace_all(
   search_value : FormatReplaceAllSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_format_replace_all(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_format_replace_all(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -4309,7 +4248,7 @@ pub fn Format::replace_all(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::at(self : Format, index : Int32) -> String? {
-  ffi_svc_format_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_format_at(self, index).cast()
 }
 
 ///|
@@ -4320,7 +4259,7 @@ pub fn Format::at(self : Format, index : Int32) -> String? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::is_well_formed(self : Format) -> Bool {
-  ffi_svc_format_is_well_formed(@ffi.js(self)).cast()
+  ffi_svc_format_is_well_formed(self).cast()
 }
 
 ///|
@@ -4331,7 +4270,7 @@ pub fn Format::is_well_formed(self : Format) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L109
 pub fn Format::to_well_formed(self : Format) -> String {
-  ffi_svc_format_to_well_formed(@ffi.js(self)).cast()
+  ffi_svc_format_to_well_formed(self).cast()
 }
 
 ///|
@@ -4383,7 +4322,7 @@ pub fn[E, R : HasSummary] summary() -> @Effect.Effect[Summary, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::to_string(self : Summary) -> String {
-  ffi_svc_summary_to_string(@ffi.js(self)).cast()
+  ffi_svc_summary_to_string(self).cast()
 }
 
 ///|
@@ -4394,7 +4333,7 @@ pub fn Summary::to_string(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::char_at(self : Summary, pos : Int32) -> String {
-  ffi_svc_summary_char_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_summary_char_at(self, pos).cast()
 }
 
 ///|
@@ -4405,7 +4344,7 @@ pub fn Summary::char_at(self : Summary, pos : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::char_code_at(self : Summary, index : Int32) -> Double {
-  ffi_svc_summary_char_code_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_summary_char_code_at(self, index).cast()
 }
 
 ///|
@@ -4421,8 +4360,8 @@ pub fn Summary::index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_summary_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -4443,8 +4382,8 @@ pub fn Summary::last_index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_summary_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -4460,7 +4399,7 @@ pub fn Summary::last_index_of(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::locale_compare(self : Summary, that : String) -> Double {
-  ffi_svc_summary_locale_compare(@ffi.js(self), @ffi.js(that)).cast()
+  ffi_svc_summary_locale_compare(self, that).cast()
 }
 
 ///|
@@ -4474,7 +4413,7 @@ pub fn Summary::match_(
   self : Summary,
   regexp : SummaryMatchRegexp,
 ) -> SummaryMatchOut {
-  ffi_svc_summary_match_(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_summary_match_(self, regexp).cast()
 }
 
 ///|
@@ -4489,11 +4428,7 @@ pub fn Summary::replace(
   search_value : SummaryReplaceSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_summary_replace(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_summary_replace(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -4504,7 +4439,7 @@ pub fn Summary::replace(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::search(self : Summary, regexp : SummarySearchRegexp) -> Double {
-  ffi_svc_summary_search(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_summary_search(self, regexp).cast()
 }
 
 ///|
@@ -4516,7 +4451,7 @@ pub fn Summary::search(self : Summary, regexp : SummarySearchRegexp) -> Double {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::slice(self : Summary, start? : Int32, end? : Int32) -> String {
   ffi_svc_summary_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -4539,10 +4474,10 @@ pub fn Summary::split(
   self : Summary,
   separator : SummarySplitSeparator,
   limit? : Int32,
-) -> SummarySplitOut {
+) -> Array[String] {
   ffi_svc_summary_split(
-    @ffi.js(self),
-    @ffi.js(separator),
+    self,
+    separator,
     match limit {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -4563,8 +4498,8 @@ pub fn Summary::substring(
   end? : Int32,
 ) -> String {
   ffi_svc_summary_substring(
-    @ffi.js(self),
-    @ffi.js(start),
+    self,
+    start,
     match end {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -4580,7 +4515,7 @@ pub fn Summary::substring(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::to_lower_case(self : Summary) -> String {
-  ffi_svc_summary_to_lower_case(@ffi.js(self)).cast()
+  ffi_svc_summary_to_lower_case(self).cast()
 }
 
 ///|
@@ -4595,7 +4530,7 @@ pub fn Summary::to_locale_lower_case(
   locales? : SummaryToLocaleLowerCaseLocales,
 ) -> String {
   ffi_svc_summary_to_locale_lower_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -4611,7 +4546,7 @@ pub fn Summary::to_locale_lower_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::to_upper_case(self : Summary) -> String {
-  ffi_svc_summary_to_upper_case(@ffi.js(self)).cast()
+  ffi_svc_summary_to_upper_case(self).cast()
 }
 
 ///|
@@ -4626,7 +4561,7 @@ pub fn Summary::to_locale_upper_case(
   locales? : SummaryToLocaleUpperCaseLocales,
 ) -> String {
   ffi_svc_summary_to_locale_upper_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -4642,7 +4577,7 @@ pub fn Summary::to_locale_upper_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::trim(self : Summary) -> String {
-  ffi_svc_summary_trim(@ffi.js(self)).cast()
+  ffi_svc_summary_trim(self).cast()
 }
 
 ///|
@@ -4654,8 +4589,8 @@ pub fn Summary::trim(self : Summary) -> String {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::substr(self : Summary, from : Int32, length? : Int32) -> String {
   ffi_svc_summary_substr(
-    @ffi.js(self),
-    @ffi.js(from),
+    self,
+    from,
     match length {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -4671,7 +4606,7 @@ pub fn Summary::substr(self : Summary, from : Int32, length? : Int32) -> String 
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::value_of(self : Summary) -> String {
-  ffi_svc_summary_value_of(@ffi.js(self)).cast()
+  ffi_svc_summary_value_of(self).cast()
 }
 
 ///|
@@ -4682,7 +4617,7 @@ pub fn Summary::value_of(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::code_point_at(self : Summary, pos : Int32) -> Double {
-  ffi_svc_summary_code_point_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_summary_code_point_at(self, pos).cast()
 }
 
 ///|
@@ -4698,8 +4633,8 @@ pub fn Summary::includes(
   position? : Int32,
 ) -> Bool {
   ffi_svc_summary_includes(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -4720,8 +4655,8 @@ pub fn Summary::ends_with(
   end_position? : Int32,
 ) -> Bool {
   ffi_svc_summary_ends_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match end_position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -4737,7 +4672,7 @@ pub fn Summary::ends_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::normalize(self : Summary, form : String) -> String {
-  ffi_svc_summary_normalize(@ffi.js(self), @ffi.js(form)).cast()
+  ffi_svc_summary_normalize(self, form).cast()
 }
 
 ///|
@@ -4748,7 +4683,7 @@ pub fn Summary::normalize(self : Summary, form : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::repeat(self : Summary, count : Int32) -> String {
-  ffi_svc_summary_repeat(@ffi.js(self), @ffi.js(count)).cast()
+  ffi_svc_summary_repeat(self, count).cast()
 }
 
 ///|
@@ -4764,8 +4699,8 @@ pub fn Summary::starts_with(
   position? : Int32,
 ) -> Bool {
   ffi_svc_summary_starts_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -4781,7 +4716,7 @@ pub fn Summary::starts_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::anchor(self : Summary, name : String) -> String {
-  ffi_svc_summary_anchor(@ffi.js(self), @ffi.js(name)).cast()
+  ffi_svc_summary_anchor(self, name).cast()
 }
 
 ///|
@@ -4792,7 +4727,7 @@ pub fn Summary::anchor(self : Summary, name : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::big(self : Summary) -> String {
-  ffi_svc_summary_big(@ffi.js(self)).cast()
+  ffi_svc_summary_big(self).cast()
 }
 
 ///|
@@ -4803,7 +4738,7 @@ pub fn Summary::big(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::blink(self : Summary) -> String {
-  ffi_svc_summary_blink(@ffi.js(self)).cast()
+  ffi_svc_summary_blink(self).cast()
 }
 
 ///|
@@ -4814,7 +4749,7 @@ pub fn Summary::blink(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::bold(self : Summary) -> String {
-  ffi_svc_summary_bold(@ffi.js(self)).cast()
+  ffi_svc_summary_bold(self).cast()
 }
 
 ///|
@@ -4825,7 +4760,7 @@ pub fn Summary::bold(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::fixed(self : Summary) -> String {
-  ffi_svc_summary_fixed(@ffi.js(self)).cast()
+  ffi_svc_summary_fixed(self).cast()
 }
 
 ///|
@@ -4836,7 +4771,7 @@ pub fn Summary::fixed(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::fontcolor(self : Summary, color : String) -> String {
-  ffi_svc_summary_fontcolor(@ffi.js(self), @ffi.js(color)).cast()
+  ffi_svc_summary_fontcolor(self, color).cast()
 }
 
 ///|
@@ -4847,7 +4782,7 @@ pub fn Summary::fontcolor(self : Summary, color : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::fontsize(self : Summary, size : Int32) -> String {
-  ffi_svc_summary_fontsize(@ffi.js(self), @ffi.js(size)).cast()
+  ffi_svc_summary_fontsize(self, size).cast()
 }
 
 ///|
@@ -4858,7 +4793,7 @@ pub fn Summary::fontsize(self : Summary, size : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::italics(self : Summary) -> String {
-  ffi_svc_summary_italics(@ffi.js(self)).cast()
+  ffi_svc_summary_italics(self).cast()
 }
 
 ///|
@@ -4869,7 +4804,7 @@ pub fn Summary::italics(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::link(self : Summary, url : String) -> String {
-  ffi_svc_summary_link(@ffi.js(self), @ffi.js(url)).cast()
+  ffi_svc_summary_link(self, url).cast()
 }
 
 ///|
@@ -4880,7 +4815,7 @@ pub fn Summary::link(self : Summary, url : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::small(self : Summary) -> String {
-  ffi_svc_summary_small(@ffi.js(self)).cast()
+  ffi_svc_summary_small(self).cast()
 }
 
 ///|
@@ -4891,7 +4826,7 @@ pub fn Summary::small(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::strike(self : Summary) -> String {
-  ffi_svc_summary_strike(@ffi.js(self)).cast()
+  ffi_svc_summary_strike(self).cast()
 }
 
 ///|
@@ -4902,7 +4837,7 @@ pub fn Summary::strike(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::sub(self : Summary) -> String {
-  ffi_svc_summary_sub(@ffi.js(self)).cast()
+  ffi_svc_summary_sub(self).cast()
 }
 
 ///|
@@ -4913,7 +4848,7 @@ pub fn Summary::sub(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::sup(self : Summary) -> String {
-  ffi_svc_summary_sup(@ffi.js(self)).cast()
+  ffi_svc_summary_sup(self).cast()
 }
 
 ///|
@@ -4924,7 +4859,7 @@ pub fn Summary::sup(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::iterator_281474976710661(self : Summary) -> StringIterator {
-  ffi_svc_summary_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_summary_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -4940,8 +4875,8 @@ pub fn Summary::pad_start(
   pad_string? : String,
 ) -> String {
   ffi_svc_summary_pad_start(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -4962,8 +4897,8 @@ pub fn Summary::pad_end(
   pad_string? : String,
 ) -> String {
   ffi_svc_summary_pad_end(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -4979,7 +4914,7 @@ pub fn Summary::pad_end(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::trim_end(self : Summary) -> String {
-  ffi_svc_summary_trim_end(@ffi.js(self)).cast()
+  ffi_svc_summary_trim_end(self).cast()
 }
 
 ///|
@@ -4990,7 +4925,7 @@ pub fn Summary::trim_end(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::trim_start(self : Summary) -> String {
-  ffi_svc_summary_trim_start(@ffi.js(self)).cast()
+  ffi_svc_summary_trim_start(self).cast()
 }
 
 ///|
@@ -5001,7 +4936,7 @@ pub fn Summary::trim_start(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::trim_left(self : Summary) -> String {
-  ffi_svc_summary_trim_left(@ffi.js(self)).cast()
+  ffi_svc_summary_trim_left(self).cast()
 }
 
 ///|
@@ -5012,7 +4947,7 @@ pub fn Summary::trim_left(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::trim_right(self : Summary) -> String {
-  ffi_svc_summary_trim_right(@ffi.js(self)).cast()
+  ffi_svc_summary_trim_right(self).cast()
 }
 
 ///|
@@ -5026,7 +4961,7 @@ pub fn Summary::match_all(
   self : Summary,
   regexp : RegExp,
 ) -> RegExpStringIterator {
-  ffi_svc_summary_match_all(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_summary_match_all(self, regexp).cast()
 }
 
 ///|
@@ -5041,11 +4976,7 @@ pub fn Summary::replace_all(
   search_value : SummaryReplaceAllSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_summary_replace_all(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_summary_replace_all(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -5056,7 +4987,7 @@ pub fn Summary::replace_all(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::at(self : Summary, index : Int32) -> String? {
-  ffi_svc_summary_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_summary_at(self, index).cast()
 }
 
 ///|
@@ -5067,7 +4998,7 @@ pub fn Summary::at(self : Summary, index : Int32) -> String? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::is_well_formed(self : Summary) -> Bool {
-  ffi_svc_summary_is_well_formed(@ffi.js(self)).cast()
+  ffi_svc_summary_is_well_formed(self).cast()
 }
 
 ///|
@@ -5078,7 +5009,7 @@ pub fn Summary::is_well_formed(self : Summary) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L118
 pub fn Summary::to_well_formed(self : Summary) -> String {
-  ffi_svc_summary_to_well_formed(@ffi.js(self)).cast()
+  ffi_svc_summary_to_well_formed(self).cast()
 }
 
 ///|
@@ -5132,7 +5063,7 @@ pub fn[E, R : HasDeprecated] deprecated() -> @Effect.Effect[Deprecated, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Deprecated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L127
 pub fn Deprecated::value_of(self : Deprecated) -> Bool {
-  ffi_svc_deprecated_value_of(@ffi.js(self)).cast()
+  ffi_svc_deprecated_value_of(self).cast()
 }
 
 ///|
@@ -5231,7 +5162,7 @@ pub fn[E, R : HasExclude] exclude() -> @Effect.Effect[Exclude, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#Exclude
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L153
 pub fn Exclude::value_of(self : Exclude) -> Bool {
-  ffi_svc_exclude_value_of(@ffi.js(self)).cast()
+  ffi_svc_exclude_value_of(self).cast()
 }
 
 ///|
@@ -5295,5 +5226,5 @@ pub fn open_api_annotations(options? : OpenApiOptions) -> Context {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }

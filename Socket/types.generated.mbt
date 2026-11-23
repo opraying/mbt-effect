@@ -3,7 +3,22 @@
 ///|
 /// - **Extension**: Generated opaque handle for `Socket`.
 #external
+pub type BackingEvents
+
+///|
+/// - **Extension**: Generated opaque handle for `Socket`.
+#external
+pub type BackingSocket
+
+///|
+/// - **Extension**: Generated opaque handle for `Socket`.
+#external
 pub type Channel
+
+///|
+/// - **Extension**: Generated opaque handle for `Socket`.
+#external
+pub type DatagramSocketError
 
 ///|
 /// - **Extension**: Generated opaque handle for `Socket`.
@@ -23,17 +38,7 @@ pub type DatagramSocketU
 ///|
 /// - **Extension**: Generated opaque handle for `Socket`.
 #external
-pub type SocketEffect
-
-///|
-/// - **Extension**: Generated opaque handle for `Socket`.
-#external
 pub type SocketOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Socket`.
-#external
-pub type SocketServerRunHandler
 
 ///|
 /// - **Extension**: Generated opaque handle for `Socket`.
@@ -58,19 +63,19 @@ pub type SocketUrl
 ///|
 /// - **Extension**: Generated opaque handle for `Socket`.
 #external
+pub type T
+
+///|
+/// - **Extension**: Generated opaque handle for `Socket`.
+#external
 pub type WebSocketAddEventListenerListener
 
 ///|
 /// - **Extension**: Generated opaque handle for `Socket`.
 #external
-pub type WebSocketAddEventListenerOptions
+pub type WebSocketEvent
 
 ///|
 /// - **Extension**: Generated opaque handle for `Socket`.
 #external
 pub type WebSocketRemoveEventListenerListener
-
-///|
-/// - **Extension**: Generated opaque handle for `Socket`.
-#external
-pub type WebSocketSendData

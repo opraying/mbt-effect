@@ -49,7 +49,7 @@ pub fn[E, R : HasSummary] summary() -> @Effect.Effect[Summary, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::to_string(self : Summary) -> String {
-  ffi_svc_summary_to_string(@ffi.js(self)).cast()
+  ffi_svc_summary_to_string(self).cast()
 }
 
 ///|
@@ -60,7 +60,7 @@ pub fn Summary::to_string(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::char_at(self : Summary, pos : Int32) -> String {
-  ffi_svc_summary_char_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_summary_char_at(self, pos).cast()
 }
 
 ///|
@@ -71,7 +71,7 @@ pub fn Summary::char_at(self : Summary, pos : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::char_code_at(self : Summary, index : Int32) -> Double {
-  ffi_svc_summary_char_code_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_summary_char_code_at(self, index).cast()
 }
 
 ///|
@@ -87,8 +87,8 @@ pub fn Summary::index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_summary_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -109,8 +109,8 @@ pub fn Summary::last_index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_summary_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -126,7 +126,7 @@ pub fn Summary::last_index_of(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::locale_compare(self : Summary, that : String) -> Double {
-  ffi_svc_summary_locale_compare(@ffi.js(self), @ffi.js(that)).cast()
+  ffi_svc_summary_locale_compare(self, that).cast()
 }
 
 ///|
@@ -140,7 +140,7 @@ pub fn Summary::match_(
   self : Summary,
   regexp : SummaryMatchRegexp,
 ) -> SummaryMatchOut {
-  ffi_svc_summary_match_(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_summary_match_(self, regexp).cast()
 }
 
 ///|
@@ -155,11 +155,7 @@ pub fn Summary::replace(
   search_value : SummaryReplaceSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_summary_replace(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_summary_replace(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -170,7 +166,7 @@ pub fn Summary::replace(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::search(self : Summary, regexp : SummarySearchRegexp) -> Double {
-  ffi_svc_summary_search(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_summary_search(self, regexp).cast()
 }
 
 ///|
@@ -182,7 +178,7 @@ pub fn Summary::search(self : Summary, regexp : SummarySearchRegexp) -> Double {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::slice(self : Summary, start? : Int32, end? : Int32) -> String {
   ffi_svc_summary_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -205,10 +201,10 @@ pub fn Summary::split(
   self : Summary,
   separator : SummarySplitSeparator,
   limit? : Int32,
-) -> SummarySplitOut {
+) -> Array[String] {
   ffi_svc_summary_split(
-    @ffi.js(self),
-    @ffi.js(separator),
+    self,
+    separator,
     match limit {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -229,8 +225,8 @@ pub fn Summary::substring(
   end? : Int32,
 ) -> String {
   ffi_svc_summary_substring(
-    @ffi.js(self),
-    @ffi.js(start),
+    self,
+    start,
     match end {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -246,7 +242,7 @@ pub fn Summary::substring(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::to_lower_case(self : Summary) -> String {
-  ffi_svc_summary_to_lower_case(@ffi.js(self)).cast()
+  ffi_svc_summary_to_lower_case(self).cast()
 }
 
 ///|
@@ -261,7 +257,7 @@ pub fn Summary::to_locale_lower_case(
   locales? : SummaryToLocaleLowerCaseLocales,
 ) -> String {
   ffi_svc_summary_to_locale_lower_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -277,7 +273,7 @@ pub fn Summary::to_locale_lower_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::to_upper_case(self : Summary) -> String {
-  ffi_svc_summary_to_upper_case(@ffi.js(self)).cast()
+  ffi_svc_summary_to_upper_case(self).cast()
 }
 
 ///|
@@ -292,7 +288,7 @@ pub fn Summary::to_locale_upper_case(
   locales? : SummaryToLocaleUpperCaseLocales,
 ) -> String {
   ffi_svc_summary_to_locale_upper_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -308,7 +304,7 @@ pub fn Summary::to_locale_upper_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::trim(self : Summary) -> String {
-  ffi_svc_summary_trim(@ffi.js(self)).cast()
+  ffi_svc_summary_trim(self).cast()
 }
 
 ///|
@@ -320,8 +316,8 @@ pub fn Summary::trim(self : Summary) -> String {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::substr(self : Summary, from : Int32, length? : Int32) -> String {
   ffi_svc_summary_substr(
-    @ffi.js(self),
-    @ffi.js(from),
+    self,
+    from,
     match length {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -337,7 +333,7 @@ pub fn Summary::substr(self : Summary, from : Int32, length? : Int32) -> String 
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::value_of(self : Summary) -> String {
-  ffi_svc_summary_value_of(@ffi.js(self)).cast()
+  ffi_svc_summary_value_of(self).cast()
 }
 
 ///|
@@ -348,7 +344,7 @@ pub fn Summary::value_of(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::code_point_at(self : Summary, pos : Int32) -> Double {
-  ffi_svc_summary_code_point_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_summary_code_point_at(self, pos).cast()
 }
 
 ///|
@@ -364,8 +360,8 @@ pub fn Summary::includes(
   position? : Int32,
 ) -> Bool {
   ffi_svc_summary_includes(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -386,8 +382,8 @@ pub fn Summary::ends_with(
   end_position? : Int32,
 ) -> Bool {
   ffi_svc_summary_ends_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match end_position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -403,7 +399,7 @@ pub fn Summary::ends_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::normalize(self : Summary, form : String) -> String {
-  ffi_svc_summary_normalize(@ffi.js(self), @ffi.js(form)).cast()
+  ffi_svc_summary_normalize(self, form).cast()
 }
 
 ///|
@@ -414,7 +410,7 @@ pub fn Summary::normalize(self : Summary, form : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::repeat(self : Summary, count : Int32) -> String {
-  ffi_svc_summary_repeat(@ffi.js(self), @ffi.js(count)).cast()
+  ffi_svc_summary_repeat(self, count).cast()
 }
 
 ///|
@@ -430,8 +426,8 @@ pub fn Summary::starts_with(
   position? : Int32,
 ) -> Bool {
   ffi_svc_summary_starts_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -447,7 +443,7 @@ pub fn Summary::starts_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::anchor(self : Summary, name : String) -> String {
-  ffi_svc_summary_anchor(@ffi.js(self), @ffi.js(name)).cast()
+  ffi_svc_summary_anchor(self, name).cast()
 }
 
 ///|
@@ -458,7 +454,7 @@ pub fn Summary::anchor(self : Summary, name : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::big(self : Summary) -> String {
-  ffi_svc_summary_big(@ffi.js(self)).cast()
+  ffi_svc_summary_big(self).cast()
 }
 
 ///|
@@ -469,7 +465,7 @@ pub fn Summary::big(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::blink(self : Summary) -> String {
-  ffi_svc_summary_blink(@ffi.js(self)).cast()
+  ffi_svc_summary_blink(self).cast()
 }
 
 ///|
@@ -480,7 +476,7 @@ pub fn Summary::blink(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::bold(self : Summary) -> String {
-  ffi_svc_summary_bold(@ffi.js(self)).cast()
+  ffi_svc_summary_bold(self).cast()
 }
 
 ///|
@@ -491,7 +487,7 @@ pub fn Summary::bold(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::fixed(self : Summary) -> String {
-  ffi_svc_summary_fixed(@ffi.js(self)).cast()
+  ffi_svc_summary_fixed(self).cast()
 }
 
 ///|
@@ -502,7 +498,7 @@ pub fn Summary::fixed(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::fontcolor(self : Summary, color : String) -> String {
-  ffi_svc_summary_fontcolor(@ffi.js(self), @ffi.js(color)).cast()
+  ffi_svc_summary_fontcolor(self, color).cast()
 }
 
 ///|
@@ -513,7 +509,7 @@ pub fn Summary::fontcolor(self : Summary, color : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::fontsize(self : Summary, size : Int32) -> String {
-  ffi_svc_summary_fontsize(@ffi.js(self), @ffi.js(size)).cast()
+  ffi_svc_summary_fontsize(self, size).cast()
 }
 
 ///|
@@ -524,7 +520,7 @@ pub fn Summary::fontsize(self : Summary, size : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::italics(self : Summary) -> String {
-  ffi_svc_summary_italics(@ffi.js(self)).cast()
+  ffi_svc_summary_italics(self).cast()
 }
 
 ///|
@@ -535,7 +531,7 @@ pub fn Summary::italics(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::link(self : Summary, url : String) -> String {
-  ffi_svc_summary_link(@ffi.js(self), @ffi.js(url)).cast()
+  ffi_svc_summary_link(self, url).cast()
 }
 
 ///|
@@ -546,7 +542,7 @@ pub fn Summary::link(self : Summary, url : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::small(self : Summary) -> String {
-  ffi_svc_summary_small(@ffi.js(self)).cast()
+  ffi_svc_summary_small(self).cast()
 }
 
 ///|
@@ -557,7 +553,7 @@ pub fn Summary::small(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::strike(self : Summary) -> String {
-  ffi_svc_summary_strike(@ffi.js(self)).cast()
+  ffi_svc_summary_strike(self).cast()
 }
 
 ///|
@@ -568,7 +564,7 @@ pub fn Summary::strike(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::sub(self : Summary) -> String {
-  ffi_svc_summary_sub(@ffi.js(self)).cast()
+  ffi_svc_summary_sub(self).cast()
 }
 
 ///|
@@ -579,7 +575,7 @@ pub fn Summary::sub(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::sup(self : Summary) -> String {
-  ffi_svc_summary_sup(@ffi.js(self)).cast()
+  ffi_svc_summary_sup(self).cast()
 }
 
 ///|
@@ -590,7 +586,7 @@ pub fn Summary::sup(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::iterator_281474976710661(self : Summary) -> StringIterator {
-  ffi_svc_summary_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_summary_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -606,8 +602,8 @@ pub fn Summary::pad_start(
   pad_string? : String,
 ) -> String {
   ffi_svc_summary_pad_start(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -628,8 +624,8 @@ pub fn Summary::pad_end(
   pad_string? : String,
 ) -> String {
   ffi_svc_summary_pad_end(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -645,7 +641,7 @@ pub fn Summary::pad_end(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::trim_end(self : Summary) -> String {
-  ffi_svc_summary_trim_end(@ffi.js(self)).cast()
+  ffi_svc_summary_trim_end(self).cast()
 }
 
 ///|
@@ -656,7 +652,7 @@ pub fn Summary::trim_end(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::trim_start(self : Summary) -> String {
-  ffi_svc_summary_trim_start(@ffi.js(self)).cast()
+  ffi_svc_summary_trim_start(self).cast()
 }
 
 ///|
@@ -667,7 +663,7 @@ pub fn Summary::trim_start(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::trim_left(self : Summary) -> String {
-  ffi_svc_summary_trim_left(@ffi.js(self)).cast()
+  ffi_svc_summary_trim_left(self).cast()
 }
 
 ///|
@@ -678,7 +674,7 @@ pub fn Summary::trim_left(self : Summary) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::trim_right(self : Summary) -> String {
-  ffi_svc_summary_trim_right(@ffi.js(self)).cast()
+  ffi_svc_summary_trim_right(self).cast()
 }
 
 ///|
@@ -692,7 +688,7 @@ pub fn Summary::match_all(
   self : Summary,
   regexp : RegExp,
 ) -> RegExpStringIterator {
-  ffi_svc_summary_match_all(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_summary_match_all(self, regexp).cast()
 }
 
 ///|
@@ -707,11 +703,7 @@ pub fn Summary::replace_all(
   search_value : SummaryReplaceAllSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_summary_replace_all(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_summary_replace_all(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -722,7 +714,7 @@ pub fn Summary::replace_all(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::at(self : Summary, index : Int32) -> String? {
-  ffi_svc_summary_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_summary_at(self, index).cast()
 }
 
 ///|
@@ -733,7 +725,7 @@ pub fn Summary::at(self : Summary, index : Int32) -> String? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::is_well_formed(self : Summary) -> Bool {
-  ffi_svc_summary_is_well_formed(@ffi.js(self)).cast()
+  ffi_svc_summary_is_well_formed(self).cast()
 }
 
 ///|
@@ -744,7 +736,7 @@ pub fn Summary::is_well_formed(self : Summary) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L232
 pub fn Summary::to_well_formed(self : Summary) -> String {
-  ffi_svc_summary_to_well_formed(@ffi.js(self)).cast()
+  ffi_svc_summary_to_well_formed(self).cast()
 }
 
 ///|
@@ -798,7 +790,7 @@ pub fn[E, R : HasDescription] description() -> @Effect.Effect[Description, E, R]
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::to_string(self : Description) -> String {
-  ffi_svc_description_to_string(@ffi.js(self)).cast()
+  ffi_svc_description_to_string(self).cast()
 }
 
 ///|
@@ -809,7 +801,7 @@ pub fn Description::to_string(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::char_at(self : Description, pos : Int32) -> String {
-  ffi_svc_description_char_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_description_char_at(self, pos).cast()
 }
 
 ///|
@@ -820,7 +812,7 @@ pub fn Description::char_at(self : Description, pos : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::char_code_at(self : Description, index : Int32) -> Double {
-  ffi_svc_description_char_code_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_description_char_code_at(self, index).cast()
 }
 
 ///|
@@ -836,8 +828,8 @@ pub fn Description::index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_description_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -858,8 +850,8 @@ pub fn Description::last_index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_description_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -875,7 +867,7 @@ pub fn Description::last_index_of(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::locale_compare(self : Description, that : String) -> Double {
-  ffi_svc_description_locale_compare(@ffi.js(self), @ffi.js(that)).cast()
+  ffi_svc_description_locale_compare(self, that).cast()
 }
 
 ///|
@@ -889,7 +881,7 @@ pub fn Description::match_(
   self : Description,
   regexp : DescriptionMatchRegexp,
 ) -> DescriptionMatchOut {
-  ffi_svc_description_match_(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_description_match_(self, regexp).cast()
 }
 
 ///|
@@ -904,11 +896,7 @@ pub fn Description::replace(
   search_value : DescriptionReplaceSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_description_replace(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_description_replace(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -922,7 +910,7 @@ pub fn Description::search(
   self : Description,
   regexp : DescriptionSearchRegexp,
 ) -> Double {
-  ffi_svc_description_search(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_description_search(self, regexp).cast()
 }
 
 ///|
@@ -938,7 +926,7 @@ pub fn Description::slice(
   end? : Int32,
 ) -> String {
   ffi_svc_description_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -961,10 +949,10 @@ pub fn Description::split(
   self : Description,
   separator : DescriptionSplitSeparator,
   limit? : Int32,
-) -> DescriptionSplitOut {
+) -> Array[String] {
   ffi_svc_description_split(
-    @ffi.js(self),
-    @ffi.js(separator),
+    self,
+    separator,
     match limit {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -985,8 +973,8 @@ pub fn Description::substring(
   end? : Int32,
 ) -> String {
   ffi_svc_description_substring(
-    @ffi.js(self),
-    @ffi.js(start),
+    self,
+    start,
     match end {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1002,7 +990,7 @@ pub fn Description::substring(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::to_lower_case(self : Description) -> String {
-  ffi_svc_description_to_lower_case(@ffi.js(self)).cast()
+  ffi_svc_description_to_lower_case(self).cast()
 }
 
 ///|
@@ -1017,7 +1005,7 @@ pub fn Description::to_locale_lower_case(
   locales? : DescriptionToLocaleLowerCaseLocales,
 ) -> String {
   ffi_svc_description_to_locale_lower_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1033,7 +1021,7 @@ pub fn Description::to_locale_lower_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::to_upper_case(self : Description) -> String {
-  ffi_svc_description_to_upper_case(@ffi.js(self)).cast()
+  ffi_svc_description_to_upper_case(self).cast()
 }
 
 ///|
@@ -1048,7 +1036,7 @@ pub fn Description::to_locale_upper_case(
   locales? : DescriptionToLocaleUpperCaseLocales,
 ) -> String {
   ffi_svc_description_to_locale_upper_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1064,7 +1052,7 @@ pub fn Description::to_locale_upper_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::trim(self : Description) -> String {
-  ffi_svc_description_trim(@ffi.js(self)).cast()
+  ffi_svc_description_trim(self).cast()
 }
 
 ///|
@@ -1080,8 +1068,8 @@ pub fn Description::substr(
   length? : Int32,
 ) -> String {
   ffi_svc_description_substr(
-    @ffi.js(self),
-    @ffi.js(from),
+    self,
+    from,
     match length {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1097,7 +1085,7 @@ pub fn Description::substr(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::value_of(self : Description) -> String {
-  ffi_svc_description_value_of(@ffi.js(self)).cast()
+  ffi_svc_description_value_of(self).cast()
 }
 
 ///|
@@ -1108,7 +1096,7 @@ pub fn Description::value_of(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::code_point_at(self : Description, pos : Int32) -> Double {
-  ffi_svc_description_code_point_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_description_code_point_at(self, pos).cast()
 }
 
 ///|
@@ -1124,8 +1112,8 @@ pub fn Description::includes(
   position? : Int32,
 ) -> Bool {
   ffi_svc_description_includes(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1146,8 +1134,8 @@ pub fn Description::ends_with(
   end_position? : Int32,
 ) -> Bool {
   ffi_svc_description_ends_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match end_position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1163,7 +1151,7 @@ pub fn Description::ends_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::normalize(self : Description, form : String) -> String {
-  ffi_svc_description_normalize(@ffi.js(self), @ffi.js(form)).cast()
+  ffi_svc_description_normalize(self, form).cast()
 }
 
 ///|
@@ -1174,7 +1162,7 @@ pub fn Description::normalize(self : Description, form : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::repeat(self : Description, count : Int32) -> String {
-  ffi_svc_description_repeat(@ffi.js(self), @ffi.js(count)).cast()
+  ffi_svc_description_repeat(self, count).cast()
 }
 
 ///|
@@ -1190,8 +1178,8 @@ pub fn Description::starts_with(
   position? : Int32,
 ) -> Bool {
   ffi_svc_description_starts_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1207,7 +1195,7 @@ pub fn Description::starts_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::anchor(self : Description, name : String) -> String {
-  ffi_svc_description_anchor(@ffi.js(self), @ffi.js(name)).cast()
+  ffi_svc_description_anchor(self, name).cast()
 }
 
 ///|
@@ -1218,7 +1206,7 @@ pub fn Description::anchor(self : Description, name : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::big(self : Description) -> String {
-  ffi_svc_description_big(@ffi.js(self)).cast()
+  ffi_svc_description_big(self).cast()
 }
 
 ///|
@@ -1229,7 +1217,7 @@ pub fn Description::big(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::blink(self : Description) -> String {
-  ffi_svc_description_blink(@ffi.js(self)).cast()
+  ffi_svc_description_blink(self).cast()
 }
 
 ///|
@@ -1240,7 +1228,7 @@ pub fn Description::blink(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::bold(self : Description) -> String {
-  ffi_svc_description_bold(@ffi.js(self)).cast()
+  ffi_svc_description_bold(self).cast()
 }
 
 ///|
@@ -1251,7 +1239,7 @@ pub fn Description::bold(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::fixed(self : Description) -> String {
-  ffi_svc_description_fixed(@ffi.js(self)).cast()
+  ffi_svc_description_fixed(self).cast()
 }
 
 ///|
@@ -1262,7 +1250,7 @@ pub fn Description::fixed(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::fontcolor(self : Description, color : String) -> String {
-  ffi_svc_description_fontcolor(@ffi.js(self), @ffi.js(color)).cast()
+  ffi_svc_description_fontcolor(self, color).cast()
 }
 
 ///|
@@ -1273,7 +1261,7 @@ pub fn Description::fontcolor(self : Description, color : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::fontsize(self : Description, size : Int32) -> String {
-  ffi_svc_description_fontsize(@ffi.js(self), @ffi.js(size)).cast()
+  ffi_svc_description_fontsize(self, size).cast()
 }
 
 ///|
@@ -1284,7 +1272,7 @@ pub fn Description::fontsize(self : Description, size : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::italics(self : Description) -> String {
-  ffi_svc_description_italics(@ffi.js(self)).cast()
+  ffi_svc_description_italics(self).cast()
 }
 
 ///|
@@ -1295,7 +1283,7 @@ pub fn Description::italics(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::link(self : Description, url : String) -> String {
-  ffi_svc_description_link(@ffi.js(self), @ffi.js(url)).cast()
+  ffi_svc_description_link(self, url).cast()
 }
 
 ///|
@@ -1306,7 +1294,7 @@ pub fn Description::link(self : Description, url : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::small(self : Description) -> String {
-  ffi_svc_description_small(@ffi.js(self)).cast()
+  ffi_svc_description_small(self).cast()
 }
 
 ///|
@@ -1317,7 +1305,7 @@ pub fn Description::small(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::strike(self : Description) -> String {
-  ffi_svc_description_strike(@ffi.js(self)).cast()
+  ffi_svc_description_strike(self).cast()
 }
 
 ///|
@@ -1328,7 +1316,7 @@ pub fn Description::strike(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::sub(self : Description) -> String {
-  ffi_svc_description_sub(@ffi.js(self)).cast()
+  ffi_svc_description_sub(self).cast()
 }
 
 ///|
@@ -1339,7 +1327,7 @@ pub fn Description::sub(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::sup(self : Description) -> String {
-  ffi_svc_description_sup(@ffi.js(self)).cast()
+  ffi_svc_description_sup(self).cast()
 }
 
 ///|
@@ -1352,7 +1340,7 @@ pub fn Description::sup(self : Description) -> String {
 pub fn Description::iterator_281474976710661(
   self : Description,
 ) -> StringIterator {
-  ffi_svc_description_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_description_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -1368,8 +1356,8 @@ pub fn Description::pad_start(
   pad_string? : String,
 ) -> String {
   ffi_svc_description_pad_start(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1390,8 +1378,8 @@ pub fn Description::pad_end(
   pad_string? : String,
 ) -> String {
   ffi_svc_description_pad_end(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1407,7 +1395,7 @@ pub fn Description::pad_end(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::trim_end(self : Description) -> String {
-  ffi_svc_description_trim_end(@ffi.js(self)).cast()
+  ffi_svc_description_trim_end(self).cast()
 }
 
 ///|
@@ -1418,7 +1406,7 @@ pub fn Description::trim_end(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::trim_start(self : Description) -> String {
-  ffi_svc_description_trim_start(@ffi.js(self)).cast()
+  ffi_svc_description_trim_start(self).cast()
 }
 
 ///|
@@ -1429,7 +1417,7 @@ pub fn Description::trim_start(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::trim_left(self : Description) -> String {
-  ffi_svc_description_trim_left(@ffi.js(self)).cast()
+  ffi_svc_description_trim_left(self).cast()
 }
 
 ///|
@@ -1440,7 +1428,7 @@ pub fn Description::trim_left(self : Description) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::trim_right(self : Description) -> String {
-  ffi_svc_description_trim_right(@ffi.js(self)).cast()
+  ffi_svc_description_trim_right(self).cast()
 }
 
 ///|
@@ -1454,7 +1442,7 @@ pub fn Description::match_all(
   self : Description,
   regexp : RegExp,
 ) -> RegExpStringIterator {
-  ffi_svc_description_match_all(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_description_match_all(self, regexp).cast()
 }
 
 ///|
@@ -1469,11 +1457,7 @@ pub fn Description::replace_all(
   search_value : DescriptionReplaceAllSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_description_replace_all(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_description_replace_all(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -1484,7 +1468,7 @@ pub fn Description::replace_all(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::at(self : Description, index : Int32) -> String? {
-  ffi_svc_description_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_description_at(self, index).cast()
 }
 
 ///|
@@ -1495,7 +1479,7 @@ pub fn Description::at(self : Description, index : Int32) -> String? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::is_well_formed(self : Description) -> Bool {
-  ffi_svc_description_is_well_formed(@ffi.js(self)).cast()
+  ffi_svc_description_is_well_formed(self).cast()
 }
 
 ///|
@@ -1506,7 +1490,7 @@ pub fn Description::is_well_formed(self : Description) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Description
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L241
 pub fn Description::to_well_formed(self : Description) -> String {
-  ffi_svc_description_to_well_formed(@ffi.js(self)).cast()
+  ffi_svc_description_to_well_formed(self).cast()
 }
 
 ///|
@@ -1558,7 +1542,7 @@ pub fn[E, R : HasTags] tags() -> @Effect.Effect[Tags, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Tags
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L250
 pub fn Tags::to_string(self : Tags) -> String {
-  ffi_svc_tags_to_string(@ffi.js(self)).cast()
+  ffi_svc_tags_to_string(self).cast()
 }
 
 ///|
@@ -1569,7 +1553,7 @@ pub fn Tags::to_string(self : Tags) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Tags
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L250
 pub fn Tags::to_locale_string(self : Tags) -> String {
-  ffi_svc_tags_to_locale_string(@ffi.js(self)).cast()
+  ffi_svc_tags_to_locale_string(self).cast()
 }
 
 ///|
@@ -1581,7 +1565,7 @@ pub fn Tags::to_locale_string(self : Tags) -> String {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L250
 pub fn Tags::join(self : Tags, separator? : String) -> String {
   ffi_svc_tags_join(
-    @ffi.js(self),
+    self,
     match separator {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1596,9 +1580,13 @@ pub fn Tags::join(self : Tags, separator? : String) -> String {
 /// - **TS Signature**: `slice(start?: number | undefined, end?: number | undefined): OpenRPCTag[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Tags
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L250
-pub fn Tags::slice(self : Tags, start? : Int32, end? : Int32) -> TagsSliceOut {
+pub fn Tags::slice(
+  self : Tags,
+  start? : Int32,
+  end? : Int32,
+) -> Array[OpenRPCTag] {
   ffi_svc_tags_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1623,8 +1611,8 @@ pub fn Tags::index_of(
   from_index? : Int32,
 ) -> Double {
   ffi_svc_tags_index_of(
-    @ffi.js(self),
-    @ffi.js(search_element),
+    self,
+    search_element,
     match from_index {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1645,8 +1633,8 @@ pub fn Tags::last_index_of(
   from_index? : Int32,
 ) -> Double {
   ffi_svc_tags_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_element),
+    self,
+    search_element,
     match from_index {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1666,7 +1654,7 @@ pub fn Tags::every(
   predicate : TagsEveryPredicate,
   this_arg : @Schema.Unknown,
 ) -> Bool {
-  ffi_svc_tags_every(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+  ffi_svc_tags_every(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -1681,7 +1669,7 @@ pub fn Tags::some(
   predicate : TagsSomePredicate,
   this_arg : @Schema.Unknown,
 ) -> Bool {
-  ffi_svc_tags_some(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+  ffi_svc_tags_some(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -1696,9 +1684,7 @@ pub fn Tags::for_each(
   callbackfn : TagsForEachCallbackfn,
   this_arg : @Schema.Unknown,
 ) -> Unit {
-  ignore(
-    ffi_svc_tags_for_each(@ffi.js(self), @ffi.js(callbackfn), @ffi.js(this_arg)),
-  )
+  ignore(ffi_svc_tags_for_each(self, callbackfn, @ffi.js(this_arg)))
 }
 
 ///|
@@ -1712,8 +1698,8 @@ pub fn Tags::map(
   self : Tags,
   callbackfn : TagsMapCallbackfn,
   this_arg : @Schema.Unknown,
-) -> TagsMapOut {
-  ffi_svc_tags_map(@ffi.js(self), @ffi.js(callbackfn), @ffi.js(this_arg)).cast()
+) -> Array[@Schema.Unknown] {
+  ffi_svc_tags_map(self, callbackfn, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -1727,8 +1713,8 @@ pub fn Tags::filter(
   self : Tags,
   predicate : TagsFilterPredicate,
   this_arg : @Schema.Unknown,
-) -> TagsFilterOut {
-  ffi_svc_tags_filter(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+) -> Array[@Schema.Unknown] {
+  ffi_svc_tags_filter(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -1742,7 +1728,7 @@ pub fn Tags::reduce(
   self : Tags,
   callbackfn : TagsReduceCallbackfn,
 ) -> OpenRPCTag {
-  ffi_svc_tags_reduce(@ffi.js(self), @ffi.js(callbackfn)).cast()
+  ffi_svc_tags_reduce(self, callbackfn).cast()
 }
 
 ///|
@@ -1756,7 +1742,7 @@ pub fn Tags::reduce_right(
   self : Tags,
   callbackfn : TagsReduceRightCallbackfn,
 ) -> OpenRPCTag {
-  ffi_svc_tags_reduce_right(@ffi.js(self), @ffi.js(callbackfn)).cast()
+  ffi_svc_tags_reduce_right(self, callbackfn).cast()
 }
 
 ///|
@@ -1771,7 +1757,7 @@ pub fn Tags::find(
   predicate : TagsFindPredicate,
   this_arg : @Schema.Unknown,
 ) -> @Schema.Unknown? {
-  ffi_svc_tags_find(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+  ffi_svc_tags_find(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -1786,7 +1772,7 @@ pub fn Tags::find_index(
   predicate : TagsFindIndexPredicate,
   this_arg : @Schema.Unknown,
 ) -> Double {
-  ffi_svc_tags_find_index(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+  ffi_svc_tags_find_index(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -1797,7 +1783,7 @@ pub fn Tags::find_index(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Tags
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L250
 pub fn Tags::iterator_281474976710661(self : Tags) -> ArrayIterator {
-  ffi_svc_tags_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_tags_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -1808,7 +1794,7 @@ pub fn Tags::iterator_281474976710661(self : Tags) -> ArrayIterator {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Tags
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L250
 pub fn Tags::entries(self : Tags) -> ArrayIterator {
-  ffi_svc_tags_entries(@ffi.js(self)).cast()
+  ffi_svc_tags_entries(self).cast()
 }
 
 ///|
@@ -1819,7 +1805,7 @@ pub fn Tags::entries(self : Tags) -> ArrayIterator {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Tags
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L250
 pub fn Tags::keys(self : Tags) -> ArrayIterator {
-  ffi_svc_tags_keys(@ffi.js(self)).cast()
+  ffi_svc_tags_keys(self).cast()
 }
 
 ///|
@@ -1830,7 +1816,7 @@ pub fn Tags::keys(self : Tags) -> ArrayIterator {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Tags
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L250
 pub fn Tags::values(self : Tags) -> ArrayIterator {
-  ffi_svc_tags_values(@ffi.js(self)).cast()
+  ffi_svc_tags_values(self).cast()
 }
 
 ///|
@@ -1846,8 +1832,8 @@ pub fn Tags::includes(
   from_index? : Int32,
 ) -> Bool {
   ffi_svc_tags_includes(
-    @ffi.js(self),
-    @ffi.js(search_element),
+    self,
+    search_element,
     match from_index {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1862,14 +1848,14 @@ pub fn Tags::includes(
 /// - **TS Signature**: `flatMap<U, This>(callback: (this: This, value: OpenRPCTag, index: number, array: OpenRPCTag[]) => U | readonly U[], thisArg?: This | undefined): U[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Tags
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L250
-pub fn Tags::flat_map(
+pub fn[T] Tags::flat_map(
   self : Tags,
   callback : TagsFlatMapCallback,
-  this_arg? : This,
-) -> TagsFlatMapOut {
+  this_arg? : T,
+) -> Array[@Schema.Unknown] {
   ffi_svc_tags_flat_map(
-    @ffi.js(self),
-    @ffi.js(callback),
+    self,
+    callback,
     match this_arg {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1884,9 +1870,9 @@ pub fn Tags::flat_map(
 /// - **TS Signature**: `flat<A, D extends number>(depth?: D | undefined): FlatArray<A, D>[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Tags
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L250
-pub fn Tags::flat(self : Tags, depth? : @Schema.Unknown) -> TagsFlatOut {
+pub fn[T] Tags::flat(self : Tags, depth? : T) -> Array[FlatArray] {
   ffi_svc_tags_flat(
-    @ffi.js(self),
+    self,
     match depth {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1902,7 +1888,7 @@ pub fn Tags::flat(self : Tags, depth? : @Schema.Unknown) -> TagsFlatOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Tags
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L250
 pub fn Tags::at(self : Tags, index : Int32) -> OpenRPCTag? {
-  ffi_svc_tags_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_tags_at(self, index).cast()
 }
 
 ///|
@@ -1917,7 +1903,7 @@ pub fn Tags::find_last(
   predicate : TagsFindLastPredicate,
   this_arg : @Schema.Unknown,
 ) -> @Schema.Unknown? {
-  ffi_svc_tags_find_last(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+  ffi_svc_tags_find_last(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -1932,11 +1918,7 @@ pub fn Tags::find_last_index(
   predicate : TagsFindLastIndexPredicate,
   this_arg : @Schema.Unknown,
 ) -> Double {
-  ffi_svc_tags_find_last_index(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_tags_find_last_index(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -1946,8 +1928,8 @@ pub fn Tags::find_last_index(
 /// - **TS Signature**: `toReversed(): OpenRPCTag[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Tags
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L250
-pub fn Tags::to_reversed(self : Tags) -> TagsToReversedOut {
-  ffi_svc_tags_to_reversed(@ffi.js(self)).cast()
+pub fn Tags::to_reversed(self : Tags) -> Array[OpenRPCTag] {
+  ffi_svc_tags_to_reversed(self).cast()
 }
 
 ///|
@@ -1960,9 +1942,9 @@ pub fn Tags::to_reversed(self : Tags) -> TagsToReversedOut {
 pub fn Tags::to_sorted(
   self : Tags,
   compare_fn? : TagsToSortedCompareFn,
-) -> TagsToSortedOut {
+) -> Array[OpenRPCTag] {
   ffi_svc_tags_to_sorted(
-    @ffi.js(self),
+    self,
     match compare_fn {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1981,8 +1963,8 @@ pub fn Tags::with_(
   self : Tags,
   index : Int32,
   value : OpenRPCTag,
-) -> TagsWithOut {
-  ffi_svc_tags_with_(@ffi.js(self), @ffi.js(index), @ffi.js(value)).cast()
+) -> Array[OpenRPCTag] {
+  ffi_svc_tags_with_(self, index, value).cast()
 }
 
 ///|
@@ -2034,7 +2016,7 @@ pub fn[E, R : HasExamples] examples() -> @Effect.Effect[Examples, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Examples
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L259
 pub fn Examples::to_string(self : Examples) -> String {
-  ffi_svc_examples_to_string(@ffi.js(self)).cast()
+  ffi_svc_examples_to_string(self).cast()
 }
 
 ///|
@@ -2045,7 +2027,7 @@ pub fn Examples::to_string(self : Examples) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Examples
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L259
 pub fn Examples::to_locale_string(self : Examples) -> String {
-  ffi_svc_examples_to_locale_string(@ffi.js(self)).cast()
+  ffi_svc_examples_to_locale_string(self).cast()
 }
 
 ///|
@@ -2057,7 +2039,7 @@ pub fn Examples::to_locale_string(self : Examples) -> String {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L259
 pub fn Examples::join(self : Examples, separator? : String) -> String {
   ffi_svc_examples_join(
-    @ffi.js(self),
+    self,
     match separator {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2076,9 +2058,9 @@ pub fn Examples::slice(
   self : Examples,
   start? : Int32,
   end? : Int32,
-) -> ExamplesSliceOut {
+) -> Array[OpenRPCExamplePairing] {
   ffi_svc_examples_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2103,8 +2085,8 @@ pub fn Examples::index_of(
   from_index? : Int32,
 ) -> Double {
   ffi_svc_examples_index_of(
-    @ffi.js(self),
-    @ffi.js(search_element),
+    self,
+    search_element,
     match from_index {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2125,8 +2107,8 @@ pub fn Examples::last_index_of(
   from_index? : Int32,
 ) -> Double {
   ffi_svc_examples_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_element),
+    self,
+    search_element,
     match from_index {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2146,7 +2128,7 @@ pub fn Examples::every(
   predicate : ExamplesEveryPredicate,
   this_arg : @Schema.Unknown,
 ) -> Bool {
-  ffi_svc_examples_every(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+  ffi_svc_examples_every(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -2161,7 +2143,7 @@ pub fn Examples::some(
   predicate : ExamplesSomePredicate,
   this_arg : @Schema.Unknown,
 ) -> Bool {
-  ffi_svc_examples_some(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+  ffi_svc_examples_some(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -2176,13 +2158,7 @@ pub fn Examples::for_each(
   callbackfn : ExamplesForEachCallbackfn,
   this_arg : @Schema.Unknown,
 ) -> Unit {
-  ignore(
-    ffi_svc_examples_for_each(
-      @ffi.js(self),
-      @ffi.js(callbackfn),
-      @ffi.js(this_arg),
-    ),
-  )
+  ignore(ffi_svc_examples_for_each(self, callbackfn, @ffi.js(this_arg)))
 }
 
 ///|
@@ -2196,8 +2172,8 @@ pub fn Examples::map(
   self : Examples,
   callbackfn : ExamplesMapCallbackfn,
   this_arg : @Schema.Unknown,
-) -> ExamplesMapOut {
-  ffi_svc_examples_map(@ffi.js(self), @ffi.js(callbackfn), @ffi.js(this_arg)).cast()
+) -> Array[@Schema.Unknown] {
+  ffi_svc_examples_map(self, callbackfn, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -2211,8 +2187,8 @@ pub fn Examples::filter(
   self : Examples,
   predicate : ExamplesFilterPredicate,
   this_arg : @Schema.Unknown,
-) -> ExamplesFilterOut {
-  ffi_svc_examples_filter(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+) -> Array[@Schema.Unknown] {
+  ffi_svc_examples_filter(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -2226,7 +2202,7 @@ pub fn Examples::reduce(
   self : Examples,
   callbackfn : ExamplesReduceCallbackfn,
 ) -> OpenRPCExamplePairing {
-  ffi_svc_examples_reduce(@ffi.js(self), @ffi.js(callbackfn)).cast()
+  ffi_svc_examples_reduce(self, callbackfn).cast()
 }
 
 ///|
@@ -2240,7 +2216,7 @@ pub fn Examples::reduce_right(
   self : Examples,
   callbackfn : ExamplesReduceRightCallbackfn,
 ) -> OpenRPCExamplePairing {
-  ffi_svc_examples_reduce_right(@ffi.js(self), @ffi.js(callbackfn)).cast()
+  ffi_svc_examples_reduce_right(self, callbackfn).cast()
 }
 
 ///|
@@ -2255,7 +2231,7 @@ pub fn Examples::find(
   predicate : ExamplesFindPredicate,
   this_arg : @Schema.Unknown,
 ) -> @Schema.Unknown? {
-  ffi_svc_examples_find(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+  ffi_svc_examples_find(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -2270,11 +2246,7 @@ pub fn Examples::find_index(
   predicate : ExamplesFindIndexPredicate,
   this_arg : @Schema.Unknown,
 ) -> Double {
-  ffi_svc_examples_find_index(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_examples_find_index(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -2285,7 +2257,7 @@ pub fn Examples::find_index(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Examples
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L259
 pub fn Examples::iterator_281474976710661(self : Examples) -> ArrayIterator {
-  ffi_svc_examples_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_examples_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -2296,7 +2268,7 @@ pub fn Examples::iterator_281474976710661(self : Examples) -> ArrayIterator {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Examples
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L259
 pub fn Examples::entries(self : Examples) -> ArrayIterator {
-  ffi_svc_examples_entries(@ffi.js(self)).cast()
+  ffi_svc_examples_entries(self).cast()
 }
 
 ///|
@@ -2307,7 +2279,7 @@ pub fn Examples::entries(self : Examples) -> ArrayIterator {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Examples
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L259
 pub fn Examples::keys(self : Examples) -> ArrayIterator {
-  ffi_svc_examples_keys(@ffi.js(self)).cast()
+  ffi_svc_examples_keys(self).cast()
 }
 
 ///|
@@ -2318,7 +2290,7 @@ pub fn Examples::keys(self : Examples) -> ArrayIterator {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Examples
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L259
 pub fn Examples::values(self : Examples) -> ArrayIterator {
-  ffi_svc_examples_values(@ffi.js(self)).cast()
+  ffi_svc_examples_values(self).cast()
 }
 
 ///|
@@ -2334,8 +2306,8 @@ pub fn Examples::includes(
   from_index? : Int32,
 ) -> Bool {
   ffi_svc_examples_includes(
-    @ffi.js(self),
-    @ffi.js(search_element),
+    self,
+    search_element,
     match from_index {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2350,14 +2322,14 @@ pub fn Examples::includes(
 /// - **TS Signature**: `flatMap<U, This>(callback: (this: This, value: OpenRPCExamplePairing, index: number, array: OpenRPCExamplePairing[]) => U | readonly U[], thisArg?: This | undefined): U[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Examples
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L259
-pub fn Examples::flat_map(
+pub fn[T] Examples::flat_map(
   self : Examples,
   callback : ExamplesFlatMapCallback,
-  this_arg? : This,
-) -> ExamplesFlatMapOut {
+  this_arg? : T,
+) -> Array[@Schema.Unknown] {
   ffi_svc_examples_flat_map(
-    @ffi.js(self),
-    @ffi.js(callback),
+    self,
+    callback,
     match this_arg {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2372,12 +2344,9 @@ pub fn Examples::flat_map(
 /// - **TS Signature**: `flat<A, D extends number>(depth?: D | undefined): FlatArray<A, D>[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Examples
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L259
-pub fn Examples::flat(
-  self : Examples,
-  depth? : @Schema.Unknown,
-) -> ExamplesFlatOut {
+pub fn[T] Examples::flat(self : Examples, depth? : T) -> Array[FlatArray] {
   ffi_svc_examples_flat(
-    @ffi.js(self),
+    self,
     match depth {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2393,7 +2362,7 @@ pub fn Examples::flat(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Examples
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L259
 pub fn Examples::at(self : Examples, index : Int32) -> OpenRPCExamplePairing? {
-  ffi_svc_examples_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_examples_at(self, index).cast()
 }
 
 ///|
@@ -2408,11 +2377,7 @@ pub fn Examples::find_last(
   predicate : ExamplesFindLastPredicate,
   this_arg : @Schema.Unknown,
 ) -> @Schema.Unknown? {
-  ffi_svc_examples_find_last(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_examples_find_last(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -2427,11 +2392,7 @@ pub fn Examples::find_last_index(
   predicate : ExamplesFindLastIndexPredicate,
   this_arg : @Schema.Unknown,
 ) -> Double {
-  ffi_svc_examples_find_last_index(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_examples_find_last_index(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -2441,8 +2402,8 @@ pub fn Examples::find_last_index(
 /// - **TS Signature**: `toReversed(): OpenRPCExamplePairing[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Examples
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L259
-pub fn Examples::to_reversed(self : Examples) -> ExamplesToReversedOut {
-  ffi_svc_examples_to_reversed(@ffi.js(self)).cast()
+pub fn Examples::to_reversed(self : Examples) -> Array[OpenRPCExamplePairing] {
+  ffi_svc_examples_to_reversed(self).cast()
 }
 
 ///|
@@ -2455,9 +2416,9 @@ pub fn Examples::to_reversed(self : Examples) -> ExamplesToReversedOut {
 pub fn Examples::to_sorted(
   self : Examples,
   compare_fn? : ExamplesToSortedCompareFn,
-) -> ExamplesToSortedOut {
+) -> Array[OpenRPCExamplePairing] {
   ffi_svc_examples_to_sorted(
-    @ffi.js(self),
+    self,
     match compare_fn {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2476,8 +2437,8 @@ pub fn Examples::with_(
   self : Examples,
   index : Int32,
   value : OpenRPCExamplePairing,
-) -> ExamplesWithOut {
-  ffi_svc_examples_with_(@ffi.js(self), @ffi.js(index), @ffi.js(value)).cast()
+) -> Array[OpenRPCExamplePairing] {
+  ffi_svc_examples_with_(self, index, value).cast()
 }
 
 ///|
@@ -2531,7 +2492,7 @@ pub fn[E, R : HasDeprecated] deprecated() -> @Effect.Effect[Deprecated, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Deprecated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L270
 pub fn Deprecated::value_of(self : Deprecated) -> Bool {
-  ffi_svc_deprecated_value_of(@ffi.js(self)).cast()
+  ffi_svc_deprecated_value_of(self).cast()
 }
 
 ///|
@@ -2632,7 +2593,7 @@ pub fn[E, R : HasErrors] errors() -> @Effect.Effect[Errors, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Errors
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L292
 pub fn Errors::to_string(self : Errors) -> String {
-  ffi_svc_errors_to_string(@ffi.js(self)).cast()
+  ffi_svc_errors_to_string(self).cast()
 }
 
 ///|
@@ -2643,7 +2604,7 @@ pub fn Errors::to_string(self : Errors) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Errors
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L292
 pub fn Errors::to_locale_string(self : Errors) -> String {
-  ffi_svc_errors_to_locale_string(@ffi.js(self)).cast()
+  ffi_svc_errors_to_locale_string(self).cast()
 }
 
 ///|
@@ -2655,7 +2616,7 @@ pub fn Errors::to_locale_string(self : Errors) -> String {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L292
 pub fn Errors::join(self : Errors, separator? : String) -> String {
   ffi_svc_errors_join(
-    @ffi.js(self),
+    self,
     match separator {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2674,9 +2635,9 @@ pub fn Errors::slice(
   self : Errors,
   start? : Int32,
   end? : Int32,
-) -> ErrorsSliceOut {
+) -> Array[OpenRPCError] {
   ffi_svc_errors_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2701,8 +2662,8 @@ pub fn Errors::index_of(
   from_index? : Int32,
 ) -> Double {
   ffi_svc_errors_index_of(
-    @ffi.js(self),
-    @ffi.js(search_element),
+    self,
+    search_element,
     match from_index {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2723,8 +2684,8 @@ pub fn Errors::last_index_of(
   from_index? : Int32,
 ) -> Double {
   ffi_svc_errors_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_element),
+    self,
+    search_element,
     match from_index {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2744,7 +2705,7 @@ pub fn Errors::every(
   predicate : ErrorsEveryPredicate,
   this_arg : @Schema.Unknown,
 ) -> Bool {
-  ffi_svc_errors_every(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+  ffi_svc_errors_every(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -2759,7 +2720,7 @@ pub fn Errors::some(
   predicate : ErrorsSomePredicate,
   this_arg : @Schema.Unknown,
 ) -> Bool {
-  ffi_svc_errors_some(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+  ffi_svc_errors_some(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -2774,13 +2735,7 @@ pub fn Errors::for_each(
   callbackfn : ErrorsForEachCallbackfn,
   this_arg : @Schema.Unknown,
 ) -> Unit {
-  ignore(
-    ffi_svc_errors_for_each(
-      @ffi.js(self),
-      @ffi.js(callbackfn),
-      @ffi.js(this_arg),
-    ),
-  )
+  ignore(ffi_svc_errors_for_each(self, callbackfn, @ffi.js(this_arg)))
 }
 
 ///|
@@ -2794,8 +2749,8 @@ pub fn Errors::map(
   self : Errors,
   callbackfn : ErrorsMapCallbackfn,
   this_arg : @Schema.Unknown,
-) -> ErrorsMapOut {
-  ffi_svc_errors_map(@ffi.js(self), @ffi.js(callbackfn), @ffi.js(this_arg)).cast()
+) -> Array[@Schema.Unknown] {
+  ffi_svc_errors_map(self, callbackfn, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -2809,8 +2764,8 @@ pub fn Errors::filter(
   self : Errors,
   predicate : ErrorsFilterPredicate,
   this_arg : @Schema.Unknown,
-) -> ErrorsFilterOut {
-  ffi_svc_errors_filter(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+) -> Array[@Schema.Unknown] {
+  ffi_svc_errors_filter(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -2824,7 +2779,7 @@ pub fn Errors::reduce(
   self : Errors,
   callbackfn : ErrorsReduceCallbackfn,
 ) -> OpenRPCError {
-  ffi_svc_errors_reduce(@ffi.js(self), @ffi.js(callbackfn)).cast()
+  ffi_svc_errors_reduce(self, callbackfn).cast()
 }
 
 ///|
@@ -2838,7 +2793,7 @@ pub fn Errors::reduce_right(
   self : Errors,
   callbackfn : ErrorsReduceRightCallbackfn,
 ) -> OpenRPCError {
-  ffi_svc_errors_reduce_right(@ffi.js(self), @ffi.js(callbackfn)).cast()
+  ffi_svc_errors_reduce_right(self, callbackfn).cast()
 }
 
 ///|
@@ -2853,7 +2808,7 @@ pub fn Errors::find(
   predicate : ErrorsFindPredicate,
   this_arg : @Schema.Unknown,
 ) -> @Schema.Unknown? {
-  ffi_svc_errors_find(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+  ffi_svc_errors_find(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -2868,11 +2823,7 @@ pub fn Errors::find_index(
   predicate : ErrorsFindIndexPredicate,
   this_arg : @Schema.Unknown,
 ) -> Double {
-  ffi_svc_errors_find_index(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_errors_find_index(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -2883,7 +2834,7 @@ pub fn Errors::find_index(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Errors
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L292
 pub fn Errors::iterator_281474976710661(self : Errors) -> ArrayIterator {
-  ffi_svc_errors_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_errors_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -2894,7 +2845,7 @@ pub fn Errors::iterator_281474976710661(self : Errors) -> ArrayIterator {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Errors
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L292
 pub fn Errors::entries(self : Errors) -> ArrayIterator {
-  ffi_svc_errors_entries(@ffi.js(self)).cast()
+  ffi_svc_errors_entries(self).cast()
 }
 
 ///|
@@ -2905,7 +2856,7 @@ pub fn Errors::entries(self : Errors) -> ArrayIterator {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Errors
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L292
 pub fn Errors::keys(self : Errors) -> ArrayIterator {
-  ffi_svc_errors_keys(@ffi.js(self)).cast()
+  ffi_svc_errors_keys(self).cast()
 }
 
 ///|
@@ -2916,7 +2867,7 @@ pub fn Errors::keys(self : Errors) -> ArrayIterator {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Errors
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L292
 pub fn Errors::values(self : Errors) -> ArrayIterator {
-  ffi_svc_errors_values(@ffi.js(self)).cast()
+  ffi_svc_errors_values(self).cast()
 }
 
 ///|
@@ -2932,8 +2883,8 @@ pub fn Errors::includes(
   from_index? : Int32,
 ) -> Bool {
   ffi_svc_errors_includes(
-    @ffi.js(self),
-    @ffi.js(search_element),
+    self,
+    search_element,
     match from_index {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2948,14 +2899,14 @@ pub fn Errors::includes(
 /// - **TS Signature**: `flatMap<U, This>(callback: (this: This, value: OpenRPCError, index: number, array: OpenRPCError[]) => U | readonly U[], thisArg?: This | undefined): U[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Errors
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L292
-pub fn Errors::flat_map(
+pub fn[T] Errors::flat_map(
   self : Errors,
   callback : ErrorsFlatMapCallback,
-  this_arg? : This,
-) -> ErrorsFlatMapOut {
+  this_arg? : T,
+) -> Array[@Schema.Unknown] {
   ffi_svc_errors_flat_map(
-    @ffi.js(self),
-    @ffi.js(callback),
+    self,
+    callback,
     match this_arg {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2970,9 +2921,9 @@ pub fn Errors::flat_map(
 /// - **TS Signature**: `flat<A, D extends number>(depth?: D | undefined): FlatArray<A, D>[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Errors
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L292
-pub fn Errors::flat(self : Errors, depth? : @Schema.Unknown) -> ErrorsFlatOut {
+pub fn[T] Errors::flat(self : Errors, depth? : T) -> Array[FlatArray] {
   ffi_svc_errors_flat(
-    @ffi.js(self),
+    self,
     match depth {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -2988,7 +2939,7 @@ pub fn Errors::flat(self : Errors, depth? : @Schema.Unknown) -> ErrorsFlatOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Errors
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L292
 pub fn Errors::at(self : Errors, index : Int32) -> OpenRPCError? {
-  ffi_svc_errors_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_errors_at(self, index).cast()
 }
 
 ///|
@@ -3003,7 +2954,7 @@ pub fn Errors::find_last(
   predicate : ErrorsFindLastPredicate,
   this_arg : @Schema.Unknown,
 ) -> @Schema.Unknown? {
-  ffi_svc_errors_find_last(@ffi.js(self), @ffi.js(predicate), @ffi.js(this_arg)).cast()
+  ffi_svc_errors_find_last(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -3018,11 +2969,7 @@ pub fn Errors::find_last_index(
   predicate : ErrorsFindLastIndexPredicate,
   this_arg : @Schema.Unknown,
 ) -> Double {
-  ffi_svc_errors_find_last_index(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_errors_find_last_index(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -3032,8 +2979,8 @@ pub fn Errors::find_last_index(
 /// - **TS Signature**: `toReversed(): OpenRPCError[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#Errors
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L292
-pub fn Errors::to_reversed(self : Errors) -> ErrorsToReversedOut {
-  ffi_svc_errors_to_reversed(@ffi.js(self)).cast()
+pub fn Errors::to_reversed(self : Errors) -> Array[OpenRPCError] {
+  ffi_svc_errors_to_reversed(self).cast()
 }
 
 ///|
@@ -3046,9 +2993,9 @@ pub fn Errors::to_reversed(self : Errors) -> ErrorsToReversedOut {
 pub fn Errors::to_sorted(
   self : Errors,
   compare_fn? : ErrorsToSortedCompareFn,
-) -> ErrorsToSortedOut {
+) -> Array[OpenRPCError] {
   ffi_svc_errors_to_sorted(
-    @ffi.js(self),
+    self,
     match compare_fn {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -3067,8 +3014,8 @@ pub fn Errors::with_(
   self : Errors,
   index : Int32,
   value : OpenRPCError,
-) -> ErrorsWithOut {
-  ffi_svc_errors_with_(@ffi.js(self), @ffi.js(index), @ffi.js(value)).cast()
+) -> Array[OpenRPCError] {
+  ffi_svc_errors_with_(self, index, value).cast()
 }
 
 ///|
@@ -3079,14 +3026,12 @@ pub fn Errors::with_(
 /// Undefined entries are omitted. False values and empty lists are retained, so
 /// method annotations can override group defaults without inheriting their values.
 ///
-/// **Example** (Overriding group documentation defaults)
-///
 /// - **Upstream**: `effect/rpc/OpenRpc.annotations`
 /// - **TS Signature**: `annotations(options: Pick<OpenRPCMethod, "deprecated" | "description" | "errors" | "examples" | "externalDocs" | "summary" | "tags">): Context<never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#annotations
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L339
 pub fn open_rpc_annotations(options : OpenRpcOptions) -> Context {
-  ffi_open_rpc_annotations(@ffi.js(options)).cast()
+  ffi_open_rpc_annotations(options)
 }
 
 ///|
@@ -3112,10 +3057,10 @@ pub fn open_rpc_from_rpc_group(
   options? : OpenRpcOptions,
 ) -> OpenRPCSpec {
   ffi_open_rpc_from_rpc_group(
-    @ffi.js(group),
+    group,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }

@@ -29,6 +29,22 @@ extern "js" fn ffi_live_run(
   #| (name, arg_self, timeout) => import("@effect/vitest").then((m) => m.live(name, arg_self, timeout))
 
 ///|
+extern "js" fn ffi_opts_vitest_options(
+  concurrent : @ffi.Js,
+  timeout : @ffi.Js,
+  exclude_test_services : @ffi.Js,
+  build_per_test : @ffi.Js,
+) -> @ffi.Js =
+  #| (concurrent, timeout, excludeTestServices, buildPerTest) => {
+  #|   const _o = {};
+  #|   if (concurrent !== undefined) _o["concurrent"] = concurrent;
+  #|   if (timeout !== undefined) _o["timeout"] = timeout;
+  #|   if (excludeTestServices !== undefined) _o["excludeTestServices"] = excludeTestServices;
+  #|   if (buildPerTest !== undefined) _o["buildPerTest"] = buildPerTest;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 extern "js" fn ffi_layer_run(layer : @ffi.Js, options : @ffi.Js) -> @ffi.Js =
   #| (layer_, options) => import("@effect/vitest").then((m) => m.layer(layer_, options))
 

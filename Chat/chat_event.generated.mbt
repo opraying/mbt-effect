@@ -19,5 +19,5 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatEvent#dedupeKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatEvent.ts#L210
 pub fn event_dedupe_key(event : ChatEventEvent) -> String {
-  ffi_event_dedupe_key(@ffi.js(event)).cast()
+  ffi_event_dedupe_key(event)
 }

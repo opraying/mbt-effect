@@ -53,7 +53,7 @@ pub fn[E, R : HasK8sHttpClient] k8s_http_client() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/K8sHttpClient#K8sHttpClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/K8sHttpClient.ts#L32
 pub fn K8sHttpClient::to_string(self : K8sHttpClient) -> String {
-  ffi_svc_k8s_http_client_to_string(@ffi.js(self)).cast()
+  ffi_svc_k8s_http_client_to_string(self).cast()
 }
 
 ///|
@@ -62,18 +62,18 @@ pub fn K8sHttpClient::to_string(self : K8sHttpClient) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/K8sHttpClient#K8sHttpClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/K8sHttpClient.ts#L32
 pub fn K8sHttpClient::to_json(self : K8sHttpClient) -> @Schema.Unknown {
-  ffi_svc_k8s_http_client_to_json(@ffi.js(self)).cast()
+  ffi_svc_k8s_http_client_to_json(self).cast()
 }
 
 ///|
-/// - **Upstream**: `effect/cluster/K8sHttpClient.K8sHttpClient.__@NodeInspectSymbol@281474976710704`
-/// - **TS Signature**: `__@NodeInspectSymbol@281474976710704(): unknown`
+/// - **Upstream**: `effect/cluster/K8sHttpClient.K8sHttpClient.__@NodeInspectSymbol@281474976710706`
+/// - **TS Signature**: `__@NodeInspectSymbol@281474976710706(): unknown`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/K8sHttpClient#K8sHttpClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/K8sHttpClient.ts#L32
-pub fn K8sHttpClient::node_inspect_symbol_281474976710704(
+pub fn K8sHttpClient::node_inspect_symbol_281474976710706(
   self : K8sHttpClient,
 ) -> @Schema.Unknown {
-  ffi_svc_k8s_http_client_node_inspect_symbol_281474976710704(@ffi.js(self)).cast()
+  ffi_svc_k8s_http_client_node_inspect_symbol_281474976710706(self).cast()
 }
 
 ///|
@@ -85,9 +85,7 @@ pub fn[E, R] K8sHttpClient::preprocess(
   self : K8sHttpClient,
   request : HttpClientRequest,
 ) -> @Effect.Effect[HttpClientRequest, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_k8s_http_client_preprocess(@ffi.js(self), @ffi.js(request)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_k8s_http_client_preprocess(self, request))
 }
 
 ///|
@@ -97,10 +95,10 @@ pub fn[E, R] K8sHttpClient::preprocess(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/K8sHttpClient.ts#L32
 pub fn[E, R] K8sHttpClient::postprocess(
   self : K8sHttpClient,
-  request : ClusterEffect,
+  request : @Effect.Effect[HttpClientRequest, HttpClientError, @Effect.NoEnv],
 ) -> @Effect.Effect[HttpClientResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_k8s_http_client_postprocess(@ffi.js(self), @ffi.js(request)),
+    ffi_svc_k8s_http_client_postprocess(self, @ffi.js(request)),
   )
 }
 
@@ -113,9 +111,7 @@ pub fn[E, R] K8sHttpClient::execute(
   self : K8sHttpClient,
   request : HttpClientRequest,
 ) -> @Effect.Effect[HttpClientResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_k8s_http_client_execute(@ffi.js(self), @ffi.js(request)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_k8s_http_client_execute(self, request))
 }
 
 ///|
@@ -126,16 +122,38 @@ pub fn[E, R] K8sHttpClient::execute(
 pub fn[E, R] K8sHttpClient::get(
   self : K8sHttpClient,
   url : K8sHttpClientGetUrl,
-  options? : NoUrl,
+  url_params? : @Effect.Duration,
+  hash? : String,
+  headers? : @Effect.Duration,
+  accept? : String,
+  accept_json? : Bool,
 ) -> @Effect.Effect[HttpClientResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_k8s_http_client_get(
-      @ffi.js(self),
-      @ffi.js(url),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self,
+      url,
+      ffi_opts_k8s_http_client_get_options(
+        match url_params {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match hash {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept_json {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -148,16 +166,38 @@ pub fn[E, R] K8sHttpClient::get(
 pub fn[E, R] K8sHttpClient::query(
   self : K8sHttpClient,
   url : K8sHttpClientQueryUrl,
-  options? : NoUrl,
+  url_params? : @Effect.Duration,
+  hash? : String,
+  headers? : @Effect.Duration,
+  accept? : String,
+  accept_json? : Bool,
 ) -> @Effect.Effect[HttpClientResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_k8s_http_client_query(
-      @ffi.js(self),
-      @ffi.js(url),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self,
+      url,
+      ffi_opts_k8s_http_client_query_options(
+        match url_params {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match hash {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept_json {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -170,16 +210,38 @@ pub fn[E, R] K8sHttpClient::query(
 pub fn[E, R] K8sHttpClient::head(
   self : K8sHttpClient,
   url : K8sHttpClientHeadUrl,
-  options? : NoUrl,
+  url_params? : @Effect.Duration,
+  hash? : String,
+  headers? : @Effect.Duration,
+  accept? : String,
+  accept_json? : Bool,
 ) -> @Effect.Effect[HttpClientResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_k8s_http_client_head(
-      @ffi.js(self),
-      @ffi.js(url),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self,
+      url,
+      ffi_opts_k8s_http_client_head_options(
+        match url_params {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match hash {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept_json {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -192,16 +254,38 @@ pub fn[E, R] K8sHttpClient::head(
 pub fn[E, R] K8sHttpClient::post(
   self : K8sHttpClient,
   url : K8sHttpClientPostUrl,
-  options? : NoUrl,
+  url_params? : @Effect.Duration,
+  hash? : String,
+  headers? : @Effect.Duration,
+  accept? : String,
+  accept_json? : Bool,
 ) -> @Effect.Effect[HttpClientResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_k8s_http_client_post(
-      @ffi.js(self),
-      @ffi.js(url),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self,
+      url,
+      ffi_opts_k8s_http_client_post_options(
+        match url_params {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match hash {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept_json {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -214,16 +298,38 @@ pub fn[E, R] K8sHttpClient::post(
 pub fn[E, R] K8sHttpClient::patch(
   self : K8sHttpClient,
   url : K8sHttpClientPatchUrl,
-  options? : NoUrl,
+  url_params? : @Effect.Duration,
+  hash? : String,
+  headers? : @Effect.Duration,
+  accept? : String,
+  accept_json? : Bool,
 ) -> @Effect.Effect[HttpClientResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_k8s_http_client_patch(
-      @ffi.js(self),
-      @ffi.js(url),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self,
+      url,
+      ffi_opts_k8s_http_client_patch_options(
+        match url_params {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match hash {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept_json {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -236,16 +342,38 @@ pub fn[E, R] K8sHttpClient::patch(
 pub fn[E, R] K8sHttpClient::put(
   self : K8sHttpClient,
   url : K8sHttpClientPutUrl,
-  options? : NoUrl,
+  url_params? : @Effect.Duration,
+  hash? : String,
+  headers? : @Effect.Duration,
+  accept? : String,
+  accept_json? : Bool,
 ) -> @Effect.Effect[HttpClientResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_k8s_http_client_put(
-      @ffi.js(self),
-      @ffi.js(url),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self,
+      url,
+      ffi_opts_k8s_http_client_put_options(
+        match url_params {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match hash {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept_json {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -258,16 +386,38 @@ pub fn[E, R] K8sHttpClient::put(
 pub fn[E, R] K8sHttpClient::del(
   self : K8sHttpClient,
   url : K8sHttpClientDelUrl,
-  options? : NoUrl,
+  url_params? : @Effect.Duration,
+  hash? : String,
+  headers? : @Effect.Duration,
+  accept? : String,
+  accept_json? : Bool,
 ) -> @Effect.Effect[HttpClientResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_k8s_http_client_del(
-      @ffi.js(self),
-      @ffi.js(url),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self,
+      url,
+      ffi_opts_k8s_http_client_del_options(
+        match url_params {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match hash {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept_json {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -280,16 +430,38 @@ pub fn[E, R] K8sHttpClient::del(
 pub fn[E, R] K8sHttpClient::options(
   self : K8sHttpClient,
   url : K8sHttpClientOptionsUrl,
-  options? : NoUrl,
+  url_params? : @Effect.Duration,
+  hash? : String,
+  headers? : @Effect.Duration,
+  accept? : String,
+  accept_json? : Bool,
 ) -> @Effect.Effect[HttpClientResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_k8s_http_client_options(
-      @ffi.js(self),
-      @ffi.js(url),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self,
+      url,
+      ffi_opts_k8s_http_client_options_options(
+        match url_params {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match hash {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match accept_json {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -300,7 +472,7 @@ pub fn[E, R] K8sHttpClient::options(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/K8sHttpClient#K8sHttpClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/K8sHttpClient.ts#L32
 pub fn K8sHttpClient::pipe(self : K8sHttpClient) -> @Schema.Unknown {
-  ffi_svc_k8s_http_client_pipe(@ffi.js(self)).cast()
+  ffi_svc_k8s_http_client_pipe(self).cast()
 }
 
 ///|
@@ -341,14 +513,25 @@ pub fn[E, RIn : @FileSystem.HasFileSystem + @Http.HasHttpClient] k8s_http_client
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/K8sHttpClient#makeGetPods
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/K8sHttpClient.ts#L94
 pub fn[E, R] k8s_http_client_make_get_pods(
-  options? : K8sHttpClientOptions,
-) -> @Effect.Effect[ClusterEffect, E, R] {
+  namespace_? : String,
+  label_selector? : String,
+) -> @Effect.Effect[
+  @Effect.Effect[ClusterMap, K8sHttpClientMakeGetPodsResult, @Effect.NoEnv],
+  E,
+  R,
+] {
   @Effect.unsafe_from_js(
     ffi_k8s_http_client_make_get_pods(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_k8s_http_client_options(
+        match namespace_ {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match label_selector {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

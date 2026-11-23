@@ -64,9 +64,7 @@ pub fn[E, R] MessageStorage::save_request(
   self : MessageStorage,
   envelope : OutgoingRequest,
 ) -> @Effect.Effect[SaveResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_message_storage_save_request(@ffi.js(self), @ffi.js(envelope)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_message_storage_save_request(self, envelope))
 }
 
 ///|
@@ -80,9 +78,7 @@ pub fn[E, R] MessageStorage::save_envelope(
   self : MessageStorage,
   envelope : OutgoingEnvelope,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_message_storage_save_envelope(@ffi.js(self), @ffi.js(envelope)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_message_storage_save_envelope(self, envelope))
 }
 
 ///|
@@ -96,9 +92,7 @@ pub fn[E, R] MessageStorage::save_reply(
   self : MessageStorage,
   reply : ReplyWithContext,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_message_storage_save_reply(@ffi.js(self), @ffi.js(reply)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_message_storage_save_reply(self, reply))
 }
 
 ///|
@@ -115,8 +109,8 @@ pub fn[E, R] MessageStorage::clear_replies(
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_message_storage_clear_replies(
-      @ffi.js(self),
-      @ffi.js(request_id),
+      self,
+      request_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -134,10 +128,13 @@ pub fn[E, R] MessageStorage::clear_replies(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
 pub fn[E, R] MessageStorage::replies_for(
   self : MessageStorage,
-  requests : Iterable,
-) -> @Effect.Effect[MessageStorageRepliesForResult, E, R] {
+  requests : Array[OutgoingRequest],
+) -> @Effect.Effect[Array[Reply], E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_message_storage_replies_for(@ffi.js(self), @ffi.js(requests)),
+    ffi_svc_message_storage_replies_for(
+      self,
+      FixedArray::from_array(requests.map(fn(x) { @ffi.js(x) })),
+    ),
   )
 }
 
@@ -150,12 +147,12 @@ pub fn[E, R] MessageStorage::replies_for(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
 pub fn[E, R] MessageStorage::replies_for_unfiltered(
   self : MessageStorage,
-  request_ids : Iterable,
-) -> @Effect.Effect[MessageStorageRepliesForUnfilteredResult, E, R] {
+  request_ids : Array[Snowflake],
+) -> @Effect.Effect[Array[Encoded], E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_message_storage_replies_for_unfiltered(
-      @ffi.js(self),
-      @ffi.js(request_ids),
+      self,
+      FixedArray::from_array(request_ids.map(fn(x) { @ffi.js(x) })),
     ),
   )
 }
@@ -173,10 +170,7 @@ pub fn[E, R] MessageStorage::request_id_for_primary_key(
 ) -> @Effect.Effect[Snowflake?, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(
-      ffi_svc_message_storage_request_id_for_primary_key(
-        @ffi.js(self),
-        @ffi.js(options),
-      ),
+      ffi_svc_message_storage_request_id_for_primary_key(self, options),
       fn(_ev) {
         let _ec : Snowflake? = {
           let _jo0 = _ev
@@ -204,10 +198,7 @@ pub fn[E, R] MessageStorage::register_reply_handler(
   message : IncomingRequest,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_message_storage_register_reply_handler(
-      @ffi.js(self),
-      @ffi.js(message),
-    ),
+    ffi_svc_message_storage_register_reply_handler(self, message),
   )
 }
 
@@ -221,16 +212,18 @@ pub fn[E, R] MessageStorage::register_reply_handler(
 pub fn[E, R] MessageStorage::unregister_reply_handler(
   self : MessageStorage,
   request_id : Snowflake,
-  options? : MessageStorageUnregisterReplyHandlerOptions,
+  interrupt? : Bool,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_message_storage_unregister_reply_handler(
-      @ffi.js(self),
-      @ffi.js(request_id),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self,
+      request_id,
+      ffi_opts_message_storage_unregister_reply_handler_options(
+        match interrupt {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -245,16 +238,18 @@ pub fn[E, R] MessageStorage::unregister_reply_handler(
 pub fn[E, R] MessageStorage::unregister_shard_reply_handlers(
   self : MessageStorage,
   shard_id : ShardId,
-  options? : MessageStorageUnregisterShardReplyHandlersOptions,
+  interrupt? : Bool,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_message_storage_unregister_shard_reply_handlers(
-      @ffi.js(self),
-      @ffi.js(shard_id),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self,
+      shard_id,
+      ffi_opts_message_storage_unregister_shard_reply_handlers_options(
+        match interrupt {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -268,17 +263,19 @@ pub fn[E, R] MessageStorage::unregister_shard_reply_handlers(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
 pub fn[E, R] MessageStorage::unprocessed_messages(
   self : MessageStorage,
-  shard_ids : Iterable,
-  options? : MessageStorageUnprocessedMessagesOptions,
-) -> @Effect.Effect[MessageStorageUnprocessedMessagesResult, E, R] {
+  shard_ids : Array[ShardId],
+  limit? : Int32,
+) -> @Effect.Effect[Array[Incoming], E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_message_storage_unprocessed_messages(
-      @ffi.js(self),
-      @ffi.js(shard_ids),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self,
+      FixedArray::from_array(shard_ids.map(fn(x) { @ffi.js(x) })),
+      ffi_opts_message_storage_unprocessed_messages_options(
+        match limit {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -292,12 +289,12 @@ pub fn[E, R] MessageStorage::unprocessed_messages(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
 pub fn[E, R] MessageStorage::unprocessed_messages_by_id(
   self : MessageStorage,
-  message_ids : Iterable,
-) -> @Effect.Effect[MessageStorageUnprocessedMessagesByIdResult, E, R] {
+  message_ids : Array[Snowflake],
+) -> @Effect.Effect[Array[Incoming], E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_message_storage_unprocessed_messages_by_id(
-      @ffi.js(self),
-      @ffi.js(message_ids),
+      self,
+      FixedArray::from_array(message_ids.map(fn(x) { @ffi.js(x) })),
     ),
   )
 }
@@ -311,10 +308,13 @@ pub fn[E, R] MessageStorage::unprocessed_messages_by_id(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
 pub fn[E, R] MessageStorage::reset_shards(
   self : MessageStorage,
-  shard_ids : Iterable,
+  shard_ids : Array[ShardId],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_message_storage_reset_shards(@ffi.js(self), @ffi.js(shard_ids)),
+    ffi_svc_message_storage_reset_shards(
+      self,
+      FixedArray::from_array(shard_ids.map(fn(x) { @ffi.js(x) })),
+    ),
   )
 }
 
@@ -329,9 +329,7 @@ pub fn[E, R] MessageStorage::reset_address(
   self : MessageStorage,
   address : EntityAddress,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_message_storage_reset_address(@ffi.js(self), @ffi.js(address)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_message_storage_reset_address(self, address))
 }
 
 ///|
@@ -343,10 +341,13 @@ pub fn[E, R] MessageStorage::reset_address(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
 pub fn[E, R] MessageStorage::reset_requests(
   self : MessageStorage,
-  request_ids : MessageStorageResetRequestsRequestIds,
+  request_ids : Array[Snowflake],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_message_storage_reset_requests(@ffi.js(self), @ffi.js(request_ids)),
+    ffi_svc_message_storage_reset_requests(
+      self,
+      FixedArray::from_array(request_ids.map(fn(x) { @ffi.js(x) })),
+    ),
   )
 }
 
@@ -359,10 +360,13 @@ pub fn[E, R] MessageStorage::reset_requests(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
 pub fn[E, R] MessageStorage::reset_addresses(
   self : MessageStorage,
-  addresses : MessageStorageResetAddressesAddresses,
+  addresses : Array[EntityAddress],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_message_storage_reset_addresses(@ffi.js(self), @ffi.js(addresses)),
+    ffi_svc_message_storage_reset_addresses(
+      self,
+      FixedArray::from_array(addresses.map(fn(x) { @ffi.js(x) })),
+    ),
   )
 }
 
@@ -377,9 +381,7 @@ pub fn[E, R] MessageStorage::clear_address(
   self : MessageStorage,
   address : EntityAddress,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_message_storage_clear_address(@ffi.js(self), @ffi.js(address)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_message_storage_clear_address(self, address))
 }
 
 ///|
@@ -394,7 +396,7 @@ pub fn[E, R] MessageStorage::delete_processed(
   options : MessageStorageDeleteProcessedOptions,
 ) -> @Effect.Effect[Double, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_message_storage_delete_processed(@ffi.js(self), @ffi.js(options)),
+    ffi_svc_message_storage_delete_processed(self, options),
   )
 }
 
@@ -405,12 +407,12 @@ pub fn[E, R] MessageStorage::delete_processed(
 /// - **TS Signature**: `withTransaction<A, E, R>(effect: Effect<A, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageStorage#MessageStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
-pub fn[E, R] MessageStorage::with_transaction(
+pub fn[A, E, R] MessageStorage::with_transaction(
   self : MessageStorage,
-  effect : ClusterEffect,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+  effect : @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_message_storage_with_transaction(@ffi.js(self), @ffi.js(effect)),
+    ffi_svc_message_storage_with_transaction(self, @ffi.js(effect)),
   )
 }
 
@@ -429,7 +431,7 @@ pub fn[E, R] MessageStorage::with_transaction(
 pub fn[E, R] message_storage_make(
   storage : MessageStorageStorage,
 ) -> @Effect.Effect[MessageStorageMakeResult, E, R] {
-  @Effect.unsafe_from_js(ffi_message_storage_make(@ffi.js(storage)))
+  @Effect.unsafe_from_js(ffi_message_storage_make(storage))
 }
 
 ///|
@@ -448,7 +450,7 @@ pub fn[E, R] message_storage_make(
 pub fn[E, R] message_storage_make_encoded(
   encoded : Encoded,
 ) -> @Effect.Effect[MessageStorageMakeEncodedResult, E, R] {
-  @Effect.unsafe_from_js(ffi_message_storage_make_encoded(@ffi.js(encoded)))
+  @Effect.unsafe_from_js(ffi_message_storage_make_encoded(encoded))
 }
 
 ///|
@@ -506,7 +508,7 @@ pub fn[E, R : HasMemoryTransaction] memory_transaction() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageStorage#MemoryTransaction
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L1005
 pub fn MemoryTransaction::value_of(self : MemoryTransaction) -> Bool {
-  ffi_svc_memory_transaction_value_of(@ffi.js(self)).cast()
+  ffi_svc_memory_transaction_value_of(self).cast()
 }
 
 ///|

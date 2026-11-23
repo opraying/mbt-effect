@@ -62,7 +62,7 @@ pub fn[E, R] OpenAiClientGenerated::list_assistants(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_assistants(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -84,7 +84,7 @@ pub fn[E, R] OpenAiClientGenerated::create_assistant(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_assistant(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -106,11 +106,7 @@ pub fn[E, R] OpenAiClientGenerated::get_assistant(
   options : OpenAiClientGeneratedGetAssistantOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_assistant(
-      @ffi.js(self),
-      @ffi.js(assistant_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_get_assistant(self, assistant_id, options),
   )
 }
 
@@ -128,8 +124,8 @@ pub fn[E, R] OpenAiClientGenerated::modify_assistant(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_modify_assistant(
-      @ffi.js(self),
-      @ffi.js(assistant_id),
+      self,
+      assistant_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -152,9 +148,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_assistant(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_assistant(
-      @ffi.js(self),
-      @ffi.js(assistant_id),
-      @ffi.js(options),
+      self, assistant_id, options,
     ),
   )
 }
@@ -172,7 +166,7 @@ pub fn[E, R] OpenAiClientGenerated::create_speech(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_speech(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -188,17 +182,19 @@ pub fn[E, R] OpenAiClientGenerated::create_speech(
 /// - **TS Signature**: `createSpeechSse(options?: { readonly payload: { readonly model: string; readonly input: string; readonly instructions?: string | undefined; readonly voice: string | { readonly id: string; }; readonly response_format?: "aac" | "flac" | ... 4 more ... | undefined; readonly speed?: number | undefined; readonly stream_format?: "audio" | ... 1 mo...): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: CreateSpeechResponseStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn OpenAiClientGenerated::create_speech_sse(
+pub fn[E, R] OpenAiClientGenerated::create_speech_sse(
   self : OpenAiClientGenerated,
   options? : OpenAiClientGeneratedCreateSpeechSseOptions,
-) -> AiOpenaiStream {
-  ffi_svc_open_ai_client_generated_create_speech_sse(
-    @ffi.js(self),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+) -> @Stream.Stream[OpenAiClientGeneratedCreateSpeechSseElem, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_open_ai_client_generated_create_speech_sse(
+      self,
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -208,17 +204,19 @@ pub fn OpenAiClientGenerated::create_speech_sse(
 /// - **TS Signature**: `createSpeechStream(options?: { readonly payload: { readonly model: string; readonly input: string; readonly instructions?: string | undefined; readonly voice: string | { readonly id: string; }; readonly response_format?: "aac" | "flac" | ... 4 more ... | undefined; readonly speed?: number | undefined; readonly stream_format?: "audio" | ... 1 mo...): Stream<Uint8Array<ArrayBufferLike>, HttpClientError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn OpenAiClientGenerated::create_speech_stream(
+pub fn[E, R] OpenAiClientGenerated::create_speech_stream(
   self : OpenAiClientGenerated,
   options? : OpenAiClientGeneratedCreateSpeechStreamOptions,
-) -> AiOpenaiStream {
-  ffi_svc_open_ai_client_generated_create_speech_stream(
-    @ffi.js(self),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+) -> @Stream.Stream[Bytes, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_open_ai_client_generated_create_speech_stream(
+      self,
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -234,7 +232,7 @@ pub fn[E, R] OpenAiClientGenerated::create_transcription(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_transcription(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -250,17 +248,19 @@ pub fn[E, R] OpenAiClientGenerated::create_transcription(
 /// - **TS Signature**: `createTranscriptionSse(options?: { readonly payload: { readonly file: Blob; readonly model: string; readonly language?: string | undefined; readonly languages?: readonly string[] | undefined; readonly keywords?: readonly string[] | undefined; ... 8 more ...; readonly known_speaker_references?: ... | undefined; }; }): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: CreateTranscriptionResponseStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn OpenAiClientGenerated::create_transcription_sse(
+pub fn[E, R] OpenAiClientGenerated::create_transcription_sse(
   self : OpenAiClientGenerated,
   options? : OpenAiClientGeneratedCreateTranscriptionSseOptions,
-) -> AiOpenaiStream {
-  ffi_svc_open_ai_client_generated_create_transcription_sse(
-    @ffi.js(self),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+) -> @Stream.Stream[OpenAiClientGeneratedCreateTranscriptionSseElem, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_open_ai_client_generated_create_transcription_sse(
+      self,
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -276,7 +276,7 @@ pub fn[E, R] OpenAiClientGenerated::create_translation(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_translation(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -298,7 +298,7 @@ pub fn[E, R] OpenAiClientGenerated::list_voice_consents(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_voice_consents(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -319,10 +319,7 @@ pub fn[E, R] OpenAiClientGenerated::create_voice_consent(
   options : OpenAiClientGeneratedCreateVoiceConsentOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_voice_consent(
-      @ffi.js(self),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_create_voice_consent(self, options),
   )
 }
 
@@ -340,9 +337,7 @@ pub fn[E, R] OpenAiClientGenerated::get_voice_consent(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_get_voice_consent(
-      @ffi.js(self),
-      @ffi.js(consent_id),
-      @ffi.js(options),
+      self, consent_id, options,
     ),
   )
 }
@@ -361,9 +356,7 @@ pub fn[E, R] OpenAiClientGenerated::update_voice_consent(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_update_voice_consent(
-      @ffi.js(self),
-      @ffi.js(consent_id),
-      @ffi.js(options),
+      self, consent_id, options,
     ),
   )
 }
@@ -382,9 +375,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_voice_consent(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_voice_consent(
-      @ffi.js(self),
-      @ffi.js(consent_id),
-      @ffi.js(options),
+      self, consent_id, options,
     ),
   )
 }
@@ -402,7 +393,7 @@ pub fn[E, R] OpenAiClientGenerated::create_voice(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_voice(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -424,7 +415,7 @@ pub fn[E, R] OpenAiClientGenerated::list_batches(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_batches(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -445,10 +436,7 @@ pub fn[E, R] OpenAiClientGenerated::create_batch(
   options : OpenAiClientGeneratedCreateBatchOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_batch(
-      @ffi.js(self),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_create_batch(self, options),
   )
 }
 
@@ -465,11 +453,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_batch(
   options : OpenAiClientGeneratedRetrieveBatchOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_batch(
-      @ffi.js(self),
-      @ffi.js(batch_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_retrieve_batch(self, batch_id, options),
   )
 }
 
@@ -486,11 +470,7 @@ pub fn[E, R] OpenAiClientGenerated::cancel_batch(
   options : OpenAiClientGeneratedCancelBatchOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_cancel_batch(
-      @ffi.js(self),
-      @ffi.js(batch_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_cancel_batch(self, batch_id, options),
   )
 }
 
@@ -507,7 +487,7 @@ pub fn[E, R] OpenAiClientGenerated::list_chat_completions(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_chat_completions(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -529,7 +509,7 @@ pub fn[E, R] OpenAiClientGenerated::create_chat_completion(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_chat_completion(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -545,17 +525,19 @@ pub fn[E, R] OpenAiClientGenerated::create_chat_completion(
 /// - **TS Signature**: `createChatCompletionSse(options?: { readonly payload: { readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | null | undefined; readonly top_p?: number | ... 1 more ... | undefined; ... 32 more ...; readonly functions?: ... | undefined; }; }): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: CreateChatCompletionStreamResponse; }, HttpClientError | Retry | SchemaError | SseError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn OpenAiClientGenerated::create_chat_completion_sse(
+pub fn[E, R] OpenAiClientGenerated::create_chat_completion_sse(
   self : OpenAiClientGenerated,
   options? : OpenAiClientGeneratedCreateChatCompletionSseOptions,
-) -> AiOpenaiStream {
-  ffi_svc_open_ai_client_generated_create_chat_completion_sse(
-    @ffi.js(self),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+) -> @Stream.Stream[OpenAiClientGeneratedCreateChatCompletionSseElem, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_open_ai_client_generated_create_chat_completion_sse(
+      self,
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -572,9 +554,7 @@ pub fn[E, R] OpenAiClientGenerated::get_chat_completion(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_get_chat_completion(
-      @ffi.js(self),
-      @ffi.js(completion_id),
-      @ffi.js(options),
+      self, completion_id, options,
     ),
   )
 }
@@ -593,9 +573,7 @@ pub fn[E, R] OpenAiClientGenerated::update_chat_completion(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_update_chat_completion(
-      @ffi.js(self),
-      @ffi.js(completion_id),
-      @ffi.js(options),
+      self, completion_id, options,
     ),
   )
 }
@@ -614,9 +592,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_chat_completion(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_chat_completion(
-      @ffi.js(self),
-      @ffi.js(completion_id),
-      @ffi.js(options),
+      self, completion_id, options,
     ),
   )
 }
@@ -635,8 +611,8 @@ pub fn[E, R] OpenAiClientGenerated::get_chat_completion_messages(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_get_chat_completion_messages(
-      @ffi.js(self),
-      @ffi.js(completion_id),
+      self,
+      completion_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -658,7 +634,7 @@ pub fn[E, R] OpenAiClientGenerated::create_completion(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_completion(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -680,7 +656,7 @@ pub fn[E, R] OpenAiClientGenerated::list_containers(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_containers(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -702,7 +678,7 @@ pub fn[E, R] OpenAiClientGenerated::create_container(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_container(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -725,9 +701,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_container(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_container(
-      @ffi.js(self),
-      @ffi.js(container_id),
-      @ffi.js(options),
+      self, container_id, options,
     ),
   )
 }
@@ -746,9 +720,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_container(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_container(
-      @ffi.js(self),
-      @ffi.js(container_id),
-      @ffi.js(options),
+      self, container_id, options,
     ),
   )
 }
@@ -767,8 +739,8 @@ pub fn[E, R] OpenAiClientGenerated::list_container_files(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_container_files(
-      @ffi.js(self),
-      @ffi.js(container_id),
+      self,
+      container_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -791,8 +763,8 @@ pub fn[E, R] OpenAiClientGenerated::create_container_file(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_container_file(
-      @ffi.js(self),
-      @ffi.js(container_id),
+      self,
+      container_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -816,10 +788,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_container_file(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_container_file(
-      @ffi.js(self),
-      @ffi.js(container_id),
-      @ffi.js(file_id),
-      @ffi.js(options),
+      self, container_id, file_id, options,
     ),
   )
 }
@@ -839,10 +808,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_container_file(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_container_file(
-      @ffi.js(self),
-      @ffi.js(container_id),
-      @ffi.js(file_id),
-      @ffi.js(options),
+      self, container_id, file_id, options,
     ),
   )
 }
@@ -862,10 +828,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_container_file_content(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_container_file_content(
-      @ffi.js(self),
-      @ffi.js(container_id),
-      @ffi.js(file_id),
-      @ffi.js(options),
+      self, container_id, file_id, options,
     ),
   )
 }
@@ -877,16 +840,16 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_container_file_content(
 /// - **TS Signature**: `RetrieveContainerFileContentStream(containerId: string, fileId: string): Stream<Uint8Array<ArrayBufferLike>, HttpClientError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn OpenAiClientGenerated::retrieve_container_file_content_stream(
+pub fn[E, R] OpenAiClientGenerated::retrieve_container_file_content_stream(
   self : OpenAiClientGenerated,
   container_id : String,
   file_id : String,
-) -> AiOpenaiStream {
-  ffi_svc_open_ai_client_generated_retrieve_container_file_content_stream(
-    @ffi.js(self),
-    @ffi.js(container_id),
-    @ffi.js(file_id),
-  ).cast()
+) -> @Stream.Stream[Bytes, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_open_ai_client_generated_retrieve_container_file_content_stream(
+      self, container_id, file_id,
+    ),
+  )
 }
 
 ///|
@@ -903,8 +866,8 @@ pub fn[E, R] OpenAiClientGenerated::list_conversation_items(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_conversation_items(
-      @ffi.js(self),
-      @ffi.js(conversation_id),
+      self,
+      conversation_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -927,9 +890,7 @@ pub fn[E, R] OpenAiClientGenerated::create_conversation_items(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_conversation_items(
-      @ffi.js(self),
-      @ffi.js(conversation_id),
-      @ffi.js(options),
+      self, conversation_id, options,
     ),
   )
 }
@@ -949,10 +910,7 @@ pub fn[E, R] OpenAiClientGenerated::get_conversation_item(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_get_conversation_item(
-      @ffi.js(self),
-      @ffi.js(conversation_id),
-      @ffi.js(item_id),
-      @ffi.js(options),
+      self, conversation_id, item_id, options,
     ),
   )
 }
@@ -972,10 +930,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_conversation_item(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_conversation_item(
-      @ffi.js(self),
-      @ffi.js(conversation_id),
-      @ffi.js(item_id),
-      @ffi.js(options),
+      self, conversation_id, item_id, options,
     ),
   )
 }
@@ -993,7 +948,7 @@ pub fn[E, R] OpenAiClientGenerated::create_embedding(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_embedding(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -1015,7 +970,7 @@ pub fn[E, R] OpenAiClientGenerated::list_evals(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_evals(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -1037,7 +992,7 @@ pub fn[E, R] OpenAiClientGenerated::create_eval(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_eval(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -1059,11 +1014,7 @@ pub fn[E, R] OpenAiClientGenerated::get_eval(
   options : OpenAiClientGeneratedGetEvalOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_eval(
-      @ffi.js(self),
-      @ffi.js(eval_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_get_eval(self, eval_id, options),
   )
 }
 
@@ -1081,8 +1032,8 @@ pub fn[E, R] OpenAiClientGenerated::update_eval(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_update_eval(
-      @ffi.js(self),
-      @ffi.js(eval_id),
+      self,
+      eval_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -1104,11 +1055,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_eval(
   options : OpenAiClientGeneratedDeleteEvalOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_eval(
-      @ffi.js(self),
-      @ffi.js(eval_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_delete_eval(self, eval_id, options),
   )
 }
 
@@ -1126,8 +1073,8 @@ pub fn[E, R] OpenAiClientGenerated::get_eval_runs(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_get_eval_runs(
-      @ffi.js(self),
-      @ffi.js(eval_id),
+      self,
+      eval_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -1150,8 +1097,8 @@ pub fn[E, R] OpenAiClientGenerated::create_eval_run(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_eval_run(
-      @ffi.js(self),
-      @ffi.js(eval_id),
+      self,
+      eval_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -1175,10 +1122,7 @@ pub fn[E, R] OpenAiClientGenerated::get_eval_run(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_get_eval_run(
-      @ffi.js(self),
-      @ffi.js(eval_id),
-      @ffi.js(run_id),
-      @ffi.js(options),
+      self, eval_id, run_id, options,
     ),
   )
 }
@@ -1198,10 +1142,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_eval_run(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_eval_run(
-      @ffi.js(self),
-      @ffi.js(eval_id),
-      @ffi.js(run_id),
-      @ffi.js(options),
+      self, eval_id, run_id, options,
     ),
   )
 }
@@ -1221,10 +1162,7 @@ pub fn[E, R] OpenAiClientGenerated::cancel_eval_run(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_cancel_eval_run(
-      @ffi.js(self),
-      @ffi.js(eval_id),
-      @ffi.js(run_id),
-      @ffi.js(options),
+      self, eval_id, run_id, options,
     ),
   )
 }
@@ -1244,9 +1182,9 @@ pub fn[E, R] OpenAiClientGenerated::get_eval_run_output_items(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_get_eval_run_output_items(
-      @ffi.js(self),
-      @ffi.js(eval_id),
-      @ffi.js(run_id),
+      self,
+      eval_id,
+      run_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -1271,11 +1209,7 @@ pub fn[E, R] OpenAiClientGenerated::get_eval_run_output_item(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_get_eval_run_output_item(
-      @ffi.js(self),
-      @ffi.js(eval_id),
-      @ffi.js(run_id),
-      @ffi.js(output_item_id),
-      @ffi.js(options),
+      self, eval_id, run_id, output_item_id, options,
     ),
   )
 }
@@ -1293,7 +1227,7 @@ pub fn[E, R] OpenAiClientGenerated::list_files(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_files(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -1315,7 +1249,7 @@ pub fn[E, R] OpenAiClientGenerated::create_file(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_file(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -1337,11 +1271,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_file(
   options : OpenAiClientGeneratedRetrieveFileOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_file(
-      @ffi.js(self),
-      @ffi.js(file_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_retrieve_file(self, file_id, options),
   )
 }
 
@@ -1358,11 +1288,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_file(
   options : OpenAiClientGeneratedDeleteFileOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_file(
-      @ffi.js(self),
-      @ffi.js(file_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_delete_file(self, file_id, options),
   )
 }
 
@@ -1379,11 +1305,7 @@ pub fn[E, R] OpenAiClientGenerated::download_file(
   options : OpenAiClientGeneratedDownloadFileOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_download_file(
-      @ffi.js(self),
-      @ffi.js(file_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_download_file(self, file_id, options),
   )
 }
 
@@ -1394,14 +1316,13 @@ pub fn[E, R] OpenAiClientGenerated::download_file(
 /// - **TS Signature**: `downloadFileStream(fileId: string): Stream<Uint8Array<ArrayBufferLike>, HttpClientError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn OpenAiClientGenerated::download_file_stream(
+pub fn[E, R] OpenAiClientGenerated::download_file_stream(
   self : OpenAiClientGenerated,
   file_id : String,
-) -> AiOpenaiStream {
-  ffi_svc_open_ai_client_generated_download_file_stream(
-    @ffi.js(self),
-    @ffi.js(file_id),
-  ).cast()
+) -> @Stream.Stream[Bytes, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_open_ai_client_generated_download_file_stream(self, file_id),
+  )
 }
 
 ///|
@@ -1417,7 +1338,7 @@ pub fn[E, R] OpenAiClientGenerated::run_grader(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_run_grader(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -1438,10 +1359,7 @@ pub fn[E, R] OpenAiClientGenerated::validate_grader(
   options : OpenAiClientGeneratedValidateGraderOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_validate_grader(
-      @ffi.js(self),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_validate_grader(self, options),
   )
 }
 
@@ -1459,8 +1377,8 @@ pub fn[E, R] OpenAiClientGenerated::list_fine_tuning_checkpoint_permissions(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_fine_tuning_checkpoint_permissions(
-      @ffi.js(self),
-      @ffi.js(fine_tuned_model_checkpoint),
+      self,
+      fine_tuned_model_checkpoint,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -1483,9 +1401,7 @@ pub fn[E, R] OpenAiClientGenerated::create_fine_tuning_checkpoint_permission(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_fine_tuning_checkpoint_permission(
-      @ffi.js(self),
-      @ffi.js(fine_tuned_model_checkpoint),
-      @ffi.js(options),
+      self, fine_tuned_model_checkpoint, options,
     ),
   )
 }
@@ -1505,10 +1421,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_fine_tuning_checkpoint_permission(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_fine_tuning_checkpoint_permission(
-      @ffi.js(self),
-      @ffi.js(fine_tuned_model_checkpoint),
-      @ffi.js(permission_id),
-      @ffi.js(options),
+      self, fine_tuned_model_checkpoint, permission_id, options,
     ),
   )
 }
@@ -1526,7 +1439,7 @@ pub fn[E, R] OpenAiClientGenerated::list_paginated_fine_tuning_jobs(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_paginated_fine_tuning_jobs(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -1548,7 +1461,7 @@ pub fn[E, R] OpenAiClientGenerated::create_fine_tuning_job(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_fine_tuning_job(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -1571,9 +1484,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_fine_tuning_job(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_fine_tuning_job(
-      @ffi.js(self),
-      @ffi.js(fine_tuning_job_id),
-      @ffi.js(options),
+      self, fine_tuning_job_id, options,
     ),
   )
 }
@@ -1592,9 +1503,7 @@ pub fn[E, R] OpenAiClientGenerated::cancel_fine_tuning_job(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_cancel_fine_tuning_job(
-      @ffi.js(self),
-      @ffi.js(fine_tuning_job_id),
-      @ffi.js(options),
+      self, fine_tuning_job_id, options,
     ),
   )
 }
@@ -1613,8 +1522,8 @@ pub fn[E, R] OpenAiClientGenerated::list_fine_tuning_job_checkpoints(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_fine_tuning_job_checkpoints(
-      @ffi.js(self),
-      @ffi.js(fine_tuning_job_id),
+      self,
+      fine_tuning_job_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -1637,8 +1546,8 @@ pub fn[E, R] OpenAiClientGenerated::list_fine_tuning_events(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_fine_tuning_events(
-      @ffi.js(self),
-      @ffi.js(fine_tuning_job_id),
+      self,
+      fine_tuning_job_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -1661,9 +1570,7 @@ pub fn[E, R] OpenAiClientGenerated::pause_fine_tuning_job(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_pause_fine_tuning_job(
-      @ffi.js(self),
-      @ffi.js(fine_tuning_job_id),
-      @ffi.js(options),
+      self, fine_tuning_job_id, options,
     ),
   )
 }
@@ -1682,9 +1589,7 @@ pub fn[E, R] OpenAiClientGenerated::resume_fine_tuning_job(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_resume_fine_tuning_job(
-      @ffi.js(self),
-      @ffi.js(fine_tuning_job_id),
-      @ffi.js(options),
+      self, fine_tuning_job_id, options,
     ),
   )
 }
@@ -1702,7 +1607,7 @@ pub fn[E, R] OpenAiClientGenerated::create_image_edit(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_image_edit(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -1718,17 +1623,19 @@ pub fn[E, R] OpenAiClientGenerated::create_image_edit(
 /// - **TS Signature**: `createImageEditSse(options?: { readonly payload: { readonly image: Blob | readonly Blob[]; readonly prompt: string; readonly mask?: Blob | undefined; readonly background?: "auto" | "opaque" | "transparent" | null | undefined; ... 10 more ...; readonly quality?: "auto" | ... 7 more ... | undefined; }; }): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: ImageEditStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn OpenAiClientGenerated::create_image_edit_sse(
+pub fn[E, R] OpenAiClientGenerated::create_image_edit_sse(
   self : OpenAiClientGenerated,
   options? : OpenAiClientGeneratedCreateImageEditSseOptions,
-) -> AiOpenaiStream {
-  ffi_svc_open_ai_client_generated_create_image_edit_sse(
-    @ffi.js(self),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+) -> @Stream.Stream[OpenAiClientGeneratedCreateImageEditSseElem, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_open_ai_client_generated_create_image_edit_sse(
+      self,
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -1744,7 +1651,7 @@ pub fn[E, R] OpenAiClientGenerated::create_image(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_image(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -1760,17 +1667,19 @@ pub fn[E, R] OpenAiClientGenerated::create_image(
 /// - **TS Signature**: `createImageSse(options?: { readonly payload: { readonly prompt: string; readonly model: string; readonly n?: number | null | undefined; readonly quality?: "auto" | "hd" | "high" | "low" | "max" | "medium" | "standard" | "xhigh" | null | undefined; ... 9 more ...; readonly user?: string | undefined; }; }): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: ImageGenStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn OpenAiClientGenerated::create_image_sse(
+pub fn[E, R] OpenAiClientGenerated::create_image_sse(
   self : OpenAiClientGenerated,
   options? : OpenAiClientGeneratedCreateImageSseOptions,
-) -> AiOpenaiStream {
-  ffi_svc_open_ai_client_generated_create_image_sse(
-    @ffi.js(self),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+) -> @Stream.Stream[OpenAiClientGeneratedCreateImageSseElem, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_open_ai_client_generated_create_image_sse(
+      self,
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -1786,7 +1695,7 @@ pub fn[E, R] OpenAiClientGenerated::create_image_variation(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_image_variation(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -1807,10 +1716,7 @@ pub fn[E, R] OpenAiClientGenerated::create_live(
   options : OpenAiClientGeneratedCreateLiveOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_live(
-      @ffi.js(self),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_create_live(self, options),
   )
 }
 
@@ -1828,9 +1734,7 @@ pub fn[E, R] OpenAiClientGenerated::accept_live_session(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_accept_live_session(
-      @ffi.js(self),
-      @ffi.js(session_id),
-      @ffi.js(options),
+      self, session_id, options,
     ),
   )
 }
@@ -1849,8 +1753,8 @@ pub fn[E, R] OpenAiClientGenerated::fork_live_session(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_fork_live_session(
-      @ffi.js(self),
-      @ffi.js(session_id),
+      self,
+      session_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -1873,9 +1777,7 @@ pub fn[E, R] OpenAiClientGenerated::hangup_live_session(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_hangup_live_session(
-      @ffi.js(self),
-      @ffi.js(session_id),
-      @ffi.js(options),
+      self, session_id, options,
     ),
   )
 }
@@ -1894,9 +1796,7 @@ pub fn[E, R] OpenAiClientGenerated::refer_live_session(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_refer_live_session(
-      @ffi.js(self),
-      @ffi.js(session_id),
-      @ffi.js(options),
+      self, session_id, options,
     ),
   )
 }
@@ -1915,9 +1815,7 @@ pub fn[E, R] OpenAiClientGenerated::reject_live_session(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_reject_live_session(
-      @ffi.js(self),
-      @ffi.js(session_id),
-      @ffi.js(options),
+      self, session_id, options,
     ),
   )
 }
@@ -1934,10 +1832,7 @@ pub fn[E, R] OpenAiClientGenerated::list_models(
   options : OpenAiClientGeneratedListModelsOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_models(
-      @ffi.js(self),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_list_models(self, options),
   )
 }
 
@@ -1954,11 +1849,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_model(
   options : OpenAiClientGeneratedRetrieveModelOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_model(
-      @ffi.js(self),
-      @ffi.js(model),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_retrieve_model(self, model, options),
   )
 }
 
@@ -1975,11 +1866,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_model(
   options : OpenAiClientGeneratedDeleteModelOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_model(
-      @ffi.js(self),
-      @ffi.js(model),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_delete_model(self, model, options),
   )
 }
 
@@ -1996,7 +1883,7 @@ pub fn[E, R] OpenAiClientGenerated::create_moderation(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_moderation(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2018,7 +1905,7 @@ pub fn[E, R] OpenAiClientGenerated::admin_api_keys_list(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_admin_api_keys_list(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2040,7 +1927,7 @@ pub fn[E, R] OpenAiClientGenerated::admin_api_keys_create(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_admin_api_keys_create(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2062,11 +1949,7 @@ pub fn[E, R] OpenAiClientGenerated::admin_api_keys_get(
   options : OpenAiClientGeneratedAdminApiKeysGetOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_admin_api_keys_get(
-      @ffi.js(self),
-      @ffi.js(key_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_admin_api_keys_get(self, key_id, options),
   )
 }
 
@@ -2084,9 +1967,7 @@ pub fn[E, R] OpenAiClientGenerated::admin_api_keys_delete(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_admin_api_keys_delete(
-      @ffi.js(self),
-      @ffi.js(key_id),
-      @ffi.js(options),
+      self, key_id, options,
     ),
   )
 }
@@ -2104,7 +1985,7 @@ pub fn[E, R] OpenAiClientGenerated::list_audit_logs(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_audit_logs(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2126,7 +2007,7 @@ pub fn[E, R] OpenAiClientGenerated::list_organization_certificates(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_organization_certificates(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2148,7 +2029,7 @@ pub fn[E, R] OpenAiClientGenerated::upload_certificate(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_upload_certificate(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2170,8 +2051,7 @@ pub fn[E, R] OpenAiClientGenerated::activate_organization_certificates(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_activate_organization_certificates(
-      @ffi.js(self),
-      @ffi.js(options),
+      self, options,
     ),
   )
 }
@@ -2189,8 +2069,7 @@ pub fn[E, R] OpenAiClientGenerated::deactivate_organization_certificates(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_deactivate_organization_certificates(
-      @ffi.js(self),
-      @ffi.js(options),
+      self, options,
     ),
   )
 }
@@ -2209,8 +2088,8 @@ pub fn[E, R] OpenAiClientGenerated::get_certificate(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_get_certificate(
-      @ffi.js(self),
-      @ffi.js(certificate_id),
+      self,
+      certificate_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2233,8 +2112,8 @@ pub fn[E, R] OpenAiClientGenerated::modify_certificate(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_modify_certificate(
-      @ffi.js(self),
-      @ffi.js(certificate_id),
+      self,
+      certificate_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2257,9 +2136,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_certificate(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_certificate(
-      @ffi.js(self),
-      @ffi.js(certificate_id),
-      @ffi.js(options),
+      self, certificate_id, options,
     ),
   )
 }
@@ -2277,7 +2154,7 @@ pub fn[E, R] OpenAiClientGenerated::usage_costs(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_usage_costs(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2299,8 +2176,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_organization_data_retention(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_organization_data_retention(
-      @ffi.js(self),
-      @ffi.js(options),
+      self, options,
     ),
   )
 }
@@ -2318,8 +2194,7 @@ pub fn[E, R] OpenAiClientGenerated::update_organization_data_retention(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_update_organization_data_retention(
-      @ffi.js(self),
-      @ffi.js(options),
+      self, options,
     ),
   )
 }
@@ -2337,7 +2212,7 @@ pub fn[E, R] OpenAiClientGenerated::list_groups(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_groups(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2358,10 +2233,7 @@ pub fn[E, R] OpenAiClientGenerated::create_group(
   options : OpenAiClientGeneratedCreateGroupOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_group(
-      @ffi.js(self),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_create_group(self, options),
   )
 }
 
@@ -2378,11 +2250,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_group(
   options : OpenAiClientGeneratedRetrieveGroupOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_group(
-      @ffi.js(self),
-      @ffi.js(group_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_retrieve_group(self, group_id, options),
   )
 }
 
@@ -2399,11 +2267,7 @@ pub fn[E, R] OpenAiClientGenerated::update_group(
   options : OpenAiClientGeneratedUpdateGroupOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_update_group(
-      @ffi.js(self),
-      @ffi.js(group_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_update_group(self, group_id, options),
   )
 }
 
@@ -2420,11 +2284,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_group(
   options : OpenAiClientGeneratedDeleteGroupOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_group(
-      @ffi.js(self),
-      @ffi.js(group_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_delete_group(self, group_id, options),
   )
 }
 
@@ -2442,8 +2302,8 @@ pub fn[E, R] OpenAiClientGenerated::list_group_role_assignments(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_group_role_assignments(
-      @ffi.js(self),
-      @ffi.js(group_id),
+      self,
+      group_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2465,11 +2325,7 @@ pub fn[E, R] OpenAiClientGenerated::assign_group_role(
   options : OpenAiClientGeneratedAssignGroupRoleOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_assign_group_role(
-      @ffi.js(self),
-      @ffi.js(group_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_assign_group_role(self, group_id, options),
   )
 }
 
@@ -2488,10 +2344,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_group_role(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_group_role(
-      @ffi.js(self),
-      @ffi.js(group_id),
-      @ffi.js(role_id),
-      @ffi.js(options),
+      self, group_id, role_id, options,
     ),
   )
 }
@@ -2511,10 +2364,7 @@ pub fn[E, R] OpenAiClientGenerated::unassign_group_role(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_unassign_group_role(
-      @ffi.js(self),
-      @ffi.js(group_id),
-      @ffi.js(role_id),
-      @ffi.js(options),
+      self, group_id, role_id, options,
     ),
   )
 }
@@ -2533,8 +2383,8 @@ pub fn[E, R] OpenAiClientGenerated::list_group_users(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_group_users(
-      @ffi.js(self),
-      @ffi.js(group_id),
+      self,
+      group_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2556,11 +2406,7 @@ pub fn[E, R] OpenAiClientGenerated::add_group_user(
   options : OpenAiClientGeneratedAddGroupUserOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_add_group_user(
-      @ffi.js(self),
-      @ffi.js(group_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_add_group_user(self, group_id, options),
   )
 }
 
@@ -2579,10 +2425,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_group_user(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_group_user(
-      @ffi.js(self),
-      @ffi.js(group_id),
-      @ffi.js(user_id),
-      @ffi.js(options),
+      self, group_id, user_id, options,
     ),
   )
 }
@@ -2602,10 +2445,7 @@ pub fn[E, R] OpenAiClientGenerated::remove_group_user(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_remove_group_user(
-      @ffi.js(self),
-      @ffi.js(group_id),
-      @ffi.js(user_id),
-      @ffi.js(options),
+      self, group_id, user_id, options,
     ),
   )
 }
@@ -2623,7 +2463,7 @@ pub fn[E, R] OpenAiClientGenerated::list_invites(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_invites(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2645,7 +2485,7 @@ pub fn[E, R] OpenAiClientGenerated::invite_user(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_invite_user(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2667,11 +2507,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_invite(
   options : OpenAiClientGeneratedRetrieveInviteOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_invite(
-      @ffi.js(self),
-      @ffi.js(invite_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_retrieve_invite(self, invite_id, options),
   )
 }
 
@@ -2688,11 +2524,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_invite(
   options : OpenAiClientGeneratedDeleteInviteOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_invite(
-      @ffi.js(self),
-      @ffi.js(invite_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_delete_invite(self, invite_id, options),
   )
 }
 
@@ -2709,7 +2541,7 @@ pub fn[E, R] OpenAiClientGenerated::list_projects(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_projects(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2731,7 +2563,7 @@ pub fn[E, R] OpenAiClientGenerated::create_project(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_project(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2753,11 +2585,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project(
   options : OpenAiClientGeneratedRetrieveProjectOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_project(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_retrieve_project(self, project_id, options),
   )
 }
 
@@ -2775,8 +2603,8 @@ pub fn[E, R] OpenAiClientGenerated::modify_project(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_modify_project(
-      @ffi.js(self),
-      @ffi.js(project_id),
+      self,
+      project_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2799,8 +2627,8 @@ pub fn[E, R] OpenAiClientGenerated::list_project_api_keys(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_project_api_keys(
-      @ffi.js(self),
-      @ffi.js(project_id),
+      self,
+      project_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2824,10 +2652,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project_api_key(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_project_api_key(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(api_key_id),
-      @ffi.js(options),
+      self, project_id, api_key_id, options,
     ),
   )
 }
@@ -2847,10 +2672,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_project_api_key(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_project_api_key(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(api_key_id),
-      @ffi.js(options),
+      self, project_id, api_key_id, options,
     ),
   )
 }
@@ -2868,11 +2690,7 @@ pub fn[E, R] OpenAiClientGenerated::archive_project(
   options : OpenAiClientGeneratedArchiveProjectOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_archive_project(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_archive_project(self, project_id, options),
   )
 }
 
@@ -2890,8 +2708,8 @@ pub fn[E, R] OpenAiClientGenerated::list_project_certificates(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_project_certificates(
-      @ffi.js(self),
-      @ffi.js(project_id),
+      self,
+      project_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -2914,9 +2732,7 @@ pub fn[E, R] OpenAiClientGenerated::activate_project_certificates(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_activate_project_certificates(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(options),
+      self, project_id, options,
     ),
   )
 }
@@ -2935,9 +2751,7 @@ pub fn[E, R] OpenAiClientGenerated::deactivate_project_certificates(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_deactivate_project_certificates(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(options),
+      self, project_id, options,
     ),
   )
 }
@@ -2956,9 +2770,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project_data_retention(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_project_data_retention(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(options),
+      self, project_id, options,
     ),
   )
 }
@@ -2977,9 +2789,7 @@ pub fn[E, R] OpenAiClientGenerated::update_project_data_retention(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_update_project_data_retention(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(options),
+      self, project_id, options,
     ),
   )
 }
@@ -2998,8 +2808,8 @@ pub fn[E, R] OpenAiClientGenerated::list_project_groups(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_project_groups(
-      @ffi.js(self),
-      @ffi.js(project_id),
+      self,
+      project_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3022,9 +2832,7 @@ pub fn[E, R] OpenAiClientGenerated::add_project_group(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_add_project_group(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(options),
+      self, project_id, options,
     ),
   )
 }
@@ -3044,9 +2852,9 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project_group(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_project_group(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(group_id),
+      self,
+      project_id,
+      group_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3070,10 +2878,7 @@ pub fn[E, R] OpenAiClientGenerated::remove_project_group(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_remove_project_group(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(group_id),
-      @ffi.js(options),
+      self, project_id, group_id, options,
     ),
   )
 }
@@ -3092,9 +2897,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project_hosted_tool_permissions(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_project_hosted_tool_permissions(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(options),
+      self, project_id, options,
     ),
   )
 }
@@ -3113,8 +2916,8 @@ pub fn[E, R] OpenAiClientGenerated::update_project_hosted_tool_permissions(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_update_project_hosted_tool_permissions(
-      @ffi.js(self),
-      @ffi.js(project_id),
+      self,
+      project_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3137,9 +2940,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project_model_permissions(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_project_model_permissions(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(options),
+      self, project_id, options,
     ),
   )
 }
@@ -3158,9 +2959,7 @@ pub fn[E, R] OpenAiClientGenerated::update_project_model_permissions(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_update_project_model_permissions(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(options),
+      self, project_id, options,
     ),
   )
 }
@@ -3179,9 +2978,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_project_model_permissions(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_project_model_permissions(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(options),
+      self, project_id, options,
     ),
   )
 }
@@ -3200,8 +2997,8 @@ pub fn[E, R] OpenAiClientGenerated::list_project_rate_limits(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_project_rate_limits(
-      @ffi.js(self),
-      @ffi.js(project_id),
+      self,
+      project_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3225,9 +3022,9 @@ pub fn[E, R] OpenAiClientGenerated::update_project_rate_limits(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_update_project_rate_limits(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(rate_limit_id),
+      self,
+      project_id,
+      rate_limit_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3250,8 +3047,8 @@ pub fn[E, R] OpenAiClientGenerated::list_project_service_accounts(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_project_service_accounts(
-      @ffi.js(self),
-      @ffi.js(project_id),
+      self,
+      project_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3274,8 +3071,8 @@ pub fn[E, R] OpenAiClientGenerated::create_project_service_account(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_project_service_account(
-      @ffi.js(self),
-      @ffi.js(project_id),
+      self,
+      project_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3299,10 +3096,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project_service_account(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_project_service_account(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(service_account_id),
-      @ffi.js(options),
+      self, project_id, service_account_id, options,
     ),
   )
 }
@@ -3322,9 +3116,9 @@ pub fn[E, R] OpenAiClientGenerated::update_project_service_account(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_update_project_service_account(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(service_account_id),
+      self,
+      project_id,
+      service_account_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3348,10 +3142,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_project_service_account(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_project_service_account(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(service_account_id),
-      @ffi.js(options),
+      self, project_id, service_account_id, options,
     ),
   )
 }
@@ -3370,8 +3161,8 @@ pub fn[E, R] OpenAiClientGenerated::list_project_spend_alerts(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_project_spend_alerts(
-      @ffi.js(self),
-      @ffi.js(project_id),
+      self,
+      project_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3394,8 +3185,8 @@ pub fn[E, R] OpenAiClientGenerated::create_project_spend_alert(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_project_spend_alert(
-      @ffi.js(self),
-      @ffi.js(project_id),
+      self,
+      project_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3419,10 +3210,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project_spend_alert(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_project_spend_alert(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(alert_id),
-      @ffi.js(options),
+      self, project_id, alert_id, options,
     ),
   )
 }
@@ -3442,9 +3230,9 @@ pub fn[E, R] OpenAiClientGenerated::update_project_spend_alert(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_update_project_spend_alert(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(alert_id),
+      self,
+      project_id,
+      alert_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3468,10 +3256,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_project_spend_alert(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_project_spend_alert(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(alert_id),
-      @ffi.js(options),
+      self, project_id, alert_id, options,
     ),
   )
 }
@@ -3490,8 +3275,8 @@ pub fn[E, R] OpenAiClientGenerated::list_project_users(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_project_users(
-      @ffi.js(self),
-      @ffi.js(project_id),
+      self,
+      project_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3514,8 +3299,8 @@ pub fn[E, R] OpenAiClientGenerated::create_project_user(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_project_user(
-      @ffi.js(self),
-      @ffi.js(project_id),
+      self,
+      project_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3539,10 +3324,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project_user(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_project_user(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(user_id),
-      @ffi.js(options),
+      self, project_id, user_id, options,
     ),
   )
 }
@@ -3562,9 +3344,9 @@ pub fn[E, R] OpenAiClientGenerated::modify_project_user(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_modify_project_user(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(user_id),
+      self,
+      project_id,
+      user_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3588,10 +3370,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_project_user(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_project_user(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(user_id),
-      @ffi.js(options),
+      self, project_id, user_id, options,
     ),
   )
 }
@@ -3609,7 +3388,7 @@ pub fn[E, R] OpenAiClientGenerated::list_roles(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_roles(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3631,7 +3410,7 @@ pub fn[E, R] OpenAiClientGenerated::create_role(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_role(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3653,11 +3432,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_role(
   options : OpenAiClientGeneratedRetrieveRoleOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_role(
-      @ffi.js(self),
-      @ffi.js(role_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_retrieve_role(self, role_id, options),
   )
 }
 
@@ -3675,8 +3450,8 @@ pub fn[E, R] OpenAiClientGenerated::update_role(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_update_role(
-      @ffi.js(self),
-      @ffi.js(role_id),
+      self,
+      role_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3698,11 +3473,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_role(
   options : OpenAiClientGeneratedDeleteRoleOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_role(
-      @ffi.js(self),
-      @ffi.js(role_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_delete_role(self, role_id, options),
   )
 }
 
@@ -3719,7 +3490,7 @@ pub fn[E, R] OpenAiClientGenerated::list_organization_spend_alerts(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_organization_spend_alerts(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3741,7 +3512,7 @@ pub fn[E, R] OpenAiClientGenerated::create_organization_spend_alert(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_organization_spend_alert(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3764,9 +3535,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_organization_spend_alert(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_organization_spend_alert(
-      @ffi.js(self),
-      @ffi.js(alert_id),
-      @ffi.js(options),
+      self, alert_id, options,
     ),
   )
 }
@@ -3785,8 +3554,8 @@ pub fn[E, R] OpenAiClientGenerated::update_organization_spend_alert(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_update_organization_spend_alert(
-      @ffi.js(self),
-      @ffi.js(alert_id),
+      self,
+      alert_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3809,9 +3578,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_organization_spend_alert(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_organization_spend_alert(
-      @ffi.js(self),
-      @ffi.js(alert_id),
-      @ffi.js(options),
+      self, alert_id, options,
     ),
   )
 }
@@ -3829,7 +3596,7 @@ pub fn[E, R] OpenAiClientGenerated::usage_audio_speeches(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_usage_audio_speeches(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3851,7 +3618,7 @@ pub fn[E, R] OpenAiClientGenerated::usage_audio_transcriptions(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_usage_audio_transcriptions(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3873,7 +3640,7 @@ pub fn[E, R] OpenAiClientGenerated::usage_code_interpreter_sessions(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_usage_code_interpreter_sessions(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3895,7 +3662,7 @@ pub fn[E, R] OpenAiClientGenerated::usage_completions(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_usage_completions(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3917,7 +3684,7 @@ pub fn[E, R] OpenAiClientGenerated::usage_embeddings(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_usage_embeddings(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3939,7 +3706,7 @@ pub fn[E, R] OpenAiClientGenerated::usage_file_search_calls(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_usage_file_search_calls(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3961,7 +3728,7 @@ pub fn[E, R] OpenAiClientGenerated::usage_images(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_usage_images(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -3983,7 +3750,7 @@ pub fn[E, R] OpenAiClientGenerated::usage_moderations(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_usage_moderations(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -4005,7 +3772,7 @@ pub fn[E, R] OpenAiClientGenerated::usage_vector_stores(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_usage_vector_stores(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -4027,7 +3794,7 @@ pub fn[E, R] OpenAiClientGenerated::usage_web_search_calls(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_usage_web_search_calls(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -4049,7 +3816,7 @@ pub fn[E, R] OpenAiClientGenerated::list_users(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_users(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -4071,11 +3838,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_user(
   options : OpenAiClientGeneratedRetrieveUserOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_user(
-      @ffi.js(self),
-      @ffi.js(user_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_retrieve_user(self, user_id, options),
   )
 }
 
@@ -4093,8 +3856,8 @@ pub fn[E, R] OpenAiClientGenerated::modify_user(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_modify_user(
-      @ffi.js(self),
-      @ffi.js(user_id),
+      self,
+      user_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -4116,11 +3879,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_user(
   options : OpenAiClientGeneratedDeleteUserOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_user(
-      @ffi.js(self),
-      @ffi.js(user_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_delete_user(self, user_id, options),
   )
 }
 
@@ -4138,8 +3897,8 @@ pub fn[E, R] OpenAiClientGenerated::list_user_role_assignments(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_user_role_assignments(
-      @ffi.js(self),
-      @ffi.js(user_id),
+      self,
+      user_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -4161,11 +3920,7 @@ pub fn[E, R] OpenAiClientGenerated::assign_user_role(
   options : OpenAiClientGeneratedAssignUserRoleOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_assign_user_role(
-      @ffi.js(self),
-      @ffi.js(user_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_assign_user_role(self, user_id, options),
   )
 }
 
@@ -4184,10 +3939,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_user_role(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_user_role(
-      @ffi.js(self),
-      @ffi.js(user_id),
-      @ffi.js(role_id),
-      @ffi.js(options),
+      self, user_id, role_id, options,
     ),
   )
 }
@@ -4207,10 +3959,7 @@ pub fn[E, R] OpenAiClientGenerated::unassign_user_role(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_unassign_user_role(
-      @ffi.js(self),
-      @ffi.js(user_id),
-      @ffi.js(role_id),
-      @ffi.js(options),
+      self, user_id, role_id, options,
     ),
   )
 }
@@ -4230,9 +3979,9 @@ pub fn[E, R] OpenAiClientGenerated::list_project_group_role_assignments(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_project_group_role_assignments(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(group_id),
+      self,
+      project_id,
+      group_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -4256,10 +4005,7 @@ pub fn[E, R] OpenAiClientGenerated::assign_project_group_role(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_assign_project_group_role(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(group_id),
-      @ffi.js(options),
+      self, project_id, group_id, options,
     ),
   )
 }
@@ -4280,11 +4026,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project_group_role(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_project_group_role(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(group_id),
-      @ffi.js(role_id),
-      @ffi.js(options),
+      self, project_id, group_id, role_id, options,
     ),
   )
 }
@@ -4305,11 +4047,7 @@ pub fn[E, R] OpenAiClientGenerated::unassign_project_group_role(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_unassign_project_group_role(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(group_id),
-      @ffi.js(role_id),
-      @ffi.js(options),
+      self, project_id, group_id, role_id, options,
     ),
   )
 }
@@ -4328,8 +4066,8 @@ pub fn[E, R] OpenAiClientGenerated::list_project_roles(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_project_roles(
-      @ffi.js(self),
-      @ffi.js(project_id),
+      self,
+      project_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -4352,8 +4090,8 @@ pub fn[E, R] OpenAiClientGenerated::create_project_role(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_project_role(
-      @ffi.js(self),
-      @ffi.js(project_id),
+      self,
+      project_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -4377,10 +4115,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project_role(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_project_role(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(role_id),
-      @ffi.js(options),
+      self, project_id, role_id, options,
     ),
   )
 }
@@ -4400,9 +4135,9 @@ pub fn[E, R] OpenAiClientGenerated::update_project_role(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_update_project_role(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(role_id),
+      self,
+      project_id,
+      role_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -4426,10 +4161,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_project_role(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_project_role(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(role_id),
-      @ffi.js(options),
+      self, project_id, role_id, options,
     ),
   )
 }
@@ -4449,9 +4181,9 @@ pub fn[E, R] OpenAiClientGenerated::list_project_user_role_assignments(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_project_user_role_assignments(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(user_id),
+      self,
+      project_id,
+      user_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -4475,10 +4207,7 @@ pub fn[E, R] OpenAiClientGenerated::assign_project_user_role(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_assign_project_user_role(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(user_id),
-      @ffi.js(options),
+      self, project_id, user_id, options,
     ),
   )
 }
@@ -4499,11 +4228,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_project_user_role(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_project_user_role(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(user_id),
-      @ffi.js(role_id),
-      @ffi.js(options),
+      self, project_id, user_id, role_id, options,
     ),
   )
 }
@@ -4524,11 +4249,7 @@ pub fn[E, R] OpenAiClientGenerated::unassign_project_user_role(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_unassign_project_user_role(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(user_id),
-      @ffi.js(role_id),
-      @ffi.js(options),
+      self, project_id, user_id, role_id, options,
     ),
   )
 }
@@ -4546,7 +4267,7 @@ pub fn[E, R] OpenAiClientGenerated::create_realtime_call(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_realtime_call(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -4569,8 +4290,8 @@ pub fn[E, R] OpenAiClientGenerated::accept_realtime_call(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_accept_realtime_call(
-      @ffi.js(self),
-      @ffi.js(call_id),
+      self,
+      call_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -4593,9 +4314,7 @@ pub fn[E, R] OpenAiClientGenerated::hangup_realtime_call(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_hangup_realtime_call(
-      @ffi.js(self),
-      @ffi.js(call_id),
-      @ffi.js(options),
+      self, call_id, options,
     ),
   )
 }
@@ -4613,11 +4332,7 @@ pub fn[E, R] OpenAiClientGenerated::refer_realtime_call(
   options : OpenAiClientGeneratedReferRealtimeCallOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_refer_realtime_call(
-      @ffi.js(self),
-      @ffi.js(call_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_refer_realtime_call(self, call_id, options),
   )
 }
 
@@ -4635,8 +4350,8 @@ pub fn[E, R] OpenAiClientGenerated::reject_realtime_call(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_reject_realtime_call(
-      @ffi.js(self),
-      @ffi.js(call_id),
+      self,
+      call_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -4658,7 +4373,7 @@ pub fn[E, R] OpenAiClientGenerated::create_realtime_client_secret(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_realtime_client_secret(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -4680,7 +4395,7 @@ pub fn[E, R] OpenAiClientGenerated::create_realtime_session(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_realtime_session(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -4702,7 +4417,7 @@ pub fn[E, R] OpenAiClientGenerated::create_realtime_transcription_session(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_realtime_transcription_session(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -4724,7 +4439,7 @@ pub fn[E, R] OpenAiClientGenerated::create_realtime_translation_client_secret(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_realtime_translation_client_secret(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -4746,7 +4461,7 @@ pub fn[E, R] OpenAiClientGenerated::create_response(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_response(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -4762,17 +4477,19 @@ pub fn[E, R] OpenAiClientGenerated::create_response(
 /// - **TS Signature**: `createResponseSse(options?: { readonly payload: { readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | null | undefined; readonly top_p?: number | ... 1 more ... | undefined; ... 27 more ...; readonly max_output_tokens?: number | ... 1 more ... | u...): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: ResponseStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn OpenAiClientGenerated::create_response_sse(
+pub fn[E, R] OpenAiClientGenerated::create_response_sse(
   self : OpenAiClientGenerated,
   options? : OpenAiClientGeneratedCreateResponseSseOptions,
-) -> AiOpenaiStream {
-  ffi_svc_open_ai_client_generated_create_response_sse(
-    @ffi.js(self),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+) -> @Stream.Stream[OpenAiClientGeneratedCreateResponseSseElem, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_open_ai_client_generated_create_response_sse(
+      self,
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -4788,11 +4505,7 @@ pub fn[E, R] OpenAiClientGenerated::get_response(
   options : OpenAiClientGeneratedGetResponseOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_response(
-      @ffi.js(self),
-      @ffi.js(response_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_get_response(self, response_id, options),
   )
 }
 
@@ -4809,11 +4522,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_response(
   options : OpenAiClientGeneratedDeleteResponseOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_response(
-      @ffi.js(self),
-      @ffi.js(response_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_delete_response(self, response_id, options),
   )
 }
 
@@ -4830,11 +4539,7 @@ pub fn[E, R] OpenAiClientGenerated::cancel_response(
   options : OpenAiClientGeneratedCancelResponseOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_cancel_response(
-      @ffi.js(self),
-      @ffi.js(response_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_cancel_response(self, response_id, options),
   )
 }
 
@@ -4852,8 +4557,8 @@ pub fn[E, R] OpenAiClientGenerated::list_input_items(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_input_items(
-      @ffi.js(self),
-      @ffi.js(response_id),
+      self,
+      response_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -4875,7 +4580,7 @@ pub fn[E, R] OpenAiClientGenerated::create_thread(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_thread(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -4897,7 +4602,7 @@ pub fn[E, R] OpenAiClientGenerated::create_thread_and_run(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_thread_and_run(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -4913,17 +4618,19 @@ pub fn[E, R] OpenAiClientGenerated::create_thread_and_run(
 /// - **TS Signature**: `createThreadAndRunSse(options?: { readonly payload: { readonly assistant_id: string; readonly thread?: { readonly messages?: readonly { readonly role: "assistant" | "user"; readonly content: string | readonly ({ readonly type: "image_file"; readonly image_file: { readonly file_id: string; readonly detail?: "auto" | ... 2 more ... | undefined; }; }...): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: AssistantStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn OpenAiClientGenerated::create_thread_and_run_sse(
+pub fn[E, R] OpenAiClientGenerated::create_thread_and_run_sse(
   self : OpenAiClientGenerated,
   options? : OpenAiClientGeneratedCreateThreadAndRunSseOptions,
-) -> AiOpenaiStream {
-  ffi_svc_open_ai_client_generated_create_thread_and_run_sse(
-    @ffi.js(self),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+) -> @Stream.Stream[OpenAiClientGeneratedCreateThreadAndRunSseElem, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_open_ai_client_generated_create_thread_and_run_sse(
+      self,
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -4939,11 +4646,7 @@ pub fn[E, R] OpenAiClientGenerated::get_thread(
   options : OpenAiClientGeneratedGetThreadOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_thread(
-      @ffi.js(self),
-      @ffi.js(thread_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_get_thread(self, thread_id, options),
   )
 }
 
@@ -4961,8 +4664,8 @@ pub fn[E, R] OpenAiClientGenerated::modify_thread(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_modify_thread(
-      @ffi.js(self),
-      @ffi.js(thread_id),
+      self,
+      thread_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -4984,11 +4687,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_thread(
   options : OpenAiClientGeneratedDeleteThreadOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_thread(
-      @ffi.js(self),
-      @ffi.js(thread_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_delete_thread(self, thread_id, options),
   )
 }
 
@@ -5006,8 +4705,8 @@ pub fn[E, R] OpenAiClientGenerated::list_messages(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_messages(
-      @ffi.js(self),
-      @ffi.js(thread_id),
+      self,
+      thread_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -5030,8 +4729,8 @@ pub fn[E, R] OpenAiClientGenerated::create_message(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_message(
-      @ffi.js(self),
-      @ffi.js(thread_id),
+      self,
+      thread_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -5055,10 +4754,7 @@ pub fn[E, R] OpenAiClientGenerated::get_message(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_get_message(
-      @ffi.js(self),
-      @ffi.js(thread_id),
-      @ffi.js(message_id),
-      @ffi.js(options),
+      self, thread_id, message_id, options,
     ),
   )
 }
@@ -5078,9 +4774,9 @@ pub fn[E, R] OpenAiClientGenerated::modify_message(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_modify_message(
-      @ffi.js(self),
-      @ffi.js(thread_id),
-      @ffi.js(message_id),
+      self,
+      thread_id,
+      message_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -5104,10 +4800,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_message(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_message(
-      @ffi.js(self),
-      @ffi.js(thread_id),
-      @ffi.js(message_id),
-      @ffi.js(options),
+      self, thread_id, message_id, options,
     ),
   )
 }
@@ -5126,8 +4819,8 @@ pub fn[E, R] OpenAiClientGenerated::list_runs(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_runs(
-      @ffi.js(self),
-      @ffi.js(thread_id),
+      self,
+      thread_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -5150,8 +4843,8 @@ pub fn[E, R] OpenAiClientGenerated::create_run(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_run(
-      @ffi.js(self),
-      @ffi.js(thread_id),
+      self,
+      thread_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -5167,19 +4860,21 @@ pub fn[E, R] OpenAiClientGenerated::create_run(
 /// - **TS Signature**: `createRunSse(threadId: string, options?: { readonly params?: { readonly "include[]"?: readonly "step_details.tool_calls[*].file_search.results[*].content"[] | undefined; } | undefined; readonly payload: { readonly assistant_id: string; readonly model?: string | ... 1 more ... | undefined; ... 14 more ...; readonly response_format?: "auto" | ... 4 more ... ...): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: AssistantStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn OpenAiClientGenerated::create_run_sse(
+pub fn[E, R] OpenAiClientGenerated::create_run_sse(
   self : OpenAiClientGenerated,
   thread_id : String,
   options? : OpenAiClientGeneratedCreateRunSseOptions,
-) -> AiOpenaiStream {
-  ffi_svc_open_ai_client_generated_create_run_sse(
-    @ffi.js(self),
-    @ffi.js(thread_id),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+) -> @Stream.Stream[OpenAiClientGeneratedCreateRunSseElem, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_open_ai_client_generated_create_run_sse(
+      self,
+      thread_id,
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -5196,12 +4891,7 @@ pub fn[E, R] OpenAiClientGenerated::get_run(
   options : OpenAiClientGeneratedGetRunOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_run(
-      @ffi.js(self),
-      @ffi.js(thread_id),
-      @ffi.js(run_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_get_run(self, thread_id, run_id, options),
   )
 }
 
@@ -5220,9 +4910,9 @@ pub fn[E, R] OpenAiClientGenerated::modify_run(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_modify_run(
-      @ffi.js(self),
-      @ffi.js(thread_id),
-      @ffi.js(run_id),
+      self,
+      thread_id,
+      run_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -5246,10 +4936,7 @@ pub fn[E, R] OpenAiClientGenerated::cancel_run(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_cancel_run(
-      @ffi.js(self),
-      @ffi.js(thread_id),
-      @ffi.js(run_id),
-      @ffi.js(options),
+      self, thread_id, run_id, options,
     ),
   )
 }
@@ -5269,9 +4956,9 @@ pub fn[E, R] OpenAiClientGenerated::list_run_steps(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_run_steps(
-      @ffi.js(self),
-      @ffi.js(thread_id),
-      @ffi.js(run_id),
+      self,
+      thread_id,
+      run_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -5296,10 +4983,10 @@ pub fn[E, R] OpenAiClientGenerated::get_run_step(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_get_run_step(
-      @ffi.js(self),
-      @ffi.js(thread_id),
-      @ffi.js(run_id),
-      @ffi.js(step_id),
+      self,
+      thread_id,
+      run_id,
+      step_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -5323,9 +5010,9 @@ pub fn[E, R] OpenAiClientGenerated::submit_tool_ouputs_to_run(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_submit_tool_ouputs_to_run(
-      @ffi.js(self),
-      @ffi.js(thread_id),
-      @ffi.js(run_id),
+      self,
+      thread_id,
+      run_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -5341,21 +5028,23 @@ pub fn[E, R] OpenAiClientGenerated::submit_tool_ouputs_to_run(
 /// - **TS Signature**: `submitToolOuputsToRunSse(threadId: string, runId: string, options?: { readonly payload: { readonly tool_outputs: readonly { readonly tool_call_id?: string | undefined; readonly output?: string | undefined; }[]; readonly stream?: boolean | null | undefined; }; }): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: AssistantStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn OpenAiClientGenerated::submit_tool_ouputs_to_run_sse(
+pub fn[E, R] OpenAiClientGenerated::submit_tool_ouputs_to_run_sse(
   self : OpenAiClientGenerated,
   thread_id : String,
   run_id : String,
   options? : OpenAiClientGeneratedSubmitToolOuputsToRunSseOptions,
-) -> AiOpenaiStream {
-  ffi_svc_open_ai_client_generated_submit_tool_ouputs_to_run_sse(
-    @ffi.js(self),
-    @ffi.js(thread_id),
-    @ffi.js(run_id),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+) -> @Stream.Stream[OpenAiClientGeneratedSubmitToolOuputsToRunSseElem, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_open_ai_client_generated_submit_tool_ouputs_to_run_sse(
+      self,
+      thread_id,
+      run_id,
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -5371,7 +5060,7 @@ pub fn[E, R] OpenAiClientGenerated::create_upload(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_upload(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -5393,11 +5082,7 @@ pub fn[E, R] OpenAiClientGenerated::cancel_upload(
   options : OpenAiClientGeneratedCancelUploadOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_cancel_upload(
-      @ffi.js(self),
-      @ffi.js(upload_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_cancel_upload(self, upload_id, options),
   )
 }
 
@@ -5415,8 +5100,8 @@ pub fn[E, R] OpenAiClientGenerated::complete_upload(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_complete_upload(
-      @ffi.js(self),
-      @ffi.js(upload_id),
+      self,
+      upload_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -5438,11 +5123,7 @@ pub fn[E, R] OpenAiClientGenerated::add_upload_part(
   options : OpenAiClientGeneratedAddUploadPartOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_add_upload_part(
-      @ffi.js(self),
-      @ffi.js(upload_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_add_upload_part(self, upload_id, options),
   )
 }
 
@@ -5459,7 +5140,7 @@ pub fn[E, R] OpenAiClientGenerated::list_vector_stores(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_vector_stores(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -5481,7 +5162,7 @@ pub fn[E, R] OpenAiClientGenerated::create_vector_store(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_vector_store(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -5504,9 +5185,7 @@ pub fn[E, R] OpenAiClientGenerated::get_vector_store(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_get_vector_store(
-      @ffi.js(self),
-      @ffi.js(vector_store_id),
-      @ffi.js(options),
+      self, vector_store_id, options,
     ),
   )
 }
@@ -5525,8 +5204,8 @@ pub fn[E, R] OpenAiClientGenerated::modify_vector_store(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_modify_vector_store(
-      @ffi.js(self),
-      @ffi.js(vector_store_id),
+      self,
+      vector_store_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -5549,9 +5228,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_vector_store(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_vector_store(
-      @ffi.js(self),
-      @ffi.js(vector_store_id),
-      @ffi.js(options),
+      self, vector_store_id, options,
     ),
   )
 }
@@ -5570,8 +5247,8 @@ pub fn[E, R] OpenAiClientGenerated::create_vector_store_file_batch(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_vector_store_file_batch(
-      @ffi.js(self),
-      @ffi.js(vector_store_id),
+      self,
+      vector_store_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -5595,10 +5272,7 @@ pub fn[E, R] OpenAiClientGenerated::get_vector_store_file_batch(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_get_vector_store_file_batch(
-      @ffi.js(self),
-      @ffi.js(vector_store_id),
-      @ffi.js(batch_id),
-      @ffi.js(options),
+      self, vector_store_id, batch_id, options,
     ),
   )
 }
@@ -5618,10 +5292,7 @@ pub fn[E, R] OpenAiClientGenerated::cancel_vector_store_file_batch(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_cancel_vector_store_file_batch(
-      @ffi.js(self),
-      @ffi.js(vector_store_id),
-      @ffi.js(batch_id),
-      @ffi.js(options),
+      self, vector_store_id, batch_id, options,
     ),
   )
 }
@@ -5641,9 +5312,9 @@ pub fn[E, R] OpenAiClientGenerated::list_files_in_vector_store_batch(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_files_in_vector_store_batch(
-      @ffi.js(self),
-      @ffi.js(vector_store_id),
-      @ffi.js(batch_id),
+      self,
+      vector_store_id,
+      batch_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -5666,8 +5337,8 @@ pub fn[E, R] OpenAiClientGenerated::list_vector_store_files(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_vector_store_files(
-      @ffi.js(self),
-      @ffi.js(vector_store_id),
+      self,
+      vector_store_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -5690,8 +5361,8 @@ pub fn[E, R] OpenAiClientGenerated::create_vector_store_file(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_vector_store_file(
-      @ffi.js(self),
-      @ffi.js(vector_store_id),
+      self,
+      vector_store_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -5715,10 +5386,7 @@ pub fn[E, R] OpenAiClientGenerated::get_vector_store_file(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_get_vector_store_file(
-      @ffi.js(self),
-      @ffi.js(vector_store_id),
-      @ffi.js(file_id),
-      @ffi.js(options),
+      self, vector_store_id, file_id, options,
     ),
   )
 }
@@ -5738,10 +5406,7 @@ pub fn[E, R] OpenAiClientGenerated::update_vector_store_file_attributes(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_update_vector_store_file_attributes(
-      @ffi.js(self),
-      @ffi.js(vector_store_id),
-      @ffi.js(file_id),
-      @ffi.js(options),
+      self, vector_store_id, file_id, options,
     ),
   )
 }
@@ -5761,10 +5426,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_vector_store_file(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_vector_store_file(
-      @ffi.js(self),
-      @ffi.js(vector_store_id),
-      @ffi.js(file_id),
-      @ffi.js(options),
+      self, vector_store_id, file_id, options,
     ),
   )
 }
@@ -5784,10 +5446,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_vector_store_file_content(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_vector_store_file_content(
-      @ffi.js(self),
-      @ffi.js(vector_store_id),
-      @ffi.js(file_id),
-      @ffi.js(options),
+      self, vector_store_id, file_id, options,
     ),
   )
 }
@@ -5806,8 +5465,8 @@ pub fn[E, R] OpenAiClientGenerated::search_vector_store(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_search_vector_store(
-      @ffi.js(self),
-      @ffi.js(vector_store_id),
+      self,
+      vector_store_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -5829,7 +5488,7 @@ pub fn[E, R] OpenAiClientGenerated::create_conversation(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_conversation(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -5852,9 +5511,7 @@ pub fn[E, R] OpenAiClientGenerated::get_conversation(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_get_conversation(
-      @ffi.js(self),
-      @ffi.js(conversation_id),
-      @ffi.js(options),
+      self, conversation_id, options,
     ),
   )
 }
@@ -5873,9 +5530,7 @@ pub fn[E, R] OpenAiClientGenerated::update_conversation(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_update_conversation(
-      @ffi.js(self),
-      @ffi.js(conversation_id),
-      @ffi.js(options),
+      self, conversation_id, options,
     ),
   )
 }
@@ -5894,9 +5549,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_conversation(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_conversation(
-      @ffi.js(self),
-      @ffi.js(conversation_id),
-      @ffi.js(options),
+      self, conversation_id, options,
     ),
   )
 }
@@ -5914,11 +5567,7 @@ pub fn[E, R] OpenAiClientGenerated::getsafetycase(
   options : OpenAiClientGeneratedGetsafetycaseOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_getsafetycase(
-      @ffi.js(self),
-      @ffi.js(id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_getsafetycase(self, id, options),
   )
 }
 
@@ -5935,11 +5584,7 @@ pub fn[E, R] OpenAiClientGenerated::getprojectsafetyalert(
   options : OpenAiClientGeneratedGetprojectsafetyalertOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_getprojectsafetyalert(
-      @ffi.js(self),
-      @ffi.js(id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_getprojectsafetyalert(self, id, options),
   )
 }
 
@@ -5957,9 +5602,7 @@ pub fn[E, R] OpenAiClientGenerated::download_live_recording(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_download_live_recording(
-      @ffi.js(self),
-      @ffi.js(session_id),
-      @ffi.js(options),
+      self, session_id, options,
     ),
   )
 }
@@ -5971,14 +5614,15 @@ pub fn[E, R] OpenAiClientGenerated::download_live_recording(
 /// - **TS Signature**: `downloadLiveRecordingStream(sessionId: string): Stream<Uint8Array<ArrayBufferLike>, HttpClientError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn OpenAiClientGenerated::download_live_recording_stream(
+pub fn[E, R] OpenAiClientGenerated::download_live_recording_stream(
   self : OpenAiClientGenerated,
   session_id : String,
-) -> AiOpenaiStream {
-  ffi_svc_open_ai_client_generated_download_live_recording_stream(
-    @ffi.js(self),
-    @ffi.js(session_id),
-  ).cast()
+) -> @Stream.Stream[Bytes, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_open_ai_client_generated_download_live_recording_stream(
+      self, session_id,
+    ),
+  )
 }
 
 ///|
@@ -5994,7 +5638,7 @@ pub fn[E, R] OpenAiClientGenerated::organization_decisionsusage(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_organization_decisionsusage(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -6016,7 +5660,7 @@ pub fn[E, R] OpenAiClientGenerated::listexternalstorageconfigurations(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_listexternalstorageconfigurations(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -6038,8 +5682,7 @@ pub fn[E, R] OpenAiClientGenerated::createanexternalstorageconfiguration(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_createanexternalstorageconfiguration(
-      @ffi.js(self),
-      @ffi.js(options),
+      self, options,
     ),
   )
 }
@@ -6058,9 +5701,7 @@ pub fn[E, R] OpenAiClientGenerated::getanexternalstorageconfiguration(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_getanexternalstorageconfiguration(
-      @ffi.js(self),
-      @ffi.js(external_storage_id),
-      @ffi.js(options),
+      self, external_storage_id, options,
     ),
   )
 }
@@ -6079,9 +5720,7 @@ pub fn[E, R] OpenAiClientGenerated::deleteanexternalstorageconfiguration(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_deleteanexternalstorageconfiguration(
-      @ffi.js(self),
-      @ffi.js(external_storage_id),
-      @ffi.js(options),
+      self, external_storage_id, options,
     ),
   )
 }
@@ -6100,9 +5739,7 @@ pub fn[E, R] OpenAiClientGenerated::validateanexternalstorageconfiguration(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_validateanexternalstorageconfiguration(
-      @ffi.js(self),
-      @ffi.js(external_storage_id),
-      @ffi.js(options),
+      self, external_storage_id, options,
     ),
   )
 }
@@ -6119,10 +5756,7 @@ pub fn[E, R] OpenAiClientGenerated::getorganizationspendlimit(
   options : OpenAiClientGeneratedGetorganizationspendlimitOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_getorganizationspendlimit(
-      @ffi.js(self),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_getorganizationspendlimit(self, options),
   )
 }
 
@@ -6138,10 +5772,7 @@ pub fn[E, R] OpenAiClientGenerated::updateorganizationspendlimit(
   options : OpenAiClientGeneratedUpdateorganizationspendlimitOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_updateorganizationspendlimit(
-      @ffi.js(self),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_updateorganizationspendlimit(self, options),
   )
 }
 
@@ -6157,10 +5788,7 @@ pub fn[E, R] OpenAiClientGenerated::deleteorganizationspendlimit(
   options : OpenAiClientGeneratedDeleteorganizationspendlimitOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_deleteorganizationspendlimit(
-      @ffi.js(self),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_deleteorganizationspendlimit(self, options),
   )
 }
 
@@ -6178,9 +5806,7 @@ pub fn[E, R] OpenAiClientGenerated::getprojectspendlimit(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_getprojectspendlimit(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(options),
+      self, project_id, options,
     ),
   )
 }
@@ -6199,9 +5825,7 @@ pub fn[E, R] OpenAiClientGenerated::updateprojectspendlimit(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_updateprojectspendlimit(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(options),
+      self, project_id, options,
     ),
   )
 }
@@ -6220,9 +5844,7 @@ pub fn[E, R] OpenAiClientGenerated::deleteprojectspendlimit(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_deleteprojectspendlimit(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(options),
+      self, project_id, options,
     ),
   )
 }
@@ -6242,9 +5864,9 @@ pub fn[E, R] OpenAiClientGenerated::createan_ap_ikeyforaserviceaccount(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_createan_ap_ikeyforaserviceaccount(
-      @ffi.js(self),
-      @ffi.js(project_id),
-      @ffi.js(service_account_id),
+      self,
+      project_id,
+      service_account_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -6265,10 +5887,7 @@ pub fn[E, R] OpenAiClientGenerated::createcontentprovenancecheck(
   options : OpenAiClientGeneratedCreatecontentprovenancecheckOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_createcontentprovenancecheck(
-      @ffi.js(self),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_createcontentprovenancecheck(self, options),
   )
 }
 
@@ -6285,7 +5904,7 @@ pub fn[E, R] OpenAiClientGenerated::list_videos(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_videos(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -6307,7 +5926,7 @@ pub fn[E, R] OpenAiClientGenerated::create_video(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_video(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -6328,10 +5947,7 @@ pub fn[E, R] OpenAiClientGenerated::create_video_character(
   options : OpenAiClientGeneratedCreateVideoCharacterOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_video_character(
-      @ffi.js(self),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_create_video_character(self, options),
   )
 }
 
@@ -6349,9 +5965,7 @@ pub fn[E, R] OpenAiClientGenerated::get_video_character(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_get_video_character(
-      @ffi.js(self),
-      @ffi.js(character_id),
-      @ffi.js(options),
+      self, character_id, options,
     ),
   )
 }
@@ -6368,10 +5982,7 @@ pub fn[E, R] OpenAiClientGenerated::create_video_edit(
   options : OpenAiClientGeneratedCreateVideoEditOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_video_edit(
-      @ffi.js(self),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_create_video_edit(self, options),
   )
 }
 
@@ -6387,10 +5998,7 @@ pub fn[E, R] OpenAiClientGenerated::create_video_extend(
   options : OpenAiClientGeneratedCreateVideoExtendOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_video_extend(
-      @ffi.js(self),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_create_video_extend(self, options),
   )
 }
 
@@ -6407,11 +6015,7 @@ pub fn[E, R] OpenAiClientGenerated::get_video(
   options : OpenAiClientGeneratedGetVideoOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_video(
-      @ffi.js(self),
-      @ffi.js(video_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_get_video(self, video_id, options),
   )
 }
 
@@ -6428,11 +6032,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_video(
   options : OpenAiClientGeneratedDeleteVideoOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_video(
-      @ffi.js(self),
-      @ffi.js(video_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_delete_video(self, video_id, options),
   )
 }
 
@@ -6450,8 +6050,8 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_video_content(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_video_content(
-      @ffi.js(self),
-      @ffi.js(video_id),
+      self,
+      video_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -6467,19 +6067,21 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_video_content(
 /// - **TS Signature**: `RetrieveVideoContentStream(videoId: string, options?: { readonly params?: { readonly variant?: "spritesheet" | "thumbnail" | "video" | undefined; } | undefined; } | undefined): Stream<Uint8Array<ArrayBufferLike>, HttpClientError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn OpenAiClientGenerated::retrieve_video_content_stream(
+pub fn[E, R] OpenAiClientGenerated::retrieve_video_content_stream(
   self : OpenAiClientGenerated,
   video_id : String,
   options? : OpenAiClientGeneratedRetrieveVideoContentStreamOptions,
-) -> AiOpenaiStream {
-  ffi_svc_open_ai_client_generated_retrieve_video_content_stream(
-    @ffi.js(self),
-    @ffi.js(video_id),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+) -> @Stream.Stream[Bytes, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_open_ai_client_generated_retrieve_video_content_stream(
+      self,
+      video_id,
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -6495,11 +6097,7 @@ pub fn[E, R] OpenAiClientGenerated::create_video_remix(
   options : OpenAiClientGeneratedCreateVideoRemixOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_video_remix(
-      @ffi.js(self),
-      @ffi.js(video_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_create_video_remix(self, video_id, options),
   )
 }
 
@@ -6516,7 +6114,7 @@ pub fn[E, R] OpenAiClientGenerated::getinputtokencounts(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_getinputtokencounts(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -6537,10 +6135,7 @@ pub fn[E, R] OpenAiClientGenerated::compactconversation(
   options : OpenAiClientGeneratedCompactconversationOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_compactconversation(
-      @ffi.js(self),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_compactconversation(self, options),
   )
 }
 
@@ -6557,7 +6152,7 @@ pub fn[E, R] OpenAiClientGenerated::list_skills(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_skills(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -6578,10 +6173,7 @@ pub fn[E, R] OpenAiClientGenerated::create_skill(
   options : OpenAiClientGeneratedCreateSkillOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_skill(
-      @ffi.js(self),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_create_skill(self, options),
   )
 }
 
@@ -6598,11 +6190,7 @@ pub fn[E, R] OpenAiClientGenerated::get_skill(
   options : OpenAiClientGeneratedGetSkillOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_skill(
-      @ffi.js(self),
-      @ffi.js(skill_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_get_skill(self, skill_id, options),
   )
 }
 
@@ -6620,9 +6208,7 @@ pub fn[E, R] OpenAiClientGenerated::update_skill_default_version(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_update_skill_default_version(
-      @ffi.js(self),
-      @ffi.js(skill_id),
-      @ffi.js(options),
+      self, skill_id, options,
     ),
   )
 }
@@ -6640,11 +6226,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_skill(
   options : OpenAiClientGeneratedDeleteSkillOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_skill(
-      @ffi.js(self),
-      @ffi.js(skill_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_delete_skill(self, skill_id, options),
   )
 }
 
@@ -6661,11 +6243,7 @@ pub fn[E, R] OpenAiClientGenerated::get_skill_content(
   options : OpenAiClientGeneratedGetSkillContentOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_skill_content(
-      @ffi.js(self),
-      @ffi.js(skill_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_get_skill_content(self, skill_id, options),
   )
 }
 
@@ -6676,14 +6254,13 @@ pub fn[E, R] OpenAiClientGenerated::get_skill_content(
 /// - **TS Signature**: `GetSkillContentStream(skillId: string): Stream<Uint8Array<ArrayBufferLike>, HttpClientError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn OpenAiClientGenerated::get_skill_content_stream(
+pub fn[E, R] OpenAiClientGenerated::get_skill_content_stream(
   self : OpenAiClientGenerated,
   skill_id : String,
-) -> AiOpenaiStream {
-  ffi_svc_open_ai_client_generated_get_skill_content_stream(
-    @ffi.js(self),
-    @ffi.js(skill_id),
-  ).cast()
+) -> @Stream.Stream[Bytes, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_open_ai_client_generated_get_skill_content_stream(self, skill_id),
+  )
 }
 
 ///|
@@ -6700,8 +6277,8 @@ pub fn[E, R] OpenAiClientGenerated::list_skill_versions(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_skill_versions(
-      @ffi.js(self),
-      @ffi.js(skill_id),
+      self,
+      skill_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -6724,8 +6301,8 @@ pub fn[E, R] OpenAiClientGenerated::create_skill_version(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_skill_version(
-      @ffi.js(self),
-      @ffi.js(skill_id),
+      self,
+      skill_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -6749,10 +6326,7 @@ pub fn[E, R] OpenAiClientGenerated::get_skill_version(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_get_skill_version(
-      @ffi.js(self),
-      @ffi.js(skill_id),
-      @ffi.js(version),
-      @ffi.js(options),
+      self, skill_id, version, options,
     ),
   )
 }
@@ -6772,10 +6346,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_skill_version(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_skill_version(
-      @ffi.js(self),
-      @ffi.js(skill_id),
-      @ffi.js(version),
-      @ffi.js(options),
+      self, skill_id, version, options,
     ),
   )
 }
@@ -6795,10 +6366,7 @@ pub fn[E, R] OpenAiClientGenerated::get_skill_version_content(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_get_skill_version_content(
-      @ffi.js(self),
-      @ffi.js(skill_id),
-      @ffi.js(version),
-      @ffi.js(options),
+      self, skill_id, version, options,
     ),
   )
 }
@@ -6810,16 +6378,16 @@ pub fn[E, R] OpenAiClientGenerated::get_skill_version_content(
 /// - **TS Signature**: `GetSkillVersionContentStream(skillId: string, version: string): Stream<Uint8Array<ArrayBufferLike>, HttpClientError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn OpenAiClientGenerated::get_skill_version_content_stream(
+pub fn[E, R] OpenAiClientGenerated::get_skill_version_content_stream(
   self : OpenAiClientGenerated,
   skill_id : String,
   version : String,
-) -> AiOpenaiStream {
-  ffi_svc_open_ai_client_generated_get_skill_version_content_stream(
-    @ffi.js(self),
-    @ffi.js(skill_id),
-    @ffi.js(version),
-  ).cast()
+) -> @Stream.Stream[Bytes, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_open_ai_client_generated_get_skill_version_content_stream(
+      self, skill_id, version,
+    ),
+  )
 }
 
 ///|
@@ -6836,9 +6404,7 @@ pub fn[E, R] OpenAiClientGenerated::cancel_chat_session_method(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_cancel_chat_session_method(
-      @ffi.js(self),
-      @ffi.js(session_id),
-      @ffi.js(options),
+      self, session_id, options,
     ),
   )
 }
@@ -6856,7 +6422,7 @@ pub fn[E, R] OpenAiClientGenerated::create_chat_session_method(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_chat_session_method(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -6879,8 +6445,8 @@ pub fn[E, R] OpenAiClientGenerated::list_thread_items_method(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_thread_items_method(
-      @ffi.js(self),
-      @ffi.js(thread_id),
+      self,
+      thread_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -6902,11 +6468,7 @@ pub fn[E, R] OpenAiClientGenerated::get_thread_method(
   options : OpenAiClientGeneratedGetThreadMethodOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_get_thread_method(
-      @ffi.js(self),
-      @ffi.js(thread_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_get_thread_method(self, thread_id, options),
   )
 }
 
@@ -6924,9 +6486,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_thread_method(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_thread_method(
-      @ffi.js(self),
-      @ffi.js(thread_id),
-      @ffi.js(options),
+      self, thread_id, options,
     ),
   )
 }
@@ -6944,7 +6504,7 @@ pub fn[E, R] OpenAiClientGenerated::list_threads_method(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_threads_method(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -6966,7 +6526,7 @@ pub fn[E, R] OpenAiClientGenerated::create_decision(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_decision(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -6988,7 +6548,7 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_environments(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_agent_environments(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7010,7 +6570,7 @@ pub fn[E, R] OpenAiClientGenerated::create_agent_environment(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_agent_environment(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7033,9 +6593,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_agent_environment(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_agent_environment(
-      @ffi.js(self),
-      @ffi.js(environment_id),
-      @ffi.js(options),
+      self, environment_id, options,
     ),
   )
 }
@@ -7054,8 +6612,8 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_environment_files(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_agent_environment_files(
-      @ffi.js(self),
-      @ffi.js(environment_id),
+      self,
+      environment_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7078,9 +6636,7 @@ pub fn[E, R] OpenAiClientGenerated::create_agent_environment_file(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_agent_environment_file(
-      @ffi.js(self),
-      @ffi.js(environment_id),
-      @ffi.js(options),
+      self, environment_id, options,
     ),
   )
 }
@@ -7099,8 +6655,8 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_subagents(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_agent_session_subagents(
-      @ffi.js(self),
-      @ffi.js(session_id),
+      self,
+      session_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7124,10 +6680,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_agent_session_subagent(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_agent_session_subagent(
-      @ffi.js(self),
-      @ffi.js(session_id),
-      @ffi.js(subagent_id),
-      @ffi.js(options),
+      self, session_id, subagent_id, options,
     ),
   )
 }
@@ -7147,9 +6700,9 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_subagent_items(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_agent_session_subagent_items(
-      @ffi.js(self),
-      @ffi.js(session_id),
-      @ffi.js(subagent_id),
+      self,
+      session_id,
+      subagent_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7173,9 +6726,9 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_subagent_turns(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_agent_session_subagent_turns(
-      @ffi.js(self),
-      @ffi.js(session_id),
-      @ffi.js(subagent_id),
+      self,
+      session_id,
+      subagent_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7200,11 +6753,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_agent_session_subagent_turn(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_agent_session_subagent_turn(
-      @ffi.js(self),
-      @ffi.js(session_id),
-      @ffi.js(subagent_id),
-      @ffi.js(turn_id),
-      @ffi.js(options),
+      self, session_id, subagent_id, turn_id, options,
     ),
   )
 }
@@ -7225,10 +6774,10 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_subagent_turn_items(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_agent_session_subagent_turn_items(
-      @ffi.js(self),
-      @ffi.js(session_id),
-      @ffi.js(subagent_id),
-      @ffi.js(turn_id),
+      self,
+      session_id,
+      subagent_id,
+      turn_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7250,7 +6799,7 @@ pub fn[E, R] OpenAiClientGenerated::list_agents(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_agents(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7272,7 +6821,7 @@ pub fn[E, R] OpenAiClientGenerated::create_agent(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_agent(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7294,11 +6843,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_agent(
   options : OpenAiClientGeneratedRetrieveAgentOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_agent(
-      @ffi.js(self),
-      @ffi.js(agent_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_retrieve_agent(self, agent_id, options),
   )
 }
 
@@ -7316,8 +6861,8 @@ pub fn[E, R] OpenAiClientGenerated::update_agent(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_update_agent(
-      @ffi.js(self),
-      @ffi.js(agent_id),
+      self,
+      agent_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7339,11 +6884,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_agent(
   options : OpenAiClientGeneratedDeleteAgentOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_agent(
-      @ffi.js(self),
-      @ffi.js(agent_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_delete_agent(self, agent_id, options),
   )
 }
 
@@ -7360,7 +6901,7 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_environment_templates(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_agent_environment_templates(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7382,7 +6923,7 @@ pub fn[E, R] OpenAiClientGenerated::create_agent_environment_template(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_agent_environment_template(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7405,9 +6946,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_agent_environment_template(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_agent_environment_template(
-      @ffi.js(self),
-      @ffi.js(environment_template_id),
-      @ffi.js(options),
+      self, environment_template_id, options,
     ),
   )
 }
@@ -7426,8 +6965,8 @@ pub fn[E, R] OpenAiClientGenerated::update_agent_environment_template(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_update_agent_environment_template(
-      @ffi.js(self),
-      @ffi.js(environment_template_id),
+      self,
+      environment_template_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7450,9 +6989,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_agent_environment_template(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_agent_environment_template(
-      @ffi.js(self),
-      @ffi.js(environment_template_id),
-      @ffi.js(options),
+      self, environment_template_id, options,
     ),
   )
 }
@@ -7470,7 +7007,7 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_sessions(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_agent_sessions(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7492,7 +7029,7 @@ pub fn[E, R] OpenAiClientGenerated::create_agent_session(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_agent_session(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7508,17 +7045,19 @@ pub fn[E, R] OpenAiClientGenerated::create_agent_session(
 /// - **TS Signature**: `createAgentSessionSse(options?: { readonly payload: { readonly spend_control?: { readonly limit: number | null; } | null | undefined; readonly metadata?: { readonly [x: string]: string; } | null | undefined; readonly agent?: SessionAgentConfigParam | undefined; ... 4 more ...; readonly stream?: boolean | undefined; }; }): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: SessionEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn OpenAiClientGenerated::create_agent_session_sse(
+pub fn[E, R] OpenAiClientGenerated::create_agent_session_sse(
   self : OpenAiClientGenerated,
   options? : OpenAiClientGeneratedCreateAgentSessionSseOptions,
-) -> AiOpenaiStream {
-  ffi_svc_open_ai_client_generated_create_agent_session_sse(
-    @ffi.js(self),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+) -> @Stream.Stream[OpenAiClientGeneratedCreateAgentSessionSseElem, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_open_ai_client_generated_create_agent_session_sse(
+      self,
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -7535,9 +7074,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_agent_session(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_agent_session(
-      @ffi.js(self),
-      @ffi.js(session_id),
-      @ffi.js(options),
+      self, session_id, options,
     ),
   )
 }
@@ -7556,8 +7093,8 @@ pub fn[E, R] OpenAiClientGenerated::update_agent_session(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_update_agent_session(
-      @ffi.js(self),
-      @ffi.js(session_id),
+      self,
+      session_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7580,9 +7117,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_agent_session(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_agent_session(
-      @ffi.js(self),
-      @ffi.js(session_id),
-      @ffi.js(options),
+      self, session_id, options,
     ),
   )
 }
@@ -7601,8 +7136,8 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_artifacts(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_agent_session_artifacts(
-      @ffi.js(self),
-      @ffi.js(session_id),
+      self,
+      session_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7626,10 +7161,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_agent_session_artifact(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_agent_session_artifact(
-      @ffi.js(self),
-      @ffi.js(session_id),
-      @ffi.js(artifact_id),
-      @ffi.js(options),
+      self, session_id, artifact_id, options,
     ),
   )
 }
@@ -7649,10 +7181,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_agent_session_artifact(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_agent_session_artifact(
-      @ffi.js(self),
-      @ffi.js(session_id),
-      @ffi.js(artifact_id),
-      @ffi.js(options),
+      self, session_id, artifact_id, options,
     ),
   )
 }
@@ -7672,10 +7201,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_agent_session_artifact_content(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_agent_session_artifact_content(
-      @ffi.js(self),
-      @ffi.js(session_id),
-      @ffi.js(artifact_id),
-      @ffi.js(options),
+      self, session_id, artifact_id, options,
     ),
   )
 }
@@ -7687,16 +7213,16 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_agent_session_artifact_content(
 /// - **TS Signature**: `retrieveAgentSessionArtifactContentStream(sessionId: string, artifactId: string): Stream<Uint8Array<ArrayBufferLike>, HttpClientError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn OpenAiClientGenerated::retrieve_agent_session_artifact_content_stream(
+pub fn[E, R] OpenAiClientGenerated::retrieve_agent_session_artifact_content_stream(
   self : OpenAiClientGenerated,
   session_id : String,
   artifact_id : String,
-) -> AiOpenaiStream {
-  ffi_svc_open_ai_client_generated_retrieve_agent_session_artifact_content_stream(
-    @ffi.js(self),
-    @ffi.js(session_id),
-    @ffi.js(artifact_id),
-  ).cast()
+) -> @Stream.Stream[Bytes, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_open_ai_client_generated_retrieve_agent_session_artifact_content_stream(
+      self, session_id, artifact_id,
+    ),
+  )
 }
 
 ///|
@@ -7713,9 +7239,7 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_events(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_agent_session_events(
-      @ffi.js(self),
-      @ffi.js(session_id),
-      @ffi.js(options),
+      self, session_id, options,
     ),
   )
 }
@@ -7727,14 +7251,15 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_events(
 /// - **TS Signature**: `listAgentSessionEventsSse(sessionId: string): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: SessionEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn OpenAiClientGenerated::list_agent_session_events_sse(
+pub fn[E, R] OpenAiClientGenerated::list_agent_session_events_sse(
   self : OpenAiClientGenerated,
   session_id : String,
-) -> AiOpenaiStream {
-  ffi_svc_open_ai_client_generated_list_agent_session_events_sse(
-    @ffi.js(self),
-    @ffi.js(session_id),
-  ).cast()
+) -> @Stream.Stream[OpenAiClientGeneratedListAgentSessionEventsSseElem, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_open_ai_client_generated_list_agent_session_events_sse(
+      self, session_id,
+    ),
+  )
 }
 
 ///|
@@ -7751,8 +7276,8 @@ pub fn[E, R] OpenAiClientGenerated::create_agent_session_events(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_agent_session_events(
-      @ffi.js(self),
-      @ffi.js(session_id),
+      self,
+      session_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7775,8 +7300,8 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_items(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_agent_session_items(
-      @ffi.js(self),
-      @ffi.js(session_id),
+      self,
+      session_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7799,8 +7324,8 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_traces(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_agent_session_traces(
-      @ffi.js(self),
-      @ffi.js(session_id),
+      self,
+      session_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7823,8 +7348,8 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_turns(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_agent_session_turns(
-      @ffi.js(self),
-      @ffi.js(session_id),
+      self,
+      session_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7848,10 +7373,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_agent_session_turn(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_agent_session_turn(
-      @ffi.js(self),
-      @ffi.js(session_id),
-      @ffi.js(turn_id),
-      @ffi.js(options),
+      self, session_id, turn_id, options,
     ),
   )
 }
@@ -7871,9 +7393,9 @@ pub fn[E, R] OpenAiClientGenerated::list_agent_session_turn_items(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_agent_session_turn_items(
-      @ffi.js(self),
-      @ffi.js(session_id),
-      @ffi.js(turn_id),
+      self,
+      session_id,
+      turn_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7895,7 +7417,7 @@ pub fn[E, R] OpenAiClientGenerated::list_vaults(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_vaults(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7917,7 +7439,7 @@ pub fn[E, R] OpenAiClientGenerated::create_vault(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_vault(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7939,11 +7461,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_vault(
   options : OpenAiClientGeneratedRetrieveVaultOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_retrieve_vault(
-      @ffi.js(self),
-      @ffi.js(vault_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_retrieve_vault(self, vault_id, options),
   )
 }
 
@@ -7961,8 +7479,8 @@ pub fn[E, R] OpenAiClientGenerated::update_vault(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_update_vault(
-      @ffi.js(self),
-      @ffi.js(vault_id),
+      self,
+      vault_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -7984,11 +7502,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_vault(
   options : OpenAiClientGeneratedDeleteVaultOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_delete_vault(
-      @ffi.js(self),
-      @ffi.js(vault_id),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_delete_vault(self, vault_id, options),
   )
 }
 
@@ -8006,8 +7520,8 @@ pub fn[E, R] OpenAiClientGenerated::list_vault_credentials(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_vault_credentials(
-      @ffi.js(self),
-      @ffi.js(vault_id),
+      self,
+      vault_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -8030,8 +7544,8 @@ pub fn[E, R] OpenAiClientGenerated::create_vault_credential(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_create_vault_credential(
-      @ffi.js(self),
-      @ffi.js(vault_id),
+      self,
+      vault_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -8055,10 +7569,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_vault_credential(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_vault_credential(
-      @ffi.js(self),
-      @ffi.js(vault_id),
-      @ffi.js(credential_id),
-      @ffi.js(options),
+      self, vault_id, credential_id, options,
     ),
   )
 }
@@ -8078,9 +7589,9 @@ pub fn[E, R] OpenAiClientGenerated::rotate_vault_credential(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_rotate_vault_credential(
-      @ffi.js(self),
-      @ffi.js(vault_id),
-      @ffi.js(credential_id),
+      self,
+      vault_id,
+      credential_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -8104,10 +7615,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_vault_credential(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_vault_credential(
-      @ffi.js(self),
-      @ffi.js(vault_id),
-      @ffi.js(credential_id),
-      @ffi.js(options),
+      self, vault_id, credential_id, options,
     ),
   )
 }
@@ -8125,7 +7633,7 @@ pub fn[E, R] OpenAiClientGenerated::list_webhook_endpoints(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_list_webhook_endpoints(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -8146,10 +7654,7 @@ pub fn[E, R] OpenAiClientGenerated::create_webhook_endpoint(
   options : OpenAiClientGeneratedCreateWebhookEndpointOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_create_webhook_endpoint(
-      @ffi.js(self),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_create_webhook_endpoint(self, options),
   )
 }
 
@@ -8167,9 +7672,7 @@ pub fn[E, R] OpenAiClientGenerated::retrieve_webhook_endpoint(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_retrieve_webhook_endpoint(
-      @ffi.js(self),
-      @ffi.js(webhook_endpoint_id),
-      @ffi.js(options),
+      self, webhook_endpoint_id, options,
     ),
   )
 }
@@ -8188,8 +7691,8 @@ pub fn[E, R] OpenAiClientGenerated::update_webhook_endpoint(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_update_webhook_endpoint(
-      @ffi.js(self),
-      @ffi.js(webhook_endpoint_id),
+      self,
+      webhook_endpoint_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -8212,9 +7715,7 @@ pub fn[E, R] OpenAiClientGenerated::delete_webhook_endpoint(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_delete_webhook_endpoint(
-      @ffi.js(self),
-      @ffi.js(webhook_endpoint_id),
-      @ffi.js(options),
+      self, webhook_endpoint_id, options,
     ),
   )
 }
@@ -8233,8 +7734,8 @@ pub fn[E, R] OpenAiClientGenerated::rotate_webhook_endpoint_signing_secret(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_rotate_webhook_endpoint_signing_secret(
-      @ffi.js(self),
-      @ffi.js(webhook_endpoint_id),
+      self,
+      webhook_endpoint_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -8257,9 +7758,7 @@ pub fn[E, R] OpenAiClientGenerated::test_webhook_endpoint(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_test_webhook_endpoint(
-      @ffi.js(self),
-      @ffi.js(webhook_endpoint_id),
-      @ffi.js(options),
+      self, webhook_endpoint_id, options,
     ),
   )
 }
@@ -8276,10 +7775,7 @@ pub fn[E, R] OpenAiClientGenerated::list_webhook_event_types(
   options : OpenAiClientGeneratedListWebhookEventTypesOptions,
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_generated_list_webhook_event_types(
-      @ffi.js(self),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_generated_list_webhook_event_types(self, options),
   )
 }
 
@@ -8296,7 +7792,7 @@ pub fn[E, R] OpenAiClientGenerated::beta_create_response(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_beta_create_response(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -8312,17 +7808,19 @@ pub fn[E, R] OpenAiClientGenerated::beta_create_response(
 /// - **TS Signature**: `betaCreateResponseSse(options?: { readonly params?: { readonly "openai-beta"?: readonly "responses_multi_agent=v1"[] | undefined; } | undefined; readonly payload: { readonly metadata?: { readonly [x: string]: string; } | null | undefined; ... 31 more ...; readonly multi_agent?: BetaMultiAgentParam | ... 1 more ... | undefined; }; }): Stream<{ readonly event: string; readonly id: string | undefined; readonly data: BetaResponseStreamEvent; }, HttpClientError | Retry | SchemaError | SseError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn OpenAiClientGenerated::beta_create_response_sse(
+pub fn[E, R] OpenAiClientGenerated::beta_create_response_sse(
   self : OpenAiClientGenerated,
   options? : OpenAiClientGeneratedBetaCreateResponseSseOptions,
-) -> AiOpenaiStream {
-  ffi_svc_open_ai_client_generated_beta_create_response_sse(
-    @ffi.js(self),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+) -> @Stream.Stream[OpenAiClientGeneratedBetaCreateResponseSseElem, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_open_ai_client_generated_beta_create_response_sse(
+      self,
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -8339,9 +7837,7 @@ pub fn[E, R] OpenAiClientGenerated::beta_get_response(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_beta_get_response(
-      @ffi.js(self),
-      @ffi.js(response_id),
-      @ffi.js(options),
+      self, response_id, options,
     ),
   )
 }
@@ -8360,8 +7856,8 @@ pub fn[E, R] OpenAiClientGenerated::beta_delete_response(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_beta_delete_response(
-      @ffi.js(self),
-      @ffi.js(response_id),
+      self,
+      response_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -8384,8 +7880,8 @@ pub fn[E, R] OpenAiClientGenerated::beta_cancel_response(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_beta_cancel_response(
-      @ffi.js(self),
-      @ffi.js(response_id),
+      self,
+      response_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -8407,7 +7903,7 @@ pub fn[E, R] OpenAiClientGenerated::beta_compactconversation(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_beta_compactconversation(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -8430,8 +7926,8 @@ pub fn[E, R] OpenAiClientGenerated::beta_list_input_items(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_beta_list_input_items(
-      @ffi.js(self),
-      @ffi.js(response_id),
+      self,
+      response_id,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -8453,7 +7949,7 @@ pub fn[E, R] OpenAiClientGenerated::beta_getinputtokencounts(
 ) -> @Effect.Effect[WithOptionalResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_client_generated_beta_getinputtokencounts(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -8510,16 +8006,33 @@ pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_generated_layer(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L161
 pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_generated_layer_config(
-  options? : OpenAiClientGeneratedOptions,
+  api_key? : AiOpenaiConfig,
+  api_url? : AiOpenaiConfig,
+  organization_id? : AiOpenaiConfig,
+  project_id? : AiOpenaiConfig,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_open_ai_client_generated_layer_config_load(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_open_ai_client_generated_options(
+        match api_key {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match api_url {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match organization_id {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match project_id {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     )
   })
 }

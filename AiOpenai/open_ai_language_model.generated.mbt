@@ -113,10 +113,10 @@ pub fn[E, RIn] open_ai_language_model_layer(
 /// - **TS Signature**: `withConfigOverride<A, E, R>(self: Effect<A, E, R>, overrides?: { readonly metadata?: { readonly [x: string]: string; } | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | undefined; readonly top_p?: number | undefined; ... 23 more ...; readonly reasoningModel?: boolean | undefined; }): Effect<A, E, Exclude<R, Config>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiLanguageModel#withConfigOverride
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiLanguageModel.ts#L830
-pub fn[E, R] open_ai_language_model_with_config_override(
-  self_ : AiOpenaiEffect,
+pub fn[A, E, R] open_ai_language_model_with_config_override(
+  self_ : @Effect.Effect[A, E, R],
   overrides? : OpenAiLanguageModelOverrides,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_flat_map(
       @ffi.ffi_promise(fn() {

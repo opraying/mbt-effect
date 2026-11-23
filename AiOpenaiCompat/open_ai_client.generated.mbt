@@ -66,9 +66,7 @@ pub fn[E, R] OpenAiClient::create_response(
   self : OpenAiClient,
   options : ChatCompletionRequest,
 ) -> @Effect.Effect[OpenAiClientCreateResponseResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_create_response(@ffi.js(self), @ffi.js(options)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_open_ai_client_create_response(self, options))
 }
 
 ///|
@@ -81,10 +79,7 @@ pub fn[E, R] OpenAiClient::create_response_stream(
   options : OpenAiClientCreateResponseStreamOptions,
 ) -> @Effect.Effect[OpenAiClientCreateResponseStreamResult, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_create_response_stream(
-      @ffi.js(self),
-      @ffi.js(options),
-    ),
+    ffi_svc_open_ai_client_create_response_stream(self, options),
   )
 }
 
@@ -97,9 +92,7 @@ pub fn[E, R] OpenAiClient::create_embedding(
   self : OpenAiClient,
   options : CreateEmbeddingRequest,
 ) -> @Effect.Effect[CreateEmbeddingResponse, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_open_ai_client_create_embedding(@ffi.js(self), @ffi.js(options)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_open_ai_client_create_embedding(self, options))
 }
 
 ///|
@@ -174,16 +167,33 @@ pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_layer(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai-compat/OpenAiClient#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai-compat/src/OpenAiClient.ts#L326
 pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_layer_config(
-  options? : OpenAiClientOptions,
+  api_key? : AiOpenaiCompatConfig,
+  api_url? : AiOpenaiCompatConfig,
+  organization_id? : AiOpenaiCompatConfig,
+  project_id? : AiOpenaiCompatConfig,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_open_ai_client_layer_config_load(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_open_ai_client_options(
+        match api_key {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match api_url {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match organization_id {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match project_id {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     )
   })
 }

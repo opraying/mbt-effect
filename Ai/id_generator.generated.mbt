@@ -66,7 +66,7 @@ pub fn[E, R : HasIdGenerator] id_generator() -> @Effect.Effect[
 pub fn[E, R] IdGenerator::generate_id(
   self : IdGenerator,
 ) -> @Effect.Effect[String, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_id_generator_generate_id(@ffi.js(self)))
+  @Effect.unsafe_from_js(ffi_svc_id_generator_generate_id(self))
 }
 
 ///|
@@ -77,10 +77,6 @@ pub fn[E, R] IdGenerator::generate_id(
 /// Validates the configuration to ensure the separator is not part of the
 /// alphabet, which would cause ambiguity in parsing generated IDs.
 ///
-/// **Example** (Creating a custom generator)
-///
-/// **Example** (Handling invalid generator options)
-///
 /// - **Upstream**: `effect/ai/IdGenerator.make`
 /// - **TS Signature**: `make(args_0: MakeOptions): Effect<{ readonly generateId: () => Effect<string, never, never>; }, IllegalArgumentError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/IdGenerator#make
@@ -88,7 +84,7 @@ pub fn[E, R] IdGenerator::generate_id(
 pub fn[E, R] id_generator_make(
   args_0 : MakeOptions,
 ) -> @Effect.Effect[IdGeneratorMakeResult, E, R] {
-  @Effect.unsafe_from_js(ffi_id_generator_make(@ffi.js(args_0)))
+  @Effect.unsafe_from_js(ffi_id_generator_make(args_0))
 }
 
 ///|
@@ -100,8 +96,6 @@ pub fn[E, R] id_generator_make(
 /// Use when you need to provide ID generation capabilities from validated
 /// configuration.
 ///
-/// **Example** (Providing an ID generator layer)
-///
 /// - **Upstream**: `effect/ai/IdGenerator.layer`
 /// - **TS Signature**: `layer(options: MakeOptions): Layer<IdGenerator, IllegalArgumentError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/IdGenerator#layer
@@ -109,5 +103,5 @@ pub fn[E, R] id_generator_make(
 pub fn[E, RIn] id_generator_layer(
   options : MakeOptions,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(ffi_id_generator_layer(@ffi.js(options)))
+  @Effect.unsafe_layer_from_js(ffi_id_generator_layer(options))
 }

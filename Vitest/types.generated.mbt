@@ -3,22 +3,12 @@
 ///|
 /// - **Extension**: Generated opaque handle for `Vitest`.
 #external
-pub type Actual
-
-///|
-/// - **Extension**: Generated opaque handle for `Vitest`.
-#external
 pub type AfterAllListener
 
 ///|
 /// - **Extension**: Generated opaque handle for `Vitest`.
 #external
 pub type AfterEachListener
-
-///|
-/// - **Extension**: Generated opaque handle for `Vitest`.
-#external
-pub type Arbs
 
 ///|
 /// - **Extension**: Generated opaque handle for `Vitest`.
@@ -64,11 +54,6 @@ pub type Exit
 /// - **Extension**: Generated opaque handle for `Vitest`.
 #external
 pub type ExpectStatic
-
-///|
-/// - **Extension**: Generated opaque handle for `Vitest`.
-#external
-pub type Layer
 
 ///|
 /// - **Extension**: Generated opaque handle for `Vitest`.
@@ -138,7 +123,7 @@ pub type UtilsThunk
 ///|
 /// - **Extension**: Generated opaque handle for `Vitest`.
 #external
-pub type VitestEffect
+pub type UtilsThunkRet
 
 ///|
 /// - **Extension**: Generated opaque handle for `Vitest`.
@@ -159,11 +144,6 @@ pub type VitestLayerOut
 /// - **Extension**: Generated opaque handle for `Vitest`.
 #external
 pub type VitestName
-
-///|
-/// - **Extension**: Generated opaque handle for `Vitest`.
-#external
-pub type VitestOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Vitest`.

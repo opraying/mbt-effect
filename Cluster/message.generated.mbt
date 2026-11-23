@@ -12,8 +12,10 @@
 /// - **TS Signature**: `incomingLocalFromOutgoing<R extends Any>(self: Outgoing<R>): IncomingLocal<R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Message#incomingLocalFromOutgoing
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Message.ts#L68
-pub fn message_incoming_local_from_outgoing(self_ : Outgoing) -> IncomingLocal {
-  ffi_message_incoming_local_from_outgoing(@ffi.js(self_)).cast()
+pub fn Outgoing::incoming_local_from_outgoing(
+  self_ : Outgoing,
+) -> IncomingLocal {
+  ffi_outgoing_incoming_local_from_outgoing(self_)
 }
 
 ///|
@@ -32,9 +34,7 @@ pub fn[E, R] message_serialize(
   message : Outgoing,
   codec_for : CodecFor,
 ) -> @Effect.Effect[MessageSerializeResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_message_serialize(@ffi.js(message), @ffi.js(codec_for)),
-  )
+  @Effect.unsafe_from_js(ffi_message_serialize(message, codec_for))
 }
 
 ///|
@@ -51,7 +51,7 @@ pub fn[E, R] message_serialize(
 pub fn[E, R] message_serialize_envelope(
   message : Outgoing,
 ) -> @Effect.Effect[Encoded, E, R] {
-  @Effect.unsafe_from_js(ffi_message_serialize_envelope(@ffi.js(message)))
+  @Effect.unsafe_from_js(ffi_message_serialize_envelope(message))
 }
 
 ///|
@@ -66,12 +66,12 @@ pub fn[E, R] message_serialize_envelope(
 /// - **TS Signature**: `serializeRequest<Rpc extends Any>(self: OutgoingRequest<Rpc>, codecFor: CodecFor): Effect<PartialRequest, MalformedMessage, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Message#serializeRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Message.ts#L304
-pub fn[E, R] message_serialize_request(
+pub fn[E, R] OutgoingRequest::serialize_request(
   self_ : OutgoingRequest,
   codec_for : CodecFor,
 ) -> @Effect.Effect[PartialRequest, E, R] {
   @Effect.unsafe_from_js(
-    ffi_message_serialize_request(@ffi.js(self_), @ffi.js(codec_for)),
+    ffi_outgoing_request_serialize_request(self_, codec_for),
   )
 }
 
@@ -88,16 +88,12 @@ pub fn[E, R] message_serialize_request(
 /// - **TS Signature**: `deserializeLocal<Rpc extends Any>(self: Outgoing<Rpc>, encoded: AckChunk | Interrupt | PartialRequest, codecFor: CodecFor): Effect<IncomingLocal<Rpc>, MalformedMessage, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Message#deserializeLocal
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Message.ts#L332
-pub fn[E, R] message_deserialize_local(
+pub fn[E, R] Outgoing::deserialize_local(
   self_ : Outgoing,
   encoded : MessageEncoded,
   codec_for : CodecFor,
 ) -> @Effect.Effect[IncomingLocal, E, R] {
   @Effect.unsafe_from_js(
-    ffi_message_deserialize_local(
-      @ffi.js(self_),
-      @ffi.js(encoded),
-      @ffi.js(codec_for),
-    ),
+    ffi_outgoing_deserialize_local(self_, encoded, codec_for),
   )
 }

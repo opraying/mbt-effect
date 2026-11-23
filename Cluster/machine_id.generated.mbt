@@ -19,5 +19,5 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MachineId#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MachineId.ts#L58
 pub fn machine_id_make(id : Int32) -> MachineIdMakeOut {
-  ffi_machine_id_make(@ffi.js(id)).cast()
+  ffi_machine_id_make(id)
 }

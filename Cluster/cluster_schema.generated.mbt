@@ -50,7 +50,7 @@ pub fn[E, R : HasAbandon] abandon() -> @Effect.Effect[Abandon, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#Abandon
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L25
 pub fn Abandon::value_of(self : Abandon) -> Bool {
-  ffi_svc_abandon_value_of(@ffi.js(self)).cast()
+  ffi_svc_abandon_value_of(self).cast()
 }
 
 ///|
@@ -109,7 +109,7 @@ pub fn[E, R : HasPersisted] persisted() -> @Effect.Effect[Persisted, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#Persisted
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L47
 pub fn Persisted::value_of(self : Persisted) -> Bool {
-  ffi_svc_persisted_value_of(@ffi.js(self)).cast()
+  ffi_svc_persisted_value_of(self).cast()
 }
 
 ///|
@@ -178,7 +178,7 @@ pub fn[E, R : HasWithTransaction] with_transaction() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#WithTransaction
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L85
 pub fn WithTransaction::value_of(self : WithTransaction) -> Bool {
-  ffi_svc_with_transaction_value_of(@ffi.js(self)).cast()
+  ffi_svc_with_transaction_value_of(self).cast()
 }
 
 ///|
@@ -243,7 +243,7 @@ pub fn[E, R : HasUninterruptible] uninterruptible() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#Uninterruptible
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L104
 pub fn Uninterruptible::to_string(self : Uninterruptible) -> String {
-  ffi_svc_uninterruptible_to_string(@ffi.js(self)).cast()
+  ffi_svc_uninterruptible_to_string(self).cast()
 }
 
 ///|
@@ -256,7 +256,7 @@ pub fn Uninterruptible::to_string(self : Uninterruptible) -> String {
 pub fn Uninterruptible::value_of(
   self : Uninterruptible,
 ) -> UninterruptibleValueOfOut {
-  ffi_svc_uninterruptible_value_of(@ffi.js(self)).cast()
+  ffi_svc_uninterruptible_value_of(self).cast()
 }
 
 ///|
@@ -325,7 +325,7 @@ pub fn[E, R : HasInterruptOnTermination] interrupt_on_termination() -> @Effect.E
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#InterruptOnTermination
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L125
 pub fn InterruptOnTermination::value_of(self : InterruptOnTermination) -> Bool {
-  ffi_svc_interrupt_on_termination_value_of(@ffi.js(self)).cast()
+  ffi_svc_interrupt_on_termination_value_of(self).cast()
 }
 
 ///|
@@ -341,7 +341,7 @@ pub fn InterruptOnTermination::value_of(self : InterruptOnTermination) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#isUninterruptibleForServer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L145
 pub fn schema_is_uninterruptible_for_server(context : Context) -> Bool {
-  ffi_schema_is_uninterruptible_for_server(@ffi.js(context)).cast()
+  ffi_schema_is_uninterruptible_for_server(context)
 }
 
 ///|
@@ -363,7 +363,7 @@ pub fn schema_is_uninterruptible_for_server(context : Context) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#isUninterruptibleForClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L171
 pub fn schema_is_uninterruptible_for_client(context : Context) -> Bool {
-  ffi_schema_is_uninterruptible_for_client(@ffi.js(context)).cast()
+  ffi_schema_is_uninterruptible_for_client(context)
 }
 
 ///|
@@ -473,7 +473,7 @@ pub fn[E, R : HasClientTracingEnabled] client_tracing_enabled() -> @Effect.Effec
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#ClientTracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L204
 pub fn ClientTracingEnabled::value_of(self : ClientTracingEnabled) -> Bool {
-  ffi_svc_client_tracing_enabled_value_of(@ffi.js(self)).cast()
+  ffi_svc_client_tracing_enabled_value_of(self).cast()
 }
 
 ///|

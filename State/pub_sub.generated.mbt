@@ -7,20 +7,16 @@
 ///
 /// This is a type guard that checks for the `PubSub` runtime marker.
 ///
-/// **Example** (Checking if a value is a PubSub)
-///
 /// - **Upstream**: `effect/PubSub.isPubSub`
 /// - **TS Signature**: `isPubSub<A>(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#isPubSub
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L239
 pub fn pub_sub_is_pub_sub(u : PubSubU) -> Bool {
-  ffi_pub_sub_is_pub_sub(@ffi.js(u)).cast()
+  ffi_pub_sub_is_pub_sub(u)
 }
 
 ///|
 /// Creates a PubSub with a custom atomic implementation and strategy.
-///
-/// **Example** (Creating a PubSub with a custom strategy)
 ///
 /// - **Upstream**: `effect/PubSub.make`
 /// - **TS Signature**: `make<A>(options: { readonly atomicPubSub: LazyArg<Atomic<A>>; readonly strategy: LazyArg<Strategy<A>>; }): Effect<PubSub<A>, never, never>`
@@ -28,8 +24,8 @@ pub fn pub_sub_is_pub_sub(u : PubSubU) -> Bool {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L320
 pub fn[E, R] pub_sub_make(
   options : PubSubOptions,
-) -> @Effect.Effect[StatePubSub, E, R] {
-  @Effect.unsafe_from_js(ffi_pub_sub_make(@ffi.js(options)))
+) -> @Effect.Effect[PubSub[PubSubMakeResult], E, R] {
+  @Effect.unsafe_from_js(ffi_pub_sub_make(options))
 }
 
 ///|
@@ -56,7 +52,7 @@ pub fn pub_sub_make_atomic_bounded(capacity? : PubSubCapacity) -> Atomic {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -76,26 +72,26 @@ pub fn pub_sub_make_atomic_bounded(capacity? : PubSubCapacity) -> Atomic {
 /// - **TS Signature**: `makeAtomicUnbounded<A>(options?: { readonly replay?: number | undefined; } | undefined): Atomic<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#makeAtomicUnbounded
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L600
-pub fn pub_sub_make_atomic_unbounded(options? : PubSubOptions) -> Atomic {
+pub fn pub_sub_make_atomic_unbounded(replay? : Int32) -> Atomic {
   ffi_pub_sub_make_atomic_unbounded(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_pub_sub_options(
+      match replay {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
 ///  Returns the number of elements the queue can hold.
 ///
-/// **Example** (Getting PubSub capacity)
-///
 /// - **Upstream**: `effect/PubSub.capacity`
 /// - **TS Signature**: `capacity<A>(self: PubSub<A>): number`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#capacity
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L631
-pub fn pub_sub_capacity(self_ : StatePubSub) -> Double {
-  ffi_pub_sub_capacity(@ffi.js(self_)).cast()
+pub fn[A] PubSub::capacity(self_ : PubSub[A]) -> Double {
+  ffi_pub_sub_capacity(@ffi.js(self_))
 }
 
 ///|
@@ -116,8 +112,8 @@ pub fn pub_sub_capacity(self_ : StatePubSub) -> Double {
 /// - **TS Signature**: `sizeUnsafe<A>(self: PubSub<A>): number`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#sizeUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L705
-pub fn pub_sub_size_unsafe(self_ : StatePubSub) -> Double {
-  ffi_pub_sub_size_unsafe(@ffi.js(self_)).cast()
+pub fn[A] PubSub::size_unsafe(self_ : PubSub[A]) -> Double {
+  ffi_pub_sub_size_unsafe(@ffi.js(self_))
 }
 
 ///|
@@ -127,27 +123,25 @@ pub fn pub_sub_size_unsafe(self_ : StatePubSub) -> Double {
 ///
 /// For unbounded PubSubs this is normally `false`.
 ///
-/// **Example** (Checking whether a PubSub is full)
-///
 /// - **Upstream**: `effect/PubSub.isFull`
 /// - **TS Signature**: `isFull<A>(self: PubSub<A>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#isFull
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L749
-pub fn[E, R] pub_sub_is_full(self_ : StatePubSub) -> @Effect.Effect[Bool, E, R] {
+pub fn[A, E, R] PubSub::is_full(
+  self_ : PubSub[A],
+) -> @Effect.Effect[Bool, E, R] {
   @Effect.unsafe_from_js(ffi_pub_sub_is_full(@ffi.js(self_)))
 }
 
 ///|
 /// Returns `true` if the `Pubsub` contains zero elements, `false` otherwise.
 ///
-/// **Example** (Checking whether a PubSub is empty)
-///
 /// - **Upstream**: `effect/PubSub.isEmpty`
 /// - **TS Signature**: `isEmpty<A>(self: PubSub<A>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#isEmpty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L784
-pub fn[E, R] pub_sub_is_empty(
-  self_ : StatePubSub,
+pub fn[A, E, R] PubSub::is_empty(
+  self_ : PubSub[A],
 ) -> @Effect.Effect[Bool, E, R] {
   @Effect.unsafe_from_js(ffi_pub_sub_is_empty(@ffi.js(self_)))
 }
@@ -163,22 +157,20 @@ pub fn[E, R] pub_sub_is_empty(
 /// - **TS Signature**: `endUnsafe<A>(self: PubSub<A>, value: A): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#endUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1031
-pub fn pub_sub_end_unsafe(self_ : StatePubSub, value : PubSubValue) -> Bool {
-  ffi_pub_sub_end_unsafe(@ffi.js(self_), @ffi.js(value)).cast()
+pub fn[A] PubSub::end_unsafe(self_ : PubSub[A], value : A) -> Bool {
+  ffi_pub_sub_end_unsafe(@ffi.js(self_), @ffi.js(value))
 }
 
 ///|
 /// Checks effectfully whether `shutdown` has been called, returning `true`
 /// after shutdown and `false` otherwise.
 ///
-/// **Example** (Checking whether a PubSub is shut down)
-///
 /// - **Upstream**: `effect/PubSub.isShutdown`
 /// - **TS Signature**: `isShutdown<A>(self: PubSub<A>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#isShutdown
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1109
-pub fn[E, R] pub_sub_is_shutdown(
-  self_ : StatePubSub,
+pub fn[A, E, R] PubSub::is_shutdown(
+  self_ : PubSub[A],
 ) -> @Effect.Effect[Bool, E, R] {
   @Effect.unsafe_from_js(ffi_pub_sub_is_shutdown(@ffi.js(self_)))
 }
@@ -192,14 +184,12 @@ pub fn[E, R] pub_sub_is_shutdown(
 /// Use when an immediate `PubSub` shutdown-state snapshot is needed outside
 /// effectful code and racing shutdown changes are acceptable.
 ///
-/// **Example** (Checking shutdown synchronously)
-///
 /// - **Upstream**: `effect/PubSub.isShutdownUnsafe`
 /// - **TS Signature**: `isShutdownUnsafe<A>(self: PubSub<A>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#isShutdownUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1140
-pub fn pub_sub_is_shutdown_unsafe(self_ : StatePubSub) -> Bool {
-  ffi_pub_sub_is_shutdown_unsafe(@ffi.js(self_)).cast()
+pub fn[A] PubSub::is_shutdown_unsafe(self_ : PubSub[A]) -> Bool {
+  ffi_pub_sub_is_shutdown_unsafe(@ffi.js(self_))
 }
 
 ///|
@@ -207,14 +197,12 @@ pub fn pub_sub_is_shutdown_unsafe(self_ : StatePubSub) -> Bool {
 /// not resume until the queue has been shutdown. If the queue is already
 /// shutdown, the `Effect` will resume right away.
 ///
-/// **Example** (Waiting for shutdown)
-///
 /// - **Upstream**: `effect/PubSub.awaitShutdown`
 /// - **TS Signature**: `awaitShutdown<A>(self: PubSub<A>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#awaitShutdown
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1178
-pub fn[E, R] pub_sub_await_shutdown(
-  self_ : StatePubSub,
+pub fn[A, E, R] PubSub::await_shutdown(
+  self_ : PubSub[A],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(ffi_pub_sub_await_shutdown(@ffi.js(self_)))
 }
@@ -237,24 +225,22 @@ pub fn[E, R] pub_sub_await_shutdown(
 /// - **TS Signature**: `publishUnsafe<A>(self: PubSub<A>, value: A): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#publishUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1367
-pub fn pub_sub_publish_unsafe(self_ : StatePubSub, value : PubSubValue) -> Bool {
-  ffi_pub_sub_publish_unsafe(@ffi.js(self_), @ffi.js(value)).cast()
+pub fn[A] PubSub::publish_unsafe(self_ : PubSub[A], value : A) -> Bool {
+  ffi_pub_sub_publish_unsafe(@ffi.js(self_), @ffi.js(value))
 }
 
 ///|
 /// Takes all available messages from the subscription, suspending if no items
 /// are available.
 ///
-/// **Example** (Taking all available messages)
-///
 /// - **Upstream**: `effect/PubSub.takeAll`
 /// - **TS Signature**: `takeAll<A>(self: Subscription<A>): Effect<[A, ...A[]], never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#takeAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1748
-pub fn[E, R] pub_sub_take_all(
+pub fn[E, R] StateSubscription::take_all(
   self_ : StateSubscription,
 ) -> @Effect.Effect[PubSubTakeAllResult, E, R] {
-  @Effect.unsafe_from_js(ffi_pub_sub_take_all(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_state_subscription_take_all(self_))
 }
 
 ///|
@@ -262,17 +248,15 @@ pub fn[E, R] pub_sub_take_all(
 /// suspending. Finite fractional values are rounded down, while `NaN` and
 /// non-positive values are treated as `0`.
 ///
-/// **Example** (Taking up to a maximum number of messages)
-///
 /// - **Upstream**: `effect/PubSub.takeUpTo`
 /// - **TS Signature**: `takeUpTo<A>(self: Subscription<A>, max: number): Effect<A[], never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#takeUpTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1838
-pub fn[E, R] pub_sub_take_up_to(
+pub fn[E, R] StateSubscription::take_up_to(
   self_ : StateSubscription,
   max : Int32,
-) -> @Effect.Effect[PubSubTakeUpToResult, E, R] {
-  @Effect.unsafe_from_js(ffi_pub_sub_take_up_to(@ffi.js(self_), @ffi.js(max)))
+) -> @Effect.Effect[Array[PubSubTakeUpToResultItem], E, R] {
+  @Effect.unsafe_from_js(ffi_state_subscription_take_up_to(self_, max))
 }
 
 ///|
@@ -281,20 +265,16 @@ pub fn[E, R] pub_sub_take_up_to(
 /// non-positive bounds are treated as `0`. Will suspend if the normalized
 /// minimum number is not immediately available.
 ///
-/// **Example** (Taking between a minimum and maximum)
-///
 /// - **Upstream**: `effect/PubSub.takeBetween`
 /// - **TS Signature**: `takeBetween<A>(self: Subscription<A>, min: number, max: number): Effect<A[], never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#takeBetween
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1967
-pub fn[E, R] pub_sub_take_between(
+pub fn[E, R] StateSubscription::take_between(
   self_ : StateSubscription,
   min : Int32,
   max : Int32,
-) -> @Effect.Effect[PubSubTakeBetweenResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_pub_sub_take_between(@ffi.js(self_), @ffi.js(min), @ffi.js(max)),
-  )
+) -> @Effect.Effect[Array[PubSubTakeBetweenResultItem], E, R] {
+  @Effect.unsafe_from_js(ffi_state_subscription_take_between(self_, min, max))
 }
 
 ///|
@@ -315,10 +295,10 @@ pub fn[E, R] pub_sub_take_between(
 /// - **TS Signature**: `remaining<A>(self: Subscription<A>): Effect<number, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#remaining
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L2126
-pub fn[E, R] pub_sub_remaining(
+pub fn[E, R] StateSubscription::remaining(
   self_ : StateSubscription,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_pub_sub_remaining(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_state_subscription_remaining(self_))
 }
 
 ///|
@@ -330,14 +310,14 @@ pub fn[E, R] pub_sub_remaining(
 /// Use when you need synchronous polling outside a managed workflow and want
 /// shutdown observed as data instead of interruption.
 ///
-/// **Example** (Checking remaining messages synchronously)
-///
 /// - **Upstream**: `effect/PubSub.remainingUnsafe`
 /// - **TS Signature**: `remainingUnsafe<A>(self: Subscription<A>): Option<number>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#remainingUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L2163
-pub fn pub_sub_remaining_unsafe(self_ : StateSubscription) -> Double? {
-  let _jo0 = ffi_pub_sub_remaining_unsafe(@ffi.js(self_))
+pub fn StateSubscription::remaining_unsafe(
+  self_ : StateSubscription,
+) -> Double? {
+  let _jo0 = ffi_state_subscription_remaining_unsafe(self_)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {

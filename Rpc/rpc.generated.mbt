@@ -8,20 +8,18 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#isRpc
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L44
 pub fn is_rpc(u : @Schema.Unknown) -> Bool {
-  ffi_is_rpc(@ffi.js(u)).cast()
+  ffi_is_rpc(@ffi.js(u))
 }
 
 ///|
 /// Creates a custom `Rpc` constructor that can transform the output schemas.
-///
-/// **Example** (Defining a paginated RPC constructor)
 ///
 /// - **Upstream**: `effect/rpc/Rpc.custom`
 /// - **TS Signature**: `custom<Def extends Custom>(f: (options: OutDefault) => (Def & OutDefault)["out"]): <const Tag extends string, Payload extends Schema.Top | Schema.Struct.Fields = Void, Success extends Schema.Top = Void, Error extends Schema.Top = Never, const Stream extends boolean = false, Out extends Custom.OutDefault = Kind<Def, Success, Error>>(tag: Tag, options?: ... | undefined) => Rpc<...>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#custom
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1086
 pub fn custom(f : RpcF) -> RpcCustomOut {
-  ffi_custom(@ffi.js(f)).cast()
+  ffi_custom(f)
 }
 
 ///|
@@ -37,8 +35,8 @@ pub fn custom(f : RpcF) -> RpcCustomOut {
 /// - **TS Signature**: `exitSchema<R extends Any>(self: R): Exit<SuccessExitSchema<R>, ErrorExitSchema<R>, DefectSchema>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#exitSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1213
-pub fn exit_schema(self_ : @Schema.Unknown) -> Exit {
-  ffi_exit_schema(@ffi.js(self_)).cast()
+pub fn[T] exit_schema(self_ : T) -> Exit {
+  ffi_exit_schema(@ffi.js(self_))
 }
 
 ///|
@@ -160,7 +158,7 @@ pub fn[E, R : HasTracingEnabled] tracing_enabled() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::to_string(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_to_string(@ffi.js(self)).cast()
+  ffi_svc_tracing_enabled_to_string(self).cast()
 }
 
 ///|
@@ -171,7 +169,7 @@ pub fn TracingEnabled::to_string(self : TracingEnabled) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::char_at(self : TracingEnabled, pos : Int32) -> String {
-  ffi_svc_tracing_enabled_char_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_tracing_enabled_char_at(self, pos).cast()
 }
 
 ///|
@@ -185,7 +183,7 @@ pub fn TracingEnabled::char_code_at(
   self : TracingEnabled,
   index : Int32,
 ) -> Double {
-  ffi_svc_tracing_enabled_char_code_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_tracing_enabled_char_code_at(self, index).cast()
 }
 
 ///|
@@ -201,8 +199,8 @@ pub fn TracingEnabled::index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_tracing_enabled_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -223,8 +221,8 @@ pub fn TracingEnabled::last_index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_tracing_enabled_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -243,7 +241,7 @@ pub fn TracingEnabled::locale_compare(
   self : TracingEnabled,
   that : String,
 ) -> Double {
-  ffi_svc_tracing_enabled_locale_compare(@ffi.js(self), @ffi.js(that)).cast()
+  ffi_svc_tracing_enabled_locale_compare(self, that).cast()
 }
 
 ///|
@@ -257,7 +255,7 @@ pub fn TracingEnabled::match_(
   self : TracingEnabled,
   regexp : TracingEnabledMatchRegexp,
 ) -> TracingEnabledMatchOut {
-  ffi_svc_tracing_enabled_match_(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_tracing_enabled_match_(self, regexp).cast()
 }
 
 ///|
@@ -272,11 +270,7 @@ pub fn TracingEnabled::replace(
   search_value : TracingEnabledReplaceSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_tracing_enabled_replace(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_tracing_enabled_replace(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -290,7 +284,7 @@ pub fn TracingEnabled::search(
   self : TracingEnabled,
   regexp : TracingEnabledSearchRegexp,
 ) -> Double {
-  ffi_svc_tracing_enabled_search(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_tracing_enabled_search(self, regexp).cast()
 }
 
 ///|
@@ -306,7 +300,7 @@ pub fn TracingEnabled::slice(
   end? : Int32,
 ) -> String {
   ffi_svc_tracing_enabled_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -329,10 +323,10 @@ pub fn TracingEnabled::split(
   self : TracingEnabled,
   separator : TracingEnabledSplitSeparator,
   limit? : Int32,
-) -> TracingEnabledSplitOut {
+) -> Array[String] {
   ffi_svc_tracing_enabled_split(
-    @ffi.js(self),
-    @ffi.js(separator),
+    self,
+    separator,
     match limit {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -353,8 +347,8 @@ pub fn TracingEnabled::substring(
   end? : Int32,
 ) -> String {
   ffi_svc_tracing_enabled_substring(
-    @ffi.js(self),
-    @ffi.js(start),
+    self,
+    start,
     match end {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -370,7 +364,7 @@ pub fn TracingEnabled::substring(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::to_lower_case(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_to_lower_case(@ffi.js(self)).cast()
+  ffi_svc_tracing_enabled_to_lower_case(self).cast()
 }
 
 ///|
@@ -385,7 +379,7 @@ pub fn TracingEnabled::to_locale_lower_case(
   locales? : TracingEnabledToLocaleLowerCaseLocales,
 ) -> String {
   ffi_svc_tracing_enabled_to_locale_lower_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -401,7 +395,7 @@ pub fn TracingEnabled::to_locale_lower_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::to_upper_case(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_to_upper_case(@ffi.js(self)).cast()
+  ffi_svc_tracing_enabled_to_upper_case(self).cast()
 }
 
 ///|
@@ -416,7 +410,7 @@ pub fn TracingEnabled::to_locale_upper_case(
   locales? : TracingEnabledToLocaleUpperCaseLocales,
 ) -> String {
   ffi_svc_tracing_enabled_to_locale_upper_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -432,7 +426,7 @@ pub fn TracingEnabled::to_locale_upper_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::trim(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_trim(@ffi.js(self)).cast()
+  ffi_svc_tracing_enabled_trim(self).cast()
 }
 
 ///|
@@ -448,8 +442,8 @@ pub fn TracingEnabled::substr(
   length? : Int32,
 ) -> String {
   ffi_svc_tracing_enabled_substr(
-    @ffi.js(self),
-    @ffi.js(from),
+    self,
+    from,
     match length {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -465,7 +459,7 @@ pub fn TracingEnabled::substr(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::value_of(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_value_of(@ffi.js(self)).cast()
+  ffi_svc_tracing_enabled_value_of(self).cast()
 }
 
 ///|
@@ -479,7 +473,7 @@ pub fn TracingEnabled::code_point_at(
   self : TracingEnabled,
   pos : Int32,
 ) -> Double {
-  ffi_svc_tracing_enabled_code_point_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_tracing_enabled_code_point_at(self, pos).cast()
 }
 
 ///|
@@ -495,8 +489,8 @@ pub fn TracingEnabled::includes(
   position? : Int32,
 ) -> Bool {
   ffi_svc_tracing_enabled_includes(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -517,8 +511,8 @@ pub fn TracingEnabled::ends_with(
   end_position? : Int32,
 ) -> Bool {
   ffi_svc_tracing_enabled_ends_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match end_position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -537,7 +531,7 @@ pub fn TracingEnabled::normalize(
   self : TracingEnabled,
   form : String,
 ) -> String {
-  ffi_svc_tracing_enabled_normalize(@ffi.js(self), @ffi.js(form)).cast()
+  ffi_svc_tracing_enabled_normalize(self, form).cast()
 }
 
 ///|
@@ -548,7 +542,7 @@ pub fn TracingEnabled::normalize(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::repeat(self : TracingEnabled, count : Int32) -> String {
-  ffi_svc_tracing_enabled_repeat(@ffi.js(self), @ffi.js(count)).cast()
+  ffi_svc_tracing_enabled_repeat(self, count).cast()
 }
 
 ///|
@@ -564,8 +558,8 @@ pub fn TracingEnabled::starts_with(
   position? : Int32,
 ) -> Bool {
   ffi_svc_tracing_enabled_starts_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -581,7 +575,7 @@ pub fn TracingEnabled::starts_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::anchor(self : TracingEnabled, name : String) -> String {
-  ffi_svc_tracing_enabled_anchor(@ffi.js(self), @ffi.js(name)).cast()
+  ffi_svc_tracing_enabled_anchor(self, name).cast()
 }
 
 ///|
@@ -592,7 +586,7 @@ pub fn TracingEnabled::anchor(self : TracingEnabled, name : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::big(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_big(@ffi.js(self)).cast()
+  ffi_svc_tracing_enabled_big(self).cast()
 }
 
 ///|
@@ -603,7 +597,7 @@ pub fn TracingEnabled::big(self : TracingEnabled) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::blink(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_blink(@ffi.js(self)).cast()
+  ffi_svc_tracing_enabled_blink(self).cast()
 }
 
 ///|
@@ -614,7 +608,7 @@ pub fn TracingEnabled::blink(self : TracingEnabled) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::bold(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_bold(@ffi.js(self)).cast()
+  ffi_svc_tracing_enabled_bold(self).cast()
 }
 
 ///|
@@ -625,7 +619,7 @@ pub fn TracingEnabled::bold(self : TracingEnabled) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::fixed(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_fixed(@ffi.js(self)).cast()
+  ffi_svc_tracing_enabled_fixed(self).cast()
 }
 
 ///|
@@ -639,7 +633,7 @@ pub fn TracingEnabled::fontcolor(
   self : TracingEnabled,
   color : String,
 ) -> String {
-  ffi_svc_tracing_enabled_fontcolor(@ffi.js(self), @ffi.js(color)).cast()
+  ffi_svc_tracing_enabled_fontcolor(self, color).cast()
 }
 
 ///|
@@ -650,7 +644,7 @@ pub fn TracingEnabled::fontcolor(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::fontsize(self : TracingEnabled, size : Int32) -> String {
-  ffi_svc_tracing_enabled_fontsize(@ffi.js(self), @ffi.js(size)).cast()
+  ffi_svc_tracing_enabled_fontsize(self, size).cast()
 }
 
 ///|
@@ -661,7 +655,7 @@ pub fn TracingEnabled::fontsize(self : TracingEnabled, size : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::italics(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_italics(@ffi.js(self)).cast()
+  ffi_svc_tracing_enabled_italics(self).cast()
 }
 
 ///|
@@ -672,7 +666,7 @@ pub fn TracingEnabled::italics(self : TracingEnabled) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::link(self : TracingEnabled, url : String) -> String {
-  ffi_svc_tracing_enabled_link(@ffi.js(self), @ffi.js(url)).cast()
+  ffi_svc_tracing_enabled_link(self, url).cast()
 }
 
 ///|
@@ -683,7 +677,7 @@ pub fn TracingEnabled::link(self : TracingEnabled, url : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::small(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_small(@ffi.js(self)).cast()
+  ffi_svc_tracing_enabled_small(self).cast()
 }
 
 ///|
@@ -694,7 +688,7 @@ pub fn TracingEnabled::small(self : TracingEnabled) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::strike(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_strike(@ffi.js(self)).cast()
+  ffi_svc_tracing_enabled_strike(self).cast()
 }
 
 ///|
@@ -705,7 +699,7 @@ pub fn TracingEnabled::strike(self : TracingEnabled) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::sub(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_sub(@ffi.js(self)).cast()
+  ffi_svc_tracing_enabled_sub(self).cast()
 }
 
 ///|
@@ -716,7 +710,7 @@ pub fn TracingEnabled::sub(self : TracingEnabled) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::sup(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_sup(@ffi.js(self)).cast()
+  ffi_svc_tracing_enabled_sup(self).cast()
 }
 
 ///|
@@ -729,7 +723,7 @@ pub fn TracingEnabled::sup(self : TracingEnabled) -> String {
 pub fn TracingEnabled::iterator_281474976710661(
   self : TracingEnabled,
 ) -> StringIterator {
-  ffi_svc_tracing_enabled_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_tracing_enabled_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -745,8 +739,8 @@ pub fn TracingEnabled::pad_start(
   pad_string? : String,
 ) -> String {
   ffi_svc_tracing_enabled_pad_start(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -767,8 +761,8 @@ pub fn TracingEnabled::pad_end(
   pad_string? : String,
 ) -> String {
   ffi_svc_tracing_enabled_pad_end(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -784,7 +778,7 @@ pub fn TracingEnabled::pad_end(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::trim_end(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_trim_end(@ffi.js(self)).cast()
+  ffi_svc_tracing_enabled_trim_end(self).cast()
 }
 
 ///|
@@ -795,7 +789,7 @@ pub fn TracingEnabled::trim_end(self : TracingEnabled) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::trim_start(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_trim_start(@ffi.js(self)).cast()
+  ffi_svc_tracing_enabled_trim_start(self).cast()
 }
 
 ///|
@@ -806,7 +800,7 @@ pub fn TracingEnabled::trim_start(self : TracingEnabled) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::trim_left(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_trim_left(@ffi.js(self)).cast()
+  ffi_svc_tracing_enabled_trim_left(self).cast()
 }
 
 ///|
@@ -817,7 +811,7 @@ pub fn TracingEnabled::trim_left(self : TracingEnabled) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::trim_right(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_trim_right(@ffi.js(self)).cast()
+  ffi_svc_tracing_enabled_trim_right(self).cast()
 }
 
 ///|
@@ -831,7 +825,7 @@ pub fn TracingEnabled::match_all(
   self : TracingEnabled,
   regexp : RegExp,
 ) -> RegExpStringIterator {
-  ffi_svc_tracing_enabled_match_all(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_tracing_enabled_match_all(self, regexp).cast()
 }
 
 ///|
@@ -846,11 +840,7 @@ pub fn TracingEnabled::replace_all(
   search_value : TracingEnabledReplaceAllSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_tracing_enabled_replace_all(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_tracing_enabled_replace_all(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -861,7 +851,7 @@ pub fn TracingEnabled::replace_all(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::at(self : TracingEnabled, index : Int32) -> String? {
-  ffi_svc_tracing_enabled_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_tracing_enabled_at(self, index).cast()
 }
 
 ///|
@@ -872,7 +862,7 @@ pub fn TracingEnabled::at(self : TracingEnabled, index : Int32) -> String? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::is_well_formed(self : TracingEnabled) -> Bool {
-  ffi_svc_tracing_enabled_is_well_formed(@ffi.js(self)).cast()
+  ffi_svc_tracing_enabled_is_well_formed(self).cast()
 }
 
 ///|
@@ -883,7 +873,7 @@ pub fn TracingEnabled::is_well_formed(self : TracingEnabled) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#TracingEnabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1276
 pub fn TracingEnabled::to_well_formed(self : TracingEnabled) -> String {
-  ffi_svc_tracing_enabled_to_well_formed(@ffi.js(self)).cast()
+  ffi_svc_tracing_enabled_to_well_formed(self).cast()
 }
 
 ///|
@@ -894,7 +884,7 @@ pub fn TracingEnabled::to_well_formed(self : TracingEnabled) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#isWrapper
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1321
 pub fn is_wrapper(u : RpcObject) -> Bool {
-  ffi_is_wrapper(@ffi.js(u)).cast()
+  ffi_is_wrapper(u)
 }
 
 ///|
@@ -909,13 +899,19 @@ pub fn is_wrapper(u : RpcObject) -> Bool {
 /// - **TS Signature**: `wrap(options?: { readonly fork?: boolean | undefined; readonly uninterruptible?: boolean | undefined; }): <A extends object>(value: A) => Wrapper<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#wrap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1335
-pub fn wrap(options? : RpcOptions) -> RpcWrapOut {
+pub fn wrap(fork? : Bool, uninterruptible? : Bool) -> RpcWrapOut {
   ffi_wrap(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_rpc_options(
+      match fork {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match uninterruptible {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -927,7 +923,7 @@ pub fn wrap(options? : RpcOptions) -> RpcWrapOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#unwrap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1362
 pub fn unwrap(value : WrapperOr) -> @Schema.Unknown {
-  ffi_unwrap(@ffi.js(value)).cast()
+  ffi_unwrap(value).cast()
 }
 
 ///|
@@ -938,8 +934,11 @@ pub fn unwrap(value : WrapperOr) -> @Schema.Unknown {
 /// - **TS Signature**: `wrapMap<A extends object, B extends object>(self: WrapperOr<A>, f: (value: A) => B): WrapperOr<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#wrapMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1372
-pub fn wrap_map(self_ : WrapperOr, f : RpcF) -> WrapperOr {
-  ffi_wrap_map(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn[A] WrapperOr::wrap_map(
+  self_ : WrapperOr,
+  f : (A) -> @Schema.Unknown,
+) -> WrapperOr {
+  ffi_wrapper_or_wrap_map(self_, fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
 
 ///|
@@ -950,8 +949,8 @@ pub fn wrap_map(self_ : WrapperOr, f : RpcF) -> WrapperOr {
 /// - **TS Signature**: `fork<A extends object>(value: A): Wrapper<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#fork
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1387
-pub fn fork(value : @Schema.Unknown) -> Wrapper {
-  ffi_fork(@ffi.js(value)).cast()
+pub fn[A] fork(value : A) -> Wrapper {
+  ffi_fork(@ffi.js(value))
 }
 
 ///|
@@ -961,6 +960,6 @@ pub fn fork(value : @Schema.Unknown) -> Wrapper {
 /// - **TS Signature**: `uninterruptible<A extends object>(value: A): Wrapper<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#uninterruptible
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1396
-pub fn uninterruptible(value : @Schema.Unknown) -> Wrapper {
-  ffi_uninterruptible(@ffi.js(value)).cast()
+pub fn[A] uninterruptible(value : A) -> Wrapper {
+  ffi_uninterruptible(@ffi.js(value))
 }

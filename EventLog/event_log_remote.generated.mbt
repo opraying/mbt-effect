@@ -70,7 +70,7 @@ pub fn[E, R : @Effect.HasScope] EventLogRemote::changes(
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_svc_event_log_remote_changes(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -87,10 +87,8 @@ pub fn[E, R : @Effect.HasScope] EventLogRemote::changes(
 pub fn[E, R] EventLogRemote::write(
   self : EventLogRemote,
   options : EventLogRemoteWriteOptions,
-) -> @Effect.Effect[EventLogRemoteWriteResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_event_log_remote_write(@ffi.js(self), @ffi.js(options)),
-  )
+) -> @Effect.Effect[Array[EventLogRemoteWriteResultItem], E, R] {
+  @Effect.unsafe_from_js(ffi_svc_event_log_remote_write(self, options))
 }
 
 ///|
@@ -98,12 +96,12 @@ pub fn[E, R] EventLogRemote::write(
 /// - **TS Signature**: `whenAuthenticated<A, E, R>(effect: Effect<A, E, R>): Effect<A, E | EventLogRemoteError, R | Identity>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogRemote#EventLogRemote
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogRemote.ts#L78
-pub fn[E, R] EventLogRemote::when_authenticated(
+pub fn[A, E, R] EventLogRemote::when_authenticated(
   self : EventLogRemote,
-  effect : EventLogEffect,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+  effect : @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_event_log_remote_when_authenticated(@ffi.js(self), @ffi.js(effect)),
+    ffi_svc_event_log_remote_when_authenticated(self, @ffi.js(effect)),
   )
 }
 
@@ -173,16 +171,18 @@ pub fn[E, R : HasEventLogRemoteClient] event_log_remote_client() -> @Effect.Effe
 pub fn[E, R] EventLogRemoteClient::event_log_authenticate(
   self : EventLogRemoteClient,
   input : EventLogRemoteClientEventLogAuthenticateInput,
-  options? : EventLogRemoteClientEventLogAuthenticateOptions,
+  headers? : @Effect.Duration,
 ) -> @Effect.Effect[EventLogRemoteClientEventLogAuthenticateResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_event_log_remote_client_event_log_authenticate(
-      @ffi.js(self),
-      @ffi.js(input),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self,
+      input,
+      ffi_opts_event_log_remote_client_event_log_authenticate_options(
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -195,15 +195,22 @@ pub fn[E, R] EventLogRemoteClient::event_log_authenticate(
 pub fn EventLogRemoteClient::event_log_changes(
   self : EventLogRemoteClient,
   input : EventLogRemoteClientEventLogChangesInput,
-  options? : EventLogRemoteClientEventLogChangesOptions,
+  stream_buffer_size? : Int32,
+  headers? : @Effect.Duration,
 ) -> EventLogRemoteClientEventLogChangesOut {
   ffi_svc_event_log_remote_client_event_log_changes(
-    @ffi.js(self),
-    @ffi.js(input),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    self,
+    input,
+    ffi_opts_event_log_remote_client_event_log_changes_options(
+      match stream_buffer_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   ).cast()
 }
 
@@ -215,16 +222,18 @@ pub fn EventLogRemoteClient::event_log_changes(
 pub fn[E, R] EventLogRemoteClient::event_log_hello(
   self : EventLogRemoteClient,
   input : Unit,
-  options? : EventLogRemoteClientEventLogHelloOptions,
+  headers? : @Effect.Duration,
 ) -> @Effect.Effect[EventLogRemoteClientEventLogHelloResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_event_log_remote_client_event_log_hello(
-      @ffi.js(self),
+      self,
       @ffi.js(input),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_event_log_remote_client_event_log_hello_options(
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -237,19 +246,25 @@ pub fn[E, R] EventLogRemoteClient::event_log_hello(
 pub fn[E, R] EventLogRemoteClient::event_log_write_chunked(
   self : EventLogRemoteClient,
   input? : EventLogRemoteClientEventLogWriteChunkedInput,
-  options? : EventLogRemoteClientEventLogWriteChunkedOptions,
-) -> @Effect.Effect[EventLogRemoteClientEventLogWriteChunkedResult, E, R] {
+  headers? : @Effect.Duration,
+) -> @Effect.Effect[
+  Array[EventLogRemoteClientEventLogWriteChunkedResultItem],
+  E,
+  R,
+] {
   @Effect.unsafe_from_js(
     ffi_svc_event_log_remote_client_event_log_write_chunked(
-      @ffi.js(self),
+      self,
       match input {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_event_log_remote_client_event_log_write_chunked_options(
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -262,16 +277,22 @@ pub fn[E, R] EventLogRemoteClient::event_log_write_chunked(
 pub fn[E, R] EventLogRemoteClient::event_log_write_single(
   self : EventLogRemoteClient,
   input : EventLogRemoteClientEventLogWriteSingleInput,
-  options? : EventLogRemoteClientEventLogWriteSingleOptions,
-) -> @Effect.Effect[EventLogRemoteClientEventLogWriteSingleResult, E, R] {
+  headers? : @Effect.Duration,
+) -> @Effect.Effect[
+  Array[EventLogRemoteClientEventLogWriteSingleResultItem],
+  E,
+  R,
+] {
   @Effect.unsafe_from_js(
     ffi_svc_event_log_remote_client_event_log_write_single(
-      @ffi.js(self),
-      @ffi.js(input),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self,
+      input,
+      ffi_opts_event_log_remote_client_event_log_write_single_options(
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -295,7 +316,7 @@ pub fn[E, R : @Effect.HasScope] remote_make_with(
 ) -> @Effect.Effect[EventLogRemoteMakeWithResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_remote_make_with(@ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_remote_make_with(options))
 }
 
 ///|
@@ -313,16 +334,18 @@ pub fn[E, R : @Effect.HasScope] remote_make_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogRemote#makeEncryptedWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogRemote.ts#L526
 pub fn[E, R : @Effect.HasScope] remote_make_encrypted_with(
-  options? : EventLogRemoteOptions,
+  compaction? : Bool,
 ) -> @Effect.Effect[EventLogRemoteMakeEncryptedWithResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_remote_make_encrypted_with(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_event_log_remote_options(
+        match compaction {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -341,14 +364,16 @@ pub fn[E, R : @Effect.HasScope] remote_make_encrypted_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogRemote#layerEncryptedWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogRemote.ts#L757
 pub fn[E, RIn] remote_layer_encrypted_with(
-  options? : EventLogRemoteOptions,
+  compaction? : Bool,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_remote_layer_encrypted_with(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_event_log_remote_options_2(
+        match compaction {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

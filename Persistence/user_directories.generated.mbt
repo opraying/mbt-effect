@@ -59,7 +59,6 @@ pub fn[E, R : HasUserDirectories] user_directories() -> @Effect.Effect[
 }
 
 ///|
-///   /**
 /// Where `appName` keeps its settings.
 ///
 /// - **Upstream**: `effect/persistence/UserDirectories.UserDirectories.config`
@@ -70,13 +69,10 @@ pub fn[E, R] UserDirectories::config(
   self : UserDirectories,
   app_name : String,
 ) -> @Effect.Effect[String, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_user_directories_config(@ffi.js(self), @ffi.js(app_name)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_user_directories_config(self, app_name))
 }
 
 ///|
-///   /**
 /// Where `appName` keeps data it cannot regenerate.
 ///
 /// - **Upstream**: `effect/persistence/UserDirectories.UserDirectories.data`
@@ -87,13 +83,10 @@ pub fn[E, R] UserDirectories::data(
   self : UserDirectories,
   app_name : String,
 ) -> @Effect.Effect[String, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_user_directories_data(@ffi.js(self), @ffi.js(app_name)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_user_directories_data(self, app_name))
 }
 
 ///|
-///   /**
 /// Where `appName` keeps data it can regenerate.
 ///
 /// - **Upstream**: `effect/persistence/UserDirectories.UserDirectories.cache`
@@ -104,13 +97,10 @@ pub fn[E, R] UserDirectories::cache(
   self : UserDirectories,
   app_name : String,
 ) -> @Effect.Effect[String, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_user_directories_cache(@ffi.js(self), @ffi.js(app_name)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_user_directories_cache(self, app_name))
 }
 
 ///|
-///   /**
 /// Where `appName` keeps logs, history and other state that is not user data.
 ///
 /// - **Upstream**: `effect/persistence/UserDirectories.UserDirectories.state`
@@ -121,9 +111,7 @@ pub fn[E, R] UserDirectories::state(
   self : UserDirectories,
   app_name : String,
 ) -> @Effect.Effect[String, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_user_directories_state(@ffi.js(self), @ffi.js(app_name)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_user_directories_state(self, app_name))
 }
 
 ///|
@@ -131,21 +119,19 @@ pub fn[E, R] UserDirectories::state(
 /// `ConfigProvider` on every call, using the conventions of `platform`, which
 /// defaults to the host platform.
 ///
-/// **Example** (Resolving for another platform)
-///
 /// - **Upstream**: `effect/persistence/UserDirectories.make`
 /// - **TS Signature**: `make(options?: { readonly platform?: string | undefined; } | undefined): UserDirectories`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/UserDirectories#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/UserDirectories.ts#L208
-pub fn user_directories_make(
-  options? : UserDirectoriesOptions,
-) -> UserDirectories {
+pub fn user_directories_make(platform? : String) -> UserDirectories {
   ffi_user_directories_make(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_user_directories_options(
+      match platform {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -170,7 +156,5 @@ pub fn[E, RIn] user_directories_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn] 
 pub fn[E, RIn] user_directories_layer_platform(
   platform : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(
-    ffi_user_directories_layer_platform(@ffi.js(platform)),
-  )
+  @Effect.unsafe_layer_from_js(ffi_user_directories_layer_platform(platform))
 }

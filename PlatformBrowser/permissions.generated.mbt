@@ -45,20 +45,17 @@ pub fn[E, R : HasPermissions] permissions() -> @Effect.Effect[Permissions, E, R]
 }
 
 ///|
-///   /**
 /// Returns the state of a user permission on the global scope.
 ///
 /// - **Upstream**: `@effect/platform-browser/Permissions.Permissions.query`
 /// - **TS Signature**: `query<Name extends PermissionName>(name: Name): Effect<Omit<PermissionStatus, "name"> & { name: Name; }, PermissionsError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/Permissions#Permissions
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/Permissions.ts#L35
-pub fn[E, R] Permissions::query(
+pub fn[T, E, R] Permissions::query(
   self : Permissions,
-  name : Name,
+  name : T,
 ) -> @Effect.Effect[PermissionsQueryResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_permissions_query(@ffi.js(self), @ffi.js(name)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_permissions_query(self, @ffi.js(name)))
 }
 
 ///|

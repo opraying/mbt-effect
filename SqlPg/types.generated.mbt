@@ -23,6 +23,11 @@ pub type CodecError
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
+pub type Column
+
+///|
+/// - **Extension**: Generated opaque handle for `SqlPg`.
+#external
 pub type Compiler
 
 ///|
@@ -88,7 +93,12 @@ pub type PgAuthScramInitOutOk
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
-pub type PgClientAndClauses
+pub type PgClientAcquire
+
+///|
+/// - **Extension**: Generated opaque handle for `SqlPg`.
+#external
+pub type PgClientAndClausesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
@@ -98,17 +108,12 @@ pub type PgClientConfig
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
-pub type PgClientCsvValues
+pub type PgClientCsvValuesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
 pub type PgClientInsertValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgClientInValue
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
@@ -153,7 +158,7 @@ pub type PgClientOptions
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
-pub type PgClientOrClauses
+pub type PgClientOrClausesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
@@ -173,17 +178,7 @@ pub type PgClientTransform
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
-pub type PgClientUnsafeParams
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgClientUnsafeResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgClientUpdateOmit
+pub type PgClientUpdateOmitItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
@@ -198,42 +193,7 @@ pub type PgClientWithoutTransformsOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
-pub type PgConnectionQueryParams
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgConnectionQueryValuesParams
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
 pub type PgConnectionQueryValuesResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgConnectionStreamParams
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgMigratorFromBabelGlobResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgMigratorFromFileSystemResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgMigratorFromGlobResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgMigratorFromRecordResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
@@ -243,7 +203,12 @@ pub type PgMigratorMakeOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
-pub type PgMigratorMigrations
+pub type PgMigratorMigrationsVal
+
+///|
+/// - **Extension**: Generated opaque handle for `SqlPg`.
+#external
+pub type PgMigratorMigrationsValRet
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
@@ -259,11 +224,6 @@ pub type PgMigratorT0
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
 pub type PgPoolConfig
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgPoolUseF
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
@@ -288,7 +248,7 @@ pub type PgProtocolWriteParameter
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
-pub type PgTypesColumns
+pub type PgTypesEncodeParameterOutOk
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
@@ -323,6 +283,16 @@ pub type Registry
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
+pub type ResolvedMigration
+
+///|
+/// - **Extension**: Generated opaque handle for `SqlPg`.
+#external
+pub type Row
+
+///|
+/// - **Extension**: Generated opaque handle for `SqlPg`.
+#external
 pub type ScramFinal
 
 ///|
@@ -338,17 +308,7 @@ pub type SqlPgConfig
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
-pub type SqlPgEffect
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
 pub type SqlPgResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type SqlPgStream
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.

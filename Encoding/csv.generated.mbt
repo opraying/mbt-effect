@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Csv#isCsvError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Csv.ts#L68
 pub fn csv_is_csv_error(u : @Schema.Unknown) -> Bool {
-  ffi_csv_is_csv_error(@ffi.js(u)).cast()
+  ffi_csv_is_csv_error(@ffi.js(u))
 }
 
 ///|
@@ -19,7 +19,7 @@ pub fn csv_is_csv_error(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Csv#decode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Csv.ts#L635
 pub fn csv_decode(options : CsvOptions) -> Channel {
-  ffi_csv_decode(@ffi.js(options)).cast()
+  ffi_csv_decode(options)
 }
 
 ///|
@@ -29,8 +29,8 @@ pub fn csv_decode(options : CsvOptions) -> Channel {
 /// - **TS Signature**: `decodeSchema<S extends Constraint>(schema: S): <IE = never, Done = unknown>(options?: DecodeSchemaOptions | undefined, parseOptions?: ParseOptions | undefined) => Channel<readonly [S["Type"], ...S["Type"][]], IE | CsvError | SchemaError, ... 4 more ..., S["DecodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Csv#decodeSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Csv.ts#L907
-pub fn csv_decode_schema_2(schema : @Schema.Unknown) -> CsvDecodeSchemaOut {
-  ffi_csv_decode_schema_2(@ffi.js(schema)).cast()
+pub fn[S] csv_decode_schema_2(schema : S) -> CsvDecodeSchemaOut {
+  ffi_csv_decode_schema_2(@ffi.js(schema))
 }
 
 ///|
@@ -42,7 +42,7 @@ pub fn csv_decode_schema_2(schema : @Schema.Unknown) -> CsvDecodeSchemaOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Csv#encode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Csv.ts#L1137
 pub fn csv_encode(options : CsvOptions) -> Channel {
-  ffi_csv_encode(@ffi.js(options)).cast()
+  ffi_csv_encode(options)
 }
 
 ///|
@@ -59,6 +59,6 @@ pub fn csv_encode(options : CsvOptions) -> Channel {
 /// - **TS Signature**: `encodeSchema<S extends Constraint>(schema: S): <IE = never, Done = unknown>(options?: EncodeSchemaOptions<S> | undefined) => Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], ... 5 more ..., S["EncodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Csv#encodeSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Csv.ts#L1317
-pub fn csv_encode_schema_2(schema : @Schema.Unknown) -> CsvEncodeSchemaOut {
-  ffi_csv_encode_schema_2(@ffi.js(schema)).cast()
+pub fn[S] csv_encode_schema_2(schema : S) -> CsvEncodeSchemaOut {
+  ffi_csv_encode_schema_2(@ffi.js(schema))
 }

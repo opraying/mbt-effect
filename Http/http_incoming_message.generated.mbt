@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpIncomingMessage#isHttpIncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpIncomingMessage.ts#L42
 pub fn incoming_message_is_http_incoming_message(u : @Schema.Unknown) -> Bool {
-  ffi_incoming_message_is_http_incoming_message(@ffi.js(u)).cast()
+  ffi_incoming_message_is_http_incoming_message(@ffi.js(u))
 }
 
 ///|
@@ -18,8 +18,8 @@ pub fn incoming_message_is_http_incoming_message(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `schemaBodyJson<S extends Constraint>(schema: S, options?: (ParseOptions & JsonOptions) | undefined): <E>(self: HttpIncomingMessage<E>) => Effect<S["Type"], E | SchemaError, S["DecodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpIncomingMessage#schemaBodyJson
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpIncomingMessage.ts#L80
-pub fn incoming_message_schema_body_json(
-  schema : @Schema.Unknown,
+pub fn[S] incoming_message_schema_body_json(
+  schema : S,
   options? : HttpIncomingMessageOptions,
 ) -> HttpIncomingMessageSchemaBodyJsonOut {
   ffi_incoming_message_schema_body_json(
@@ -28,7 +28,7 @@ pub fn incoming_message_schema_body_json(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -40,15 +40,22 @@ pub fn incoming_message_schema_body_json(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpIncomingMessage.ts#L104
 pub fn incoming_message_schema_body_url_params(
   schema : ConstraintCodec,
-  options? : ParseOptions,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> HttpIncomingMessageSchemaBodyUrlParamsOut {
   ffi_incoming_message_schema_body_url_params(
-    @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    schema,
+    ffi_opts_http_incoming_message_options(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -60,15 +67,22 @@ pub fn incoming_message_schema_body_url_params(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpIncomingMessage.ts#L127
 pub fn incoming_message_schema_headers(
   schema : ConstraintCodec,
-  options? : ParseOptions,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> HttpIncomingMessageSchemaHeadersOut {
   ffi_incoming_message_schema_headers(
-    @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    schema,
+    ffi_opts_http_incoming_message_options_2(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -126,9 +140,9 @@ pub fn[E, R : HasMaxBodySize] max_body_size() -> @Effect.Effect[
 /// - **TS Signature**: `inspect<E>(self: HttpIncomingMessage<E>, that: object): object`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpIncomingMessage#inspect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpIncomingMessage.ts#L155
-pub fn incoming_message_inspect(
+pub fn HttpIncomingMessage::inspect(
   self_ : HttpIncomingMessage,
   that : HttpObject,
 ) -> HttpObject {
-  ffi_incoming_message_inspect(@ffi.js(self_), @ffi.js(that)).cast()
+  ffi_http_incoming_message_inspect(self_, that)
 }

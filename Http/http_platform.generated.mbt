@@ -59,8 +59,8 @@ pub fn[E, R] HttpPlatform::file_response(
 ) -> @Effect.Effect[HttpServerResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_http_platform_file_response(
-      @ffi.js(self),
-      @ffi.js(path),
+      self,
+      path,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -81,8 +81,8 @@ pub fn[E, R] HttpPlatform::file_web_response(
 ) -> @Effect.Effect[HttpServerResponse, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_http_platform_file_web_response(
-      @ffi.js(self),
-      @ffi.js(file),
+      self,
+      file,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -154,7 +154,7 @@ pub fn[E, RIn : @FileSystem.HasFileSystem] platform_layer() -> @Effect.Layer[
 pub fn platform_compression_transform_web(
   format : String,
 ) -> HttpPlatformCompressionTransformWebOut {
-  ffi_platform_compression_transform_web(@ffi.js(format)).cast()
+  ffi_platform_compression_transform_web(format)
 }
 
 ///|
@@ -178,5 +178,5 @@ pub fn platform_make_compression_web(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }

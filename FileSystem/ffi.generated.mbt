@@ -2,15 +2,15 @@
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_from_string_unsafe(input : @ffi.Js) -> @ffi.Js = "fromStringUnsafe"
+extern "js" fn ffi_byte_size_from_string_unsafe(input : String) -> ByteSize = "fromStringUnsafe"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_from_string(input : @ffi.Js) -> @ffi.Js = "fromString"
+extern "js" fn ffi_byte_size_from_string(input : String) -> @ffi.Js = "fromString"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_from_input_unsafe(input : @ffi.Js) -> @ffi.Js = "fromInputUnsafe"
+extern "js" fn ffi_byte_size_from_input_unsafe(input : @ffi.Js) -> ByteSize = "fromInputUnsafe"
 
 ///|
 #module("effect/ByteSize")
@@ -18,223 +18,248 @@ extern "js" fn ffi_byte_size_from_input(input : @ffi.Js) -> @ffi.Js = "fromInput
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_kilobytes(value : @ffi.Js) -> @ffi.Js = "kilobytes"
+extern "js" fn ffi_byte_size_kilobytes(value : ByteSizeValue) -> ByteSize = "kilobytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_megabytes(value : @ffi.Js) -> @ffi.Js = "megabytes"
+extern "js" fn ffi_byte_size_megabytes(value : ByteSizeValue) -> ByteSize = "megabytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_gigabytes(value : @ffi.Js) -> @ffi.Js = "gigabytes"
+extern "js" fn ffi_byte_size_gigabytes(value : ByteSizeValue) -> ByteSize = "gigabytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_terabytes(value : @ffi.Js) -> @ffi.Js = "terabytes"
+extern "js" fn ffi_byte_size_terabytes(value : ByteSizeValue) -> ByteSize = "terabytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_petabytes(value : @ffi.Js) -> @ffi.Js = "petabytes"
+extern "js" fn ffi_byte_size_petabytes(value : ByteSizeValue) -> ByteSize = "petabytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_exabytes(value : @ffi.Js) -> @ffi.Js = "exabytes"
+extern "js" fn ffi_byte_size_exabytes(value : ByteSizeValue) -> ByteSize = "exabytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_zettabytes(value : @ffi.Js) -> @ffi.Js = "zettabytes"
+extern "js" fn ffi_byte_size_zettabytes(value : ByteSizeValue) -> ByteSize = "zettabytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_yottabytes(value : @ffi.Js) -> @ffi.Js = "yottabytes"
+extern "js" fn ffi_byte_size_yottabytes(value : ByteSizeValue) -> ByteSize = "yottabytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_ronnabytes(value : @ffi.Js) -> @ffi.Js = "ronnabytes"
+extern "js" fn ffi_byte_size_ronnabytes(value : ByteSizeValue) -> ByteSize = "ronnabytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_quettabytes(value : @ffi.Js) -> @ffi.Js = "quettabytes"
+extern "js" fn ffi_byte_size_quettabytes(value : ByteSizeValue) -> ByteSize = "quettabytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_kibibytes(value : @ffi.Js) -> @ffi.Js = "kibibytes"
+extern "js" fn ffi_byte_size_kibibytes(value : ByteSizeValue) -> ByteSize = "kibibytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_mebibytes(value : @ffi.Js) -> @ffi.Js = "mebibytes"
+extern "js" fn ffi_byte_size_mebibytes(value : ByteSizeValue) -> ByteSize = "mebibytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_gibibytes(value : @ffi.Js) -> @ffi.Js = "gibibytes"
+extern "js" fn ffi_byte_size_gibibytes(value : ByteSizeValue) -> ByteSize = "gibibytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_tebibytes(value : @ffi.Js) -> @ffi.Js = "tebibytes"
+extern "js" fn ffi_byte_size_tebibytes(value : ByteSizeValue) -> ByteSize = "tebibytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_pebibytes(value : @ffi.Js) -> @ffi.Js = "pebibytes"
+extern "js" fn ffi_byte_size_pebibytes(value : ByteSizeValue) -> ByteSize = "pebibytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_exbibytes(value : @ffi.Js) -> @ffi.Js = "exbibytes"
+extern "js" fn ffi_byte_size_exbibytes(value : ByteSizeValue) -> ByteSize = "exbibytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_zebibytes(value : @ffi.Js) -> @ffi.Js = "zebibytes"
+extern "js" fn ffi_byte_size_zebibytes(value : ByteSizeValue) -> ByteSize = "zebibytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_yobibytes(value : @ffi.Js) -> @ffi.Js = "yobibytes"
+extern "js" fn ffi_byte_size_yobibytes(value : ByteSizeValue) -> ByteSize = "yobibytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_is_byte_size(input : @ffi.Js) -> @ffi.Js = "isByteSize"
+extern "js" fn ffi_byte_size_is_byte_size(input : ByteSizeInput) -> Bool = "isByteSize"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_is_zero(self_ : @ffi.Js) -> @ffi.Js = "isZero"
+extern "js" fn ffi_byte_size_is_zero(self_ : ByteSize) -> Bool = "isZero"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_to_number(self_ : @ffi.Js) -> @ffi.Js = "toNumber"
+extern "js" fn ffi_byte_size_to_number(self_ : ByteSize) -> @ffi.Js = "toNumber"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_to_number_unsafe(self_ : @ffi.Js) -> @ffi.Js = "toNumberUnsafe"
+extern "js" fn ffi_byte_size_to_number_unsafe(self_ : ByteSize) -> Double = "toNumberUnsafe"
 
 ///|
 #module("effect/ByteSize")
 extern "js" fn ffi_byte_size_to_unit(
-  self_ : @ffi.Js,
-  unit : @ffi.Js,
-) -> @ffi.Js = "toUnit"
+  self_ : ByteSize,
+  unit : FileSystemUnit,
+) -> Double = "toUnit"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_order(self_ : @ffi.Js, that : @ffi.Js) -> @ffi.Js = "Order"
+extern "js" fn ffi_byte_size_order(
+  self_ : ByteSize,
+  that : ByteSize,
+) -> Ordering = "Order"
 
 ///|
 #module("effect/ByteSize")
 extern "js" fn ffi_byte_size_equivalence(
-  self_ : @ffi.Js,
-  that : @ffi.Js,
-) -> @ffi.Js = "Equivalence"
+  self_ : ByteSize,
+  that : ByteSize,
+) -> Bool = "Equivalence"
 
 ///|
 #module("effect/ByteSize")
 extern "js" fn ffi_byte_size_between(
-  self_ : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js = "between"
+  self_ : ByteSize,
+  options : ByteSizeOptions,
+) -> Bool = "between"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_min(self_ : @ffi.Js, that : @ffi.Js) -> @ffi.Js = "min"
+extern "js" fn ffi_byte_size_min(self_ : ByteSize, that : ByteSize) -> ByteSize = "min"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_max(self_ : @ffi.Js, that : @ffi.Js) -> @ffi.Js = "max"
+extern "js" fn ffi_byte_size_max(self_ : ByteSize, that : ByteSize) -> ByteSize = "max"
 
 ///|
 #module("effect/ByteSize")
 extern "js" fn ffi_byte_size_clamp(
-  self_ : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js = "clamp"
+  self_ : ByteSize,
+  options : ByteSizeOptions,
+) -> ByteSize = "clamp"
 
 ///|
 #module("effect/ByteSize")
 extern "js" fn ffi_byte_size_is_less_than(
-  self_ : @ffi.Js,
-  that : @ffi.Js,
-) -> @ffi.Js = "isLessThan"
+  self_ : ByteSize,
+  that : ByteSize,
+) -> Bool = "isLessThan"
 
 ///|
 #module("effect/ByteSize")
 extern "js" fn ffi_byte_size_is_less_than_or_equal_to(
-  self_ : @ffi.Js,
-  that : @ffi.Js,
-) -> @ffi.Js = "isLessThanOrEqualTo"
+  self_ : ByteSize,
+  that : ByteSize,
+) -> Bool = "isLessThanOrEqualTo"
 
 ///|
 #module("effect/ByteSize")
 extern "js" fn ffi_byte_size_is_greater_than(
-  self_ : @ffi.Js,
-  that : @ffi.Js,
-) -> @ffi.Js = "isGreaterThan"
+  self_ : ByteSize,
+  that : ByteSize,
+) -> Bool = "isGreaterThan"
 
 ///|
 #module("effect/ByteSize")
 extern "js" fn ffi_byte_size_is_greater_than_or_equal_to(
-  self_ : @ffi.Js,
-  that : @ffi.Js,
-) -> @ffi.Js = "isGreaterThanOrEqualTo"
+  self_ : ByteSize,
+  that : ByteSize,
+) -> Bool = "isGreaterThanOrEqualTo"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_equals(self_ : @ffi.Js, that : @ffi.Js) -> @ffi.Js = "equals"
+extern "js" fn ffi_byte_size_equals(self_ : ByteSize, that : ByteSize) -> Bool = "equals"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_sum(self_ : @ffi.Js, that : @ffi.Js) -> @ffi.Js = "sum"
+extern "js" fn ffi_byte_size_sum(self_ : ByteSize, that : ByteSize) -> ByteSize = "sum"
 
 ///|
 #module("effect/ByteSize")
 extern "js" fn ffi_byte_size_subtract(
-  self_ : @ffi.Js,
-  that : @ffi.Js,
+  self_ : ByteSize,
+  that : ByteSize,
 ) -> @ffi.Js = "subtract"
 
 ///|
 #module("effect/ByteSize")
 extern "js" fn ffi_byte_size_subtract_unsafe(
-  self_ : @ffi.Js,
-  that : @ffi.Js,
-) -> @ffi.Js = "subtractUnsafe"
+  self_ : ByteSize,
+  that : ByteSize,
+) -> ByteSize = "subtractUnsafe"
 
 ///|
 #module("effect/ByteSize")
 extern "js" fn ffi_byte_size_times(
-  self_ : @ffi.Js,
-  multiplier : @ffi.Js,
+  self_ : ByteSize,
+  multiplier : ByteSizeMultiplier,
 ) -> @ffi.Js = "times"
 
 ///|
 #module("effect/ByteSize")
 extern "js" fn ffi_byte_size_divide(
-  self_ : @ffi.Js,
-  divisor : @ffi.Js,
+  self_ : ByteSize,
+  divisor : ByteSizeDivisor,
 ) -> @ffi.Js = "divide"
+
+///|
+extern "js" fn ffi_opts_byte_size_options(
+  precision : @ffi.Js,
+  trailing_zeros : @ffi.Js,
+) -> @ffi.Js =
+  #| (precision, trailingZeros) => {
+  #|   const _o = {};
+  #|   if (precision !== undefined) _o["precision"] = precision;
+  #|   if (trailingZeros !== undefined) _o["trailingZeros"] = trailingZeros;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/ByteSize")
 extern "js" fn ffi_byte_size_format(
-  self_ : @ffi.Js,
+  self_ : ByteSize,
   options : @ffi.Js,
-) -> @ffi.Js = "format"
+) -> String = "format"
 
 ///|
 #module("effect/FileSystem")
-extern "js" fn ffi_make(impl_ : @ffi.Js) -> @ffi.Js = "make"
+extern "js" fn ffi_make(impl_ : FileSystemImpl) -> FileSystem = "make"
 
 ///|
 #module("effect/FileSystem")
-extern "js" fn ffi_layer_noop(file_system : @ffi.Js) -> @ffi.Js = "layerNoop"
+extern "js" fn ffi_layer_noop(file_system : FileSystemFileSystem) -> @ffi.Js = "layerNoop"
+
+///|
+extern "js" fn ffi_opts_watch_backend_register_options(
+  recursive : @ffi.Js,
+) -> @ffi.Js =
+  #| (recursive) => {
+  #|   const _o = {};
+  #|   if (recursive !== undefined) _o["recursive"] = recursive;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 extern "js" fn ffi_svc_watch_backend_register(
-  self_ : @ffi.Js,
-  path : @ffi.Js,
-  stat : @ffi.Js,
+  self_ : WatchBackend,
+  path : String,
+  stat : Info,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, path, stat, options) => self_.register(path, stat, options)
 
 ///|
 #module("effect/PlatformError")
-extern "js" fn ffi_platform_error_is_platform_error(u : @ffi.Js) -> @ffi.Js = "isPlatformError"
+extern "js" fn ffi_platform_error_is_platform_error(u : PlatformErrorU) -> Bool = "isPlatformError"
 
 ///|
 #module("effect/PlatformError")

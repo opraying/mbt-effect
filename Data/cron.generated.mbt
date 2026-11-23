@@ -18,7 +18,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cron#isCron
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cron.ts#L267
 pub fn cron_is_cron(u : @Schema.Unknown) -> Bool {
-  ffi_cron_is_cron(@ffi.js(u)).cast()
+  ffi_cron_is_cron(@ffi.js(u))
 }
 
 ///|
@@ -45,7 +45,7 @@ pub fn cron_make(values? : CronValues) -> Cron {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -66,7 +66,7 @@ pub fn cron_make(values? : CronValues) -> Cron {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cron#isCronParseError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cron.ts#L573
 pub fn cron_is_cron_parse_error(u : @Schema.Unknown) -> Bool {
-  ffi_cron_is_cron_parse_error(@ffi.js(u)).cast()
+  ffi_cron_is_cron_parse_error(@ffi.js(u))
 }
 
 ///|
@@ -76,8 +76,6 @@ pub fn cron_is_cron_parse_error(u : @Schema.Unknown) -> Bool {
 ///
 /// Use when you expect the input to be valid and want to avoid handling the
 /// `Result` type.
-///
-/// **Example** (Parsing cron expressions unsafely)
 ///
 /// - **Upstream**: `effect/Cron.parseUnsafe`
 /// - **TS Signature**: `parseUnsafe(cron: string, tz?: string | TimeZone | undefined, options?: { readonly onDstOverlap?: DstOverlapPolicy | undefined; } | undefined): Cron`
@@ -89,7 +87,7 @@ pub fn cron_parse_unsafe(
   options? : CronOptions,
 ) -> Cron {
   ffi_cron_parse_unsafe(
-    @ffi.js(cron),
+    cron,
     match tz {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -98,7 +96,7 @@ pub fn cron_parse_unsafe(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -121,12 +119,12 @@ pub fn cron_parse_unsafe(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cron.ts#L898
 pub fn cron_prev(cron : Cron, now? : @Effect.Duration) -> Utc {
   ffi_cron_prev(
-    @ffi.js(cron),
+    cron,
     match now {
       Some(v) => @ffi.js(v)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -148,12 +146,12 @@ pub fn cron_prev(cron : Cron, now? : @Effect.Duration) -> Utc {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cron.ts#L1213
 pub fn cron_sequence(cron : Cron, now? : @Effect.Duration) -> IterableIterator {
   ffi_cron_sequence(
-    @ffi.js(cron),
+    cron,
     match now {
       Some(v) => @ffi.js(v)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -174,6 +172,6 @@ pub fn cron_sequence(cron : Cron, now? : @Effect.Duration) -> IterableIterator {
 /// - **TS Signature**: `Equivalence(self: Cron, that: Cron): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cron#Equivalence
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cron.ts#L1264
-pub fn cron_equivalence(self_ : Cron, that : Cron) -> Bool {
-  ffi_cron_equivalence(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn Cron::equivalence(self_ : Cron, that : Cron) -> Bool {
+  ffi_cron_equivalence(self_, that)
 }

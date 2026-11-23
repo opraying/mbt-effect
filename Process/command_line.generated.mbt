@@ -23,7 +23,7 @@ pub fn command_line_quote(
   options? : CommandLineOptions,
 ) -> Result[String, CommandLineError] {
   let _jr0 = ffi_command_line_quote(
-    @ffi.js(word),
+    word,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -54,11 +54,11 @@ pub fn command_line_quote(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/process/CommandLine#join
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/CommandLine.ts#L223
 pub fn command_line_join(
-  words : CommandLineWords,
+  words : Array[Word],
   options? : CommandLineOptions,
 ) -> Result[String, CommandLineError] {
   let _jr0 = ffi_command_line_join(
-    @ffi.js(words),
+    FixedArray::from_array(words.map(fn(x) { @ffi.js(x) })),
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -90,14 +90,14 @@ pub fn command_line_join(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/process/CommandLine#display
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/CommandLine.ts#L296
 pub fn command_line_display(
-  words : CommandLineWords,
+  words : Array[Word],
   options? : CommandLineOptions,
 ) -> String {
   ffi_command_line_display(
-    @ffi.js(words),
+    FixedArray::from_array(words.map(fn(x) { @ffi.js(x) })),
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }

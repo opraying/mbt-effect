@@ -12,7 +12,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#isDateTime
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L448
 pub fn date_time_is_date_time(u : @Schema.Unknown) -> Bool {
-  ffi_date_time_is_date_time(@ffi.js(u)).cast()
+  ffi_date_time_is_date_time(@ffi.js(u))
 }
 
 ///|
@@ -28,7 +28,7 @@ pub fn date_time_is_date_time(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#isTimeZone
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L465
 pub fn date_time_is_time_zone(u : @Schema.Unknown) -> Bool {
-  ffi_date_time_is_time_zone(@ffi.js(u)).cast()
+  ffi_date_time_is_time_zone(@ffi.js(u))
 }
 
 ///|
@@ -44,7 +44,7 @@ pub fn date_time_is_time_zone(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#isTimeZoneOffset
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L482
 pub fn date_time_is_time_zone_offset(u : @Schema.Unknown) -> Bool {
-  ffi_date_time_is_time_zone_offset(@ffi.js(u)).cast()
+  ffi_date_time_is_time_zone_offset(@ffi.js(u))
 }
 
 ///|
@@ -60,7 +60,7 @@ pub fn date_time_is_time_zone_offset(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#isTimeZoneNamed
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L499
 pub fn date_time_is_time_zone_named(u : @Schema.Unknown) -> Bool {
-  ffi_date_time_is_time_zone_named(@ffi.js(u)).cast()
+  ffi_date_time_is_time_zone_named(@ffi.js(u))
 }
 
 ///|
@@ -75,8 +75,8 @@ pub fn date_time_is_time_zone_named(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `isUtc(self: DateTime): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#isUtc
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L516
-pub fn date_time_is_utc(self_ : DateTime) -> Bool {
-  ffi_date_time_is_utc(@ffi.js(self_)).cast()
+pub fn DateTime::is_utc(self_ : DateTime) -> Bool {
+  ffi_date_time_is_utc(self_)
 }
 
 ///|
@@ -91,8 +91,8 @@ pub fn date_time_is_utc(self_ : DateTime) -> Bool {
 /// - **TS Signature**: `isZoned(self: DateTime): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#isZoned
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L533
-pub fn date_time_is_zoned(self_ : DateTime) -> Bool {
-  ffi_date_time_is_zoned(@ffi.js(self_)).cast()
+pub fn DateTime::is_zoned(self_ : DateTime) -> Bool {
+  ffi_date_time_is_zoned(self_)
 }
 
 ///|
@@ -103,14 +103,12 @@ pub fn date_time_is_zoned(self_ : DateTime) -> Bool {
 /// Two `DateTime` values are considered equivalent if they represent the same
 /// point in time, regardless of their time zone.
 ///
-/// **Example** (Comparing DateTime values for equivalence)
-///
 /// - **Upstream**: `effect/DateTime.Equivalence`
 /// - **TS Signature**: `Equivalence(self: DateTime, that: DateTime): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#Equivalence
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L564
-pub fn date_time_equivalence(self_ : DateTime, that : DateTime) -> Bool {
-  ffi_date_time_equivalence(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn DateTime::equivalence(self_ : DateTime, that : DateTime) -> Bool {
+  ffi_date_time_equivalence(self_, that)
 }
 
 ///|
@@ -121,14 +119,12 @@ pub fn date_time_equivalence(self_ : DateTime, that : DateTime) -> Bool {
 /// `DateTime` values are ordered by their epoch milliseconds, so earlier times
 /// come before later times regardless of time zone.
 ///
-/// **Example** (Sorting DateTime values chronologically)
-///
 /// - **Upstream**: `effect/DateTime.Order`
 /// - **TS Signature**: `Order(self: DateTime, that: DateTime): Ordering`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#Order
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L592
-pub fn date_time_order(self_ : DateTime, that : DateTime) -> Ordering {
-  ffi_date_time_order(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn DateTime::order(self_ : DateTime, that : DateTime) -> Ordering {
+  ffi_date_time_order(self_, that)
 }
 
 ///|
@@ -140,17 +136,15 @@ pub fn date_time_order(self_ : DateTime, that : DateTime) -> Ordering {
 /// If the `DateTime` is after the maximum, the maximum is returned.
 /// Otherwise, the original `DateTime` is returned.
 ///
-/// **Example** (Clamping DateTime values)
-///
 /// - **Upstream**: `effect/DateTime.clamp`
 /// - **TS Signature**: `clamp<A extends DateTime, Min extends DateTime, Max extends DateTime>(self: A, options: { readonly minimum: Min; readonly maximum: Max; }): A | Max | Min`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#clamp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L619
-pub fn date_time_clamp(
-  self_ : @Schema.Unknown,
+pub fn[A] date_time_clamp(
+  self_ : A,
   options : DateTimeOptions,
 ) -> DateTimeClampOut {
-  ffi_date_time_clamp(@ffi.js(self_), @ffi.js(options)).cast()
+  ffi_date_time_clamp(@ffi.js(self_), options)
 }
 
 ///|
@@ -160,27 +154,23 @@ pub fn date_time_clamp(
 ///
 /// If the `Date` is invalid, an `IllegalArgumentError` will be thrown.
 ///
-/// **Example** (Creating DateTime values from Dates)
-///
 /// - **Upstream**: `effect/DateTime.fromDateUnsafe`
 /// - **TS Signature**: `fromDateUnsafe(date: Date): Utc`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#fromDateUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L697
 pub fn date_time_from_date_unsafe(date : Utc) -> Utc {
-  ffi_date_time_from_date_unsafe(@ffi.js(date)).cast()
+  ffi_date_time_from_date_unsafe(date)
 }
 
 ///|
 /// Creates a `DateTime.Utc` from the number of seconds since the Unix epoch.
-///
-/// **Example** (Creating from epoch seconds)
 ///
 /// - **Upstream**: `effect/DateTime.fromEpochSeconds`
 /// - **TS Signature**: `fromEpochSeconds(seconds: number): Utc`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#fromEpochSeconds
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L751
 pub fn date_time_from_epoch_seconds(seconds : Int32) -> Utc {
-  ffi_date_time_from_epoch_seconds(@ffi.js(seconds)).cast()
+  ffi_date_time_from_epoch_seconds(seconds)
 }
 
 ///|
@@ -203,15 +193,17 @@ pub fn date_time_from_epoch_seconds(seconds : Int32) -> Utc {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L790
 pub fn[D : @Effect.ToDuration] date_time_make_zoned_unsafe(
   input : D,
-  options? : DateTimeOptions,
+  adjust_for_time_zone? : Bool,
 ) -> Zoned {
   ffi_date_time_make_zoned_unsafe(
     @ffi.js(input.to_duration()),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_date_time_options(
+      match adjust_for_time_zone {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -234,14 +226,16 @@ pub fn[D : @Effect.ToDuration] date_time_make_zoned_unsafe(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L833
 pub fn[D : @Effect.ToDuration] date_time_make_zoned(
   input : D,
-  options? : DateTimeOptions,
+  adjust_for_time_zone? : Bool,
 ) -> Zoned? {
   let _jo0 = ffi_date_time_make_zoned(
     @ffi.js(input.to_duration()),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_date_time_options_2(
+      match adjust_for_time_zone {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
@@ -260,14 +254,12 @@ pub fn[D : @Effect.ToDuration] date_time_make_zoned(
 /// `YYYY-MM-DDTHH:mm:ss.sss+HH:MM`. Returns `None` when the input cannot be
 /// parsed.
 ///
-/// **Example** (Parsing zoned DateTime strings)
-///
 /// - **Upstream**: `effect/DateTime.makeZonedFromString`
 /// - **TS Signature**: `makeZonedFromString(input: string): Option<Zoned>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#makeZonedFromString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L907
 pub fn date_time_make_zoned_from_string(input : String) -> Zoned? {
-  let _jo0 = ffi_date_time_make_zoned_from_string(@ffi.js(input))
+  let _jo0 = ffi_date_time_make_zoned_from_string(input)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -293,7 +285,7 @@ pub fn date_time_make_zoned_from_string(input : String) -> Zoned? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#nowUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L971
 pub fn date_time_now_unsafe() -> Utc {
-  ffi_date_time_now_unsafe().cast()
+  ffi_date_time_now_unsafe()
 }
 
 ///|
@@ -303,25 +295,25 @@ pub fn date_time_now_unsafe() -> Utc {
 ///
 /// The offset is in milliseconds.
 ///
-/// **Example** (Setting fixed-offset time zones)
-///
 /// - **Upstream**: `effect/DateTime.setZoneOffset`
 /// - **TS Signature**: `setZoneOffset(self: DateTime, offset: number, options?: { readonly adjustForTimeZone?: boolean | undefined; readonly disambiguation?: Disambiguation | undefined; } | undefined): Zoned`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#setZoneOffset
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L1103
-pub fn date_time_set_zone_offset(
+pub fn DateTime::set_zone_offset(
   self_ : DateTime,
   offset : Int32,
-  options? : DateTimeOptions,
+  adjust_for_time_zone? : Bool,
 ) -> Zoned {
   ffi_date_time_set_zone_offset(
-    @ffi.js(self_),
-    @ffi.js(offset),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    self_,
+    offset,
+    ffi_opts_date_time_options_3(
+      match adjust_for_time_zone {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -343,7 +335,7 @@ pub fn date_time_set_zone_offset(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#zoneMakeNamedUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L1195
 pub fn date_time_zone_make_named_unsafe(zone_id : String) -> Named {
-  ffi_date_time_zone_make_named_unsafe(@ffi.js(zone_id)).cast()
+  ffi_date_time_zone_make_named_unsafe(zone_id)
 }
 
 ///|
@@ -366,7 +358,7 @@ pub fn date_time_zone_make_named_unsafe(zone_id : String) -> Named {
 pub fn[E, R] date_time_zone_make_named_effect(
   zone_id : String,
 ) -> @Effect.Effect[Named, E, R] {
-  @Effect.unsafe_from_js(ffi_date_time_zone_make_named_effect(@ffi.js(zone_id)))
+  @Effect.unsafe_from_js(ffi_date_time_zone_make_named_effect(zone_id))
 }
 
 ///|
@@ -377,14 +369,12 @@ pub fn[E, R] date_time_zone_make_named_effect(
 /// This uses the system's configured time zone, which may vary depending
 /// on the runtime environment.
 ///
-/// **Example** (Creating local time zones)
-///
 /// - **Upstream**: `effect/DateTime.zoneMakeLocal`
 /// - **TS Signature**: `zoneMakeLocal(): Named`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#zoneMakeLocal
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L1303
 pub fn date_time_zone_make_local() -> Named {
-  ffi_date_time_zone_make_local().cast()
+  ffi_date_time_zone_make_local()
 }
 
 ///|
@@ -394,14 +384,12 @@ pub fn date_time_zone_make_local() -> Named {
 ///
 /// Supports both IANA time zone identifiers and offset formats like "+03:00".
 ///
-/// **Example** (Parsing time zones)
-///
 /// - **Upstream**: `effect/DateTime.zoneFromString`
 /// - **TS Signature**: `zoneFromString(zone: string): Option<TimeZone>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#zoneFromString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L1326
 pub fn date_time_zone_from_string(zone : String) -> TimeZone? {
-  let _jo0 = ffi_date_time_zone_from_string(@ffi.js(zone))
+  let _jo0 = ffi_date_time_zone_from_string(zone)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -413,24 +401,24 @@ pub fn date_time_zone_from_string(zone : String) -> TimeZone? {
 /// Sets the time zone of a `DateTime` safely from an IANA time zone identifier. If the
 /// time zone is invalid, `None` will be returned.
 ///
-/// **Example** (Setting named time zones safely)
-///
 /// - **Upstream**: `effect/DateTime.setZoneNamed`
 /// - **TS Signature**: `setZoneNamed(self: DateTime, zoneId: string, options?: { readonly adjustForTimeZone?: boolean | undefined; readonly disambiguation?: Disambiguation | undefined; } | undefined): Option<Zoned>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#setZoneNamed
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L1370
-pub fn date_time_set_zone_named(
+pub fn DateTime::set_zone_named(
   self_ : DateTime,
   zone_id : String,
-  options? : DateTimeOptions,
+  adjust_for_time_zone? : Bool,
 ) -> Zoned? {
   let _jo0 = ffi_date_time_set_zone_named(
-    @ffi.js(self_),
-    @ffi.js(zone_id),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    self_,
+    zone_id,
+    ffi_opts_date_time_options_4(
+      match adjust_for_time_zone {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
@@ -443,25 +431,25 @@ pub fn date_time_set_zone_named(
 /// Sets the time zone of a `DateTime` from an IANA time zone identifier. If the
 /// time zone is invalid, an `IllegalArgumentError` will be thrown.
 ///
-/// **Example** (Setting named time zones unsafely)
-///
 /// - **Upstream**: `effect/DateTime.setZoneNamedUnsafe`
 /// - **TS Signature**: `setZoneNamedUnsafe(self: DateTime, zoneId: string, options?: { readonly adjustForTimeZone?: boolean | undefined; readonly disambiguation?: Disambiguation | undefined; } | undefined): Zoned`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#setZoneNamedUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L1445
-pub fn date_time_set_zone_named_unsafe(
+pub fn DateTime::set_zone_named_unsafe(
   self_ : DateTime,
   zone_id : String,
-  options? : DateTimeOptions,
+  adjust_for_time_zone? : Bool,
 ) -> Zoned {
   ffi_date_time_set_zone_named_unsafe(
-    @ffi.js(self_),
-    @ffi.js(zone_id),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    self_,
+    zone_id,
+    ffi_opts_date_time_options_5(
+      match adjust_for_time_zone {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -474,114 +462,98 @@ pub fn date_time_set_zone_named_unsafe(
 /// `other` is *before* `self`, the result will be a negative `Duration`. If they
 /// are equal, the result will be a `Duration` of zero.
 ///
-/// **Example** (Measuring distance between DateTime values)
-///
 /// - **Upstream**: `effect/DateTime.distance`
 /// - **TS Signature**: `distance(self: DateTime, other: DateTime): Duration`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#distance
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L1530
-pub fn date_time_distance(
+pub fn DateTime::distance(
   self_ : DateTime,
   other : DateTime,
 ) -> @Effect.Duration {
-  ffi_date_time_distance(@ffi.js(self_), @ffi.js(other)).cast()
+  ffi_date_time_distance(self_, other).cast()
 }
 
 ///|
 /// Returns the earlier of two `DateTime` values.
 ///
-/// **Example** (Selecting the earlier DateTime)
-///
 /// - **Upstream**: `effect/DateTime.min`
 /// - **TS Signature**: `min<Self extends DateTime, That extends DateTime>(self: Self, that: That): Self | That`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#min
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L1611
-pub fn date_time_min(self_ : DataSelf, that : That) -> DateTimeMinOut {
-  ffi_date_time_min(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn[T, U] date_time_min(self_ : T, that : U) -> DateTimeMinOut {
+  ffi_date_time_min(@ffi.js(self_), @ffi.js(that))
 }
 
 ///|
 /// Returns the later of two `DateTime` values.
 ///
-/// **Example** (Selecting the later DateTime)
-///
 /// - **Upstream**: `effect/DateTime.max`
 /// - **TS Signature**: `max<Self extends DateTime, That extends DateTime>(self: Self, that: That): Self | That`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#max
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L1670
-pub fn date_time_max(self_ : DataSelf, that : That) -> DateTimeMaxOut {
-  ffi_date_time_max(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn[T, U] date_time_max(self_ : T, that : U) -> DateTimeMaxOut {
+  ffi_date_time_max(@ffi.js(self_), @ffi.js(that))
 }
 
 ///|
 /// Checks whether the first `DateTime` is after the second `DateTime`.
 ///
-/// **Example** (Checking whether a DateTime is later)
-///
 /// - **Upstream**: `effect/DateTime.isGreaterThan`
 /// - **TS Signature**: `isGreaterThan(self: DateTime, that: DateTime): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#isGreaterThan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L1730
-pub fn date_time_is_greater_than(self_ : DateTime, that : DateTime) -> Bool {
-  ffi_date_time_is_greater_than(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn DateTime::is_greater_than(self_ : DateTime, that : DateTime) -> Bool {
+  ffi_date_time_is_greater_than(self_, that)
 }
 
 ///|
 /// Checks whether the first `DateTime` is after or equal to the second `DateTime`.
 ///
-/// **Example** (Checking whether a DateTime is later or equal)
-///
 /// - **Upstream**: `effect/DateTime.isGreaterThanOrEqualTo`
 /// - **TS Signature**: `isGreaterThanOrEqualTo(self: DateTime, that: DateTime): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#isGreaterThanOrEqualTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L1794
-pub fn date_time_is_greater_than_or_equal_to(
+pub fn DateTime::is_greater_than_or_equal_to(
   self_ : DateTime,
   that : DateTime,
 ) -> Bool {
-  ffi_date_time_is_greater_than_or_equal_to(@ffi.js(self_), @ffi.js(that)).cast()
+  ffi_date_time_is_greater_than_or_equal_to(self_, that)
 }
 
 ///|
 /// Checks whether the first `DateTime` is before the second `DateTime`.
 ///
-/// **Example** (Checking whether a DateTime is earlier)
-///
 /// - **Upstream**: `effect/DateTime.isLessThan`
 /// - **TS Signature**: `isLessThan(self: DateTime, that: DateTime): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#isLessThan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L1860
-pub fn date_time_is_less_than(self_ : DateTime, that : DateTime) -> Bool {
-  ffi_date_time_is_less_than(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn DateTime::is_less_than(self_ : DateTime, that : DateTime) -> Bool {
+  ffi_date_time_is_less_than(self_, that)
 }
 
 ///|
 /// Checks whether the first `DateTime` is before or equal to the second `DateTime`.
 ///
-/// **Example** (Checking whether a DateTime is earlier or equal)
-///
 /// - **Upstream**: `effect/DateTime.isLessThanOrEqualTo`
 /// - **TS Signature**: `isLessThanOrEqualTo(self: DateTime, that: DateTime): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#isLessThanOrEqualTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L1924
-pub fn date_time_is_less_than_or_equal_to(
+pub fn DateTime::is_less_than_or_equal_to(
   self_ : DateTime,
   that : DateTime,
 ) -> Bool {
-  ffi_date_time_is_less_than_or_equal_to(@ffi.js(self_), @ffi.js(that)).cast()
+  ffi_date_time_is_less_than_or_equal_to(self_, that)
 }
 
 ///|
 /// Checks whether a `DateTime` is between two other `DateTime` values (inclusive).
 ///
-/// **Example** (Checking whether a DateTime is within bounds)
-///
 /// - **Upstream**: `effect/DateTime.between`
 /// - **TS Signature**: `between(self: DateTime, options: { minimum: DateTime; maximum: DateTime; }): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#between
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L1990
-pub fn date_time_between(self_ : DateTime, options : DateTimeOptions) -> Bool {
-  ffi_date_time_between(@ffi.js(self_), @ffi.js(options)).cast()
+pub fn DateTime::between(self_ : DateTime, options : DateTimeOptions) -> Bool {
+  ffi_date_time_between(self_, options)
 }
 
 ///|
@@ -591,16 +563,14 @@ pub fn date_time_between(self_ : DateTime, options : DateTimeOptions) -> Bool {
 ///
 /// This is an effectful operation that uses the current time from the `Clock` service.
 ///
-/// **Example** (Checking future DateTime values effectfully)
-///
 /// - **Upstream**: `effect/DateTime.isFuture`
 /// - **TS Signature**: `isFuture(self: DateTime): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#isFuture
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2054
-pub fn[E, R] date_time_is_future(
+pub fn[E, R] DateTime::is_future(
   self_ : DateTime,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_date_time_is_future(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_date_time_is_future(self_))
 }
 
 ///|
@@ -615,14 +585,12 @@ pub fn[E, R] date_time_is_future(
 ///
 /// This is a synchronous version that uses `Date.now()` directly.
 ///
-/// **Example** (Checking future DateTime values unsafely)
-///
 /// - **Upstream**: `effect/DateTime.isFutureUnsafe`
 /// - **TS Signature**: `isFutureUnsafe(self: DateTime): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#isFutureUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2081
-pub fn date_time_is_future_unsafe(self_ : DateTime) -> Bool {
-  ffi_date_time_is_future_unsafe(@ffi.js(self_)).cast()
+pub fn DateTime::is_future_unsafe(self_ : DateTime) -> Bool {
+  ffi_date_time_is_future_unsafe(self_)
 }
 
 ///|
@@ -632,14 +600,12 @@ pub fn date_time_is_future_unsafe(self_ : DateTime) -> Bool {
 ///
 /// This is an effectful operation that uses the current time from the `Clock` service.
 ///
-/// **Example** (Checking past DateTime values effectfully)
-///
 /// - **Upstream**: `effect/DateTime.isPast`
 /// - **TS Signature**: `isPast(self: DateTime): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#isPast
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2104
-pub fn[E, R] date_time_is_past(self_ : DateTime) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_date_time_is_past(@ffi.js(self_)))
+pub fn[E, R] DateTime::is_past(self_ : DateTime) -> @Effect.Effect[Bool, E, R] {
+  @Effect.unsafe_from_js(ffi_date_time_is_past(self_))
 }
 
 ///|
@@ -654,14 +620,12 @@ pub fn[E, R] date_time_is_past(self_ : DateTime) -> @Effect.Effect[Bool, E, R] {
 ///
 /// This is a synchronous version that uses `Date.now()` directly.
 ///
-/// **Example** (Checking past DateTime values unsafely)
-///
 /// - **Upstream**: `effect/DateTime.isPastUnsafe`
 /// - **TS Signature**: `isPastUnsafe(self: DateTime): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#isPastUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2131
-pub fn date_time_is_past_unsafe(self_ : DateTime) -> Bool {
-  ffi_date_time_is_past_unsafe(@ffi.js(self_)).cast()
+pub fn DateTime::is_past_unsafe(self_ : DateTime) -> Bool {
+  ffi_date_time_is_past_unsafe(self_)
 }
 
 ///|
@@ -671,14 +635,12 @@ pub fn date_time_is_past_unsafe(self_ : DateTime) -> Bool {
 ///
 /// This preserves the original instant, regardless of any time zone information.
 ///
-/// **Example** (Converting DateTime values to UTC Dates)
-///
 /// - **Upstream**: `effect/DateTime.toDateUtc`
 /// - **TS Signature**: `toDateUtc(self: DateTime): Date`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#toDateUtc
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2160
-pub fn date_time_to_date_utc(self_ : DateTime) -> Utc {
-  ffi_date_time_to_date_utc(@ffi.js(self_)).cast()
+pub fn DateTime::to_date_utc(self_ : DateTime) -> Utc {
+  ffi_date_time_to_date_utc(self_)
 }
 
 ///|
@@ -691,14 +653,12 @@ pub fn date_time_to_date_utc(self_ : DateTime) -> Utc {
 /// `toDateUtc` to preserve the instant.
 /// For `DateTime.Utc`, this is equivalent to `toDateUtc`.
 ///
-/// **Example** (Converting DateTime values to Dates)
-///
 /// - **Upstream**: `effect/DateTime.toDate`
 /// - **TS Signature**: `toDate(self: DateTime): Date`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#toDate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2191
-pub fn date_time_to_date(self_ : DateTime) -> Utc {
-  ffi_date_time_to_date(@ffi.js(self_)).cast()
+pub fn DateTime::to_date(self_ : DateTime) -> Utc {
+  ffi_date_time_to_date(self_)
 }
 
 ///|
@@ -709,14 +669,12 @@ pub fn date_time_to_date(self_ : DateTime) -> Utc {
 /// Returns the offset from UTC in milliseconds. Positive values indicate
 /// time zones ahead of UTC, negative values indicate time zones behind UTC.
 ///
-/// **Example** (Reading zoned offsets)
-///
 /// - **Upstream**: `effect/DateTime.zonedOffset`
 /// - **TS Signature**: `zonedOffset(self: Zoned): number`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#zonedOffset
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2217
-pub fn date_time_zoned_offset(self_ : Zoned) -> Double {
-  ffi_date_time_zoned_offset(@ffi.js(self_)).cast()
+pub fn Zoned::zoned_offset(self_ : Zoned) -> Double {
+  ffi_zoned_zoned_offset(self_)
 }
 
 ///|
@@ -726,14 +684,12 @@ pub fn date_time_zoned_offset(self_ : Zoned) -> Double {
 ///
 /// The offset is formatted as "±HH:MM".
 ///
-/// **Example** (Formatting zoned offsets)
-///
 /// - **Upstream**: `effect/DateTime.zonedOffsetIso`
 /// - **TS Signature**: `zonedOffsetIso(self: Zoned): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#zonedOffsetIso
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2242
-pub fn date_time_zoned_offset_iso(self_ : Zoned) -> String {
-  ffi_date_time_zoned_offset_iso(@ffi.js(self_)).cast()
+pub fn Zoned::zoned_offset_iso(self_ : Zoned) -> String {
+  ffi_zoned_zoned_offset_iso(self_)
 }
 
 ///|
@@ -744,28 +700,24 @@ pub fn date_time_zoned_offset_iso(self_ : Zoned) -> String {
 /// This returns the UTC timestamp regardless of any time zone information.
 /// The result is floored to the nearest second.
 ///
-/// **Example** (Reading epoch seconds)
-///
 /// - **Upstream**: `effect/DateTime.toEpochSeconds`
 /// - **TS Signature**: `toEpochSeconds(self: DateTime): number`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#toEpochSeconds
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2287
-pub fn date_time_to_epoch_seconds(self_ : DateTime) -> Double {
-  ffi_date_time_to_epoch_seconds(@ffi.js(self_)).cast()
+pub fn DateTime::to_epoch_seconds(self_ : DateTime) -> Double {
+  ffi_date_time_to_epoch_seconds(self_)
 }
 
 ///|
 /// Removes the time aspect of a `DateTime`, first adjusting for the time
 /// zone. It will return a `DateTime.Utc` only containing the date.
 ///
-/// **Example** (Removing time components)
-///
 /// - **Upstream**: `effect/DateTime.removeTime`
 /// - **TS Signature**: `removeTime(self: DateTime): Utc`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#removeTime
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2312
-pub fn date_time_remove_time(self_ : DateTime) -> Utc {
-  ffi_date_time_remove_time(@ffi.js(self_)).cast()
+pub fn DateTime::remove_time(self_ : DateTime) -> Utc {
+  ffi_date_time_remove_time(self_)
 }
 
 ///|
@@ -775,14 +727,12 @@ pub fn date_time_remove_time(self_ : DateTime) -> Utc {
 ///
 /// The parts will be time zone adjusted if the `DateTime` is zoned.
 ///
-/// **Example** (Reading DateTime parts)
-///
 /// - **Upstream**: `effect/DateTime.toParts`
 /// - **TS Signature**: `toParts(self: DateTime): PartsWithWeekday`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#toParts
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2340
-pub fn date_time_to_parts(self_ : DateTime) -> PartsWithWeekday {
-  ffi_date_time_to_parts(@ffi.js(self_)).cast()
+pub fn DateTime::to_parts(self_ : DateTime) -> PartsWithWeekday {
+  ffi_date_time_to_parts(self_)
 }
 
 ///|
@@ -792,14 +742,12 @@ pub fn date_time_to_parts(self_ : DateTime) -> PartsWithWeekday {
 ///
 /// The parts will always be in UTC, ignoring any time zone information.
 ///
-/// **Example** (Reading UTC DateTime parts)
-///
 /// - **Upstream**: `effect/DateTime.toPartsUtc`
 /// - **TS Signature**: `toPartsUtc(self: DateTime): PartsWithWeekday`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#toPartsUtc
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2366
-pub fn date_time_to_parts_utc(self_ : DateTime) -> PartsWithWeekday {
-  ffi_date_time_to_parts_utc(@ffi.js(self_)).cast()
+pub fn DateTime::to_parts_utc(self_ : DateTime) -> PartsWithWeekday {
+  ffi_date_time_to_parts_utc(self_)
 }
 
 ///|
@@ -809,14 +757,12 @@ pub fn date_time_to_parts_utc(self_ : DateTime) -> PartsWithWeekday {
 ///
 /// The part will be in the UTC time zone.
 ///
-/// **Example** (Reading UTC DateTime parts by key)
-///
 /// - **Upstream**: `effect/DateTime.getPartUtc`
 /// - **TS Signature**: `getPartUtc(self: DateTime, part: keyof PartsWithWeekday): number`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#getPartUtc
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2388
-pub fn date_time_get_part_utc(self_ : DateTime, part : DateTimePart) -> Double {
-  ffi_date_time_get_part_utc(@ffi.js(self_), @ffi.js(part)).cast()
+pub fn DateTime::get_part_utc(self_ : DateTime, part : DateTimePart) -> Double {
+  ffi_date_time_get_part_utc(self_, part)
 }
 
 ///|
@@ -826,14 +772,12 @@ pub fn date_time_get_part_utc(self_ : DateTime, part : DateTimePart) -> Double {
 ///
 /// The part will be time zone adjusted.
 ///
-/// **Example** (Reading DateTime parts by key)
-///
 /// - **Upstream**: `effect/DateTime.getPart`
 /// - **TS Signature**: `getPart(self: DateTime, part: keyof PartsWithWeekday): number`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#getPart
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2455
-pub fn date_time_get_part(self_ : DateTime, part : DateTimePart) -> Double {
-  ffi_date_time_get_part(@ffi.js(self_), @ffi.js(part)).cast()
+pub fn DateTime::get_part(self_ : DateTime, part : DateTimePart) -> Double {
+  ffi_date_time_get_part(self_, part)
 }
 
 ///|
@@ -843,17 +787,12 @@ pub fn date_time_get_part(self_ : DateTime, part : DateTimePart) -> Double {
 ///
 /// The date will be time zone adjusted for `DateTime.Zoned`.
 ///
-/// **Example** (Updating DateTime parts)
-///
 /// - **Upstream**: `effect/DateTime.setParts`
 /// - **TS Signature**: `setParts<A extends DateTime>(self: A, parts: Partial<PartsWithWeekday>): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#setParts
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2530
-pub fn date_time_set_parts(
-  self_ : @Schema.Unknown,
-  parts : DateTimeParts,
-) -> @Schema.Unknown {
-  ffi_date_time_set_parts(@ffi.js(self_), @ffi.js(parts)).cast()
+pub fn[A] date_time_set_parts(self_ : A, parts : DateTimeParts) -> A {
+  ffi_date_time_set_parts(@ffi.js(self_), parts).cast()
 }
 
 ///|
@@ -863,17 +802,12 @@ pub fn date_time_set_parts(
 ///
 /// The parts are always interpreted as UTC, ignoring any time zone information.
 ///
-/// **Example** (Updating UTC DateTime parts)
-///
 /// - **Upstream**: `effect/DateTime.setPartsUtc`
 /// - **TS Signature**: `setPartsUtc<A extends DateTime>(self: A, parts: Partial<PartsWithWeekday>): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#setPartsUtc
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2612
-pub fn date_time_set_parts_utc(
-  self_ : @Schema.Unknown,
-  parts : DateTimeParts,
-) -> @Schema.Unknown {
-  ffi_date_time_set_parts_utc(@ffi.js(self_), @ffi.js(parts)).cast()
+pub fn[A] date_time_set_parts_utc(self_ : A, parts : DateTimeParts) -> A {
+  ffi_date_time_set_parts_utc(@ffi.js(self_), parts).cast()
 }
 
 ///|
@@ -885,8 +819,6 @@ pub fn date_time_set_parts_utc(
 ///
 /// Provide it with `DateTime.withCurrentZone`, one of the `withCurrentZone*`
 /// helpers, or one of the `layerCurrentZone*` layers.
-///
-/// **Example** (Accessing the current time zone service)
 ///
 /// - **Upstream**: `effect/DateTime.CurrentTimeZone`
 /// - **TS Signature**: `CurrentTimeZone: typeof CurrentTimeZone`
@@ -938,7 +870,7 @@ pub fn[E, R : HasCurrentTimeZone] current_time_zone() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#CurrentTimeZone
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2699
 pub fn CurrentTimeZone::to_string(self : CurrentTimeZone) -> String {
-  ffi_svc_current_time_zone_to_string(@ffi.js(self)).cast()
+  ffi_svc_current_time_zone_to_string(self).cast()
 }
 
 ///|
@@ -947,85 +879,75 @@ pub fn CurrentTimeZone::to_string(self : CurrentTimeZone) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#CurrentTimeZone
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2699
 pub fn CurrentTimeZone::to_json(self : CurrentTimeZone) -> @Schema.Unknown {
-  ffi_svc_current_time_zone_to_json(@ffi.js(self)).cast()
+  ffi_svc_current_time_zone_to_json(self).cast()
 }
 
 ///|
-/// - **Upstream**: `effect/DateTime.CurrentTimeZone.__@NodeInspectSymbol@281474976710704`
-/// - **TS Signature**: `__@NodeInspectSymbol@281474976710704(): unknown`
+/// - **Upstream**: `effect/DateTime.CurrentTimeZone.__@NodeInspectSymbol@281474976710706`
+/// - **TS Signature**: `__@NodeInspectSymbol@281474976710706(): unknown`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#CurrentTimeZone
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2699
-pub fn CurrentTimeZone::node_inspect_symbol_281474976710704(
+pub fn CurrentTimeZone::node_inspect_symbol_281474976710706(
   self : CurrentTimeZone,
 ) -> @Schema.Unknown {
-  ffi_svc_current_time_zone_node_inspect_symbol_281474976710704(@ffi.js(self)).cast()
+  ffi_svc_current_time_zone_node_inspect_symbol_281474976710706(self).cast()
 }
 
 ///|
 /// Sets the time zone of a `DateTime` to the current time zone, which is
 /// determined by the `CurrentTimeZone` service.
 ///
-/// **Example** (Setting the current time zone)
-///
 /// - **Upstream**: `effect/DateTime.setZoneCurrent`
 /// - **TS Signature**: `setZoneCurrent(self: DateTime): Effect<Zoned, never, CurrentTimeZone>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#setZoneCurrent
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2722
-pub fn[E, R] date_time_set_zone_current(
+pub fn[E, R] DateTime::set_zone_current(
   self_ : DateTime,
 ) -> @Effect.Effect[Zoned, E, R] {
-  @Effect.unsafe_from_js(ffi_date_time_set_zone_current(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_date_time_set_zone_current(self_))
 }
 
 ///|
 /// Provides the `CurrentTimeZone` to an effect.
 ///
-/// **Example** (Providing the current time zone)
-///
 /// - **Upstream**: `effect/DateTime.withCurrentZone`
 /// - **TS Signature**: `withCurrentZone<A, E, R>(self: Effect<A, E, R>, value: TimeZone): Effect<A, E, Exclude<R, CurrentTimeZone>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#withCurrentZone
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2745
-pub fn[E, R] date_time_with_current_zone(
-  self_ : DataEffect,
+pub fn[A, E, R] date_time_with_current_zone(
+  self_ : @Effect.Effect[A, E, R],
   value : TimeZone,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_date_time_with_current_zone(@ffi.js(self_), @ffi.js(value)),
-  )
+) -> @Effect.Effect[A, E, R] {
+  @Effect.unsafe_from_js(ffi_date_time_with_current_zone(@ffi.js(self_), value))
 }
 
 ///|
 /// Provides the `CurrentTimeZone` to an effect, using the system's local time
 /// zone.
 ///
-/// **Example** (Providing the local time zone)
-///
 /// - **Upstream**: `effect/DateTime.withCurrentZoneLocal`
 /// - **TS Signature**: `withCurrentZoneLocal<A, E, R>(effect: Effect<A, E, R>): Effect<A, E, Exclude<R, CurrentTimeZone>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#withCurrentZoneLocal
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2808
-pub fn[E, R] date_time_with_current_zone_local(
-  effect : DataEffect,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+pub fn[A, E, R] date_time_with_current_zone_local(
+  effect : @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(ffi_date_time_with_current_zone_local(@ffi.js(effect)))
 }
 
 ///|
 /// Provides the `CurrentTimeZone` to an effect, using an offset.
 ///
-/// **Example** (Providing a fixed-offset time zone)
-///
 /// - **Upstream**: `effect/DateTime.withCurrentZoneOffset`
 /// - **TS Signature**: `withCurrentZoneOffset<A, E, R>(effect: Effect<A, E, R>, offset: number): Effect<A, E, Exclude<R, CurrentTimeZone>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#withCurrentZoneOffset
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2832
-pub fn[E, R] date_time_with_current_zone_offset(
-  effect : DataEffect,
+pub fn[A, E, R] date_time_with_current_zone_offset(
+  effect : @Effect.Effect[A, E, R],
   offset : Int32,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_date_time_with_current_zone_offset(@ffi.js(effect), @ffi.js(offset)),
+    ffi_date_time_with_current_zone_offset(@ffi.js(effect), offset),
   )
 }
 
@@ -1037,18 +959,16 @@ pub fn[E, R] date_time_with_current_zone_offset(
 ///
 /// If the time zone is invalid, it will fail with an `IllegalArgumentError`.
 ///
-/// **Example** (Providing a named time zone)
-///
 /// - **Upstream**: `effect/DateTime.withCurrentZoneNamed`
 /// - **TS Signature**: `withCurrentZoneNamed<A, E, R>(effect: Effect<A, E, R>, zone: string): Effect<A, E | IllegalArgumentError, Exclude<R, CurrentTimeZone>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#withCurrentZoneNamed
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2904
-pub fn[E, R] date_time_with_current_zone_named(
-  effect : DataEffect,
+pub fn[A, E, R] date_time_with_current_zone_named(
+  effect : @Effect.Effect[A, E, R],
   zone : String,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_date_time_with_current_zone_named(@ffi.js(effect), @ffi.js(zone)),
+    ffi_date_time_with_current_zone_named(@ffi.js(effect), zone),
   )
 }
 
@@ -1069,14 +989,17 @@ pub fn[E, R] date_time_with_current_zone_named(
 /// - **TS Signature**: `mutate<A extends DateTime>(self: A, f: (date: Date) => void, options?: { readonly disambiguation?: Disambiguation | undefined; } | undefined): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#mutate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3019
-pub fn date_time_mutate(
-  self_ : @Schema.Unknown,
-  f : DateTimeF,
+pub fn[A] date_time_mutate(
+  self_ : A,
+  f : (Utc) -> Unit,
   options? : DateTimeOptions,
-) -> @Schema.Unknown {
+) -> A {
   ffi_date_time_mutate(
     @ffi.js(self_),
-    @ffi.js(f),
+    fn(_fx) {
+      f(_fx.cast())
+      @ffi.ffi_undefined()
+    },
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1092,34 +1015,29 @@ pub fn date_time_mutate(
 /// Use to adjust the instant with an existing `Date` mutation API that works on
 /// UTC calendar fields.
 ///
-/// **Example** (Mutating DateTime values with UTC Dates)
-///
 /// - **Upstream**: `effect/DateTime.mutateUtc`
 /// - **TS Signature**: `mutateUtc<A extends DateTime>(self: A, f: (date: Date) => void): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#mutateUtc
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3135
-pub fn date_time_mutate_utc(
-  self_ : @Schema.Unknown,
-  f : DateTimeF,
-) -> @Schema.Unknown {
-  ffi_date_time_mutate_utc(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn[A] date_time_mutate_utc(self_ : A, f : (Utc) -> Unit) -> A {
+  ffi_date_time_mutate_utc(@ffi.js(self_), fn(_fx) {
+    f(_fx.cast())
+    @ffi.ffi_undefined()
+  }).cast()
 }
 
 ///|
 /// Transforms a `DateTime` by applying a function to the number of milliseconds
 /// since the Unix epoch.
 ///
-/// **Example** (Mapping epoch milliseconds)
-///
 /// - **Upstream**: `effect/DateTime.mapEpochMillis`
 /// - **TS Signature**: `mapEpochMillis<A extends DateTime>(self: A, f: (millis: number) => number): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#mapEpochMillis
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3216
-pub fn date_time_map_epoch_millis(
-  self_ : @Schema.Unknown,
-  f : DateTimeF,
-) -> @Schema.Unknown {
-  ffi_date_time_map_epoch_millis(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn[A] date_time_map_epoch_millis(self_ : A, f : (Int32) -> Double) -> A {
+  ffi_date_time_map_epoch_millis(@ffi.js(self_), fn(_fx) {
+    @ffi.js(f(_fx.cast()))
+  }).cast()
 }
 
 ///|
@@ -1132,14 +1050,15 @@ pub fn date_time_map_epoch_millis(
 /// `DateTime.Zoned` values. Use `DateTime.withDateUtc` when the callback should
 /// receive the UTC instant.
 ///
-/// **Example** (Applying time zone adjusted Dates)
-///
 /// - **Upstream**: `effect/DateTime.withDate`
 /// - **TS Signature**: `withDate<A>(self: DateTime, f: (date: Date) => A): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#withDate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3286
-pub fn date_time_with_date(self_ : DateTime, f : DateTimeF) -> @Schema.Unknown {
-  ffi_date_time_with_date(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn DateTime::with_date(
+  self_ : DateTime,
+  f : (Utc) -> @Schema.Unknown,
+) -> @Schema.Unknown {
+  ffi_date_time_with_date(self_, fn(_fx) { @ffi.js(f(_fx.cast())) }).cast()
 }
 
 ///|
@@ -1151,33 +1070,29 @@ pub fn date_time_with_date(self_ : DateTime, f : DateTimeF) -> @Schema.Unknown {
 /// This ignores any associated time zone. Use `DateTime.withDate` when the
 /// callback should receive the time-zone-adjusted wall-clock date.
 ///
-/// **Example** (Applying UTC Dates)
-///
 /// - **Upstream**: `effect/DateTime.withDateUtc`
 /// - **TS Signature**: `withDateUtc<A>(self: DateTime, f: (date: Date) => A): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#withDateUtc
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3365
-pub fn date_time_with_date_utc(
+pub fn DateTime::with_date_utc(
   self_ : DateTime,
-  f : DateTimeF,
+  f : (Utc) -> @Schema.Unknown,
 ) -> @Schema.Unknown {
-  ffi_date_time_with_date_utc(@ffi.js(self_), @ffi.js(f)).cast()
+  ffi_date_time_with_date_utc(self_, fn(_fx) { @ffi.js(f(_fx.cast())) }).cast()
 }
 
 ///|
 /// Pattern match on a `DateTime` to handle `Utc` and `Zoned` cases differently.
 ///
-/// **Example** (Pattern matching DateTime variants)
-///
 /// - **Upstream**: `effect/DateTime.match`
 /// - **TS Signature**: `match<A, B>(self: DateTime, options: { readonly onUtc: (_: Utc) => A; readonly onZoned: (_: Zoned) => B; }): A | B`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#match
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3449
-pub fn date_time_match_(
+pub fn DateTime::match_(
   self_ : DateTime,
   options : DateTimeOptions,
 ) -> DateTimeMatchOut {
-  ffi_date_time_match_(@ffi.js(self_), @ffi.js(options)).cast()
+  ffi_date_time_match_(self_, options)
 }
 
 ///|
@@ -1197,26 +1112,24 @@ pub fn date_time_match_(
 /// - **TS Signature**: `addDuration<A extends DateTime>(self: A, duration: Input): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#addDuration
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3568
-pub fn[D : @Effect.ToDuration] date_time_add_duration(
-  self_ : @Schema.Unknown,
+pub fn[A, D : @Effect.ToDuration] date_time_add_duration(
+  self_ : A,
   duration : D,
-) -> @Schema.Unknown {
+) -> A {
   ffi_date_time_add_duration(@ffi.js(self_), @ffi.js(duration.to_duration())).cast()
 }
 
 ///|
 /// Subtracts the given `Duration` from a `DateTime`.
 ///
-/// **Example** (Subtracting durations)
-///
 /// - **Upstream**: `effect/DateTime.subtractDuration`
 /// - **TS Signature**: `subtractDuration<A extends DateTime>(self: A, duration: Input): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#subtractDuration
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3673
-pub fn[D : @Effect.ToDuration] date_time_subtract_duration(
-  self_ : @Schema.Unknown,
+pub fn[A, D : @Effect.ToDuration] date_time_subtract_duration(
+  self_ : A,
   duration : D,
-) -> @Schema.Unknown {
+) -> A {
   ffi_date_time_subtract_duration(
     @ffi.js(self_),
     @ffi.js(duration.to_duration()),
@@ -1226,17 +1139,12 @@ pub fn[D : @Effect.ToDuration] date_time_subtract_duration(
 ///|
 /// Subtracts the given `amount` of `unit` from a `DateTime`.
 ///
-/// **Example** (Subtracting date and time parts)
-///
 /// - **Upstream**: `effect/DateTime.subtract`
 /// - **TS Signature**: `subtract<A extends DateTime>(self: A, parts: Partial<PartsForMath>): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#subtract
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3806
-pub fn date_time_subtract(
-  self_ : @Schema.Unknown,
-  parts : DateTimeParts,
-) -> @Schema.Unknown {
-  ffi_date_time_subtract(@ffi.js(self_), @ffi.js(parts)).cast()
+pub fn[A] date_time_subtract(self_ : A, parts : DateTimeParts) -> A {
+  ffi_date_time_subtract(@ffi.js(self_), parts).cast()
 }
 
 ///|
@@ -1247,20 +1155,18 @@ pub fn date_time_subtract(
 /// If the part is `week`, the `weekStartsOn` option can be used to specify the
 /// day of the week that the week starts on. The default is 0 (Sunday).
 ///
-/// **Example** (Rounding down DateTime values)
-///
 /// - **Upstream**: `effect/DateTime.startOf`
 /// - **TS Signature**: `startOf<A extends DateTime>(self: A, part: UnitSingular, options?: { readonly weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | undefined; } | undefined): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#startOf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3870
-pub fn date_time_start_of(
-  self_ : @Schema.Unknown,
+pub fn[A] date_time_start_of(
+  self_ : A,
   part : UnitSingular,
   options? : DateTimeOptions,
-) -> @Schema.Unknown {
+) -> A {
   ffi_date_time_start_of(
     @ffi.js(self_),
-    @ffi.js(part),
+    part,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1276,20 +1182,18 @@ pub fn date_time_start_of(
 /// If the part is `week`, the `weekStartsOn` option can be used to specify the
 /// day of the week that the week starts on. The default is 0 (Sunday).
 ///
-/// **Example** (Rounding up DateTime values)
-///
 /// - **Upstream**: `effect/DateTime.endOf`
 /// - **TS Signature**: `endOf<A extends DateTime>(self: A, part: UnitSingular, options?: { readonly weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | undefined; } | undefined): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#endOf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3951
-pub fn date_time_end_of(
-  self_ : @Schema.Unknown,
+pub fn[A] date_time_end_of(
+  self_ : A,
   part : UnitSingular,
   options? : DateTimeOptions,
-) -> @Schema.Unknown {
+) -> A {
   ffi_date_time_end_of(
     @ffi.js(self_),
-    @ffi.js(part),
+    part,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1305,20 +1209,18 @@ pub fn date_time_end_of(
 /// If the part is `week`, the `weekStartsOn` option can be used to specify the
 /// day of the week that the week starts on. The default is 0 (Sunday).
 ///
-/// **Example** (Rounding DateTime values to nearest units)
-///
 /// - **Upstream**: `effect/DateTime.nearest`
 /// - **TS Signature**: `nearest<A extends DateTime>(self: A, part: UnitSingular, options?: { readonly weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | undefined; } | undefined): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#nearest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L4032
-pub fn date_time_nearest(
-  self_ : @Schema.Unknown,
+pub fn[A] date_time_nearest(
+  self_ : A,
   part : UnitSingular,
   options? : DateTimeOptions,
-) -> @Schema.Unknown {
+) -> A {
   ffi_date_time_nearest(
     @ffi.js(self_),
-    @ffi.js(part),
+    part,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1338,43 +1240,39 @@ pub fn date_time_nearest(
 /// identifiers. When unsupported, formatting falls back to UTC with the
 /// `DateTime` adjusted to the offset.
 ///
-/// **Example** (Formatting DateTime values with Intl options)
-///
 /// - **Upstream**: `effect/DateTime.format`
 /// - **TS Signature**: `format(self: DateTime, options?: (DateTimeFormatOptions & { readonly locale?: string | undefined; }) | undefined): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L4126
-pub fn date_time_format(self_ : DateTime, options? : DateTimeOptions) -> String {
+pub fn DateTime::format(self_ : DateTime, options? : DateTimeOptions) -> String {
   ffi_date_time_format(
-    @ffi.js(self_),
+    self_,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
 /// Formats a `DateTime` with `Intl.DateTimeFormat` using the system local time
 /// zone and locale.
 ///
-/// **Example** (Formatting DateTime values locally)
-///
 /// - **Upstream**: `effect/DateTime.formatLocal`
 /// - **TS Signature**: `formatLocal(self: DateTime, options?: (DateTimeFormatOptions & { readonly locale?: string | undefined; }) | undefined): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#formatLocal
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L4241
-pub fn date_time_format_local(
+pub fn DateTime::format_local(
   self_ : DateTime,
   options? : DateTimeOptions,
 ) -> String {
   ffi_date_time_format_local(
-    @ffi.js(self_),
+    self_,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -1384,23 +1282,21 @@ pub fn date_time_format_local(
 ///
 /// This forces the time zone to be UTC.
 ///
-/// **Example** (Formatting DateTime values in UTC)
-///
 /// - **Upstream**: `effect/DateTime.formatUtc`
 /// - **TS Signature**: `formatUtc(self: DateTime, options?: (DateTimeFormatOptions & { readonly locale?: string | undefined; }) | undefined): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#formatUtc
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L4340
-pub fn date_time_format_utc(
+pub fn DateTime::format_utc(
   self_ : DateTime,
   options? : DateTimeOptions,
 ) -> String {
   ffi_date_time_format_utc(
-    @ffi.js(self_),
+    self_,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -1420,11 +1316,11 @@ pub fn date_time_format_utc(
 /// - **TS Signature**: `formatIntl(self: DateTime, format: DateTimeFormat): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#formatIntl
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L4460
-pub fn date_time_format_intl(
+pub fn DateTime::format_intl(
   self_ : DateTime,
   format : DateTimeFormat,
 ) -> String {
-  ffi_date_time_format_intl(@ffi.js(self_), @ffi.js(format)).cast()
+  ffi_date_time_format_intl(self_, format)
 }
 
 ///|
@@ -1434,8 +1330,6 @@ pub fn date_time_format_intl(
 ///
 /// This layer provides the `CurrentTimeZone` service with the specified time zone.
 ///
-/// **Example** (Providing current time zone layers)
-///
 /// - **Upstream**: `effect/DateTime.layerCurrentZone`
 /// - **TS Signature**: `layerCurrentZone(resource: NoInfer<TimeZone>): Layer<CurrentTimeZone, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#layerCurrentZone
@@ -1443,9 +1337,7 @@ pub fn date_time_format_intl(
 pub fn[E, RIn] date_time_layer_current_zone(
   resource : NoInfer,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(
-    ffi_date_time_layer_current_zone(@ffi.js(resource)),
-  )
+  @Effect.unsafe_layer_from_js(ffi_date_time_layer_current_zone(resource))
 }
 
 ///|
@@ -1455,8 +1347,6 @@ pub fn[E, RIn] date_time_layer_current_zone(
 ///
 /// This layer provides the `CurrentTimeZone` service with a fixed offset time zone.
 ///
-/// **Example** (Providing fixed-offset time zone layers)
-///
 /// - **Upstream**: `effect/DateTime.layerCurrentZoneOffset`
 /// - **TS Signature**: `layerCurrentZoneOffset(offset: number): Layer<CurrentTimeZone, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#layerCurrentZoneOffset
@@ -1464,9 +1354,7 @@ pub fn[E, RIn] date_time_layer_current_zone(
 pub fn[E, RIn] date_time_layer_current_zone_offset(
   offset : Int32,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(
-    ffi_date_time_layer_current_zone_offset(@ffi.js(offset)),
-  )
+  @Effect.unsafe_layer_from_js(ffi_date_time_layer_current_zone_offset(offset))
 }
 
 ///|
@@ -1477,8 +1365,6 @@ pub fn[E, RIn] date_time_layer_current_zone_offset(
 /// This layer provides the `CurrentTimeZone` service with a named time zone.
 /// If the time zone identifier is invalid, the layer will fail.
 ///
-/// **Example** (Providing named time zone layers)
-///
 /// - **Upstream**: `effect/DateTime.layerCurrentZoneNamed`
 /// - **TS Signature**: `layerCurrentZoneNamed(zoneId: string): Layer<CurrentTimeZone, IllegalArgumentError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#layerCurrentZoneNamed
@@ -1486,9 +1372,7 @@ pub fn[E, RIn] date_time_layer_current_zone_offset(
 pub fn[E, RIn] date_time_layer_current_zone_named(
   zone_id : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(
-    ffi_date_time_layer_current_zone_named(@ffi.js(zone_id)),
-  )
+  @Effect.unsafe_layer_from_js(ffi_date_time_layer_current_zone_named(zone_id))
 }
 
 ///|
@@ -1498,8 +1382,6 @@ pub fn[E, RIn] date_time_layer_current_zone_named(
 ///
 /// This layer provides the `CurrentTimeZone` service using the system's
 /// configured local time zone.
-///
-/// **Example** (Providing local time zone layers)
 ///
 /// - **Upstream**: `effect/DateTime.layerCurrentZoneLocal`
 /// - **TS Signature**: `layerCurrentZoneLocal: Layer<CurrentTimeZone, never, never>`

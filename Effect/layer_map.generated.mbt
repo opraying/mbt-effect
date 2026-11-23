@@ -3,8 +3,6 @@
 ///|
 /// Creates a `LayerMap` that dynamically provides resources based on a key.
 ///
-/// **Example** (Creating a layer map)
-///
 /// - **Upstream**: `effect/LayerMap.make`
 /// - **TS Signature**: `make<K, L extends Layer<any, any, any>, PreloadKeys extends Iterable<K> | undefined>(lookup: (key: K) => L, options?: { readonly idleTimeToLive?: IdleTimeToLiveInput<K> | undefined; readonly preloadKeys?: PreloadKeys | undefined; } | undefined): Effect<LayerMap<K, Success<L>, Error<L>>, PreloadKeys extends undefined ? never : Error<L>, Scope | Services<...>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/LayerMap#make
@@ -17,7 +15,7 @@ pub fn[E, R : HasScope] layer_map_make(
   ignore(_cap_scope)
   unsafe_from_js(
     ffi_layer_map_make(
-      @ffi.js(lookup),
+      lookup,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -37,14 +35,12 @@ pub fn[E, R : HasScope] layer_map_make(
 /// and inherited entries are ignored during preloading; explicitly requested
 /// entries may be non-enumerable or inherited.
 ///
-/// **Example** (Creating a layer map from a record)
-///
 /// - **Upstream**: `effect/LayerMap.fromRecord`
 /// - **TS Signature**: `fromRecord<Layers extends Record<PropertyKey, Layer<any, any, any>>, Preload extends boolean>(layers: Layers, options?: { readonly idleTimeToLive?: IdleTimeToLiveInput<keyof Layers> | undefined; readonly preload?: Preload | undefined; } | undefined): Effect<LayerMap<keyof Layers, Success<Layers[keyof Layers]>, Error<Layers[keyof Layers]>>, Preload extends true ? Error<...> : never, Scope | ...>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/LayerMap#fromRecord
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/LayerMap.ts#L270
-pub fn[E, R : HasScope] layer_map_from_record(
-  layers : Layers,
+pub fn[T, E, R : HasScope] layer_map_from_record(
+  layers : T,
   options? : LayerMapOptions,
 ) -> Effect[LayerMap, E, R] {
   let _cap_scope : (R) -> Provided[Scope] = HasScope::scope_cap
@@ -70,12 +66,10 @@ pub fn[E, R : HasScope] layer_map_from_record(
 /// keys from that record. Non-enumerable and inherited entries are ignored
 /// during preloading; explicitly requested entries may be non-enumerable or inherited.
 ///
-/// **Example** (Defining a layer map service)
-///
 /// - **Upstream**: `effect/LayerMap.Service`
 /// - **TS Signature**: `Service<Self>(): <const Id extends string, const Options extends NoExcessProperties<{ readonly lookup: (key: any) => Layer.Layer<any, any, any>; readonly dependencies?: ReadonlyArray<Layer.Layer<any, any, any>> | undefined; readonly idleTimeToLive?: IdleTimeToLiveInput<any> | undefined; readonly preloadKeys?: Iterable<Options extend...`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/LayerMap#Service
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/LayerMap.ts#L424
 pub fn layer_map_service() -> LayerMapServiceOut {
-  ffi_layer_map_service().cast()
+  ffi_layer_map_service()
 }

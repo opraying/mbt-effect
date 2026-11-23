@@ -833,7 +833,7 @@ const totalNativeMembers = moduleReports.reduce((s, r) => s + r.nativeMbt.length
 const totalUnboundMembers = moduleReports.reduce((s, r) => s + r.unbound.length, 0)
 const totalActionable = totalBoundMembers + totalNativeMembers + totalUnboundMembers
 const totalMbtPubFns = [...mbtCountsByPkg.values()].reduce((a, b) => a + b, 0)
-const MIN_BOUND_RATCHET = 3700
+const MIN_BOUND_RATCHET = 3800
 
 const provenanceCounts = {
   "upstream-generated": 0,

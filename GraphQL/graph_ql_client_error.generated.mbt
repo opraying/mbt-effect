@@ -18,5 +18,5 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLClientError#isFatalCloseCode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLClientError.ts#L218
 pub fn client_error_is_fatal_close_code(code : Int32) -> Bool {
-  ffi_client_error_is_fatal_close_code(@ffi.js(code)).cast()
+  ffi_client_error_is_fatal_close_code(code)
 }

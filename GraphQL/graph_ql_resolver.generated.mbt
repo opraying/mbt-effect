@@ -23,10 +23,10 @@ pub fn resolver_find_by_id(
   options? : GraphQLResolverOptions,
 ) -> RequestResolver {
   ffi_resolver_find_by_id(
-    @ffi.js(method_),
+    method_,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }

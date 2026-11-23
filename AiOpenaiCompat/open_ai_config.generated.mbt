@@ -70,17 +70,16 @@ pub fn[E, R : HasOpenAiConfig] open_ai_config() -> @Effect.Effect[
 /// - **TS Signature**: `withClientTransform<A, E, R>(self: Effect<A, E, R>, transform: (client: HttpClient) => HttpClient): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai-compat/OpenAiConfig#withClientTransform
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai-compat/src/OpenAiConfig.ts#L81
-pub fn[E, R] open_ai_config_with_client_transform(
-  self_ : AiOpenaiCompatEffect,
-  transform : OpenAiConfigTransform,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+pub fn[A, E, R] open_ai_config_with_client_transform(
+  self_ : @Effect.Effect[A, E, R],
+  transform : (@Http.HttpClient) -> @Http.HttpClient,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_flat_map(
       @ffi.ffi_promise(fn() {
-        ffi_open_ai_config_with_client_transform_run(
-          @ffi.js(self_),
-          @ffi.js(transform),
-        )
+        ffi_open_ai_config_with_client_transform_run(@ffi.js(self_), fn(_fx) {
+          @ffi.js(transform(_fx.cast()))
+        })
       }),
       fn(eff) { eff },
     ),

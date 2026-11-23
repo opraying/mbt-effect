@@ -42,7 +42,6 @@ pub fn[E, R : HasPgPool] pg_pool() -> @Effect.Effect[PgPool, E, R] {
 }
 
 ///|
-///   /**
 /// Lends a session for the duration of one effect and takes it back on any
 /// exit, without opening a scope for it.
 ///
@@ -57,9 +56,11 @@ pub fn[E, R : HasPgPool] pg_pool() -> @Effect.Effect[PgPool, E, R] {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgPool.ts#L119
 pub fn[E, R] PgPool::use_(
   self : PgPool,
-  f : PgPoolUseF,
+  f : (PgConnection) -> @Effect.Effect[@Schema.Unknown, E, R],
 ) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_pg_pool_use_(@ffi.js(self), @ffi.js(f)))
+  @Effect.unsafe_from_js(
+    ffi_svc_pg_pool_use_(self, fn(_fx) { @ffi.js(f(_fx.cast())) }),
+  )
 }
 
 ///|
@@ -71,9 +72,7 @@ pub fn[E, R] PgPool::invalidate(
   self : PgPool,
   connection : PgConnection,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_pg_pool_invalidate(@ffi.js(self), @ffi.js(connection)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_pg_pool_invalidate(self, connection))
 }
 
 ///|

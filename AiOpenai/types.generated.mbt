@@ -3,16 +3,6 @@
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
-pub type AiOpenaiEffect
-
-///|
-/// - **Extension**: Generated opaque handle for `AiOpenai`.
-#external
-pub type AiOpenaiStream
-
-///|
-/// - **Extension**: Generated opaque handle for `AiOpenai`.
-#external
 pub type DecisionModel
 
 ///|
@@ -128,6 +118,11 @@ pub type OpenAiClientGeneratedBetaCreateResponseOptions
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
+pub type OpenAiClientGeneratedBetaCreateResponseSseElem
+
+///|
+/// - **Extension**: Generated opaque handle for `AiOpenai`.
+#external
 pub type OpenAiClientGeneratedBetaCreateResponseSseOptions
 
 ///|
@@ -233,6 +228,11 @@ pub type OpenAiClientGeneratedCreateAgentSessionOptions
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
+pub type OpenAiClientGeneratedCreateAgentSessionSseElem
+
+///|
+/// - **Extension**: Generated opaque handle for `AiOpenai`.
+#external
 pub type OpenAiClientGeneratedCreateAgentSessionSseOptions
 
 ///|
@@ -259,6 +259,11 @@ pub type OpenAiClientGeneratedCreateBatchOptions
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
 pub type OpenAiClientGeneratedCreateChatCompletionOptions
+
+///|
+/// - **Extension**: Generated opaque handle for `AiOpenai`.
+#external
+pub type OpenAiClientGeneratedCreateChatCompletionSseElem
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
@@ -348,12 +353,22 @@ pub type OpenAiClientGeneratedCreateImageEditOptions
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
+pub type OpenAiClientGeneratedCreateImageEditSseElem
+
+///|
+/// - **Extension**: Generated opaque handle for `AiOpenai`.
+#external
 pub type OpenAiClientGeneratedCreateImageEditSseOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
 pub type OpenAiClientGeneratedCreateImageOptions
+
+///|
+/// - **Extension**: Generated opaque handle for `AiOpenai`.
+#external
+pub type OpenAiClientGeneratedCreateImageSseElem
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
@@ -443,6 +458,11 @@ pub type OpenAiClientGeneratedCreateResponseOptions
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
+pub type OpenAiClientGeneratedCreateResponseSseElem
+
+///|
+/// - **Extension**: Generated opaque handle for `AiOpenai`.
+#external
 pub type OpenAiClientGeneratedCreateResponseSseOptions
 
 ///|
@@ -454,6 +474,11 @@ pub type OpenAiClientGeneratedCreateRoleOptions
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
 pub type OpenAiClientGeneratedCreateRunOptions
+
+///|
+/// - **Extension**: Generated opaque handle for `AiOpenai`.
+#external
+pub type OpenAiClientGeneratedCreateRunSseElem
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
@@ -478,6 +503,11 @@ pub type OpenAiClientGeneratedCreateSpeechOptions
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
+pub type OpenAiClientGeneratedCreateSpeechSseElem
+
+///|
+/// - **Extension**: Generated opaque handle for `AiOpenai`.
+#external
 pub type OpenAiClientGeneratedCreateSpeechSseOptions
 
 ///|
@@ -493,6 +523,11 @@ pub type OpenAiClientGeneratedCreateThreadAndRunOptions
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
+pub type OpenAiClientGeneratedCreateThreadAndRunSseElem
+
+///|
+/// - **Extension**: Generated opaque handle for `AiOpenai`.
+#external
 pub type OpenAiClientGeneratedCreateThreadAndRunSseOptions
 
 ///|
@@ -504,6 +539,11 @@ pub type OpenAiClientGeneratedCreateThreadOptions
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
 pub type OpenAiClientGeneratedCreateTranscriptionOptions
+
+///|
+/// - **Extension**: Generated opaque handle for `AiOpenai`.
+#external
+pub type OpenAiClientGeneratedCreateTranscriptionSseElem
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
@@ -1033,6 +1073,11 @@ pub type OpenAiClientGeneratedListAgentSessionEventsOptions
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
+pub type OpenAiClientGeneratedListAgentSessionEventsSseElem
+
+///|
+/// - **Extension**: Generated opaque handle for `AiOpenai`.
+#external
 pub type OpenAiClientGeneratedListAgentSessionItemsOptions
 
 ///|
@@ -1388,11 +1433,6 @@ pub type OpenAiClientGeneratedModifyVectorStoreOptions
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
-pub type OpenAiClientGeneratedOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `AiOpenai`.
-#external
 pub type OpenAiClientGeneratedOrganizationDecisionsusageOptions
 
 ///|
@@ -1678,6 +1718,11 @@ pub type OpenAiClientGeneratedSubmitToolOuputsToRunOptions
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
+pub type OpenAiClientGeneratedSubmitToolOuputsToRunSseElem
+
+///|
+/// - **Extension**: Generated opaque handle for `AiOpenai`.
+#external
 pub type OpenAiClientGeneratedSubmitToolOuputsToRunSseOptions
 
 ///|
@@ -1898,16 +1943,6 @@ pub type OpenAiClientGeneratedValidateGraderOptions
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
-pub type OpenAiClientOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `AiOpenai`.
-#external
-pub type OpenAiConfigTransform
-
-///|
-/// - **Extension**: Generated opaque handle for `AiOpenai`.
-#external
 pub type OpenAiDecisionModelOptions
 
 ///|
@@ -1924,11 +1959,6 @@ pub type OpenAiEmbeddingModelModel
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
 pub type OpenAiEmbeddingModelOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `AiOpenai`.
-#external
-pub type OpenAiEmbeddingModelOverrides
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
@@ -2039,11 +2069,6 @@ pub type Service
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
 pub type Span
-
-///|
-/// - **Extension**: Generated opaque handle for `AiOpenai`.
-#external
-pub type Tag
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.

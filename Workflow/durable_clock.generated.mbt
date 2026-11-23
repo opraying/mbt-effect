@@ -9,7 +9,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableClock#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableClock.ts#L45
 pub fn durable_clock_make(options : DurableClockOptions) -> DurableClock {
-  ffi_durable_clock_make(@ffi.js(options)).cast()
+  ffi_durable_clock_make(options)
 }
 
 ///|
@@ -72,7 +72,7 @@ pub fn[E, R : HasInMemoryThreshold] in_memory_threshold() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableClock#InMemoryThreshold
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableClock.ts#L80
 pub fn InMemoryThreshold::to_string(self : InMemoryThreshold) -> String {
-  ffi_svc_in_memory_threshold_to_string(@ffi.js(self)).cast()
+  ffi_svc_in_memory_threshold_to_string(self).cast()
 }
 
 ///|
@@ -81,18 +81,18 @@ pub fn InMemoryThreshold::to_string(self : InMemoryThreshold) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableClock#InMemoryThreshold
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableClock.ts#L80
 pub fn InMemoryThreshold::to_json(self : InMemoryThreshold) -> @Schema.Unknown {
-  ffi_svc_in_memory_threshold_to_json(@ffi.js(self)).cast()
+  ffi_svc_in_memory_threshold_to_json(self).cast()
 }
 
 ///|
-/// - **Upstream**: `effect/workflow/DurableClock.InMemoryThreshold.__@NodeInspectSymbol@281474976710704`
-/// - **TS Signature**: `__@NodeInspectSymbol@281474976710704(): unknown`
+/// - **Upstream**: `effect/workflow/DurableClock.InMemoryThreshold.__@NodeInspectSymbol@281474976710706`
+/// - **TS Signature**: `__@NodeInspectSymbol@281474976710706(): unknown`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableClock#InMemoryThreshold
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableClock.ts#L80
-pub fn InMemoryThreshold::node_inspect_symbol_281474976710704(
+pub fn InMemoryThreshold::node_inspect_symbol_281474976710706(
   self : InMemoryThreshold,
 ) -> @Schema.Unknown {
-  ffi_svc_in_memory_threshold_node_inspect_symbol_281474976710704(@ffi.js(self)).cast()
+  ffi_svc_in_memory_threshold_node_inspect_symbol_281474976710706(self).cast()
 }
 
 ///|
@@ -101,5 +101,5 @@ pub fn InMemoryThreshold::node_inspect_symbol_281474976710704(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableClock#InMemoryThreshold
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableClock.ts#L80
 pub fn InMemoryThreshold::pipe(self : InMemoryThreshold) -> @Schema.Unknown {
-  ffi_svc_in_memory_threshold_pipe(@ffi.js(self)).cast()
+  ffi_svc_in_memory_threshold_pipe(self).cast()
 }

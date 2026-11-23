@@ -6,26 +6,22 @@
 /// requirements and error type of every client method the middleware is
 /// attached to.
 ///
-/// **Example** (An auth middleware that needs the current user)
-///
 /// - **Upstream**: `effect/graphql/GraphQLMiddleware.Service`
 /// - **TS Signature**: `Service<Self, Config extends { readonly requires?: any; readonly error?: any; }>(): <const Key extends string>(key: Key) => ServiceClass<Self, Key, Config extends { readonly error: infer E; } ? E : never, Config extends { readonly requires: infer R; } ? R : never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLMiddleware#Service
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLMiddleware.ts#L187
 pub fn middleware_service() -> GraphQLMiddlewareServiceOut {
-  ffi_middleware_service().cast()
+  ffi_middleware_service()
 }
 
 ///|
 /// Builds an {@link Implementation} that transforms requests for queries,
 /// mutations and subscriptions. Use it to set headers, auth or extensions.
 ///
-/// **Example** (Adding a header to every request)
-///
 /// - **Upstream**: `effect/graphql/GraphQLMiddleware.mapRequest`
 /// - **TS Signature**: `mapRequest<E, R>(f: (request: GraphQLRequest, operation: Any) => Effect<GraphQLRequest, E, R>): Implementation<E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLMiddleware#mapRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLMiddleware.ts#L248
 pub fn middleware_map_request(f : GraphQLMiddlewareF) -> Implementation {
-  ffi_middleware_map_request(@ffi.js(f)).cast()
+  ffi_middleware_map_request(f)
 }

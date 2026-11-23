@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#isHttpClientRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L48
 pub fn client_request_is_http_client_request(u : @Schema.Unknown) -> Bool {
-  ffi_client_request_is_http_client_request(@ffi.js(u)).cast()
+  ffi_client_request_is_http_client_request(@ffi.js(u))
 }
 
 ///|
@@ -27,16 +27,16 @@ pub fn[D : @Effect.ToDuration] client_request_make_with(
   body : HttpBody,
 ) -> HttpClientRequest {
   ffi_client_request_make_with(
-    @ffi.js(method_),
-    @ffi.js(url),
+    method_,
+    url,
     @ffi.js(url_params.to_duration()),
     match hash {
       Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
       None => @ffi.ffi_option_none()
     },
-    @ffi.js(headers),
-    @ffi.js(body),
-  ).cast()
+    headers,
+    body,
+  )
 }
 
 ///|
@@ -46,10 +46,8 @@ pub fn[D : @Effect.ToDuration] client_request_make_with(
 /// - **TS Signature**: `make<M extends HttpMethod>(method: M): (url: string | URL, options?: NoUrl | undefined) => HttpClientRequest`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L173
-pub fn client_request_make(
-  method_ : @Schema.Unknown,
-) -> HttpClientRequestMakeOut {
-  ffi_client_request_make(@ffi.js(method_)).cast()
+pub fn[M] client_request_make(method_ : M) -> HttpClientRequestMakeOut {
+  ffi_client_request_make(@ffi.js(method_))
 }
 
 ///|
@@ -61,15 +59,37 @@ pub fn client_request_make(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L202
 pub fn client_request_query(
   url : HttpClientRequestUrl,
-  options? : NoUrl,
+  url_params? : @Effect.Duration,
+  hash? : String,
+  headers? : @Effect.Duration,
+  accept? : String,
+  accept_json? : Bool,
 ) -> HttpClientRequest {
   ffi_client_request_query(
-    @ffi.js(url),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    url,
+    ffi_opts_http_client_request_options(
+      match url_params {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match hash {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match accept {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match accept_json {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -81,15 +101,37 @@ pub fn client_request_query(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L272
 pub fn client_request_trace(
   url : HttpClientRequestUrl,
-  options? : NoUrl,
+  url_params? : @Effect.Duration,
+  hash? : String,
+  headers? : @Effect.Duration,
+  accept? : String,
+  accept_json? : Bool,
 ) -> HttpClientRequest {
   ffi_client_request_trace(
-    @ffi.js(url),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    url,
+    ffi_opts_http_client_request_options_2(
+      match url_params {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match hash {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match accept {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match accept_json {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -99,11 +141,11 @@ pub fn client_request_trace(
 /// - **TS Signature**: `modify(self: HttpClientRequest, options: Options): HttpClientRequest`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#modify
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L281
-pub fn client_request_modify(
+pub fn HttpClientRequest::modify(
   self_ : HttpClientRequest,
   options : Options,
 ) -> HttpClientRequest {
-  ffi_client_request_modify(@ffi.js(self_), @ffi.js(options)).cast()
+  ffi_http_client_request_modify(self_, options)
 }
 
 ///|
@@ -113,11 +155,11 @@ pub fn client_request_modify(
 /// - **TS Signature**: `setMethod(self: HttpClientRequest, method: HttpMethod): HttpClientRequest`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#setMethod
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L336
-pub fn client_request_set_method(
+pub fn HttpClientRequest::set_method(
   self_ : HttpClientRequest,
   method_ : HttpMethod,
 ) -> HttpClientRequest {
-  ffi_client_request_set_method(@ffi.js(self_), @ffi.js(method_)).cast()
+  ffi_http_client_request_set_method(self_, method_)
 }
 
 ///|
@@ -127,11 +169,13 @@ pub fn client_request_set_method(
 /// - **TS Signature**: `updateHeaders(self: HttpClientRequest, f: (headers: Headers) => Headers): HttpClientRequest`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#updateHeaders
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L434
-pub fn client_request_update_headers(
+pub fn HttpClientRequest::update_headers(
   self_ : HttpClientRequest,
-  f : HttpClientRequestF,
+  f : (Headers) -> Headers,
 ) -> HttpClientRequest {
-  ffi_client_request_update_headers(@ffi.js(self_), @ffi.js(f)).cast()
+  ffi_http_client_request_update_headers(self_, fn(_fx) {
+    @ffi.js(f(_fx.cast()))
+  })
 }
 
 ///|
@@ -141,11 +185,11 @@ pub fn client_request_update_headers(
 /// - **TS Signature**: `removeHeader(self: HttpClientRequest, key: string): HttpClientRequest`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#removeHeader
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L468
-pub fn client_request_remove_header(
+pub fn HttpClientRequest::remove_header(
   self_ : HttpClientRequest,
   key : String,
 ) -> HttpClientRequest {
-  ffi_client_request_remove_header(@ffi.js(self_), @ffi.js(key)).cast()
+  ffi_http_client_request_remove_header(self_, key)
 }
 
 ///|
@@ -155,11 +199,11 @@ pub fn client_request_remove_header(
 /// - **TS Signature**: `accept(self: HttpClientRequest, mediaType: string): HttpClientRequest`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#accept
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L572
-pub fn client_request_accept(
+pub fn HttpClientRequest::accept(
   self_ : HttpClientRequest,
   media_type : String,
 ) -> HttpClientRequest {
-  ffi_client_request_accept(@ffi.js(self_), @ffi.js(media_type)).cast()
+  ffi_http_client_request_accept(self_, media_type)
 }
 
 ///|
@@ -180,11 +224,11 @@ pub fn client_request_accept(
 /// - **TS Signature**: `upgrade(self: HttpClientRequest, protocol: string): HttpClientRequest`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#upgrade
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L639
-pub fn client_request_upgrade(
+pub fn HttpClientRequest::upgrade(
   self_ : HttpClientRequest,
   protocol : String,
 ) -> HttpClientRequest {
-  ffi_client_request_upgrade(@ffi.js(self_), @ffi.js(protocol)).cast()
+  ffi_http_client_request_upgrade(self_, protocol)
 }
 
 ///|
@@ -194,11 +238,11 @@ pub fn client_request_upgrade(
 /// - **TS Signature**: `setUrl(self: HttpClientRequest, url: string | URL): HttpClientRequest`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#setUrl
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L737
-pub fn client_request_set_url(
+pub fn HttpClientRequest::set_url(
   self_ : HttpClientRequest,
   url : HttpClientRequestUrl,
 ) -> HttpClientRequest {
-  ffi_client_request_set_url(@ffi.js(self_), @ffi.js(url)).cast()
+  ffi_http_client_request_set_url(self_, url)
 }
 
 ///|
@@ -208,11 +252,11 @@ pub fn client_request_set_url(
 /// - **TS Signature**: `updateUrl(self: HttpClientRequest, f: (url: string) => string): HttpClientRequest`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#updateUrl
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L871
-pub fn client_request_update_url(
+pub fn HttpClientRequest::update_url(
   self_ : HttpClientRequest,
-  f : HttpClientRequestF,
+  f : (String) -> String,
 ) -> HttpClientRequest {
-  ffi_client_request_update_url(@ffi.js(self_), @ffi.js(f)).cast()
+  ffi_http_client_request_update_url(self_, fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
 
 ///|
@@ -226,16 +270,12 @@ pub fn client_request_update_url(
 /// - **TS Signature**: `appendUrlParam(self: HttpClientRequest, key: string, value: string | Redacted<string>): HttpClientRequest`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#appendUrlParam
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L989
-pub fn client_request_append_url_param(
+pub fn HttpClientRequest::append_url_param(
   self_ : HttpClientRequest,
   key : String,
   value : RedactedSecret,
 ) -> HttpClientRequest {
-  ffi_client_request_append_url_param(
-    @ffi.js(self_),
-    @ffi.js(key),
-    @ffi.js(value),
-  ).cast()
+  ffi_http_client_request_append_url_param(self_, key, value)
 }
 
 ///|
@@ -245,14 +285,11 @@ pub fn client_request_append_url_param(
 /// - **TS Signature**: `appendUrlParams(self: HttpClientRequest, input: Input): HttpClientRequest`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#appendUrlParams
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1031
-pub fn[D : @Effect.ToDuration] client_request_append_url_params(
+pub fn[D : @Effect.ToDuration] HttpClientRequest::append_url_params(
   self_ : HttpClientRequest,
   input : D,
 ) -> HttpClientRequest {
-  ffi_client_request_append_url_params(
-    @ffi.js(self_),
-    @ffi.js(input.to_duration()),
-  ).cast()
+  ffi_http_client_request_append_url_params(self_, @ffi.js(input.to_duration()))
 }
 
 ///|
@@ -262,11 +299,11 @@ pub fn[D : @Effect.ToDuration] client_request_append_url_params(
 /// - **TS Signature**: `setHash(self: HttpClientRequest, hash: string): HttpClientRequest`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#setHash
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1065
-pub fn client_request_set_hash(
+pub fn HttpClientRequest::set_hash(
   self_ : HttpClientRequest,
   hash : String,
 ) -> HttpClientRequest {
-  ffi_client_request_set_hash(@ffi.js(self_), @ffi.js(hash)).cast()
+  ffi_http_client_request_set_hash(self_, hash)
 }
 
 ///|
@@ -276,10 +313,10 @@ pub fn client_request_set_hash(
 /// - **TS Signature**: `removeHash(self: HttpClientRequest): HttpClientRequest`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#removeHash
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1099
-pub fn client_request_remove_hash(
+pub fn HttpClientRequest::remove_hash(
   self_ : HttpClientRequest,
 ) -> HttpClientRequest {
-  ffi_client_request_remove_hash(@ffi.js(self_)).cast()
+  ffi_http_client_request_remove_hash(self_)
 }
 
 ///|
@@ -289,11 +326,11 @@ pub fn client_request_remove_hash(
 /// - **TS Signature**: `setBody(self: HttpClientRequest, body: HttpBody): HttpClientRequest`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#setBody
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1116
-pub fn client_request_set_body(
+pub fn HttpClientRequest::set_body(
   self_ : HttpClientRequest,
   body : HttpBody,
 ) -> HttpClientRequest {
-  ffi_client_request_set_body(@ffi.js(self_), @ffi.js(body)).cast()
+  ffi_http_client_request_set_body(self_, body)
 }
 
 ///|
@@ -314,19 +351,21 @@ pub fn client_request_set_body(
 /// - **TS Signature**: `compressBody(self: HttpClientRequest, algorithm: CompressionAlgorithm, options?: CompressionOptions | undefined): Effect<HttpClientRequest, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#compressBody
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1199
-pub fn[E, R] client_request_compress_body(
+pub fn[E, R] HttpClientRequest::compress_body(
   self_ : HttpClientRequest,
   algorithm : CompressionAlgorithm,
-  options? : CompressionOptions,
+  min_size? : Int32,
 ) -> @Effect.Effect[HttpClientRequest, E, R] {
   @Effect.unsafe_from_js(
-    ffi_client_request_compress_body(
-      @ffi.js(self_),
-      @ffi.js(algorithm),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+    ffi_http_client_request_compress_body(
+      self_,
+      algorithm,
+      ffi_opts_http_client_request_options_3(
+        match min_size {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -338,12 +377,12 @@ pub fn[E, R] client_request_compress_body(
 /// - **TS Signature**: `bodyJson(self: HttpClientRequest, body: unknown): Effect<HttpClientRequest, HttpBodyError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#bodyJson
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1360
-pub fn[E, R] client_request_body_json(
+pub fn[E, R] HttpClientRequest::body_json(
   self_ : HttpClientRequest,
   body : @Schema.Unknown,
 ) -> @Effect.Effect[HttpClientRequest, E, R] {
   @Effect.unsafe_from_js(
-    ffi_client_request_body_json(@ffi.js(self_), @ffi.js(body)),
+    ffi_http_client_request_body_json(self_, @ffi.js(body)),
   )
 }
 
@@ -363,11 +402,11 @@ pub fn[E, R] client_request_body_json(
 /// - **TS Signature**: `bodyJsonUnsafe(self: HttpClientRequest, body: unknown): HttpClientRequest`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#bodyJsonUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1399
-pub fn client_request_body_json_unsafe(
+pub fn HttpClientRequest::body_json_unsafe(
   self_ : HttpClientRequest,
   body : @Schema.Unknown,
 ) -> HttpClientRequest {
-  ffi_client_request_body_json_unsafe(@ffi.js(self_), @ffi.js(body)).cast()
+  ffi_http_client_request_body_json_unsafe(self_, @ffi.js(body))
 }
 
 ///|
@@ -377,14 +416,11 @@ pub fn client_request_body_json_unsafe(
 /// - **TS Signature**: `bodyUrlParams(self: HttpClientRequest, input: Input): HttpClientRequest`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#bodyUrlParams
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1475
-pub fn[D : @Effect.ToDuration] client_request_body_url_params(
+pub fn[D : @Effect.ToDuration] HttpClientRequest::body_url_params(
   self_ : HttpClientRequest,
   input : D,
 ) -> HttpClientRequest {
-  ffi_client_request_body_url_params(
-    @ffi.js(self_),
-    @ffi.js(input.to_duration()),
-  ).cast()
+  ffi_http_client_request_body_url_params(self_, @ffi.js(input.to_duration()))
 }
 
 ///|
@@ -394,11 +430,11 @@ pub fn[D : @Effect.ToDuration] client_request_body_url_params(
 /// - **TS Signature**: `bodyFormData(self: HttpClientRequest, body: FormData): HttpClientRequest`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#bodyFormData
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1505
-pub fn client_request_body_form_data(
+pub fn HttpClientRequest::body_form_data(
   self_ : HttpClientRequest,
   body : FormData,
 ) -> HttpClientRequest {
-  ffi_client_request_body_form_data(@ffi.js(self_), @ffi.js(body)).cast()
+  ffi_http_client_request_body_form_data(self_, body)
 }
 
 ///|
@@ -408,11 +444,11 @@ pub fn client_request_body_form_data(
 /// - **TS Signature**: `bodyFormDataRecord(self: HttpClientRequest, entries: FormDataInput): HttpClientRequest`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#bodyFormDataRecord
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1531
-pub fn client_request_body_form_data_record(
+pub fn HttpClientRequest::body_form_data_record(
   self_ : HttpClientRequest,
   entries : FormDataInput,
 ) -> HttpClientRequest {
-  ffi_client_request_body_form_data_record(@ffi.js(self_), @ffi.js(entries)).cast()
+  ffi_http_client_request_body_form_data_record(self_, entries)
 }
 
 ///|
@@ -422,19 +458,26 @@ pub fn client_request_body_form_data_record(
 /// - **TS Signature**: `bodyStream(self: HttpClientRequest, body: Stream<Uint8Array<ArrayBufferLike>, unknown, never>, options?: { readonly contentType?: string | undefined; readonly contentLength?: number | undefined; } | undefined): HttpClientRequest`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#bodyStream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1561
-pub fn client_request_body_stream(
+pub fn HttpClientRequest::body_stream(
   self_ : HttpClientRequest,
-  body : HttpStream,
-  options? : HttpClientRequestOptions,
+  body : @Stream.Stream[Bytes, @Schema.Unknown, @Effect.NoEnv],
+  content_type? : String,
+  content_length? : Int32,
 ) -> HttpClientRequest {
-  ffi_client_request_body_stream(
-    @ffi.js(self_),
+  ffi_http_client_request_body_stream(
+    self_,
     @ffi.js(body),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_http_client_request_options_4(
+      match content_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_length {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -451,21 +494,38 @@ pub fn client_request_body_stream(
 /// - **TS Signature**: `bodyFile(self: HttpClientRequest, path: string, options?: { readonly bytesToRead?: Input | undefined; readonly chunkSize?: number | undefined; readonly offset?: Input | undefined; readonly contentType?: string | undefined; } | undefined): Effect<HttpClientRequest, PlatformError, FileSystem>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#bodyFile
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1612
-pub fn[E, R : @FileSystem.HasFileSystem] client_request_body_file(
+pub fn[E, R : @FileSystem.HasFileSystem] HttpClientRequest::body_file(
   self_ : HttpClientRequest,
   path : String,
-  options? : HttpClientRequestOptions,
+  bytes_to_read? : @Effect.Duration,
+  chunk_size? : Int32,
+  offset? : @Effect.Duration,
+  content_type? : String,
 ) -> @Effect.Effect[HttpClientRequest, E, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   @Effect.unsafe_from_js(
-    ffi_client_request_body_file(
-      @ffi.js(self_),
-      @ffi.js(path),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+    ffi_http_client_request_body_file(
+      self_,
+      path,
+      ffi_opts_http_client_request_options_5(
+        match bytes_to_read {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match chunk_size {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match offset {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match content_type {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -477,8 +537,8 @@ pub fn[E, R : @FileSystem.HasFileSystem] client_request_body_file(
 /// - **TS Signature**: `toUrl(self: HttpClientRequest): Option<URL>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#toUrl
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1685
-pub fn client_request_to_url(self_ : HttpClientRequest) -> String? {
-  let _jo0 = ffi_client_request_to_url(@ffi.js(self_))
+pub fn HttpClientRequest::to_url(self_ : HttpClientRequest) -> String? {
+  let _jo0 = ffi_http_client_request_to_url(self_)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -494,7 +554,7 @@ pub fn client_request_to_url(self_ : HttpClientRequest) -> String? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#fromWeb
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1700
 pub fn client_request_from_web(request : Request) -> HttpClientRequest {
-  ffi_client_request_from_web(@ffi.js(request)).cast()
+  ffi_client_request_from_web(request)
 }
 
 ///|
@@ -504,12 +564,12 @@ pub fn client_request_from_web(request : Request) -> HttpClientRequest {
 /// - **TS Signature**: `toWebResult(self: HttpClientRequest, options?: { readonly signal?: AbortSignal | undefined; readonly context?: Context<never> | undefined; } | undefined): Result<Request, UrlError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#toWebResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1726
-pub fn client_request_to_web_result(
+pub fn HttpClientRequest::to_web_result(
   self_ : HttpClientRequest,
   options? : HttpClientRequestOptions,
 ) -> Result[Request, UrlError] {
-  let _jr0 = ffi_client_request_to_web_result(
-    @ffi.js(self_),
+  let _jr0 = ffi_http_client_request_to_web_result(
+    self_,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -529,13 +589,13 @@ pub fn client_request_to_web_result(
 /// - **TS Signature**: `toWeb(self: HttpClientRequest, options?: { readonly signal?: AbortSignal | undefined; } | undefined): Effect<Request, UrlError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#toWeb
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1784
-pub fn[E, R] client_request_to_web(
+pub fn[E, R] HttpClientRequest::to_web(
   self_ : HttpClientRequest,
   options? : HttpClientRequestOptions,
 ) -> @Effect.Effect[Request, E, R] {
   @Effect.unsafe_from_js(
-    ffi_client_request_to_web(
-      @ffi.js(self_),
+    ffi_http_client_request_to_web(
+      self_,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()

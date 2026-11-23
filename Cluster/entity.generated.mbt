@@ -12,7 +12,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Entity#isEntity
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Entity.ts#L277
 pub fn entity_is_entity(u : @Schema.Unknown) -> Bool {
-  ffi_entity_is_entity(@ffi.js(u)).cast()
+  ffi_entity_is_entity(@ffi.js(u))
 }
 
 ///|
@@ -33,8 +33,8 @@ pub fn entity_is_entity(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `make<Type extends string, Rpcs extends readonly Any[]>(type: Type, protocol: Rpcs): Entity<Type, Rpcs[number]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Entity#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Entity.ts#L516
-pub fn entity_make(type_ : Type, protocol : Rpcs) -> Entity {
-  ffi_entity_make(@ffi.js(type_), @ffi.js(protocol)).cast()
+pub fn[T, U] entity_make(type_ : T, protocol : U) -> Entity {
+  ffi_entity_make(@ffi.js(type_), @ffi.js(protocol))
 }
 
 ///|
@@ -97,7 +97,7 @@ pub fn[E, R : HasCurrentAddress] current_address() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Entity#CurrentAddress
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Entity.ts#L540
 pub fn CurrentAddress::to_string(self : CurrentAddress) -> String {
-  ffi_svc_current_address_to_string(@ffi.js(self)).cast()
+  ffi_svc_current_address_to_string(self).cast()
 }
 
 ///|
@@ -160,22 +160,20 @@ pub fn[E, R : HasCurrentRunnerAddress] current_runner_address() -> @Effect.Effec
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Entity#CurrentRunnerAddress
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Entity.ts#L557
 pub fn CurrentRunnerAddress::to_string(self : CurrentRunnerAddress) -> String {
-  ffi_svc_current_runner_address_to_string(@ffi.js(self)).cast()
+  ffi_svc_current_runner_address_to_string(self).cast()
 }
 
 ///|
 /// Formats the runner address for Node.js inspection.
 ///
-/// - **Upstream**: `effect/cluster/Entity.CurrentRunnerAddress.__@NodeInspectSymbol@281474976710704`
-/// - **TS Signature**: `__@NodeInspectSymbol@281474976710704(): string`
+/// - **Upstream**: `effect/cluster/Entity.CurrentRunnerAddress.__@NodeInspectSymbol@281474976710706`
+/// - **TS Signature**: `__@NodeInspectSymbol@281474976710706(): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Entity#CurrentRunnerAddress
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Entity.ts#L557
-pub fn CurrentRunnerAddress::node_inspect_symbol_281474976710704(
+pub fn CurrentRunnerAddress::node_inspect_symbol_281474976710706(
   self : CurrentRunnerAddress,
 ) -> String {
-  ffi_svc_current_runner_address_node_inspect_symbol_281474976710704(
-    @ffi.js(self),
-  ).cast()
+  ffi_svc_current_runner_address_node_inspect_symbol_281474976710706(self).cast()
 }
 
 ///|
@@ -195,7 +193,7 @@ pub fn[E, R : HasSharding] entity_keep_alive(
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_sharding : (R) -> @Effect.Provided[Sharding] = HasSharding::sharding_cap
   ignore(_cap_sharding)
-  @Effect.unsafe_from_js(ffi_entity_keep_alive(@ffi.js(enabled)))
+  @Effect.unsafe_from_js(ffi_entity_keep_alive(enabled))
 }
 
 ///|
@@ -258,7 +256,7 @@ pub fn[E, R : HasKeepAliveLatch] keep_alive_latch() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Entity#KeepAliveLatch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Entity.ts#L865
 pub fn KeepAliveLatch::open_unsafe(self : KeepAliveLatch) -> Bool {
-  ffi_svc_keep_alive_latch_open_unsafe(@ffi.js(self)).cast()
+  ffi_svc_keep_alive_latch_open_unsafe(self).cast()
 }
 
 ///|
@@ -269,7 +267,7 @@ pub fn KeepAliveLatch::open_unsafe(self : KeepAliveLatch) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Entity#KeepAliveLatch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Entity.ts#L865
 pub fn KeepAliveLatch::close_unsafe(self : KeepAliveLatch) -> Bool {
-  ffi_svc_keep_alive_latch_close_unsafe(@ffi.js(self)).cast()
+  ffi_svc_keep_alive_latch_close_unsafe(self).cast()
 }
 
 ///|
@@ -279,12 +277,12 @@ pub fn KeepAliveLatch::close_unsafe(self : KeepAliveLatch) -> Bool {
 /// - **TS Signature**: `whenOpen<A, E, R>(self: Effect<A, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Entity#KeepAliveLatch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Entity.ts#L865
-pub fn[E, R] KeepAliveLatch::when_open(
+pub fn[A, E, R] KeepAliveLatch::when_open(
   self : KeepAliveLatch,
-  self_ : ClusterEffect,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+  self_ : @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_keep_alive_latch_when_open(@ffi.js(self), @ffi.js(self_)),
+    ffi_svc_keep_alive_latch_when_open(self, @ffi.js(self_)),
   )
 }
 
@@ -296,7 +294,7 @@ pub fn[E, R] KeepAliveLatch::when_open(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Entity#KeepAliveLatch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Entity.ts#L865
 pub fn KeepAliveLatch::is_open(self : KeepAliveLatch) -> Bool {
-  ffi_svc_keep_alive_latch_is_open(@ffi.js(self)).cast()
+  ffi_svc_keep_alive_latch_is_open(self).cast()
 }
 
 ///|

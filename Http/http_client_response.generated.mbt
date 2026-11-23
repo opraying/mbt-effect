@@ -18,8 +18,8 @@
 /// - **TS Signature**: `toWeb(self: HttpClientResponse): Option<Response>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientResponse#toWeb
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientResponse.ts#L151
-pub fn client_response_to_web(self_ : HttpClientResponse) -> Response? {
-  let _jo0 = ffi_client_response_to_web(@ffi.js(self_))
+pub fn HttpClientResponse::to_web(self_ : HttpClientResponse) -> Response? {
+  let _jo0 = ffi_http_client_response_to_web(self_)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -39,12 +39,12 @@ pub fn client_response_schema_json(
   options? : HttpClientResponseOptions,
 ) -> HttpClientResponseSchemaJsonOut {
   ffi_client_response_schema_json(
-    @ffi.js(schema),
+    schema,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -56,15 +56,22 @@ pub fn client_response_schema_json(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientResponse.ts#L193
 pub fn client_response_schema_no_body(
   schema : Codec,
-  options? : ParseOptions,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> HttpClientResponseSchemaNoBodyOut {
   ffi_client_response_schema_no_body(
-    @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    schema,
+    ffi_opts_http_client_response_options(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -74,11 +81,11 @@ pub fn client_response_schema_no_body(
 /// - **TS Signature**: `matchStatus<Cases extends { readonly [status: number]: (_: HttpClientResponse) => any; readonly "2xx"?: ((_: HttpClientResponse) => any) | undefined; readonly "3xx"?: ((_: HttpClientResponse) => any) | undefined; readonly "4xx"?: ... | undefined; readonly "5xx"?: ... | undefined; readonly orElse: ...; }>(self: HttpClientResponse, cases: Cases): Cases[keyof Cases] extends (_: any) => infer R ? Unify<R> : never`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientResponse#matchStatus
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientResponse.ts#L231
-pub fn client_response_match_status(
+pub fn[T] HttpClientResponse::match_status(
   self_ : HttpClientResponse,
-  cases : Cases,
+  cases : T,
 ) -> HttpClientResponseMatchStatusOut {
-  ffi_client_response_match_status(@ffi.js(self_), @ffi.js(cases)).cast()
+  ffi_http_client_response_match_status(self_, @ffi.js(cases))
 }
 
 ///|
@@ -88,12 +95,12 @@ pub fn client_response_match_status(
 /// - **TS Signature**: `filterStatus(self: HttpClientResponse, f: (status: number) => boolean): Effect<HttpClientResponse, HttpClientError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientResponse#filterStatus
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientResponse.ts#L298
-pub fn[E, R] client_response_filter_status(
+pub fn[E, R] HttpClientResponse::filter_status(
   self_ : HttpClientResponse,
-  f : HttpClientResponseF,
+  f : (Int32) -> Bool,
 ) -> @Effect.Effect[HttpClientResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_client_response_filter_status(@ffi.js(self_), @ffi.js(f)),
+    ffi_http_client_response_filter_status(self_, fn(_fx) { f(_fx.cast()) }),
   )
 }
 
@@ -106,15 +113,22 @@ pub fn[E, R] client_response_filter_status(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientResponse.ts
 pub fn client_response_schema_body_url_params(
   schema : ConstraintCodec,
-  options? : ParseOptions,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> HttpClientResponseSchemaBodyUrlParamsOut {
   ffi_client_response_schema_body_url_params(
-    @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    schema,
+    ffi_opts_http_client_response_options_2(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -126,13 +140,20 @@ pub fn client_response_schema_body_url_params(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientResponse.ts
 pub fn client_response_schema_headers(
   schema : ConstraintCodec,
-  options? : ParseOptions,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> HttpClientResponseSchemaHeadersOut {
   ffi_client_response_schema_headers(
-    @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    schema,
+    ffi_opts_http_client_response_options_3(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }

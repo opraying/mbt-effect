@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#declareConstructor
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L456
 pub fn declare_constructor() -> SchemaDeclareConstructorOut {
-  ffi_declare_constructor().cast()
+  ffi_declare_constructor()
 }
 
 ///|
@@ -21,14 +21,12 @@ pub fn declare_constructor() -> SchemaDeclareConstructorOut {
 /// parameters. `revealBottom` is useful when writing generic utilities that need
 /// to inspect or propagate the complete set of type parameters.
 ///
-/// **Example** (Inspecting all type parameters of a schema)
-///
 /// - **Upstream**: `effect/Schema.revealBottom`
 /// - **TS Signature**: `revealBottom<S extends Top>(bottom: S): Bottom<S["Type"], S["Encoded"], S["DecodingServices"], S["EncodingServices"], S["ast"], S["Rebuild"], S["~type.make.in"], S["Iso"], S["~type.parameters"], ... 5 more ..., S["~encoded.optionality"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#revealBottom
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L634
-pub fn reveal_bottom(bottom : Unknown) -> Bottom {
-  ffi_reveal_bottom(@ffi.js(bottom)).cast()
+pub fn[S] reveal_bottom(bottom : S) -> Bottom {
+  ffi_reveal_bottom(@ffi.js(bottom))
 }
 
 ///|
@@ -41,14 +39,12 @@ pub fn reveal_bottom(bottom : Unknown) -> Bottom {
 /// Schema converters, error formatters, and other tooling. Common keys include
 /// `title`, `description`, `examples`, `message`, and `identifier`.
 ///
-/// **Example** (Adding a title and description)
-///
 /// - **Upstream**: `effect/Schema.annotate`
 /// - **TS Signature**: `annotate<S extends Top>(annotations: Bottom<S["Type"], S["~type.parameters"]>): (self: S) => S["Rebuild"]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#annotate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L685
 pub fn annotate(annotations : Bottom) -> SchemaAnnotateOut {
-  ffi_annotate(@ffi.js(annotations)).cast()
+  ffi_annotate(annotations)
 }
 
 ///|
@@ -61,14 +57,12 @@ pub fn annotate(annotations : Bottom) -> SchemaAnnotateOut {
 /// Internally the schema is flipped so that `Encoded` becomes `Type`,
 /// annotated, and then flipped back.
 ///
-/// **Example** (Adding a title to the encoded representation)
-///
 /// - **Upstream**: `effect/Schema.annotateEncoded`
 /// - **TS Signature**: `annotateEncoded<S extends Top>(annotations: Bottom<S["Encoded"], readonly []>): (self: S) => S["Rebuild"]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#annotateEncoded
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L718
 pub fn annotate_encoded(annotations : Bottom) -> SchemaAnnotateEncodedOut {
-  ffi_annotate_encoded(@ffi.js(annotations)).cast()
+  ffi_annotate_encoded(annotations)
 }
 
 ///|
@@ -83,14 +77,12 @@ pub fn annotate_encoded(annotations : Bottom) -> SchemaAnnotateEncodedOut {
 /// as well as standard documentation fields such as `title`, `description`,
 /// and `examples`.
 ///
-/// **Example** (Customizing the missing-key message for a required field)
-///
 /// - **Upstream**: `effect/Schema.annotateKey`
 /// - **TS Signature**: `annotateKey<S extends Top>(annotations: Key<S["Type"]>): (self: S) => S["Rebuild"]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#annotateKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L753
 pub fn annotate_key(annotations : Key) -> SchemaAnnotateKeyOut {
-  ffi_annotate_key(@ffi.js(annotations)).cast()
+  ffi_annotate_key(annotations)
 }
 
 ///|
@@ -103,14 +95,12 @@ pub fn annotate_key(annotations : Key) -> SchemaAnnotateKeyOut {
 /// encoded type and service requirements are erased. Passing the value through
 /// `revealCodec` recovers those parameters without any runtime cost.
 ///
-/// **Example** (Recovering encoded type from a schema variable)
-///
 /// - **Upstream**: `effect/Schema.revealCodec`
 /// - **TS Signature**: `revealCodec<T, E, RD, RE>(codec: Codec<T, E, RD, RE>): Codec<T, E, RD, RE>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#revealCodec
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1161
 pub fn reveal_codec(codec : Codec) -> Codec {
-  ffi_reveal_codec(@ffi.js(codec)).cast()
+  ffi_reveal_codec(codec)
 }
 
 ///|
@@ -120,14 +110,12 @@ pub fn reveal_codec(codec : Codec) -> Codec {
 ///
 /// Use when you need to narrow an unknown value to `SchemaError`.
 ///
-/// **Example** (Narrowing Schema errors)
-///
 /// - **Upstream**: `effect/Schema.isSchemaError`
 /// - **TS Signature**: `isSchemaError(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isSchemaError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1270
 pub fn is_schema_error(u : Unknown) -> Bool {
-  ffi_is_schema_error(@ffi.js(u)).cast()
+  ffi_is_schema_error(u)
 }
 
 ///|
@@ -141,14 +129,12 @@ pub fn is_schema_error(u : Unknown) -> Bool {
 /// includes any asynchronous components (e.g., asynchronous message resolutions
 /// or checks), then validation will necessarily return a `Promise` instead.
 ///
-/// **Example** (Creating a standard schema from a regular schema)
-///
 /// - **Upstream**: `effect/Schema.toStandardSchemaV1`
 /// - **TS Signature**: `toStandardSchemaV1<S extends ConstraintDecoder<unknown, never>>(self: S, options?: { readonly leafHook?: LeafHook | undefined; readonly checkHook?: CheckHook | undefined; readonly parseOptions?: ParseOptions | undefined; } | undefined): StandardSchemaV1<S["Encoded"], S["Type"]> & S`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#toStandardSchemaV1
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1398
-pub fn to_standard_schema_v1(
-  self_ : Unknown,
+pub fn[S] to_standard_schema_v1(
+  self_ : S,
   options? : SchemaOptions,
 ) -> SchemaToStandardSchemaV1Out {
   ffi_to_standard_schema_v1(
@@ -157,7 +143,7 @@ pub fn to_standard_schema_v1(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -171,10 +157,10 @@ pub fn to_standard_schema_v1(
 /// - **TS Signature**: `toStandardJSONSchemaV1<S extends Constraint>(self: S): StandardJSONSchemaV1<S["Encoded"], S["Type"]> & S`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#toStandardJSONSchemaV1
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1419
-pub fn to_standard_json_schema_v1(
-  self_ : Unknown,
+pub fn[S] to_standard_json_schema_v1(
+  self_ : S,
 ) -> SchemaToStandardJSONSchemaV1Out {
-  ffi_to_standard_json_schema_v1(@ffi.js(self_)).cast()
+  ffi_to_standard_json_schema_v1(@ffi.js(self_))
 }
 
 ///|
@@ -195,8 +181,8 @@ pub fn to_standard_json_schema_v1(
 /// - **TS Signature**: `asserts<S extends Constraint, I>(schema: S, input: I): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#asserts
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1512
-pub fn asserts(schema : Unknown, input : Unknown) -> Unit {
-  ignore(ffi_asserts(@ffi.js(schema), @ffi.js(input)))
+pub fn[S, I] asserts(schema : S, input : I) -> Unit {
+  ffi_asserts(@ffi.js(schema), @ffi.js(input))
 }
 
 ///|
@@ -217,17 +203,24 @@ pub fn asserts(schema : Unknown, input : Unknown) -> Unit {
 /// - **TS Signature**: `decodeEffect<S extends Constraint>(schema: S, options?: ParseOptions | undefined): (input: S["Encoded"], options?: ParseOptions | undefined) => Effect<S["Type"], SchemaError, S["DecodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1567
-pub fn decode_effect(
-  schema : Unknown,
-  options? : ParseOptions,
+pub fn[S] decode_effect(
+  schema : S,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> SchemaDecodeEffectOut {
   ffi_decode_effect(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -248,17 +241,24 @@ pub fn decode_effect(
 /// - **TS Signature**: `decodeUnknownExit<S extends ConstraintDecoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: unknown, options?: ParseOptions | undefined) => Exit<S["Type"], SchemaError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownExit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1605
-pub fn decode_unknown_exit(
-  schema : Unknown,
-  options? : ParseOptions,
+pub fn[S] decode_unknown_exit(
+  schema : S,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> SchemaDecodeUnknownExitOut {
   ffi_decode_unknown_exit(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_2(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -279,17 +279,24 @@ pub fn decode_unknown_exit(
 /// - **TS Signature**: `decodeExit<S extends ConstraintDecoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: S["Encoded"], options?: ParseOptions | undefined) => Exit<S["Type"], SchemaError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeExit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1642
-pub fn decode_exit(
-  schema : Unknown,
-  options? : ParseOptions,
+pub fn[S] decode_exit(
+  schema : S,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> SchemaDecodeExitOut {
   ffi_decode_exit(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_3(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -310,17 +317,24 @@ pub fn decode_exit(
 /// - **TS Signature**: `decodeUnknownOption<S extends ConstraintDecoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: unknown, options?: ParseOptions | undefined) => Option<S["Type"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownOption
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1673
-pub fn decode_unknown_option(
-  schema : Unknown,
-  options? : ParseOptions,
+pub fn[S] decode_unknown_option(
+  schema : S,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> SchemaDecodeUnknownOptionOut {
   ffi_decode_unknown_option(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_4(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -341,17 +355,24 @@ pub fn decode_unknown_option(
 /// - **TS Signature**: `decodeOption<S extends ConstraintDecoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: S["Encoded"], options?: ParseOptions | undefined) => Option<S["Type"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeOption
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1703
-pub fn decode_option(
-  schema : Unknown,
-  options? : ParseOptions,
+pub fn[S] decode_option(
+  schema : S,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> SchemaDecodeOptionOut {
   ffi_decode_option(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_5(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -372,17 +393,24 @@ pub fn decode_option(
 /// - **TS Signature**: `decodeUnknownResult<S extends ConstraintDecoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: unknown, options?: ParseOptions | undefined) => Result<S["Type"], SchemaError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1737
-pub fn decode_unknown_result(
-  schema : Unknown,
-  options? : ParseOptions,
+pub fn[S] decode_unknown_result(
+  schema : S,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> SchemaDecodeUnknownResultOut {
   ffi_decode_unknown_result(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_6(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -403,17 +431,24 @@ pub fn decode_unknown_result(
 /// - **TS Signature**: `decodeResult<S extends ConstraintDecoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: S["Encoded"], options?: ParseOptions | undefined) => Result<S["Type"], SchemaError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1772
-pub fn decode_result(
-  schema : Unknown,
-  options? : ParseOptions,
+pub fn[S] decode_result(
+  schema : S,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> SchemaDecodeResultOut {
   ffi_decode_result(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_7(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -434,17 +469,24 @@ pub fn decode_result(
 /// - **TS Signature**: `decodeUnknownPromise<S extends ConstraintDecoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: unknown, options?: ParseOptions | undefined) => Promise<S["Type"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeUnknownPromise
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1805
-pub fn decode_unknown_promise(
-  schema : Unknown,
-  options? : ParseOptions,
+pub fn[S] decode_unknown_promise(
+  schema : S,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> SchemaDecodeUnknownPromiseOut {
   ffi_decode_unknown_promise(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_8(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -464,17 +506,24 @@ pub fn decode_unknown_promise(
 /// - **TS Signature**: `decodePromise<S extends ConstraintDecoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: S["Encoded"], options?: ParseOptions | undefined) => Promise<S["Type"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodePromise
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1842
-pub fn decode_promise(
-  schema : Unknown,
-  options? : ParseOptions,
+pub fn[S] decode_promise(
+  schema : S,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> SchemaDecodePromiseOut {
   ffi_decode_promise(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_9(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -495,17 +544,24 @@ pub fn decode_promise(
 /// - **TS Signature**: `decodeSync<S extends ConstraintDecoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: S["Encoded"], options?: ParseOptions | undefined) => S["Type"]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decodeSync
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1917
-pub fn decode_sync(
-  schema : Unknown,
-  options? : ParseOptions,
+pub fn[S] decode_sync(
+  schema : S,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> SchemaDecodeSyncOut {
   ffi_decode_sync(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_10(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -526,17 +582,24 @@ pub fn decode_sync(
 /// - **TS Signature**: `encodeEffect<S extends Constraint>(schema: S, options?: ParseOptions | undefined): (input: S["Type"], options?: ParseOptions | undefined) => Effect<S["Encoded"], SchemaError, S["EncodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1984
-pub fn encode_effect(
-  schema : Unknown,
-  options? : ParseOptions,
+pub fn[S] encode_effect(
+  schema : S,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> SchemaEncodeEffectOut {
   ffi_encode_effect(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_11(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -557,17 +620,24 @@ pub fn encode_effect(
 /// - **TS Signature**: `encodeUnknownExit<S extends ConstraintEncoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: unknown, options?: ParseOptions | undefined) => Exit<S["Encoded"], SchemaError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeUnknownExit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2021
-pub fn encode_unknown_exit(
-  schema : Unknown,
-  options? : ParseOptions,
+pub fn[S] encode_unknown_exit(
+  schema : S,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> SchemaEncodeUnknownExitOut {
   ffi_encode_unknown_exit(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_12(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -588,17 +658,24 @@ pub fn encode_unknown_exit(
 /// - **TS Signature**: `encodeExit<S extends ConstraintEncoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: S["Type"], options?: ParseOptions | undefined) => Exit<S["Encoded"], SchemaError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeExit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2058
-pub fn encode_exit(
-  schema : Unknown,
-  options? : ParseOptions,
+pub fn[S] encode_exit(
+  schema : S,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> SchemaEncodeExitOut {
   ffi_encode_exit(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_13(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -619,17 +696,24 @@ pub fn encode_exit(
 /// - **TS Signature**: `encodeUnknownOption<S extends ConstraintEncoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: unknown, options?: ParseOptions | undefined) => Option<S["Encoded"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeUnknownOption
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2089
-pub fn encode_unknown_option(
-  schema : Unknown,
-  options? : ParseOptions,
+pub fn[S] encode_unknown_option(
+  schema : S,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> SchemaEncodeUnknownOptionOut {
   ffi_encode_unknown_option(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_14(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -650,17 +734,24 @@ pub fn encode_unknown_option(
 /// - **TS Signature**: `encodeOption<S extends ConstraintEncoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: S["Type"], options?: ParseOptions | undefined) => Option<S["Encoded"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeOption
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2120
-pub fn encode_option(
-  schema : Unknown,
-  options? : ParseOptions,
+pub fn[S] encode_option(
+  schema : S,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> SchemaEncodeOptionOut {
   ffi_encode_option(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_15(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -681,17 +772,24 @@ pub fn encode_option(
 /// - **TS Signature**: `encodeUnknownResult<S extends ConstraintEncoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: unknown, options?: ParseOptions | undefined) => Result<S["Encoded"], SchemaError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeUnknownResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2153
-pub fn encode_unknown_result(
-  schema : Unknown,
-  options? : ParseOptions,
+pub fn[S] encode_unknown_result(
+  schema : S,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> SchemaEncodeUnknownResultOut {
   ffi_encode_unknown_result(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_16(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -712,17 +810,24 @@ pub fn encode_unknown_result(
 /// - **TS Signature**: `encodeResult<S extends ConstraintEncoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: S["Type"], options?: ParseOptions | undefined) => Result<S["Encoded"], SchemaError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2188
-pub fn encode_result(
-  schema : Unknown,
-  options? : ParseOptions,
+pub fn[S] encode_result(
+  schema : S,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> SchemaEncodeResultOut {
   ffi_encode_result(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_17(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -743,17 +848,24 @@ pub fn encode_result(
 /// - **TS Signature**: `encodeUnknownPromise<S extends ConstraintEncoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: unknown, options?: ParseOptions | undefined) => Promise<S["Encoded"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeUnknownPromise
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2220
-pub fn encode_unknown_promise(
-  schema : Unknown,
-  options? : ParseOptions,
+pub fn[S] encode_unknown_promise(
+  schema : S,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> SchemaEncodeUnknownPromiseOut {
   ffi_encode_unknown_promise(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_18(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -773,17 +885,24 @@ pub fn encode_unknown_promise(
 /// - **TS Signature**: `encodePromise<S extends ConstraintEncoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: S["Type"], options?: ParseOptions | undefined) => Promise<S["Encoded"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodePromise
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2257
-pub fn encode_promise(
-  schema : Unknown,
-  options? : ParseOptions,
+pub fn[S] encode_promise(
+  schema : S,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> SchemaEncodePromiseOut {
   ffi_encode_promise(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_19(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -804,17 +923,24 @@ pub fn encode_promise(
 /// - **TS Signature**: `encodeSync<S extends ConstraintEncoder<unknown, never>>(schema: S, options?: ParseOptions | undefined): (input: S["Type"], options?: ParseOptions | undefined) => S["Encoded"]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeSync
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2319
-pub fn encode_sync(
-  schema : Unknown,
-  options? : ParseOptions,
+pub fn[S] encode_sync(
+  schema : S,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> SchemaEncodeSyncOut {
   ffi_encode_sync(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_20(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -837,12 +963,12 @@ pub fn encode_sync(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2341
 pub fn make_2(ast : SchemaAst, options? : SchemaObject) -> Unknown {
   ffi_make_2(
-    @ffi.js(ast),
+    ast,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -853,7 +979,7 @@ pub fn make_2(ast : SchemaAst, options? : SchemaObject) -> Unknown {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2349
 pub fn is_schema(u : Unknown) -> Bool {
-  ffi_is_schema_2(@ffi.js(u)).cast()
+  ffi_is_schema_2(u)
 }
 
 ///|
@@ -863,8 +989,8 @@ pub fn is_schema(u : Unknown) -> Bool {
 /// - **TS Signature**: `optionalKey<S extends Constraint>(self: S): optionalKey<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#optionalKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2359
-pub fn optional_key(self_ : Unknown) -> OptionalKey {
-  ffi_optional_key(@ffi.js(self_)).cast()
+pub fn[S] optional_key(self_ : S) -> OptionalKey {
+  ffi_optional_key(@ffi.js(self_))
 }
 
 ///|
@@ -879,8 +1005,8 @@ pub fn optional_key(self_ : Unknown) -> OptionalKey {
 /// - **TS Signature**: `requiredKey<S extends Constraint>(self: optionalKey<S>): S`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#requiredKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2427
-pub fn required_key(self_ : OptionalKey) -> Unknown {
-  ffi_required_key(@ffi.js(self_)).cast()
+pub fn OptionalKey::required_key(self_ : OptionalKey) -> Unknown {
+  ffi_optional_key_required_key(self_)
 }
 
 ///|
@@ -899,8 +1025,8 @@ pub fn required_key(self_ : OptionalKey) -> Unknown {
 /// - **TS Signature**: `required<S extends Constraint>(self: optional<S>): S`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#required
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2497
-pub fn required(self_ : Optional) -> Unknown {
-  ffi_required(@ffi.js(self_)).cast()
+pub fn Optional::required(self_ : Optional) -> Unknown {
+  ffi_optional_required(self_)
 }
 
 ///|
@@ -910,8 +1036,8 @@ pub fn required(self_ : Optional) -> Unknown {
 /// - **TS Signature**: `mutableKey<S extends Constraint>(self: S): mutableKey<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#mutableKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2505
-pub fn mutable_key(self_ : Unknown) -> MutableKey {
-  ffi_mutable_key(@ffi.js(self_)).cast()
+pub fn[S] mutable_key(self_ : S) -> MutableKey {
+  ffi_mutable_key(@ffi.js(self_))
 }
 
 ///|
@@ -926,8 +1052,8 @@ pub fn mutable_key(self_ : Unknown) -> MutableKey {
 /// - **TS Signature**: `readonlyKey<S extends Constraint>(self: mutableKey<S>): S`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#readonlyKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2558
-pub fn readonly_key(self_ : MutableKey) -> Unknown {
-  ffi_readonly_key(@ffi.js(self_)).cast()
+pub fn MutableKey::readonly_key(self_ : MutableKey) -> Unknown {
+  ffi_mutable_key_readonly_key(self_)
 }
 
 ///|
@@ -937,8 +1063,8 @@ pub fn readonly_key(self_ : MutableKey) -> Unknown {
 /// - **TS Signature**: `toType<S extends Constraint>(self: S): toType<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#toType
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2566
-pub fn to_type(self_ : Unknown) -> ToType {
-  ffi_to_type(@ffi.js(self_)).cast()
+pub fn[S] to_type(self_ : S) -> ToType {
+  ffi_to_type(@ffi.js(self_))
 }
 
 ///|
@@ -948,8 +1074,8 @@ pub fn to_type(self_ : Unknown) -> ToType {
 /// - **TS Signature**: `flip<S extends Top>(schema: S): S extends flip<infer F extends Top> ? F["Rebuild"] : flip<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#flip
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2653
-pub fn flip(schema : Unknown) -> SchemaFlipOut {
-  ffi_flip(@ffi.js(schema)).cast()
+pub fn[S] flip(schema : S) -> SchemaFlipOut {
+  ffi_flip(@ffi.js(schema))
 }
 
 ///|
@@ -959,8 +1085,8 @@ pub fn flip(schema : Unknown) -> SchemaFlipOut {
 /// - **TS Signature**: `TemplateLiteral<Parts extends Parts>(parts: Parts): TemplateLiteral<Parts>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#TemplateLiteral
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2762
-pub fn template_literal(parts : Parts) -> TemplateLiteral {
-  ffi_template_literal(@ffi.js(parts)).cast()
+pub fn[T] template_literal(parts : T) -> TemplateLiteral {
+  ffi_template_literal(@ffi.js(parts))
 }
 
 ///|
@@ -970,8 +1096,8 @@ pub fn template_literal(parts : Parts) -> TemplateLiteral {
 /// - **TS Signature**: `TemplateLiteralParser<Parts extends Parts>(parts: Parts): TemplateLiteralParser<Parts>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#TemplateLiteralParser
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2885
-pub fn template_literal_parser(parts : Parts) -> TemplateLiteralParser {
-  ffi_template_literal_parser(@ffi.js(parts)).cast()
+pub fn[T] template_literal_parser(parts : T) -> TemplateLiteralParser {
+  ffi_template_literal_parser(@ffi.js(parts))
 }
 
 ///|
@@ -981,8 +1107,8 @@ pub fn template_literal_parser(parts : Parts) -> TemplateLiteralParser {
 /// - **TS Signature**: `Enum<A extends { [x: string]: string | number; }>(enums: A): Enum<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Enum
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L2977
-pub fn enum_(enums : Unknown) -> Enum {
-  ffi_enum_(@ffi.js(enums)).cast()
+pub fn[A] enum_(enums : A) -> Enum {
+  ffi_enum_(@ffi.js(enums))
 }
 
 ///|
@@ -993,7 +1119,7 @@ pub fn enum_(enums : Unknown) -> Enum {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#UniqueSymbol
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L3316
 pub fn unique_symbol(symbol : Sym) -> UniqueSymbol {
-  ffi_unique_symbol(@ffi.js(symbol)).cast()
+  ffi_unique_symbol(symbol)
 }
 
 ///|
@@ -1008,14 +1134,12 @@ pub fn unique_symbol(symbol : Sym) -> UniqueSymbol {
 ///
 /// This is a shortcut for `MyStruct.mapFields(Struct.assign(fields))`.
 ///
-/// **Example** (Adding fields to a union of structs)
-///
 /// - **Upstream**: `effect/Schema.fieldsAssign`
 /// - **TS Signature**: `fieldsAssign<NewFields extends Fields>(fields: NewFields): fieldsAssign<NewFields>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#fieldsAssign
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L3648
 pub fn fields_assign(fields : NewFields) -> FieldsAssign {
-  ffi_fields_assign(@ffi.js(fields)).cast()
+  ffi_fields_assign(fields)
 }
 
 ///|
@@ -1025,8 +1149,8 @@ pub fn fields_assign(fields : NewFields) -> FieldsAssign {
 /// - **TS Signature**: `encodeKeys<S extends Constraint & { readonly fields: Fields; }, M extends { readonly [K in keyof S["fields"]]?: PropertyKey | undefined; }>(mapping: M): (self: S) => encodeKeys<S, M>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeKeys
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L3658
-pub fn encode_keys(mapping : Unknown) -> SchemaEncodeKeysOut {
-  ffi_encode_keys(@ffi.js(mapping)).cast()
+pub fn[M] encode_keys(mapping : M) -> SchemaEncodeKeysOut {
+  ffi_encode_keys(@ffi.js(mapping))
 }
 
 ///|
@@ -1047,8 +1171,8 @@ pub fn encode_keys(mapping : Unknown) -> SchemaEncodeKeysOut {
 /// - **TS Signature**: `extendTo<S extends Struct<Fields>, Fields extends Fields>(fields: Fields, derive: { readonly [K in keyof Fields]: (s: S["Type"]) => Option<Fields[K]["Type"]>; }): (self: S) => decodeTo<Struct<{ [K in keyof ({ [K in keyof S["fields"]]: toType<S["fields"][K]>; } & Fields)]: ({ [K in keyof S["fields"]]: toType<S["fields"][K]>; } & Fields)[K]; }>, S, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#extendTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L3775
-pub fn extend_to(fields : Fields, derive_ : SchemaDerive) -> SchemaExtendToOut {
-  ffi_extend_to(@ffi.js(fields), @ffi.js(derive_)).cast()
+pub fn[T] extend_to(fields : T, derive_ : SchemaDerive) -> SchemaExtendToOut {
+  ffi_extend_to(@ffi.js(fields), derive_)
 }
 
 ///|
@@ -1063,8 +1187,8 @@ pub fn extend_to(fields : Fields, derive_ : SchemaDerive) -> SchemaExtendToOut {
 /// - **TS Signature**: `StructWithRest<S extends Objects, Records extends Records>(schema: S, records: Records): StructWithRest<S, Records>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#StructWithRest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L4061
-pub fn struct_with_rest(schema : Unknown, records : Records) -> StructWithRest {
-  ffi_struct_with_rest(@ffi.js(schema), @ffi.js(records)).cast()
+pub fn[S] struct_with_rest(schema : S, records : Records) -> StructWithRest {
+  ffi_struct_with_rest(@ffi.js(schema), records)
 }
 
 ///|
@@ -1081,8 +1205,8 @@ pub fn struct_with_rest(schema : Unknown, records : Records) -> StructWithRest {
 /// - **TS Signature**: `TupleWithRest<S extends Tuple<Elements>, Rest extends readonly [Constraint, ...Constraint[]]>(schema: S, rest: Rest): TupleWithRest<S, Rest>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#TupleWithRest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L4503
-pub fn tuple_with_rest(schema : Unknown, rest : Rest) -> TupleWithRest {
-  ffi_tuple_with_rest(@ffi.js(schema), @ffi.js(rest)).cast()
+pub fn[S, T] tuple_with_rest(schema : S, rest : T) -> TupleWithRest {
+  ffi_tuple_with_rest(@ffi.js(schema), @ffi.js(rest))
 }
 
 ///|
@@ -1092,8 +1216,8 @@ pub fn tuple_with_rest(schema : Unknown, rest : Rest) -> TupleWithRest {
 /// - **TS Signature**: `NonEmptyArray<S extends Constraint>(self: S): NonEmptyArray<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#NonEmptyArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L4752
-pub fn non_empty_array(self_ : Unknown) -> NonEmptyArray {
-  ffi_non_empty_array(@ffi.js(self_)).cast()
+pub fn[S] non_empty_array(self_ : S) -> NonEmptyArray {
+  ffi_non_empty_array(@ffi.js(self_))
 }
 
 ///|
@@ -1103,8 +1227,8 @@ pub fn non_empty_array(self_ : Unknown) -> NonEmptyArray {
 /// - **TS Signature**: `ArrayEnsure<S extends Constraint>(schema: S): ArrayEnsure<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#ArrayEnsure
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L4799
-pub fn array_ensure(schema : Unknown) -> ArrayEnsure {
-  ffi_array_ensure(@ffi.js(schema)).cast()
+pub fn[S] array_ensure(schema : S) -> ArrayEnsure {
+  ffi_array_ensure(@ffi.js(schema))
 }
 
 ///|
@@ -1114,8 +1238,8 @@ pub fn array_ensure(schema : Unknown) -> ArrayEnsure {
 /// - **TS Signature**: `UniqueArray<S extends Constraint>(item: S): UniqueArray<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#UniqueArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L4848
-pub fn unique_array(item : Unknown) -> UniqueArray {
-  ffi_unique_array(@ffi.js(item)).cast()
+pub fn[S] unique_array(item : S) -> UniqueArray {
+  ffi_unique_array(@ffi.js(item))
 }
 
 ///|
@@ -1125,8 +1249,8 @@ pub fn unique_array(item : Unknown) -> UniqueArray {
 /// - **TS Signature**: `mutable<S extends Constraint & { readonly ast: Arrays; }>(self: S): mutable<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#mutable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L4873
-pub fn mutable(self_ : Unknown) -> Mutable {
-  ffi_mutable(@ffi.js(self_)).cast()
+pub fn[S] mutable(self_ : S) -> Mutable {
+  ffi_mutable(@ffi.js(self_))
 }
 
 ///|
@@ -1136,8 +1260,8 @@ pub fn mutable(self_ : Unknown) -> Mutable {
 /// - **TS Signature**: `UndefinedOr<S extends Constraint>(self: S): UndefinedOr<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#UndefinedOr
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L5142
-pub fn undefined_or(self_ : Unknown) -> UndefinedOr {
-  ffi_undefined_or(@ffi.js(self_)).cast()
+pub fn[S] undefined_or(self_ : S) -> UndefinedOr {
+  ffi_undefined_or(@ffi.js(self_))
 }
 
 ///|
@@ -1147,8 +1271,8 @@ pub fn undefined_or(self_ : Unknown) -> UndefinedOr {
 /// - **TS Signature**: `NullishOr<S extends Constraint>(self: S): NullishOr<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#NullishOr
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L5164
-pub fn nullish_or(self_ : Unknown) -> NullishOr {
-  ffi_nullish_or(@ffi.js(self_)).cast()
+pub fn[S] nullish_or(self_ : S) -> NullishOr {
+  ffi_nullish_or(@ffi.js(self_))
 }
 
 ///|
@@ -1158,8 +1282,8 @@ pub fn nullish_or(self_ : Unknown) -> NullishOr {
 /// - **TS Signature**: `suspend<S extends Constraint>(f: () => S): suspend<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#suspend
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L5186
-pub fn suspend(f : SchemaF) -> Suspend {
-  ffi_suspend(@ffi.js(f)).cast()
+pub fn suspend(f : () -> Unknown) -> Suspend {
+  ffi_suspend(fn() { @ffi.js(f()) })
 }
 
 ///|
@@ -1174,12 +1298,12 @@ pub fn refine(
   annotations? : Filter,
 ) -> SchemaRefineOut {
   ffi_refine(
-    @ffi.js(refinement),
+    refinement,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -1190,7 +1314,7 @@ pub fn refine(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#brand
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L5324
 pub fn brand(identifier : SchemaIdentifier) -> SchemaBrandOut {
-  ffi_brand(@ffi.js(identifier)).cast()
+  ffi_brand(identifier)
 }
 
 ///|
@@ -1215,7 +1339,7 @@ pub fn from_brand(
   identifier : SchemaIdentifier,
   ctor : Constructor,
 ) -> SchemaFromBrandOut {
-  ffi_from_brand(@ffi.js(identifier), @ffi.js(ctor)).cast()
+  ffi_from_brand(identifier, ctor)
 }
 
 ///|
@@ -1228,7 +1352,7 @@ pub fn from_brand(
 pub fn middleware_decoding(
   decode : SchemaDecode,
 ) -> SchemaMiddlewareDecodingOut {
-  ffi_middleware_decoding(@ffi.js(decode)).cast()
+  ffi_middleware_decoding(decode)
 }
 
 ///|
@@ -1241,7 +1365,7 @@ pub fn middleware_decoding(
 pub fn middleware_encoding(
   encode : SchemaEncode,
 ) -> SchemaMiddlewareEncodingOut {
-  ffi_middleware_encoding(@ffi.js(encode)).cast()
+  ffi_middleware_encoding(encode)
 }
 
 ///|
@@ -1252,14 +1376,12 @@ pub fn middleware_encoding(
 /// The handler receives the `Issue` and returns an `Effect` that either
 /// succeeds with a fallback value or re-fails with a (possibly different) issue.
 ///
-/// **Example** (Returning a default on decode failure)
-///
 /// - **Upstream**: `effect/Schema.catchDecoding`
 /// - **TS Signature**: `catchDecoding<S extends Constraint>(f: (issue: Issue) => Effect<Option<S["Type"]>, Issue, never>): (self: S) => middlewareDecoding<S, S["DecodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#catchDecoding
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L5568
 pub fn catch_decoding(f : SchemaF) -> SchemaCatchDecodingOut {
-  ffi_catch_decoding(@ffi.js(f)).cast()
+  ffi_catch_decoding(f)
 }
 
 ///|
@@ -1283,7 +1405,7 @@ pub fn catch_decoding(f : SchemaF) -> SchemaCatchDecodingOut {
 pub fn catch_decoding_with_context(
   f : SchemaF,
 ) -> SchemaCatchDecodingWithContextOut {
-  ffi_catch_decoding_with_context(@ffi.js(f)).cast()
+  ffi_catch_decoding_with_context(f)
 }
 
 ///|
@@ -1299,7 +1421,7 @@ pub fn catch_decoding_with_context(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#catchEncoding
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L5613
 pub fn catch_encoding(f : SchemaF) -> SchemaCatchEncodingOut {
-  ffi_catch_encoding(@ffi.js(f)).cast()
+  ffi_catch_encoding(f)
 }
 
 ///|
@@ -1323,7 +1445,7 @@ pub fn catch_encoding(f : SchemaF) -> SchemaCatchEncodingOut {
 pub fn catch_encoding_with_context(
   f : SchemaF,
 ) -> SchemaCatchEncodingWithContextOut {
-  ffi_catch_encoding_with_context(@ffi.js(f)).cast()
+  ffi_catch_encoding_with_context(f)
 }
 
 ///|
@@ -1345,7 +1467,7 @@ pub fn catch_encoding_with_context(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#decode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L5834
 pub fn decode(transformation : SchemaTransformation) -> SchemaDecodeOut {
-  ffi_decode(@ffi.js(transformation)).cast()
+  ffi_decode(transformation)
 }
 
 ///|
@@ -1365,11 +1487,11 @@ pub fn decode(transformation : SchemaTransformation) -> SchemaDecodeOut {
 /// - **TS Signature**: `encodeTo<To extends Constraint, From extends Constraint, RD, RE>(to: To, transformation: { readonly decode: Getter<NoInfer<From["Encoded"]>, NoInfer<To["Type"]>, RD>; readonly encode: Getter<...>; }): (from: From) => decodeTo<From, To, RD, RE>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encodeTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L5873
-pub fn encode_to(
-  to : To,
+pub fn[T] encode_to(
+  to : T,
   transformation : SchemaTransformation,
 ) -> SchemaEncodeToOut {
-  ffi_encode_to(@ffi.js(to), @ffi.js(transformation)).cast()
+  ffi_encode_to(@ffi.js(to), transformation)
 }
 
 ///|
@@ -1381,14 +1503,12 @@ pub fn encode_to(
 /// The `decode` getter maps `S["Encoded"]` → `S["Encoded"]` (applied during decoding),
 /// and the `encode` getter maps `S["Encoded"]` → `S["Encoded"]` (applied during encoding).
 ///
-/// **Example** (Upper-casing encoded strings)
-///
 /// - **Upstream**: `effect/Schema.encode`
 /// - **TS Signature**: `encode<S extends Constraint, RD, RE>(transformation: { readonly decode: Getter<S["Encoded"], S["Encoded"], RD>; readonly encode: Getter<S["Encoded"], S["Encoded"], RE>; }): (self: S) => decodeTo<S, toEncoded<S>, RD, RE>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#encode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L5923
 pub fn encode(transformation : SchemaTransformation) -> SchemaEncodeOut {
-  ffi_encode(@ffi.js(transformation)).cast()
+  ffi_encode(transformation)
 }
 
 ///|
@@ -1399,9 +1519,9 @@ pub fn encode(transformation : SchemaTransformation) -> SchemaEncodeOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#withConstructorDefault
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L5952
 pub fn with_constructor_default(
-  default_value : SchemaEffect,
+  default_value : @Effect.Effect[SchemaDefaultValue, Issue, @Effect.NoEnv],
 ) -> SchemaWithConstructorDefaultOut {
-  ffi_with_constructor_default(@ffi.js(default_value)).cast()
+  ffi_with_constructor_default(@ffi.js(default_value))
 }
 
 ///|
@@ -1411,8 +1531,8 @@ pub fn with_constructor_default(
 /// - **TS Signature**: `withDecodingDefaultKey<S extends Constraint, R>(defaultValue: Effect<S["Encoded"], SchemaError, R>, options?: DecodingDefaultOptions | undefined): (self: S) => withDecodingDefaultKey<S, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#withDecodingDefaultKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6015
-pub fn with_decoding_default_key(
-  default_value : SchemaEffect,
+pub fn[T] with_decoding_default_key(
+  default_value : @Effect.Effect[SchemaDefaultValue, SchemaError, T],
   options? : DecodingDefaultOptions,
 ) -> SchemaWithDecodingDefaultKeyOut {
   ffi_with_decoding_default_key(
@@ -1421,7 +1541,7 @@ pub fn with_decoding_default_key(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -1431,8 +1551,8 @@ pub fn with_decoding_default_key(
 /// - **TS Signature**: `withDecodingDefaultTypeKey<S extends Constraint, R>(defaultValue: Effect<S["Type"], SchemaError, R>, options?: DecodingDefaultOptions | undefined): (self: S) => withDecodingDefaultTypeKey<S, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#withDecodingDefaultTypeKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6098
-pub fn with_decoding_default_type_key(
-  default_value : SchemaEffect,
+pub fn[T] with_decoding_default_type_key(
+  default_value : @Effect.Effect[SchemaDefaultValue, SchemaError, T],
   options? : DecodingDefaultOptions,
 ) -> SchemaWithDecodingDefaultTypeKeyOut {
   ffi_with_decoding_default_type_key(
@@ -1441,7 +1561,7 @@ pub fn with_decoding_default_type_key(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -1451,8 +1571,8 @@ pub fn with_decoding_default_type_key(
 /// - **TS Signature**: `withDecodingDefault<S extends Constraint, R>(defaultValue: Effect<S["Encoded"], SchemaError, R>, options?: DecodingDefaultOptions | undefined): (self: S) => withDecodingDefault<S, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#withDecodingDefault
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6144
-pub fn with_decoding_default(
-  default_value : SchemaEffect,
+pub fn[T] with_decoding_default(
+  default_value : @Effect.Effect[SchemaDefaultValue, SchemaError, T],
   options? : DecodingDefaultOptions,
 ) -> SchemaWithDecodingDefaultOut {
   ffi_with_decoding_default(
@@ -1461,7 +1581,7 @@ pub fn with_decoding_default(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -1471,8 +1591,8 @@ pub fn with_decoding_default(
 /// - **TS Signature**: `withDecodingDefaultType<S extends Constraint, R>(defaultValue: Effect<S["Type"], SchemaError, R>, options?: DecodingDefaultOptions | undefined): (self: S) => withDecodingDefaultType<S, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#withDecodingDefaultType
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6205
-pub fn with_decoding_default_type(
-  default_value : SchemaEffect,
+pub fn[T] with_decoding_default_type(
+  default_value : @Effect.Effect[SchemaDefaultValue, SchemaError, T],
   options? : DecodingDefaultOptions,
 ) -> SchemaWithDecodingDefaultTypeOut {
   ffi_with_decoding_default_type(
@@ -1481,7 +1601,7 @@ pub fn with_decoding_default_type(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -1491,8 +1611,8 @@ pub fn with_decoding_default_type(
 /// - **TS Signature**: `tag<Tag extends LiteralValue>(literal: Tag): tag<Tag>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#tag
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6256
-pub fn tag(literal : Tag) -> Tag {
-  ffi_tag(@ffi.js(literal)).cast()
+pub fn[T] tag(literal : T) -> Tag {
+  ffi_tag(@ffi.js(literal))
 }
 
 ///|
@@ -1512,8 +1632,8 @@ pub fn tag(literal : Tag) -> Tag {
 /// - **TS Signature**: `tagDefaultOmit<Tag extends LiteralValue>(literal: Tag): withDecodingDefaultKey<tag<Tag>, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#tagDefaultOmit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6315
-pub fn tag_default_omit(literal : Tag) -> WithDecodingDefaultKey {
-  ffi_tag_default_omit(@ffi.js(literal)).cast()
+pub fn[T] tag_default_omit(literal : T) -> WithDecodingDefaultKey {
+  ffi_tag_default_omit(@ffi.js(literal))
 }
 
 ///|
@@ -1523,8 +1643,8 @@ pub fn tag_default_omit(literal : Tag) -> WithDecodingDefaultKey {
 /// - **TS Signature**: `TaggedStruct<Tag extends LiteralValue, Fields extends Fields>(value: Tag, fields: Fields): TaggedStruct<Tag, Fields>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#TaggedStruct
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6325
-pub fn tagged_struct(value : Tag, fields : Fields) -> TaggedStruct {
-  ffi_tagged_struct(@ffi.js(value), @ffi.js(fields)).cast()
+pub fn[T, U] tagged_struct(value : T, fields : U) -> TaggedStruct {
+  ffi_tagged_struct(@ffi.js(value), @ffi.js(fields))
 }
 
 ///|
@@ -1534,8 +1654,8 @@ pub fn tagged_struct(value : Tag, fields : Fields) -> TaggedStruct {
 /// - **TS Signature**: `toTaggedUnion<Tag extends PropertyKey>(tag: Tag): <const Members extends ReadonlyArray<Constraint & { readonly Type: { readonly [K in Tag]: PropertyKey; }; }>>(self: Union<Members>) => toTaggedUnion<Tag, Members>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#toTaggedUnion
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6458
-pub fn to_tagged_union(tag : Tag) -> SchemaToTaggedUnionOut {
-  ffi_to_tagged_union(@ffi.js(tag)).cast()
+pub fn[T] to_tagged_union(tag : T) -> SchemaToTaggedUnionOut {
+  ffi_to_tagged_union(@ffi.js(tag))
 }
 
 ///|
@@ -1546,7 +1666,7 @@ pub fn to_tagged_union(tag : Tag) -> SchemaToTaggedUnionOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#TaggedUnion
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6583
 pub fn tagged_union_2(cases_by_tag : CasesByTag) -> TaggedUnion {
-  ffi_tagged_union_2(@ffi.js(cases_by_tag)).cast()
+  ffi_tagged_union_2(cases_by_tag)
 }
 
 ///|
@@ -1557,7 +1677,7 @@ pub fn tagged_union_2(cases_by_tag : CasesByTag) -> TaggedUnion {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Opaque
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6654
 pub fn opaque_() -> SchemaOpaqueOut {
-  ffi_opaque_().cast()
+  ffi_opaque_()
 }
 
 ///|
@@ -1567,8 +1687,8 @@ pub fn opaque_() -> SchemaOpaqueOut {
 /// - **TS Signature**: `instanceOf<C extends abstract new (...args: any) => any, Iso>(constructor: C, annotations?: Declaration<InstanceType<C>, readonly []> | undefined): instanceOf<InstanceType<C>, Iso>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#instanceOf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6712
-pub fn instance_of(
-  constructor_ : Unknown,
+pub fn[C] instance_of(
+  constructor_ : C,
   annotations? : Declaration,
 ) -> InstanceOf {
   ffi_instance_of(
@@ -1577,7 +1697,7 @@ pub fn instance_of(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -1589,7 +1709,7 @@ pub fn instance_of(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#link
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6748
 pub fn link() -> SchemaLinkOut {
-  ffi_link().cast()
+  ffi_link()
 }
 
 ///|
@@ -1601,16 +1721,16 @@ pub fn link() -> SchemaLinkOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#makeFilterGroup
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6878
 pub fn make_filter_group(
-  checks : SchemaChecks,
+  checks : Array[Check],
   annotations? : Filter,
 ) -> FilterGroup {
   ffi_make_filter_group(
-    @ffi.js(checks),
+    FixedArray::from_array(checks.map(fn(x) { @ffi.js(x) })),
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -1637,7 +1757,7 @@ pub fn is_string_finite(annotations? : Filter) -> Filter {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -1664,7 +1784,7 @@ pub fn is_string_big_int(annotations? : Filter) -> Filter {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -1686,7 +1806,7 @@ pub fn is_string_symbol(annotations? : Filter) -> Filter {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -1717,7 +1837,7 @@ pub fn is_uuid(version? : SchemaVersion, annotations? : Filter) -> Filter {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -1744,7 +1864,7 @@ pub fn is_guid(annotations? : Filter) -> Filter {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -1771,7 +1891,7 @@ pub fn is_ulid(annotations? : Filter) -> Filter {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -1798,7 +1918,7 @@ pub fn is_ascii(annotations? : Filter) -> Filter {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -1825,7 +1945,7 @@ pub fn is_base64(annotations? : Filter) -> Filter {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -1851,7 +1971,7 @@ pub fn is_base64_url(annotations? : Filter) -> Filter {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -1869,12 +1989,12 @@ pub fn is_base64_url(annotations? : Filter) -> Filter {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7313
 pub fn is_starting_with(starts_with : String, annotations? : Filter) -> Filter {
   ffi_is_starting_with(
-    @ffi.js(starts_with),
+    starts_with,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -1892,12 +2012,12 @@ pub fn is_starting_with(starts_with : String, annotations? : Filter) -> Filter {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7347
 pub fn is_ending_with(ends_with : String, annotations? : Filter) -> Filter {
   ffi_is_ending_with(
-    @ffi.js(ends_with),
+    ends_with,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -1916,12 +2036,12 @@ pub fn is_ending_with(ends_with : String, annotations? : Filter) -> Filter {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7382
 pub fn is_including(includes : String, annotations? : Filter) -> Filter {
   ffi_is_including(
-    @ffi.js(includes),
+    includes,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -1943,7 +2063,7 @@ pub fn is_uppercased(annotations? : Filter) -> Filter {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -1965,7 +2085,7 @@ pub fn is_lowercased(annotations? : Filter) -> Filter {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -1987,7 +2107,7 @@ pub fn is_capitalized(annotations? : Filter) -> Filter {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2009,7 +2129,7 @@ pub fn is_uncapitalized(annotations? : Filter) -> Filter {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2036,7 +2156,7 @@ pub fn is_finite(annotations? : Filter) -> Filter {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2055,7 +2175,7 @@ pub fn make_is_greater_than(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2074,7 +2194,7 @@ pub fn make_is_greater_than_or_equal_to(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2091,7 +2211,7 @@ pub fn make_is_less_than(options? : SchemaOptions) -> SchemaMakeIsLessThanOut {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2110,7 +2230,7 @@ pub fn make_is_less_than_or_equal_to(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2129,7 +2249,7 @@ pub fn make_is_between(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2148,7 +2268,7 @@ pub fn make_is_multiple_of(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2174,12 +2294,12 @@ pub fn is_greater_than_or_equal_to(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_greater_than_or_equal_to(
-    @ffi.js(minimum),
+    minimum,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2202,12 +2322,12 @@ pub fn is_greater_than_or_equal_to(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7868
 pub fn is_less_than(exclusive_maximum : Int32, annotations? : Filter) -> Filter {
   ffi_is_less_than(
-    @ffi.js(exclusive_maximum),
+    exclusive_maximum,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2233,12 +2353,12 @@ pub fn is_less_than_or_equal_to(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_less_than_or_equal_to(
-    @ffi.js(maximum),
+    maximum,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2260,12 +2380,12 @@ pub fn is_less_than_or_equal_to(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7985
 pub fn is_multiple_of(divisor : Int32, annotations? : Filter) -> Filter {
   ffi_is_multiple_of(
-    @ffi.js(divisor),
+    divisor,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2291,7 +2411,7 @@ pub fn is_int32(annotations? : Filter) -> FilterGroup {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2317,7 +2437,7 @@ pub fn is_uint32(annotations? : Filter) -> FilterGroup {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2338,12 +2458,12 @@ pub fn is_greater_than_date(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_greater_than_date(
-    @ffi.js(exclusive_minimum),
+    exclusive_minimum,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2368,12 +2488,12 @@ pub fn is_greater_than_or_equal_to_date(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_greater_than_or_equal_to_date(
-    @ffi.js(minimum),
+    minimum,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2394,12 +2514,12 @@ pub fn is_less_than_date(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_less_than_date(
-    @ffi.js(exclusive_maximum),
+    exclusive_maximum,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2424,12 +2544,12 @@ pub fn is_less_than_or_equal_to_date(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_less_than_or_equal_to_date(
-    @ffi.js(maximum),
+    maximum,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2462,7 +2582,7 @@ pub fn is_between_date(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2483,12 +2603,12 @@ pub fn is_greater_than_big_int(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_greater_than_big_int(
-    @ffi.js(exclusive_minimum),
+    exclusive_minimum,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2510,12 +2630,12 @@ pub fn is_greater_than_or_equal_to_big_int(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_greater_than_or_equal_to_big_int(
-    @ffi.js(minimum),
+    minimum,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2536,12 +2656,12 @@ pub fn is_less_than_big_int(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_less_than_big_int(
-    @ffi.js(exclusive_maximum),
+    exclusive_maximum,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2563,12 +2683,12 @@ pub fn is_less_than_or_equal_to_big_int(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_less_than_or_equal_to_big_int(
-    @ffi.js(maximum),
+    maximum,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2598,7 +2718,7 @@ pub fn is_between_big_int(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2625,13 +2745,13 @@ pub fn is_between_length(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_between_length(
-    @ffi.js(minimum),
-    @ffi.js(maximum),
+    minimum,
+    maximum,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2657,12 +2777,12 @@ pub fn is_min_code_points(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_min_code_points(
-    @ffi.js(min_code_points),
+    min_code_points,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2688,12 +2808,12 @@ pub fn is_max_code_points(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_max_code_points(
-    @ffi.js(max_code_points),
+    max_code_points,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2720,13 +2840,13 @@ pub fn is_between_code_points(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_between_code_points(
-    @ffi.js(minimum),
-    @ffi.js(maximum),
+    minimum,
+    maximum,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2748,12 +2868,12 @@ pub fn is_between_code_points(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L8878
 pub fn is_min_size(min_size : Int32, annotations? : Filter) -> Filter {
   ffi_is_min_size(
-    @ffi.js(min_size),
+    min_size,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2775,12 +2895,12 @@ pub fn is_min_size(min_size : Int32, annotations? : Filter) -> Filter {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L8919
 pub fn is_max_size(max_size : Int32, annotations? : Filter) -> Filter {
   ffi_is_max_size(
-    @ffi.js(max_size),
+    max_size,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2806,13 +2926,13 @@ pub fn is_between_size(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_between_size(
-    @ffi.js(minimum),
-    @ffi.js(maximum),
+    minimum,
+    maximum,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2838,12 +2958,12 @@ pub fn is_min_properties(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_min_properties(
-    @ffi.js(min_properties),
+    min_properties,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2869,12 +2989,12 @@ pub fn is_max_properties(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_max_properties(
-    @ffi.js(max_properties),
+    max_properties,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2901,13 +3021,13 @@ pub fn is_between_properties(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_between_properties(
-    @ffi.js(minimum),
-    @ffi.js(maximum),
+    minimum,
+    maximum,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2933,12 +3053,12 @@ pub fn is_property_names(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_property_names(
-    @ffi.js(key_schema),
+    key_schema,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2963,7 +3083,7 @@ pub fn is_unique(annotations? : Filter) -> Filter {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2987,7 +3107,7 @@ pub fn is_unique_key(annotations? : Filter) -> Filter {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -2997,13 +3117,22 @@ pub fn is_unique_key(annotations? : Filter) -> Filter {
 /// - **TS Signature**: `ErrorInstance(options?: ErrorOptions | undefined): ErrorInstance`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#ErrorInstance
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L9302
-pub fn error_instance(options? : ErrorOptions) -> ErrorInstance {
+pub fn error_instance(
+  include_stack? : Bool,
+  exclude_cause? : Bool,
+) -> ErrorInstance {
   ffi_error_instance(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_21(
+      match include_stack {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match exclude_cause {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -3013,13 +3142,19 @@ pub fn error_instance(options? : ErrorOptions) -> ErrorInstance {
 /// - **TS Signature**: `Defect(options?: ErrorOptions | undefined): Defect`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Defect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L9400
-pub fn defect(options? : ErrorOptions) -> Defect {
+pub fn defect(include_stack? : Bool, exclude_cause? : Bool) -> Defect {
   ffi_defect(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_22(
+      match include_stack {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match exclude_cause {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -3030,8 +3165,8 @@ pub fn defect(options? : ErrorOptions) -> Defect {
 /// - **TS Signature**: `ReadonlyMap<Key extends Constraint, Value extends Constraint>(key: Key, value: Value): $ReadonlyMap<Key, Value>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#ReadonlyMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L9495
-pub fn readonly_map(key : Key, value : Value) -> SchemaReadonlyMapOut {
-  ffi_readonly_map(@ffi.js(key), @ffi.js(value)).cast()
+pub fn[K, V] readonly_map(key : K, value : V) -> SchemaReadonlyMapOut {
+  ffi_readonly_map(@ffi.js(key), @ffi.js(value))
 }
 
 ///|
@@ -3041,8 +3176,8 @@ pub fn readonly_map(key : Key, value : Value) -> SchemaReadonlyMapOut {
 /// - **TS Signature**: `ReadonlySet<Value extends Constraint>(value: Value): $ReadonlySet<Value>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#ReadonlySet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L9576
-pub fn readonly_set(value : Value) -> SchemaReadonlySetOut {
-  ffi_readonly_set(@ffi.js(value)).cast()
+pub fn[V] readonly_set(value : V) -> SchemaReadonlySetOut {
+  ffi_readonly_set(@ffi.js(value))
 }
 
 ///|
@@ -3052,8 +3187,8 @@ pub fn readonly_set(value : Value) -> SchemaReadonlySetOut {
 /// - **TS Signature**: `fromFormData<S extends Constraint>(schema: S): fromFormData<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#fromFormData
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L10097
-pub fn from_form_data(schema : Unknown) -> FromFormData {
-  ffi_from_form_data(@ffi.js(schema)).cast()
+pub fn[S] from_form_data(schema : S) -> FromFormData {
+  ffi_from_form_data(@ffi.js(schema))
 }
 
 ///|
@@ -3063,8 +3198,8 @@ pub fn from_form_data(schema : Unknown) -> FromFormData {
 /// - **TS Signature**: `fromURLSearchParams<S extends Constraint>(schema: S): fromURLSearchParams<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#fromURLSearchParams
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L10233
-pub fn from_url_search_params(schema : Unknown) -> FromURLSearchParams {
-  ffi_from_url_search_params(@ffi.js(schema)).cast()
+pub fn[S] from_url_search_params(schema : S) -> FromURLSearchParams {
+  ffi_from_url_search_params(@ffi.js(schema))
 }
 
 ///|
@@ -3079,12 +3214,12 @@ pub fn is_greater_than_big_decimal(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_greater_than_big_decimal(
-    @ffi.js(exclusive_minimum),
+    exclusive_minimum,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -3100,12 +3235,12 @@ pub fn is_greater_than_or_equal_to_big_decimal(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_greater_than_or_equal_to_big_decimal(
-    @ffi.js(minimum),
+    minimum,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -3120,12 +3255,12 @@ pub fn is_less_than_big_decimal(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_less_than_big_decimal(
-    @ffi.js(exclusive_maximum),
+    exclusive_maximum,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -3141,12 +3276,12 @@ pub fn is_less_than_or_equal_to_big_decimal(
   annotations? : Filter,
 ) -> Filter {
   ffi_is_less_than_or_equal_to_big_decimal(
-    @ffi.js(maximum),
+    maximum,
     match annotations {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -3174,7 +3309,7 @@ pub fn is_between_big_decimal(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -3184,8 +3319,8 @@ pub fn is_between_big_decimal(
 /// - **TS Signature**: `CauseReason<E extends Constraint, D extends Constraint>(error: E, defect: D): CauseReason<E, D>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#CauseReason
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L11294
-pub fn cause_reason(error : Unknown, defect : Unknown) -> CauseReason {
-  ffi_cause_reason(@ffi.js(error), @ffi.js(defect)).cast()
+pub fn[T, U] cause_reason(error : T, defect : U) -> CauseReason {
+  ffi_cause_reason(@ffi.js(error), @ffi.js(defect))
 }
 
 ///|
@@ -3195,8 +3330,8 @@ pub fn cause_reason(error : Unknown, defect : Unknown) -> CauseReason {
 /// - **TS Signature**: `Cause<E extends Constraint, D extends Constraint>(error: E, defect: D): Cause<E, D>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Cause
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L11439
-pub fn cause(error : Unknown, defect : Unknown) -> Cause {
-  ffi_cause(@ffi.js(error), @ffi.js(defect)).cast()
+pub fn[T, U] cause(error : T, defect : U) -> Cause {
+  ffi_cause(@ffi.js(error), @ffi.js(defect))
 }
 
 ///|
@@ -3206,8 +3341,8 @@ pub fn cause(error : Unknown, defect : Unknown) -> Cause {
 /// - **TS Signature**: `Chunk<Value extends Constraint>(value: Value): Chunk<Value>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Chunk
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L11549
-pub fn chunk(value : Value) -> Chunk {
-  ffi_chunk(@ffi.js(value)).cast()
+pub fn[V] chunk(value : V) -> Chunk {
+  ffi_chunk(@ffi.js(value))
 }
 
 ///|
@@ -3217,8 +3352,8 @@ pub fn chunk(value : Value) -> Chunk {
 /// - **TS Signature**: `MacKey<A extends Algorithm>(algorithm: A): MacKey<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#MacKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L14746
-pub fn mac_key(algorithm : Unknown) -> MacKey {
-  ffi_mac_key(@ffi.js(algorithm)).cast()
+pub fn[A] mac_key(algorithm : A) -> MacKey {
+  ffi_mac_key(@ffi.js(algorithm))
 }
 
 ///|
@@ -3231,23 +3366,20 @@ pub fn mac_key(algorithm : Unknown) -> MacKey {
 /// `CryptoError` becomes an `InvalidValue` issue whose `cause` is the error.
 /// Encoding fails with a `Forbidden` issue unless `allowEncode` is `true`.
 ///
-/// **Example** (Reading an HMAC key from the environment)
-///
 /// - **Upstream**: `effect/Schema.MacKeyFromBytes`
 /// - **TS Signature**: `MacKeyFromBytes<A extends Algorithm>(algorithm: A, options?: CryptoKeyOptions | undefined): decodeTo<MacKey<A>, Uint8Array, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#MacKeyFromBytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L14793
-pub fn mac_key_from_bytes(
-  algorithm : Unknown,
-  options? : CryptoKeyOptions,
-) -> DecodeTo {
+pub fn[A] mac_key_from_bytes(algorithm : A, allow_encode? : Bool) -> DecodeTo {
   ffi_mac_key_from_bytes(
     @ffi.js(algorithm),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_23(
+      match allow_encode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -3264,19 +3396,21 @@ pub fn mac_key_from_bytes(
 /// - **TS Signature**: `MacKeyFromFormat<A extends Algorithm, Data>(format: Format<"secret", "decode", Data>, algorithm: A, options?: CryptoKeyOptions | undefined): decodeTo<MacKey<A>, Codec<Data, Data, never, never>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#MacKeyFromFormat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L14818
-pub fn mac_key_from_format(
+pub fn[A] mac_key_from_format(
   format : Format,
-  algorithm : Unknown,
-  options? : CryptoKeyOptions,
+  algorithm : A,
+  allow_encode? : Bool,
 ) -> DecodeTo {
   ffi_mac_key_from_format(
-    @ffi.js(format),
+    format,
     @ffi.js(algorithm),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_24(
+      match allow_encode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -3286,8 +3420,8 @@ pub fn mac_key_from_format(
 /// - **TS Signature**: `AeadKey<A extends Algorithm>(algorithm: A): AeadKey<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#AeadKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L14838
-pub fn aead_key(algorithm : Unknown) -> AeadKey {
-  ffi_aead_key(@ffi.js(algorithm)).cast()
+pub fn[A] aead_key(algorithm : A) -> AeadKey {
+  ffi_aead_key(@ffi.js(algorithm))
 }
 
 ///|
@@ -3304,17 +3438,16 @@ pub fn aead_key(algorithm : Unknown) -> AeadKey {
 /// - **TS Signature**: `AeadKeyFromBytes<A extends Algorithm>(algorithm: A, options?: CryptoKeyOptions | undefined): decodeTo<AeadKey<A>, Uint8Array, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#AeadKeyFromBytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L14873
-pub fn aead_key_from_bytes(
-  algorithm : Unknown,
-  options? : CryptoKeyOptions,
-) -> DecodeTo {
+pub fn[A] aead_key_from_bytes(algorithm : A, allow_encode? : Bool) -> DecodeTo {
   ffi_aead_key_from_bytes(
     @ffi.js(algorithm),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_25(
+      match allow_encode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -3331,19 +3464,21 @@ pub fn aead_key_from_bytes(
 /// - **TS Signature**: `AeadKeyFromFormat<A extends Algorithm, Data>(format: Format<"secret", "decode", Data>, algorithm: A, options?: CryptoKeyOptions | undefined): decodeTo<AeadKey<A>, Codec<Data, Data, never, never>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#AeadKeyFromFormat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L14898
-pub fn aead_key_from_format(
+pub fn[A] aead_key_from_format(
   format : Format,
-  algorithm : Unknown,
-  options? : CryptoKeyOptions,
+  algorithm : A,
+  allow_encode? : Bool,
 ) -> DecodeTo {
   ffi_aead_key_from_format(
-    @ffi.js(format),
+    format,
     @ffi.js(algorithm),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_26(
+      match allow_encode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -3353,8 +3488,8 @@ pub fn aead_key_from_format(
 /// - **TS Signature**: `CipherKey<A extends Algorithm>(algorithm: A): CipherKey<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#CipherKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L14918
-pub fn cipher_key(algorithm : Unknown) -> CipherKey {
-  ffi_cipher_key(@ffi.js(algorithm)).cast()
+pub fn[A] cipher_key(algorithm : A) -> CipherKey {
+  ffi_cipher_key(@ffi.js(algorithm))
 }
 
 ///|
@@ -3371,17 +3506,19 @@ pub fn cipher_key(algorithm : Unknown) -> CipherKey {
 /// - **TS Signature**: `CipherKeyFromBytes<A extends Algorithm>(algorithm: A, options?: CryptoKeyOptions | undefined): decodeTo<CipherKey<A>, Uint8Array, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#CipherKeyFromBytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L14960
-pub fn cipher_key_from_bytes(
-  algorithm : Unknown,
-  options? : CryptoKeyOptions,
+pub fn[A] cipher_key_from_bytes(
+  algorithm : A,
+  allow_encode? : Bool,
 ) -> DecodeTo {
   ffi_cipher_key_from_bytes(
     @ffi.js(algorithm),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_27(
+      match allow_encode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -3399,19 +3536,21 @@ pub fn cipher_key_from_bytes(
 /// - **TS Signature**: `CipherKeyFromFormat<A extends Algorithm, Data>(format: Format<"secret", "decode", Data>, algorithm: A, options?: CryptoKeyOptions | undefined): decodeTo<CipherKey<A>, Codec<Data, Data, never, never>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#CipherKeyFromFormat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L14986
-pub fn cipher_key_from_format(
+pub fn[A] cipher_key_from_format(
   format : Format,
-  algorithm : Unknown,
-  options? : CryptoKeyOptions,
+  algorithm : A,
+  allow_encode? : Bool,
 ) -> DecodeTo {
   ffi_cipher_key_from_format(
-    @ffi.js(format),
+    format,
     @ffi.js(algorithm),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_28(
+      match allow_encode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -3421,8 +3560,8 @@ pub fn cipher_key_from_format(
 /// - **TS Signature**: `SignaturePublicKey<A extends Algorithm>(algorithm: A): SignaturePublicKey<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#SignaturePublicKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L15007
-pub fn signature_public_key(algorithm : Unknown) -> SignaturePublicKey {
-  ffi_signature_public_key(@ffi.js(algorithm)).cast()
+pub fn[A] signature_public_key(algorithm : A) -> SignaturePublicKey {
+  ffi_signature_public_key(@ffi.js(algorithm))
 }
 
 ///|
@@ -3441,8 +3580,8 @@ pub fn signature_public_key(algorithm : Unknown) -> SignaturePublicKey {
 /// - **TS Signature**: `SignaturePublicKeyFromBytes<A extends Ecdsa<Curve> | Ed25519>(algorithm: A): decodeTo<SignaturePublicKey<A>, Uint8Array, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#SignaturePublicKeyFromBytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L15052
-pub fn signature_public_key_from_bytes(algorithm : Unknown) -> DecodeTo {
-  ffi_signature_public_key_from_bytes(@ffi.js(algorithm)).cast()
+pub fn[A] signature_public_key_from_bytes(algorithm : A) -> DecodeTo {
+  ffi_signature_public_key_from_bytes(@ffi.js(algorithm))
 }
 
 ///|
@@ -3461,11 +3600,11 @@ pub fn signature_public_key_from_bytes(algorithm : Unknown) -> DecodeTo {
 /// - **TS Signature**: `SignaturePublicKeyFromFormat<A extends Algorithm, Data>(format: Format<"public", "decode", Data>, algorithm: A): decodeTo<SignaturePublicKey<A>, Codec<Data, Data, never, never>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#SignaturePublicKeyFromFormat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L15078
-pub fn signature_public_key_from_format(
+pub fn[A] signature_public_key_from_format(
   format : Format,
-  algorithm : Unknown,
+  algorithm : A,
 ) -> DecodeTo {
-  ffi_signature_public_key_from_format(@ffi.js(format), @ffi.js(algorithm)).cast()
+  ffi_signature_public_key_from_format(format, @ffi.js(algorithm))
 }
 
 ///|
@@ -3475,8 +3614,8 @@ pub fn signature_public_key_from_format(
 /// - **TS Signature**: `SignaturePrivateKey<A extends Algorithm>(algorithm: A): SignaturePrivateKey<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#SignaturePrivateKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L15101
-pub fn signature_private_key(algorithm : Unknown) -> SignaturePrivateKey {
-  ffi_signature_private_key(@ffi.js(algorithm)).cast()
+pub fn[A] signature_private_key(algorithm : A) -> SignaturePrivateKey {
+  ffi_signature_private_key(@ffi.js(algorithm))
 }
 
 ///|
@@ -3495,17 +3634,19 @@ pub fn signature_private_key(algorithm : Unknown) -> SignaturePrivateKey {
 /// - **TS Signature**: `SignaturePrivateKeyFromBytes<A extends Ed25519>(algorithm: A, options?: CryptoKeyOptions | undefined): decodeTo<SignaturePrivateKey<A>, Uint8Array, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#SignaturePrivateKeyFromBytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L15147
-pub fn signature_private_key_from_bytes(
-  algorithm : Unknown,
-  options? : CryptoKeyOptions,
+pub fn[A] signature_private_key_from_bytes(
+  algorithm : A,
+  allow_encode? : Bool,
 ) -> DecodeTo {
   ffi_signature_private_key_from_bytes(
     @ffi.js(algorithm),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_29(
+      match allow_encode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -3526,19 +3667,21 @@ pub fn signature_private_key_from_bytes(
 /// - **TS Signature**: `SignaturePrivateKeyFromFormat<A extends Algorithm, Data>(format: Format<"private", "decode", Data>, algorithm: A, options?: CryptoKeyOptions | undefined): decodeTo<SignaturePrivateKey<A>, Codec<Data, Data, never, never>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#SignaturePrivateKeyFromFormat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L15175
-pub fn signature_private_key_from_format(
+pub fn[A] signature_private_key_from_format(
   format : Format,
-  algorithm : Unknown,
-  options? : CryptoKeyOptions,
+  algorithm : A,
+  allow_encode? : Bool,
 ) -> DecodeTo {
   ffi_signature_private_key_from_format(
-    @ffi.js(format),
+    format,
     @ffi.js(algorithm),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_30(
+      match allow_encode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -3548,8 +3691,8 @@ pub fn signature_private_key_from_format(
 /// - **TS Signature**: `KeyAgreementPublicKey<A extends Algorithm>(algorithm: A): KeyAgreementPublicKey<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#KeyAgreementPublicKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L15199
-pub fn key_agreement_public_key(algorithm : Unknown) -> KeyAgreementPublicKey {
-  ffi_key_agreement_public_key(@ffi.js(algorithm)).cast()
+pub fn[A] key_agreement_public_key(algorithm : A) -> KeyAgreementPublicKey {
+  ffi_key_agreement_public_key(@ffi.js(algorithm))
 }
 
 ///|
@@ -3567,8 +3710,8 @@ pub fn key_agreement_public_key(algorithm : Unknown) -> KeyAgreementPublicKey {
 /// - **TS Signature**: `KeyAgreementPublicKeyFromBytes<A extends Algorithm>(algorithm: A): decodeTo<KeyAgreementPublicKey<A>, Uint8Array, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#KeyAgreementPublicKeyFromBytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L15244
-pub fn key_agreement_public_key_from_bytes(algorithm : Unknown) -> DecodeTo {
-  ffi_key_agreement_public_key_from_bytes(@ffi.js(algorithm)).cast()
+pub fn[A] key_agreement_public_key_from_bytes(algorithm : A) -> DecodeTo {
+  ffi_key_agreement_public_key_from_bytes(@ffi.js(algorithm))
 }
 
 ///|
@@ -3587,11 +3730,11 @@ pub fn key_agreement_public_key_from_bytes(algorithm : Unknown) -> DecodeTo {
 /// - **TS Signature**: `KeyAgreementPublicKeyFromFormat<A extends Algorithm, Data>(format: Format<"public", "decode", Data>, algorithm: A): decodeTo<KeyAgreementPublicKey<A>, Codec<Data, Data, never, never>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#KeyAgreementPublicKeyFromFormat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L15270
-pub fn key_agreement_public_key_from_format(
+pub fn[A] key_agreement_public_key_from_format(
   format : Format,
-  algorithm : Unknown,
+  algorithm : A,
 ) -> DecodeTo {
-  ffi_key_agreement_public_key_from_format(@ffi.js(format), @ffi.js(algorithm)).cast()
+  ffi_key_agreement_public_key_from_format(format, @ffi.js(algorithm))
 }
 
 ///|
@@ -3601,8 +3744,8 @@ pub fn key_agreement_public_key_from_format(
 /// - **TS Signature**: `KeyAgreementPrivateKey<A extends Algorithm>(algorithm: A): KeyAgreementPrivateKey<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#KeyAgreementPrivateKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L15293
-pub fn key_agreement_private_key(algorithm : Unknown) -> KeyAgreementPrivateKey {
-  ffi_key_agreement_private_key(@ffi.js(algorithm)).cast()
+pub fn[A] key_agreement_private_key(algorithm : A) -> KeyAgreementPrivateKey {
+  ffi_key_agreement_private_key(@ffi.js(algorithm))
 }
 
 ///|
@@ -3622,17 +3765,19 @@ pub fn key_agreement_private_key(algorithm : Unknown) -> KeyAgreementPrivateKey 
 /// - **TS Signature**: `KeyAgreementPrivateKeyFromBytes<A extends X25519>(algorithm: A, options?: CryptoKeyOptions | undefined): decodeTo<KeyAgreementPrivateKey<A>, Uint8Array, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#KeyAgreementPrivateKeyFromBytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L15342
-pub fn key_agreement_private_key_from_bytes(
-  algorithm : Unknown,
-  options? : CryptoKeyOptions,
+pub fn[A] key_agreement_private_key_from_bytes(
+  algorithm : A,
+  allow_encode? : Bool,
 ) -> DecodeTo {
   ffi_key_agreement_private_key_from_bytes(
     @ffi.js(algorithm),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_31(
+      match allow_encode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -3653,19 +3798,21 @@ pub fn key_agreement_private_key_from_bytes(
 /// - **TS Signature**: `KeyAgreementPrivateKeyFromFormat<A extends Algorithm, Data>(format: Format<"private", "decode", Data>, algorithm: A, options?: CryptoKeyOptions | undefined): decodeTo<KeyAgreementPrivateKey<A>, Codec<Data, Data, never, never>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#KeyAgreementPrivateKeyFromFormat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L15370
-pub fn key_agreement_private_key_from_format(
+pub fn[A] key_agreement_private_key_from_format(
   format : Format,
-  algorithm : Unknown,
-  options? : CryptoKeyOptions,
+  algorithm : A,
+  allow_encode? : Bool,
 ) -> DecodeTo {
   ffi_key_agreement_private_key_from_format(
-    @ffi.js(format),
+    format,
     @ffi.js(algorithm),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_32(
+      match allow_encode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -3675,8 +3822,8 @@ pub fn key_agreement_private_key_from_format(
 /// - **TS Signature**: `KeyWrapKey<A extends AesKw>(algorithm: A): KeyWrapKey<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#KeyWrapKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L15394
-pub fn key_wrap_key(algorithm : Unknown) -> KeyWrapKey {
-  ffi_key_wrap_key(@ffi.js(algorithm)).cast()
+pub fn[A] key_wrap_key(algorithm : A) -> KeyWrapKey {
+  ffi_key_wrap_key(@ffi.js(algorithm))
 }
 
 ///|
@@ -3693,17 +3840,19 @@ pub fn key_wrap_key(algorithm : Unknown) -> KeyWrapKey {
 /// - **TS Signature**: `KeyWrapKeyFromBytes<A extends AesKw>(algorithm: A, options?: CryptoKeyOptions | undefined): decodeTo<KeyWrapKey<A>, Uint8Array, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#KeyWrapKeyFromBytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L15430
-pub fn key_wrap_key_from_bytes(
-  algorithm : Unknown,
-  options? : CryptoKeyOptions,
+pub fn[A] key_wrap_key_from_bytes(
+  algorithm : A,
+  allow_encode? : Bool,
 ) -> DecodeTo {
   ffi_key_wrap_key_from_bytes(
     @ffi.js(algorithm),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_33(
+      match allow_encode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -3721,19 +3870,21 @@ pub fn key_wrap_key_from_bytes(
 /// - **TS Signature**: `KeyWrapKeyFromFormat<A extends AesKw, Data>(format: Format<"secret", "decode", Data>, algorithm: A, options?: CryptoKeyOptions | undefined): decodeTo<KeyWrapKey<A>, Codec<Data, Data, never, never>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#KeyWrapKeyFromFormat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L15456
-pub fn key_wrap_key_from_format(
+pub fn[A] key_wrap_key_from_format(
   format : Format,
-  algorithm : Unknown,
-  options? : CryptoKeyOptions,
+  algorithm : A,
+  allow_encode? : Bool,
 ) -> DecodeTo {
   ffi_key_wrap_key_from_format(
-    @ffi.js(format),
+    format,
     @ffi.js(algorithm),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_34(
+      match allow_encode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -3743,8 +3894,8 @@ pub fn key_wrap_key_from_format(
 /// - **TS Signature**: `KeyWrapPublicKey<A extends RsaOaep>(algorithm: A): KeyWrapPublicKey<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#KeyWrapPublicKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L15477
-pub fn key_wrap_public_key(algorithm : Unknown) -> KeyWrapPublicKey {
-  ffi_key_wrap_public_key(@ffi.js(algorithm)).cast()
+pub fn[A] key_wrap_public_key(algorithm : A) -> KeyWrapPublicKey {
+  ffi_key_wrap_public_key(@ffi.js(algorithm))
 }
 
 ///|
@@ -3763,11 +3914,11 @@ pub fn key_wrap_public_key(algorithm : Unknown) -> KeyWrapPublicKey {
 /// - **TS Signature**: `KeyWrapPublicKeyFromFormat<A extends RsaOaep, Data>(format: Format<"public", "decode", Data>, algorithm: A): decodeTo<KeyWrapPublicKey<A>, Codec<Data, Data, never, never>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#KeyWrapPublicKeyFromFormat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L15522
-pub fn key_wrap_public_key_from_format(
+pub fn[A] key_wrap_public_key_from_format(
   format : Format,
-  algorithm : Unknown,
+  algorithm : A,
 ) -> DecodeTo {
-  ffi_key_wrap_public_key_from_format(@ffi.js(format), @ffi.js(algorithm)).cast()
+  ffi_key_wrap_public_key_from_format(format, @ffi.js(algorithm))
 }
 
 ///|
@@ -3777,8 +3928,8 @@ pub fn key_wrap_public_key_from_format(
 /// - **TS Signature**: `KeyWrapPrivateKey<A extends RsaOaep>(algorithm: A): KeyWrapPrivateKey<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#KeyWrapPrivateKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L15545
-pub fn key_wrap_private_key(algorithm : Unknown) -> KeyWrapPrivateKey {
-  ffi_key_wrap_private_key(@ffi.js(algorithm)).cast()
+pub fn[A] key_wrap_private_key(algorithm : A) -> KeyWrapPrivateKey {
+  ffi_key_wrap_private_key(@ffi.js(algorithm))
 }
 
 ///|
@@ -3799,19 +3950,21 @@ pub fn key_wrap_private_key(algorithm : Unknown) -> KeyWrapPrivateKey {
 /// - **TS Signature**: `KeyWrapPrivateKeyFromFormat<A extends RsaOaep, Data>(format: Format<"private", "decode", Data>, algorithm: A, options?: CryptoKeyOptions | undefined): decodeTo<KeyWrapPrivateKey<A>, Codec<Data, Data, never, never>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#KeyWrapPrivateKeyFromFormat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L15593
-pub fn key_wrap_private_key_from_format(
+pub fn[A] key_wrap_private_key_from_format(
   format : Format,
-  algorithm : Unknown,
-  options? : CryptoKeyOptions,
+  algorithm : A,
+  allow_encode? : Bool,
 ) -> DecodeTo {
   ffi_key_wrap_private_key_from_format(
-    @ffi.js(format),
+    format,
     @ffi.js(algorithm),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_35(
+      match allow_encode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -3821,8 +3974,8 @@ pub fn key_wrap_private_key_from_format(
 /// - **TS Signature**: `Exit<A extends Constraint, E extends Constraint, D extends Constraint>(value: A, error: E, defect: D): Exit<A, E, D>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Exit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L15621
-pub fn exit(value : Unknown, error : Unknown, defect : Unknown) -> Exit {
-  ffi_exit(@ffi.js(value), @ffi.js(error), @ffi.js(defect)).cast()
+pub fn[A, T, U] exit(value : A, error : T, defect : U) -> Exit {
+  ffi_exit(@ffi.js(value), @ffi.js(error), @ffi.js(defect))
 }
 
 ///|
@@ -3832,8 +3985,8 @@ pub fn exit(value : Unknown, error : Unknown, defect : Unknown) -> Exit {
 /// - **TS Signature**: `Graph<Node extends Constraint, Edge extends Constraint>(type: "directed", node: Node, edge: Edge): Graph<"directed", Node, Edge>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Graph
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L15774
-pub fn graph(type_ : String, node : Node, edge : Edge) -> Graph {
-  ffi_graph(@ffi.js(type_), @ffi.js(node), @ffi.js(edge)).cast()
+pub fn[T, U] graph(type_ : String, node : T, edge : U) -> Graph {
+  ffi_graph(type_, @ffi.js(node), @ffi.js(edge))
 }
 
 ///|
@@ -3843,8 +3996,8 @@ pub fn graph(type_ : String, node : Node, edge : Edge) -> Graph {
 /// - **TS Signature**: `HashMap<Key extends Constraint, Value extends Constraint>(key: Key, value: Value): HashMap<Key, Value>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#HashMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L16037
-pub fn hash_map(key : Key, value : Value) -> HashMap {
-  ffi_hash_map(@ffi.js(key), @ffi.js(value)).cast()
+pub fn[K, V] hash_map(key : K, value : V) -> HashMap {
+  ffi_hash_map(@ffi.js(key), @ffi.js(value))
 }
 
 ///|
@@ -3854,8 +4007,8 @@ pub fn hash_map(key : Key, value : Value) -> HashMap {
 /// - **TS Signature**: `HashSet<Value extends Constraint>(value: Value): HashSet<Value>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#HashSet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L16135
-pub fn hash_set(value : Value) -> HashSet {
-  ffi_hash_set(@ffi.js(value)).cast()
+pub fn[V] hash_set(value : V) -> HashSet {
+  ffi_hash_set(@ffi.js(value))
 }
 
 ///|
@@ -3865,7 +4018,7 @@ pub fn hash_set(value : Value) -> HashSet {
 /// - **TS Signature**: `Option<A extends Constraint>(value: A): Option<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Option
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L16220
-pub fn option(value : Unknown) -> Unknown? {
+pub fn[A] option(value : A) -> A? {
   let _jo0 = ffi_option(@ffi.js(value))
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
@@ -3881,8 +4034,8 @@ pub fn option(value : Unknown) -> Unknown? {
 /// - **TS Signature**: `OptionFromNullOr<S extends Constraint>(schema: S): OptionFromNullOr<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#OptionFromNullOr
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L16311
-pub fn option_from_null_or(schema : Unknown) -> OptionFromNullOr {
-  ffi_option_from_null_or(@ffi.js(schema)).cast()
+pub fn[S] option_from_null_or(schema : S) -> OptionFromNullOr {
+  ffi_option_from_null_or(@ffi.js(schema))
 }
 
 ///|
@@ -3892,8 +4045,8 @@ pub fn option_from_null_or(schema : Unknown) -> OptionFromNullOr {
 /// - **TS Signature**: `OptionFromUndefinedOr<S extends Constraint>(schema: S): OptionFromUndefinedOr<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#OptionFromUndefinedOr
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L16339
-pub fn option_from_undefined_or(schema : Unknown) -> OptionFromUndefinedOr {
-  ffi_option_from_undefined_or(@ffi.js(schema)).cast()
+pub fn[S] option_from_undefined_or(schema : S) -> OptionFromUndefinedOr {
+  ffi_option_from_undefined_or(@ffi.js(schema))
 }
 
 ///|
@@ -3903,8 +4056,8 @@ pub fn option_from_undefined_or(schema : Unknown) -> OptionFromUndefinedOr {
 /// - **TS Signature**: `OptionFromNullishOr<S extends Constraint>(schema: S, options?: { onNoneEncoding: null | undefined; } | undefined): OptionFromNullishOr<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#OptionFromNullishOr
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L16368
-pub fn option_from_nullish_or(
-  schema : Unknown,
+pub fn[S] option_from_nullish_or(
+  schema : S,
   options? : SchemaOptions,
 ) -> OptionFromNullishOr {
   ffi_option_from_nullish_or(
@@ -3913,7 +4066,7 @@ pub fn option_from_nullish_or(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -3928,12 +4081,12 @@ pub fn json_from_url_params_field(
   options? : SchemaOptions,
 ) -> JsonFromUrlParamsField {
   ffi_json_from_url_params_field(
-    @ffi.js(field),
+    field,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -3943,8 +4096,8 @@ pub fn json_from_url_params_field(
 /// - **TS Signature**: `OptionFromOptionalKey<S extends Constraint>(schema: S): OptionFromOptionalKey<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#OptionFromOptionalKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L16853
-pub fn option_from_optional_key(schema : Unknown) -> OptionFromOptionalKey {
-  ffi_option_from_optional_key(@ffi.js(schema)).cast()
+pub fn[S] option_from_optional_key(schema : S) -> OptionFromOptionalKey {
+  ffi_option_from_optional_key(@ffi.js(schema))
 }
 
 ///|
@@ -3954,8 +4107,8 @@ pub fn option_from_optional_key(schema : Unknown) -> OptionFromOptionalKey {
 /// - **TS Signature**: `OptionFromOptional<S extends Constraint>(schema: S): OptionFromOptional<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#OptionFromOptional
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L16881
-pub fn option_from_optional(schema : Unknown) -> OptionFromOptional {
-  ffi_option_from_optional(@ffi.js(schema)).cast()
+pub fn[S] option_from_optional(schema : S) -> OptionFromOptional {
+  ffi_option_from_optional(@ffi.js(schema))
 }
 
 ///|
@@ -3965,8 +4118,8 @@ pub fn option_from_optional(schema : Unknown) -> OptionFromOptional {
 /// - **TS Signature**: `OptionFromOptionalNullOr<S extends Constraint>(schema: S, options?: { readonly onNoneEncoding: "omit" | null | undefined; } | undefined): OptionFromOptionalNullOr<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#OptionFromOptionalNullOr
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L16911
-pub fn option_from_optional_null_or(
-  schema : Unknown,
+pub fn[S] option_from_optional_null_or(
+  schema : S,
   options? : SchemaOptions,
 ) -> OptionFromOptionalNullOr {
   ffi_option_from_optional_null_or(
@@ -3975,7 +4128,7 @@ pub fn option_from_optional_null_or(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -3985,14 +4138,24 @@ pub fn option_from_optional_null_or(
 /// - **TS Signature**: `Redacted<S extends Constraint>(value: S, options?: { readonly label?: string | undefined; readonly disallowJsonEncode?: boolean | undefined; } | undefined): Redacted<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Redacted
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L16963
-pub fn redacted(value : Unknown, options? : SchemaOptions) -> RedactedSecret {
+pub fn[S] redacted(
+  value : S,
+  label? : String,
+  disallow_json_encode? : Bool,
+) -> RedactedSecret {
   ffi_redacted(
     @ffi.js(value),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_36(
+      match label {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match disallow_json_encode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -4002,17 +4165,24 @@ pub fn redacted(value : Unknown, options? : SchemaOptions) -> RedactedSecret {
 /// - **TS Signature**: `RedactedFromValue<S extends Constraint>(value: S, options?: { readonly label?: string | undefined; readonly disallowEncode?: boolean | undefined; } | undefined): RedactedFromValue<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#RedactedFromValue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L17086
-pub fn redacted_from_value(
-  value : Unknown,
-  options? : SchemaOptions,
+pub fn[S] redacted_from_value(
+  value : S,
+  label? : String,
+  disallow_encode? : Bool,
 ) -> RedactedFromValue {
   ffi_redacted_from_value(
     @ffi.js(value),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_schema_options_37(
+      match label {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match disallow_encode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -4022,7 +4192,7 @@ pub fn redacted_from_value(
 /// - **TS Signature**: `Result<A extends Constraint, E extends Constraint>(success: A, failure: E): Result<A, E>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Result
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L17131
-pub fn result(success : Unknown, failure : Unknown) -> Result[Unknown, Unknown] {
+pub fn[A, T] result(success : A, failure : T) -> Result[A, T] {
   let _jr0 = ffi_result(@ffi.js(success), @ffi.js(failure))
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
@@ -4039,7 +4209,7 @@ pub fn result(success : Unknown, failure : Unknown) -> Result[Unknown, Unknown] 
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Class
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L17426
 pub fn class_(identifier : String) -> SchemaClassOut {
-  ffi_class_(@ffi.js(identifier)).cast()
+  ffi_class_(identifier)
 }
 
 ///|
@@ -4065,7 +4235,7 @@ pub fn tagged_class(identifier? : String) -> SchemaTaggedClassOut {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -4074,14 +4244,12 @@ pub fn tagged_class(identifier? : String) -> SchemaTaggedClassOut {
 /// the `YieldableError` interface so instances can be yielded directly inside
 /// `Effect.gen`.
 ///
-/// **Example** (Schema-backed error)
-///
 /// - **Upstream**: `effect/Schema.Error`
 /// - **TS Signature**: `Error<Self, Brand>(identifier: string): { <const Fields extends Struct.Fields>(fields: Fields, annotations?: Declaration<Self, readonly [Struct<Fields>]> | undefined): [Self] extends ... ? "Missing `Self` generic - use `class Self extends Schema.Error<Self>(...)`" : Class<...>; <S extends Struct<Struct.Fields>>(schema: S, annotations?: Declaration<...> | ...`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Error
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L18011
 pub fn error(identifier : String) -> SchemaErrorOut {
-  ffi_error(@ffi.js(identifier)).cast()
+  ffi_error(identifier)
 }
 
 ///|
@@ -4093,8 +4261,6 @@ pub fn error(identifier : String) -> SchemaErrorOut {
 /// Use to define typed errors that are schema validated, yielded in `Effect.gen`,
 /// and matched as tagged union members.
 ///
-/// **Example** (Defining a tagged error class)
-///
 /// - **Upstream**: `effect/Schema.TaggedError`
 /// - **TS Signature**: `TaggedError<Self, Brand>(identifier?: string | undefined): { <Tag extends string, const Fields extends Struct.Fields>(tag: Tag, fields: Fields, annotations?: Declaration<Self, readonly [TaggedStruct<Tag, Fields>]> | undefined): ...; <Tag extends string, S extends Struct<Struct.Fields>>(tag: Tag, schema: S, annotations?: Declaration<...> | undefined): ...; }`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#TaggedError
@@ -4105,7 +4271,7 @@ pub fn tagged_error(identifier? : String) -> SchemaTaggedErrorOut {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -4124,7 +4290,7 @@ pub fn tagged_error(identifier? : String) -> SchemaTaggedErrorOut {
 pub fn override_to_formatter(
   to_formatter : SchemaToFormatter,
 ) -> SchemaOverrideToFormatterOut {
-  ffi_override_to_formatter(@ffi.js(to_formatter)).cast()
+  ffi_override_to_formatter(to_formatter)
 }
 
 ///|
@@ -4142,14 +4308,14 @@ pub fn override_to_formatter(
 /// - **TS Signature**: `toFormatter<S extends Constraint>(schema: S, options?: { readonly onBefore?: ((ast: AST, recur: (ast: AST) => Formatter<any, string>) => Formatter<any, string> | undefined) | undefined; } | undefined): Formatter<S["Type"], string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#toFormatter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L18194
-pub fn to_formatter(schema : Unknown, options? : SchemaOptions) -> Formatter {
+pub fn[S] to_formatter(schema : S, options? : SchemaOptions) -> Formatter {
   ffi_to_formatter(
     @ffi.js(schema),
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -4168,7 +4334,7 @@ pub fn to_formatter(schema : Unknown, options? : SchemaOptions) -> Formatter {
 pub fn override_to_equivalence(
   to_equivalence : SchemaToEquivalence,
 ) -> SchemaOverrideToEquivalenceOut {
-  ffi_override_to_equivalence(@ffi.js(to_equivalence)).cast()
+  ffi_override_to_equivalence(to_equivalence)
 }
 
 ///|
@@ -4180,14 +4346,12 @@ pub fn override_to_equivalence(
 ///
 /// Use {@link toEncoded} before this function to compare encoded values.
 ///
-/// **Example** (Comparing structs)
-///
 /// - **Upstream**: `effect/Schema.toEquivalence`
 /// - **TS Signature**: `toEquivalence<T>(schema: Schema<T>): Equivalence<T>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#toEquivalence
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L18241
 pub fn to_equivalence(schema : SchemaHandle) -> Equivalence {
-  ffi_to_equivalence(@ffi.js(schema)).cast()
+  ffi_to_equivalence(schema)
 }
 
 ///|
@@ -4213,12 +4377,12 @@ pub fn to_representation(
   options? : ToRepresentationOptions,
 ) -> Document {
   ffi_to_representation(
-    @ffi.js(schema),
+    schema,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -4228,8 +4392,8 @@ pub fn to_representation(
 /// - **TS Signature**: `toCodecJson<S extends Constraint>(schema: S): toCodecJson<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#toCodecJson
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L18447
-pub fn to_codec_json(schema : Unknown) -> ToCodecJson {
-  ffi_to_codec_json(@ffi.js(schema)).cast()
+pub fn[S] to_codec_json(schema : S) -> ToCodecJson {
+  ffi_to_codec_json(@ffi.js(schema))
 }
 
 ///|
@@ -4250,8 +4414,8 @@ pub fn to_codec_json(schema : Unknown) -> ToCodecJson {
 /// - **TS Signature**: `toCodecIso<S extends Constraint>(schema: S): Codec<S["Type"], S["Iso"], never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#toCodecIso
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L18539
-pub fn to_codec_iso(schema : Unknown) -> Codec {
-  ffi_to_codec_iso(@ffi.js(schema)).cast()
+pub fn[S] to_codec_iso(schema : S) -> Codec {
+  ffi_to_codec_iso(@ffi.js(schema))
 }
 
 ///|
@@ -4261,8 +4425,8 @@ pub fn to_codec_iso(schema : Unknown) -> Codec {
 /// - **TS Signature**: `toCodecStringTree<S extends Constraint>(schema: S): toCodecStringTree<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#toCodecStringTree
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L18576
-pub fn to_codec_string_tree(schema : Unknown) -> ToCodecStringTree {
-  ffi_to_codec_string_tree(@ffi.js(schema)).cast()
+pub fn[S] to_codec_string_tree(schema : S) -> ToCodecStringTree {
+  ffi_to_codec_string_tree(@ffi.js(schema))
 }
 
 ///|
@@ -4272,8 +4436,8 @@ pub fn to_codec_string_tree(schema : Unknown) -> ToCodecStringTree {
 /// - **TS Signature**: `toCodecArrayFromSingle<S extends Constraint>(schema: S): toCodecArrayFromSingle<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#toCodecArrayFromSingle
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L18649
-pub fn to_codec_array_from_single(schema : Unknown) -> ToCodecArrayFromSingle {
-  ffi_to_codec_array_from_single(@ffi.js(schema)).cast()
+pub fn[S] to_codec_array_from_single(schema : S) -> ToCodecArrayFromSingle {
+  ffi_to_codec_array_from_single(@ffi.js(schema))
 }
 
 ///|
@@ -4283,8 +4447,8 @@ pub fn to_codec_array_from_single(schema : Unknown) -> ToCodecArrayFromSingle {
 /// - **TS Signature**: `toCodecGoJson<S extends Constraint>(schema: S): toCodecGoJson<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#toCodecGoJson
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L18717
-pub fn to_codec_go_json(schema : Unknown) -> ToCodecGoJson {
-  ffi_to_codec_go_json(@ffi.js(schema)).cast()
+pub fn[S] to_codec_go_json(schema : S) -> ToCodecGoJson {
+  ffi_to_codec_go_json(@ffi.js(schema))
 }
 
 ///|
@@ -4302,15 +4466,37 @@ pub fn to_codec_go_json(schema : Unknown) -> ToCodecGoJson {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L18908
 pub fn to_encoder_xml(
   codec : ConstraintCodec,
-  options? : XmlEncoderOptions,
+  root_name? : String,
+  array_item_name? : String,
+  pretty? : Bool,
+  indent? : String,
+  sort_keys? : Bool,
 ) -> SchemaToEncoderXmlOut {
   ffi_to_encoder_xml(
-    @ffi.js(codec),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    codec,
+    ffi_opts_schema_options_38(
+      match root_name {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match array_item_name {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match pretty {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match indent {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match sort_keys {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -4331,8 +4517,8 @@ pub fn to_encoder_xml(
 /// - **TS Signature**: `toIso<S extends Constraint>(schema: S): Iso<S["Type"], S["Iso"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#toIso
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L18935
-pub fn to_iso(schema : Unknown) -> Iso {
-  ffi_to_iso(@ffi.js(schema)).cast()
+pub fn[S] to_iso(schema : S) -> Iso {
+  ffi_to_iso(@ffi.js(schema))
 }
 
 ///|
@@ -4342,8 +4528,8 @@ pub fn to_iso(schema : Unknown) -> Iso {
 /// - **TS Signature**: `toIsoSource<S extends Constraint>(schema: S): Iso<S["Type"], S["Type"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#toIsoSource
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L18945
-pub fn to_iso_source(schema : Unknown) -> Iso {
-  ffi_to_iso_source(@ffi.js(schema)).cast()
+pub fn[S] to_iso_source(schema : S) -> Iso {
+  ffi_to_iso_source(@ffi.js(schema))
 }
 
 ///|
@@ -4353,8 +4539,8 @@ pub fn to_iso_source(schema : Unknown) -> Iso {
 /// - **TS Signature**: `toIsoFocus<S extends Constraint>(schema: S): Iso<S["Iso"], S["Iso"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#toIsoFocus
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L18955
-pub fn to_iso_focus(schema : Unknown) -> Iso {
-  ffi_to_iso_focus(@ffi.js(schema)).cast()
+pub fn[S] to_iso_focus(schema : S) -> Iso {
+  ffi_to_iso_focus(@ffi.js(schema))
 }
 
 ///|
@@ -4368,7 +4554,7 @@ pub fn override_to_codec_iso(
   to : ConstraintCodec,
   transformation : SchemaTransformation,
 ) -> SchemaOverrideToCodecIsoOut {
-  ffi_override_to_codec_iso(@ffi.js(to), @ffi.js(transformation)).cast()
+  ffi_override_to_codec_iso(to, transformation)
 }
 
 ///|
@@ -4390,7 +4576,7 @@ pub fn override_to_codec_iso(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#toDifferJsonPatch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L19042
 pub fn to_differ_json_patch(schema : ConstraintCodec) -> Differ {
-  ffi_to_differ_json_patch(@ffi.js(schema)).cast()
+  ffi_to_differ_json_patch(schema)
 }
 
 ///|
@@ -4401,8 +4587,8 @@ pub fn to_differ_json_patch(schema : ConstraintCodec) -> Differ {
 /// - **TS Signature**: `Tree<S extends Constraint>(node: S): Union<readonly [S, $Array<suspend<Codec<Tree<S["Type"]>, Tree<S["Encoded"]>, S["DecodingServices"], S["EncodingServices"]>>>, $Record<...>]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Tree
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L19053
-pub fn tree(node : Unknown) -> Union {
-  ffi_tree(@ffi.js(node)).cast()
+pub fn[S] tree(node : S) -> Union {
+  ffi_tree(@ffi.js(node))
 }
 
 ///|
@@ -4415,7 +4601,7 @@ pub fn tree(node : Unknown) -> Union {
 /// - **TS Signature**: `resolveAnnotations<S extends Constraint>(schema: S): Bottom<S["Type"], S["~type.parameters"]> | undefined`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#resolveAnnotations
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L19218
-pub fn resolve_annotations(schema : Unknown) -> Bottom? {
+pub fn[S] resolve_annotations(schema : S) -> Bottom? {
   ffi_resolve_annotations(@ffi.js(schema)).cast()
 }
 
@@ -4428,6 +4614,6 @@ pub fn resolve_annotations(schema : Unknown) -> Bottom? {
 /// - **TS Signature**: `resolveAnnotationsKey<S extends Constraint>(schema: S): Key<S["Type"]> | undefined`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#resolveAnnotationsKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L19232
-pub fn resolve_annotations_key(schema : Unknown) -> Key? {
+pub fn[S] resolve_annotations_key(schema : S) -> Key? {
   ffi_resolve_annotations_key(@ffi.js(schema)).cast()
 }

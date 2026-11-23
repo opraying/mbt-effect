@@ -67,9 +67,7 @@ pub fn[E, R] ChatHandler::handle(
   self : ChatHandler,
   event : ChatHandlerHandleEvent,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_chat_handler_handle(@ffi.js(self), @ffi.js(event)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_chat_handler_handle(self, event))
 }
 
 ///|
@@ -88,15 +86,17 @@ pub fn[E, R] ChatHandler::handle(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatHandler.ts#L79
 pub fn[E, RIn] handler_layer(
   handle : ChatHandlerHandle,
-  options? : ChatHandlerOptions,
+  deliver_self? : Bool,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_handler_layer(
-      @ffi.js(handle),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      handle,
+      ffi_opts_chat_handler_options(
+        match deliver_self {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

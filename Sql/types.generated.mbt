@@ -28,26 +28,6 @@ pub type CompilerOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Sql`.
 #external
-pub type ConnectionExecuteParams
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
-pub type ConnectionExecuteRawParams
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
-pub type ConnectionExecuteResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
-pub type ConnectionExecuteStreamParams
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
 pub type ConnectionExecuteStreamTransformRows
 
 ///|
@@ -58,32 +38,12 @@ pub type ConnectionExecuteTransformRows
 ///|
 /// - **Extension**: Generated opaque handle for `Sql`.
 #external
-pub type ConnectionExecuteUnpreparedParams
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
-pub type ConnectionExecuteUnpreparedResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
 pub type ConnectionExecuteUnpreparedTransformRows
 
 ///|
 /// - **Extension**: Generated opaque handle for `Sql`.
 #external
-pub type ConnectionExecuteValuesParams
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
 pub type ConnectionExecuteValuesResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
-pub type ConnectionExecuteValuesUnpreparedParams
 
 ///|
 /// - **Extension**: Generated opaque handle for `Sql`.
@@ -108,32 +68,17 @@ pub type Identifier
 ///|
 /// - **Extension**: Generated opaque handle for `Sql`.
 #external
-pub type In
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
 pub type Literal
 
 ///|
 /// - **Extension**: Generated opaque handle for `Sql`.
 #external
-pub type MigratorFileSystemFromFileSystemResult
+pub type MigratorMigrationsVal
 
 ///|
 /// - **Extension**: Generated opaque handle for `Sql`.
 #external
-pub type MigratorFromBabelGlobResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
-pub type MigratorFromGlobResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
-pub type MigratorMigrations
+pub type MigratorMigrationsValRet
 
 ///|
 /// - **Extension**: Generated opaque handle for `Sql`.
@@ -168,6 +113,16 @@ pub type RequestResolver
 ///|
 /// - **Extension**: Generated opaque handle for `Sql`.
 #external
+pub type ResolvedMigration
+
+///|
+/// - **Extension**: Generated opaque handle for `Sql`.
+#external
+pub type Segment
+
+///|
+/// - **Extension**: Generated opaque handle for `Sql`.
+#external
 pub type Service
 
 ///|
@@ -184,11 +139,6 @@ pub type SqlClientOptions
 /// - **Extension**: Generated opaque handle for `Sql`.
 #external
 pub type SqlClientTransaction
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
-pub type SqliteClassifyOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Sql`.
@@ -233,22 +183,12 @@ pub type SqlSchemaOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Sql`.
 #external
-pub type SqlStream
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
 pub type SqlStreamRegister
 
 ///|
 /// - **Extension**: Generated opaque handle for `Sql`.
 #external
-pub type StatementArgs
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
-pub type StatementClauses
+pub type StatementClausesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `Sql`.
@@ -283,32 +223,7 @@ pub type StatementKind
 ///|
 /// - **Extension**: Generated opaque handle for `Sql`.
 #external
-pub type StatementOmit
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
-pub type StatementParams
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
-pub type StatementSegments
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
 pub type StatementSpanAttributes
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
-pub type StatementStatementResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Sql`.
-#external
-pub type StatementTransformer
 
 ///|
 /// - **Extension**: Generated opaque handle for `Sql`.
@@ -323,7 +238,7 @@ pub type StatementValue
 ///|
 /// - **Extension**: Generated opaque handle for `Sql`.
 #external
-pub type StatementValues
+pub type StatementValuesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `Sql`.

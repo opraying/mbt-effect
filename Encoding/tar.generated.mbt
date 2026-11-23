@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Tar#isTarError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Tar.ts#L70
 pub fn tar_is_tar_error(u : @Schema.Unknown) -> Bool {
-  ffi_tar_is_tar_error(@ffi.js(u)).cast()
+  ffi_tar_is_tar_error(@ffi.js(u))
 }
 
 ///|
@@ -25,17 +25,44 @@ pub fn tar_is_tar_error(u : @Schema.Unknown) -> Bool {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Tar.ts#L199
 pub fn tar_file(
   path : String,
-  content : TarContent,
-  options? : EntryOptions,
+  content : String,
+  mode? : Int32,
+  uid? : Int32,
+  gid? : Int32,
+  uname? : String,
+  gname? : String,
+  mtime? : Double,
 ) -> Entry {
   ffi_tar_file(
-    @ffi.js(path),
-    @ffi.js(content),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    path,
+    content,
+    ffi_opts_tar_options(
+      match mode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match uid {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match gid {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match uname {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match gname {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match mtime {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -55,21 +82,48 @@ pub fn tar_file(
 /// - **TS Signature**: `fileStream<E, R>(path: string, size: number, body: Stream<Uint8Array<ArrayBufferLike>, E, R>, options?: EntryOptions | undefined): Entry<E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Tar#fileStream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Tar.ts#L236
-pub fn tar_file_stream(
+pub fn[T, U] tar_file_stream(
   path : String,
   size : Int32,
-  body : EncodingStream,
-  options? : EntryOptions,
+  body : @Stream.Stream[Bytes, T, U],
+  mode? : Int32,
+  uid? : Int32,
+  gid? : Int32,
+  uname? : String,
+  gname? : String,
+  mtime? : Double,
 ) -> Entry {
   ffi_tar_file_stream(
-    @ffi.js(path),
-    @ffi.js(size),
+    path,
+    size,
     @ffi.js(body),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_tar_options_2(
+      match mode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match uid {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match gid {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match uname {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match gname {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match mtime {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -84,14 +138,44 @@ pub fn tar_file_stream(
 /// - **TS Signature**: `directory(path: string, options?: EntryOptions | undefined): Entry<never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Tar#directory
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Tar.ts#L258
-pub fn tar_directory(path : String, options? : EntryOptions) -> Entry {
+pub fn tar_directory(
+  path : String,
+  mode? : Int32,
+  uid? : Int32,
+  gid? : Int32,
+  uname? : String,
+  gname? : String,
+  mtime? : Double,
+) -> Entry {
   ffi_tar_directory(
-    @ffi.js(path),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    path,
+    ffi_opts_tar_options_3(
+      match mode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match uid {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match gid {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match uname {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match gname {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match mtime {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -104,16 +188,43 @@ pub fn tar_directory(path : String, options? : EntryOptions) -> Entry {
 pub fn tar_symlink(
   path : String,
   target : String,
-  options? : EntryOptions,
+  mode? : Int32,
+  uid? : Int32,
+  gid? : Int32,
+  uname? : String,
+  gname? : String,
+  mtime? : Double,
 ) -> Entry {
   ffi_tar_symlink(
-    @ffi.js(path),
-    @ffi.js(target),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    path,
+    target,
+    ffi_opts_tar_options_4(
+      match mode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match uid {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match gid {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match uname {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match gname {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match mtime {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -131,16 +242,43 @@ pub fn tar_symlink(
 pub fn tar_hardlink(
   path : String,
   target : String,
-  options? : EntryOptions,
+  mode? : Int32,
+  uid? : Int32,
+  gid? : Int32,
+  uname? : String,
+  gname? : String,
+  mtime? : Double,
 ) -> Entry {
   ffi_tar_hardlink(
-    @ffi.js(path),
-    @ffi.js(target),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    path,
+    target,
+    ffi_opts_tar_options_5(
+      match mode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match uid {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match gid {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match uname {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match gname {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match mtime {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -162,7 +300,7 @@ pub fn tar_hardlink(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Tar#decode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Tar.ts#L336
 pub fn tar_decode() -> Channel {
-  ffi_tar_decode().cast()
+  ffi_tar_decode()
 }
 
 ///|
@@ -184,5 +322,5 @@ pub fn tar_decode() -> Channel {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Tar#encode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Tar.ts#L439
 pub fn tar_encode() -> Channel {
-  ffi_tar_encode().cast()
+  ffi_tar_encode()
 }

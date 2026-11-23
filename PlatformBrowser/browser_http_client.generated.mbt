@@ -64,7 +64,7 @@ pub fn[E, R : HasCurrentXHRResponseType] current_xhr_response_type() -> @Effect.
 pub fn CurrentXHRResponseType::to_string(
   self : CurrentXHRResponseType,
 ) -> String {
-  ffi_svc_current_xhr_response_type_to_string(@ffi.js(self)).cast()
+  ffi_svc_current_xhr_response_type_to_string(self).cast()
 }
 
 ///|
@@ -78,7 +78,7 @@ pub fn CurrentXHRResponseType::char_at(
   self : CurrentXHRResponseType,
   pos : Int32,
 ) -> String {
-  ffi_svc_current_xhr_response_type_char_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_current_xhr_response_type_char_at(self, pos).cast()
 }
 
 ///|
@@ -92,7 +92,7 @@ pub fn CurrentXHRResponseType::char_code_at(
   self : CurrentXHRResponseType,
   index : Int32,
 ) -> Double {
-  ffi_svc_current_xhr_response_type_char_code_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_current_xhr_response_type_char_code_at(self, index).cast()
 }
 
 ///|
@@ -108,8 +108,8 @@ pub fn CurrentXHRResponseType::index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_current_xhr_response_type_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -130,8 +130,8 @@ pub fn CurrentXHRResponseType::last_index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_current_xhr_response_type_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -150,7 +150,7 @@ pub fn CurrentXHRResponseType::locale_compare(
   self : CurrentXHRResponseType,
   that : String,
 ) -> Double {
-  ffi_svc_current_xhr_response_type_locale_compare(@ffi.js(self), @ffi.js(that)).cast()
+  ffi_svc_current_xhr_response_type_locale_compare(self, that).cast()
 }
 
 ///|
@@ -164,7 +164,7 @@ pub fn CurrentXHRResponseType::match_(
   self : CurrentXHRResponseType,
   regexp : CurrentXHRResponseTypeMatchRegexp,
 ) -> CurrentXHRResponseTypeMatchOut {
-  ffi_svc_current_xhr_response_type_match_(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_current_xhr_response_type_match_(self, regexp).cast()
 }
 
 ///|
@@ -179,11 +179,7 @@ pub fn CurrentXHRResponseType::replace(
   search_value : CurrentXHRResponseTypeReplaceSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_current_xhr_response_type_replace(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_current_xhr_response_type_replace(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -197,7 +193,7 @@ pub fn CurrentXHRResponseType::search(
   self : CurrentXHRResponseType,
   regexp : CurrentXHRResponseTypeSearchRegexp,
 ) -> Double {
-  ffi_svc_current_xhr_response_type_search(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_current_xhr_response_type_search(self, regexp).cast()
 }
 
 ///|
@@ -213,7 +209,7 @@ pub fn CurrentXHRResponseType::slice(
   end? : Int32,
 ) -> String {
   ffi_svc_current_xhr_response_type_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -236,10 +232,10 @@ pub fn CurrentXHRResponseType::split(
   self : CurrentXHRResponseType,
   separator : CurrentXHRResponseTypeSplitSeparator,
   limit? : Int32,
-) -> CurrentXHRResponseTypeSplitOut {
+) -> Array[String] {
   ffi_svc_current_xhr_response_type_split(
-    @ffi.js(self),
-    @ffi.js(separator),
+    self,
+    separator,
     match limit {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -260,8 +256,8 @@ pub fn CurrentXHRResponseType::substring(
   end? : Int32,
 ) -> String {
   ffi_svc_current_xhr_response_type_substring(
-    @ffi.js(self),
-    @ffi.js(start),
+    self,
+    start,
     match end {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -279,7 +275,7 @@ pub fn CurrentXHRResponseType::substring(
 pub fn CurrentXHRResponseType::to_lower_case(
   self : CurrentXHRResponseType,
 ) -> String {
-  ffi_svc_current_xhr_response_type_to_lower_case(@ffi.js(self)).cast()
+  ffi_svc_current_xhr_response_type_to_lower_case(self).cast()
 }
 
 ///|
@@ -294,7 +290,7 @@ pub fn CurrentXHRResponseType::to_locale_lower_case(
   locales? : CurrentXHRResponseTypeToLocaleLowerCaseLocales,
 ) -> String {
   ffi_svc_current_xhr_response_type_to_locale_lower_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -312,7 +308,7 @@ pub fn CurrentXHRResponseType::to_locale_lower_case(
 pub fn CurrentXHRResponseType::to_upper_case(
   self : CurrentXHRResponseType,
 ) -> String {
-  ffi_svc_current_xhr_response_type_to_upper_case(@ffi.js(self)).cast()
+  ffi_svc_current_xhr_response_type_to_upper_case(self).cast()
 }
 
 ///|
@@ -327,7 +323,7 @@ pub fn CurrentXHRResponseType::to_locale_upper_case(
   locales? : CurrentXHRResponseTypeToLocaleUpperCaseLocales,
 ) -> String {
   ffi_svc_current_xhr_response_type_to_locale_upper_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -343,7 +339,7 @@ pub fn CurrentXHRResponseType::to_locale_upper_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
 pub fn CurrentXHRResponseType::trim(self : CurrentXHRResponseType) -> String {
-  ffi_svc_current_xhr_response_type_trim(@ffi.js(self)).cast()
+  ffi_svc_current_xhr_response_type_trim(self).cast()
 }
 
 ///|
@@ -359,8 +355,8 @@ pub fn CurrentXHRResponseType::substr(
   length? : Int32,
 ) -> String {
   ffi_svc_current_xhr_response_type_substr(
-    @ffi.js(self),
-    @ffi.js(from),
+    self,
+    from,
     match length {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -378,7 +374,7 @@ pub fn CurrentXHRResponseType::substr(
 pub fn CurrentXHRResponseType::value_of(
   self : CurrentXHRResponseType,
 ) -> String {
-  ffi_svc_current_xhr_response_type_value_of(@ffi.js(self)).cast()
+  ffi_svc_current_xhr_response_type_value_of(self).cast()
 }
 
 ///|
@@ -392,7 +388,7 @@ pub fn CurrentXHRResponseType::code_point_at(
   self : CurrentXHRResponseType,
   pos : Int32,
 ) -> Double {
-  ffi_svc_current_xhr_response_type_code_point_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_current_xhr_response_type_code_point_at(self, pos).cast()
 }
 
 ///|
@@ -408,8 +404,8 @@ pub fn CurrentXHRResponseType::includes(
   position? : Int32,
 ) -> Bool {
   ffi_svc_current_xhr_response_type_includes(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -430,8 +426,8 @@ pub fn CurrentXHRResponseType::ends_with(
   end_position? : Int32,
 ) -> Bool {
   ffi_svc_current_xhr_response_type_ends_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match end_position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -450,7 +446,7 @@ pub fn CurrentXHRResponseType::normalize(
   self : CurrentXHRResponseType,
   form : String,
 ) -> String {
-  ffi_svc_current_xhr_response_type_normalize(@ffi.js(self), @ffi.js(form)).cast()
+  ffi_svc_current_xhr_response_type_normalize(self, form).cast()
 }
 
 ///|
@@ -464,7 +460,7 @@ pub fn CurrentXHRResponseType::repeat(
   self : CurrentXHRResponseType,
   count : Int32,
 ) -> String {
-  ffi_svc_current_xhr_response_type_repeat(@ffi.js(self), @ffi.js(count)).cast()
+  ffi_svc_current_xhr_response_type_repeat(self, count).cast()
 }
 
 ///|
@@ -480,8 +476,8 @@ pub fn CurrentXHRResponseType::starts_with(
   position? : Int32,
 ) -> Bool {
   ffi_svc_current_xhr_response_type_starts_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -500,7 +496,7 @@ pub fn CurrentXHRResponseType::anchor(
   self : CurrentXHRResponseType,
   name : String,
 ) -> String {
-  ffi_svc_current_xhr_response_type_anchor(@ffi.js(self), @ffi.js(name)).cast()
+  ffi_svc_current_xhr_response_type_anchor(self, name).cast()
 }
 
 ///|
@@ -511,7 +507,7 @@ pub fn CurrentXHRResponseType::anchor(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
 pub fn CurrentXHRResponseType::big(self : CurrentXHRResponseType) -> String {
-  ffi_svc_current_xhr_response_type_big(@ffi.js(self)).cast()
+  ffi_svc_current_xhr_response_type_big(self).cast()
 }
 
 ///|
@@ -522,7 +518,7 @@ pub fn CurrentXHRResponseType::big(self : CurrentXHRResponseType) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
 pub fn CurrentXHRResponseType::blink(self : CurrentXHRResponseType) -> String {
-  ffi_svc_current_xhr_response_type_blink(@ffi.js(self)).cast()
+  ffi_svc_current_xhr_response_type_blink(self).cast()
 }
 
 ///|
@@ -533,7 +529,7 @@ pub fn CurrentXHRResponseType::blink(self : CurrentXHRResponseType) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
 pub fn CurrentXHRResponseType::bold(self : CurrentXHRResponseType) -> String {
-  ffi_svc_current_xhr_response_type_bold(@ffi.js(self)).cast()
+  ffi_svc_current_xhr_response_type_bold(self).cast()
 }
 
 ///|
@@ -544,7 +540,7 @@ pub fn CurrentXHRResponseType::bold(self : CurrentXHRResponseType) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
 pub fn CurrentXHRResponseType::fixed(self : CurrentXHRResponseType) -> String {
-  ffi_svc_current_xhr_response_type_fixed(@ffi.js(self)).cast()
+  ffi_svc_current_xhr_response_type_fixed(self).cast()
 }
 
 ///|
@@ -558,7 +554,7 @@ pub fn CurrentXHRResponseType::fontcolor(
   self : CurrentXHRResponseType,
   color : String,
 ) -> String {
-  ffi_svc_current_xhr_response_type_fontcolor(@ffi.js(self), @ffi.js(color)).cast()
+  ffi_svc_current_xhr_response_type_fontcolor(self, color).cast()
 }
 
 ///|
@@ -572,7 +568,7 @@ pub fn CurrentXHRResponseType::fontsize(
   self : CurrentXHRResponseType,
   size : Int32,
 ) -> String {
-  ffi_svc_current_xhr_response_type_fontsize(@ffi.js(self), @ffi.js(size)).cast()
+  ffi_svc_current_xhr_response_type_fontsize(self, size).cast()
 }
 
 ///|
@@ -583,7 +579,7 @@ pub fn CurrentXHRResponseType::fontsize(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
 pub fn CurrentXHRResponseType::italics(self : CurrentXHRResponseType) -> String {
-  ffi_svc_current_xhr_response_type_italics(@ffi.js(self)).cast()
+  ffi_svc_current_xhr_response_type_italics(self).cast()
 }
 
 ///|
@@ -597,7 +593,7 @@ pub fn CurrentXHRResponseType::link(
   self : CurrentXHRResponseType,
   url : String,
 ) -> String {
-  ffi_svc_current_xhr_response_type_link(@ffi.js(self), @ffi.js(url)).cast()
+  ffi_svc_current_xhr_response_type_link(self, url).cast()
 }
 
 ///|
@@ -608,7 +604,7 @@ pub fn CurrentXHRResponseType::link(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
 pub fn CurrentXHRResponseType::small(self : CurrentXHRResponseType) -> String {
-  ffi_svc_current_xhr_response_type_small(@ffi.js(self)).cast()
+  ffi_svc_current_xhr_response_type_small(self).cast()
 }
 
 ///|
@@ -619,7 +615,7 @@ pub fn CurrentXHRResponseType::small(self : CurrentXHRResponseType) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
 pub fn CurrentXHRResponseType::strike(self : CurrentXHRResponseType) -> String {
-  ffi_svc_current_xhr_response_type_strike(@ffi.js(self)).cast()
+  ffi_svc_current_xhr_response_type_strike(self).cast()
 }
 
 ///|
@@ -630,7 +626,7 @@ pub fn CurrentXHRResponseType::strike(self : CurrentXHRResponseType) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
 pub fn CurrentXHRResponseType::sub(self : CurrentXHRResponseType) -> String {
-  ffi_svc_current_xhr_response_type_sub(@ffi.js(self)).cast()
+  ffi_svc_current_xhr_response_type_sub(self).cast()
 }
 
 ///|
@@ -641,7 +637,7 @@ pub fn CurrentXHRResponseType::sub(self : CurrentXHRResponseType) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#CurrentXHRResponseType
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L103
 pub fn CurrentXHRResponseType::sup(self : CurrentXHRResponseType) -> String {
-  ffi_svc_current_xhr_response_type_sup(@ffi.js(self)).cast()
+  ffi_svc_current_xhr_response_type_sup(self).cast()
 }
 
 ///|
@@ -654,7 +650,7 @@ pub fn CurrentXHRResponseType::sup(self : CurrentXHRResponseType) -> String {
 pub fn CurrentXHRResponseType::iterator_281474976710661(
   self : CurrentXHRResponseType,
 ) -> StringIterator {
-  ffi_svc_current_xhr_response_type_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_current_xhr_response_type_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -670,8 +666,8 @@ pub fn CurrentXHRResponseType::pad_start(
   pad_string? : String,
 ) -> String {
   ffi_svc_current_xhr_response_type_pad_start(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -692,8 +688,8 @@ pub fn CurrentXHRResponseType::pad_end(
   pad_string? : String,
 ) -> String {
   ffi_svc_current_xhr_response_type_pad_end(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -711,7 +707,7 @@ pub fn CurrentXHRResponseType::pad_end(
 pub fn CurrentXHRResponseType::trim_end(
   self : CurrentXHRResponseType,
 ) -> String {
-  ffi_svc_current_xhr_response_type_trim_end(@ffi.js(self)).cast()
+  ffi_svc_current_xhr_response_type_trim_end(self).cast()
 }
 
 ///|
@@ -724,7 +720,7 @@ pub fn CurrentXHRResponseType::trim_end(
 pub fn CurrentXHRResponseType::trim_start(
   self : CurrentXHRResponseType,
 ) -> String {
-  ffi_svc_current_xhr_response_type_trim_start(@ffi.js(self)).cast()
+  ffi_svc_current_xhr_response_type_trim_start(self).cast()
 }
 
 ///|
@@ -737,7 +733,7 @@ pub fn CurrentXHRResponseType::trim_start(
 pub fn CurrentXHRResponseType::trim_left(
   self : CurrentXHRResponseType,
 ) -> String {
-  ffi_svc_current_xhr_response_type_trim_left(@ffi.js(self)).cast()
+  ffi_svc_current_xhr_response_type_trim_left(self).cast()
 }
 
 ///|
@@ -750,7 +746,7 @@ pub fn CurrentXHRResponseType::trim_left(
 pub fn CurrentXHRResponseType::trim_right(
   self : CurrentXHRResponseType,
 ) -> String {
-  ffi_svc_current_xhr_response_type_trim_right(@ffi.js(self)).cast()
+  ffi_svc_current_xhr_response_type_trim_right(self).cast()
 }
 
 ///|
@@ -764,7 +760,7 @@ pub fn CurrentXHRResponseType::match_all(
   self : CurrentXHRResponseType,
   regexp : RegExp,
 ) -> RegExpStringIterator {
-  ffi_svc_current_xhr_response_type_match_all(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_current_xhr_response_type_match_all(self, regexp).cast()
 }
 
 ///|
@@ -780,9 +776,7 @@ pub fn CurrentXHRResponseType::replace_all(
   replace_value : String,
 ) -> String {
   ffi_svc_current_xhr_response_type_replace_all(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
+    self, search_value, replace_value,
   ).cast()
 }
 
@@ -797,7 +791,7 @@ pub fn CurrentXHRResponseType::at(
   self : CurrentXHRResponseType,
   index : Int32,
 ) -> String? {
-  ffi_svc_current_xhr_response_type_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_current_xhr_response_type_at(self, index).cast()
 }
 
 ///|
@@ -810,7 +804,7 @@ pub fn CurrentXHRResponseType::at(
 pub fn CurrentXHRResponseType::is_well_formed(
   self : CurrentXHRResponseType,
 ) -> Bool {
-  ffi_svc_current_xhr_response_type_is_well_formed(@ffi.js(self)).cast()
+  ffi_svc_current_xhr_response_type_is_well_formed(self).cast()
 }
 
 ///|
@@ -823,7 +817,7 @@ pub fn CurrentXHRResponseType::is_well_formed(
 pub fn CurrentXHRResponseType::to_well_formed(
   self : CurrentXHRResponseType,
 ) -> String {
-  ffi_svc_current_xhr_response_type_to_well_formed(@ffi.js(self)).cast()
+  ffi_svc_current_xhr_response_type_to_well_formed(self).cast()
 }
 
 ///|
@@ -833,9 +827,9 @@ pub fn CurrentXHRResponseType::to_well_formed(
 /// - **TS Signature**: `withXHRArrayBuffer<A, E, R>(self: Effect<A, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#withXHRArrayBuffer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L115
-pub fn[E, R] http_client_with_xhr_array_buffer(
-  self_ : PlatformBrowserEffect,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+pub fn[A, E, R] http_client_with_xhr_array_buffer(
+  self_ : @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_flat_map(
       @ffi.ffi_promise(fn() {

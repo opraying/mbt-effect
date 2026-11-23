@@ -3,126 +3,113 @@
 ///|
 /// Creates a positional file path argument.
 ///
-/// **Example** (Creating file path arguments)
-///
 /// - **Upstream**: `effect/cli/Argument.File`
 /// - **TS Signature**: `File(name: string, options?: { readonly mustExist?: boolean | undefined; } | undefined): Argument<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#File
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L101
-pub fn argument_file(name : String, options? : ArgumentOptions) -> CliArgument {
+pub fn argument_file(name : String, must_exist? : Bool) -> CliArgument {
   ffi_argument_file(
-    @ffi.js(name),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    name,
+    ffi_opts_argument_options(
+      match must_exist {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
 /// Creates a positional directory path argument.
 ///
-/// **Example** (Creating a directory path argument)
-///
 /// - **Upstream**: `effect/cli/Argument.Directory`
 /// - **TS Signature**: `Directory(name: string, options?: { readonly mustExist?: boolean | undefined; } | undefined): Argument<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#Directory
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L121
-pub fn argument_directory(
-  name : String,
-  options? : ArgumentOptions,
-) -> CliArgument {
+pub fn argument_directory(name : String, must_exist? : Bool) -> CliArgument {
   ffi_argument_directory(
-    @ffi.js(name),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    name,
+    ffi_opts_argument_options_2(
+      match must_exist {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
 /// Creates a positional argument that parses finite numbers.
-///
-/// **Example** (Parsing a finite number)
 ///
 /// - **Upstream**: `effect/cli/Argument.Finite`
 /// - **TS Signature**: `Finite(name: string): Argument<number>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#Finite
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L141
 pub fn argument_finite(name : String) -> CliArgument {
-  ffi_argument_finite(@ffi.js(name)).cast()
+  ffi_argument_finite(name)
 }
 
 ///|
 /// Creates a positional date argument.
-///
-/// **Example** (Creating a date argument)
 ///
 /// - **Upstream**: `effect/cli/Argument.Date`
 /// - **TS Signature**: `Date(name: string): Argument<Date>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#Date
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L159
 pub fn argument_date(name : String) -> CliArgument {
-  ffi_argument_date(@ffi.js(name)).cast()
+  ffi_argument_date(name)
 }
 
 ///|
 /// Creates a positional choice argument.
-///
-/// **Example** (Creating a choice argument)
 ///
 /// - **Upstream**: `effect/cli/Argument.Literals`
 /// - **TS Signature**: `Literals<Choices extends readonly string[]>(name: string, choices: Choices): Argument<Choices[number]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#Literals
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L177
 pub fn argument_literals(name : String, choices : Choices) -> CliArgument {
-  ffi_argument_literals(@ffi.js(name), @ffi.js(choices)).cast()
+  ffi_argument_literals(name, choices)
 }
 
 ///|
 /// Creates a positional path argument.
 ///
-/// **Example** (Creating a path argument)
-///
 /// - **Upstream**: `effect/cli/Argument.Path`
 /// - **TS Signature**: `Path(name: string, options?: { pathType?: "directory" | "either" | "file" | undefined; mustExist?: boolean | undefined; } | undefined): Argument<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#Path
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L198
-pub fn argument_path(name : String, options? : ArgumentOptions) -> CliArgument {
+pub fn argument_path(name : String, must_exist? : Bool) -> CliArgument {
   ffi_argument_path(
-    @ffi.js(name),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    name,
+    ffi_opts_argument_options_3(
+      match must_exist {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
 /// Creates a positional redacted argument that obscures its value.
-///
-/// **Example** (Creating a redacted argument)
 ///
 /// - **Upstream**: `effect/cli/Argument.Redacted`
 /// - **TS Signature**: `Redacted(name: string): Argument<Redacted<string>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#Redacted
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L219
 pub fn argument_redacted(name : String) -> CliArgument {
-  ffi_argument_redacted(@ffi.js(name)).cast()
+  ffi_argument_redacted(name)
 }
 
 ///|
 /// Creates a positional argument that reads file content as a string.
-///
-/// **Example** (Reading file text)
 ///
 /// - **Upstream**: `effect/cli/Argument.FileText`
 /// - **TS Signature**: `FileText(name: string): Argument<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#FileText
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L237
 pub fn argument_file_text(name : String) -> CliArgument {
-  ffi_argument_file_text(@ffi.js(name)).cast()
+  ffi_argument_file_text(name)
 }
 
 ///|
@@ -134,8 +121,6 @@ pub fn argument_file_text(name : String) -> CliArgument {
 /// file extension. The parsed value is `unknown`; use `fileSchema` when the
 /// parsed content should also be decoded with a Schema.
 ///
-/// **Example** (Parsing file content)
-///
 /// - **Upstream**: `effect/cli/Argument.FileParse`
 /// - **TS Signature**: `FileParse(name: string, options?: FileParseOptions | undefined): Argument<unknown>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#FileParse
@@ -145,18 +130,16 @@ pub fn argument_file_parse(
   options? : FileParseOptions,
 ) -> CliArgument {
   ffi_argument_file_parse(
-    @ffi.js(name),
+    name,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
 /// Creates a positional argument that reads and validates file content using a schema.
-///
-/// **Example** (Validating file content with a schema)
 ///
 /// - **Upstream**: `effect/cli/Argument.FileSchema`
 /// - **TS Signature**: `FileSchema<A>(name: string, schema: ConstraintDecoder<A, Environment>, options?: { readonly format?: "ini" | "json" | "toml" | "yaml" | undefined; readonly errorFormatter?: Formatter<string> | undefined; } | undefined): Argument<A>`
@@ -168,29 +151,27 @@ pub fn argument_file_schema(
   options? : ArgumentOptions,
 ) -> CliArgument {
   ffi_argument_file_schema(
-    @ffi.js(name),
-    @ffi.js(schema),
+    name,
+    schema,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
 /// Adds a fallback config that is loaded when a required argument is missing.
 ///
-/// **Example** (Loading a fallback config)
-///
 /// - **Upstream**: `effect/cli/Argument.withFallbackConfig`
 /// - **TS Signature**: `withFallbackConfig<A, B>(self: Argument<A>, config: Config<B>): Argument<A | B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#withFallbackConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L468
-pub fn argument_with_fallback_config(
+pub fn CliArgument::with_fallback_config(
   self_ : CliArgument,
   config : CliConfig,
 ) -> CliArgument {
-  ffi_argument_with_fallback_config(@ffi.js(self_), @ffi.js(config)).cast()
+  ffi_cli_argument_with_fallback_config(self_, config)
 }
 
 ///|
@@ -201,125 +182,117 @@ pub fn argument_with_fallback_config(
 /// When `TerminalCapabilities.canPrompt` is `false`, the prompt is skipped and
 /// the original `MissingArgument` error is returned.
 ///
-/// **Example** (Showing a fallback prompt)
-///
 /// - **Upstream**: `effect/cli/Argument.withFallbackPrompt`
 /// - **TS Signature**: `withFallbackPrompt<A, B>(self: Argument<A>, prompt: FallbackPrompt<B>): Argument<A | B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#withFallbackPrompt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L534
-pub fn argument_with_fallback_prompt(
+pub fn CliArgument::with_fallback_prompt(
   self_ : CliArgument,
   prompt : FallbackPrompt,
 ) -> CliArgument {
-  ffi_argument_with_fallback_prompt(@ffi.js(self_), @ffi.js(prompt)).cast()
+  ffi_cli_argument_with_fallback_prompt(self_, prompt)
 }
 
 ///|
 /// Transforms the parsed value of a positional argument.
 ///
-/// **Example** (Mapping parsed values)
-///
 /// - **Upstream**: `effect/cli/Argument.map`
 /// - **TS Signature**: `map<A, B>(self: Argument<A>, f: (a: A) => B): Argument<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#map
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L695
-pub fn argument_map(self_ : CliArgument, f : ArgumentF) -> CliArgument {
-  ffi_argument_map(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn[A] CliArgument::map(
+  self_ : CliArgument,
+  f : (A) -> @Schema.Unknown,
+) -> CliArgument {
+  ffi_cli_argument_map(self_, fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
 
 ///|
 /// Transforms the parsed value of a positional argument using an effectful function.
 ///
-/// **Example** (Validating values effectfully)
-///
 /// - **Upstream**: `effect/cli/Argument.mapEffect`
 /// - **TS Signature**: `mapEffect<A, B>(self: Argument<A>, f: (a: A) => Effect<B, CliError, Environment>): Argument<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#mapEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L787
-pub fn argument_map_effect(self_ : CliArgument, f : ArgumentF) -> CliArgument {
-  ffi_argument_map_effect(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn[A] CliArgument::map_effect(
+  self_ : CliArgument,
+  f : (A) -> @Effect.Effect[@Schema.Unknown, CliError, Environment],
+) -> CliArgument {
+  ffi_cli_argument_map_effect(self_, fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
 
 ///|
 /// Transforms the parsed value of a positional argument using a function that may throw.
 ///
-/// **Example** (Mapping values that may throw)
-///
 /// - **Upstream**: `effect/cli/Argument.mapTryCatch`
 /// - **TS Signature**: `mapTryCatch<A, B>(self: Argument<A>, f: (a: A) => B, onError: (error: unknown) => string): Argument<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#mapTryCatch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L946
-pub fn argument_map_try_catch(
+pub fn[A] CliArgument::map_try_catch(
   self_ : CliArgument,
-  f : ArgumentF,
-  on_error : ArgumentOnError,
+  f : (A) -> @Schema.Unknown,
+  on_error : (@Schema.Unknown) -> String,
 ) -> CliArgument {
-  ffi_argument_map_try_catch(@ffi.js(self_), @ffi.js(f), @ffi.js(on_error)).cast()
+  ffi_cli_argument_map_try_catch(self_, fn(_fx) { @ffi.js(f(_fx.cast())) }, fn(
+    _fx,
+  ) {
+    @ffi.js(on_error(_fx.cast()))
+  })
 }
 
 ///|
 /// Creates a variadic argument that requires at least n values.
 ///
-/// **Example** (Requiring a minimum number of values)
-///
 /// - **Upstream**: `effect/cli/Argument.atLeast`
 /// - **TS Signature**: `atLeast<A>(self: Argument<A>, min: number): Argument<readonly A[]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#atLeast
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1063
-pub fn argument_at_least(self_ : CliArgument, min : Int32) -> CliArgument {
-  ffi_argument_at_least(@ffi.js(self_), @ffi.js(min)).cast()
+pub fn CliArgument::at_least(self_ : CliArgument, min : Int32) -> CliArgument {
+  ffi_cli_argument_at_least(self_, min)
 }
 
 ///|
 /// Creates a variadic argument that accepts at most n values.
 ///
-/// **Example** (Limiting the maximum number of values)
-///
 /// - **Upstream**: `effect/cli/Argument.atMost`
 /// - **TS Signature**: `atMost<A>(self: Argument<A>, max: number): Argument<readonly A[]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#atMost
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1116
-pub fn argument_at_most(self_ : CliArgument, max : Int32) -> CliArgument {
-  ffi_argument_at_most(@ffi.js(self_), @ffi.js(max)).cast()
+pub fn CliArgument::at_most(self_ : CliArgument, max : Int32) -> CliArgument {
+  ffi_cli_argument_at_most(self_, max)
 }
 
 ///|
 /// Creates a variadic argument that accepts between min and max values.
 ///
-/// **Example** (Requiring a range of values)
-///
 /// - **Upstream**: `effect/cli/Argument.between`
 /// - **TS Signature**: `between<A>(self: Argument<A>, min: number, max: number): Argument<readonly A[]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#between
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1169
-pub fn argument_between(
+pub fn CliArgument::between(
   self_ : CliArgument,
   min : Int32,
   max : Int32,
 ) -> CliArgument {
-  ffi_argument_between(@ffi.js(self_), @ffi.js(min), @ffi.js(max)).cast()
+  ffi_cli_argument_between(self_, min, max)
 }
 
 ///|
 /// Validates parsed values against a Schema.
 ///
-/// **Example** (Validating parsed values with a schema)
-///
 /// - **Upstream**: `effect/cli/Argument.withSchema`
 /// - **TS Signature**: `withSchema<A, B>(self: Argument<A>, schema: ConstraintCodec<B, A, Environment, unknown>): Argument<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#withSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1225
-pub fn argument_with_schema(
+pub fn CliArgument::with_schema(
   self_ : CliArgument,
   schema : ConstraintCodec,
 ) -> CliArgument {
-  ffi_argument_with_schema(@ffi.js(self_), @ffi.js(schema)).cast()
+  ffi_cli_argument_with_schema(self_, schema)
 }
 
 ///|
 /// Creates a positional choice argument with custom value mapping.
-///
-/// **Example** (Mapping choices to values)
 ///
 /// - **Upstream**: `effect/cli/Argument.ChoiceWithValue`
 /// - **TS Signature**: `ChoiceWithValue<Choices extends readonly (readonly [string, any])[]>(name: string, choices: Choices): Argument<Choices[number][1]>`
@@ -329,7 +302,7 @@ pub fn argument_choice_with_value(
   name : String,
   choices : Choices,
 ) -> CliArgument {
-  ffi_argument_choice_with_value(@ffi.js(name), @ffi.js(choices)).cast()
+  ffi_argument_choice_with_value(name, choices)
 }
 
 ///|
@@ -340,81 +313,82 @@ pub fn argument_choice_with_value(
 /// The metavar is displayed in usage text to indicate what value the user should provide.
 /// For example, `<FILE>` shows `FILE` as the metavar.
 ///
-/// **Example** (Setting a metavar)
-///
 /// - **Upstream**: `effect/cli/Argument.withMetavar`
 /// - **TS Signature**: `withMetavar<A>(self: Argument<A>, metavar: string): Argument<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#withMetavar
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1328
-pub fn argument_with_metavar(
+pub fn CliArgument::with_metavar(
   self_ : CliArgument,
   metavar : String,
 ) -> CliArgument {
-  ffi_argument_with_metavar(@ffi.js(self_), @ffi.js(metavar)).cast()
+  ffi_cli_argument_with_metavar(self_, metavar)
 }
 
 ///|
 /// Filters parsed values, failing with a custom error message if the predicate returns false.
 ///
-/// **Example** (Filtering parsed values)
-///
 /// - **Upstream**: `effect/cli/Argument.filter`
 /// - **TS Signature**: `filter<A>(self: Argument<A>, predicate: (a: A) => boolean, onFalse: (a: A) => string): Argument<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#filter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1408
-pub fn argument_filter(
+pub fn[A] CliArgument::filter(
   self_ : CliArgument,
-  predicate : ArgumentPredicate,
-  on_false : ArgumentOnFalse,
+  predicate : (A) -> Bool,
+  on_false : (A) -> String,
 ) -> CliArgument {
-  ffi_argument_filter(@ffi.js(self_), @ffi.js(predicate), @ffi.js(on_false)).cast()
+  ffi_cli_argument_filter(self_, fn(_fx) { predicate(_fx.cast()) }, fn(_fx) {
+    @ffi.js(on_false(_fx.cast()))
+  })
 }
 
 ///|
 /// Filters and transforms parsed values, failing with a custom error message
 /// if the filter function returns None.
 ///
-/// **Example** (Filtering and mapping parsed values)
-///
 /// - **Upstream**: `effect/cli/Argument.filterMap`
 /// - **TS Signature**: `filterMap<A, B>(self: Argument<A>, f: (a: A) => Option<B>, onNone: (a: A) => string): Argument<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#filterMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1482
-pub fn argument_filter_map(
+pub fn[A] CliArgument::filter_map(
   self_ : CliArgument,
-  f : ArgumentF,
-  on_none : ArgumentOnNone,
+  f : (A) -> @Schema.Unknown?,
+  on_none : (A) -> String,
 ) -> CliArgument {
-  ffi_argument_filter_map(@ffi.js(self_), @ffi.js(f), @ffi.js(on_none)).cast()
+  ffi_cli_argument_filter_map(
+    self_,
+    fn(_fx) {
+      match f(_fx.cast()) {
+        Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
+        None => @ffi.ffi_option_none()
+      }
+    },
+    fn(_fx) { @ffi.js(on_none(_fx.cast())) },
+  )
 }
 
 ///|
 /// Provides a fallback argument to use if this argument fails to parse.
 ///
-/// **Example** (Providing a fallback argument)
-///
 /// - **Upstream**: `effect/cli/Argument.orElse`
 /// - **TS Signature**: `orElse<A, B>(self: Argument<A>, that: LazyArg<Argument<B>>): Argument<A | B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#orElse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1555
-pub fn argument_or_else(self_ : CliArgument, that : LazyArg) -> CliArgument {
-  ffi_argument_or_else(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn CliArgument::or_else(self_ : CliArgument, that : LazyArg) -> CliArgument {
+  ffi_cli_argument_or_else(self_, that)
 }
 
 ///|
 /// Provides a fallback argument, wrapping results in Result to distinguish which succeeded.
 ///
-/// **Example** (Returning which fallback succeeded)
-///
 /// - **Upstream**: `effect/cli/Argument.orElseResult`
 /// - **TS Signature**: `orElseResult<A, B>(self: Argument<A>, that: LazyArg<Argument<B>>): Argument<Result<A, B>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#orElseResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1615
-pub fn argument_or_else_result(
+pub fn CliArgument::or_else_result(
   self_ : CliArgument,
   that : LazyArg,
 ) -> CliArgument {
-  ffi_argument_or_else_result(@ffi.js(self_), @ffi.js(that)).cast()
+  ffi_cli_argument_or_else_result(self_, that)
 }
 
 ///|
@@ -426,16 +400,14 @@ pub fn argument_or_else_result(
 /// reports them so documentation tooling can read facts the parser cannot
 /// know, such as the environment variable behind a config fallback.
 ///
-/// **Example** (Annotating a positional argument)
-///
 /// - **Upstream**: `effect/cli/Argument.annotate`
 /// - **TS Signature**: `annotate<A, I, S>(self: Argument<A>, key: Key<I, S>, value: NoInfer<S>): Argument<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#annotate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1683
-pub fn argument_annotate(
+pub fn CliArgument::annotate(
   self_ : CliArgument,
   key : Key,
   value : NoInfer,
 ) -> CliArgument {
-  ffi_argument_annotate(@ffi.js(self_), @ffi.js(key), @ffi.js(value)).cast()
+  ffi_cli_argument_annotate(self_, key, value)
 }

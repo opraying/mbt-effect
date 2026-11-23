@@ -18,11 +18,11 @@
 /// - **TS Signature**: `catchDone<A, R, E, A2, E2, R2>(self: Effect<A, E, R>, f: (leftover: Extract<E>) => Effect<A2, E2, R2>): Effect<A | A2, E2 | Exclude<E, Done<any>>, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Pull#catchDone
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pull.ts#L165
-pub fn[E, R] pull_catch_done(
-  self_ : StreamEffect,
+pub fn[A, E, R] pull_catch_done(
+  self_ : @Effect.Effect[A, E, R],
   f : PullF,
 ) -> @Effect.Effect[PullCatchDoneResult, E, R] {
-  @Effect.unsafe_from_js(ffi_pull_catch_done(@ffi.js(self_), @ffi.js(f)))
+  @Effect.unsafe_from_js(ffi_pull_catch_done(@ffi.js(self_), f))
 }
 
 ///|
@@ -38,7 +38,7 @@ pub fn[E, R] pull_catch_done(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Pull#isDoneCause
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pull.ts#L247
 pub fn pull_is_done_cause(cause : Cause) -> Bool {
-  ffi_pull_is_done_cause(@ffi.js(cause)).cast()
+  ffi_pull_is_done_cause(cause)
 }
 
 ///|
@@ -55,7 +55,7 @@ pub fn pull_is_done_cause(cause : Cause) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Pull#isDoneFailure
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pull.ts#L265
 pub fn pull_is_done_failure(failure : Reason) -> Bool {
-  ffi_pull_is_done_failure(@ffi.js(failure)).cast()
+  ffi_pull_is_done_failure(failure)
 }
 
 ///|
@@ -77,7 +77,7 @@ pub fn pull_is_done_failure(failure : Reason) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Pull#filterDone
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pull.ts#L290
 pub fn pull_filter_done(input : Cause) -> Result[Only, Cause] {
-  let _jr0 = ffi_pull_filter_done(@ffi.js(input))
+  let _jr0 = ffi_pull_filter_done(input)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
@@ -103,7 +103,7 @@ pub fn pull_filter_done(input : Cause) -> Result[Only, Cause] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Pull#filterDoneVoid
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pull.ts#L331
 pub fn pull_filter_done_void(input : Cause) -> Result[Done, Cause] {
-  let _jr0 = ffi_pull_filter_done_void(@ffi.js(input))
+  let _jr0 = ffi_pull_filter_done_void(input)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
@@ -129,7 +129,7 @@ pub fn pull_filter_done_void(input : Cause) -> Result[Done, Cause] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Pull#filterNoDone
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pull.ts#L355
 pub fn pull_filter_no_done(input : Cause) -> Result[Cause, Cause] {
-  let _jr0 = ffi_pull_filter_no_done(@ffi.js(input))
+  let _jr0 = ffi_pull_filter_no_done(input)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
@@ -152,7 +152,7 @@ pub fn pull_filter_no_done(input : Cause) -> Result[Cause, Cause] {
 pub fn pull_filter_done_leftover(
   cause : Cause,
 ) -> Result[PullFilterDoneLeftoverOutOk, Cause] {
-  let _jr0 = ffi_pull_filter_done_leftover(@ffi.js(cause))
+  let _jr0 = ffi_pull_filter_done_leftover(cause)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
@@ -181,7 +181,7 @@ pub fn pull_filter_done_leftover(
 pub fn[E, R] pull_done_exit_from_cause(
   cause : Cause,
 ) -> @Effect.Effect[PullDoneExitFromCauseResult, E, R] {
-  @Effect.unsafe_from_js(ffi_pull_done_exit_from_cause(@ffi.js(cause)))
+  @Effect.unsafe_from_js(ffi_pull_done_exit_from_cause(cause))
 }
 
 ///|
@@ -191,17 +191,13 @@ pub fn[E, R] pull_done_exit_from_cause(
 ///
 /// Use to handle all three `Pull` outcomes with effectful handlers.
 ///
-/// **Example** (Matching Pull outcomes)
-///
 /// - **Upstream**: `effect/Pull.matchEffect`
 /// - **TS Signature**: `matchEffect<A, E, L, R, AS, ES, RS, AF, EF, RF, AH, EH, RH>(self: Pull<A, E, L, R>, options: { readonly onSuccess: (value: A) => Effect<AS, ES, RS>; readonly onFailure: (failure: Cause<E>) => Effect<AF, EF, RF>; readonly onDone: ...; }): Effect<AF | AH | AS, EF | EH | ES, R | RF | RH | RS>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Pull#matchEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pull.ts#L438
-pub fn[E, R] pull_match_effect(
+pub fn[E, R] Pull::match_effect(
   self_ : Pull,
   options : PullOptions,
 ) -> @Effect.Effect[PullMatchEffectResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_pull_match_effect(@ffi.js(self_), @ffi.js(options)),
-  )
+  @Effect.unsafe_from_js(ffi_pull_match_effect(self_, options))
 }

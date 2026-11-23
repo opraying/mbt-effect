@@ -10,17 +10,34 @@
 pub fn[E, R] parameter_make(
   name : String,
   type_ : DataType,
-  options? : ParameterOptions,
+  output? : Bool,
+  length? : Int32,
+  precision? : Int32,
+  scale? : Int32,
 ) -> @Effect.Effect[Parameter, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_parameter_make_run(
         @ffi.js(name),
         @ffi.js(type_),
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_parameter_options(
+          match output {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match length {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match precision {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match scale {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )

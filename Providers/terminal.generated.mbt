@@ -18,7 +18,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Terminal#isQuitError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Terminal.ts#L177
 pub fn terminal_is_quit_error(u : @Schema.Unknown) -> Bool {
-  ffi_terminal_is_quit_error(@ffi.js(u)).cast()
+  ffi_terminal_is_quit_error(@ffi.js(u))
 }
 
 ///|
@@ -40,5 +40,5 @@ pub fn terminal_is_quit_error(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Terminal#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Terminal.ts#L212
 pub fn terminal_make(impl_ : TerminalImpl) -> Terminal {
-  ffi_terminal_make(@ffi.js(impl_)).cast()
+  ffi_terminal_make(impl_)
 }

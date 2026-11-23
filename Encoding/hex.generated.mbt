@@ -19,7 +19,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Hex#random
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Hex.ts#L62
 pub fn hex_random(length : Int32) -> String {
-  ffi_hex_random(@ffi.js(length)).cast()
+  ffi_hex_random(length)
 }
 
 ///|
@@ -40,5 +40,5 @@ pub fn hex_random(length : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Hex#decodeString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Hex.ts#L268
 pub fn hex_decode_string(str : String) -> String raise EncodingError {
-  decode_effect_result(ffi_hex_decode_string(@ffi.js(str)))
+  decode_effect_result(ffi_hex_decode_string(str))
 }

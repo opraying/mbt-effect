@@ -15,7 +15,7 @@
 pub fn key_value_store_make_string_only(
   options : MakeStringOptions,
 ) -> KeyValueStore {
-  ffi_key_value_store_make_string_only(@ffi.js(options)).cast()
+  ffi_key_value_store_make_string_only(options)
 }
 
 ///|
@@ -31,14 +31,16 @@ pub fn key_value_store_make_string_only(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/KeyValueStore#layerSql
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/KeyValueStore.ts#L640
 pub fn[E, RIn] key_value_store_layer_sql(
-  options? : LayerSqlOptions,
+  table? : String,
 ) -> @Effect.Layer[@Effect.Provided[KeyValueStore], E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_key_value_store_layer_sql(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_key_value_store_options(
+        match table {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -59,7 +61,5 @@ pub fn[E, RIn] key_value_store_layer_sql(
 pub fn[E, RIn] key_value_store_layer_storage(
   evaluate : LazyArg,
 ) -> @Effect.Layer[@Effect.Provided[KeyValueStore], E, RIn] {
-  @Effect.unsafe_layer_from_js(
-    ffi_key_value_store_layer_storage(@ffi.js(evaluate)),
-  )
+  @Effect.unsafe_layer_from_js(ffi_key_value_store_layer_storage(evaluate))
 }

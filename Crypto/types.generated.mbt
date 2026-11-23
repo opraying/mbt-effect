@@ -113,16 +113,6 @@ pub type SecureRandomMakeOut
 ///|
 /// - **Extension**: Generated opaque handle for `Crypto`.
 #external
-pub type SecureRandomOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Crypto`.
-#external
-pub type SecureRandomRandomBytes
-
-///|
-/// - **Extension**: Generated opaque handle for `Crypto`.
-#external
 pub type SignatureOptions
 
 ///|

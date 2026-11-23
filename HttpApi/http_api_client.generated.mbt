@@ -11,14 +11,12 @@
 /// ordinary success, depending on the response status. This predicate narrows
 /// that union.
 ///
-/// **Example** (Handling a declined upgrade)
-///
 /// - **Upstream**: `effect/http-api/HttpApiClient.isUpgraded`
 /// - **TS Signature**: `isUpgraded(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiClient#isUpgraded
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiClient.ts#L193
 pub fn client_is_upgraded(u : @Schema.Unknown) -> Bool {
-  ffi_client_is_upgraded(@ffi.js(u)).cast()
+  ffi_client_is_upgraded(@ffi.js(u))
 }
 
 ///|
@@ -36,7 +34,7 @@ pub fn[E, R] client_make_with(
 ) -> @Effect.Effect[Simplify, E, R] {
   @Effect.unsafe_from_js(
     ffi_client_make_with(
-      @ffi.js(api),
+      api,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -59,7 +57,7 @@ pub fn[E, R] client_group(
 ) -> @Effect.Effect[GroupByEndpoint, E, R] {
   @Effect.unsafe_from_js(
     ffi_client_group(
-      @ffi.js(api),
+      api,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -82,7 +80,7 @@ pub fn[E, R] client_endpoint(
 ) -> @Effect.Effect[Method, E, R] {
   @Effect.unsafe_from_js(
     ffi_client_endpoint(
-      @ffi.js(api),
+      api,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -112,20 +110,18 @@ pub fn client_decode_response(
   api : HttpApi,
   options : HttpApiClientOptions,
 ) -> DecodeResponse {
-  ffi_client_decode_response(@ffi.js(api), @ffi.js(options)).cast()
+  ffi_client_decode_response(api, options)
 }
 
 ///|
 /// Creates a type-safe URL builder that mirrors `HttpApiClient.make`.
 ///
-/// **Example** (Building typed URLs)
-///
 /// - **Upstream**: `effect/http-api/HttpApiClient.urlBuilder`
 /// - **TS Signature**: `urlBuilder<Api extends Constraint>(api: Api, options?: { readonly baseUrl?: string | URL | undefined; } | undefined): UrlBuilder<Api>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiClient#urlBuilder
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiClient.ts#L914
-pub fn client_url_builder(
-  api : Api,
+pub fn[T] client_url_builder(
+  api : T,
   options? : HttpApiClientOptions,
 ) -> UrlBuilder {
   ffi_client_url_builder(
@@ -134,5 +130,5 @@ pub fn client_url_builder(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }

@@ -18,11 +18,13 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-react/Hooks#useAtomInitialValues
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/react/src/Hooks.ts#L143
 pub fn[E, R] hooks_use_atom_initial_values(
-  initial_values : Iterable,
+  initial_values : Array[HooksInitialValuesItem],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
-      ffi_hooks_use_atom_initial_values_run(@ffi.js(initial_values))
+      ffi_hooks_use_atom_initial_values_run(
+        FixedArray::from_array(initial_values.map(fn(x) { @ffi.js(x) })),
+      )
     }),
   )
 }
@@ -195,16 +197,18 @@ pub fn[E, R] hooks_use_atom(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/react/src/Hooks.ts#L521
 pub fn[E, R] hooks_use_atom_suspense(
   atom : AtomReactAtom,
-  options? : HooksOptions,
+  suspend_on_waiting? : Bool,
 ) -> @Effect.Effect[HooksUseAtomSuspenseOut, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_hooks_use_atom_suspense_run(
         @ffi.js(atom),
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_hooks_options(
+          match suspend_on_waiting {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )
@@ -228,20 +232,25 @@ pub fn[E, R] hooks_use_atom_suspense(
 /// - **TS Signature**: `useAtomSubscribe<A>(atom: Atom<A>, f: (_: A) => void, options?: { readonly immediate?: boolean | undefined; } | undefined): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-react/Hooks#useAtomSubscribe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/react/src/Hooks.ts#L557
-pub fn[E, R] hooks_use_atom_subscribe(
+pub fn[A, E, R] hooks_use_atom_subscribe(
   atom : AtomReactAtom,
-  f : HooksF,
-  options? : HooksOptions,
+  f : (A) -> Unit,
+  immediate? : Bool,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_hooks_use_atom_subscribe_run(
         @ffi.js(atom),
-        @ffi.js(f),
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
+        fn(_fx) {
+          f(_fx.cast())
+          @ffi.ffi_undefined()
         },
+        ffi_opts_hooks_options_2(
+          match immediate {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )
@@ -289,9 +298,9 @@ pub fn[E, R] hooks_use_atom_ref(
 /// - **TS Signature**: `useAtomRefProp<A, K extends keyof A>(ref: AtomRef<A>, prop: K): AtomRef<A[K]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-react/Hooks#useAtomRefProp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/react/src/Hooks.ts#L615
-pub fn[E, R] hooks_use_atom_ref_prop(
+pub fn[K, E, R] hooks_use_atom_ref_prop(
   ref_ : AtomRef,
-  prop : @Schema.Unknown,
+  prop : K,
 ) -> @Effect.Effect[AtomRef, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
@@ -318,9 +327,9 @@ pub fn[E, R] hooks_use_atom_ref_prop(
 /// - **TS Signature**: `useAtomRefPropValue<A, K extends keyof A>(ref: AtomRef<A>, prop: K): A[K]`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-react/Hooks#useAtomRefPropValue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/react/src/Hooks.ts#L640
-pub fn[E, R] hooks_use_atom_ref_prop_value(
+pub fn[K, E, R] hooks_use_atom_ref_prop_value(
   ref_ : AtomRef,
-  prop : @Schema.Unknown,
+  prop : K,
 ) -> @Effect.Effect[HooksUseAtomRefPropValueOut, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {

@@ -12,7 +12,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Arbitrary#isArbitrary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Arbitrary.ts#L106
 pub fn arbitrary_is_arbitrary(u : @Schema.Unknown) -> Bool {
-  ffi_arbitrary_is_arbitrary(@ffi.js(u)).cast()
+  ffi_arbitrary_is_arbitrary(@ffi.js(u))
 }
 
 ///|
@@ -33,7 +33,7 @@ pub fn arbitrary_is_arbitrary(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Arbitrary#configureGlobal
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Arbitrary.ts#L279
 pub fn arbitrary_configure_global(options : GlobalOptions) -> Unit {
-  ignore(ffi_arbitrary_configure_global(@ffi.js(options)))
+  ffi_arbitrary_configure_global(options)
 }
 
 ///|
@@ -52,11 +52,11 @@ pub fn arbitrary_configure_global(options : GlobalOptions) -> Unit {
 /// - **TS Signature**: `filterMap<A, B, X>(self: Arbitrary<A>, f: Filter<A, B, X>): Arbitrary<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Arbitrary#filterMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Arbitrary.ts#L705
-pub fn arbitrary_filter_map(
+pub fn TestingArbitrary::filter_map(
   self_ : TestingArbitrary,
   f : Filter,
 ) -> TestingArbitrary {
-  ffi_arbitrary_filter_map(@ffi.js(self_), @ffi.js(f)).cast()
+  ffi_testing_arbitrary_filter_map(self_, f)
 }
 
 ///|
@@ -77,6 +77,6 @@ pub fn arbitrary_filter_map(
 /// - **TS Signature**: `all<Input extends Iterable<Arbitrary<any>> | Record<PropertyKey, Arbitrary<any>>>(input: Input): Arbitrary<[Input] extends [readonly Arbitrary<any>[]] ? { -readonly [K in keyof Input]: [Input[K]] extends [Arbitrary<infer A>] ? A : never; } : [Input] extends ... ? ... : ...>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Arbitrary#all
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Arbitrary.ts#L851
-pub fn[D : @Effect.ToDuration] arbitrary_all(input : D) -> TestingArbitrary {
-  ffi_arbitrary_all(@ffi.js(input.to_duration())).cast()
+pub fn[T] arbitrary_all(input : T) -> TestingArbitrary {
+  ffi_arbitrary_all(@ffi.js(input))
 }

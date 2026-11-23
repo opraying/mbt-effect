@@ -4,8 +4,6 @@
 /// Context service containing the `Span` or `ExternalSpan` to use as the parent
 /// of newly-created child spans.
 ///
-/// **Example** (Accessing the parent span)
-///
 /// - **Upstream**: `effect/Tracer.ParentSpan`
 /// - **TS Signature**: `ParentSpan: typeof ParentSpan`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#ParentSpan
@@ -51,8 +49,6 @@ pub fn[E, R : HasParentSpan] parent_span() -> @Effect.Effect[ParentSpan, E, R] {
 /// `sampled` to `true` and annotations to an empty context when they are not
 /// provided.
 ///
-/// **Example** (Creating an external span)
-///
 /// - **Upstream**: `effect/Tracer.externalSpan`
 /// - **TS Signature**: `externalSpan(options?: { readonly spanId: string; readonly traceId: string; readonly sampled?: boolean | undefined; readonly annotations?: Context<never> | undefined; }): ExternalSpan`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#externalSpan
@@ -63,7 +59,7 @@ pub fn tracer_external_span(options? : TracerOptions) -> ExternalSpan {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -131,7 +127,7 @@ pub fn[E, R : HasDisablePropagation] disable_propagation() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#DisablePropagation
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L566
 pub fn DisablePropagation::value_of(self : DisablePropagation) -> Bool {
-  ffi_svc_disable_propagation_value_of(@ffi.js(self)).cast()
+  ffi_svc_disable_propagation_value_of(self).cast()
 }
 
 ///|
@@ -199,7 +195,7 @@ pub fn[E, R : HasCurrentTraceLevel] current_trace_level() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
 pub fn CurrentTraceLevel::to_string(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_to_string(@ffi.js(self)).cast()
+  ffi_svc_current_trace_level_to_string(self).cast()
 }
 
 ///|
@@ -213,7 +209,7 @@ pub fn CurrentTraceLevel::char_at(
   self : CurrentTraceLevel,
   pos : Int32,
 ) -> String {
-  ffi_svc_current_trace_level_char_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_current_trace_level_char_at(self, pos).cast()
 }
 
 ///|
@@ -227,7 +223,7 @@ pub fn CurrentTraceLevel::char_code_at(
   self : CurrentTraceLevel,
   index : Int32,
 ) -> Double {
-  ffi_svc_current_trace_level_char_code_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_current_trace_level_char_code_at(self, index).cast()
 }
 
 ///|
@@ -243,8 +239,8 @@ pub fn CurrentTraceLevel::index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_current_trace_level_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -265,8 +261,8 @@ pub fn CurrentTraceLevel::last_index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_current_trace_level_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -285,7 +281,7 @@ pub fn CurrentTraceLevel::locale_compare(
   self : CurrentTraceLevel,
   that : String,
 ) -> Double {
-  ffi_svc_current_trace_level_locale_compare(@ffi.js(self), @ffi.js(that)).cast()
+  ffi_svc_current_trace_level_locale_compare(self, that).cast()
 }
 
 ///|
@@ -299,7 +295,7 @@ pub fn CurrentTraceLevel::match_(
   self : CurrentTraceLevel,
   regexp : CurrentTraceLevelMatchRegexp,
 ) -> CurrentTraceLevelMatchOut {
-  ffi_svc_current_trace_level_match_(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_current_trace_level_match_(self, regexp).cast()
 }
 
 ///|
@@ -314,11 +310,7 @@ pub fn CurrentTraceLevel::replace(
   search_value : CurrentTraceLevelReplaceSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_current_trace_level_replace(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_current_trace_level_replace(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -332,7 +324,7 @@ pub fn CurrentTraceLevel::search(
   self : CurrentTraceLevel,
   regexp : CurrentTraceLevelSearchRegexp,
 ) -> Double {
-  ffi_svc_current_trace_level_search(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_current_trace_level_search(self, regexp).cast()
 }
 
 ///|
@@ -348,7 +340,7 @@ pub fn CurrentTraceLevel::slice(
   end? : Int32,
 ) -> String {
   ffi_svc_current_trace_level_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -371,10 +363,10 @@ pub fn CurrentTraceLevel::split(
   self : CurrentTraceLevel,
   separator : CurrentTraceLevelSplitSeparator,
   limit? : Int32,
-) -> CurrentTraceLevelSplitOut {
+) -> Array[String] {
   ffi_svc_current_trace_level_split(
-    @ffi.js(self),
-    @ffi.js(separator),
+    self,
+    separator,
     match limit {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -395,8 +387,8 @@ pub fn CurrentTraceLevel::substring(
   end? : Int32,
 ) -> String {
   ffi_svc_current_trace_level_substring(
-    @ffi.js(self),
-    @ffi.js(start),
+    self,
+    start,
     match end {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -412,7 +404,7 @@ pub fn CurrentTraceLevel::substring(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
 pub fn CurrentTraceLevel::to_lower_case(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_to_lower_case(@ffi.js(self)).cast()
+  ffi_svc_current_trace_level_to_lower_case(self).cast()
 }
 
 ///|
@@ -427,7 +419,7 @@ pub fn CurrentTraceLevel::to_locale_lower_case(
   locales? : CurrentTraceLevelToLocaleLowerCaseLocales,
 ) -> String {
   ffi_svc_current_trace_level_to_locale_lower_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -443,7 +435,7 @@ pub fn CurrentTraceLevel::to_locale_lower_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
 pub fn CurrentTraceLevel::to_upper_case(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_to_upper_case(@ffi.js(self)).cast()
+  ffi_svc_current_trace_level_to_upper_case(self).cast()
 }
 
 ///|
@@ -458,7 +450,7 @@ pub fn CurrentTraceLevel::to_locale_upper_case(
   locales? : CurrentTraceLevelToLocaleUpperCaseLocales,
 ) -> String {
   ffi_svc_current_trace_level_to_locale_upper_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -474,7 +466,7 @@ pub fn CurrentTraceLevel::to_locale_upper_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
 pub fn CurrentTraceLevel::trim(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_trim(@ffi.js(self)).cast()
+  ffi_svc_current_trace_level_trim(self).cast()
 }
 
 ///|
@@ -490,8 +482,8 @@ pub fn CurrentTraceLevel::substr(
   length? : Int32,
 ) -> String {
   ffi_svc_current_trace_level_substr(
-    @ffi.js(self),
-    @ffi.js(from),
+    self,
+    from,
     match length {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -507,7 +499,7 @@ pub fn CurrentTraceLevel::substr(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
 pub fn CurrentTraceLevel::value_of(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_value_of(@ffi.js(self)).cast()
+  ffi_svc_current_trace_level_value_of(self).cast()
 }
 
 ///|
@@ -521,7 +513,7 @@ pub fn CurrentTraceLevel::code_point_at(
   self : CurrentTraceLevel,
   pos : Int32,
 ) -> Double {
-  ffi_svc_current_trace_level_code_point_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_current_trace_level_code_point_at(self, pos).cast()
 }
 
 ///|
@@ -537,8 +529,8 @@ pub fn CurrentTraceLevel::includes(
   position? : Int32,
 ) -> Bool {
   ffi_svc_current_trace_level_includes(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -559,8 +551,8 @@ pub fn CurrentTraceLevel::ends_with(
   end_position? : Int32,
 ) -> Bool {
   ffi_svc_current_trace_level_ends_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match end_position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -579,7 +571,7 @@ pub fn CurrentTraceLevel::normalize(
   self : CurrentTraceLevel,
   form : String,
 ) -> String {
-  ffi_svc_current_trace_level_normalize(@ffi.js(self), @ffi.js(form)).cast()
+  ffi_svc_current_trace_level_normalize(self, form).cast()
 }
 
 ///|
@@ -593,7 +585,7 @@ pub fn CurrentTraceLevel::repeat(
   self : CurrentTraceLevel,
   count : Int32,
 ) -> String {
-  ffi_svc_current_trace_level_repeat(@ffi.js(self), @ffi.js(count)).cast()
+  ffi_svc_current_trace_level_repeat(self, count).cast()
 }
 
 ///|
@@ -609,8 +601,8 @@ pub fn CurrentTraceLevel::starts_with(
   position? : Int32,
 ) -> Bool {
   ffi_svc_current_trace_level_starts_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -629,7 +621,7 @@ pub fn CurrentTraceLevel::anchor(
   self : CurrentTraceLevel,
   name : String,
 ) -> String {
-  ffi_svc_current_trace_level_anchor(@ffi.js(self), @ffi.js(name)).cast()
+  ffi_svc_current_trace_level_anchor(self, name).cast()
 }
 
 ///|
@@ -640,7 +632,7 @@ pub fn CurrentTraceLevel::anchor(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
 pub fn CurrentTraceLevel::big(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_big(@ffi.js(self)).cast()
+  ffi_svc_current_trace_level_big(self).cast()
 }
 
 ///|
@@ -651,7 +643,7 @@ pub fn CurrentTraceLevel::big(self : CurrentTraceLevel) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
 pub fn CurrentTraceLevel::blink(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_blink(@ffi.js(self)).cast()
+  ffi_svc_current_trace_level_blink(self).cast()
 }
 
 ///|
@@ -662,7 +654,7 @@ pub fn CurrentTraceLevel::blink(self : CurrentTraceLevel) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
 pub fn CurrentTraceLevel::bold(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_bold(@ffi.js(self)).cast()
+  ffi_svc_current_trace_level_bold(self).cast()
 }
 
 ///|
@@ -673,7 +665,7 @@ pub fn CurrentTraceLevel::bold(self : CurrentTraceLevel) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
 pub fn CurrentTraceLevel::fixed(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_fixed(@ffi.js(self)).cast()
+  ffi_svc_current_trace_level_fixed(self).cast()
 }
 
 ///|
@@ -687,7 +679,7 @@ pub fn CurrentTraceLevel::fontcolor(
   self : CurrentTraceLevel,
   color : String,
 ) -> String {
-  ffi_svc_current_trace_level_fontcolor(@ffi.js(self), @ffi.js(color)).cast()
+  ffi_svc_current_trace_level_fontcolor(self, color).cast()
 }
 
 ///|
@@ -701,7 +693,7 @@ pub fn CurrentTraceLevel::fontsize(
   self : CurrentTraceLevel,
   size : Int32,
 ) -> String {
-  ffi_svc_current_trace_level_fontsize(@ffi.js(self), @ffi.js(size)).cast()
+  ffi_svc_current_trace_level_fontsize(self, size).cast()
 }
 
 ///|
@@ -712,7 +704,7 @@ pub fn CurrentTraceLevel::fontsize(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
 pub fn CurrentTraceLevel::italics(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_italics(@ffi.js(self)).cast()
+  ffi_svc_current_trace_level_italics(self).cast()
 }
 
 ///|
@@ -726,7 +718,7 @@ pub fn CurrentTraceLevel::link(
   self : CurrentTraceLevel,
   url : String,
 ) -> String {
-  ffi_svc_current_trace_level_link(@ffi.js(self), @ffi.js(url)).cast()
+  ffi_svc_current_trace_level_link(self, url).cast()
 }
 
 ///|
@@ -737,7 +729,7 @@ pub fn CurrentTraceLevel::link(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
 pub fn CurrentTraceLevel::small(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_small(@ffi.js(self)).cast()
+  ffi_svc_current_trace_level_small(self).cast()
 }
 
 ///|
@@ -748,7 +740,7 @@ pub fn CurrentTraceLevel::small(self : CurrentTraceLevel) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
 pub fn CurrentTraceLevel::strike(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_strike(@ffi.js(self)).cast()
+  ffi_svc_current_trace_level_strike(self).cast()
 }
 
 ///|
@@ -759,7 +751,7 @@ pub fn CurrentTraceLevel::strike(self : CurrentTraceLevel) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
 pub fn CurrentTraceLevel::sub(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_sub(@ffi.js(self)).cast()
+  ffi_svc_current_trace_level_sub(self).cast()
 }
 
 ///|
@@ -770,7 +762,7 @@ pub fn CurrentTraceLevel::sub(self : CurrentTraceLevel) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
 pub fn CurrentTraceLevel::sup(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_sup(@ffi.js(self)).cast()
+  ffi_svc_current_trace_level_sup(self).cast()
 }
 
 ///|
@@ -783,7 +775,7 @@ pub fn CurrentTraceLevel::sup(self : CurrentTraceLevel) -> String {
 pub fn CurrentTraceLevel::iterator_281474976710661(
   self : CurrentTraceLevel,
 ) -> StringIterator {
-  ffi_svc_current_trace_level_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_current_trace_level_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -799,8 +791,8 @@ pub fn CurrentTraceLevel::pad_start(
   pad_string? : String,
 ) -> String {
   ffi_svc_current_trace_level_pad_start(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -821,8 +813,8 @@ pub fn CurrentTraceLevel::pad_end(
   pad_string? : String,
 ) -> String {
   ffi_svc_current_trace_level_pad_end(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -838,7 +830,7 @@ pub fn CurrentTraceLevel::pad_end(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
 pub fn CurrentTraceLevel::trim_end(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_trim_end(@ffi.js(self)).cast()
+  ffi_svc_current_trace_level_trim_end(self).cast()
 }
 
 ///|
@@ -849,7 +841,7 @@ pub fn CurrentTraceLevel::trim_end(self : CurrentTraceLevel) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
 pub fn CurrentTraceLevel::trim_start(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_trim_start(@ffi.js(self)).cast()
+  ffi_svc_current_trace_level_trim_start(self).cast()
 }
 
 ///|
@@ -860,7 +852,7 @@ pub fn CurrentTraceLevel::trim_start(self : CurrentTraceLevel) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
 pub fn CurrentTraceLevel::trim_left(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_trim_left(@ffi.js(self)).cast()
+  ffi_svc_current_trace_level_trim_left(self).cast()
 }
 
 ///|
@@ -871,7 +863,7 @@ pub fn CurrentTraceLevel::trim_left(self : CurrentTraceLevel) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
 pub fn CurrentTraceLevel::trim_right(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_trim_right(@ffi.js(self)).cast()
+  ffi_svc_current_trace_level_trim_right(self).cast()
 }
 
 ///|
@@ -885,7 +877,7 @@ pub fn CurrentTraceLevel::match_all(
   self : CurrentTraceLevel,
   regexp : RegExp,
 ) -> RegExpStringIterator {
-  ffi_svc_current_trace_level_match_all(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_current_trace_level_match_all(self, regexp).cast()
 }
 
 ///|
@@ -900,11 +892,7 @@ pub fn CurrentTraceLevel::replace_all(
   search_value : CurrentTraceLevelReplaceAllSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_current_trace_level_replace_all(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_current_trace_level_replace_all(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -918,7 +906,7 @@ pub fn CurrentTraceLevel::at(
   self : CurrentTraceLevel,
   index : Int32,
 ) -> String? {
-  ffi_svc_current_trace_level_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_current_trace_level_at(self, index).cast()
 }
 
 ///|
@@ -929,7 +917,7 @@ pub fn CurrentTraceLevel::at(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
 pub fn CurrentTraceLevel::is_well_formed(self : CurrentTraceLevel) -> Bool {
-  ffi_svc_current_trace_level_is_well_formed(@ffi.js(self)).cast()
+  ffi_svc_current_trace_level_is_well_formed(self).cast()
 }
 
 ///|
@@ -940,7 +928,7 @@ pub fn CurrentTraceLevel::is_well_formed(self : CurrentTraceLevel) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
 pub fn CurrentTraceLevel::to_well_formed(self : CurrentTraceLevel) -> String {
-  ffi_svc_current_trace_level_to_well_formed(@ffi.js(self)).cast()
+  ffi_svc_current_trace_level_to_well_formed(self).cast()
 }
 
 ///|
@@ -1009,7 +997,7 @@ pub fn[E, R : HasMinimumTraceLevel] minimum_trace_level() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
 pub fn MinimumTraceLevel::to_string(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_to_string(@ffi.js(self)).cast()
+  ffi_svc_minimum_trace_level_to_string(self).cast()
 }
 
 ///|
@@ -1023,7 +1011,7 @@ pub fn MinimumTraceLevel::char_at(
   self : MinimumTraceLevel,
   pos : Int32,
 ) -> String {
-  ffi_svc_minimum_trace_level_char_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_minimum_trace_level_char_at(self, pos).cast()
 }
 
 ///|
@@ -1037,7 +1025,7 @@ pub fn MinimumTraceLevel::char_code_at(
   self : MinimumTraceLevel,
   index : Int32,
 ) -> Double {
-  ffi_svc_minimum_trace_level_char_code_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_minimum_trace_level_char_code_at(self, index).cast()
 }
 
 ///|
@@ -1053,8 +1041,8 @@ pub fn MinimumTraceLevel::index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_minimum_trace_level_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1075,8 +1063,8 @@ pub fn MinimumTraceLevel::last_index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_minimum_trace_level_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1095,7 +1083,7 @@ pub fn MinimumTraceLevel::locale_compare(
   self : MinimumTraceLevel,
   that : String,
 ) -> Double {
-  ffi_svc_minimum_trace_level_locale_compare(@ffi.js(self), @ffi.js(that)).cast()
+  ffi_svc_minimum_trace_level_locale_compare(self, that).cast()
 }
 
 ///|
@@ -1109,7 +1097,7 @@ pub fn MinimumTraceLevel::match_(
   self : MinimumTraceLevel,
   regexp : MinimumTraceLevelMatchRegexp,
 ) -> MinimumTraceLevelMatchOut {
-  ffi_svc_minimum_trace_level_match_(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_minimum_trace_level_match_(self, regexp).cast()
 }
 
 ///|
@@ -1124,11 +1112,7 @@ pub fn MinimumTraceLevel::replace(
   search_value : MinimumTraceLevelReplaceSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_minimum_trace_level_replace(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_minimum_trace_level_replace(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -1142,7 +1126,7 @@ pub fn MinimumTraceLevel::search(
   self : MinimumTraceLevel,
   regexp : MinimumTraceLevelSearchRegexp,
 ) -> Double {
-  ffi_svc_minimum_trace_level_search(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_minimum_trace_level_search(self, regexp).cast()
 }
 
 ///|
@@ -1158,7 +1142,7 @@ pub fn MinimumTraceLevel::slice(
   end? : Int32,
 ) -> String {
   ffi_svc_minimum_trace_level_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1181,10 +1165,10 @@ pub fn MinimumTraceLevel::split(
   self : MinimumTraceLevel,
   separator : MinimumTraceLevelSplitSeparator,
   limit? : Int32,
-) -> MinimumTraceLevelSplitOut {
+) -> Array[String] {
   ffi_svc_minimum_trace_level_split(
-    @ffi.js(self),
-    @ffi.js(separator),
+    self,
+    separator,
     match limit {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1205,8 +1189,8 @@ pub fn MinimumTraceLevel::substring(
   end? : Int32,
 ) -> String {
   ffi_svc_minimum_trace_level_substring(
-    @ffi.js(self),
-    @ffi.js(start),
+    self,
+    start,
     match end {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1222,7 +1206,7 @@ pub fn MinimumTraceLevel::substring(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
 pub fn MinimumTraceLevel::to_lower_case(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_to_lower_case(@ffi.js(self)).cast()
+  ffi_svc_minimum_trace_level_to_lower_case(self).cast()
 }
 
 ///|
@@ -1237,7 +1221,7 @@ pub fn MinimumTraceLevel::to_locale_lower_case(
   locales? : MinimumTraceLevelToLocaleLowerCaseLocales,
 ) -> String {
   ffi_svc_minimum_trace_level_to_locale_lower_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1253,7 +1237,7 @@ pub fn MinimumTraceLevel::to_locale_lower_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
 pub fn MinimumTraceLevel::to_upper_case(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_to_upper_case(@ffi.js(self)).cast()
+  ffi_svc_minimum_trace_level_to_upper_case(self).cast()
 }
 
 ///|
@@ -1268,7 +1252,7 @@ pub fn MinimumTraceLevel::to_locale_upper_case(
   locales? : MinimumTraceLevelToLocaleUpperCaseLocales,
 ) -> String {
   ffi_svc_minimum_trace_level_to_locale_upper_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1284,7 +1268,7 @@ pub fn MinimumTraceLevel::to_locale_upper_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
 pub fn MinimumTraceLevel::trim(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_trim(@ffi.js(self)).cast()
+  ffi_svc_minimum_trace_level_trim(self).cast()
 }
 
 ///|
@@ -1300,8 +1284,8 @@ pub fn MinimumTraceLevel::substr(
   length? : Int32,
 ) -> String {
   ffi_svc_minimum_trace_level_substr(
-    @ffi.js(self),
-    @ffi.js(from),
+    self,
+    from,
     match length {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1317,7 +1301,7 @@ pub fn MinimumTraceLevel::substr(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
 pub fn MinimumTraceLevel::value_of(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_value_of(@ffi.js(self)).cast()
+  ffi_svc_minimum_trace_level_value_of(self).cast()
 }
 
 ///|
@@ -1331,7 +1315,7 @@ pub fn MinimumTraceLevel::code_point_at(
   self : MinimumTraceLevel,
   pos : Int32,
 ) -> Double {
-  ffi_svc_minimum_trace_level_code_point_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_minimum_trace_level_code_point_at(self, pos).cast()
 }
 
 ///|
@@ -1347,8 +1331,8 @@ pub fn MinimumTraceLevel::includes(
   position? : Int32,
 ) -> Bool {
   ffi_svc_minimum_trace_level_includes(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1369,8 +1353,8 @@ pub fn MinimumTraceLevel::ends_with(
   end_position? : Int32,
 ) -> Bool {
   ffi_svc_minimum_trace_level_ends_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match end_position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1389,7 +1373,7 @@ pub fn MinimumTraceLevel::normalize(
   self : MinimumTraceLevel,
   form : String,
 ) -> String {
-  ffi_svc_minimum_trace_level_normalize(@ffi.js(self), @ffi.js(form)).cast()
+  ffi_svc_minimum_trace_level_normalize(self, form).cast()
 }
 
 ///|
@@ -1403,7 +1387,7 @@ pub fn MinimumTraceLevel::repeat(
   self : MinimumTraceLevel,
   count : Int32,
 ) -> String {
-  ffi_svc_minimum_trace_level_repeat(@ffi.js(self), @ffi.js(count)).cast()
+  ffi_svc_minimum_trace_level_repeat(self, count).cast()
 }
 
 ///|
@@ -1419,8 +1403,8 @@ pub fn MinimumTraceLevel::starts_with(
   position? : Int32,
 ) -> Bool {
   ffi_svc_minimum_trace_level_starts_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1439,7 +1423,7 @@ pub fn MinimumTraceLevel::anchor(
   self : MinimumTraceLevel,
   name : String,
 ) -> String {
-  ffi_svc_minimum_trace_level_anchor(@ffi.js(self), @ffi.js(name)).cast()
+  ffi_svc_minimum_trace_level_anchor(self, name).cast()
 }
 
 ///|
@@ -1450,7 +1434,7 @@ pub fn MinimumTraceLevel::anchor(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
 pub fn MinimumTraceLevel::big(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_big(@ffi.js(self)).cast()
+  ffi_svc_minimum_trace_level_big(self).cast()
 }
 
 ///|
@@ -1461,7 +1445,7 @@ pub fn MinimumTraceLevel::big(self : MinimumTraceLevel) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
 pub fn MinimumTraceLevel::blink(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_blink(@ffi.js(self)).cast()
+  ffi_svc_minimum_trace_level_blink(self).cast()
 }
 
 ///|
@@ -1472,7 +1456,7 @@ pub fn MinimumTraceLevel::blink(self : MinimumTraceLevel) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
 pub fn MinimumTraceLevel::bold(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_bold(@ffi.js(self)).cast()
+  ffi_svc_minimum_trace_level_bold(self).cast()
 }
 
 ///|
@@ -1483,7 +1467,7 @@ pub fn MinimumTraceLevel::bold(self : MinimumTraceLevel) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
 pub fn MinimumTraceLevel::fixed(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_fixed(@ffi.js(self)).cast()
+  ffi_svc_minimum_trace_level_fixed(self).cast()
 }
 
 ///|
@@ -1497,7 +1481,7 @@ pub fn MinimumTraceLevel::fontcolor(
   self : MinimumTraceLevel,
   color : String,
 ) -> String {
-  ffi_svc_minimum_trace_level_fontcolor(@ffi.js(self), @ffi.js(color)).cast()
+  ffi_svc_minimum_trace_level_fontcolor(self, color).cast()
 }
 
 ///|
@@ -1511,7 +1495,7 @@ pub fn MinimumTraceLevel::fontsize(
   self : MinimumTraceLevel,
   size : Int32,
 ) -> String {
-  ffi_svc_minimum_trace_level_fontsize(@ffi.js(self), @ffi.js(size)).cast()
+  ffi_svc_minimum_trace_level_fontsize(self, size).cast()
 }
 
 ///|
@@ -1522,7 +1506,7 @@ pub fn MinimumTraceLevel::fontsize(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
 pub fn MinimumTraceLevel::italics(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_italics(@ffi.js(self)).cast()
+  ffi_svc_minimum_trace_level_italics(self).cast()
 }
 
 ///|
@@ -1536,7 +1520,7 @@ pub fn MinimumTraceLevel::link(
   self : MinimumTraceLevel,
   url : String,
 ) -> String {
-  ffi_svc_minimum_trace_level_link(@ffi.js(self), @ffi.js(url)).cast()
+  ffi_svc_minimum_trace_level_link(self, url).cast()
 }
 
 ///|
@@ -1547,7 +1531,7 @@ pub fn MinimumTraceLevel::link(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
 pub fn MinimumTraceLevel::small(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_small(@ffi.js(self)).cast()
+  ffi_svc_minimum_trace_level_small(self).cast()
 }
 
 ///|
@@ -1558,7 +1542,7 @@ pub fn MinimumTraceLevel::small(self : MinimumTraceLevel) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
 pub fn MinimumTraceLevel::strike(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_strike(@ffi.js(self)).cast()
+  ffi_svc_minimum_trace_level_strike(self).cast()
 }
 
 ///|
@@ -1569,7 +1553,7 @@ pub fn MinimumTraceLevel::strike(self : MinimumTraceLevel) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
 pub fn MinimumTraceLevel::sub(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_sub(@ffi.js(self)).cast()
+  ffi_svc_minimum_trace_level_sub(self).cast()
 }
 
 ///|
@@ -1580,7 +1564,7 @@ pub fn MinimumTraceLevel::sub(self : MinimumTraceLevel) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
 pub fn MinimumTraceLevel::sup(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_sup(@ffi.js(self)).cast()
+  ffi_svc_minimum_trace_level_sup(self).cast()
 }
 
 ///|
@@ -1593,7 +1577,7 @@ pub fn MinimumTraceLevel::sup(self : MinimumTraceLevel) -> String {
 pub fn MinimumTraceLevel::iterator_281474976710661(
   self : MinimumTraceLevel,
 ) -> StringIterator {
-  ffi_svc_minimum_trace_level_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_minimum_trace_level_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -1609,8 +1593,8 @@ pub fn MinimumTraceLevel::pad_start(
   pad_string? : String,
 ) -> String {
   ffi_svc_minimum_trace_level_pad_start(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1631,8 +1615,8 @@ pub fn MinimumTraceLevel::pad_end(
   pad_string? : String,
 ) -> String {
   ffi_svc_minimum_trace_level_pad_end(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1648,7 +1632,7 @@ pub fn MinimumTraceLevel::pad_end(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
 pub fn MinimumTraceLevel::trim_end(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_trim_end(@ffi.js(self)).cast()
+  ffi_svc_minimum_trace_level_trim_end(self).cast()
 }
 
 ///|
@@ -1659,7 +1643,7 @@ pub fn MinimumTraceLevel::trim_end(self : MinimumTraceLevel) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
 pub fn MinimumTraceLevel::trim_start(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_trim_start(@ffi.js(self)).cast()
+  ffi_svc_minimum_trace_level_trim_start(self).cast()
 }
 
 ///|
@@ -1670,7 +1654,7 @@ pub fn MinimumTraceLevel::trim_start(self : MinimumTraceLevel) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
 pub fn MinimumTraceLevel::trim_left(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_trim_left(@ffi.js(self)).cast()
+  ffi_svc_minimum_trace_level_trim_left(self).cast()
 }
 
 ///|
@@ -1681,7 +1665,7 @@ pub fn MinimumTraceLevel::trim_left(self : MinimumTraceLevel) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
 pub fn MinimumTraceLevel::trim_right(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_trim_right(@ffi.js(self)).cast()
+  ffi_svc_minimum_trace_level_trim_right(self).cast()
 }
 
 ///|
@@ -1695,7 +1679,7 @@ pub fn MinimumTraceLevel::match_all(
   self : MinimumTraceLevel,
   regexp : RegExp,
 ) -> RegExpStringIterator {
-  ffi_svc_minimum_trace_level_match_all(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_minimum_trace_level_match_all(self, regexp).cast()
 }
 
 ///|
@@ -1710,11 +1694,7 @@ pub fn MinimumTraceLevel::replace_all(
   search_value : MinimumTraceLevelReplaceAllSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_minimum_trace_level_replace_all(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_minimum_trace_level_replace_all(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -1728,7 +1708,7 @@ pub fn MinimumTraceLevel::at(
   self : MinimumTraceLevel,
   index : Int32,
 ) -> String? {
-  ffi_svc_minimum_trace_level_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_minimum_trace_level_at(self, index).cast()
 }
 
 ///|
@@ -1739,7 +1719,7 @@ pub fn MinimumTraceLevel::at(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
 pub fn MinimumTraceLevel::is_well_formed(self : MinimumTraceLevel) -> Bool {
-  ffi_svc_minimum_trace_level_is_well_formed(@ffi.js(self)).cast()
+  ffi_svc_minimum_trace_level_is_well_formed(self).cast()
 }
 
 ///|
@@ -1750,5 +1730,5 @@ pub fn MinimumTraceLevel::is_well_formed(self : MinimumTraceLevel) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
 pub fn MinimumTraceLevel::to_well_formed(self : MinimumTraceLevel) -> String {
-  ffi_svc_minimum_trace_level_to_well_formed(@ffi.js(self)).cast()
+  ffi_svc_minimum_trace_level_to_well_formed(self).cast()
 }

@@ -8,16 +8,6 @@ pub type ArrayBufferView
 ///|
 /// - **Extension**: Generated opaque handle for `Workers`.
 #external
-pub type CollectorClearUnsafeOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Workers`.
-#external
-pub type CollectorReadUnsafeOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Workers`.
-#external
 pub type Declare
 
 ///|
@@ -49,6 +39,11 @@ pub type Transferable
 /// - **Extension**: Generated opaque handle for `Workers`.
 #external
 pub type TransferableF
+
+///|
+/// - **Extension**: Generated opaque handle for `Workers`.
+#external
+pub type TransferableFArg
 
 ///|
 /// - **Extension**: Generated opaque handle for `Workers`.

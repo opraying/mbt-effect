@@ -24,6 +24,22 @@ extern "js" fn ffi_open_router_client_layer_load(options : @ffi.Js) -> @ffi.Js =
   #| (options) => import("@effect/ai-openrouter/OpenRouterClient").then((m) => m.layer(options))
 
 ///|
+extern "js" fn ffi_opts_open_router_client_options(
+  api_key : @ffi.Js,
+  api_url : @ffi.Js,
+  site_referrer : @ffi.Js,
+  site_title : @ffi.Js,
+) -> @ffi.Js =
+  #| (apiKey, apiUrl, siteReferrer, siteTitle) => {
+  #|   const _o = {};
+  #|   if (apiKey !== undefined) _o["apiKey"] = apiKey;
+  #|   if (apiUrl !== undefined) _o["apiUrl"] = apiUrl;
+  #|   if (siteReferrer !== undefined) _o["siteReferrer"] = siteReferrer;
+  #|   if (siteTitle !== undefined) _o["siteTitle"] = siteTitle;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 extern "js" fn ffi_open_router_client_layer_config_load(
   options : @ffi.Js,
 ) -> @ffi.Js =
@@ -32,9 +48,21 @@ extern "js" fn ffi_open_router_client_layer_config_load(
 ///|
 extern "js" fn ffi_open_router_config_with_client_transform_run(
   self_ : @ffi.Js,
-  transform : @ffi.Js,
+  transform : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js =
   #| (arg_self, transform) => import("@effect/ai-openrouter/OpenRouterConfig").then((m) => m.withClientTransform(arg_self, transform))
+
+///|
+extern "js" fn ffi_opts_open_router_decision_model_config(
+  session_id : @ffi.Js,
+  user : @ffi.Js,
+) -> @ffi.Js =
+  #| (session_id, user) => {
+  #|   const _o = {};
+  #|   if (session_id !== undefined) _o["session_id"] = session_id;
+  #|   if (user !== undefined) _o["user"] = user;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 extern "js" fn ffi_open_router_decision_model_model_load(

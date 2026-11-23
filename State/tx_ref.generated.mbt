@@ -8,12 +8,10 @@
 /// Use to construct a `TxRef` synchronously when it must be created outside an
 /// `Effect` workflow.
 ///
-/// **Example** (Creating transactional references unsafely)
-///
 /// - **Upstream**: `effect/TxRef.makeUnsafe`
 /// - **TS Signature**: `makeUnsafe<A>(initial: A): TxRef<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxRef#makeUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxRef.ts#L133
-pub fn tx_ref_make_unsafe(initial : TxRefInitial) -> StateTxRef {
+pub fn[A] tx_ref_make_unsafe(initial : A) -> TxRef[A] {
   ffi_tx_ref_make_unsafe(@ffi.js(initial)).cast()
 }

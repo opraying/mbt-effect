@@ -17,13 +17,13 @@
 /// - **TS Signature**: `makeWith<Key, A, E, R, ServiceMode extends "construction" | "lookup">(lookup: (key: Key) => Effect<A, E, R>, options?: { readonly capacity: number; readonly timeToLive?: ((exit: Exit<A, E>, key: Key) => Input) | undefined; readonly requireServicesAt?: ServiceMode | undefined; }): Effect<Cache<Key, A, E, "lookup" extends ServiceMode ? R : never>, never, "lookup" extends ServiceMode ? never : R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#makeWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L198
-pub fn[E, R] cache_make_with(
-  lookup : CacheLookup,
+pub fn[K, E, R] cache_make_with(
+  lookup : (K) -> @Effect.Effect[CacheLookupRet, E, R],
   options? : CacheOptions,
-) -> @Effect.Effect[StateCache, E, R] {
+) -> @Effect.Effect[Cache[K, CacheMakeWithResult, E], E, R] {
   @Effect.unsafe_from_js(
     ffi_cache_make_with(
-      @ffi.js(lookup),
+      fn(_fx) { @ffi.js(lookup(_fx.cast())) },
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -42,21 +42,17 @@ pub fn[E, R] cache_make_with(
 /// it to complete. If the cached or pending lookup fails, this effect fails with
 /// the same error.
 ///
-/// **Example** (Reading cached values without lookup)
-///
-/// **Example** (Skipping expired entries)
-///
 /// - **Upstream**: `effect/Cache.getOption`
 /// - **TS Signature**: `getOption<Key, A, E, R>(self: Cache<Key, A, E, R>, key: Key): Effect<Option<A>, E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#getOption
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L830
-pub fn[E, R] cache_get_option(
-  self_ : StateCache,
-  key : Key,
-) -> @Effect.Effect[CacheGetOptionResultValue?, E, R] {
+pub fn[K, A, E, R] Cache::get_option(
+  self_ : Cache[K, A, E],
+  key : K,
+) -> @Effect.Effect[A?, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(ffi_cache_get_option(@ffi.js(self_), @ffi.js(key)), fn(_ev) {
-      let _ec : CacheGetOptionResultValue? = {
+      let _ec : A? = {
         let _jo0 = _ev
         if @ffi.ffi_option_is_some(_jo0) {
           Some(@ffi.ffi_option_value(_jo0).cast())
@@ -83,13 +79,13 @@ pub fn[E, R] cache_get_option(
 /// - **TS Signature**: `getSuccess<Key, A, E, R>(self: Cache<Key, A, E, R>, key: Key): Effect<Option<A>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#getSuccess
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L1084
-pub fn[E, R] cache_get_success(
-  self_ : StateCache,
-  key : Key,
-) -> @Effect.Effect[CacheGetSuccessResultValue?, E, R] {
+pub fn[K, A, E, R] Cache::get_success(
+  self_ : Cache[K, A, E],
+  key : K,
+) -> @Effect.Effect[A?, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(ffi_cache_get_success(@ffi.js(self_), @ffi.js(key)), fn(_ev) {
-      let _ec : CacheGetSuccessResultValue? = {
+      let _ec : A? = {
         let _jo0 = _ev
         if @ffi.ffi_option_is_some(_jo0) {
           Some(@ffi.ffi_option_value(_jo0).cast())
@@ -106,19 +102,19 @@ pub fn[E, R] cache_get_success(
 /// Invalidates the entry associated with the specified key in the cache when the
 /// predicate returns true for the cached value.
 ///
-/// **Example** (Invalidating entries conditionally)
-///
 /// - **Upstream**: `effect/Cache.invalidateWhen`
 /// - **TS Signature**: `invalidateWhen<Key, A, E, R>(self: Cache<Key, A, E, R>, key: Key, f: Predicate<A>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#invalidateWhen
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L2019
-pub fn[E, R] cache_invalidate_when(
-  self_ : StateCache,
-  key : Key,
-  f : Predicate,
+pub fn[K, A, E, R] Cache::invalidate_when(
+  self_ : Cache[K, A, E],
+  key : K,
+  f : (A) -> Bool,
 ) -> @Effect.Effect[Bool, E, R] {
   @Effect.unsafe_from_js(
-    ffi_cache_invalidate_when(@ffi.js(self_), @ffi.js(key), @ffi.js(f)),
+    ffi_cache_invalidate_when(@ffi.js(self_), @ffi.js(key), fn(_fx) {
+      f(_fx.cast())
+    }),
   )
 }
 
@@ -130,33 +126,27 @@ pub fn[E, R] cache_invalidate_when(
 /// It will always invoke the lookup function to construct a new value,
 /// overwriting any existing value for that key.
 ///
-/// **Example** (Refreshing cached values)
-///
-/// **Example** (Resetting TTL on refresh)
-///
-/// **Example** (Refreshing missing keys)
-///
 /// - **Upstream**: `effect/Cache.refresh`
 /// - **TS Signature**: `refresh<Key, A, E, R>(self: Cache<Key, A, E, R>, key: Key): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#refresh
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L2279
-pub fn[E, R] cache_refresh(
-  self_ : StateCache,
-  key : Key,
-) -> @Effect.Effect[CacheRefreshResult, E, R] {
+pub fn[K, A, E, R] Cache::refresh(
+  self_ : Cache[K, A, E],
+  key : K,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(ffi_cache_refresh(@ffi.js(self_), @ffi.js(key)))
 }
 
 ///|
 /// Retrieves all active keys from the cache, automatically filtering out expired entries.
 ///
-/// **Example** (Reading active keys)
-///
 /// - **Upstream**: `effect/Cache.keys`
 /// - **TS Signature**: `keys<Key, A, E, R>(self: Cache<Key, A, E, R>): Effect<Iterable<Key>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#keys
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L2651
-pub fn[E, R] cache_keys(self_ : StateCache) -> @Effect.Effect[Iterable, E, R] {
+pub fn[K, A, E, R] Cache::keys(
+  self_ : Cache[K, A, E],
+) -> @Effect.Effect[Iterable, E, R] {
   @Effect.unsafe_from_js(ffi_cache_keys(@ffi.js(self_)))
 }
 
@@ -164,13 +154,13 @@ pub fn[E, R] cache_keys(self_ : StateCache) -> @Effect.Effect[Iterable, E, R] {
 /// Retrieves all successfully cached values from the cache, excluding failed
 /// lookups and expired entries.
 ///
-/// **Example** (Reading all cached values)
-///
 /// - **Upstream**: `effect/Cache.values`
 /// - **TS Signature**: `values<Key, A, E, R>(self: Cache<Key, A, E, R>): Effect<Iterable<A>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#values
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L2696
-pub fn[E, R] cache_values(self_ : StateCache) -> @Effect.Effect[Iterable, E, R] {
+pub fn[K, A, E, R] Cache::values(
+  self_ : Cache[K, A, E],
+) -> @Effect.Effect[Iterable, E, R] {
   @Effect.unsafe_from_js(ffi_cache_values(@ffi.js(self_)))
 }
 
@@ -187,8 +177,8 @@ pub fn[E, R] cache_values(self_ : StateCache) -> @Effect.Effect[Iterable, E, R] 
 /// - **TS Signature**: `entries<Key, A, E, R>(self: Cache<Key, A, E, R>): Effect<Iterable<[Key, A]>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#entries
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L2715
-pub fn[E, R] cache_entries(
-  self_ : StateCache,
+pub fn[K, A, E, R] Cache::entries(
+  self_ : Cache[K, A, E],
 ) -> @Effect.Effect[Iterable, E, R] {
   @Effect.unsafe_from_js(ffi_cache_entries(@ffi.js(self_)))
 }

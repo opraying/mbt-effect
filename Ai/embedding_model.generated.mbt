@@ -57,7 +57,7 @@ pub fn[E, R : HasDimensions] dimensions() -> @Effect.Effect[Dimensions, E, R] {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/EmbeddingModel.ts#L68
 pub fn Dimensions::to_string(self : Dimensions, radix? : Int32) -> String {
   ffi_svc_dimensions_to_string(
-    @ffi.js(self),
+    self,
     match radix {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -77,7 +77,7 @@ pub fn Dimensions::to_fixed(
   fraction_digits? : Int32,
 ) -> String {
   ffi_svc_dimensions_to_fixed(
-    @ffi.js(self),
+    self,
     match fraction_digits {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -97,7 +97,7 @@ pub fn Dimensions::to_exponential(
   fraction_digits? : Int32,
 ) -> String {
   ffi_svc_dimensions_to_exponential(
-    @ffi.js(self),
+    self,
     match fraction_digits {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -117,7 +117,7 @@ pub fn Dimensions::to_precision(
   precision? : Int32,
 ) -> String {
   ffi_svc_dimensions_to_precision(
-    @ffi.js(self),
+    self,
     match precision {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -133,7 +133,7 @@ pub fn Dimensions::to_precision(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/EmbeddingModel#Dimensions
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/EmbeddingModel.ts#L68
 pub fn Dimensions::value_of(self : Dimensions) -> Double {
-  ffi_svc_dimensions_value_of(@ffi.js(self)).cast()
+  ffi_svc_dimensions_value_of(self).cast()
 }
 
 ///|
@@ -149,7 +149,7 @@ pub fn Dimensions::to_locale_string(
   options? : NumberFormatOptions,
 ) -> String {
   ffi_svc_dimensions_to_locale_string(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()

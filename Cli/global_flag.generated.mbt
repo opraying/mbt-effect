@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/GlobalFlag#Action
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/GlobalFlag.ts#L51
 pub fn global_flag_action(options : GlobalFlagOptions) -> Action {
-  ffi_global_flag_action(@ffi.js(options)).cast()
+  ffi_global_flag_action(options)
 }
 
 ///|
@@ -18,8 +18,8 @@ pub fn global_flag_action(options : GlobalFlagOptions) -> Action {
 /// - **TS Signature**: `Setting<Id extends string>(id: Id): <A>(options: { readonly flag: Flag<A>; }) => Setting<Id, A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/GlobalFlag#Setting
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/GlobalFlag.ts#L67
-pub fn global_flag_setting(id : Id) -> GlobalFlagSettingOut {
-  ffi_global_flag_setting(@ffi.js(id)).cast()
+pub fn[T] global_flag_setting(id : T) -> GlobalFlagSettingOut {
+  ffi_global_flag_setting(@ffi.js(id))
 }
 
 ///|
@@ -74,7 +74,7 @@ pub fn[E, R : HasLogLevel] log_level() -> @Effect.Effect[LogLevel, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/GlobalFlag#LogLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/GlobalFlag.ts#L270
 pub fn LogLevel::iterator_281474976710661(self : LogLevel) -> OptionIterator {
-  ffi_svc_log_level_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_log_level_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -83,7 +83,7 @@ pub fn LogLevel::iterator_281474976710661(self : LogLevel) -> OptionIterator {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/GlobalFlag#LogLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/GlobalFlag.ts#L270
 pub fn LogLevel::to_string(self : LogLevel) -> String {
-  ffi_svc_log_level_to_string(@ffi.js(self)).cast()
+  ffi_svc_log_level_to_string(self).cast()
 }
 
 ///|
@@ -92,18 +92,18 @@ pub fn LogLevel::to_string(self : LogLevel) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/GlobalFlag#LogLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/GlobalFlag.ts#L270
 pub fn LogLevel::to_json(self : LogLevel) -> @Schema.Unknown {
-  ffi_svc_log_level_to_json(@ffi.js(self)).cast()
+  ffi_svc_log_level_to_json(self).cast()
 }
 
 ///|
-/// - **Upstream**: `effect/cli/GlobalFlag.LogLevel.__@NodeInspectSymbol@281474976710704`
-/// - **TS Signature**: `__@NodeInspectSymbol@281474976710704(): unknown`
+/// - **Upstream**: `effect/cli/GlobalFlag.LogLevel.__@NodeInspectSymbol@281474976710706`
+/// - **TS Signature**: `__@NodeInspectSymbol@281474976710706(): unknown`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/GlobalFlag#LogLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/GlobalFlag.ts#L270
-pub fn LogLevel::node_inspect_symbol_281474976710704(
+pub fn LogLevel::node_inspect_symbol_281474976710706(
   self : LogLevel,
 ) -> @Schema.Unknown {
-  ffi_svc_log_level_node_inspect_symbol_281474976710704(@ffi.js(self)).cast()
+  ffi_svc_log_level_node_inspect_symbol_281474976710706(self).cast()
 }
 
 ///|
@@ -112,5 +112,5 @@ pub fn LogLevel::node_inspect_symbol_281474976710704(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/GlobalFlag#LogLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/GlobalFlag.ts#L270
 pub fn LogLevel::pipe(self : LogLevel) -> @Schema.Unknown {
-  ffi_svc_log_level_pipe(@ffi.js(self)).cast()
+  ffi_svc_log_level_pipe(self).cast()
 }

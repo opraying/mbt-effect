@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Kdf#hkdf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Kdf.ts#L94
 pub fn kdf_hkdf(hash : Algorithm) -> Hkdf {
-  ffi_kdf_hkdf(@ffi.js(hash)).cast()
+  ffi_kdf_hkdf(hash)
 }
 
 ///|
@@ -24,7 +24,7 @@ pub fn kdf_hkdf(hash : Algorithm) -> Hkdf {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Kdf#pbkdf2
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Kdf.ts#L108
 pub fn kdf_pbkdf2(options : KdfOptions) -> Pbkdf2 {
-  ffi_kdf_pbkdf2(@ffi.js(options)).cast()
+  ffi_kdf_pbkdf2(options)
 }
 
 ///|
@@ -44,19 +44,31 @@ pub fn kdf_pbkdf2(options : KdfOptions) -> Pbkdf2 {
 /// - **TS Signature**: `argon2id(options?: { readonly memory?: number | undefined; readonly passes?: number | undefined; readonly parallelism?: number | undefined; } | undefined): Argon2id`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Kdf#argon2id
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Kdf.ts#L177
-pub fn kdf_argon2id(options? : KdfOptions) -> Argon2id {
+pub fn kdf_argon2id(
+  memory? : Int32,
+  passes? : Int32,
+  parallelism? : Int32,
+) -> Argon2id {
   ffi_kdf_argon2id(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_kdf_options(
+      match memory {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match passes {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match parallelism {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
 /// Service that derives bytes from a secret.
-///
-/// **Example** (Deriving a key with HKDF)
 ///
 /// - **Upstream**: `effect/crypto/Kdf.Kdf`
 /// - **TS Signature**: `Kdf: typeof Kdf`
@@ -111,9 +123,9 @@ pub fn[E, R] Kdf::derive_(
 ) -> @Effect.Effect[Bytes, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_kdf_derive_(
-      @ffi.js(self),
-      @ffi.js(algorithm),
-      @ffi.js(secret),
+      self,
+      algorithm,
+      secret,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()

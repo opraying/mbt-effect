@@ -8,14 +8,12 @@
 /// Use to narrow a caught defect, or an error channel typed more loosely than
 /// the platform APIs, to `PlatformError`.
 ///
-/// **Example** (Checking a caught value)
-///
 /// - **Upstream**: `effect/PlatformError.isPlatformError`
 /// - **TS Signature**: `isPlatformError(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PlatformError#isPlatformError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PlatformError.ts#L216
 pub fn platform_error_is_platform_error(u : PlatformErrorU) -> Bool {
-  ffi_platform_error_is_platform_error(@ffi.js(u)).cast()
+  ffi_platform_error_is_platform_error(u)
 }
 
 ///|

@@ -66,7 +66,7 @@ pub fn[E, R : HasFailureOrigin] failure_origin() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::to_string(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_to_string(@ffi.js(self)).cast()
+  ffi_svc_failure_origin_to_string(self).cast()
 }
 
 ///|
@@ -77,7 +77,7 @@ pub fn FailureOrigin::to_string(self : FailureOrigin) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::char_at(self : FailureOrigin, pos : Int32) -> String {
-  ffi_svc_failure_origin_char_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_failure_origin_char_at(self, pos).cast()
 }
 
 ///|
@@ -91,7 +91,7 @@ pub fn FailureOrigin::char_code_at(
   self : FailureOrigin,
   index : Int32,
 ) -> Double {
-  ffi_svc_failure_origin_char_code_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_failure_origin_char_code_at(self, index).cast()
 }
 
 ///|
@@ -107,8 +107,8 @@ pub fn FailureOrigin::index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_failure_origin_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -129,8 +129,8 @@ pub fn FailureOrigin::last_index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_failure_origin_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -149,7 +149,7 @@ pub fn FailureOrigin::locale_compare(
   self : FailureOrigin,
   that : String,
 ) -> Double {
-  ffi_svc_failure_origin_locale_compare(@ffi.js(self), @ffi.js(that)).cast()
+  ffi_svc_failure_origin_locale_compare(self, that).cast()
 }
 
 ///|
@@ -163,7 +163,7 @@ pub fn FailureOrigin::match_(
   self : FailureOrigin,
   regexp : FailureOriginMatchRegexp,
 ) -> FailureOriginMatchOut {
-  ffi_svc_failure_origin_match_(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_failure_origin_match_(self, regexp).cast()
 }
 
 ///|
@@ -178,11 +178,7 @@ pub fn FailureOrigin::replace(
   search_value : FailureOriginReplaceSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_failure_origin_replace(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_failure_origin_replace(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -196,7 +192,7 @@ pub fn FailureOrigin::search(
   self : FailureOrigin,
   regexp : FailureOriginSearchRegexp,
 ) -> Double {
-  ffi_svc_failure_origin_search(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_failure_origin_search(self, regexp).cast()
 }
 
 ///|
@@ -212,7 +208,7 @@ pub fn FailureOrigin::slice(
   end? : Int32,
 ) -> String {
   ffi_svc_failure_origin_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -235,10 +231,10 @@ pub fn FailureOrigin::split(
   self : FailureOrigin,
   separator : FailureOriginSplitSeparator,
   limit? : Int32,
-) -> FailureOriginSplitOut {
+) -> Array[String] {
   ffi_svc_failure_origin_split(
-    @ffi.js(self),
-    @ffi.js(separator),
+    self,
+    separator,
     match limit {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -259,8 +255,8 @@ pub fn FailureOrigin::substring(
   end? : Int32,
 ) -> String {
   ffi_svc_failure_origin_substring(
-    @ffi.js(self),
-    @ffi.js(start),
+    self,
+    start,
     match end {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -276,7 +272,7 @@ pub fn FailureOrigin::substring(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::to_lower_case(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_to_lower_case(@ffi.js(self)).cast()
+  ffi_svc_failure_origin_to_lower_case(self).cast()
 }
 
 ///|
@@ -291,7 +287,7 @@ pub fn FailureOrigin::to_locale_lower_case(
   locales? : FailureOriginToLocaleLowerCaseLocales,
 ) -> String {
   ffi_svc_failure_origin_to_locale_lower_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -307,7 +303,7 @@ pub fn FailureOrigin::to_locale_lower_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::to_upper_case(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_to_upper_case(@ffi.js(self)).cast()
+  ffi_svc_failure_origin_to_upper_case(self).cast()
 }
 
 ///|
@@ -322,7 +318,7 @@ pub fn FailureOrigin::to_locale_upper_case(
   locales? : FailureOriginToLocaleUpperCaseLocales,
 ) -> String {
   ffi_svc_failure_origin_to_locale_upper_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -338,7 +334,7 @@ pub fn FailureOrigin::to_locale_upper_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::trim(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_trim(@ffi.js(self)).cast()
+  ffi_svc_failure_origin_trim(self).cast()
 }
 
 ///|
@@ -354,8 +350,8 @@ pub fn FailureOrigin::substr(
   length? : Int32,
 ) -> String {
   ffi_svc_failure_origin_substr(
-    @ffi.js(self),
-    @ffi.js(from),
+    self,
+    from,
     match length {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -371,7 +367,7 @@ pub fn FailureOrigin::substr(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::value_of(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_value_of(@ffi.js(self)).cast()
+  ffi_svc_failure_origin_value_of(self).cast()
 }
 
 ///|
@@ -385,7 +381,7 @@ pub fn FailureOrigin::code_point_at(
   self : FailureOrigin,
   pos : Int32,
 ) -> Double {
-  ffi_svc_failure_origin_code_point_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_failure_origin_code_point_at(self, pos).cast()
 }
 
 ///|
@@ -401,8 +397,8 @@ pub fn FailureOrigin::includes(
   position? : Int32,
 ) -> Bool {
   ffi_svc_failure_origin_includes(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -423,8 +419,8 @@ pub fn FailureOrigin::ends_with(
   end_position? : Int32,
 ) -> Bool {
   ffi_svc_failure_origin_ends_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match end_position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -440,7 +436,7 @@ pub fn FailureOrigin::ends_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::normalize(self : FailureOrigin, form : String) -> String {
-  ffi_svc_failure_origin_normalize(@ffi.js(self), @ffi.js(form)).cast()
+  ffi_svc_failure_origin_normalize(self, form).cast()
 }
 
 ///|
@@ -451,7 +447,7 @@ pub fn FailureOrigin::normalize(self : FailureOrigin, form : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::repeat(self : FailureOrigin, count : Int32) -> String {
-  ffi_svc_failure_origin_repeat(@ffi.js(self), @ffi.js(count)).cast()
+  ffi_svc_failure_origin_repeat(self, count).cast()
 }
 
 ///|
@@ -467,8 +463,8 @@ pub fn FailureOrigin::starts_with(
   position? : Int32,
 ) -> Bool {
   ffi_svc_failure_origin_starts_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -484,7 +480,7 @@ pub fn FailureOrigin::starts_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::anchor(self : FailureOrigin, name : String) -> String {
-  ffi_svc_failure_origin_anchor(@ffi.js(self), @ffi.js(name)).cast()
+  ffi_svc_failure_origin_anchor(self, name).cast()
 }
 
 ///|
@@ -495,7 +491,7 @@ pub fn FailureOrigin::anchor(self : FailureOrigin, name : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::big(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_big(@ffi.js(self)).cast()
+  ffi_svc_failure_origin_big(self).cast()
 }
 
 ///|
@@ -506,7 +502,7 @@ pub fn FailureOrigin::big(self : FailureOrigin) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::blink(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_blink(@ffi.js(self)).cast()
+  ffi_svc_failure_origin_blink(self).cast()
 }
 
 ///|
@@ -517,7 +513,7 @@ pub fn FailureOrigin::blink(self : FailureOrigin) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::bold(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_bold(@ffi.js(self)).cast()
+  ffi_svc_failure_origin_bold(self).cast()
 }
 
 ///|
@@ -528,7 +524,7 @@ pub fn FailureOrigin::bold(self : FailureOrigin) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::fixed(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_fixed(@ffi.js(self)).cast()
+  ffi_svc_failure_origin_fixed(self).cast()
 }
 
 ///|
@@ -539,7 +535,7 @@ pub fn FailureOrigin::fixed(self : FailureOrigin) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::fontcolor(self : FailureOrigin, color : String) -> String {
-  ffi_svc_failure_origin_fontcolor(@ffi.js(self), @ffi.js(color)).cast()
+  ffi_svc_failure_origin_fontcolor(self, color).cast()
 }
 
 ///|
@@ -550,7 +546,7 @@ pub fn FailureOrigin::fontcolor(self : FailureOrigin, color : String) -> String 
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::fontsize(self : FailureOrigin, size : Int32) -> String {
-  ffi_svc_failure_origin_fontsize(@ffi.js(self), @ffi.js(size)).cast()
+  ffi_svc_failure_origin_fontsize(self, size).cast()
 }
 
 ///|
@@ -561,7 +557,7 @@ pub fn FailureOrigin::fontsize(self : FailureOrigin, size : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::italics(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_italics(@ffi.js(self)).cast()
+  ffi_svc_failure_origin_italics(self).cast()
 }
 
 ///|
@@ -572,7 +568,7 @@ pub fn FailureOrigin::italics(self : FailureOrigin) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::link(self : FailureOrigin, url : String) -> String {
-  ffi_svc_failure_origin_link(@ffi.js(self), @ffi.js(url)).cast()
+  ffi_svc_failure_origin_link(self, url).cast()
 }
 
 ///|
@@ -583,7 +579,7 @@ pub fn FailureOrigin::link(self : FailureOrigin, url : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::small(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_small(@ffi.js(self)).cast()
+  ffi_svc_failure_origin_small(self).cast()
 }
 
 ///|
@@ -594,7 +590,7 @@ pub fn FailureOrigin::small(self : FailureOrigin) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::strike(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_strike(@ffi.js(self)).cast()
+  ffi_svc_failure_origin_strike(self).cast()
 }
 
 ///|
@@ -605,7 +601,7 @@ pub fn FailureOrigin::strike(self : FailureOrigin) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::sub(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_sub(@ffi.js(self)).cast()
+  ffi_svc_failure_origin_sub(self).cast()
 }
 
 ///|
@@ -616,7 +612,7 @@ pub fn FailureOrigin::sub(self : FailureOrigin) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::sup(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_sup(@ffi.js(self)).cast()
+  ffi_svc_failure_origin_sup(self).cast()
 }
 
 ///|
@@ -629,7 +625,7 @@ pub fn FailureOrigin::sup(self : FailureOrigin) -> String {
 pub fn FailureOrigin::iterator_281474976710661(
   self : FailureOrigin,
 ) -> StringIterator {
-  ffi_svc_failure_origin_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_failure_origin_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -645,8 +641,8 @@ pub fn FailureOrigin::pad_start(
   pad_string? : String,
 ) -> String {
   ffi_svc_failure_origin_pad_start(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -667,8 +663,8 @@ pub fn FailureOrigin::pad_end(
   pad_string? : String,
 ) -> String {
   ffi_svc_failure_origin_pad_end(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -684,7 +680,7 @@ pub fn FailureOrigin::pad_end(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::trim_end(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_trim_end(@ffi.js(self)).cast()
+  ffi_svc_failure_origin_trim_end(self).cast()
 }
 
 ///|
@@ -695,7 +691,7 @@ pub fn FailureOrigin::trim_end(self : FailureOrigin) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::trim_start(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_trim_start(@ffi.js(self)).cast()
+  ffi_svc_failure_origin_trim_start(self).cast()
 }
 
 ///|
@@ -706,7 +702,7 @@ pub fn FailureOrigin::trim_start(self : FailureOrigin) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::trim_left(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_trim_left(@ffi.js(self)).cast()
+  ffi_svc_failure_origin_trim_left(self).cast()
 }
 
 ///|
@@ -717,7 +713,7 @@ pub fn FailureOrigin::trim_left(self : FailureOrigin) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::trim_right(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_trim_right(@ffi.js(self)).cast()
+  ffi_svc_failure_origin_trim_right(self).cast()
 }
 
 ///|
@@ -731,7 +727,7 @@ pub fn FailureOrigin::match_all(
   self : FailureOrigin,
   regexp : RegExp,
 ) -> RegExpStringIterator {
-  ffi_svc_failure_origin_match_all(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_failure_origin_match_all(self, regexp).cast()
 }
 
 ///|
@@ -746,11 +742,7 @@ pub fn FailureOrigin::replace_all(
   search_value : FailureOriginReplaceAllSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_failure_origin_replace_all(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_failure_origin_replace_all(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -761,7 +753,7 @@ pub fn FailureOrigin::replace_all(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::at(self : FailureOrigin, index : Int32) -> String? {
-  ffi_svc_failure_origin_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_failure_origin_at(self, index).cast()
 }
 
 ///|
@@ -772,7 +764,7 @@ pub fn FailureOrigin::at(self : FailureOrigin, index : Int32) -> String? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::is_well_formed(self : FailureOrigin) -> Bool {
-  ffi_svc_failure_origin_is_well_formed(@ffi.js(self)).cast()
+  ffi_svc_failure_origin_is_well_formed(self).cast()
 }
 
 ///|
@@ -783,7 +775,7 @@ pub fn FailureOrigin::is_well_formed(self : FailureOrigin) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#FailureOrigin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L297
 pub fn FailureOrigin::to_well_formed(self : FailureOrigin) -> String {
-  ffi_svc_failure_origin_to_well_formed(@ffi.js(self)).cast()
+  ffi_svc_failure_origin_to_well_formed(self).cast()
 }
 
 ///|
@@ -852,7 +844,7 @@ pub fn[E, R : HasPreliminaryBuffer] preliminary_buffer() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#PreliminaryBuffer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L346
 pub fn PreliminaryBuffer::to_string(self : PreliminaryBuffer) -> String {
-  ffi_svc_preliminary_buffer_to_string(@ffi.js(self)).cast()
+  ffi_svc_preliminary_buffer_to_string(self).cast()
 }
 
 ///|
@@ -865,7 +857,7 @@ pub fn PreliminaryBuffer::to_string(self : PreliminaryBuffer) -> String {
 pub fn PreliminaryBuffer::value_of(
   self : PreliminaryBuffer,
 ) -> PreliminaryBufferValueOfOut {
-  ffi_svc_preliminary_buffer_value_of(@ffi.js(self)).cast()
+  ffi_svc_preliminary_buffer_value_of(self).cast()
 }
 
 ///|
@@ -876,7 +868,7 @@ pub fn PreliminaryBuffer::value_of(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#PreliminaryBuffer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L346
 pub fn PreliminaryBuffer::to_locale_string(self : PreliminaryBuffer) -> String {
-  ffi_svc_preliminary_buffer_to_locale_string(@ffi.js(self)).cast()
+  ffi_svc_preliminary_buffer_to_locale_string(self).cast()
 }
 
 ///|
@@ -945,5 +937,5 @@ pub fn[E, R : HasRecordToolArguments] record_tool_arguments() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#RecordToolArguments
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L378
 pub fn RecordToolArguments::value_of(self : RecordToolArguments) -> Bool {
-  ffi_svc_record_tool_arguments_value_of(@ffi.js(self)).cast()
+  ffi_svc_record_tool_arguments_value_of(self).cast()
 }

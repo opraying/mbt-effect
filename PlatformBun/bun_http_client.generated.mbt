@@ -122,7 +122,7 @@ pub fn[E, R : HasStreamBodyFallback] stream_body_fallback() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpClient#StreamBodyFallback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpClient.ts
 pub fn StreamBodyFallback::to_string(self : StreamBodyFallback) -> String {
-  ffi_svc_stream_body_fallback_to_string(@ffi.js(self)).cast()
+  ffi_svc_stream_body_fallback_to_string(self).cast()
 }
 
 ///|
@@ -136,7 +136,7 @@ pub fn StreamBodyFallback::char_at(
   self : StreamBodyFallback,
   pos : Int32,
 ) -> String {
-  ffi_svc_stream_body_fallback_char_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_stream_body_fallback_char_at(self, pos).cast()
 }
 
 ///|
@@ -150,7 +150,7 @@ pub fn StreamBodyFallback::char_code_at(
   self : StreamBodyFallback,
   index : Int32,
 ) -> Double {
-  ffi_svc_stream_body_fallback_char_code_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_stream_body_fallback_char_code_at(self, index).cast()
 }
 
 ///|
@@ -166,8 +166,8 @@ pub fn StreamBodyFallback::index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_stream_body_fallback_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -188,8 +188,8 @@ pub fn StreamBodyFallback::last_index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_stream_body_fallback_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -208,7 +208,7 @@ pub fn StreamBodyFallback::locale_compare(
   self : StreamBodyFallback,
   that : String,
 ) -> Double {
-  ffi_svc_stream_body_fallback_locale_compare(@ffi.js(self), @ffi.js(that)).cast()
+  ffi_svc_stream_body_fallback_locale_compare(self, that).cast()
 }
 
 ///|
@@ -222,7 +222,7 @@ pub fn StreamBodyFallback::match_(
   self : StreamBodyFallback,
   regexp : StreamBodyFallbackMatchRegexp,
 ) -> StreamBodyFallbackMatchOut {
-  ffi_svc_stream_body_fallback_match_(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_stream_body_fallback_match_(self, regexp).cast()
 }
 
 ///|
@@ -237,11 +237,7 @@ pub fn StreamBodyFallback::replace(
   search_value : StreamBodyFallbackReplaceSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_stream_body_fallback_replace(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_stream_body_fallback_replace(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -255,7 +251,7 @@ pub fn StreamBodyFallback::search(
   self : StreamBodyFallback,
   regexp : StreamBodyFallbackSearchRegexp,
 ) -> Double {
-  ffi_svc_stream_body_fallback_search(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_stream_body_fallback_search(self, regexp).cast()
 }
 
 ///|
@@ -271,7 +267,7 @@ pub fn StreamBodyFallback::slice(
   end? : Int32,
 ) -> String {
   ffi_svc_stream_body_fallback_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -294,10 +290,10 @@ pub fn StreamBodyFallback::split(
   self : StreamBodyFallback,
   separator : StreamBodyFallbackSplitSeparator,
   limit? : Int32,
-) -> StreamBodyFallbackSplitOut {
+) -> Array[String] {
   ffi_svc_stream_body_fallback_split(
-    @ffi.js(self),
-    @ffi.js(separator),
+    self,
+    separator,
     match limit {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -318,8 +314,8 @@ pub fn StreamBodyFallback::substring(
   end? : Int32,
 ) -> String {
   ffi_svc_stream_body_fallback_substring(
-    @ffi.js(self),
-    @ffi.js(start),
+    self,
+    start,
     match end {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -335,7 +331,7 @@ pub fn StreamBodyFallback::substring(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpClient#StreamBodyFallback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpClient.ts
 pub fn StreamBodyFallback::to_lower_case(self : StreamBodyFallback) -> String {
-  ffi_svc_stream_body_fallback_to_lower_case(@ffi.js(self)).cast()
+  ffi_svc_stream_body_fallback_to_lower_case(self).cast()
 }
 
 ///|
@@ -350,7 +346,7 @@ pub fn StreamBodyFallback::to_locale_lower_case(
   locales? : StreamBodyFallbackToLocaleLowerCaseLocales,
 ) -> String {
   ffi_svc_stream_body_fallback_to_locale_lower_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -366,7 +362,7 @@ pub fn StreamBodyFallback::to_locale_lower_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpClient#StreamBodyFallback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpClient.ts
 pub fn StreamBodyFallback::to_upper_case(self : StreamBodyFallback) -> String {
-  ffi_svc_stream_body_fallback_to_upper_case(@ffi.js(self)).cast()
+  ffi_svc_stream_body_fallback_to_upper_case(self).cast()
 }
 
 ///|
@@ -381,7 +377,7 @@ pub fn StreamBodyFallback::to_locale_upper_case(
   locales? : StreamBodyFallbackToLocaleUpperCaseLocales,
 ) -> String {
   ffi_svc_stream_body_fallback_to_locale_upper_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -397,7 +393,7 @@ pub fn StreamBodyFallback::to_locale_upper_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpClient#StreamBodyFallback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpClient.ts
 pub fn StreamBodyFallback::trim(self : StreamBodyFallback) -> String {
-  ffi_svc_stream_body_fallback_trim(@ffi.js(self)).cast()
+  ffi_svc_stream_body_fallback_trim(self).cast()
 }
 
 ///|
@@ -413,8 +409,8 @@ pub fn StreamBodyFallback::substr(
   length? : Int32,
 ) -> String {
   ffi_svc_stream_body_fallback_substr(
-    @ffi.js(self),
-    @ffi.js(from),
+    self,
+    from,
     match length {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -430,7 +426,7 @@ pub fn StreamBodyFallback::substr(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpClient#StreamBodyFallback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpClient.ts
 pub fn StreamBodyFallback::value_of(self : StreamBodyFallback) -> String {
-  ffi_svc_stream_body_fallback_value_of(@ffi.js(self)).cast()
+  ffi_svc_stream_body_fallback_value_of(self).cast()
 }
 
 ///|
@@ -444,7 +440,7 @@ pub fn StreamBodyFallback::code_point_at(
   self : StreamBodyFallback,
   pos : Int32,
 ) -> Double {
-  ffi_svc_stream_body_fallback_code_point_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_stream_body_fallback_code_point_at(self, pos).cast()
 }
 
 ///|
@@ -460,8 +456,8 @@ pub fn StreamBodyFallback::includes(
   position? : Int32,
 ) -> Bool {
   ffi_svc_stream_body_fallback_includes(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -482,8 +478,8 @@ pub fn StreamBodyFallback::ends_with(
   end_position? : Int32,
 ) -> Bool {
   ffi_svc_stream_body_fallback_ends_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match end_position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -502,7 +498,7 @@ pub fn StreamBodyFallback::normalize(
   self : StreamBodyFallback,
   form : String,
 ) -> String {
-  ffi_svc_stream_body_fallback_normalize(@ffi.js(self), @ffi.js(form)).cast()
+  ffi_svc_stream_body_fallback_normalize(self, form).cast()
 }
 
 ///|
@@ -516,7 +512,7 @@ pub fn StreamBodyFallback::repeat(
   self : StreamBodyFallback,
   count : Int32,
 ) -> String {
-  ffi_svc_stream_body_fallback_repeat(@ffi.js(self), @ffi.js(count)).cast()
+  ffi_svc_stream_body_fallback_repeat(self, count).cast()
 }
 
 ///|
@@ -532,8 +528,8 @@ pub fn StreamBodyFallback::starts_with(
   position? : Int32,
 ) -> Bool {
   ffi_svc_stream_body_fallback_starts_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -552,7 +548,7 @@ pub fn StreamBodyFallback::anchor(
   self : StreamBodyFallback,
   name : String,
 ) -> String {
-  ffi_svc_stream_body_fallback_anchor(@ffi.js(self), @ffi.js(name)).cast()
+  ffi_svc_stream_body_fallback_anchor(self, name).cast()
 }
 
 ///|
@@ -563,7 +559,7 @@ pub fn StreamBodyFallback::anchor(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpClient#StreamBodyFallback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpClient.ts
 pub fn StreamBodyFallback::big(self : StreamBodyFallback) -> String {
-  ffi_svc_stream_body_fallback_big(@ffi.js(self)).cast()
+  ffi_svc_stream_body_fallback_big(self).cast()
 }
 
 ///|
@@ -574,7 +570,7 @@ pub fn StreamBodyFallback::big(self : StreamBodyFallback) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpClient#StreamBodyFallback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpClient.ts
 pub fn StreamBodyFallback::blink(self : StreamBodyFallback) -> String {
-  ffi_svc_stream_body_fallback_blink(@ffi.js(self)).cast()
+  ffi_svc_stream_body_fallback_blink(self).cast()
 }
 
 ///|
@@ -585,7 +581,7 @@ pub fn StreamBodyFallback::blink(self : StreamBodyFallback) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpClient#StreamBodyFallback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpClient.ts
 pub fn StreamBodyFallback::bold(self : StreamBodyFallback) -> String {
-  ffi_svc_stream_body_fallback_bold(@ffi.js(self)).cast()
+  ffi_svc_stream_body_fallback_bold(self).cast()
 }
 
 ///|
@@ -596,7 +592,7 @@ pub fn StreamBodyFallback::bold(self : StreamBodyFallback) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpClient#StreamBodyFallback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpClient.ts
 pub fn StreamBodyFallback::fixed(self : StreamBodyFallback) -> String {
-  ffi_svc_stream_body_fallback_fixed(@ffi.js(self)).cast()
+  ffi_svc_stream_body_fallback_fixed(self).cast()
 }
 
 ///|
@@ -610,7 +606,7 @@ pub fn StreamBodyFallback::fontcolor(
   self : StreamBodyFallback,
   color : String,
 ) -> String {
-  ffi_svc_stream_body_fallback_fontcolor(@ffi.js(self), @ffi.js(color)).cast()
+  ffi_svc_stream_body_fallback_fontcolor(self, color).cast()
 }
 
 ///|
@@ -624,7 +620,7 @@ pub fn StreamBodyFallback::fontsize(
   self : StreamBodyFallback,
   size : Int32,
 ) -> String {
-  ffi_svc_stream_body_fallback_fontsize(@ffi.js(self), @ffi.js(size)).cast()
+  ffi_svc_stream_body_fallback_fontsize(self, size).cast()
 }
 
 ///|
@@ -635,7 +631,7 @@ pub fn StreamBodyFallback::fontsize(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpClient#StreamBodyFallback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpClient.ts
 pub fn StreamBodyFallback::italics(self : StreamBodyFallback) -> String {
-  ffi_svc_stream_body_fallback_italics(@ffi.js(self)).cast()
+  ffi_svc_stream_body_fallback_italics(self).cast()
 }
 
 ///|
@@ -649,7 +645,7 @@ pub fn StreamBodyFallback::link(
   self : StreamBodyFallback,
   url : String,
 ) -> String {
-  ffi_svc_stream_body_fallback_link(@ffi.js(self), @ffi.js(url)).cast()
+  ffi_svc_stream_body_fallback_link(self, url).cast()
 }
 
 ///|
@@ -660,7 +656,7 @@ pub fn StreamBodyFallback::link(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpClient#StreamBodyFallback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpClient.ts
 pub fn StreamBodyFallback::small(self : StreamBodyFallback) -> String {
-  ffi_svc_stream_body_fallback_small(@ffi.js(self)).cast()
+  ffi_svc_stream_body_fallback_small(self).cast()
 }
 
 ///|
@@ -671,7 +667,7 @@ pub fn StreamBodyFallback::small(self : StreamBodyFallback) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpClient#StreamBodyFallback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpClient.ts
 pub fn StreamBodyFallback::strike(self : StreamBodyFallback) -> String {
-  ffi_svc_stream_body_fallback_strike(@ffi.js(self)).cast()
+  ffi_svc_stream_body_fallback_strike(self).cast()
 }
 
 ///|
@@ -682,7 +678,7 @@ pub fn StreamBodyFallback::strike(self : StreamBodyFallback) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpClient#StreamBodyFallback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpClient.ts
 pub fn StreamBodyFallback::sub(self : StreamBodyFallback) -> String {
-  ffi_svc_stream_body_fallback_sub(@ffi.js(self)).cast()
+  ffi_svc_stream_body_fallback_sub(self).cast()
 }
 
 ///|
@@ -693,7 +689,7 @@ pub fn StreamBodyFallback::sub(self : StreamBodyFallback) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpClient#StreamBodyFallback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpClient.ts
 pub fn StreamBodyFallback::sup(self : StreamBodyFallback) -> String {
-  ffi_svc_stream_body_fallback_sup(@ffi.js(self)).cast()
+  ffi_svc_stream_body_fallback_sup(self).cast()
 }
 
 ///|
@@ -706,7 +702,7 @@ pub fn StreamBodyFallback::sup(self : StreamBodyFallback) -> String {
 pub fn StreamBodyFallback::iterator_281474976710661(
   self : StreamBodyFallback,
 ) -> StringIterator {
-  ffi_svc_stream_body_fallback_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_stream_body_fallback_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -722,8 +718,8 @@ pub fn StreamBodyFallback::pad_start(
   pad_string? : String,
 ) -> String {
   ffi_svc_stream_body_fallback_pad_start(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -744,8 +740,8 @@ pub fn StreamBodyFallback::pad_end(
   pad_string? : String,
 ) -> String {
   ffi_svc_stream_body_fallback_pad_end(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -761,7 +757,7 @@ pub fn StreamBodyFallback::pad_end(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpClient#StreamBodyFallback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpClient.ts
 pub fn StreamBodyFallback::trim_end(self : StreamBodyFallback) -> String {
-  ffi_svc_stream_body_fallback_trim_end(@ffi.js(self)).cast()
+  ffi_svc_stream_body_fallback_trim_end(self).cast()
 }
 
 ///|
@@ -772,7 +768,7 @@ pub fn StreamBodyFallback::trim_end(self : StreamBodyFallback) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpClient#StreamBodyFallback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpClient.ts
 pub fn StreamBodyFallback::trim_start(self : StreamBodyFallback) -> String {
-  ffi_svc_stream_body_fallback_trim_start(@ffi.js(self)).cast()
+  ffi_svc_stream_body_fallback_trim_start(self).cast()
 }
 
 ///|
@@ -783,7 +779,7 @@ pub fn StreamBodyFallback::trim_start(self : StreamBodyFallback) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpClient#StreamBodyFallback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpClient.ts
 pub fn StreamBodyFallback::trim_left(self : StreamBodyFallback) -> String {
-  ffi_svc_stream_body_fallback_trim_left(@ffi.js(self)).cast()
+  ffi_svc_stream_body_fallback_trim_left(self).cast()
 }
 
 ///|
@@ -794,7 +790,7 @@ pub fn StreamBodyFallback::trim_left(self : StreamBodyFallback) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpClient#StreamBodyFallback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpClient.ts
 pub fn StreamBodyFallback::trim_right(self : StreamBodyFallback) -> String {
-  ffi_svc_stream_body_fallback_trim_right(@ffi.js(self)).cast()
+  ffi_svc_stream_body_fallback_trim_right(self).cast()
 }
 
 ///|
@@ -808,7 +804,7 @@ pub fn StreamBodyFallback::match_all(
   self : StreamBodyFallback,
   regexp : RegExp,
 ) -> RegExpStringIterator {
-  ffi_svc_stream_body_fallback_match_all(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_stream_body_fallback_match_all(self, regexp).cast()
 }
 
 ///|
@@ -823,11 +819,7 @@ pub fn StreamBodyFallback::replace_all(
   search_value : StreamBodyFallbackReplaceAllSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_stream_body_fallback_replace_all(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_stream_body_fallback_replace_all(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -841,7 +833,7 @@ pub fn StreamBodyFallback::at(
   self : StreamBodyFallback,
   index : Int32,
 ) -> String? {
-  ffi_svc_stream_body_fallback_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_stream_body_fallback_at(self, index).cast()
 }
 
 ///|
@@ -852,7 +844,7 @@ pub fn StreamBodyFallback::at(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpClient#StreamBodyFallback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpClient.ts
 pub fn StreamBodyFallback::is_well_formed(self : StreamBodyFallback) -> Bool {
-  ffi_svc_stream_body_fallback_is_well_formed(@ffi.js(self)).cast()
+  ffi_svc_stream_body_fallback_is_well_formed(self).cast()
 }
 
 ///|
@@ -863,7 +855,7 @@ pub fn StreamBodyFallback::is_well_formed(self : StreamBodyFallback) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpClient#StreamBodyFallback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpClient.ts
 pub fn StreamBodyFallback::to_well_formed(self : StreamBodyFallback) -> String {
-  ffi_svc_stream_body_fallback_to_well_formed(@ffi.js(self)).cast()
+  ffi_svc_stream_body_fallback_to_well_formed(self).cast()
 }
 
 ///|

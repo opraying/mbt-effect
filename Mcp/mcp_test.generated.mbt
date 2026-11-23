@@ -18,8 +18,8 @@
 /// - **TS Signature**: `makeClient<Protocols extends readonly [ProtocolAdapter<ProtocolVersion, RuntimeDescriptor>, ...ProtocolAdapter<ProtocolVersion, RuntimeDescriptor>[]], RA, RE, RR>(registrations: Layer<RA, RE, RR>, options?: { readonly protocols: Protocols; readonly protocolVersion?: Protocols[number]["protocolVersion"] | undefined; readonly name?: string | undefined; readonly version?: string | undefined; readonly instructions?: string | undefined; readonly extensions?: ... | undefined; readonly clientInfo?: Implementation | undefined;...): Effect<Client, RE | IllegalArgumentError, Scope | Exclude<Without<RR>, McpServer> | From<"Requires", Exclude<...>>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpTest#makeClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpTest.ts#L153
-pub fn[E, R : @Effect.HasScope] test_make_client(
-  registrations : Layer,
+pub fn[T, U, W, E, R : @Effect.HasScope] test_make_client(
+  registrations : @Effect.Layer[T, U, W],
   options? : McpTestOptions,
 ) -> @Effect.Effect[Client, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap

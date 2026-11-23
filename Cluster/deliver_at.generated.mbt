@@ -9,7 +9,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/DeliverAt#isDeliverAt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/DeliverAt.ts#L48
 pub fn deliver_at_is_deliver_at(self_ : @Schema.Unknown) -> Bool {
-  ffi_deliver_at_is_deliver_at(@ffi.js(self_)).cast()
+  ffi_deliver_at_is_deliver_at(@ffi.js(self_))
 }
 
 ///|
@@ -21,5 +21,5 @@ pub fn deliver_at_is_deliver_at(self_ : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/DeliverAt#toMillis
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/DeliverAt.ts#L58
 pub fn deliver_at_to_millis(self_ : @Schema.Unknown) -> DeliverAtToMillisOut {
-  ffi_deliver_at_to_millis(@ffi.js(self_)).cast()
+  ffi_deliver_at_to_millis(@ffi.js(self_))
 }

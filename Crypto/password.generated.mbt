@@ -21,7 +21,7 @@
 pub fn[E, R] password_decode(
   phc : String,
 ) -> @Effect.Effect[PasswordHash, E, R] {
-  @Effect.unsafe_from_js(ffi_password_decode(@ffi.js(phc)))
+  @Effect.unsafe_from_js(ffi_password_decode(phc))
 }
 
 ///|
@@ -36,13 +36,11 @@ pub fn[E, R] password_decode(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Password#encode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Password.ts#L147
 pub fn password_encode(hash : PasswordHash) -> String {
-  ffi_password_encode(@ffi.js(hash)).cast()
+  ffi_password_encode(hash)
 }
 
 ///|
 /// Service that hashes and verifies passwords as PHC strings.
-///
-/// **Example** (Hashing and verifying a password)
 ///
 /// - **Upstream**: `effect/crypto/Password.Password`
 /// - **TS Signature**: `Password: typeof Password`
@@ -93,9 +91,7 @@ pub fn[E, R] Password::hash(
   self : Password,
   password : @Providers.Redacted[String],
 ) -> @Effect.Effect[String, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_password_hash(@ffi.js(self), @ffi.js(password)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_password_hash(self, @ffi.js(password)))
 }
 
 ///|
@@ -110,9 +106,7 @@ pub fn[E, R] Password::verify(
   password : @Providers.Redacted[String],
   hash : String,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_password_verify(@ffi.js(self), @ffi.js(password), @ffi.js(hash)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_password_verify(self, @ffi.js(password), hash))
 }
 
 ///|
@@ -126,9 +120,7 @@ pub fn[E, R] Password::needs_rehash(
   self : Password,
   hash : String,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_password_needs_rehash(@ffi.js(self), @ffi.js(hash)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_password_needs_rehash(self, hash))
 }
 
 ///|
@@ -150,5 +142,5 @@ pub fn[E, RIn : HasSecureRandom] password_layer(
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_secure_random : (RIn) -> @Effect.Provided[SecureRandom] = HasSecureRandom::secure_random_cap
   ignore(_cap_secure_random)
-  @Effect.unsafe_layer_from_js(ffi_password_layer(@ffi.js(options)))
+  @Effect.unsafe_layer_from_js(ffi_password_layer(options))
 }

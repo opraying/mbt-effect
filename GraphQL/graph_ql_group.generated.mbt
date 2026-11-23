@@ -8,5 +8,5 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLGroup#isGraphQLGroup
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLGroup.ts#L61
 pub fn group_is_graph_ql_group(u : @Schema.Unknown) -> Bool {
-  ffi_group_is_graph_ql_group(@ffi.js(u)).cast()
+  ffi_group_is_graph_ql_group(@ffi.js(u))
 }

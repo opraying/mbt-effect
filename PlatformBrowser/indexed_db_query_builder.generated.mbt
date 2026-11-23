@@ -55,7 +55,7 @@ pub fn[E, R : HasIndexedDbTransaction] indexed_db_transaction() -> @Effect.Effec
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/IndexedDbQueryBuilder#IndexedDbTransaction
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/IndexedDbQueryBuilder.ts#L738
 pub fn IndexedDbTransaction::abort(self : IndexedDbTransaction) -> Unit {
-  ignore(ffi_svc_indexed_db_transaction_abort(@ffi.js(self)))
+  ignore(ffi_svc_indexed_db_transaction_abort(self))
 }
 
 ///|
@@ -66,7 +66,7 @@ pub fn IndexedDbTransaction::abort(self : IndexedDbTransaction) -> Unit {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/IndexedDbQueryBuilder#IndexedDbTransaction
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/IndexedDbQueryBuilder.ts#L738
 pub fn IndexedDbTransaction::commit(self : IndexedDbTransaction) -> Unit {
-  ignore(ffi_svc_indexed_db_transaction_commit(@ffi.js(self)))
+  ignore(ffi_svc_indexed_db_transaction_commit(self))
 }
 
 ///|
@@ -80,7 +80,7 @@ pub fn IndexedDbTransaction::object_store(
   self : IndexedDbTransaction,
   name : String,
 ) -> IDBObjectStore {
-  ffi_svc_indexed_db_transaction_object_store(@ffi.js(self), @ffi.js(name)).cast()
+  ffi_svc_indexed_db_transaction_object_store(self, name).cast()
 }
 
 ///|
@@ -90,17 +90,17 @@ pub fn IndexedDbTransaction::object_store(
 /// - **TS Signature**: `addEventListener<K extends keyof IDBTransactionEventMap>(type: K, listener: (this: IDBTransaction, ev: IDBTransactionEventMap[K]) => any, options?: boolean | AddEventListenerOptions | undefined): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/IndexedDbQueryBuilder#IndexedDbTransaction
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/IndexedDbQueryBuilder.ts#L738
-pub fn IndexedDbTransaction::add_event_listener(
+pub fn[K] IndexedDbTransaction::add_event_listener(
   self : IndexedDbTransaction,
-  type_ : @Schema.Unknown,
+  type_ : K,
   listener : IndexedDbTransactionAddEventListenerListener,
   options? : IndexedDbTransactionAddEventListenerOptions,
 ) -> Unit {
   ignore(
     ffi_svc_indexed_db_transaction_add_event_listener(
-      @ffi.js(self),
+      self,
       @ffi.js(type_),
-      @ffi.js(listener),
+      listener,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -116,17 +116,17 @@ pub fn IndexedDbTransaction::add_event_listener(
 /// - **TS Signature**: `removeEventListener<K extends keyof IDBTransactionEventMap>(type: K, listener: (this: IDBTransaction, ev: IDBTransactionEventMap[K]) => any, options?: boolean | EventListenerOptions | undefined): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/IndexedDbQueryBuilder#IndexedDbTransaction
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/IndexedDbQueryBuilder.ts#L738
-pub fn IndexedDbTransaction::remove_event_listener(
+pub fn[K] IndexedDbTransaction::remove_event_listener(
   self : IndexedDbTransaction,
-  type_ : @Schema.Unknown,
+  type_ : K,
   listener : IndexedDbTransactionRemoveEventListenerListener,
   options? : IndexedDbTransactionRemoveEventListenerOptions,
 ) -> Unit {
   ignore(
     ffi_svc_indexed_db_transaction_remove_event_listener(
-      @ffi.js(self),
+      self,
       @ffi.js(type_),
-      @ffi.js(listener),
+      listener,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -146,7 +146,7 @@ pub fn IndexedDbTransaction::dispatch_event(
   self : IndexedDbTransaction,
   event : Event,
 ) -> Bool {
-  ffi_svc_indexed_db_transaction_dispatch_event(@ffi.js(self), @ffi.js(event)).cast()
+  ffi_svc_indexed_db_transaction_dispatch_event(self, event).cast()
 }
 
 ///|

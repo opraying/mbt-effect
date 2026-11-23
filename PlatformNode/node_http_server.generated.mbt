@@ -52,7 +52,7 @@ pub fn[E, R : @Effect.HasScope] http_server_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpServer#makeHandler
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpServer.ts#L347
 pub fn[E, R] http_server_make_handler(
-  http_effect : PlatformNodeEffect,
+  http_effect : @Effect.Effect[HttpServerResponse, E, R],
   options? : NodeHttpServerOptions,
 ) -> @Effect.Effect[NodeHttpServerMakeHandlerResult, E, R] {
   @Effect.unsafe_from_js(
@@ -90,8 +90,8 @@ pub fn[E, R] http_server_make_handler(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpServer#makeUpgradeHandler
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpServer.ts#L424
 pub fn[E, R] http_server_make_upgrade_handler(
-  lazy_wss : PlatformNodeEffect,
-  http_effect : PlatformNodeEffect,
+  lazy_wss : @Effect.Effect[WebSocketServer, @Effect.NoError, @Effect.NoEnv],
+  http_effect : @Effect.Effect[HttpServerResponse, E, R],
   options? : NodeHttpServerOptions,
 ) -> @Effect.Effect[NodeHttpServerMakeUpgradeHandlerResult, E, R] {
   @Effect.unsafe_from_js(

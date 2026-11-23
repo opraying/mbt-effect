@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Dns#isRecordType
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Dns.ts#L377
 pub fn dns_is_record_type(u : @Schema.Unknown) -> Bool {
-  ffi_dns_is_record_type(@ffi.js(u)).cast()
+  ffi_dns_is_record_type(@ffi.js(u))
 }
 
 ///|
@@ -19,7 +19,7 @@ pub fn dns_is_record_type(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Dns#isDnsRecord
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Dns.ts#L386
 pub fn dns_is_dns_record(u : @Schema.Unknown) -> Bool {
-  ffi_dns_is_dns_record(@ffi.js(u)).cast()
+  ffi_dns_is_dns_record(@ffi.js(u))
 }
 
 ///|
@@ -39,11 +39,11 @@ pub fn dns_is_dns_record(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `makeRecord<T extends RecordType>(type: T, fields: RecordFields<T>): Result<RecordFor<T>, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Dns#makeRecord
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Dns.ts#L438
-pub fn dns_make_record(
-  type_ : @Schema.Unknown,
+pub fn[T] dns_make_record(
+  type_ : T,
   fields : RecordFields,
 ) -> Result[RecordFor, NetAddressError] {
-  let _jr0 = ffi_dns_make_record(@ffi.js(type_), @ffi.js(fields))
+  let _jr0 = ffi_dns_make_record(@ffi.js(type_), fields)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
@@ -59,11 +59,8 @@ pub fn dns_make_record(
 /// - **TS Signature**: `makeRecordUnsafe<T extends RecordType>(type: T, fields: RecordFields<T>): RecordFor<T>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Dns#makeRecordUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Dns.ts#L472
-pub fn dns_make_record_unsafe(
-  type_ : @Schema.Unknown,
-  fields : RecordFields,
-) -> RecordFor {
-  ffi_dns_make_record_unsafe(@ffi.js(type_), @ffi.js(fields)).cast()
+pub fn[T] dns_make_record_unsafe(type_ : T, fields : RecordFields) -> RecordFor {
+  ffi_dns_make_record_unsafe(@ffi.js(type_), fields)
 }
 
 ///|
@@ -73,22 +70,20 @@ pub fn dns_make_record_unsafe(
 /// - **TS Signature**: `formatRecord(self: DnsRecord): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Dns#formatRecord
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Dns.ts#L527
-pub fn dns_format_record(self_ : DnsRecord) -> String {
-  ffi_dns_format_record(@ffi.js(self_)).cast()
+pub fn DnsRecord::format_record(self_ : DnsRecord) -> String {
+  ffi_dns_record_format_record(self_)
 }
 
 ///|
 /// Returns the reverse-lookup domain name for an IP address, in `in-addr.arpa`
 /// for IPv4 or `ip6.arpa` for IPv6.
 ///
-/// **Example** (Building reverse-lookup names)
-///
 /// - **Upstream**: `effect/net/Dns.reverseName`
 /// - **TS Signature**: `reverseName(address: IpAddress): DomainName`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Dns#reverseName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Dns.ts#L575
 pub fn dns_reverse_name(address : IpAddress) -> DomainName {
-  ffi_dns_reverse_name(@ffi.js(address)).cast()
+  ffi_dns_reverse_name(address)
 }
 
 ///|
@@ -100,8 +95,6 @@ pub fn dns_reverse_name(address : IpAddress) -> DomainName {
 /// IPv6 addresses with a port are written in brackets, and IPv6 addresses
 /// without one are not.
 ///
-/// **Example** (Parsing name server addresses)
-///
 /// - **Upstream**: `effect/net/Dns.nameServerFromString`
 /// - **TS Signature**: `nameServerFromString(input: string): Result<InetAddress, NetAddressError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Dns#nameServerFromString
@@ -109,7 +102,7 @@ pub fn dns_reverse_name(address : IpAddress) -> DomainName {
 pub fn dns_name_server_from_string(
   input : String,
 ) -> Result[InetAddress, NetAddressError] {
-  let _jr0 = ffi_dns_name_server_from_string(@ffi.js(input))
+  let _jr0 = ffi_dns_name_server_from_string(input)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
@@ -130,7 +123,7 @@ pub fn dns_name_server_from_string(
 pub fn dns_name_server_from_input(
   input : DnsInput,
 ) -> Result[InetAddress, NetAddressError] {
-  let _jr0 = ffi_dns_name_server_from_input(@ffi.js(input))
+  let _jr0 = ffi_dns_name_server_from_input(input)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
@@ -196,10 +189,8 @@ pub fn[E, R] Dns::lookup(
   self : Dns,
   host : DomainNameInput,
   options : DnsLookupOptions,
-) -> @Effect.Effect[DnsLookupResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_dns_lookup(@ffi.js(self), @ffi.js(host), @ffi.js(options)),
-  )
+) -> @Effect.Effect[Array[FamilyAddress], E, R] {
+  @Effect.unsafe_from_js(ffi_svc_dns_lookup(self, host, options))
 }
 
 ///|
@@ -209,14 +200,12 @@ pub fn[E, R] Dns::lookup(
 /// - **TS Signature**: `resolve<T extends RecordType>(name: DomainNameInput, type: T): Effect<readonly [RecordFor<T>, ...RecordFor<T>[]], DnsError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Dns#Dns
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Dns.ts#L743
-pub fn[E, R] Dns::resolve(
+pub fn[T, E, R] Dns::resolve(
   self : Dns,
   name : DomainNameInput,
-  type_ : @Schema.Unknown,
-) -> @Effect.Effect[DnsResolveResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_dns_resolve(@ffi.js(self), @ffi.js(name), @ffi.js(type_)),
-  )
+  type_ : T,
+) -> @Effect.Effect[Array[RecordFor], E, R] {
+  @Effect.unsafe_from_js(ffi_svc_dns_resolve(self, name, @ffi.js(type_)))
 }
 
 ///|
@@ -229,8 +218,8 @@ pub fn[E, R] Dns::resolve(
 pub fn[E, R] Dns::reverse(
   self : Dns,
   address : IpAddressInput,
-) -> @Effect.Effect[DnsReverseResult, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_dns_reverse(@ffi.js(self), @ffi.js(address)))
+) -> @Effect.Effect[Array[DomainName], E, R] {
+  @Effect.unsafe_from_js(ffi_svc_dns_reverse(self, address))
 }
 
 ///|
@@ -257,7 +246,7 @@ pub fn dns_make(impl_? : DnsImpl) -> DnsMakeOut {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -278,7 +267,7 @@ pub fn dns_make(impl_? : DnsImpl) -> DnsMakeOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Dns#makeStatic
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Dns.ts#L970
 pub fn dns_make_static(zone : StaticZone) -> DnsMakeStaticOut {
-  ffi_dns_make_static(@ffi.js(zone)).cast()
+  ffi_dns_make_static(zone)
 }
 
 ///|
@@ -291,5 +280,5 @@ pub fn dns_make_static(zone : StaticZone) -> DnsMakeStaticOut {
 pub fn[E, RIn] dns_layer_static(
   zone : StaticZone,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(ffi_dns_layer_static(@ffi.js(zone)))
+  @Effect.unsafe_layer_from_js(ffi_dns_layer_static(zone))
 }

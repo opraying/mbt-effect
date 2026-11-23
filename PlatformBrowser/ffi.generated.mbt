@@ -42,72 +42,72 @@ extern "js" fn ffi_crypto_layer() -> @ffi.Js =
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_to_string(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
 ) -> @ffi.Js =
   #| (self_) => self_.toString()
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_char_at(
-  self_ : @ffi.Js,
-  pos : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  pos : Int32,
 ) -> @ffi.Js =
   #| (self_, pos) => self_.charAt(pos)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_char_code_at(
-  self_ : @ffi.Js,
-  index : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  index : Int32,
 ) -> @ffi.Js =
   #| (self_, index) => self_.charCodeAt(index)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_index_of(
-  self_ : @ffi.Js,
-  search_string : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  search_string : String,
   position : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, searchString, position) => self_.indexOf(searchString, position)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_last_index_of(
-  self_ : @ffi.Js,
-  search_string : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  search_string : String,
   position : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, searchString, position) => self_.lastIndexOf(searchString, position)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_locale_compare(
-  self_ : @ffi.Js,
-  that : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  that : String,
 ) -> @ffi.Js =
   #| (self_, that) => self_.localeCompare(that)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_match_(
-  self_ : @ffi.Js,
-  regexp : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  regexp : CurrentXHRResponseTypeMatchRegexp,
 ) -> @ffi.Js =
   #| (self_, regexp) => self_.match(regexp)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_replace(
-  self_ : @ffi.Js,
-  search_value : @ffi.Js,
-  replace_value : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  search_value : CurrentXHRResponseTypeReplaceSearchValue,
+  replace_value : String,
 ) -> @ffi.Js =
   #| (self_, searchValue, replaceValue) => self_.replace(searchValue, replaceValue)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_search(
-  self_ : @ffi.Js,
-  regexp : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  regexp : CurrentXHRResponseTypeSearchRegexp,
 ) -> @ffi.Js =
   #| (self_, regexp) => self_.search(regexp)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_slice(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
   start : @ffi.Js,
   end : @ffi.Js,
 ) -> @ffi.Js =
@@ -115,270 +115,270 @@ extern "js" fn ffi_svc_current_xhr_response_type_slice(
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_split(
-  self_ : @ffi.Js,
-  separator : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  separator : CurrentXHRResponseTypeSplitSeparator,
   limit : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, separator, limit) => self_.split(separator, limit)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_substring(
-  self_ : @ffi.Js,
-  start : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  start : Int32,
   end : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, start, end) => self_.substring(start, end)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_to_lower_case(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
 ) -> @ffi.Js =
   #| (self_) => self_.toLowerCase()
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_to_locale_lower_case(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
   locales : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, locales) => self_.toLocaleLowerCase(locales)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_to_upper_case(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
 ) -> @ffi.Js =
   #| (self_) => self_.toUpperCase()
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_to_locale_upper_case(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
   locales : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, locales) => self_.toLocaleUpperCase(locales)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_trim(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
 ) -> @ffi.Js =
   #| (self_) => self_.trim()
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_substr(
-  self_ : @ffi.Js,
-  from : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  from : Int32,
   length : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, from, length) => self_.substr(from, length)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_value_of(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
 ) -> @ffi.Js =
   #| (self_) => self_.valueOf()
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_code_point_at(
-  self_ : @ffi.Js,
-  pos : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  pos : Int32,
 ) -> @ffi.Js =
   #| (self_, pos) => self_.codePointAt(pos)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_includes(
-  self_ : @ffi.Js,
-  search_string : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  search_string : String,
   position : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, searchString, position) => self_.includes(searchString, position)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_ends_with(
-  self_ : @ffi.Js,
-  search_string : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  search_string : String,
   end_position : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, searchString, endPosition) => self_.endsWith(searchString, endPosition)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_normalize(
-  self_ : @ffi.Js,
-  form : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  form : String,
 ) -> @ffi.Js =
   #| (self_, form) => self_.normalize(form)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_repeat(
-  self_ : @ffi.Js,
-  count : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  count : Int32,
 ) -> @ffi.Js =
   #| (self_, count) => self_.repeat(count)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_starts_with(
-  self_ : @ffi.Js,
-  search_string : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  search_string : String,
   position : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, searchString, position) => self_.startsWith(searchString, position)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_anchor(
-  self_ : @ffi.Js,
-  name : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  name : String,
 ) -> @ffi.Js =
   #| (self_, name) => self_.anchor(name)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_big(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
 ) -> @ffi.Js =
   #| (self_) => self_.big()
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_blink(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
 ) -> @ffi.Js =
   #| (self_) => self_.blink()
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_bold(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
 ) -> @ffi.Js =
   #| (self_) => self_.bold()
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_fixed(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
 ) -> @ffi.Js =
   #| (self_) => self_.fixed()
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_fontcolor(
-  self_ : @ffi.Js,
-  color : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  color : String,
 ) -> @ffi.Js =
   #| (self_, color) => self_.fontcolor(color)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_fontsize(
-  self_ : @ffi.Js,
-  size : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  size : Int32,
 ) -> @ffi.Js =
   #| (self_, size) => self_.fontsize(size)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_italics(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
 ) -> @ffi.Js =
   #| (self_) => self_.italics()
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_link(
-  self_ : @ffi.Js,
-  url : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  url : String,
 ) -> @ffi.Js =
   #| (self_, url) => self_.link(url)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_small(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
 ) -> @ffi.Js =
   #| (self_) => self_.small()
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_strike(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
 ) -> @ffi.Js =
   #| (self_) => self_.strike()
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_sub(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
 ) -> @ffi.Js =
   #| (self_) => self_.sub()
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_sup(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
 ) -> @ffi.Js =
   #| (self_) => self_.sup()
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_iterator_281474976710661(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
 ) -> @ffi.Js =
   #| (self_) => self_.__@iterator@281474976710661()
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_pad_start(
-  self_ : @ffi.Js,
-  target_length : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  target_length : Int32,
   pad_string : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, targetLength, padString) => self_.padStart(targetLength, padString)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_pad_end(
-  self_ : @ffi.Js,
-  target_length : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  target_length : Int32,
   pad_string : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, targetLength, padString) => self_.padEnd(targetLength, padString)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_trim_end(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
 ) -> @ffi.Js =
   #| (self_) => self_.trimEnd()
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_trim_start(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
 ) -> @ffi.Js =
   #| (self_) => self_.trimStart()
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_trim_left(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
 ) -> @ffi.Js =
   #| (self_) => self_.trimLeft()
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_trim_right(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
 ) -> @ffi.Js =
   #| (self_) => self_.trimRight()
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_match_all(
-  self_ : @ffi.Js,
-  regexp : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  regexp : RegExp,
 ) -> @ffi.Js =
   #| (self_, regexp) => self_.matchAll(regexp)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_replace_all(
-  self_ : @ffi.Js,
-  search_value : @ffi.Js,
-  replace_value : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  search_value : CurrentXHRResponseTypeReplaceAllSearchValue,
+  replace_value : String,
 ) -> @ffi.Js =
   #| (self_, searchValue, replaceValue) => self_.replaceAll(searchValue, replaceValue)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_at(
-  self_ : @ffi.Js,
-  index : @ffi.Js,
+  self_ : CurrentXHRResponseType,
+  index : Int32,
 ) -> @ffi.Js =
   #| (self_, index) => self_.at(index)
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_is_well_formed(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
 ) -> @ffi.Js =
   #| (self_) => self_.isWellFormed()
 
 ///|
 extern "js" fn ffi_svc_current_xhr_response_type_to_well_formed(
-  self_ : @ffi.Js,
+  self_ : CurrentXHRResponseType,
 ) -> @ffi.Js =
   #| (self_) => self_.toWellFormed()
 
@@ -405,10 +405,30 @@ extern "js" fn ffi_key_value_store_layer_session_storage() -> @ffi.Js =
   #| () => import("@effect/platform-browser/BrowserKeyValueStore").then((m) => m.layerSessionStorage)
 
 ///|
+extern "js" fn ffi_opts_browser_key_value_store_options(
+  database : @ffi.Js,
+) -> @ffi.Js =
+  #| (database) => {
+  #|   const _o = {};
+  #|   if (database !== undefined) _o["database"] = database;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 extern "js" fn ffi_key_value_store_layer_indexed_db_load(
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (options) => import("@effect/platform-browser/BrowserKeyValueStore").then((m) => m.layerIndexedDb(options))
+
+///|
+extern "js" fn ffi_opts_browser_persistence_options(
+  database : @ffi.Js,
+) -> @ffi.Js =
+  #| (database) => {
+  #|   const _o = {};
+  #|   if (database !== undefined) _o["database"] = database;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 extern "js" fn ffi_persistence_layer_backing_indexed_db_load(
@@ -417,10 +437,30 @@ extern "js" fn ffi_persistence_layer_backing_indexed_db_load(
   #| (options) => import("@effect/platform-browser/BrowserPersistence").then((m) => m.layerBackingIndexedDb(options))
 
 ///|
+extern "js" fn ffi_opts_browser_persistence_options_2(
+  database : @ffi.Js,
+) -> @ffi.Js =
+  #| (database) => {
+  #|   const _o = {};
+  #|   if (database !== undefined) _o["database"] = database;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 extern "js" fn ffi_persistence_layer_indexed_db_load(
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (options) => import("@effect/platform-browser/BrowserPersistence").then((m) => m.layerIndexedDb(options))
+
+///|
+extern "js" fn ffi_opts_browser_runtime_options(
+  disable_error_reporting : @ffi.Js,
+) -> @ffi.Js =
+  #| (disableErrorReporting) => {
+  #|   const _o = {};
+  #|   if (disableErrorReporting !== undefined) _o["disableErrorReporting"] = disableErrorReporting;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 extern "js" fn ffi_runtime_run_main_run(
@@ -428,6 +468,18 @@ extern "js" fn ffi_runtime_run_main_run(
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (effect, options) => import("@effect/platform-browser/BrowserRuntime").then((m) => m.runMain(effect, options))
+
+///|
+extern "js" fn ffi_opts_browser_socket_options(
+  open_timeout : @ffi.Js,
+  high_water_mark : @ffi.Js,
+) -> @ffi.Js =
+  #| (openTimeout, highWaterMark) => {
+  #|   const _o = {};
+  #|   if (openTimeout !== undefined) _o["openTimeout"] = openTimeout;
+  #|   if (highWaterMark !== undefined) _o["highWaterMark"] = highWaterMark;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 extern "js" fn ffi_socket_layer_web_socket_load(
@@ -478,22 +530,22 @@ extern "js" fn ffi_worker_runner_layer_message_port_load(
 
 ///|
 extern "js" fn ffi_svc_clipboard_write(
-  self_ : @ffi.Js,
-  items : @ffi.Js,
+  self_ : Clipboard,
+  items : ClipboardItems,
 ) -> @ffi.Js =
   #| (self_, items) => self_.write(items)
 
 ///|
 extern "js" fn ffi_svc_clipboard_write_string(
-  self_ : @ffi.Js,
-  text : @ffi.Js,
+  self_ : Clipboard,
+  text : String,
 ) -> @ffi.Js =
   #| (self_, text) => self_.writeString(text)
 
 ///|
 extern "js" fn ffi_svc_clipboard_write_blob(
-  self_ : @ffi.Js,
-  blob : @ffi.Js,
+  self_ : Clipboard,
+  blob : Blob,
 ) -> @ffi.Js =
   #| (self_, blob) => self_.writeBlob(blob)
 
@@ -506,15 +558,29 @@ extern "js" fn ffi_clipboard_layer() -> @ffi.Js =
   #| () => import("@effect/platform-browser/Clipboard").then((m) => m.layer)
 
 ///|
+extern "js" fn ffi_opts_geolocation_get_current_position_options(
+  enable_high_accuracy : @ffi.Js,
+  maximum_age : @ffi.Js,
+  timeout : @ffi.Js,
+) -> @ffi.Js =
+  #| (enableHighAccuracy, maximumAge, timeout) => {
+  #|   const _o = {};
+  #|   if (enableHighAccuracy !== undefined) _o["enableHighAccuracy"] = enableHighAccuracy;
+  #|   if (maximumAge !== undefined) _o["maximumAge"] = maximumAge;
+  #|   if (timeout !== undefined) _o["timeout"] = timeout;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 extern "js" fn ffi_svc_geolocation_get_current_position(
-  self_ : @ffi.Js,
+  self_ : Geolocation,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, options) => self_.getCurrentPosition(options)
 
 ///|
 extern "js" fn ffi_svc_geolocation_watch_position(
-  self_ : @ffi.Js,
+  self_ : Geolocation,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, options) => self_.watchPosition(options)
@@ -543,44 +609,46 @@ extern "js" fn ffi_indexed_db_database_make_run(
   #| (initialVersion, arg_init) => import("@effect/platform-browser/IndexedDbDatabase").then((m) => m.make(initialVersion, arg_init))
 
 ///|
-extern "js" fn ffi_svc_indexed_db_transaction_abort(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_indexed_db_transaction_abort(
+  self_ : IndexedDbTransaction,
+) -> @ffi.Js =
   #| (self_) => self_.abort()
 
 ///|
 extern "js" fn ffi_svc_indexed_db_transaction_commit(
-  self_ : @ffi.Js,
+  self_ : IndexedDbTransaction,
 ) -> @ffi.Js =
   #| (self_) => self_.commit()
 
 ///|
 extern "js" fn ffi_svc_indexed_db_transaction_object_store(
-  self_ : @ffi.Js,
-  name : @ffi.Js,
+  self_ : IndexedDbTransaction,
+  name : String,
 ) -> @ffi.Js =
   #| (self_, name) => self_.objectStore(name)
 
 ///|
 extern "js" fn ffi_svc_indexed_db_transaction_add_event_listener(
-  self_ : @ffi.Js,
+  self_ : IndexedDbTransaction,
   type_ : @ffi.Js,
-  listener : @ffi.Js,
+  listener : IndexedDbTransactionAddEventListenerListener,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, arg_type, listener, options) => self_.addEventListener(arg_type, listener, options)
 
 ///|
 extern "js" fn ffi_svc_indexed_db_transaction_remove_event_listener(
-  self_ : @ffi.Js,
+  self_ : IndexedDbTransaction,
   type_ : @ffi.Js,
-  listener : @ffi.Js,
+  listener : IndexedDbTransactionRemoveEventListenerListener,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, arg_type, listener, options) => self_.removeEventListener(arg_type, listener, options)
 
 ///|
 extern "js" fn ffi_svc_indexed_db_transaction_dispatch_event(
-  self_ : @ffi.Js,
-  event : @ffi.Js,
+  self_ : IndexedDbTransaction,
+  event : Event,
 ) -> @ffi.Js =
   #| (self_, event) => self_.dispatchEvent(event)
 
@@ -594,7 +662,7 @@ extern "js" fn ffi_indexed_db_table_make_run(options : @ffi.Js) -> @ffi.Js =
 
 ///|
 extern "js" fn ffi_svc_permissions_query(
-  self_ : @ffi.Js,
+  self_ : Permissions,
   name : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, name) => self_.query(name)

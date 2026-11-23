@@ -51,9 +51,7 @@ pub fn Registry::register_handler_unsafe(
   self : Registry,
   options : RegistryRegisterHandlerUnsafeOptions,
 ) -> Unit {
-  ignore(
-    ffi_svc_registry_register_handler_unsafe(@ffi.js(self), @ffi.js(options)),
-  )
+  ignore(ffi_svc_registry_register_handler_unsafe(self, options))
 }
 
 ///|
@@ -69,7 +67,7 @@ pub fn[E, R : @Effect.HasScope] Registry::register_compaction(
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_svc_registry_register_compaction(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -91,7 +89,7 @@ pub fn[E, R : @Effect.HasScope] Registry::register_remote(
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_svc_registry_register_remote(
-      @ffi.js(self),
+      self,
       match remote {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -111,7 +109,7 @@ pub fn[E, R] Registry::handle_remote(
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_registry_handle_remote(
-      @ffi.js(self),
+      self,
       match handler {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -127,12 +125,17 @@ pub fn[E, R] Registry::handle_remote(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L176
 pub fn[E, R : @Effect.HasScope] Registry::register_reactivity(
   self : Registry,
-  keys : RegistryRegisterReactivityKeys,
+  keys : Map[String, Array[String]],
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
-    ffi_svc_registry_register_reactivity(@ffi.js(self), @ffi.js(keys)),
+    ffi_svc_registry_register_reactivity(
+      self,
+      @ffi.ffi_map_to_record(keys, fn(_mv0) {
+        @ffi.js(FixedArray::from_array(_mv0.map(fn(_av1) { @ffi.js(_av1) })))
+      }),
+    ),
   )
 }
 
@@ -208,7 +211,7 @@ pub fn[E, R : HasIdentity] identity() -> @Effect.Effect[Identity, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#isEventLogSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L347
 pub fn is_event_log_schema(u : @Schema.Unknown) -> Bool {
-  ffi_is_event_log_schema(@ffi.js(u)).cast()
+  ffi_is_event_log_schema(@ffi.js(u))
 }
 
 ///|
@@ -271,7 +274,7 @@ pub fn[E, R : HasCurrentStoreId] current_store_id() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::to_string(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_to_string(@ffi.js(self)).cast()
+  ffi_svc_current_store_id_to_string(self).cast()
 }
 
 ///|
@@ -282,7 +285,7 @@ pub fn CurrentStoreId::to_string(self : CurrentStoreId) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::char_at(self : CurrentStoreId, pos : Int32) -> String {
-  ffi_svc_current_store_id_char_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_current_store_id_char_at(self, pos).cast()
 }
 
 ///|
@@ -296,7 +299,7 @@ pub fn CurrentStoreId::char_code_at(
   self : CurrentStoreId,
   index : Int32,
 ) -> Double {
-  ffi_svc_current_store_id_char_code_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_current_store_id_char_code_at(self, index).cast()
 }
 
 ///|
@@ -312,8 +315,8 @@ pub fn CurrentStoreId::index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_current_store_id_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -334,8 +337,8 @@ pub fn CurrentStoreId::last_index_of(
   position? : Int32,
 ) -> Double {
   ffi_svc_current_store_id_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -354,7 +357,7 @@ pub fn CurrentStoreId::locale_compare(
   self : CurrentStoreId,
   that : String,
 ) -> Double {
-  ffi_svc_current_store_id_locale_compare(@ffi.js(self), @ffi.js(that)).cast()
+  ffi_svc_current_store_id_locale_compare(self, that).cast()
 }
 
 ///|
@@ -368,7 +371,7 @@ pub fn CurrentStoreId::match_(
   self : CurrentStoreId,
   regexp : CurrentStoreIdMatchRegexp,
 ) -> CurrentStoreIdMatchOut {
-  ffi_svc_current_store_id_match_(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_current_store_id_match_(self, regexp).cast()
 }
 
 ///|
@@ -383,11 +386,7 @@ pub fn CurrentStoreId::replace(
   search_value : CurrentStoreIdReplaceSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_current_store_id_replace(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_current_store_id_replace(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -401,7 +400,7 @@ pub fn CurrentStoreId::search(
   self : CurrentStoreId,
   regexp : CurrentStoreIdSearchRegexp,
 ) -> Double {
-  ffi_svc_current_store_id_search(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_current_store_id_search(self, regexp).cast()
 }
 
 ///|
@@ -417,7 +416,7 @@ pub fn CurrentStoreId::slice(
   end? : Int32,
 ) -> String {
   ffi_svc_current_store_id_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -440,10 +439,10 @@ pub fn CurrentStoreId::split(
   self : CurrentStoreId,
   separator : CurrentStoreIdSplitSeparator,
   limit? : Int32,
-) -> CurrentStoreIdSplitOut {
+) -> Array[String] {
   ffi_svc_current_store_id_split(
-    @ffi.js(self),
-    @ffi.js(separator),
+    self,
+    separator,
     match limit {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -464,8 +463,8 @@ pub fn CurrentStoreId::substring(
   end? : Int32,
 ) -> String {
   ffi_svc_current_store_id_substring(
-    @ffi.js(self),
-    @ffi.js(start),
+    self,
+    start,
     match end {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -481,7 +480,7 @@ pub fn CurrentStoreId::substring(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::to_lower_case(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_to_lower_case(@ffi.js(self)).cast()
+  ffi_svc_current_store_id_to_lower_case(self).cast()
 }
 
 ///|
@@ -496,7 +495,7 @@ pub fn CurrentStoreId::to_locale_lower_case(
   locales? : CurrentStoreIdToLocaleLowerCaseLocales,
 ) -> String {
   ffi_svc_current_store_id_to_locale_lower_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -512,7 +511,7 @@ pub fn CurrentStoreId::to_locale_lower_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::to_upper_case(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_to_upper_case(@ffi.js(self)).cast()
+  ffi_svc_current_store_id_to_upper_case(self).cast()
 }
 
 ///|
@@ -527,7 +526,7 @@ pub fn CurrentStoreId::to_locale_upper_case(
   locales? : CurrentStoreIdToLocaleUpperCaseLocales,
 ) -> String {
   ffi_svc_current_store_id_to_locale_upper_case(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -543,7 +542,7 @@ pub fn CurrentStoreId::to_locale_upper_case(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::trim(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_trim(@ffi.js(self)).cast()
+  ffi_svc_current_store_id_trim(self).cast()
 }
 
 ///|
@@ -559,8 +558,8 @@ pub fn CurrentStoreId::substr(
   length? : Int32,
 ) -> String {
   ffi_svc_current_store_id_substr(
-    @ffi.js(self),
-    @ffi.js(from),
+    self,
+    from,
     match length {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -576,7 +575,7 @@ pub fn CurrentStoreId::substr(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::value_of(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_value_of(@ffi.js(self)).cast()
+  ffi_svc_current_store_id_value_of(self).cast()
 }
 
 ///|
@@ -590,7 +589,7 @@ pub fn CurrentStoreId::code_point_at(
   self : CurrentStoreId,
   pos : Int32,
 ) -> Double {
-  ffi_svc_current_store_id_code_point_at(@ffi.js(self), @ffi.js(pos)).cast()
+  ffi_svc_current_store_id_code_point_at(self, pos).cast()
 }
 
 ///|
@@ -606,8 +605,8 @@ pub fn CurrentStoreId::includes(
   position? : Int32,
 ) -> Bool {
   ffi_svc_current_store_id_includes(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -628,8 +627,8 @@ pub fn CurrentStoreId::ends_with(
   end_position? : Int32,
 ) -> Bool {
   ffi_svc_current_store_id_ends_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match end_position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -648,7 +647,7 @@ pub fn CurrentStoreId::normalize(
   self : CurrentStoreId,
   form : String,
 ) -> String {
-  ffi_svc_current_store_id_normalize(@ffi.js(self), @ffi.js(form)).cast()
+  ffi_svc_current_store_id_normalize(self, form).cast()
 }
 
 ///|
@@ -659,7 +658,7 @@ pub fn CurrentStoreId::normalize(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::repeat(self : CurrentStoreId, count : Int32) -> String {
-  ffi_svc_current_store_id_repeat(@ffi.js(self), @ffi.js(count)).cast()
+  ffi_svc_current_store_id_repeat(self, count).cast()
 }
 
 ///|
@@ -675,8 +674,8 @@ pub fn CurrentStoreId::starts_with(
   position? : Int32,
 ) -> Bool {
   ffi_svc_current_store_id_starts_with(
-    @ffi.js(self),
-    @ffi.js(search_string),
+    self,
+    search_string,
     match position {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -692,7 +691,7 @@ pub fn CurrentStoreId::starts_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::anchor(self : CurrentStoreId, name : String) -> String {
-  ffi_svc_current_store_id_anchor(@ffi.js(self), @ffi.js(name)).cast()
+  ffi_svc_current_store_id_anchor(self, name).cast()
 }
 
 ///|
@@ -703,7 +702,7 @@ pub fn CurrentStoreId::anchor(self : CurrentStoreId, name : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::big(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_big(@ffi.js(self)).cast()
+  ffi_svc_current_store_id_big(self).cast()
 }
 
 ///|
@@ -714,7 +713,7 @@ pub fn CurrentStoreId::big(self : CurrentStoreId) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::blink(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_blink(@ffi.js(self)).cast()
+  ffi_svc_current_store_id_blink(self).cast()
 }
 
 ///|
@@ -725,7 +724,7 @@ pub fn CurrentStoreId::blink(self : CurrentStoreId) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::bold(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_bold(@ffi.js(self)).cast()
+  ffi_svc_current_store_id_bold(self).cast()
 }
 
 ///|
@@ -736,7 +735,7 @@ pub fn CurrentStoreId::bold(self : CurrentStoreId) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::fixed(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_fixed(@ffi.js(self)).cast()
+  ffi_svc_current_store_id_fixed(self).cast()
 }
 
 ///|
@@ -750,7 +749,7 @@ pub fn CurrentStoreId::fontcolor(
   self : CurrentStoreId,
   color : String,
 ) -> String {
-  ffi_svc_current_store_id_fontcolor(@ffi.js(self), @ffi.js(color)).cast()
+  ffi_svc_current_store_id_fontcolor(self, color).cast()
 }
 
 ///|
@@ -761,7 +760,7 @@ pub fn CurrentStoreId::fontcolor(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::fontsize(self : CurrentStoreId, size : Int32) -> String {
-  ffi_svc_current_store_id_fontsize(@ffi.js(self), @ffi.js(size)).cast()
+  ffi_svc_current_store_id_fontsize(self, size).cast()
 }
 
 ///|
@@ -772,7 +771,7 @@ pub fn CurrentStoreId::fontsize(self : CurrentStoreId, size : Int32) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::italics(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_italics(@ffi.js(self)).cast()
+  ffi_svc_current_store_id_italics(self).cast()
 }
 
 ///|
@@ -783,7 +782,7 @@ pub fn CurrentStoreId::italics(self : CurrentStoreId) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::link(self : CurrentStoreId, url : String) -> String {
-  ffi_svc_current_store_id_link(@ffi.js(self), @ffi.js(url)).cast()
+  ffi_svc_current_store_id_link(self, url).cast()
 }
 
 ///|
@@ -794,7 +793,7 @@ pub fn CurrentStoreId::link(self : CurrentStoreId, url : String) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::small(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_small(@ffi.js(self)).cast()
+  ffi_svc_current_store_id_small(self).cast()
 }
 
 ///|
@@ -805,7 +804,7 @@ pub fn CurrentStoreId::small(self : CurrentStoreId) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::strike(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_strike(@ffi.js(self)).cast()
+  ffi_svc_current_store_id_strike(self).cast()
 }
 
 ///|
@@ -816,7 +815,7 @@ pub fn CurrentStoreId::strike(self : CurrentStoreId) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::sub(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_sub(@ffi.js(self)).cast()
+  ffi_svc_current_store_id_sub(self).cast()
 }
 
 ///|
@@ -827,7 +826,7 @@ pub fn CurrentStoreId::sub(self : CurrentStoreId) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::sup(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_sup(@ffi.js(self)).cast()
+  ffi_svc_current_store_id_sup(self).cast()
 }
 
 ///|
@@ -840,7 +839,7 @@ pub fn CurrentStoreId::sup(self : CurrentStoreId) -> String {
 pub fn CurrentStoreId::iterator_281474976710661(
   self : CurrentStoreId,
 ) -> StringIterator {
-  ffi_svc_current_store_id_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_current_store_id_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -856,8 +855,8 @@ pub fn CurrentStoreId::pad_start(
   pad_string? : String,
 ) -> String {
   ffi_svc_current_store_id_pad_start(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -878,8 +877,8 @@ pub fn CurrentStoreId::pad_end(
   pad_string? : String,
 ) -> String {
   ffi_svc_current_store_id_pad_end(
-    @ffi.js(self),
-    @ffi.js(target_length),
+    self,
+    target_length,
     match pad_string {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -895,7 +894,7 @@ pub fn CurrentStoreId::pad_end(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::trim_end(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_trim_end(@ffi.js(self)).cast()
+  ffi_svc_current_store_id_trim_end(self).cast()
 }
 
 ///|
@@ -906,7 +905,7 @@ pub fn CurrentStoreId::trim_end(self : CurrentStoreId) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::trim_start(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_trim_start(@ffi.js(self)).cast()
+  ffi_svc_current_store_id_trim_start(self).cast()
 }
 
 ///|
@@ -917,7 +916,7 @@ pub fn CurrentStoreId::trim_start(self : CurrentStoreId) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::trim_left(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_trim_left(@ffi.js(self)).cast()
+  ffi_svc_current_store_id_trim_left(self).cast()
 }
 
 ///|
@@ -928,7 +927,7 @@ pub fn CurrentStoreId::trim_left(self : CurrentStoreId) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::trim_right(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_trim_right(@ffi.js(self)).cast()
+  ffi_svc_current_store_id_trim_right(self).cast()
 }
 
 ///|
@@ -942,7 +941,7 @@ pub fn CurrentStoreId::match_all(
   self : CurrentStoreId,
   regexp : RegExp,
 ) -> RegExpStringIterator {
-  ffi_svc_current_store_id_match_all(@ffi.js(self), @ffi.js(regexp)).cast()
+  ffi_svc_current_store_id_match_all(self, regexp).cast()
 }
 
 ///|
@@ -957,11 +956,7 @@ pub fn CurrentStoreId::replace_all(
   search_value : CurrentStoreIdReplaceAllSearchValue,
   replace_value : String,
 ) -> String {
-  ffi_svc_current_store_id_replace_all(
-    @ffi.js(self),
-    @ffi.js(search_value),
-    @ffi.js(replace_value),
-  ).cast()
+  ffi_svc_current_store_id_replace_all(self, search_value, replace_value).cast()
 }
 
 ///|
@@ -972,7 +967,7 @@ pub fn CurrentStoreId::replace_all(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::at(self : CurrentStoreId, index : Int32) -> String? {
-  ffi_svc_current_store_id_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_current_store_id_at(self, index).cast()
 }
 
 ///|
@@ -983,7 +978,7 @@ pub fn CurrentStoreId::at(self : CurrentStoreId, index : Int32) -> String? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::is_well_formed(self : CurrentStoreId) -> Bool {
-  ffi_svc_current_store_id_is_well_formed(@ffi.js(self)).cast()
+  ffi_svc_current_store_id_is_well_formed(self).cast()
 }
 
 ///|
@@ -994,7 +989,7 @@ pub fn CurrentStoreId::is_well_formed(self : CurrentStoreId) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#CurrentStoreId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L564
 pub fn CurrentStoreId::to_well_formed(self : CurrentStoreId) -> String {
-  ffi_svc_current_store_id_to_well_formed(@ffi.js(self)).cast()
+  ffi_svc_current_store_id_to_well_formed(self).cast()
 }
 
 ///|
@@ -1069,7 +1064,7 @@ pub fn[E, R : HasHandlerTransaction] handler_transaction() -> @Effect.Effect[
 pub fn decode_identity_string(
   value : String,
 ) -> EventLogDecodeIdentityStringOut {
-  ffi_decode_identity_string(@ffi.js(value)).cast()
+  ffi_decode_identity_string(value)
 }
 
 ///|
@@ -1081,7 +1076,7 @@ pub fn decode_identity_string(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#encodeIdentityString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L686
 pub fn encode_identity_string(identity : EventLogIdentity) -> String {
-  ffi_encode_identity_string(@ffi.js(identity)).cast()
+  ffi_encode_identity_string(identity)
 }
 
 ///|
@@ -1100,7 +1095,7 @@ pub fn[E, RIn] group(
   group : EventGroup,
   f : EventLogF,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(ffi_group(@ffi.js(group), @ffi.js(f)))
+  @Effect.unsafe_layer_from_js(ffi_group(@ffi.js(group), f))
 }
 
 ///|
@@ -1124,7 +1119,7 @@ pub fn[E, RIn] group(
 pub fn[E, RIn] group_batch_compaction(
   group : EventGroup,
   effect? : EventLogEffect,
-  options? : EventLogOptions,
+  remote? : Bool,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_group_batch_compaction(
@@ -1133,10 +1128,12 @@ pub fn[E, RIn] group_batch_compaction(
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_event_log_options(
+        match remote {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -1162,16 +1159,18 @@ pub fn[E, RIn] group_batch_compaction(
 pub fn[E, RIn] group_compaction(
   group : EventGroup,
   effect : EventLogEffect,
-  options? : EventLogOptions,
+  remote? : Bool,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_group_compaction(
       @ffi.js(group),
-      @ffi.js(effect),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      effect,
+      ffi_opts_event_log_options_2(
+        match remote {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -1221,7 +1220,7 @@ pub fn[E, RIn] group_reactivity(
 pub fn make_replay_from_remote(
   options : EventLogOptions,
 ) -> EventLogMakeReplayFromRemoteOut {
-  ffi_make_replay_from_remote(@ffi.js(options)).cast()
+  ffi_make_replay_from_remote(options)
 }
 
 ///|
@@ -1260,13 +1259,13 @@ pub fn[E, RIn : HasEventJournal] layer_event_log() -> @Effect.Layer[
 /// - **TS Signature**: `layer<Groups extends Any, E, R>(_schema: EventLogSchema<Groups>, layer: Layer<ToService<Groups>, E, R>): Layer<EventLog | Registry, E, EventJournal | Identity | Exclude<R, EventLog | Registry>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L1648
-pub fn[E, RIn : HasEventJournal] layer(
+pub fn[U, E, RIn : HasEventJournal] layer(
   schema : EventLogSchema,
-  layer : Layer,
+  layer : @Effect.Layer[ToService, E, U],
 ) -> @Effect.Layer[@Effect.Provided[EventLog], E, RIn] {
   let _cap_event_journal : (RIn) -> @Effect.Provided[EventJournal] = HasEventJournal::event_journal_cap
   ignore(_cap_event_journal)
-  @Effect.unsafe_layer_from_js(ffi_layer(@ffi.js(schema), @ffi.js(layer)))
+  @Effect.unsafe_layer_from_js(ffi_layer(schema, @ffi.js(layer)))
 }
 
 ///|
@@ -1279,8 +1278,6 @@ pub fn[E, RIn : HasEventJournal] layer(
 /// payload matches the event, as `writeMany` items are. It delegates to the
 /// `EventLog` service and preserves each event's success and error types.
 ///
-/// **Example** (Writing events with a client)
-///
 /// - **Upstream**: `effect/eventlog/EventLog.makeClient`
 /// - **TS Signature**: `makeClient<Groups extends Any>(schema: EventLogSchema<Groups>): Effect<<Item extends { readonly [Tag in Event.Tag<EventGroup.Events<Groups>>]: { readonly event: Tag; readonly payload: Event.PayloadWithTag<EventGroup.Events<Groups>, Tag>; }; }[Event.Tag<EventGroup.Events<Groups>>]>(item: Item) => Effect<...>, never, EventLog>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#makeClient
@@ -1290,5 +1287,5 @@ pub fn[E, R : HasEventLog] make_client(
 ) -> @Effect.Effect[EventLogMakeClientResult, E, R] {
   let _cap_event_log : (R) -> @Effect.Provided[EventLog] = HasEventLog::event_log_cap
   ignore(_cap_event_log)
-  @Effect.unsafe_from_js(ffi_make_client(@ffi.js(schema)))
+  @Effect.unsafe_from_js(ffi_make_client(schema))
 }

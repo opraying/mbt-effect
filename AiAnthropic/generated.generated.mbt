@@ -27,9 +27,9 @@ pub fn[E, R] generated_make(
 /// - **TS Signature**: `AnthropicClientError<Tag extends string, E>(tag: Tag, cause: E, response: HttpClientResponse): AnthropicClientError<Tag, E>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/Generated#AnthropicClientError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/Generated.ts#L22748
-pub fn[E, R] generated_anthropic_client_error(
-  tag : Tag,
-  cause : @Schema.Unknown,
+pub fn[T, E, R] generated_anthropic_client_error(
+  tag : T,
+  cause : E,
   response : HttpClientResponse,
 ) -> @Effect.Effect[AnthropicClientError, E, R] {
   @Effect.unsafe_from_js(

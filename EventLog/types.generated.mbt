@@ -18,6 +18,11 @@ pub type ChunkedMessageStateGetOrInsertComputedCallback
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
+pub type ChunkedMessageStateGetOrInsertComputedCallbackRet
+
+///|
+/// - **Extension**: Generated opaque handle for `EventLog`.
+#external
 pub type ChunkedMessageStateGetOrInsertComputedOut
 
 ///|
@@ -48,11 +53,6 @@ pub type CompactionConfig
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type CompactionOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
 pub type CurrentStoreIdMatchOut
 
 ///|
@@ -78,11 +78,6 @@ pub type CurrentStoreIdSearchRegexp
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type CurrentStoreIdSplitOut
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
 pub type CurrentStoreIdSplitSeparator
 
 ///|
@@ -103,17 +98,27 @@ pub type Dequeue
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
+pub type EncryptedBatch
+
+///|
+/// - **Extension**: Generated opaque handle for `EventLog`.
+#external
+pub type EncryptedRemoteBatch
+
+///|
+/// - **Extension**: Generated opaque handle for `EventLog`.
+#external
+pub type Entry
+
+///|
+/// - **Extension**: Generated opaque handle for `EventLog`.
+#external
 pub type EntryId
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
 pub type EventJournalMakeIndexedDbResult
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type EventJournalOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -133,32 +138,12 @@ pub type EventLogEffect
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogEncryptionDecryptBatches
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
 pub type EventLogEncryptionDecryptIdentity
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogEncryptionDecryptResult
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type EventLogEncryptionEncryptEntries
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
 pub type EventLogEncryptionEncryptIdentity
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type EventLogEncryptionEncryptResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -213,11 +198,6 @@ pub type EventLogRemoteClientEventLogAuthenticateInput
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogRemoteClientEventLogAuthenticateOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
 pub type EventLogRemoteClientEventLogAuthenticateResult
 
 ///|
@@ -228,17 +208,7 @@ pub type EventLogRemoteClientEventLogChangesInput
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogRemoteClientEventLogChangesOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
 pub type EventLogRemoteClientEventLogChangesOut
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type EventLogRemoteClientEventLogHelloOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -253,12 +223,7 @@ pub type EventLogRemoteClientEventLogWriteChunkedInput
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogRemoteClientEventLogWriteChunkedOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type EventLogRemoteClientEventLogWriteChunkedResult
+pub type EventLogRemoteClientEventLogWriteChunkedResultItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -268,12 +233,7 @@ pub type EventLogRemoteClientEventLogWriteSingleInput
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogRemoteClientEventLogWriteSingleOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type EventLogRemoteClientEventLogWriteSingleResult
+pub type EventLogRemoteClientEventLogWriteSingleResultItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -298,7 +258,7 @@ pub type EventLogRemoteWriteOptions
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogRemoteWriteResult
+pub type EventLogRemoteWriteResultItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -338,11 +298,6 @@ pub type EventLogServerOptions
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogServerUnencryptedCompactBacklogResult
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
 pub type EventLogServerUnencryptedMakeWriteOut
 
 ///|
@@ -373,12 +328,7 @@ pub type EventLogSet
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogStream
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type Layer
+pub type Handlers
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -423,12 +373,12 @@ pub type RegistryRegisterHandlerUnsafeOptions
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type RegistryRegisterReactivityKeys
+pub type RegistryRegisterRemoteRemote
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type RegistryRegisterRemoteRemote
+pub type RemoteEntry
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -453,17 +403,7 @@ pub type SqlEventJournalMakeResult
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type SqlEventJournalOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
 pub type SqlEventLogServerEncryptedMakeStorageResult
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type SqlEventLogServerEncryptedOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -473,27 +413,7 @@ pub type SqlEventLogServerUnencryptedMakeStorageResult
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type StorageEntrySequencesEntryIds
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type StorageEntrySequencesResult
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type StorageOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type StorageWriteBatches
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type StorageWriteResult
+pub type StorageEntrySequencesResultItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -514,3 +434,13 @@ pub type StoreMappingResolveOptions
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
 pub type StringIterator
+
+///|
+/// - **Extension**: Generated opaque handle for `EventLog`.
+#external
+pub type ToService
+
+///|
+/// - **Extension**: Generated opaque handle for `EventLog`.
+#external
+pub type ValidateReturn

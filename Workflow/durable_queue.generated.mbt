@@ -4,8 +4,6 @@
 /// Creates a `DurableQueue` that waits for persisted items to finish processing
 /// using a `DurableDeferred`.
 ///
-/// **Example** (Defining a durable queue with workers)
-///
 /// - **Upstream**: `effect/workflow/DurableQueue.make`
 /// - **TS Signature**: `make<Payload extends Fields | Top, Success extends Top, Error extends Top>(options?: { readonly name: string; readonly payload: Payload; readonly idempotencyKey: (payload: Payload extends Fields ? View<Payload, "Type", TypeOptionalKeys<Payload>, TypeMutableKeys<...>> : Payload["Type"]) => string; readonly success?: Success | undefined; readonly error?: Error | undefined; }): DurableQueue<Payload extends Fields ? Struct<Payload> : Payload, Success, Error>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableQueue#make
@@ -16,7 +14,7 @@ pub fn durable_queue_make(options? : DurableQueueOptions) -> DurableQueue {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -26,7 +24,7 @@ pub fn durable_queue_make(options? : DurableQueueOptions) -> DurableQueue {
 /// - **TS Signature**: `process<Payload extends Top, Success extends Top, Error extends Top>(self: DurableQueue<Payload, Success, Error>, payload: Payload["~type.make.in"], options?: { readonly retrySchedule?: Schedule<any, PersistedQueueError, never, never> | undefined; } | undefined): Effect<Success["Type"], Error["Type"], PersistedQueueFactory | WorkflowEngine | WorkflowInstance | Error["DecodingServices"] | Payload["DecodingServices"] | Payload["EncodingServices"] | Success["DecodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableQueue#process
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableQueue.ts#L192
-pub fn[E, R : HasWorkflowEngine] durable_queue_process(
+pub fn[E, R : HasWorkflowEngine] DurableQueue::process(
   self_ : DurableQueue,
   payload : DurableQueuePayload,
   options? : DurableQueueOptions,
@@ -35,8 +33,8 @@ pub fn[E, R : HasWorkflowEngine] durable_queue_process(
   ignore(_cap_workflow_engine)
   @Effect.unsafe_from_js(
     ffi_durable_queue_process(
-      @ffi.js(self_),
-      @ffi.js(payload),
+      self_,
+      payload,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -52,21 +50,23 @@ pub fn[E, R : HasWorkflowEngine] durable_queue_process(
 /// - **TS Signature**: `makeWorker<Payload extends Top, Success extends Top, Error extends Top, R>(self: DurableQueue<Payload, Success, Error>, f: (payload: Payload["Type"]) => Effect<Success["Type"], Error["Type"], R>, options?: { readonly concurrency?: number | undefined; } | undefined): Effect<never, never, R | PersistedQueueFactory | WorkflowEngine | Error["EncodingServices"] | Payload["DecodingServices"] | Payload["EncodingServices"] | Success["EncodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableQueue#makeWorker
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableQueue.ts#L270
-pub fn[E, R : HasWorkflowEngine] durable_queue_make_worker(
+pub fn[E, R : HasWorkflowEngine] DurableQueue::make_worker(
   self_ : DurableQueue,
   f : DurableQueueF,
-  options? : DurableQueueOptions,
+  concurrency? : Int32,
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_workflow_engine : (R) -> @Effect.Provided[WorkflowEngine] = HasWorkflowEngine::workflow_engine_cap
   ignore(_cap_workflow_engine)
   @Effect.unsafe_from_js(
     ffi_durable_queue_make_worker(
-      @ffi.js(self_),
-      @ffi.js(f),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self_,
+      f,
+      ffi_opts_durable_queue_options(
+        match concurrency {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -81,18 +81,20 @@ pub fn[E, R : HasWorkflowEngine] durable_queue_make_worker(
 pub fn[E, RIn : HasWorkflowEngine] durable_queue_worker(
   self_ : DurableQueue,
   f : DurableQueueF,
-  options? : DurableQueueOptions,
+  concurrency? : Int32,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_workflow_engine : (RIn) -> @Effect.Provided[WorkflowEngine] = HasWorkflowEngine::workflow_engine_cap
   ignore(_cap_workflow_engine)
   @Effect.unsafe_layer_from_js(
     ffi_durable_queue_worker(
-      @ffi.js(self_),
-      @ffi.js(f),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self_,
+      f,
+      ffi_opts_durable_queue_options_2(
+        match concurrency {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

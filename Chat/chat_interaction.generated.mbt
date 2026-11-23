@@ -11,8 +11,8 @@
 /// - **TS Signature**: `errors<E extends { readonly [field: string]: string; }>(errors: E): FieldErrors<keyof E & string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatInteraction#errors
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L503
-pub fn interaction_errors(errors : @Schema.Unknown) -> FieldErrors {
-  ffi_interaction_errors(@ffi.js(errors)).cast()
+pub fn[T] interaction_errors(errors : T) -> FieldErrors {
+  ffi_interaction_errors(@ffi.js(errors))
 }
 
 ///|
@@ -36,7 +36,7 @@ pub fn interaction_respond(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -62,12 +62,12 @@ pub fn interaction_defer_(
   options? : ChatInteractionOptions,
 ) -> ChatInteractionDeferOut {
   ffi_interaction_defer_(
-    @ffi.js(command),
+    command,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -88,11 +88,11 @@ pub fn interaction_defer_(
 /// - **TS Signature**: `encodeValue<S extends ValueSchema>(schema: S, value: S["Type"]): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatInteraction#encodeValue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L720
-pub fn interaction_encode_value(
-  schema : @Schema.Unknown,
+pub fn[S] interaction_encode_value(
+  schema : S,
   value : ChatInteractionValue,
 ) -> String {
-  ffi_interaction_encode_value(@ffi.js(schema), @ffi.js(value)).cast()
+  ffi_interaction_encode_value(@ffi.js(schema), value)
 }
 
 ///|
@@ -107,11 +107,11 @@ pub fn interaction_encode_value(
 /// - **TS Signature**: `decodeValue<S extends ValueSchema>(schema: S, encoded: string): Option<S["Type"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatInteraction#decodeValue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L741
-pub fn interaction_decode_value(
-  schema : @Schema.Unknown,
+pub fn[S] interaction_decode_value(
+  schema : S,
   encoded : String,
 ) -> ChatInteractionDecodeValueOutValue? {
-  let _jo0 = ffi_interaction_decode_value(@ffi.js(schema), @ffi.js(encoded))
+  let _jo0 = ffi_interaction_decode_value(@ffi.js(schema), encoded)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -133,14 +133,17 @@ pub fn interaction_decode_value(
 /// - **TS Signature**: `button<Id extends string, Value extends ValueSchema | undefined>(id: Id, options?: { readonly label: string; readonly style?: "danger" | "default" | "primary" | undefined; readonly value?: Value | undefined; }): Button<Id, Value>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatInteraction#button
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L825
-pub fn interaction_button(id : Id, options? : ChatInteractionOptions) -> Button {
+pub fn[T] interaction_button(
+  id : T,
+  options? : ChatInteractionOptions,
+) -> Button {
   ffi_interaction_button(
     @ffi.js(id),
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -154,14 +157,24 @@ pub fn interaction_button(id : Id, options? : ChatInteractionOptions) -> Button 
 /// - **TS Signature**: `select<Id extends string, Value extends ValueSchema | undefined>(id: Id, options?: { readonly placeholder?: string | undefined; readonly value?: Value | undefined; }): Select<Id, Value>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatInteraction#select
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L889
-pub fn interaction_select(id : Id, options? : ChatInteractionOptions) -> Select {
+pub fn[T] interaction_select(
+  id : T,
+  placeholder? : String,
+  value? : @Schema.Unknown,
+) -> Select {
   ffi_interaction_select(
     @ffi.js(id),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_chat_interaction_options(
+      match placeholder {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match value {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -181,7 +194,7 @@ pub fn interaction_text_input(options? : ChatInteractionOptions) -> TextInput {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -198,7 +211,7 @@ pub fn interaction_choice(options? : ChatInteractionOptions) -> Choice {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -217,7 +230,7 @@ pub fn interaction_select_input(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -233,7 +246,7 @@ pub fn interaction_select_input(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatInteraction#text
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L1068
 pub fn interaction_text(text : String) -> Text {
-  ffi_interaction_text(@ffi.js(text)).cast()
+  ffi_interaction_text(text)
 }
 
 ///|
@@ -254,14 +267,14 @@ pub fn interaction_text(text : String) -> Text {
 /// - **TS Signature**: `modal<Id extends string, Fs extends Fields, Metadata extends ValueSchema | undefined>(id: Id, options?: { readonly title: string; readonly submitLabel?: string | undefined; readonly metadata?: Metadata | undefined; readonly fields: Fs; }): Modal<Id, Metadata, Fs>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatInteraction#modal
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L1195
-pub fn interaction_modal(id : Id, options? : ChatInteractionOptions) -> Modal {
+pub fn[T] interaction_modal(id : T, options? : ChatInteractionOptions) -> Modal {
   ffi_interaction_modal(
     @ffi.js(id),
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -281,8 +294,8 @@ pub fn interaction_modal(id : Id, options? : ChatInteractionOptions) -> Modal {
 /// - **TS Signature**: `command<Id extends string>(id: Id, options?: { readonly description: string; readonly argument?: { readonly name: string; readonly description: string; readonly required?: boolean | undefined; } | undefined; }): Command<Id>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatInteraction#command
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L1323
-pub fn interaction_command(
-  id : Id,
+pub fn[T] interaction_command(
+  id : T,
   options? : ChatInteractionOptions,
 ) -> Command {
   ffi_interaction_command(
@@ -291,7 +304,7 @@ pub fn interaction_command(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -355,7 +368,7 @@ pub fn[E, R] Handler::click(
   self : Handler,
   event : HandlerClickEvent,
 ) -> @Effect.Effect[ClickReply, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_handler_click(@ffi.js(self), @ffi.js(event)))
+  @Effect.unsafe_from_js(ffi_svc_handler_click(self, event))
 }
 
 ///|
@@ -369,7 +382,7 @@ pub fn[E, R] Handler::submit(
 ) -> @Effect.Effect[SubmitReply, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_handler_submit(
-      @ffi.js(self),
+      self,
       match event {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -387,7 +400,7 @@ pub fn[E, R] Handler::command(
   self : Handler,
   event : HandlerCommandEvent,
 ) -> @Effect.Effect[CommandReply, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_handler_command(@ffi.js(self), @ffi.js(event)))
+  @Effect.unsafe_from_js(ffi_svc_handler_command(self, event))
 }
 
 ///|
@@ -400,9 +413,7 @@ pub fn[E, R] Handler::refused(
   event : HandlerRefusedEvent,
   error : ChatError,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_handler_refused(@ffi.js(self), @ffi.js(event), @ffi.js(error)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_handler_refused(self, event, error))
 }
 
 ///|
@@ -428,7 +439,7 @@ pub fn[E, R, D : @Effect.ToDuration] interaction_handle(
   deadline : D,
 ) -> @Effect.Effect[ChatInteractionHandleResult, E, R] {
   @Effect.unsafe_from_js(
-    ffi_interaction_handle(@ffi.js(event), @ffi.js(deadline.to_duration())),
+    ffi_interaction_handle(event, @ffi.js(deadline.to_duration())),
   )
 }
 

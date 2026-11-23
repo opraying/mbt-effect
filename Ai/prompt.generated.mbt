@@ -8,23 +8,21 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#isPart
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L70
 pub fn prompt_is_part(u : @Schema.Unknown) -> Bool {
-  ffi_prompt_is_part(@ffi.js(u)).cast()
+  ffi_prompt_is_part(@ffi.js(u))
 }
 
 ///|
 /// Creates a new content part of the specified type.
 ///
-/// **Example** (Creating content parts)
-///
 /// - **Upstream**: `effect/ai/Prompt.makePart`
 /// - **TS Signature**: `makePart<Type extends "file" | "reasoning" | "text" | "tool-approval-request" | "tool-approval-response" | "tool-call" | "tool-result">(type: Type, params: Omit<Extract<...> | Extract<...> | Extract<...> | Extract<...> | Extract<...> | Extract<...> | Extract<...>, "options" | ... 1 more ... | "~effect/ai/Prompt/Part"> & ...): Extract<...> | Extract<...> | Extract<...> | Extract<...> | Extract<...> | Extract<...> | Extract<...>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#makePart
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L184
-pub fn prompt_make_part(
-  type_ : Type,
+pub fn[T] prompt_make_part(
+  type_ : T,
   params : PromptParams,
 ) -> PromptMakePartOut {
-  ffi_prompt_make_part(@ffi.js(type_), @ffi.js(params)).cast()
+  ffi_prompt_make_part(@ffi.js(type_), params)
 }
 
 ///|
@@ -35,7 +33,7 @@ pub fn prompt_make_part(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#reasoningPart
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L397
 pub fn prompt_reasoning_part(params : PartConstructorParams) -> ReasoningPart {
-  ffi_prompt_reasoning_part(@ffi.js(params)).cast()
+  ffi_prompt_reasoning_part(params)
 }
 
 ///|
@@ -51,7 +49,7 @@ pub fn prompt_reasoning_part(params : PartConstructorParams) -> ReasoningPart {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#filePart
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L572
 pub fn prompt_file_part(params : PartConstructorParams) -> FilePart {
-  ffi_prompt_file_part(@ffi.js(params)).cast()
+  ffi_prompt_file_part(params)
 }
 
 ///|
@@ -62,7 +60,7 @@ pub fn prompt_file_part(params : PartConstructorParams) -> FilePart {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#toolCallPart
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L690
 pub fn prompt_tool_call_part(params : PartConstructorParams) -> ToolCallPart {
-  ffi_prompt_tool_call_part(@ffi.js(params)).cast()
+  ffi_prompt_tool_call_part(params)
 }
 
 ///|
@@ -74,14 +72,16 @@ pub fn prompt_tool_call_part(params : PartConstructorParams) -> ToolCallPart {
 /// Joins text parts with newlines and replaces each file part with a placeholder
 /// naming its media type and file name.
 ///
-/// **Example** (Converting tool model output to text)
-///
 /// - **Upstream**: `effect/ai/Prompt.toolModelOutputToText`
 /// - **TS Signature**: `toolModelOutputToText(parts: readonly ToolModelOutputPart[]): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#toolModelOutputToText
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L744
-pub fn prompt_tool_model_output_to_text(parts : PromptParts) -> String {
-  ffi_prompt_tool_model_output_to_text(@ffi.js(parts)).cast()
+pub fn prompt_tool_model_output_to_text(
+  parts : Array[ToolModelOutputPart],
+) -> String {
+  ffi_prompt_tool_model_output_to_text(
+    FixedArray::from_array(parts.map(fn(x) { @ffi.js(x) })),
+  )
 }
 
 ///|
@@ -94,7 +94,7 @@ pub fn prompt_tool_model_output_to_text(parts : PromptParts) -> String {
 pub fn prompt_tool_result_part(
   params : PartConstructorParams,
 ) -> ToolResultPart {
-  ffi_prompt_tool_result_part(@ffi.js(params)).cast()
+  ffi_prompt_tool_result_part(params)
 }
 
 ///|
@@ -107,7 +107,7 @@ pub fn prompt_tool_result_part(
 pub fn prompt_tool_approval_response_part(
   params : PartConstructorParams,
 ) -> ToolApprovalResponsePart {
-  ffi_prompt_tool_approval_response_part(@ffi.js(params)).cast()
+  ffi_prompt_tool_approval_response_part(params)
 }
 
 ///|
@@ -120,7 +120,7 @@ pub fn prompt_tool_approval_response_part(
 pub fn prompt_tool_approval_request_part(
   params : PartConstructorParams,
 ) -> ToolApprovalRequestPart {
-  ffi_prompt_tool_approval_request_part(@ffi.js(params)).cast()
+  ffi_prompt_tool_approval_request_part(params)
 }
 
 ///|
@@ -131,23 +131,21 @@ pub fn prompt_tool_approval_request_part(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#isMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L1172
 pub fn prompt_is_message(u : @Schema.Unknown) -> Bool {
-  ffi_prompt_is_message(@ffi.js(u)).cast()
+  ffi_prompt_is_message(@ffi.js(u))
 }
 
 ///|
 /// Creates a new message with the specified role.
 ///
-/// **Example** (Creating messages)
-///
 /// - **Upstream**: `effect/ai/Prompt.makeMessage`
 /// - **TS Signature**: `makeMessage<Role extends "assistant" | "system" | "tool" | "user">(role: Role, params: Omit<Extract<...> | Extract<...> | Extract<...> | Extract<...>, "options" | ... 1 more ... | "~effect/ai/Prompt/Message"> & ...): Extract<...> | Extract<...> | Extract<...> | Extract<...>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#makeMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L1245
-pub fn prompt_make_message(
-  role : Role,
+pub fn[T] prompt_make_message(
+  role : T,
   params : PromptParams,
 ) -> PromptMakeMessageOut {
-  ffi_prompt_make_message(@ffi.js(role), @ffi.js(params)).cast()
+  ffi_prompt_make_message(@ffi.js(role), params)
 }
 
 ///|
@@ -158,7 +156,7 @@ pub fn prompt_make_message(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#toolMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L1914
 pub fn prompt_tool_message(params : MessageConstructorParams) -> ToolMessage {
-  ffi_prompt_tool_message(@ffi.js(params)).cast()
+  ffi_prompt_tool_message(params)
 }
 
 ///|
@@ -169,20 +167,20 @@ pub fn prompt_tool_message(params : MessageConstructorParams) -> ToolMessage {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#isPrompt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L1973
 pub fn prompt_is_prompt(u : @Schema.Unknown) -> Bool {
-  ffi_prompt_is_prompt(@ffi.js(u)).cast()
+  ffi_prompt_is_prompt(@ffi.js(u))
 }
 
 ///|
 /// Creates a Prompt from an array of messages.
 ///
-/// **Example** (Creating prompts from messages)
-///
 /// - **Upstream**: `effect/ai/Prompt.fromMessages`
 /// - **TS Signature**: `fromMessages(messages: readonly Message[]): Prompt`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#fromMessages
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L2189
-pub fn prompt_from_messages(messages : PromptMessages) -> Prompt {
-  ffi_prompt_from_messages(@ffi.js(messages)).cast()
+pub fn prompt_from_messages(messages : Array[Message]) -> Prompt {
+  ffi_prompt_from_messages(
+    FixedArray::from_array(messages.map(fn(x) { @ffi.js(x) })),
+  )
 }
 
 ///|
@@ -192,14 +190,14 @@ pub fn prompt_from_messages(messages : PromptMessages) -> Prompt {
 /// message, and placing non-preliminary tool results in a tool message using
 /// their encoded results.
 ///
-/// **Example** (Creating prompts from response parts)
-///
 /// - **Upstream**: `effect/ai/Prompt.fromResponseParts`
 /// - **TS Signature**: `fromResponseParts(parts: readonly AnyPart[]): Prompt`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#fromResponseParts
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L2244
-pub fn prompt_from_response_parts(parts : PromptParts) -> Prompt {
-  ffi_prompt_from_response_parts(@ffi.js(parts)).cast()
+pub fn prompt_from_response_parts(parts : Array[AnyPart]) -> Prompt {
+  ffi_prompt_from_response_parts(
+    FixedArray::from_array(parts.map(fn(x) { @ffi.js(x) })),
+  )
 }
 
 ///|
@@ -208,14 +206,12 @@ pub fn prompt_from_response_parts(parts : PromptParts) -> Prompt {
 /// first existing system message's content; the original messages remain after
 /// it.
 ///
-/// **Example** (Prepending system instructions)
-///
 /// - **Upstream**: `effect/ai/Prompt.prependSystem`
 /// - **TS Signature**: `prependSystem(self: Prompt, content: string): Prompt`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#prependSystem
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L2657
-pub fn prompt_prepend_system(self_ : Prompt, content : String) -> Prompt {
-  ffi_prompt_prepend_system(@ffi.js(self_), @ffi.js(content)).cast()
+pub fn Prompt::prepend_system(self_ : Prompt, content : String) -> Prompt {
+  ffi_prompt_prepend_system(self_, content)
 }
 
 ///|
@@ -224,12 +220,10 @@ pub fn prompt_prepend_system(self_ : Prompt, content : String) -> Prompt {
 /// first existing system message's content; the original messages remain after
 /// it.
 ///
-/// **Example** (Appending system instructions)
-///
 /// - **Upstream**: `effect/ai/Prompt.appendSystem`
 /// - **TS Signature**: `appendSystem(self: Prompt, content: string): Prompt`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#appendSystem
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L2772
-pub fn prompt_append_system(self_ : Prompt, content : String) -> Prompt {
-  ffi_prompt_append_system(@ffi.js(self_), @ffi.js(content)).cast()
+pub fn Prompt::append_system(self_ : Prompt, content : String) -> Prompt {
+  ffi_prompt_append_system(self_, content)
 }

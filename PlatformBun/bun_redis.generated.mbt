@@ -50,7 +50,7 @@ pub fn[E, R] BunRedis::use_(
   self : BunRedis,
   f : BunRedisUseF,
 ) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_bun_redis_use_(@ffi.js(self), @ffi.js(f)))
+  @Effect.unsafe_from_js(ffi_svc_bun_redis_use_(self, f))
 }
 
 ///|

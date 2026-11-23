@@ -12,131 +12,111 @@
 ///
 /// If the input is not a valid `Duration.Input`, it throws an error.
 ///
-/// **Example** (Decoding duration inputs)
-///
 /// - **Upstream**: `effect/Duration.fromInputUnsafe`
 /// - **TS Signature**: `fromInputUnsafe(input: Input): Duration`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#fromInputUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L275
 pub fn[D : ToDuration] duration_from_input_unsafe(input : D) -> Duration {
-  ffi_duration_from_input_unsafe(@ffi.js(input.to_duration())).cast()
+  ffi_duration_from_input_unsafe(@ffi.js(input.to_duration()))
 }
 
 ///|
 /// Checks whether a value is a Duration.
-///
-/// **Example** (Checking for durations)
 ///
 /// - **Upstream**: `effect/Duration.isDuration`
 /// - **TS Signature**: `isDuration(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#isDuration
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L498
 pub fn duration_is_duration(u : DurationU) -> Bool {
-  ffi_duration_is_duration(@ffi.js(u)).cast()
+  ffi_duration_is_duration(u)
 }
 
 ///|
 /// Returns `true` if the duration is negative (strictly less than zero).
 ///
-/// **Example** (Checking for negative durations)
-///
 /// - **Upstream**: `effect/Duration.isNegative`
 /// - **TS Signature**: `isNegative(self: Duration): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#isNegative
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L564
-pub fn[D : ToDuration] duration_is_negative(self_ : D) -> Bool {
-  ffi_duration_is_negative(@ffi.js(self_.to_duration())).cast()
+pub fn Duration::is_negative(self_ : Duration) -> Bool {
+  ffi_duration_is_negative(self_)
 }
 
 ///|
 /// Returns `true` if the duration is positive (strictly greater than zero).
 ///
-/// **Example** (Checking for positive durations)
-///
 /// - **Upstream**: `effect/Duration.isPositive`
 /// - **TS Signature**: `isPositive(self: Duration): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#isPositive
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L594
-pub fn[D : ToDuration] duration_is_positive(self_ : D) -> Bool {
-  ffi_duration_is_positive(@ffi.js(self_.to_duration())).cast()
+pub fn Duration::is_positive(self_ : Duration) -> Bool {
+  ffi_duration_is_positive(self_)
 }
 
 ///|
 /// Returns the absolute value of the duration.
 ///
-/// **Example** (Taking absolute duration values)
-///
 /// - **Upstream**: `effect/Duration.abs`
 /// - **TS Signature**: `abs(self: Duration): Duration`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#abs
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L623
-pub fn[D : ToDuration] duration_abs(self_ : D) -> Duration {
-  ffi_duration_abs(@ffi.js(self_.to_duration())).cast()
+pub fn Duration::abs(self_ : Duration) -> Duration {
+  ffi_duration_abs(self_)
 }
 
 ///|
 /// Returns the negated duration.
 ///
-/// **Example** (Negating durations)
-///
 /// - **Upstream**: `effect/Duration.negate`
 /// - **TS Signature**: `negate(self: Duration): Duration`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#negate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L651
-pub fn[D : ToDuration] duration_negate(self_ : D) -> Duration {
-  ffi_duration_negate(@ffi.js(self_.to_duration())).cast()
+pub fn Duration::negate(self_ : Duration) -> Duration {
+  ffi_duration_negate(self_)
 }
 
 ///|
 /// Creates a Duration from nanoseconds.
-///
-/// **Example** (Creating durations from nanoseconds)
 ///
 /// - **Upstream**: `effect/Duration.nanos`
 /// - **TS Signature**: `nanos(nanos: bigint): Duration`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#nanos
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L730
 pub fn duration_nanos(nanos : Int64) -> Duration {
-  ffi_duration_nanos(@ffi.js(nanos)).cast()
+  ffi_duration_nanos(nanos)
 }
 
 ///|
 /// Creates a Duration from microseconds.
-///
-/// **Example** (Creating durations from microseconds)
 ///
 /// - **Upstream**: `effect/Duration.micros`
 /// - **TS Signature**: `micros(micros: bigint): Duration`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#micros
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L747
 pub fn duration_micros(micros : Int64) -> Duration {
-  ffi_duration_micros(@ffi.js(micros)).cast()
+  ffi_duration_micros(micros)
 }
 
 ///|
 /// Converts a Duration to microseconds.
 ///
-/// **Example** (Converting durations to microseconds)
-///
 /// - **Upstream**: `effect/Duration.toMicros`
 /// - **TS Signature**: `toMicros(self: Input): number`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#toMicros
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L867
-pub fn[D : ToDuration] duration_to_micros(self_ : D) -> Double {
-  ffi_duration_to_micros(@ffi.js(self_.to_duration())).cast()
+pub fn[D : ToDuration] Duration::to_micros(self_ : D) -> Double {
+  ffi_duration_to_micros(@ffi.js(self_.to_duration()))
 }
 
 ///|
 /// Converts a Duration to weeks.
 ///
-/// **Example** (Converting durations to weeks)
-///
 /// - **Upstream**: `effect/Duration.toWeeks`
 /// - **TS Signature**: `toWeeks(self: Input): number`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#toWeeks
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L1011
-pub fn[D : ToDuration] duration_to_weeks(self_ : D) -> Double {
-  ffi_duration_to_weeks(@ffi.js(self_.to_duration())).cast()
+pub fn[D : ToDuration] Duration::to_weeks(self_ : D) -> Double {
+  ffi_duration_to_weeks(@ffi.js(self_.to_duration()))
 }
 
 ///|
@@ -157,7 +137,7 @@ pub fn[D : ToDuration] duration_to_weeks(self_ : D) -> Double {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#toNanosUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L1051
 pub fn[D : ToDuration] duration_to_nanos_unsafe(input : D) -> Int64 {
-  ffi_duration_to_nanos_unsafe(@ffi.js(input.to_duration())).cast()
+  ffi_duration_to_nanos_unsafe(@ffi.js(input.to_duration()))
 }
 
 ///|
@@ -167,13 +147,11 @@ pub fn[D : ToDuration] duration_to_nanos_unsafe(input : D) -> Int64 {
 ///
 /// If the duration is infinite, returns `Option.none()`.
 ///
-/// **Example** (Safely reading nanoseconds)
-///
 /// - **Upstream**: `effect/Duration.toNanos`
 /// - **TS Signature**: `toNanos(self: Input): Option<bigint>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#toNanos
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L1084
-pub fn[D : ToDuration] duration_to_nanos(self_ : D) -> Int64? {
+pub fn[D : ToDuration] Duration::to_nanos(self_ : D) -> Int64? {
   let _jo0 = ffi_duration_to_nanos(@ffi.js(self_.to_duration()))
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
@@ -185,14 +163,12 @@ pub fn[D : ToDuration] duration_to_nanos(self_ : D) -> Int64? {
 ///|
 /// Converts a Duration to high-resolution time format [seconds, nanoseconds].
 ///
-/// **Example** (Converting durations to high-resolution time)
-///
 /// - **Upstream**: `effect/Duration.toHrTime`
 /// - **TS Signature**: `toHrTime(input: Input): [seconds: number, nanos: number]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#toHrTime
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L1101
 pub fn[D : ToDuration] duration_to_hr_time(input : D) -> DurationToHrTimeOut {
-  ffi_duration_to_hr_time(@ffi.js(input.to_duration())).cast()
+  ffi_duration_to_hr_time(@ffi.js(input.to_duration()))
 }
 
 ///|
@@ -204,44 +180,36 @@ pub fn[D : ToDuration] duration_to_hr_time(input : D) -> DurationToHrTimeOut {
 /// and positive infinity. Use `onNegativeInfinity` to handle negative infinity
 /// separately; otherwise negative infinity is handled by `onInfinity`.
 ///
-/// **Example** (Pattern matching on duration representations)
-///
 /// - **Upstream**: `effect/Duration.match`
 /// - **TS Signature**: `match<A, B, C, D>(self: Duration, options?: { readonly onMillis: (millis: number) => A; readonly onNanos: (nanos: bigint) => B; readonly onInfinity: () => C; readonly onNegativeInfinity?: (() => D) | undefined; }): A | B | C | D`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#match
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L1140
-pub fn[D : ToDuration] duration_match_(
-  self_ : D,
+pub fn Duration::match_(
+  self_ : Duration,
   options? : DurationOptions,
 ) -> DurationMatchOut {
   ffi_duration_match_(
-    @ffi.js(self_.to_duration()),
+    self_,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
 /// Pattern matches on two `Duration`s, providing handlers that receive both values.
 ///
-/// **Example** (Pattern matching on duration pairs)
-///
 /// - **Upstream**: `effect/Duration.matchPair`
 /// - **TS Signature**: `matchPair<A, B, C>(self: Duration, that: Duration, options: { readonly onMillis: (self: number, that: number) => A; readonly onNanos: (self: bigint, that: bigint) => B; readonly onInfinity: (self: Duration, that: Duration) => C; }): A | B | C`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#matchPair
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L1248
-pub fn[D : ToDuration, D2 : ToDuration] duration_match_pair(
-  self_ : D,
-  that : D2,
+pub fn[D : ToDuration] Duration::match_pair(
+  self_ : Duration,
+  that : D,
   options : DurationOptions,
 ) -> DurationMatchPairOut {
-  ffi_duration_match_pair(
-    @ffi.js(self_.to_duration()),
-    @ffi.js(that.to_duration()),
-    @ffi.js(options),
-  ).cast()
+  ffi_duration_match_pair(self_, @ffi.js(that.to_duration()), options)
 }
 
 ///|
@@ -251,17 +219,12 @@ pub fn[D : ToDuration, D2 : ToDuration] duration_match_pair(
 ///
 /// `NegativeInfinity` < any finite value < `Infinity`.
 ///
-/// **Example** (Sorting durations)
-///
 /// - **Upstream**: `effect/Duration.Order`
 /// - **TS Signature**: `Order(self: Duration, that: Duration): Ordering`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#Order
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L1350
-pub fn[D : ToDuration, D2 : ToDuration] duration_order(
-  self_ : D,
-  that : D2,
-) -> Ordering {
-  ffi_duration_order(@ffi.js(self_.to_duration()), @ffi.js(that.to_duration())).cast()
+pub fn[D : ToDuration] Duration::order(self_ : Duration, that : D) -> Ordering {
+  ffi_duration_order(self_, @ffi.js(that.to_duration()))
 }
 
 ///|
@@ -282,46 +245,33 @@ pub fn[D : ToDuration, D2 : ToDuration] duration_order(
 /// - **TS Signature**: `between(self: Duration, options: { minimum: Duration; maximum: Duration; }): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#between
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L1402
-pub fn[D : ToDuration] duration_between(
-  self_ : D,
-  options : DurationOptions,
-) -> Bool {
-  ffi_duration_between(@ffi.js(self_.to_duration()), @ffi.js(options)).cast()
+pub fn Duration::between(self_ : Duration, options : DurationOptions) -> Bool {
+  ffi_duration_between(self_, options)
 }
 
 ///|
 /// Provides an `Equivalence` instance for comparing `Duration` values.
 ///
-/// **Example** (Comparing durations for equivalence)
-///
 /// - **Upstream**: `effect/Duration.Equivalence`
 /// - **TS Signature**: `Equivalence(self: Duration, that: Duration): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#Equivalence
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L1494
-pub fn[D : ToDuration, D2 : ToDuration] duration_equivalence(
-  self_ : D,
-  that : D2,
+pub fn[D : ToDuration] Duration::equivalence(
+  self_ : Duration,
+  that : D,
 ) -> Bool {
-  ffi_duration_equivalence(
-    @ffi.js(self_.to_duration()),
-    @ffi.js(that.to_duration()),
-  ).cast()
+  ffi_duration_equivalence(self_, @ffi.js(that.to_duration()))
 }
 
 ///|
 /// Returns a `Duration` constrained between a minimum and maximum value.
 ///
-/// **Example** (Clamping durations to a range)
-///
 /// - **Upstream**: `effect/Duration.clamp`
 /// - **TS Signature**: `clamp(self: Duration, options: { minimum: Duration; maximum: Duration; }): Duration`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#clamp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L1619
-pub fn[D : ToDuration] duration_clamp(
-  self_ : D,
-  options : DurationOptions,
-) -> Duration {
-  ffi_duration_clamp(@ffi.js(self_.to_duration()), @ffi.js(options)).cast()
+pub fn Duration::clamp(self_ : Duration, options : DurationOptions) -> Duration {
+  ffi_duration_clamp(self_, options)
 }
 
 ///|
@@ -333,14 +283,12 @@ pub fn[D : ToDuration] duration_clamp(
 /// nanosecond-backed durations, also returns `Option.none()` when the divisor
 /// cannot be converted to a `bigint`, such as a fractional divisor.
 ///
-/// **Example** (Safely dividing durations)
-///
 /// - **Upstream**: `effect/Duration.divide`
 /// - **TS Signature**: `divide(self: Duration, by: number): Option<Duration>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#divide
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L1682
-pub fn[D : ToDuration] duration_divide(self_ : D, by : Int32) -> Duration? {
-  let _jo0 = ffi_duration_divide(@ffi.js(self_.to_duration()), @ffi.js(by))
+pub fn Duration::divide(self_ : Duration, by : Int32) -> Duration? {
+  let _jo0 = ffi_duration_divide(self_, by)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -366,84 +314,61 @@ pub fn[D : ToDuration] duration_divide(self_ : D, by : Int32) -> Duration? {
 /// - **TS Signature**: `divideUnsafe(self: Duration, by: number): Duration`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#divideUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L1779
-pub fn[D : ToDuration] duration_divide_unsafe(
-  self_ : D,
-  by : Int32,
-) -> Duration {
-  ffi_duration_divide_unsafe(@ffi.js(self_.to_duration()), @ffi.js(by)).cast()
+pub fn Duration::divide_unsafe(self_ : Duration, by : Int32) -> Duration {
+  ffi_duration_divide_unsafe(self_, by)
 }
 
 ///|
 /// Checks whether the first Duration is less than or equal to the second.
 ///
-/// **Example** (Comparing durations with less than or equal)
-///
 /// - **Upstream**: `effect/Duration.isLessThanOrEqualTo`
 /// - **TS Signature**: `isLessThanOrEqualTo(self: Duration, that: Duration): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#isLessThanOrEqualTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L2221
-pub fn[D : ToDuration, D2 : ToDuration] duration_is_less_than_or_equal_to(
-  self_ : D,
-  that : D2,
+pub fn[D : ToDuration] Duration::is_less_than_or_equal_to(
+  self_ : Duration,
+  that : D,
 ) -> Bool {
-  ffi_duration_is_less_than_or_equal_to(
-    @ffi.js(self_.to_duration()),
-    @ffi.js(that.to_duration()),
-  ).cast()
+  ffi_duration_is_less_than_or_equal_to(self_, @ffi.js(that.to_duration()))
 }
 
 ///|
 /// Checks whether the first Duration is greater than the second.
 ///
-/// **Example** (Comparing durations with greater than)
-///
 /// - **Upstream**: `effect/Duration.isGreaterThan`
 /// - **TS Signature**: `isGreaterThan(self: Duration, that: Duration): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#isGreaterThan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L2277
-pub fn[D : ToDuration, D2 : ToDuration] duration_is_greater_than(
-  self_ : D,
-  that : D2,
+pub fn[D : ToDuration] Duration::is_greater_than(
+  self_ : Duration,
+  that : D,
 ) -> Bool {
-  ffi_duration_is_greater_than(
-    @ffi.js(self_.to_duration()),
-    @ffi.js(that.to_duration()),
-  ).cast()
+  ffi_duration_is_greater_than(self_, @ffi.js(that.to_duration()))
 }
 
 ///|
 /// Checks whether the first Duration is greater than or equal to the second.
 ///
-/// **Example** (Comparing durations with greater than or equal)
-///
 /// - **Upstream**: `effect/Duration.isGreaterThanOrEqualTo`
 /// - **TS Signature**: `isGreaterThanOrEqualTo(self: Duration, that: Duration): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#isGreaterThanOrEqualTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L2330
-pub fn[D : ToDuration, D2 : ToDuration] duration_is_greater_than_or_equal_to(
-  self_ : D,
-  that : D2,
+pub fn[D : ToDuration] Duration::is_greater_than_or_equal_to(
+  self_ : Duration,
+  that : D,
 ) -> Bool {
-  ffi_duration_is_greater_than_or_equal_to(
-    @ffi.js(self_.to_duration()),
-    @ffi.js(that.to_duration()),
-  ).cast()
+  ffi_duration_is_greater_than_or_equal_to(self_, @ffi.js(that.to_duration()))
 }
 
 ///|
 /// Checks whether two Durations are equal.
 ///
-/// **Example** (Checking duration equality)
-///
 /// - **Upstream**: `effect/Duration.equals`
 /// - **TS Signature**: `equals(self: Duration, that: Duration): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#equals
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L2386
-pub fn[D : ToDuration, D2 : ToDuration] duration_equals(
-  self_ : D,
-  that : D2,
-) -> Bool {
-  ffi_duration_equals(@ffi.js(self_.to_duration()), @ffi.js(that.to_duration())).cast()
+pub fn[D : ToDuration] Duration::equals(self_ : Duration, that : D) -> Bool {
+  ffi_duration_equals(self_, @ffi.js(that.to_duration()))
 }
 
 ///|
@@ -455,12 +380,10 @@ pub fn[D : ToDuration, D2 : ToDuration] duration_equals(
 /// nanos }`. Infinite durations return every component as `Infinity` or
 /// `-Infinity`.
 ///
-/// **Example** (Decomposing durations into parts)
-///
 /// - **Upstream**: `effect/Duration.parts`
 /// - **TS Signature**: `parts(self: Duration): { days: number; hours: number; minutes: number; seconds: number; millis: number; nanos: number; }`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#parts
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L2453
-pub fn[D : ToDuration] duration_parts(self_ : D) -> DurationPartsOut {
-  ffi_duration_parts(@ffi.js(self_.to_duration())).cast()
+pub fn Duration::parts(self_ : Duration) -> DurationPartsOut {
+  ffi_duration_parts(self_)
 }

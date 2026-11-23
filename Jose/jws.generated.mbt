@@ -3,20 +3,18 @@
 ///|
 /// Signs a payload as a compact JWS with the key's algorithm.
 ///
-/// **Example** (Signing and verifying a payload)
-///
 /// - **Upstream**: `effect/jose/Jws.sign`
 /// - **TS Signature**: `sign<K extends SigningKey, H extends object & { readonly [P in keyof H]: Json | undefined; }>(payload: Uint8Array<ArrayBufferLike>, key: K, header?: (Header & H) | undefined): Effect<Redacted<string>, JoseError, KeyRequirements<K>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jws#sign
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jws.ts#L230
-pub fn[E, R] jws_sign(
+pub fn[K, E, R] jws_sign(
   payload : Bytes,
-  key : @Schema.Unknown,
+  key : K,
   header? : JwsHeader,
 ) -> @Effect.Effect[@Providers.Redacted[String], E, R] {
   @Effect.unsafe_from_js(
     ffi_jws_sign(
-      @ffi.js(payload),
+      payload,
       @ffi.js(key),
       match header {
         Some(_pv) => @ffi.js(_pv)
@@ -34,9 +32,9 @@ pub fn[E, R] jws_sign(
 /// - **TS Signature**: `verify<K extends VerificationKey>(token: string | Redacted<string>, key: K): Effect<Verified, JoseError, KeyRequirements<K>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jws#verify
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jws.ts#L267
-pub fn[E, R] jws_verify(
+pub fn[K, E, R] jws_verify(
   token : @Providers.Redacted[String],
-  key : @Schema.Unknown,
+  key : K,
 ) -> @Effect.Effect[Verified, E, R] {
   @Effect.unsafe_from_js(ffi_jws_verify(@ffi.js(token), @ffi.js(key)))
 }
@@ -61,7 +59,5 @@ pub fn[E, R : @Crypto.HasSignature] jws_verify_with_key_set(
 ) -> @Effect.Effect[JwsVerifyWithKeySetResult, E, R] {
   let _cap_signature : (R) -> @Effect.Provided[@Crypto.Signature] = @Crypto.HasSignature::signature_cap
   ignore(_cap_signature)
-  @Effect.unsafe_from_js(
-    ffi_jws_verify_with_key_set(@ffi.js(token), @ffi.js(options)),
-  )
+  @Effect.unsafe_from_js(ffi_jws_verify_with_key_set(@ffi.js(token), options))
 }

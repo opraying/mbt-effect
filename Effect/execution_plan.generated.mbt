@@ -19,7 +19,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ExecutionPlan#isExecutionPlan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ExecutionPlan.ts#L68
 pub fn execution_plan_is_execution_plan(u : ExecutionPlanU) -> Bool {
-  ffi_execution_plan_is_execution_plan(@ffi.js(u)).cast()
+  ffi_execution_plan_is_execution_plan(u)
 }
 
 ///|

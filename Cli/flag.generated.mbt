@@ -3,41 +3,35 @@
 ///|
 /// Creates a float flag that accepts decimal number input.
 ///
-/// **Example** (Creating float flags)
-///
 /// - **Upstream**: `effect/cli/Flag.Finite`
 /// - **TS Signature**: `Finite(name: string): Flag<number>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#Finite
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L120
 pub fn flag_finite(name : String) -> CliFlag {
-  ffi_flag_finite(@ffi.js(name)).cast()
+  ffi_flag_finite(name)
 }
 
 ///|
 /// Creates a date flag that accepts date input in ISO format.
-///
-/// **Example** (Creating date flags)
 ///
 /// - **Upstream**: `effect/cli/Flag.Date`
 /// - **TS Signature**: `Date(name: string): Flag<Date>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#Date
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L139
 pub fn flag_date(name : String) -> CliFlag {
-  ffi_flag_date(@ffi.js(name)).cast()
+  ffi_flag_date(name)
 }
 
 ///|
 /// Constructs option parameters that represent a choice between several inputs.
 /// Each tuple maps a string flag value to an associated typed value.
 ///
-/// **Example** (Creating flag choices with values)
-///
 /// - **Upstream**: `effect/cli/Flag.ChoiceWithValue`
 /// - **TS Signature**: `ChoiceWithValue<Choice extends readonly (readonly [string, any])[]>(name: string, choices: Choice): Flag<Choice[number][1]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#ChoiceWithValue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L166
-pub fn flag_choice_with_value(name : String, choices : Choice) -> CliFlag {
-  ffi_flag_choice_with_value(@ffi.js(name), @ffi.js(choices)).cast()
+pub fn[T] flag_choice_with_value(name : String, choices : T) -> CliFlag {
+  ffi_flag_choice_with_value(name, @ffi.js(choices))
 }
 
 ///|
@@ -48,64 +42,72 @@ pub fn flag_choice_with_value(name : String, choices : Choice) -> CliFlag {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#Literals
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L180
 pub fn flag_literals(name : String, literals : Literals) -> CliFlag {
-  ffi_flag_literals(@ffi.js(name), @ffi.js(literals)).cast()
+  ffi_flag_literals(name, literals)
 }
 
 ///|
 /// Creates a path flag that accepts file system path input with validation options.
 ///
-/// **Example** (Creating path flags)
-///
 /// - **Upstream**: `effect/cli/Flag.Path`
 /// - **TS Signature**: `Path(name: string, options?: { readonly pathType?: "directory" | "either" | "file" | undefined; readonly mustExist?: boolean | undefined; readonly typeName?: string | undefined; } | undefined): Flag<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#Path
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L214
-pub fn flag_path(name : String, options? : FlagOptions) -> CliFlag {
+pub fn flag_path(
+  name : String,
+  must_exist? : Bool,
+  type_name? : String,
+) -> CliFlag {
   ffi_flag_path(
-    @ffi.js(name),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    name,
+    ffi_opts_flag_options(
+      match must_exist {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match type_name {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
 /// Creates a file path flag that accepts file paths with optional existence validation.
 ///
-/// **Example** (Creating file flags)
-///
 /// - **Upstream**: `effect/cli/Flag.File`
 /// - **TS Signature**: `File(name: string, options?: { readonly mustExist?: boolean | undefined; } | undefined): Flag<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#File
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L242
-pub fn flag_file(name : String, options? : FlagOptions) -> CliFlag {
+pub fn flag_file(name : String, must_exist? : Bool) -> CliFlag {
   ffi_flag_file(
-    @ffi.js(name),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    name,
+    ffi_opts_flag_options_2(
+      match must_exist {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
 /// Creates a directory path flag that accepts directory paths with optional existence validation.
 ///
-/// **Example** (Creating directory flags)
-///
 /// - **Upstream**: `effect/cli/Flag.Directory`
 /// - **TS Signature**: `Directory(name: string, options?: { readonly mustExist?: boolean | undefined; } | undefined): Flag<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#Directory
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L268
-pub fn flag_directory(name : String, options? : FlagOptions) -> CliFlag {
+pub fn flag_directory(name : String, must_exist? : Bool) -> CliFlag {
   ffi_flag_directory(
-    @ffi.js(name),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    name,
+    ffi_opts_flag_options_3(
+      match must_exist {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -117,27 +119,23 @@ pub fn flag_directory(name : String, options? : FlagOptions) -> CliFlag {
 /// Values supplied on the command line may still be visible to the operating
 /// system or shell history.
 ///
-/// **Example** (Creating redacted flags)
-///
 /// - **Upstream**: `effect/cli/Flag.Redacted`
 /// - **TS Signature**: `Redacted(name: string): Flag<Redacted<string>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#Redacted
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L323
 pub fn flag_redacted(name : String) -> CliFlag {
-  ffi_flag_redacted(@ffi.js(name)).cast()
+  ffi_flag_redacted(name)
 }
 
 ///|
 /// Creates a flag that reads and returns file content as a string.
-///
-/// **Example** (Reading file text)
 ///
 /// - **Upstream**: `effect/cli/Flag.FileText`
 /// - **TS Signature**: `FileText(name: string): Flag<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#FileText
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L342
 pub fn flag_file_text(name : String) -> CliFlag {
-  ffi_flag_file_text(@ffi.js(name)).cast()
+  ffi_flag_file_text(name)
 }
 
 ///|
@@ -148,27 +146,23 @@ pub fn flag_file_text(name : String) -> CliFlag {
 /// The parser that is utilized will depend on the specified `format`, or the
 /// extension of the file passed on the command-line if no `format` is specified.
 ///
-/// **Example** (Parsing file contents)
-///
 /// - **Upstream**: `effect/cli/Flag.FileParse`
 /// - **TS Signature**: `FileParse(name: string, options?: FileParseOptions | undefined): Flag<unknown>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#FileParse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L370
 pub fn flag_file_parse(name : String, options? : FileParseOptions) -> CliFlag {
   ffi_flag_file_parse(
-    @ffi.js(name),
+    name,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
 /// Creates a flag that reads and validates file content using the specified
 /// schema.
-///
-/// **Example** (Validating file contents)
 ///
 /// - **Upstream**: `effect/cli/Flag.FileSchema`
 /// - **TS Signature**: `FileSchema<A>(name: string, schema: ConstraintDecoder<A, Environment>, options?: { readonly format?: "ini" | "json" | "toml" | "yaml" | undefined; readonly errorFormatter?: Formatter<string> | undefined; } | undefined): Flag<A>`
@@ -180,13 +174,13 @@ pub fn flag_file_schema(
   options? : FlagOptions,
 ) -> CliFlag {
   ffi_flag_file_schema(
-    @ffi.js(name),
-    @ffi.js(schema),
+    name,
+    schema,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -207,7 +201,7 @@ pub fn flag_file_schema(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#KeyValuePair
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L431
 pub fn flag_key_value_pair(name : String) -> CliFlag {
-  ffi_flag_key_value_pair(@ffi.js(name)).cast()
+  ffi_flag_key_value_pair(name)
 }
 
 ///|
@@ -222,14 +216,12 @@ pub fn flag_key_value_pair(name : String) -> CliFlag {
 /// `build` stays a positional argument or subcommand. The flag is still
 /// required unless it is made optional or given a default.
 ///
-/// **Example** (Flag with an optional value)
-///
 /// - **Upstream**: `effect/cli/Flag.withOptionalValue`
 /// - **TS Signature**: `withOptionalValue<A>(self: Flag<A>, value: string): Flag<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withOptionalValue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L649
-pub fn flag_with_optional_value(self_ : CliFlag, value : String) -> CliFlag {
-  ffi_flag_with_optional_value(@ffi.js(self_), @ffi.js(value)).cast()
+pub fn CliFlag::with_optional_value(self_ : CliFlag, value : String) -> CliFlag {
+  ffi_cli_flag_with_optional_value(self_, value)
 }
 
 ///|
@@ -241,14 +233,12 @@ pub fn flag_with_optional_value(self_ : CliFlag, value : String) -> CliFlag {
 /// and shell completions offer the new name instead. Has no effect on
 /// non-boolean flags.
 ///
-/// **Example** (Renaming a boolean flag's negation)
-///
 /// - **Upstream**: `effect/cli/Flag.withNegation`
 /// - **TS Signature**: `withNegation<A>(self: Flag<A>, name: string): Flag<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withNegation
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L746
-pub fn flag_with_negation(self_ : CliFlag, name : String) -> CliFlag {
-  ffi_flag_with_negation(@ffi.js(self_), @ffi.js(name)).cast()
+pub fn CliFlag::with_negation(self_ : CliFlag, name : String) -> CliFlag {
+  ffi_cli_flag_with_negation(self_, name)
 }
 
 ///|
@@ -259,14 +249,12 @@ pub fn flag_with_negation(self_ : CliFlag, name : String) -> CliFlag {
 /// The negated form is then rejected as an unrecognized flag and left out of
 /// shell completions. Has no effect on non-boolean flags.
 ///
-/// **Example** (Disabling a boolean flag's negation)
-///
 /// - **Upstream**: `effect/cli/Flag.withoutNegation`
 /// - **TS Signature**: `withoutNegation<A>(self: Flag<A>): Flag<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withoutNegation
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L833
-pub fn flag_without_negation(self_ : CliFlag) -> CliFlag {
-  ffi_flag_without_negation(@ffi.js(self_)).cast()
+pub fn CliFlag::without_negation(self_ : CliFlag) -> CliFlag {
+  ffi_cli_flag_without_negation(self_)
 }
 
 ///|
@@ -277,14 +265,12 @@ pub fn flag_without_negation(self_ : CliFlag) -> CliFlag {
 /// The metavar is displayed in usage text to indicate what value the user should
 /// provide. For example, `--output FILE` shows `FILE` as the metavar.
 ///
-/// **Example** (Setting metavars)
-///
 /// - **Upstream**: `effect/cli/Flag.withMetavar`
 /// - **TS Signature**: `withMetavar<A>(self: Flag<A>, metavar: string): Flag<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withMetavar
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L869
-pub fn flag_with_metavar(self_ : CliFlag, metavar : String) -> CliFlag {
-  ffi_flag_with_metavar(@ffi.js(self_), @ffi.js(metavar)).cast()
+pub fn CliFlag::with_metavar(self_ : CliFlag, metavar : String) -> CliFlag {
+  ffi_cli_flag_with_metavar(self_, metavar)
 }
 
 ///|
@@ -297,14 +283,12 @@ pub fn flag_with_metavar(self_ : CliFlag, metavar : String) -> CliFlag {
 /// `--experimental-foo`, debug toggles, or escape hatches that are not yet committed to the
 /// public CLI surface.
 ///
-/// **Example** (Hiding a flag from help)
-///
 /// - **Upstream**: `effect/cli/Flag.withHidden`
 /// - **TS Signature**: `withHidden<A>(self: Flag<A>): Flag<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withHidden
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L968
-pub fn flag_with_hidden(self_ : CliFlag) -> CliFlag {
-  ffi_flag_with_hidden(@ffi.js(self_)).cast()
+pub fn CliFlag::with_hidden(self_ : CliFlag) -> CliFlag {
+  ffi_cli_flag_with_hidden(self_)
 }
 
 ///|
@@ -316,30 +300,30 @@ pub fn flag_with_hidden(self_ : CliFlag) -> CliFlag {
 /// reports them so documentation tooling can read facts the parser cannot
 /// know, such as the environment variable behind a config fallback.
 ///
-/// **Example** (Annotating a flag)
-///
 /// - **Upstream**: `effect/cli/Flag.annotate`
 /// - **TS Signature**: `annotate<A, I, S>(self: Flag<A>, key: Key<I, S>, value: NoInfer<S>): Flag<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#annotate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L995
-pub fn flag_annotate(self_ : CliFlag, key : Key, value : NoInfer) -> CliFlag {
-  ffi_flag_annotate(@ffi.js(self_), @ffi.js(key), @ffi.js(value)).cast()
+pub fn CliFlag::annotate(
+  self_ : CliFlag,
+  key : Key,
+  value : NoInfer,
+) -> CliFlag {
+  ffi_cli_flag_annotate(self_, key, value)
 }
 
 ///|
 /// Adds a fallback config that is loaded when a required flag is missing.
 ///
-/// **Example** (Falling back to config)
-///
 /// - **Upstream**: `effect/cli/Flag.withFallbackConfig`
 /// - **TS Signature**: `withFallbackConfig<A, B>(self: Flag<A>, config: Config<B>): Flag<A | B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withFallbackConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L1220
-pub fn flag_with_fallback_config(
+pub fn CliFlag::with_fallback_config(
   self_ : CliFlag,
   config : CliConfig,
 ) -> CliFlag {
-  ffi_flag_with_fallback_config(@ffi.js(self_), @ffi.js(config)).cast()
+  ffi_cli_flag_with_fallback_config(self_, config)
 }
 
 ///|
@@ -350,174 +334,167 @@ pub fn flag_with_fallback_config(
 /// When `TerminalCapabilities.canPrompt` is `false`, the prompt is skipped and
 /// the original `MissingOption` error is returned.
 ///
-/// **Example** (Falling back to prompts)
-///
-/// **Example** (Showing an introduction before fallback prompts)
-///
-/// The prompt can be built by an effect, which only runs when the prompt is
-///
 /// - **Upstream**: `effect/cli/Flag.withFallbackPrompt`
 /// - **TS Signature**: `withFallbackPrompt<A, B>(self: Flag<A>, prompt: FallbackPrompt<B>): Flag<A | B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withFallbackPrompt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L1318
-pub fn flag_with_fallback_prompt(
+pub fn CliFlag::with_fallback_prompt(
   self_ : CliFlag,
   prompt : FallbackPrompt,
 ) -> CliFlag {
-  ffi_flag_with_fallback_prompt(@ffi.js(self_), @ffi.js(prompt)).cast()
+  ffi_cli_flag_with_fallback_prompt(self_, prompt)
 }
 
 ///|
 /// Transforms the parsed value of a flag using a mapping function.
 ///
-/// **Example** (Mapping parsed values)
-///
 /// - **Upstream**: `effect/cli/Flag.map`
 /// - **TS Signature**: `map<A, B>(self: Flag<A>, f: (a: A) => B): Flag<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#map
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L1457
-pub fn flag_map(self_ : CliFlag, f : FlagF) -> CliFlag {
-  ffi_flag_map(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn[A] CliFlag::map(self_ : CliFlag, f : (A) -> @Schema.Unknown) -> CliFlag {
+  ffi_cli_flag_map(self_, fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
 
 ///|
 /// Transforms the parsed value using an Effect that can perform IO operations.
 ///
-/// **Example** (Mapping parsed values effectfully)
-///
 /// - **Upstream**: `effect/cli/Flag.mapEffect`
 /// - **TS Signature**: `mapEffect<A, B>(self: Flag<A>, f: (a: A) => Effect<B, CliError, Environment>): Flag<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#mapEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L1555
-pub fn flag_map_effect(self_ : CliFlag, f : FlagF) -> CliFlag {
-  ffi_flag_map_effect(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn[A] CliFlag::map_effect(
+  self_ : CliFlag,
+  f : (A) -> @Effect.Effect[@Schema.Unknown, CliError, Environment],
+) -> CliFlag {
+  ffi_cli_flag_map_effect(self_, fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
 
 ///|
 /// Transforms the parsed value using a function that might throw, with error handling.
 ///
-/// **Example** (Mapping thrown errors)
-///
 /// - **Upstream**: `effect/cli/Flag.mapTryCatch`
 /// - **TS Signature**: `mapTryCatch<A, B>(self: Flag<A>, f: (a: A) => B, onError: (error: unknown) => string): Flag<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#mapTryCatch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L1713
-pub fn flag_map_try_catch(
+pub fn[A] CliFlag::map_try_catch(
   self_ : CliFlag,
-  f : FlagF,
-  on_error : FlagOnError,
+  f : (A) -> @Schema.Unknown,
+  on_error : (@Schema.Unknown) -> String,
 ) -> CliFlag {
-  ffi_flag_map_try_catch(@ffi.js(self_), @ffi.js(f), @ffi.js(on_error)).cast()
+  ffi_cli_flag_map_try_catch(self_, fn(_fx) { @ffi.js(f(_fx.cast())) }, fn(
+    _fx,
+  ) {
+    @ffi.js(on_error(_fx.cast()))
+  })
 }
 
 ///|
 /// Ensures a flag is specified at least a minimum number of times.
 ///
-/// **Example** (Requiring repeated values)
-///
 /// - **Upstream**: `effect/cli/Flag.atLeast`
 /// - **TS Signature**: `atLeast<A>(self: Flag<A>, min: number): Flag<readonly A[]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#atLeast
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L1859
-pub fn flag_at_least(self_ : CliFlag, min : Int32) -> CliFlag {
-  ffi_flag_at_least(@ffi.js(self_), @ffi.js(min)).cast()
+pub fn CliFlag::at_least(self_ : CliFlag, min : Int32) -> CliFlag {
+  ffi_cli_flag_at_least(self_, min)
 }
 
 ///|
 /// Ensures a flag is specified at most a maximum number of times.
 ///
-/// **Example** (Limiting repeated values)
-///
 /// - **Upstream**: `effect/cli/Flag.atMost`
 /// - **TS Signature**: `atMost<A>(self: Flag<A>, max: number): Flag<readonly A[]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#atMost
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L1933
-pub fn flag_at_most(self_ : CliFlag, max : Int32) -> CliFlag {
-  ffi_flag_at_most(@ffi.js(self_), @ffi.js(max)).cast()
+pub fn CliFlag::at_most(self_ : CliFlag, max : Int32) -> CliFlag {
+  ffi_cli_flag_at_most(self_, max)
 }
 
 ///|
 /// Ensures a flag is specified between a minimum and maximum number of times.
 ///
-/// **Example** (Bounding repeated values)
-///
 /// - **Upstream**: `effect/cli/Flag.between`
 /// - **TS Signature**: `between<A>(self: Flag<A>, min: number, max: number): Flag<readonly A[]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#between
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L2007
-pub fn flag_between(self_ : CliFlag, min : Int32, max : Int32) -> CliFlag {
-  ffi_flag_between(@ffi.js(self_), @ffi.js(min), @ffi.js(max)).cast()
+pub fn CliFlag::between(self_ : CliFlag, min : Int32, max : Int32) -> CliFlag {
+  ffi_cli_flag_between(self_, min, max)
 }
 
 ///|
 /// Transforms and filters a flag value, failing with a custom error if the transformation returns None.
 ///
-/// **Example** (Filtering and transforming values)
-///
 /// - **Upstream**: `effect/cli/Flag.filterMap`
 /// - **TS Signature**: `filterMap<A, B>(self: Flag<A>, f: (a: A) => Option<B>, onNone: (a: A) => string): Flag<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#filterMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L2089
-pub fn flag_filter_map(
+pub fn[A] CliFlag::filter_map(
   self_ : CliFlag,
-  f : FlagF,
-  on_none : FlagOnNone,
+  f : (A) -> @Schema.Unknown?,
+  on_none : (A) -> String,
 ) -> CliFlag {
-  ffi_flag_filter_map(@ffi.js(self_), @ffi.js(f), @ffi.js(on_none)).cast()
+  ffi_cli_flag_filter_map(
+    self_,
+    fn(_fx) {
+      match f(_fx.cast()) {
+        Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
+        None => @ffi.ffi_option_none()
+      }
+    },
+    fn(_fx) { @ffi.js(on_none(_fx.cast())) },
+  )
 }
 
 ///|
 /// Filters a flag value based on a predicate, failing with a custom error if the predicate returns false.
 ///
-/// **Example** (Filtering parsed values)
-///
 /// - **Upstream**: `effect/cli/Flag.filter`
 /// - **TS Signature**: `filter<A>(self: Flag<A>, predicate: (a: A) => boolean, onFalse: (a: A) => string): Flag<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#filter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L2190
-pub fn flag_filter(
+pub fn[A] CliFlag::filter(
   self_ : CliFlag,
-  predicate : FlagPredicate,
-  on_false : FlagOnFalse,
+  predicate : (A) -> Bool,
+  on_false : (A) -> String,
 ) -> CliFlag {
-  ffi_flag_filter(@ffi.js(self_), @ffi.js(predicate), @ffi.js(on_false)).cast()
+  ffi_cli_flag_filter(self_, fn(_fx) { predicate(_fx.cast()) }, fn(_fx) {
+    @ffi.js(on_false(_fx.cast()))
+  })
 }
 
 ///|
 /// Provides an alternative flag if the first one fails to parse.
 ///
-/// **Example** (Falling back to another flag)
-///
 /// - **Upstream**: `effect/cli/Flag.orElse`
 /// - **TS Signature**: `orElse<A, B>(self: Flag<A>, that: LazyArg<Flag<B>>): Flag<A | B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#orElse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L2285
-pub fn flag_or_else(self_ : CliFlag, that : LazyArg) -> CliFlag {
-  ffi_flag_or_else(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn CliFlag::or_else(self_ : CliFlag, that : LazyArg) -> CliFlag {
+  ffi_cli_flag_or_else(self_, that)
 }
 
 ///|
 /// Tries to parse with the first flag, then the second, returning a Result that indicates which succeeded.
 ///
-/// **Example** (Returning fallback results)
-///
 /// - **Upstream**: `effect/cli/Flag.orElseResult`
 /// - **TS Signature**: `orElseResult<A, B>(self: Flag<A>, that: LazyArg<Flag<B>>): Flag<Result<A, B>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#orElseResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L2390
-pub fn flag_or_else_result(self_ : CliFlag, that : LazyArg) -> CliFlag {
-  ffi_flag_or_else_result(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn CliFlag::or_else_result(self_ : CliFlag, that : LazyArg) -> CliFlag {
+  ffi_cli_flag_or_else_result(self_, that)
 }
 
 ///|
 /// Validates and transforms a flag value using a Schema codec.
 ///
-/// **Example** (Validating with schemas)
-///
 /// - **Upstream**: `effect/cli/Flag.withSchema`
 /// - **TS Signature**: `withSchema<A, B>(self: Flag<A>, schema: ConstraintCodec<B, A, Environment, unknown>): Flag<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L2530
-pub fn flag_with_schema(self_ : CliFlag, schema : ConstraintCodec) -> CliFlag {
-  ffi_flag_with_schema(@ffi.js(self_), @ffi.js(schema)).cast()
+pub fn CliFlag::with_schema(
+  self_ : CliFlag,
+  schema : ConstraintCodec,
+) -> CliFlag {
+  ffi_cli_flag_with_schema(self_, schema)
 }

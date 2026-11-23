@@ -113,10 +113,10 @@ pub fn[E, RIn] open_router_language_model_layer(
 /// - **TS Signature**: `withConfigOverride<A, E, R>(self: Effect<A, E, R>, overrides?: { readonly cache_control?: { readonly ttl?: "1h" | "5m" | undefined; readonly type: "ephemeral"; } | undefined; readonly debug?: { readonly echo_upstream_body?: boolean | undefined; } | undefined; ... 35 more ...; readonly strictJsonSchema?: boolean | undefined; }): Effect<A, E, Exclude<R, Config>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/OpenRouterLanguageModel#withConfigOverride
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/OpenRouterLanguageModel.ts#L685
-pub fn[E, R] open_router_language_model_with_config_override(
-  self_ : AiOpenrouterEffect,
+pub fn[A, E, R] open_router_language_model_with_config_override(
+  self_ : @Effect.Effect[A, E, R],
   overrides? : OpenRouterLanguageModelOverrides,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_flat_map(
       @ffi.ffi_promise(fn() {

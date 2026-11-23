@@ -124,9 +124,7 @@ pub fn[E, RIn] http_runner_layer_client() -> @Effect.Layer[
 pub fn[E, RIn] http_runner_layer_http_options(
   options : HttpRunnerOptions,
 ) -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn] {
-  @Effect.unsafe_layer_from_js(
-    ffi_http_runner_layer_http_options(@ffi.js(options)),
-  )
+  @Effect.unsafe_layer_from_js(ffi_http_runner_layer_http_options(options))
 }
 
 ///|
@@ -139,9 +137,7 @@ pub fn[E, RIn] http_runner_layer_http_options(
 pub fn[E, RIn] http_runner_layer_websocket_options(
   options : HttpRunnerOptions,
 ) -> @Effect.Layer[@Effect.Provided[Sharding], E, RIn] {
-  @Effect.unsafe_layer_from_js(
-    ffi_http_runner_layer_websocket_options(@ffi.js(options)),
-  )
+  @Effect.unsafe_layer_from_js(ffi_http_runner_layer_websocket_options(options))
 }
 
 ///|

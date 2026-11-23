@@ -73,7 +73,7 @@ pub fn InterruptExitCode::to_string(
   radix? : Int32,
 ) -> String {
   ffi_svc_interrupt_exit_code_to_string(
-    @ffi.js(self),
+    self,
     match radix {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -93,7 +93,7 @@ pub fn InterruptExitCode::to_fixed(
   fraction_digits? : Int32,
 ) -> String {
   ffi_svc_interrupt_exit_code_to_fixed(
-    @ffi.js(self),
+    self,
     match fraction_digits {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -113,7 +113,7 @@ pub fn InterruptExitCode::to_exponential(
   fraction_digits? : Int32,
 ) -> String {
   ffi_svc_interrupt_exit_code_to_exponential(
-    @ffi.js(self),
+    self,
     match fraction_digits {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -133,7 +133,7 @@ pub fn InterruptExitCode::to_precision(
   precision? : Int32,
 ) -> String {
   ffi_svc_interrupt_exit_code_to_precision(
-    @ffi.js(self),
+    self,
     match precision {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -149,7 +149,7 @@ pub fn InterruptExitCode::to_precision(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Runtime#InterruptExitCode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Runtime.ts#L111
 pub fn InterruptExitCode::value_of(self : InterruptExitCode) -> Double {
-  ffi_svc_interrupt_exit_code_value_of(@ffi.js(self)).cast()
+  ffi_svc_interrupt_exit_code_value_of(self).cast()
 }
 
 ///|
@@ -165,7 +165,7 @@ pub fn InterruptExitCode::to_locale_string(
   options? : NumberFormatOptions,
 ) -> String {
   ffi_svc_interrupt_exit_code_to_locale_string(
-    @ffi.js(self),
+    self,
     match locales {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -197,9 +197,12 @@ pub fn InterruptExitCode::to_locale_string(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Runtime.ts#L183
 pub fn runtime_default_teardown(
   exit : EffectExit,
-  on_exit : RuntimeOnExit,
+  on_exit : (Int32) -> Unit,
 ) -> Unit {
-  ignore(ffi_runtime_default_teardown(@ffi.js(exit), @ffi.js(on_exit)))
+  ffi_runtime_default_teardown(exit, fn(_fx) {
+    on_exit(_fx.cast())
+    @ffi.ffi_undefined()
+  })
 }
 
 ///|
@@ -220,7 +223,7 @@ pub fn runtime_default_teardown(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Runtime#makeRunMain
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Runtime.ts#L265
 pub fn runtime_make_run_main(f : RuntimeF) -> RuntimeMakeRunMainOut {
-  ffi_runtime_make_run_main(@ffi.js(f)).cast()
+  ffi_runtime_make_run_main(f)
 }
 
 ///|
@@ -242,7 +245,7 @@ pub fn runtime_make_run_main(f : RuntimeF) -> RuntimeMakeRunMainOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Runtime#getErrorExitCode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Runtime.ts#L399
 pub fn runtime_get_error_exit_code(u : RuntimeU) -> Double {
-  ffi_runtime_get_error_exit_code(@ffi.js(u)).cast()
+  ffi_runtime_get_error_exit_code(u)
 }
 
 ///|
@@ -263,5 +266,5 @@ pub fn runtime_get_error_exit_code(u : RuntimeU) -> Double {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Runtime#getErrorReported
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Runtime.ts#L490
 pub fn runtime_get_error_reported(u : RuntimeU) -> Bool {
-  ffi_runtime_get_error_reported(@ffi.js(u)).cast()
+  ffi_runtime_get_error_reported(u)
 }

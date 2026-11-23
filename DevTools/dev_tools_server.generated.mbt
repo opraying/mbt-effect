@@ -16,5 +16,5 @@
 pub fn[E, R] server_run(
   handle : DevToolsServerHandle,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_server_run(@ffi.js(handle)))
+  @Effect.unsafe_from_js(ffi_server_run(handle))
 }

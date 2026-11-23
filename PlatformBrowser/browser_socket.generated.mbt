@@ -19,15 +19,22 @@
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserSocket.ts#L40
 pub fn[E, RIn] socket_layer_web_socket(
   url : String,
-  options? : BrowserSocketOptions,
+  open_timeout? : @Effect.Duration,
+  high_water_mark? : Int32,
 ) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_socket_layer_web_socket_load(
       @ffi.js(url),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_browser_socket_options(
+        match open_timeout {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match high_water_mark {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     )
   })
 }

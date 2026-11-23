@@ -62,7 +62,6 @@ fn[R] lift_unit(
 }
 
 ///|
-///   /**
 /// Returns the value of the specified key if it exists.
 ///
 /// - **Upstream**: `effect/persistence/KeyValueStore.KeyValueStore.get`
@@ -86,7 +85,6 @@ pub fn[R] KeyValueStore::get(
 }
 
 ///|
-///   /**
 /// Returns the value of the specified key if it exists.
 ///
 /// - **Upstream**: `effect/persistence/KeyValueStore.KeyValueStore.getUint8Array`
@@ -110,7 +108,6 @@ pub fn[R] KeyValueStore::get_uint8_array(
 }
 
 ///|
-///   /**
 /// Removes the specified key.
 ///
 /// - **Upstream**: `effect/persistence/KeyValueStore.KeyValueStore.remove`
@@ -125,7 +122,6 @@ pub fn[R] KeyValueStore::remove(
 }
 
 ///|
-///   /**
 /// Removes all entries.
 ///
 /// - **Upstream**: `effect/persistence/KeyValueStore.KeyValueStore.clear`
@@ -139,7 +135,6 @@ pub fn[R] KeyValueStore::clear(
 }
 
 ///|
-///   /**
 /// Removes all entries whose key starts with the specified prefix.
 ///
 /// - **Upstream**: `effect/persistence/KeyValueStore.KeyValueStore.clearPrefix`
@@ -154,7 +149,6 @@ pub fn[R] KeyValueStore::clear_prefix(
 }
 
 ///|
-///   /**
 /// Returns the number of entries.
 ///
 /// - **Upstream**: `effect/persistence/KeyValueStore.KeyValueStore.size`
@@ -168,7 +162,6 @@ pub fn[R] KeyValueStore::size(
 }
 
 ///|
-///   /**
 /// Returns a snapshot of the keys in the store. The order is unspecified.
 ///
 /// - **Upstream**: `effect/persistence/KeyValueStore.KeyValueStore.keys`
@@ -182,7 +175,6 @@ pub fn[R] KeyValueStore::keys(
 }
 
 ///|
-///   /**
 /// Returns true if the KeyValueStore contains the specified key.
 ///
 /// - **Upstream**: `effect/persistence/KeyValueStore.KeyValueStore.has`
@@ -197,7 +189,6 @@ pub fn[R] KeyValueStore::has(
 }
 
 ///|
-///   /**
 /// Checks whether the KeyValueStore contains any entries.
 ///
 /// - **Upstream**: `effect/persistence/KeyValueStore.KeyValueStore.isEmpty`

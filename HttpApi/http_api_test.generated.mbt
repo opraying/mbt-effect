@@ -30,8 +30,8 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] test
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_test_groups(
-      @ffi.js(api),
-      @ffi.js(group_identifiers),
+      api,
+      group_identifiers,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()

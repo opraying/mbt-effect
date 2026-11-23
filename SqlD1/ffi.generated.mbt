@@ -2,43 +2,43 @@
 
 ///|
 extern "js" fn ffi_svc_d1_client_batch(
-  self_ : @ffi.Js,
-  statements : @ffi.Js,
+  self_ : D1Client,
+  statements : Statements,
 ) -> @ffi.Js =
   #| (self_, statements) => self_.batch(statements)
 
 ///|
 extern "js" fn ffi_svc_d1_client_unsafe_(
-  self_ : @ffi.Js,
-  sql : @ffi.Js,
+  self_ : D1Client,
+  sql : String,
   params : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, sql, params) => self_.unsafe(sql, params)
 
 ///|
 extern "js" fn ffi_svc_d1_client_literal(
-  self_ : @ffi.Js,
-  sql : @ffi.Js,
+  self_ : D1Client,
+  sql : String,
 ) -> @ffi.Js =
   #| (self_, sql) => self_.literal(sql)
 
 ///|
 extern "js" fn ffi_svc_d1_client_in_(
-  self_ : @ffi.Js,
-  value : @ffi.Js,
+  self_ : D1Client,
+  value : FixedArray[@ffi.Js],
 ) -> @ffi.Js =
   #| (self_, value) => self_.in(value)
 
 ///|
 extern "js" fn ffi_svc_d1_client_insert(
-  self_ : @ffi.Js,
-  value : @ffi.Js,
+  self_ : D1Client,
+  value : D1ClientInsertValue,
 ) -> @ffi.Js =
   #| (self_, value) => self_.insert(value)
 
 ///|
 extern "js" fn ffi_svc_d1_client_update(
-  self_ : @ffi.Js,
+  self_ : D1Client,
   value : @ffi.Js,
   omit : @ffi.Js,
 ) -> @ffi.Js =
@@ -46,29 +46,29 @@ extern "js" fn ffi_svc_d1_client_update(
 
 ///|
 extern "js" fn ffi_svc_d1_client_and_(
-  self_ : @ffi.Js,
-  clauses : @ffi.Js,
+  self_ : D1Client,
+  clauses : FixedArray[@ffi.Js],
 ) -> @ffi.Js =
   #| (self_, clauses) => self_.and(clauses)
 
 ///|
 extern "js" fn ffi_svc_d1_client_or_(
-  self_ : @ffi.Js,
-  clauses : @ffi.Js,
+  self_ : D1Client,
+  clauses : FixedArray[@ffi.Js],
 ) -> @ffi.Js =
   #| (self_, clauses) => self_.or(clauses)
 
 ///|
 extern "js" fn ffi_svc_d1_client_csv(
-  self_ : @ffi.Js,
-  values : @ffi.Js,
+  self_ : D1Client,
+  values : FixedArray[@ffi.Js],
 ) -> @ffi.Js =
   #| (self_, values) => self_.csv(values)
 
 ///|
 extern "js" fn ffi_svc_d1_client_join(
-  self_ : @ffi.Js,
-  literal : @ffi.Js,
+  self_ : D1Client,
+  literal : String,
   add_parens : @ffi.Js,
   fallback : @ffi.Js,
 ) -> @ffi.Js =
@@ -76,48 +76,50 @@ extern "js" fn ffi_svc_d1_client_join(
 
 ///|
 extern "js" fn ffi_svc_d1_client_on_dialect(
-  self_ : @ffi.Js,
-  options : @ffi.Js,
+  self_ : D1Client,
+  options : D1ClientOnDialectOptions,
 ) -> @ffi.Js =
   #| (self_, options) => self_.onDialect(options)
 
 ///|
 extern "js" fn ffi_svc_d1_client_on_dialect_or_else(
-  self_ : @ffi.Js,
+  self_ : D1Client,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, options) => self_.onDialectOrElse(options)
 
 ///|
-extern "js" fn ffi_svc_d1_client_without_transforms(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_d1_client_without_transforms(
+  self_ : D1Client,
+) -> @ffi.Js =
   #| (self_) => self_.withoutTransforms()
 
 ///|
 extern "js" fn ffi_svc_d1_client_with_transaction(
-  self_ : @ffi.Js,
+  self_ : D1Client,
   self_ : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, arg_self) => self_.withTransaction(arg_self)
 
 ///|
 extern "js" fn ffi_svc_d1_client_after_commit(
-  self_ : @ffi.Js,
+  self_ : D1Client,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, effect) => self_.afterCommit(effect)
 
 ///|
 extern "js" fn ffi_svc_d1_client_reactive(
-  self_ : @ffi.Js,
-  keys : @ffi.Js,
+  self_ : D1Client,
+  keys : D1ClientReactiveKeys,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactive(keys, effect)
 
 ///|
 extern "js" fn ffi_svc_d1_client_reactive_mailbox(
-  self_ : @ffi.Js,
-  keys : @ffi.Js,
+  self_ : D1Client,
+  keys : D1ClientReactiveMailboxKeys,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactiveMailbox(keys, effect)

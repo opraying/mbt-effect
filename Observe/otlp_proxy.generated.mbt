@@ -42,8 +42,6 @@ pub fn[E, R : @Http.HasHttpClient] otlp_proxy_make(
 /// to traces, logs, and metrics. Without a `prefix` the routes are mounted at
 /// the router root.
 ///
-/// **Example** (Proxying browser telemetry to a vendor)
-///
 /// - **Upstream**: `effect/observability/OtlpProxy.layer`
 /// - **TS Signature**: `layer(options?: { readonly baseUrl: string; readonly urls?: Partial<Record<Signal, string>> | undefined; readonly headers?: Input | undefined; readonly maxBodySize?: Input | undefined; readonly timeout?: Input | undefined; readonly prefix?: string | undefined; readonly signals?: ... | undefined; }): Layer<never, never, HttpClient | HttpRouter>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/OtlpProxy#layer
@@ -80,16 +78,33 @@ pub fn[E, RIn : @Http.HasHttpClient] otlp_proxy_layer(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/OtlpProxy#layerFromConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/OtlpProxy.ts#L180
 pub fn[E, RIn : @Http.HasHttpClient] otlp_proxy_layer_from_config(
-  options? : OtlpProxyOptions,
+  headers? : @Effect.Duration,
+  max_body_size? : @Effect.Duration,
+  timeout? : @Effect.Duration,
+  prefix? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   @Effect.unsafe_layer_from_js(
     ffi_otlp_proxy_layer_from_config(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_otlp_proxy_options(
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match max_body_size {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match timeout {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

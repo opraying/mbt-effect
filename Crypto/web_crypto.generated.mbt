@@ -51,11 +51,8 @@ pub fn[E, R : HasWebCrypto] web_crypto() -> @Effect.Effect[WebCrypto, E, R] {
 /// - **TS Signature**: `getRandomValues<T extends ArrayBufferView<ArrayBuffer>>(array: T): T`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/WebCrypto#WebCrypto
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/WebCrypto.ts#L37
-pub fn WebCrypto::get_random_values(
-  self : WebCrypto,
-  array : @Schema.Unknown,
-) -> @Schema.Unknown {
-  ffi_svc_web_crypto_get_random_values(@ffi.js(self), @ffi.js(array)).cast()
+pub fn[T] WebCrypto::get_random_values(self : WebCrypto, array : T) -> T {
+  ffi_svc_web_crypto_get_random_values(self, @ffi.js(array)).cast()
 }
 
 ///|
@@ -66,7 +63,7 @@ pub fn WebCrypto::get_random_values(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/WebCrypto#WebCrypto
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/WebCrypto.ts#L37
 pub fn WebCrypto::random_uuid(self : WebCrypto) -> WebCryptoRandomUUIDOut {
-  ffi_svc_web_crypto_random_uuid(@ffi.js(self)).cast()
+  ffi_svc_web_crypto_random_uuid(self).cast()
 }
 
 ///|
@@ -77,8 +74,6 @@ pub fn WebCrypto::random_uuid(self : WebCrypto) -> WebCryptoRandomUUIDOut {
 /// Use to run the `effect/crypto` modules on a polyfill, a worker's `Crypto`
 /// object, or a test double.
 ///
-/// **Example** (Using a `Crypto` polyfill)
-///
 /// - **Upstream**: `effect/crypto/WebCrypto.layer`
 /// - **TS Signature**: `layer(crypto: Crypto): Layer<never, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/WebCrypto#layer
@@ -86,5 +81,5 @@ pub fn WebCrypto::random_uuid(self : WebCrypto) -> WebCryptoRandomUUIDOut {
 pub fn[E, RIn] web_crypto_layer(
   crypto : CryptoHandle,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(ffi_web_crypto_layer(@ffi.js(crypto)))
+  @Effect.unsafe_layer_from_js(ffi_web_crypto_layer(crypto))
 }

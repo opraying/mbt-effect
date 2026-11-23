@@ -12,9 +12,7 @@
 /// - **TS Signature**: `makeUnsafe<A>(value: A): SynchronizedRef<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#makeUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L69
-pub fn synchronized_ref_make_unsafe(
-  value : SynchronizedRefValue,
-) -> StateSynchronizedRef {
+pub fn[A] synchronized_ref_make_unsafe(value : A) -> SynchronizedRef[A] {
   ffi_synchronized_ref_make_unsafe(@ffi.js(value)).cast()
 }
 
@@ -31,9 +29,7 @@ pub fn synchronized_ref_make_unsafe(
 /// - **TS Signature**: `getUnsafe<A>(self: SynchronizedRef<A>): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#getUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L113
-pub fn synchronized_ref_get_unsafe(
-  self_ : StateSynchronizedRef,
-) -> SynchronizedRefGetUnsafeOut {
+pub fn[A] SynchronizedRef::get_unsafe(self_ : SynchronizedRef[A]) -> A {
   ffi_synchronized_ref_get_unsafe(@ffi.js(self_)).cast()
 }
 
@@ -50,10 +46,10 @@ pub fn synchronized_ref_get_unsafe(
 /// - **TS Signature**: `getAndSet<A>(self: SynchronizedRef<A>, value: A): Effect<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#getAndSet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L148
-pub fn[E, R] synchronized_ref_get_and_set(
-  self_ : StateSynchronizedRef,
-  value : SynchronizedRefValue,
-) -> @Effect.Effect[SynchronizedRefGetAndSetResult, E, R] {
+pub fn[A, E, R] SynchronizedRef::get_and_set(
+  self_ : SynchronizedRef[A],
+  value : A,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     ffi_synchronized_ref_get_and_set(@ffi.js(self_), @ffi.js(value)),
   )
@@ -72,12 +68,14 @@ pub fn[E, R] synchronized_ref_get_and_set(
 /// - **TS Signature**: `getAndUpdateEffect<A, R, E>(self: SynchronizedRef<A>, f: (a: A) => Effect<A, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#getAndUpdateEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L270
-pub fn[E, R] synchronized_ref_get_and_update_effect(
-  self_ : StateSynchronizedRef,
-  f : SynchronizedRefF,
-) -> @Effect.Effect[SynchronizedRefGetAndUpdateEffectResult, E, R] {
+pub fn[A, E, R] SynchronizedRef::get_and_update_effect(
+  self_ : SynchronizedRef[A],
+  f : (A) -> @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_synchronized_ref_get_and_update_effect(@ffi.js(self_), @ffi.js(f)),
+    ffi_synchronized_ref_get_and_update_effect(@ffi.js(self_), fn(_fx) {
+      @ffi.js(f(_fx.cast()))
+    }),
   )
 }
 
@@ -95,12 +93,17 @@ pub fn[E, R] synchronized_ref_get_and_update_effect(
 /// - **TS Signature**: `getAndUpdateSome<A>(self: SynchronizedRef<A>, pf: (a: A) => Option<A>): Effect<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#getAndUpdateSome
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L340
-pub fn[E, R] synchronized_ref_get_and_update_some(
-  self_ : StateSynchronizedRef,
-  pf : SynchronizedRefPf,
-) -> @Effect.Effect[SynchronizedRefGetAndUpdateSomeResult, E, R] {
+pub fn[A, E, R] SynchronizedRef::get_and_update_some(
+  self_ : SynchronizedRef[A],
+  pf : (A) -> A?,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_synchronized_ref_get_and_update_some(@ffi.js(self_), @ffi.js(pf)),
+    ffi_synchronized_ref_get_and_update_some(@ffi.js(self_), fn(_fx) {
+      match pf(_fx.cast()) {
+        Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
+        None => @ffi.ffi_option_none()
+      }
+    }),
   )
 }
 
@@ -118,12 +121,14 @@ pub fn[E, R] synchronized_ref_get_and_update_some(
 /// - **TS Signature**: `getAndUpdateSomeEffect<A, R, E>(self: SynchronizedRef<A>, pf: (a: A) => Effect<Option<A>, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#getAndUpdateSomeEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L400
-pub fn[E, R] synchronized_ref_get_and_update_some_effect(
-  self_ : StateSynchronizedRef,
-  pf : SynchronizedRefPf,
-) -> @Effect.Effect[SynchronizedRefGetAndUpdateSomeEffectResult, E, R] {
+pub fn[A, E, R] SynchronizedRef::get_and_update_some_effect(
+  self_ : SynchronizedRef[A],
+  pf : (A) -> @Effect.Effect[A?, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_synchronized_ref_get_and_update_some_effect(@ffi.js(self_), @ffi.js(pf)),
+    ffi_synchronized_ref_get_and_update_some_effect(@ffi.js(self_), fn(_fx) {
+      @ffi.js(pf(_fx.cast()))
+    }),
   )
 }
 
@@ -140,13 +145,11 @@ pub fn[E, R] synchronized_ref_get_and_update_some_effect(
 /// - **TS Signature**: `modifySome<A, B>(self: SynchronizedRef<A>, pf: (a: A) => readonly [B, Option<A>]): Effect<B, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#modifySome
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L597
-pub fn[E, R] synchronized_ref_modify_some(
-  self_ : StateSynchronizedRef,
+pub fn[A, E, R] SynchronizedRef::modify_some(
+  self_ : SynchronizedRef[A],
   pf : SynchronizedRefPf,
 ) -> @Effect.Effect[SynchronizedRefModifySomeResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_synchronized_ref_modify_some(@ffi.js(self_), @ffi.js(pf)),
-  )
+  @Effect.unsafe_from_js(ffi_synchronized_ref_modify_some(@ffi.js(self_), pf))
 }
 
 ///|
@@ -163,12 +166,14 @@ pub fn[E, R] synchronized_ref_modify_some(
 /// - **TS Signature**: `modifySomeEffect<A, B, R, E>(self: SynchronizedRef<A>, pf: (a: A) => Effect<readonly [B, Option<A>], E, R>): Effect<B, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#modifySomeEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L657
-pub fn[E, R] synchronized_ref_modify_some_effect(
-  self_ : StateSynchronizedRef,
-  pf : SynchronizedRefPf,
+pub fn[A, E, R] SynchronizedRef::modify_some_effect(
+  self_ : SynchronizedRef[A],
+  pf : (A) -> @Effect.Effect[SynchronizedRefPfRet, E, R],
 ) -> @Effect.Effect[SynchronizedRefModifySomeEffectResult, E, R] {
   @Effect.unsafe_from_js(
-    ffi_synchronized_ref_modify_some_effect(@ffi.js(self_), @ffi.js(pf)),
+    ffi_synchronized_ref_modify_some_effect(@ffi.js(self_), fn(_fx) {
+      @ffi.js(pf(_fx.cast()))
+    }),
   )
 }
 
@@ -184,10 +189,10 @@ pub fn[E, R] synchronized_ref_modify_some_effect(
 /// - **TS Signature**: `setAndGet<A>(self: SynchronizedRef<A>, value: A): Effect<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#setAndGet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L787
-pub fn[E, R] synchronized_ref_set_and_get(
-  self_ : StateSynchronizedRef,
-  value : SynchronizedRefValue,
-) -> @Effect.Effect[SynchronizedRefSetAndGetResult, E, R] {
+pub fn[A, E, R] SynchronizedRef::set_and_get(
+  self_ : SynchronizedRef[A],
+  value : A,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     ffi_synchronized_ref_set_and_get(@ffi.js(self_), @ffi.js(value)),
   )
@@ -206,12 +211,14 @@ pub fn[E, R] synchronized_ref_set_and_get(
 /// - **TS Signature**: `updateAndGet<A>(self: SynchronizedRef<A>, f: (a: A) => A): Effect<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#updateAndGet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L973
-pub fn[E, R] synchronized_ref_update_and_get(
-  self_ : StateSynchronizedRef,
-  f : SynchronizedRefF,
-) -> @Effect.Effect[SynchronizedRefUpdateAndGetResult, E, R] {
+pub fn[A, E, R] SynchronizedRef::update_and_get(
+  self_ : SynchronizedRef[A],
+  f : (A) -> A,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_synchronized_ref_update_and_get(@ffi.js(self_), @ffi.js(f)),
+    ffi_synchronized_ref_update_and_get(@ffi.js(self_), fn(_fx) {
+      @ffi.js(f(_fx.cast()))
+    }),
   )
 }
 
@@ -228,12 +235,14 @@ pub fn[E, R] synchronized_ref_update_and_get(
 /// - **TS Signature**: `updateAndGetEffect<A, R, E>(self: SynchronizedRef<A>, f: (a: A) => Effect<A, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#updateAndGetEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L1030
-pub fn[E, R] synchronized_ref_update_and_get_effect(
-  self_ : StateSynchronizedRef,
-  f : SynchronizedRefF,
-) -> @Effect.Effect[SynchronizedRefUpdateAndGetEffectResult, E, R] {
+pub fn[A, E, R] SynchronizedRef::update_and_get_effect(
+  self_ : SynchronizedRef[A],
+  f : (A) -> @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_synchronized_ref_update_and_get_effect(@ffi.js(self_), @ffi.js(f)),
+    ffi_synchronized_ref_update_and_get_effect(@ffi.js(self_), fn(_fx) {
+      @ffi.js(f(_fx.cast()))
+    }),
   )
 }
 
@@ -250,12 +259,17 @@ pub fn[E, R] synchronized_ref_update_and_get_effect(
 /// - **TS Signature**: `updateSome<A>(self: SynchronizedRef<A>, f: (a: A) => Option<A>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#updateSome
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L1093
-pub fn[E, R] synchronized_ref_update_some(
-  self_ : StateSynchronizedRef,
-  f : SynchronizedRefF,
+pub fn[A, E, R] SynchronizedRef::update_some(
+  self_ : SynchronizedRef[A],
+  f : (A) -> A?,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_synchronized_ref_update_some(@ffi.js(self_), @ffi.js(f)),
+    ffi_synchronized_ref_update_some(@ffi.js(self_), fn(_fx) {
+      match f(_fx.cast()) {
+        Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
+        None => @ffi.ffi_option_none()
+      }
+    }),
   )
 }
 
@@ -272,12 +286,14 @@ pub fn[E, R] synchronized_ref_update_some(
 /// - **TS Signature**: `updateSomeEffect<A, R, E>(self: SynchronizedRef<A>, pf: (a: A) => Effect<Option<A>, E, R>): Effect<void, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#updateSomeEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L1150
-pub fn[E, R] synchronized_ref_update_some_effect(
-  self_ : StateSynchronizedRef,
-  pf : SynchronizedRefPf,
+pub fn[A, E, R] SynchronizedRef::update_some_effect(
+  self_ : SynchronizedRef[A],
+  pf : (A) -> @Effect.Effect[A?, E, R],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_synchronized_ref_update_some_effect(@ffi.js(self_), @ffi.js(pf)),
+    ffi_synchronized_ref_update_some_effect(@ffi.js(self_), fn(_fx) {
+      @ffi.js(pf(_fx.cast()))
+    }),
   )
 }
 
@@ -295,12 +311,17 @@ pub fn[E, R] synchronized_ref_update_some_effect(
 /// - **TS Signature**: `updateSomeAndGet<A>(self: SynchronizedRef<A>, pf: (a: A) => Option<A>): Effect<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#updateSomeAndGet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L1219
-pub fn[E, R] synchronized_ref_update_some_and_get(
-  self_ : StateSynchronizedRef,
-  pf : SynchronizedRefPf,
-) -> @Effect.Effect[SynchronizedRefUpdateSomeAndGetResult, E, R] {
+pub fn[A, E, R] SynchronizedRef::update_some_and_get(
+  self_ : SynchronizedRef[A],
+  pf : (A) -> A?,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_synchronized_ref_update_some_and_get(@ffi.js(self_), @ffi.js(pf)),
+    ffi_synchronized_ref_update_some_and_get(@ffi.js(self_), fn(_fx) {
+      match pf(_fx.cast()) {
+        Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
+        None => @ffi.ffi_option_none()
+      }
+    }),
   )
 }
 
@@ -318,11 +339,13 @@ pub fn[E, R] synchronized_ref_update_some_and_get(
 /// - **TS Signature**: `updateSomeAndGetEffect<A, R, E>(self: SynchronizedRef<A>, pf: (a: A) => Effect<Option<A>, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#updateSomeAndGetEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L1279
-pub fn[E, R] synchronized_ref_update_some_and_get_effect(
-  self_ : StateSynchronizedRef,
-  pf : SynchronizedRefPf,
-) -> @Effect.Effect[SynchronizedRefUpdateSomeAndGetEffectResult, E, R] {
+pub fn[A, E, R] SynchronizedRef::update_some_and_get_effect(
+  self_ : SynchronizedRef[A],
+  pf : (A) -> @Effect.Effect[A?, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_synchronized_ref_update_some_and_get_effect(@ffi.js(self_), @ffi.js(pf)),
+    ffi_synchronized_ref_update_some_and_get_effect(@ffi.js(self_), fn(_fx) {
+      @ffi.js(pf(_fx.cast()))
+    }),
   )
 }

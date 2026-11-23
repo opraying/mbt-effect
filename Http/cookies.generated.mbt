@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#isCookies
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L38
 pub fn cookies_is_cookies(u : @Schema.Unknown) -> Bool {
-  ffi_cookies_is_cookies(@ffi.js(u)).cast()
+  ffi_cookies_is_cookies(@ffi.js(u))
 }
 
 ///|
@@ -19,7 +19,7 @@ pub fn cookies_is_cookies(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#isCookie
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L94
 pub fn cookies_is_cookie(u : @Schema.Unknown) -> Bool {
-  ffi_cookies_is_cookie(@ffi.js(u)).cast()
+  ffi_cookies_is_cookie(@ffi.js(u))
 }
 
 ///|
@@ -30,7 +30,7 @@ pub fn cookies_is_cookie(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#isCookiesError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L166
 pub fn cookies_is_cookies_error(u : @Schema.Unknown) -> Bool {
-  ffi_cookies_is_cookies_error(@ffi.js(u)).cast()
+  ffi_cookies_is_cookies_error(@ffi.js(u))
 }
 
 ///|
@@ -40,8 +40,10 @@ pub fn cookies_is_cookies_error(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `fromReadonlyRecord(cookies: ReadonlyRecord<string, Cookie>): Cookies`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#fromReadonlyRecord
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L189
-pub fn cookies_from_readonly_record(cookies : ReadonlyRecord) -> Cookies {
-  ffi_cookies_from_readonly_record(@ffi.js(cookies)).cast()
+pub fn cookies_from_readonly_record(cookies : Map[String, Cookie]) -> Cookies {
+  ffi_cookies_from_readonly_record(
+    @ffi.ffi_map_to_record(cookies, fn(_mv0) { @ffi.js(_mv0) }),
+  )
 }
 
 ///|
@@ -51,8 +53,10 @@ pub fn cookies_from_readonly_record(cookies : ReadonlyRecord) -> Cookies {
 /// - **TS Signature**: `fromIterable(cookies: Iterable<Cookie>): Cookies`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#fromIterable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L202
-pub fn cookies_from_iterable(cookies : Iterable) -> Cookies {
-  ffi_cookies_from_iterable(@ffi.js(cookies)).cast()
+pub fn cookies_from_iterable(cookies : Array[Cookie]) -> Cookies {
+  ffi_cookies_from_iterable(
+    FixedArray::from_array(cookies.map(fn(x) { @ffi.js(x) })),
+  )
 }
 
 ///|
@@ -62,8 +66,10 @@ pub fn cookies_from_iterable(cookies : Iterable) -> Cookies {
 /// - **TS Signature**: `fromSetCookie(headers: string | Iterable<string>): Cookies`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#fromSetCookie
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L217
-pub fn cookies_from_set_cookie(headers : CookiesHeaders) -> Cookies {
-  ffi_cookies_from_set_cookie(@ffi.js(headers)).cast()
+pub fn cookies_from_set_cookie(headers : Array[String]) -> Cookies {
+  ffi_cookies_from_set_cookie(
+    FixedArray::from_array(headers.map(fn(x) { @ffi.js(x) })),
+  )
 }
 
 ///|
@@ -73,8 +79,8 @@ pub fn cookies_from_set_cookie(headers : CookiesHeaders) -> Cookies {
 /// - **TS Signature**: `isEmpty(self: Cookies): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#isEmpty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L374
-pub fn cookies_is_empty(self_ : Cookies) -> Bool {
-  ffi_cookies_is_empty(@ffi.js(self_)).cast()
+pub fn Cookies::is_empty(self_ : Cookies) -> Bool {
+  ffi_cookies_is_empty(self_)
 }
 
 ///|
@@ -91,15 +97,52 @@ pub fn cookies_is_empty(self_ : Cookies) -> Bool {
 pub fn cookies_make_cookie(
   name : String,
   value : String,
-  options? : CookiesOptions,
+  domain? : String,
+  expires? : @Data.Utc,
+  max_age? : @Effect.Duration,
+  path? : String,
+  http_only? : Bool,
+  secure? : Bool,
+  partitioned? : Bool,
+  host_only? : Bool,
 ) -> Result[Cookie, CookiesError] {
   let _jr0 = ffi_cookies_make_cookie(
-    @ffi.js(name),
-    @ffi.js(value),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    name,
+    value,
+    ffi_opts_cookies_options(
+      match domain {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expires {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_age {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match path {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match secure {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match partitioned {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match host_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
@@ -118,16 +161,53 @@ pub fn cookies_make_cookie(
 pub fn cookies_make_cookie_unsafe(
   name : String,
   value : String,
-  options? : CookiesOptions,
+  domain? : String,
+  expires? : @Data.Utc,
+  max_age? : @Effect.Duration,
+  path? : String,
+  http_only? : Bool,
+  secure? : Bool,
+  partitioned? : Bool,
+  host_only? : Bool,
 ) -> Cookie {
   ffi_cookies_make_cookie_unsafe(
-    @ffi.js(name),
-    @ffi.js(value),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    name,
+    value,
+    ffi_opts_cookies_options_2(
+      match domain {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expires {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_age {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match path {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match secure {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match partitioned {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match host_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -137,8 +217,8 @@ pub fn cookies_make_cookie_unsafe(
 /// - **TS Signature**: `setCookie(self: Cookies, cookie: Cookie): Cookies`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#setCookie
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L471
-pub fn cookies_set_cookie(self_ : Cookies, cookie : Cookie) -> Cookies {
-  ffi_cookies_set_cookie(@ffi.js(self_), @ffi.js(cookie)).cast()
+pub fn Cookies::set_cookie(self_ : Cookies, cookie : Cookie) -> Cookies {
+  ffi_cookies_set_cookie(self_, cookie)
 }
 
 ///|
@@ -148,8 +228,14 @@ pub fn cookies_set_cookie(self_ : Cookies, cookie : Cookie) -> Cookies {
 /// - **TS Signature**: `setAllCookie(self: Cookies, cookies: Iterable<Cookie>): Cookies`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#setAllCookie
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L505
-pub fn cookies_set_all_cookie(self_ : Cookies, cookies : Iterable) -> Cookies {
-  ffi_cookies_set_all_cookie(@ffi.js(self_), @ffi.js(cookies)).cast()
+pub fn Cookies::set_all_cookie(
+  self_ : Cookies,
+  cookies : Array[Cookie],
+) -> Cookies {
+  ffi_cookies_set_all_cookie(
+    self_,
+    FixedArray::from_array(cookies.map(fn(x) { @ffi.js(x) })),
+  )
 }
 
 ///|
@@ -159,8 +245,8 @@ pub fn cookies_set_all_cookie(self_ : Cookies, cookies : Iterable) -> Cookies {
 /// - **TS Signature**: `merge(self: Cookies, that: Cookies): Cookies`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#merge
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L537
-pub fn cookies_merge(self_ : Cookies, that : Cookies) -> Cookies {
-  ffi_cookies_merge(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn Cookies::merge(self_ : Cookies, that : Cookies) -> Cookies {
+  ffi_cookies_merge(self_, that)
 }
 
 ///|
@@ -170,8 +256,8 @@ pub fn cookies_merge(self_ : Cookies, that : Cookies) -> Cookies {
 /// - **TS Signature**: `remove(self: Cookies, name: string): Cookies`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#remove
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L567
-pub fn cookies_remove(self_ : Cookies, name : String) -> Cookies {
-  ffi_cookies_remove(@ffi.js(self_), @ffi.js(name)).cast()
+pub fn Cookies::remove(self_ : Cookies, name : String) -> Cookies {
+  ffi_cookies_remove(self_, name)
 }
 
 ///|
@@ -181,8 +267,8 @@ pub fn cookies_remove(self_ : Cookies, name : String) -> Cookies {
 /// - **TS Signature**: `get(self: Cookies, name: string): Option<Cookie>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#get
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L593
-pub fn cookies_get(self_ : Cookies, name : String) -> Cookie? {
-  let _jo0 = ffi_cookies_get(@ffi.js(self_), @ffi.js(name))
+pub fn Cookies::get(self_ : Cookies, name : String) -> Cookie? {
+  let _jo0 = ffi_cookies_get(self_, name)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -201,8 +287,8 @@ pub fn cookies_get(self_ : Cookies, name : String) -> Cookie? {
 /// - **TS Signature**: `getValue(self: Cookies, name: string): Option<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#getValue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L627
-pub fn cookies_get_value(self_ : Cookies, name : String) -> String? {
-  let _jo0 = ffi_cookies_get_value(@ffi.js(self_), @ffi.js(name))
+pub fn Cookies::get_value(self_ : Cookies, name : String) -> String? {
+  let _jo0 = ffi_cookies_get_value(self_, name)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -221,20 +307,57 @@ pub fn cookies_get_value(self_ : Cookies, name : String) -> String? {
 /// - **TS Signature**: `set(self: Cookies, name: string, value: string, options?: { readonly domain?: string | undefined; readonly expires?: Date | undefined; readonly maxAge?: Input | undefined; readonly path?: string | undefined; readonly priority?: "high" | "low" | "medium" | undefined; ... 4 more ...; readonly hostOnly?: boolean | undefined; } | undefined): Result<Cookies, CookiesError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#set
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L668
-pub fn cookies_set(
+pub fn Cookies::set(
   self_ : Cookies,
   name : String,
   value : String,
-  options? : CookiesOptions,
+  domain? : String,
+  expires? : @Data.Utc,
+  max_age? : @Effect.Duration,
+  path? : String,
+  http_only? : Bool,
+  secure? : Bool,
+  partitioned? : Bool,
+  host_only? : Bool,
 ) -> Result[Cookies, CookiesError] {
   let _jr0 = ffi_cookies_set(
-    @ffi.js(self_),
-    @ffi.js(name),
-    @ffi.js(value),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    self_,
+    name,
+    value,
+    ffi_opts_cookies_options_3(
+      match domain {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expires {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_age {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match path {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match secure {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match partitioned {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match host_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
@@ -250,21 +373,58 @@ pub fn cookies_set(
 /// - **TS Signature**: `setUnsafe(self: Cookies, name: string, value: string, options?: { readonly domain?: string | undefined; readonly expires?: Date | undefined; readonly maxAge?: Input | undefined; readonly path?: string | undefined; readonly priority?: "high" | "low" | "medium" | undefined; ... 4 more ...; readonly hostOnly?: boolean | undefined; } | undefined): Cookies`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#setUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L709
-pub fn cookies_set_unsafe(
+pub fn Cookies::set_unsafe(
   self_ : Cookies,
   name : String,
   value : String,
-  options? : CookiesOptions,
+  domain? : String,
+  expires? : @Data.Utc,
+  max_age? : @Effect.Duration,
+  path? : String,
+  http_only? : Bool,
+  secure? : Bool,
+  partitioned? : Bool,
+  host_only? : Bool,
 ) -> Cookies {
   ffi_cookies_set_unsafe(
-    @ffi.js(self_),
-    @ffi.js(name),
-    @ffi.js(value),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    self_,
+    name,
+    value,
+    ffi_opts_cookies_options_4(
+      match domain {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expires {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_age {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match path {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match secure {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match partitioned {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match host_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -278,18 +438,45 @@ pub fn cookies_set_unsafe(
 /// - **TS Signature**: `expireCookie(self: Cookies, name: string, options?: Omit<{ readonly domain?: string | undefined; readonly expires?: Date | undefined; readonly maxAge?: Input | undefined; readonly path?: string | undefined; readonly priority?: "high" | ... 2 more ... | undefined; ... 4 more ...; readonly hostOnly?: boolean | undefined; }, "expires" | "maxAge"> | undefined): Result<Cookies, CookiesError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#expireCookie
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L747
-pub fn cookies_expire_cookie(
+pub fn Cookies::expire_cookie(
   self_ : Cookies,
   name : String,
-  options? : CookiesOptions,
+  domain? : String,
+  path? : String,
+  http_only? : Bool,
+  secure? : Bool,
+  partitioned? : Bool,
+  host_only? : Bool,
 ) -> Result[Cookies, CookiesError] {
   let _jr0 = ffi_cookies_expire_cookie(
-    @ffi.js(self_),
-    @ffi.js(name),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    self_,
+    name,
+    ffi_opts_cookies_options_5(
+      match domain {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match path {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match secure {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match partitioned {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match host_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
@@ -305,19 +492,46 @@ pub fn cookies_expire_cookie(
 /// - **TS Signature**: `expireCookieUnsafe(self: Cookies, name: string, options?: Omit<{ readonly domain?: string | undefined; readonly expires?: Date | undefined; readonly maxAge?: Input | undefined; readonly path?: string | undefined; readonly priority?: "high" | ... 2 more ... | undefined; ... 4 more ...; readonly hostOnly?: boolean | undefined; }, "expires" | "maxAge"> | undefined): Cookies`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#expireCookieUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L800
-pub fn cookies_expire_cookie_unsafe(
+pub fn Cookies::expire_cookie_unsafe(
   self_ : Cookies,
   name : String,
-  options? : CookiesOptions,
+  domain? : String,
+  path? : String,
+  http_only? : Bool,
+  secure? : Bool,
+  partitioned? : Bool,
+  host_only? : Bool,
 ) -> Cookies {
   ffi_cookies_expire_cookie_unsafe(
-    @ffi.js(self_),
-    @ffi.js(name),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    self_,
+    name,
+    ffi_opts_cookies_options_6(
+      match domain {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match path {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match secure {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match partitioned {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match host_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -331,14 +545,15 @@ pub fn cookies_expire_cookie_unsafe(
 /// - **TS Signature**: `setAll(self: Cookies, cookies?: Iterable<readonly [name: string, value: string, options?: { readonly domain?: string | undefined; readonly expires?: Date | undefined; readonly maxAge?: Input | undefined; readonly path?: string | undefined; ... 5 more ...; readonly hostOnly?: boolean | undefined; } | undefined]>): Result<Cookies, CookiesError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#setAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L849
-pub fn cookies_set_all(
+pub fn Cookies::set_all(
   self_ : Cookies,
-  cookies? : Iterable,
+  cookies? : Array[CookiesCookiesItem],
 ) -> Result[Cookies, CookiesError] {
   let _jr0 = ffi_cookies_set_all(
-    @ffi.js(self_),
+    self_,
     match cookies {
-      Some(_pv) => @ffi.js(_pv)
+      Some(_pv) =>
+        @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
       None => @ffi.ffi_undefined()
     },
   )
@@ -356,14 +571,18 @@ pub fn cookies_set_all(
 /// - **TS Signature**: `setAllUnsafe(self: Cookies, cookies?: Iterable<readonly [name: string, value: string, options?: { readonly domain?: string | undefined; readonly expires?: Date | undefined; readonly maxAge?: Input | undefined; readonly path?: string | undefined; ... 5 more ...; readonly hostOnly?: boolean | undefined; } | undefined]>): Cookies`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#setAllUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L904
-pub fn cookies_set_all_unsafe(self_ : Cookies, cookies? : Iterable) -> Cookies {
+pub fn Cookies::set_all_unsafe(
+  self_ : Cookies,
+  cookies? : Array[CookiesCookiesItem],
+) -> Cookies {
   ffi_cookies_set_all_unsafe(
-    @ffi.js(self_),
+    self_,
     match cookies {
-      Some(_pv) => @ffi.js(_pv)
+      Some(_pv) =>
+        @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -377,8 +596,8 @@ pub fn cookies_set_all_unsafe(self_ : Cookies, cookies? : Iterable) -> Cookies {
 /// - **TS Signature**: `serializeCookie(self: Cookie): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#serializeCookie
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L945
-pub fn cookies_serialize_cookie(self_ : Cookie) -> String {
-  ffi_cookies_serialize_cookie(@ffi.js(self_)).cast()
+pub fn Cookie::serialize_cookie(self_ : Cookie) -> String {
+  ffi_cookie_serialize_cookie(self_)
 }
 
 ///|
@@ -388,8 +607,8 @@ pub fn cookies_serialize_cookie(self_ : Cookie) -> String {
 /// - **TS Signature**: `toCookieHeader(self: Cookies): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#toCookieHeader
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L1026
-pub fn cookies_to_cookie_header(self_ : Cookies) -> String {
-  ffi_cookies_to_cookie_header(@ffi.js(self_)).cast()
+pub fn Cookies::to_cookie_header(self_ : Cookies) -> String {
+  ffi_cookies_to_cookie_header(self_)
 }
 
 ///|
@@ -399,8 +618,8 @@ pub fn cookies_to_cookie_header(self_ : Cookies) -> String {
 /// - **TS Signature**: `toRecord(self: Cookies): Record<string, string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#toRecord
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L1036
-pub fn cookies_to_record(self_ : Cookies) -> CookiesToRecordOut {
-  ffi_cookies_to_record(@ffi.js(self_)).cast()
+pub fn Cookies::to_record(self_ : Cookies) -> Map[String, String] {
+  @ffi.ffi_record_to_map(ffi_cookies_to_record(self_), fn(_mv0) { _mv0.cast() })
 }
 
 ///|
@@ -410,10 +629,8 @@ pub fn cookies_to_record(self_ : Cookies) -> CookiesToRecordOut {
 /// - **TS Signature**: `toSetCookieHeaders(self: Cookies): string[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#toSetCookieHeaders
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L1053
-pub fn cookies_to_set_cookie_headers(
-  self_ : Cookies,
-) -> CookiesToSetCookieHeadersOut {
-  ffi_cookies_to_set_cookie_headers(@ffi.js(self_)).cast()
+pub fn Cookies::to_set_cookie_headers(self_ : Cookies) -> Array[String] {
+  ffi_cookies_to_set_cookie_headers(self_).cast()
 }
 
 ///|
@@ -435,16 +652,16 @@ pub fn cookies_to_set_cookie_headers(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#mergeIntoArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L1088
 pub fn cookies_merge_into_array(
-  self_ : CookiesSelf,
+  self_ : Array[Cookie],
   url : String,
   cookies : Cookies,
   now : Int32,
-) -> CookiesMergeIntoArrayOut {
+) -> Array[Cookie] {
   ffi_cookies_merge_into_array(
-    @ffi.js(self_),
-    @ffi.js(url),
-    @ffi.js(cookies),
-    @ffi.js(now),
+    FixedArray::from_array(self_.map(fn(x) { @ffi.js(x) })),
+    url,
+    cookies,
+    now,
   ).cast()
 }
 
@@ -467,14 +684,14 @@ pub fn cookies_merge_into_array(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#toRequestCookieHeader
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L1202
 pub fn cookies_to_request_cookie_header(
-  self_ : CookiesSelf,
+  self_ : Array[Cookie],
   url : String,
   now : Int32,
 ) -> String? {
   ffi_cookies_to_request_cookie_header(
-    @ffi.js(self_),
-    @ffi.js(url),
-    @ffi.js(now),
+    FixedArray::from_array(self_.map(fn(x) { @ffi.js(x) })),
+    url,
+    now,
   ).cast()
 }
 
@@ -489,6 +706,8 @@ pub fn cookies_to_request_cookie_header(
 /// - **TS Signature**: `parseHeader(header: string): Record<string, string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#parseHeader
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L1335
-pub fn cookies_parse_header(header : String) -> CookiesParseHeaderOut {
-  ffi_cookies_parse_header(@ffi.js(header)).cast()
+pub fn cookies_parse_header(header : String) -> Map[String, String] {
+  @ffi.ffi_record_to_map(ffi_cookies_parse_header(header), fn(_mv0) {
+    _mv0.cast()
+  })
 }

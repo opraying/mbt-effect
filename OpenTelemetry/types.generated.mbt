@@ -3,6 +3,11 @@
 ///|
 /// - **Extension**: Generated opaque handle for `OpenTelemetry`.
 #external
+pub type Configuration
+
+///|
+/// - **Extension**: Generated opaque handle for `OpenTelemetry`.
+#external
 pub type ExternalSpan
 
 ///|
@@ -28,27 +33,7 @@ pub type NodeSdkConfig
 ///|
 /// - **Extension**: Generated opaque handle for `OpenTelemetry`.
 #external
-pub type OpenTelemetryEffect
-
-///|
-/// - **Extension**: Generated opaque handle for `OpenTelemetry`.
-#external
 pub type OtelLoggerConfig
-
-///|
-/// - **Extension**: Generated opaque handle for `OpenTelemetry`.
-#external
-pub type OtelLoggerOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `OpenTelemetry`.
-#external
-pub type OtelMetricsOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `OpenTelemetry`.
-#external
-pub type OtelMetricsRegisterProducerResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `OpenTelemetry`.
@@ -59,11 +44,6 @@ pub type OtelTracerOptions
 /// - **Extension**: Generated opaque handle for `OpenTelemetry`.
 #external
 pub type ResourceConfig
-
-///|
-/// - **Extension**: Generated opaque handle for `OpenTelemetry`.
-#external
-pub type ResourceConfigToAttributesOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `OpenTelemetry`.

@@ -17,7 +17,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Pool#isPool
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pool.ts#L233
 pub fn pool_is_pool(u : PoolU) -> Bool {
-  ffi_pool_is_pool(@ffi.js(u)).cast()
+  ffi_pool_is_pool(u)
 }
 
 ///|
@@ -40,7 +40,7 @@ pub fn pool_is_pool(u : PoolU) -> Bool {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pool.ts#L335
 pub fn[E, R : @Effect.HasScope] pool_make_with_ttl(
   options? : PoolOptions,
-) -> @Effect.Effect[StatePool, E, R] {
+) -> @Effect.Effect[Pool[PoolMakeWithTTLResult, E], E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
@@ -72,7 +72,7 @@ pub fn[E, R : @Effect.HasScope] pool_make_with_ttl(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pool.ts#L372
 pub fn[E, R : @Effect.HasScope] pool_make_with_strategy(
   options? : PoolOptions,
-) -> @Effect.Effect[StatePool, E, R] {
+) -> @Effect.Effect[Pool[PoolMakeWithStrategyResult, E], E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
@@ -93,17 +93,17 @@ pub fn[E, R : @Effect.HasScope] pool_make_with_strategy(
 /// Use when an item is needed by one effect. Unlike `Effect.scoped` with
 /// {@link get}, this avoids allocating a scope and registering a finalizer.
 ///
-/// **Example** (Running a single operation with a pooled item)
-///
 /// - **Upstream**: `effect/Pool.use`
 /// - **TS Signature**: `use<A, E, B, E2, R2>(self: Pool<A, E>, f: (item: A) => Effect<B, E2, R2>): Effect<B, E | E2, R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Pool#use
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pool.ts#L528
-pub fn[E, R] pool_use_(
-  self_ : StatePool,
-  f : PoolF,
+pub fn[A, E, R] Pool::use_(
+  self_ : Pool[A, E],
+  f : (A) -> @Effect.Effect[PoolFRet, PoolFRet, PoolFRet],
 ) -> @Effect.Effect[PoolUseResult, E, R] {
-  @Effect.unsafe_from_js(ffi_pool_use_(@ffi.js(self_), @ffi.js(f)))
+  @Effect.unsafe_from_js(
+    ffi_pool_use_(@ffi.js(self_), fn(_fx) { @ffi.js(f(_fx.cast())) }),
+  )
 }
 
 ///|
@@ -116,9 +116,9 @@ pub fn[E, R] pool_use_(
 /// - **TS Signature**: `reserve<A, E>(self: Pool<A, E>, item: A): Effect<void, never, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Pool#reserve
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pool.ts#L985
-pub fn[E, R : @Effect.HasScope] pool_reserve(
-  self_ : StatePool,
-  item : PoolItem,
+pub fn[A, E, R : @Effect.HasScope] Pool::reserve(
+  self_ : Pool[A, E],
+  item : A,
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
@@ -143,6 +143,6 @@ pub fn[E, R : @Effect.HasScope] pool_reserve(
 /// - **TS Signature**: `stats<A, E>(self: Pool<A, E>): Effect<Stats, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Pool#stats
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pool.ts#L1080
-pub fn[E, R] pool_stats(self_ : StatePool) -> @Effect.Effect[Stats, E, R] {
+pub fn[A, E, R] Pool::stats(self_ : Pool[A, E]) -> @Effect.Effect[Stats, E, R] {
   @Effect.unsafe_from_js(ffi_pool_stats(@ffi.js(self_)))
 }

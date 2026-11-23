@@ -54,7 +54,7 @@ pub fn[E, R] NodeRedis::use_(
   self : NodeRedis,
   f : NodeRedisUseF,
 ) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_node_redis_use_(@ffi.js(self), @ffi.js(f)))
+  @Effect.unsafe_from_js(ffi_svc_node_redis_use_(self, f))
 }
 
 ///|

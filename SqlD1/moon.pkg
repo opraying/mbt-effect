@@ -5,6 +5,7 @@ import {
   "opraying/effect/Schema",
   "opraying/effect/Sql",
   "opraying/effect/internal/ffi",
+  "opraying/effect/Stream",
 }
 
 supported_targets = "js"

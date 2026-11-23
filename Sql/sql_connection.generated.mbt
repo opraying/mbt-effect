@@ -53,14 +53,14 @@ pub fn[E, R : HasConnection] connection() -> @Effect.Effect[Connection, E, R] {
 pub fn[E, R] Connection::execute(
   self : Connection,
   sql : String,
-  params : ConnectionExecuteParams,
+  params : Array[@Schema.Unknown],
   transform_rows? : ConnectionExecuteTransformRows,
-) -> @Effect.Effect[ConnectionExecuteResult, E, R] {
+) -> @Effect.Effect[Array[@Schema.Unknown], E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_connection_execute(
-      @ffi.js(self),
-      @ffi.js(sql),
-      @ffi.js(params),
+      self,
+      sql,
+      FixedArray::from_array(params.map(fn(x) { @ffi.js(x) })),
       match transform_rows {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -70,7 +70,6 @@ pub fn[E, R] Connection::execute(
 }
 
 ///|
-///   /**
 /// Execute the specified SQL query and return the raw results directly from
 /// underlying SQL client.
 ///
@@ -81,10 +80,14 @@ pub fn[E, R] Connection::execute(
 pub fn[E, R] Connection::execute_raw(
   self : Connection,
   sql : String,
-  params : ConnectionExecuteRawParams,
+  params : Array[@Schema.Unknown],
 ) -> @Effect.Effect[@Schema.Unknown, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_connection_execute_raw(@ffi.js(self), @ffi.js(sql), @ffi.js(params)),
+    ffi_svc_connection_execute_raw(
+      self,
+      sql,
+      FixedArray::from_array(params.map(fn(x) { @ffi.js(x) })),
+    ),
   )
 }
 
@@ -93,21 +96,23 @@ pub fn[E, R] Connection::execute_raw(
 /// - **TS Signature**: `executeStream(sql: string, params: readonly unknown[], transformRows?: (<A extends object>(row: readonly A[]) => readonly A[]) | undefined): Stream<any, SqlError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlConnection#Connection
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlConnection.ts#L44
-pub fn Connection::execute_stream(
+pub fn[E, R] Connection::execute_stream(
   self : Connection,
   sql : String,
-  params : ConnectionExecuteStreamParams,
+  params : Array[@Schema.Unknown],
   transform_rows? : ConnectionExecuteStreamTransformRows,
-) -> SqlStream {
-  ffi_svc_connection_execute_stream(
-    @ffi.js(self),
-    @ffi.js(sql),
-    @ffi.js(params),
-    match transform_rows {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+) -> @Stream.Stream[@Schema.Unknown, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_connection_execute_stream(
+      self,
+      sql,
+      FixedArray::from_array(params.map(fn(x) { @ffi.js(x) })),
+      match transform_rows {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -118,13 +123,13 @@ pub fn Connection::execute_stream(
 pub fn[E, R] Connection::execute_values(
   self : Connection,
   sql : String,
-  params : ConnectionExecuteValuesParams,
+  params : Array[@Schema.Unknown],
 ) -> @Effect.Effect[ConnectionExecuteValuesResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_connection_execute_values(
-      @ffi.js(self),
-      @ffi.js(sql),
-      @ffi.js(params),
+      self,
+      sql,
+      FixedArray::from_array(params.map(fn(x) { @ffi.js(x) })),
     ),
   )
 }
@@ -137,13 +142,13 @@ pub fn[E, R] Connection::execute_values(
 pub fn[E, R] Connection::execute_values_unprepared(
   self : Connection,
   sql : String,
-  params : ConnectionExecuteValuesUnpreparedParams,
+  params : Array[@Schema.Unknown],
 ) -> @Effect.Effect[ConnectionExecuteValuesUnpreparedResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_connection_execute_values_unprepared(
-      @ffi.js(self),
-      @ffi.js(sql),
-      @ffi.js(params),
+      self,
+      sql,
+      FixedArray::from_array(params.map(fn(x) { @ffi.js(x) })),
     ),
   )
 }
@@ -156,14 +161,14 @@ pub fn[E, R] Connection::execute_values_unprepared(
 pub fn[E, R] Connection::execute_unprepared(
   self : Connection,
   sql : String,
-  params : ConnectionExecuteUnpreparedParams,
+  params : Array[@Schema.Unknown],
   transform_rows? : ConnectionExecuteUnpreparedTransformRows,
-) -> @Effect.Effect[ConnectionExecuteUnpreparedResult, E, R] {
+) -> @Effect.Effect[Array[@Schema.Unknown], E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_connection_execute_unprepared(
-      @ffi.js(self),
-      @ffi.js(sql),
-      @ffi.js(params),
+      self,
+      sql,
+      FixedArray::from_array(params.map(fn(x) { @ffi.js(x) })),
       match transform_rows {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()

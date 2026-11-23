@@ -8,5 +8,5 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workers/WorkerError#isWorkerError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workers/WorkerError.ts#L32
 pub fn worker_error_is_worker_error(u : @Schema.Unknown) -> Bool {
-  ffi_worker_error_is_worker_error(@ffi.js(u)).cast()
+  ffi_worker_error_is_worker_error(@ffi.js(u))
 }

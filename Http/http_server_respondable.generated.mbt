@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRespondable#isRespondable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRespondable.ts#L52
 pub fn server_respondable_is_respondable(u : @Schema.Unknown) -> Bool {
-  ffi_server_respondable_is_respondable(@ffi.js(u)).cast()
+  ffi_server_respondable_is_respondable(@ffi.js(u))
 }
 
 ///|
@@ -23,10 +23,10 @@ pub fn server_respondable_is_respondable(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `toResponse(self: Respondable): Effect<HttpServerResponse, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRespondable#toResponse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRespondable.ts#L69
-pub fn[E, R] server_respondable_to_response(
+pub fn[E, R] Respondable::to_response(
   self_ : Respondable,
 ) -> @Effect.Effect[HttpServerResponse, E, R] {
-  @Effect.unsafe_from_js(ffi_server_respondable_to_response(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_respondable_to_response(self_))
 }
 
 ///|
@@ -47,7 +47,7 @@ pub fn[E, R] server_respondable_to_response_or_else(
   or_else : HttpServerResponse,
 ) -> @Effect.Effect[HttpServerResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_server_respondable_to_response_or_else(@ffi.js(u), @ffi.js(or_else)),
+    ffi_server_respondable_to_response_or_else(@ffi.js(u), or_else),
   )
 }
 
@@ -68,9 +68,6 @@ pub fn[E, R] server_respondable_to_response_or_else_defect(
   or_else : HttpServerResponse,
 ) -> @Effect.Effect[HttpServerResponse, E, R] {
   @Effect.unsafe_from_js(
-    ffi_server_respondable_to_response_or_else_defect(
-      @ffi.js(u),
-      @ffi.js(or_else),
-    ),
+    ffi_server_respondable_to_response_or_else_defect(@ffi.js(u), or_else),
   )
 }

@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiMiddleware#isSecurity
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiMiddleware.ts#L50
 pub fn middleware_is_security(u : AnyService) -> Bool {
-  ffi_middleware_is_security(@ffi.js(u)).cast()
+  ffi_middleware_is_security(u)
 }
 
 ///|
@@ -25,7 +25,7 @@ pub fn middleware_is_security(u : AnyService) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiMiddleware#Service
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiMiddleware.ts#L344
 pub fn middleware_service() -> HttpApiMiddlewareServiceOut {
-  ffi_middleware_service().cast()
+  ffi_middleware_service()
 }
 
 ///|
@@ -37,8 +37,6 @@ pub fn middleware_service() -> HttpApiMiddlewareServiceOut {
 /// the supplied `transform` function to convert them into the middleware's declared
 /// error schema.
 ///
-/// **Example** (Mapping schema errors to custom errors)
-///
 /// - **Upstream**: `effect/http-api/HttpApiMiddleware.layerSchemaErrorTransform`
 /// - **TS Signature**: `layerSchemaErrorTransform<Id, E extends ErrorConstraint, Requires>(service: Service<Id, HttpApiMiddleware<never, E, Requires>>, transform: (error: HttpApiSchemaError, context: { readonly endpoint: Top; readonly group: Top; }) => Effect<HttpServerResponse, HttpApiSchemaError | ErrorSchemaFromConstraint<...>["Type"], Requires | Provided>): Layer<Id, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiMiddleware#layerSchemaErrorTransform
@@ -48,10 +46,7 @@ pub fn[E, RIn] middleware_layer_schema_error_transform(
   transform : HttpApiMiddlewareTransform,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
-    ffi_middleware_layer_schema_error_transform(
-      @ffi.js(service),
-      @ffi.js(transform),
-    ),
+    ffi_middleware_layer_schema_error_transform(service, transform),
   )
 }
 
@@ -65,8 +60,6 @@ pub fn[E, RIn] middleware_layer_schema_error_transform(
 /// `HttpApiError.InternalServerErrorProblem` at 500, so the OpenAPI document and
 /// generated clients of an API using it know both responses. Provide it with
 /// {@link layerProblemDetails}.
-///
-/// **Example** (Opting in to problem details)
 ///
 /// - **Upstream**: `effect/http-api/HttpApiMiddleware.ProblemDetails`
 /// - **TS Signature**: `ProblemDetails: typeof ProblemDetails`
@@ -130,14 +123,16 @@ pub fn[E, R : HasProblemDetails] problem_details() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiMiddleware#layerProblemDetails
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiMiddleware.ts#L589
 pub fn[E, RIn] middleware_layer_problem_details(
-  options? : HttpApiMiddlewareOptions,
+  include_details? : Bool,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_middleware_layer_problem_details(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_http_api_middleware_options(
+        match include_details {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -154,11 +149,11 @@ pub fn[E, RIn] middleware_layer_problem_details(
 /// - **TS Signature**: `layerClient<Id extends AnyId, S, R, EX, RX>(tag: Key<Id, S>, service: Effect<HttpApiMiddlewareClient<Error<Id>, Id["~effect/http-api/HttpApiMiddleware"]["clientError"], R>, EX, RX> | HttpApiMiddlewareClient<...>): Layer<ForClient<Id>, EX, R | Exclude<RX, Scope>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiMiddleware#layerClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiMiddleware.ts#L622
-pub fn[E, RIn] middleware_layer_client(
+pub fn[W, E, RIn] middleware_layer_client(
   tag : Key,
-  service : HttpApiEffect,
+  service : @Effect.Effect[HttpApiMiddlewareClient, W, HttpApiMiddlewareService],
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
-    ffi_middleware_layer_client(@ffi.js(tag), @ffi.js(service)),
+    ffi_middleware_layer_client(tag, @ffi.js(service)),
   )
 }

@@ -2,7 +2,7 @@
 
 ///|
 #module("effect/Schedule")
-extern "js" fn ffi_is_schedule(u : @ffi.Js) -> @ffi.Js = "isSchedule"
+extern "js" fn ffi_is_schedule(u : ScheduleU) -> Bool = "isSchedule"
 
 ///|
 #module("effect/Schedule")
@@ -18,11 +18,14 @@ extern "js" fn ffi_to_step_with_sleep(schedule : @ffi.Js) -> @ffi.Js = "toStepWi
 
 ///|
 #module("effect/Schedule")
-extern "js" fn ffi_concat(self_ : @ffi.Js, other : @ffi.Js) -> @ffi.Js = "concat"
+extern "js" fn ffi_schedule_concat(self_ : @ffi.Js, other : @ffi.Js) -> @ffi.Js = "concat"
 
 ///|
 #module("effect/Schedule")
-extern "js" fn ffi_concat_result(self_ : @ffi.Js, other : @ffi.Js) -> @ffi.Js = "concatResult"
+extern "js" fn ffi_schedule_concat_result(
+  self_ : @ffi.Js,
+  other : @ffi.Js,
+) -> @ffi.Js = "concatResult"
 
 ///|
 #module("effect/Schedule")
@@ -38,11 +41,14 @@ extern "js" fn ffi_fibonacci(one : @ffi.Js) -> @ffi.Js = "fibonacci"
 
 ///|
 #module("effect/Schedule")
-extern "js" fn ffi_modify_delay(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "modifyDelay"
+extern "js" fn ffi_schedule_modify_delay(
+  self_ : @ffi.Js,
+  f : ScheduleF,
+) -> @ffi.Js = "modifyDelay"
 
 ///|
 #module("effect/Schedule")
-extern "js" fn ffi_tap(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "tap"
+extern "js" fn ffi_schedule_tap_2(self_ : @ffi.Js, f : ScheduleF) -> @ffi.Js = "tap"
 
 ///|
 #module("effect/Schedule")
@@ -50,4 +56,4 @@ extern "js" fn ffi_windowed(interval : @ffi.Js) -> @ffi.Js = "windowed"
 
 ///|
 #module("effect/Schedule")
-extern "js" fn ffi_set_input_type() -> @ffi.Js = "setInputType"
+extern "js" fn ffi_set_input_type() -> ScheduleSetInputTypeOut = "setInputType"

@@ -43,17 +43,7 @@ pub type FileSystemImpl
 ///|
 /// - **Extension**: Generated opaque handle for `FileSystem`.
 #external
-pub type FileSystemStream
-
-///|
-/// - **Extension**: Generated opaque handle for `FileSystem`.
-#external
 pub type FileSystemUnit
-
-///|
-/// - **Extension**: Generated opaque handle for `FileSystem`.
-#external
-pub type FormatOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `FileSystem`.
@@ -74,8 +64,3 @@ pub type PlatformErrorOptions
 /// - **Extension**: Generated opaque handle for `FileSystem`.
 #external
 pub type PlatformErrorU
-
-///|
-/// - **Extension**: Generated opaque handle for `FileSystem`.
-#external
-pub type WatchOptions

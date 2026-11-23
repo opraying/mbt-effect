@@ -8,14 +8,12 @@
 /// Use when you need to distinguish a `Config` from an unknown value before
 /// calling `.parse` or {@link unwrap}.
 ///
-/// **Example** (Checking Config values)
-///
 /// - **Upstream**: `effect/Config.isConfig`
 /// - **TS Signature**: `isConfig(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Config#isConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Config.ts#L53
 pub fn is_config(u : @Schema.Unknown) -> Bool {
-  ffi_is_config(@ffi.js(u)).cast()
+  ffi_is_config(@ffi.js(u))
 }
 
 ///|
@@ -26,17 +24,17 @@ pub fn is_config(u : @Schema.Unknown) -> Bool {
 /// Use when you need to transform a parsed config value with a function that can
 /// produce a `ConfigError` (e.g. parsing a URL, checking a range).
 ///
-/// **Example** (Wrapping a value in an effectful transformation)
-///
 /// - **Upstream**: `effect/Config.mapEffect`
 /// - **TS Signature**: `mapEffect<A, B>(self: Config<A>, f: (a: A) => Effect<B, ConfigError, never>): Config<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Config#mapEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Config.ts#L501
-pub fn[E, R] map_effect(
+pub fn[A, E, R] ConfigHandle::map_effect(
   self_ : ConfigHandle,
-  f : ConfigF,
+  f : (A) -> @Effect.Effect[@Schema.Unknown, ConfigError, @Effect.NoEnv],
 ) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_map_effect(@ffi.js(self_), @ffi.js(f)))
+  @Effect.unsafe_from_js(
+    ffi_config_handle_map_effect(self_, fn(_fx) { @ffi.js(f(_fx.cast())) }),
+  )
 }
 
 ///|
@@ -57,7 +55,7 @@ pub fn[E, R] map_effect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Config#unwrap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Config.ts#L1034
 pub fn[E, R] unwrap(wrapped : Wrap) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_unwrap(@ffi.js(wrapped)))
+  @Effect.unsafe_from_js(ffi_unwrap(wrapped))
 }
 
 ///|
@@ -78,17 +76,19 @@ pub fn[E, R] unwrap(wrapped : Wrap) -> @Effect.Effect[@Schema.Unknown, E, R] {
 /// - **TS Signature**: `Array<V extends ConstraintCodec<unknown, unknown, never, never>>(value: V, options?: ArrayOptions | undefined): Config<readonly V["Type"][]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Config#Array
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Config.ts#L1582
-pub fn[E, R] array(
-  value : @Schema.Unknown,
-  options? : ArrayOptions,
+pub fn[V, E, R] array(
+  value : V,
+  separator? : String,
 ) -> @Effect.Effect[ConfigArrayResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_array(
       @ffi.js(value),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_config_options(
+        match separator {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -111,19 +111,36 @@ pub fn[E, R] array(
 /// - **TS Signature**: `Record<K extends Key & ConstraintCodec<unknown, unknown, never, never>, V extends ConstraintCodec<unknown, unknown, never, never>>(key: K, value: V, options?: RecordOptions | undefined): Config<Type<K, V>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Config#Record
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Config.ts#L1654
-pub fn[E, R] record(
-  key : @Schema.Unknown,
-  value : @Schema.Unknown,
-  options? : RecordOptions,
+pub fn[K, V, E, R] record(
+  key : K,
+  value : V,
+  separator? : String,
+  key_value_separator? : String,
+  trim? : Bool,
+  keep_empty_values? : Bool,
 ) -> @Effect.Effect[Type, E, R] {
   @Effect.unsafe_from_js(
     ffi_record(
       @ffi.js(key),
       @ffi.js(value),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_config_options_2(
+        match separator {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match key_value_separator {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match trim {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match keep_empty_values {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -162,8 +179,6 @@ pub fn[E, R] byte_size(name? : String) -> @Effect.Effect[ByteSize, E, R] {
 ///
 /// Accepted values: `"All"`, `"Fatal"`, `"Error"`, `"Warn"`, `"Info"`,
 /// `"Debug"`, `"Trace"`, `"None"`.
-///
-/// **Example** (Reading a log level)
 ///
 /// - **Upstream**: `effect/Config.LogLevel`
 /// - **TS Signature**: `LogLevel(name?: string | undefined): Config<LogLevel>`

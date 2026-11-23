@@ -18,12 +18,10 @@
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/MigratorFileSystem.ts#L32
 pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath] migrator_file_system_from_file_system(
   directory : String,
-) -> @Effect.Effect[MigratorFileSystemFromFileSystemResult, E, R] {
+) -> @Effect.Effect[Array[ResolvedMigration], E, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   let _cap_path : (R) -> @Effect.Provided[@Path.Path] = @Path.HasPath::path_cap
   ignore(_cap_path)
-  @Effect.unsafe_from_js(
-    ffi_migrator_file_system_from_file_system(@ffi.js(directory)),
-  )
+  @Effect.unsafe_from_js(ffi_migrator_file_system_from_file_system(directory))
 }

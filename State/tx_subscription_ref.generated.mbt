@@ -8,14 +8,12 @@
 /// Use to create a `TxSubscriptionRef` that publishes every committed update to
 /// subscribers.
 ///
-/// **Example** (Creating a transactional subscription reference)
-///
 /// - **Upstream**: `effect/TxSubscriptionRef.make`
 /// - **TS Signature**: `make<A>(value: A): Effect<TxSubscriptionRef<A>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSubscriptionRef#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSubscriptionRef.ts#L123
-pub fn[E, R] tx_subscription_ref_make(
-  value : TxSubscriptionRefValue,
+pub fn[A, E, R] tx_subscription_ref_make(
+  value : A,
 ) -> @Effect.Effect[TxSubscriptionRef, E, R] {
   @Effect.unsafe_from_js(ffi_tx_subscription_ref_make(@ffi.js(value)))
 }
@@ -28,16 +26,14 @@ pub fn[E, R] tx_subscription_ref_make(
 /// Use to read the current `TxSubscriptionRef` value without subscribing to
 /// future changes.
 ///
-/// **Example** (Reading the current value)
-///
 /// - **Upstream**: `effect/TxSubscriptionRef.get`
 /// - **TS Signature**: `get<A>(self: TxSubscriptionRef<A>): Effect<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSubscriptionRef#get
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSubscriptionRef.ts#L165
-pub fn[E, R] tx_subscription_ref_get(
+pub fn[E, R] TxSubscriptionRef::get(
   self_ : TxSubscriptionRef,
 ) -> @Effect.Effect[TxSubscriptionRefGetResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_subscription_ref_get(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_subscription_ref_get(self_))
 }
 
 ///|
@@ -49,19 +45,15 @@ pub fn[E, R] tx_subscription_ref_get(
 /// Use to compute a separate return value and next `TxSubscriptionRef` state in
 /// one transactional update.
 ///
-/// **Example** (Modifying and returning a value)
-///
 /// - **Upstream**: `effect/TxSubscriptionRef.modify`
 /// - **TS Signature**: `modify<A, B>(self: TxSubscriptionRef<A>, f: (current: A) => [returnValue: B, newValue: A]): Effect<B, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSubscriptionRef#modify
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSubscriptionRef.ts#L201
-pub fn[E, R] tx_subscription_ref_modify(
+pub fn[E, R] TxSubscriptionRef::modify(
   self_ : TxSubscriptionRef,
   f : TxSubscriptionRefF,
 ) -> @Effect.Effect[TxSubscriptionRefModifyResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_tx_subscription_ref_modify(@ffi.js(self_), @ffi.js(f)),
-  )
+  @Effect.unsafe_from_js(ffi_tx_subscription_ref_modify(self_, f))
 }
 
 ///|
@@ -72,19 +64,15 @@ pub fn[E, R] tx_subscription_ref_modify(
 /// Use to replace the current `TxSubscriptionRef` value with a known value and
 /// publish it.
 ///
-/// **Example** (Setting a new value)
-///
 /// - **Upstream**: `effect/TxSubscriptionRef.set`
 /// - **TS Signature**: `set<A>(self: TxSubscriptionRef<A>, value: A): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSubscriptionRef#set
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSubscriptionRef.ts#L319
-pub fn[E, R] tx_subscription_ref_set(
+pub fn[A, E, R] TxSubscriptionRef::set(
   self_ : TxSubscriptionRef,
-  value : TxSubscriptionRefValue,
+  value : A,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_tx_subscription_ref_set(@ffi.js(self_), @ffi.js(value)),
-  )
+  @Effect.unsafe_from_js(ffi_tx_subscription_ref_set(self_, @ffi.js(value)))
 }
 
 ///|
@@ -96,18 +84,16 @@ pub fn[E, R] tx_subscription_ref_set(
 /// Use to derive the next `TxSubscriptionRef` value from the current value and
 /// publish it.
 ///
-/// **Example** (Updating a value)
-///
 /// - **Upstream**: `effect/TxSubscriptionRef.update`
 /// - **TS Signature**: `update<A>(self: TxSubscriptionRef<A>, f: (current: A) => A): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSubscriptionRef#update
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSubscriptionRef.ts#L415
-pub fn[E, R] tx_subscription_ref_update(
+pub fn[A, E, R] TxSubscriptionRef::update(
   self_ : TxSubscriptionRef,
-  f : TxSubscriptionRefF,
+  f : (A) -> A,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_subscription_ref_update(@ffi.js(self_), @ffi.js(f)),
+    ffi_tx_subscription_ref_update(self_, fn(_fx) { @ffi.js(f(_fx.cast())) }),
   )
 }
 
@@ -120,18 +106,16 @@ pub fn[E, R] tx_subscription_ref_update(
 /// Use to replace a `TxSubscriptionRef` value while returning the previous value
 /// and publishing the update to subscribers.
 ///
-/// **Example** (Getting and setting atomically)
-///
 /// - **Upstream**: `effect/TxSubscriptionRef.getAndSet`
 /// - **TS Signature**: `getAndSet<A>(self: TxSubscriptionRef<A>, value: A): Effect<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSubscriptionRef#getAndSet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSubscriptionRef.ts#L514
-pub fn[E, R] tx_subscription_ref_get_and_set(
+pub fn[A, E, R] TxSubscriptionRef::get_and_set(
   self_ : TxSubscriptionRef,
-  value : TxSubscriptionRefValue,
-) -> @Effect.Effect[TxSubscriptionRefGetAndSetResult, E, R] {
+  value : A,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_subscription_ref_get_and_set(@ffi.js(self_), @ffi.js(value)),
+    ffi_tx_subscription_ref_get_and_set(self_, @ffi.js(value)),
   )
 }
 
@@ -144,18 +128,18 @@ pub fn[E, R] tx_subscription_ref_get_and_set(
 /// Use to derive and publish a new `TxSubscriptionRef` value while returning the
 /// previous value.
 ///
-/// **Example** (Getting and updating atomically)
-///
 /// - **Upstream**: `effect/TxSubscriptionRef.getAndUpdate`
 /// - **TS Signature**: `getAndUpdate<A>(self: TxSubscriptionRef<A>, f: (current: A) => A): Effect<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSubscriptionRef#getAndUpdate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSubscriptionRef.ts#L612
-pub fn[E, R] tx_subscription_ref_get_and_update(
+pub fn[A, E, R] TxSubscriptionRef::get_and_update(
   self_ : TxSubscriptionRef,
-  f : TxSubscriptionRefF,
-) -> @Effect.Effect[TxSubscriptionRefGetAndUpdateResult, E, R] {
+  f : (A) -> A,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_subscription_ref_get_and_update(@ffi.js(self_), @ffi.js(f)),
+    ffi_tx_subscription_ref_get_and_update(self_, fn(_fx) {
+      @ffi.js(f(_fx.cast()))
+    }),
   )
 }
 
@@ -168,18 +152,18 @@ pub fn[E, R] tx_subscription_ref_get_and_update(
 /// Use to derive and publish a new `TxSubscriptionRef` value while returning
 /// that new value.
 ///
-/// **Example** (Updating and reading atomically)
-///
 /// - **Upstream**: `effect/TxSubscriptionRef.updateAndGet`
 /// - **TS Signature**: `updateAndGet<A>(self: TxSubscriptionRef<A>, f: (current: A) => A): Effect<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSubscriptionRef#updateAndGet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSubscriptionRef.ts#L710
-pub fn[E, R] tx_subscription_ref_update_and_get(
+pub fn[A, E, R] TxSubscriptionRef::update_and_get(
   self_ : TxSubscriptionRef,
-  f : TxSubscriptionRefF,
-) -> @Effect.Effect[TxSubscriptionRefUpdateAndGetResult, E, R] {
+  f : (A) -> A,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_subscription_ref_update_and_get(@ffi.js(self_), @ffi.js(f)),
+    ffi_tx_subscription_ref_update_and_get(self_, fn(_fx) {
+      @ffi.js(f(_fx.cast()))
+    }),
   )
 }
 
@@ -192,18 +176,16 @@ pub fn[E, R] tx_subscription_ref_update_and_get(
 /// Use to subscribe to `TxSubscriptionRef` committed changes through a scoped
 /// transactional queue.
 ///
-/// **Example** (Subscribing to changes)
-///
 /// - **Upstream**: `effect/TxSubscriptionRef.changes`
 /// - **TS Signature**: `changes<A>(self: TxSubscriptionRef<A>): Effect<TxQueue<A, never>, never, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSubscriptionRef#changes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSubscriptionRef.ts#L822
-pub fn[E, R : @Effect.HasScope] tx_subscription_ref_changes(
+pub fn[E, R : @Effect.HasScope] TxSubscriptionRef::changes(
   self_ : TxSubscriptionRef,
 ) -> @Effect.Effect[TxQueue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_tx_subscription_ref_changes(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_subscription_ref_changes(self_))
 }
 
 ///|
@@ -214,16 +196,14 @@ pub fn[E, R : @Effect.HasScope] tx_subscription_ref_changes(
 ///
 /// Use to consume `TxSubscriptionRef` committed changes as a `Stream`.
 ///
-/// **Example** (Streaming changes)
-///
 /// - **Upstream**: `effect/TxSubscriptionRef.changesStream`
 /// - **TS Signature**: `changesStream<A>(self: TxSubscriptionRef<A>): Stream<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSubscriptionRef#changesStream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSubscriptionRef.ts#L870
-pub fn tx_subscription_ref_changes_stream(
+pub fn TxSubscriptionRef::changes_stream(
   self_ : TxSubscriptionRef,
 ) -> StateStream {
-  ffi_tx_subscription_ref_changes_stream(@ffi.js(self_)).cast()
+  ffi_tx_subscription_ref_changes_stream(self_)
 }
 
 ///|
@@ -233,8 +213,6 @@ pub fn tx_subscription_ref_changes_stream(
 ///
 /// Use to narrow an unknown value before treating it as a `TxSubscriptionRef`.
 ///
-/// **Example** (Checking transactional subscription references)
-///
 /// - **Upstream**: `effect/TxSubscriptionRef.isTxSubscriptionRef`
 /// - **TS Signature**: `isTxSubscriptionRef(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSubscriptionRef#isTxSubscriptionRef
@@ -242,5 +220,5 @@ pub fn tx_subscription_ref_changes_stream(
 pub fn tx_subscription_ref_is_tx_subscription_ref(
   u : TxSubscriptionRefU,
 ) -> Bool {
-  ffi_tx_subscription_ref_is_tx_subscription_ref(@ffi.js(u)).cast()
+  ffi_tx_subscription_ref_is_tx_subscription_ref(u)
 }

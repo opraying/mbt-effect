@@ -19,15 +19,22 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-solid/RegistryContext#RegistryProvider
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/solid/src/RegistryContext.ts#L63
 pub fn[E, R] registry_context_registry_provider(
-  options? : RegistryContextOptions,
+  timeout_resolution? : Int32,
+  default_idle_ttl? : Int32,
 ) -> @Effect.Effect[Element, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_registry_context_registry_provider_run(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_registry_context_options(
+          match timeout_resolution {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match default_idle_ttl {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )

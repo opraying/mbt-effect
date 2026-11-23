@@ -12,14 +12,12 @@
 ///
 /// The function returns a new plain object.
 ///
-/// **Example** (Creating a value node)
-///
 /// - **Upstream**: `effect/ConfigProvider.makeValue`
 /// - **TS Signature**: `makeValue(value: string): Node`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ConfigProvider#makeValue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ConfigProvider.ts#L104
 pub fn provider_make_value(value : String) -> Node {
-  ffi_provider_make_value(@ffi.js(value)).cast()
+  ffi_provider_make_value(value)
 }
 
 ///|
@@ -42,12 +40,12 @@ pub fn provider_make_value(value : String) -> Node {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ConfigProvider.ts#L143
 pub fn provider_make_record(keys : ReadonlySet, value? : String) -> Node {
   ffi_provider_make_record(
-    @ffi.js(keys),
+    keys,
     match value {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -70,12 +68,12 @@ pub fn provider_make_record(keys : ReadonlySet, value? : String) -> Node {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ConfigProvider.ts#L176
 pub fn provider_make_array(length : Int32, value? : String) -> Node {
   ffi_provider_make_array(
-    @ffi.js(length),
+    length,
     match value {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -102,7 +100,7 @@ pub fn provider_make(get? : ConfigProviderGet) -> ConfigProvider {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -123,11 +121,11 @@ pub fn provider_make(get? : ConfigProviderGet) -> ConfigProvider {
 /// - **TS Signature**: `mapInput(self: ConfigProvider, f: (path: Path) => Path): ConfigProvider`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ConfigProvider#mapInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ConfigProvider.ts#L632
-pub fn provider_map_input(
+pub fn ConfigProvider::map_input(
   self_ : ConfigProvider,
   f : ConfigProviderF,
 ) -> ConfigProvider {
-  ffi_provider_map_input(@ffi.js(self_), @ffi.js(f)).cast()
+  ffi_config_provider_map_input(self_, f)
 }
 
 ///|
@@ -149,16 +147,28 @@ pub fn provider_map_input(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ConfigProvider#fromDotEnv
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ConfigProvider.ts#L1499
 pub fn[E, R : @FileSystem.HasFileSystem] provider_from_dot_env(
-  options? : ConfigProviderOptions,
+  path? : String,
+  expand_variables? : Bool,
+  preserve_empty_strings? : Bool,
 ) -> @Effect.Effect[ConfigProvider, E, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   @Effect.unsafe_from_js(
     ffi_provider_from_dot_env(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_config_provider_options(
+        match path {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match expand_variables {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match preserve_empty_strings {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -182,16 +192,23 @@ pub fn[E, R : @FileSystem.HasFileSystem] provider_from_dot_env(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ConfigProvider#fromDir
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ConfigProvider.ts#L1571
 pub fn[E, R : @FileSystem.HasFileSystem] provider_from_dir(
-  options? : ConfigProviderOptions,
+  root_path? : String,
+  preserve_empty_strings? : Bool,
 ) -> @Effect.Effect[ConfigProvider, E, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   @Effect.unsafe_from_js(
     ffi_provider_from_dir(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_config_provider_options_2(
+        match root_path {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match preserve_empty_strings {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

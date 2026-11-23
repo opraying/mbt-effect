@@ -57,27 +57,23 @@ pub fn[E, R : HasCurrentMetadata] current_metadata() -> @Effect.Effect[
 ///|
 /// Type guard that checks if a value is a Schedule.
 ///
-/// **Example** (Checking for schedules)
-///
 /// - **Upstream**: `effect/Schedule.isSchedule`
 /// - **TS Signature**: `isSchedule(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#isSchedule
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L228
 pub fn is_schedule(u : ScheduleU) -> Bool {
-  ffi_is_schedule(@ffi.js(u)).cast()
+  ffi_is_schedule(u)
 }
 
 ///|
 /// Extracts the step function from a Schedule.
 ///
-/// **Example** (Extracting a schedule step function)
-///
 /// - **Upstream**: `effect/Schedule.toStep`
 /// - **TS Signature**: `toStep<Output, Input, Error, Env>(schedule: Schedule<Output, Input, Error, Env>): Effect<(now: number, input: Input) => Pull<[Output, Duration], Error, Output, Env>, never, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#toStep
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L358
-pub fn[E, R] to_step(
-  schedule : ScheduleHandle,
+pub fn[T, U, W, A, E, R] to_step(
+  schedule : Schedule[T, U, W, A],
 ) -> @Effect.Effect[ScheduleToStepResult, E, R] {
   @Effect.unsafe_from_js(ffi_to_step(@ffi.js(schedule)))
 }
@@ -100,8 +96,8 @@ pub fn[E, R] to_step(
 /// - **TS Signature**: `toStepWithMetadata<Output, Input, Error, Env>(schedule: Schedule<Output, Input, Error, Env>): Effect<(input: Input) => Pull<Metadata<Output, Input>, Error, Output, Env>, never, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#toStepWithMetadata
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L392
-pub fn[E, R] to_step_with_metadata(
-  schedule : ScheduleHandle,
+pub fn[T, U, W, A, E, R] to_step_with_metadata(
+  schedule : Schedule[T, U, W, A],
 ) -> @Effect.Effect[ScheduleToStepWithMetadataResult, E, R] {
   @Effect.unsafe_from_js(ffi_to_step_with_metadata(@ffi.js(schedule)))
 }
@@ -109,14 +105,12 @@ pub fn[E, R] to_step_with_metadata(
 ///|
 /// Extracts a step function from a Schedule that automatically handles sleep delays.
 ///
-/// **Example** (Extracting a sleeping step function)
-///
 /// - **Upstream**: `effect/Schedule.toStepWithSleep`
 /// - **TS Signature**: `toStepWithSleep<Output, Input, Error, Env>(schedule: Schedule<Output, Input, Error, Env>): Effect<(input: Input) => Pull<Output, Error, Output, Env>, never, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#toStepWithSleep
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L445
-pub fn[E, R] to_step_with_sleep(
-  schedule : ScheduleHandle,
+pub fn[T, U, W, A, E, R] to_step_with_sleep(
+  schedule : Schedule[T, U, W, A],
 ) -> @Effect.Effect[ScheduleToStepWithSleepResult, E, R] {
   @Effect.unsafe_from_js(ffi_to_step_with_sleep(@ffi.js(schedule)))
 }
@@ -125,14 +119,20 @@ pub fn[E, R] to_step_with_sleep(
 /// Returns a schedule that runs `self` to completion, then runs `other`, and
 /// merges their outputs.
 ///
-/// **Example** (Sequencing quick and slow retries)
-///
 /// - **Upstream**: `effect/Schedule.concat`
 /// - **TS Signature**: `concat<Output, Input, Error, Env, Output2, Input2, Error2, Env2>(self: Schedule<Output, Input, Error, Env>, other: Schedule<Output2, Input2, Error2, Env2>): Schedule<Output | Output2, Input & Input2, Error | Error2, Env | Env2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#concat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L568
-pub fn concat(self_ : ScheduleHandle, other : ScheduleHandle) -> ScheduleHandle {
-  ffi_concat(@ffi.js(self_), @ffi.js(other)).cast()
+pub fn[T, U, W, A, B, C, K] Schedule::concat(
+  self_ : Schedule[T, U, W, A],
+  other : Schedule[Output2, B, C, K],
+) -> Schedule[
+  ScheduleConcatOut,
+  ScheduleConcatOut,
+  ScheduleConcatOut,
+  ScheduleConcatOut,
+] {
+  ffi_schedule_concat(@ffi.js(self_), @ffi.js(other)).cast()
 }
 
 ///|
@@ -145,17 +145,20 @@ pub fn concat(self_ : ScheduleHandle, other : ScheduleHandle) -> ScheduleHandle 
 /// each output: outputs from `self` are emitted as `Failure`, and outputs from
 /// `other` are emitted as `Success`.
 ///
-/// **Example** (Tracking sequential schedule phases)
-///
 /// - **Upstream**: `effect/Schedule.concatResult`
 /// - **TS Signature**: `concatResult<Output, Input, Error, Env, Output2, Input2, Error2, Env2>(self: Schedule<Output, Input, Error, Env>, other: Schedule<Output2, Input2, Error2, Env2>): Schedule<Result<Output2, Output>, Input & Input2, Error | Error2, Env | Env2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#concatResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L639
-pub fn concat_result(
-  self_ : ScheduleHandle,
-  other : ScheduleHandle,
-) -> ScheduleHandle {
-  ffi_concat_result(@ffi.js(self_), @ffi.js(other)).cast()
+pub fn[T, U, W, A, B, C, K] Schedule::concat_result(
+  self_ : Schedule[T, U, W, A],
+  other : Schedule[Output2, B, C, K],
+) -> Schedule[
+  Result[Output2, T],
+  ScheduleConcatResultOut,
+  ScheduleConcatResultOut,
+  ScheduleConcatResultOut,
+] {
+  ffi_schedule_concat_result(@ffi.js(self_), @ffi.js(other)).cast()
 }
 
 ///|
@@ -170,13 +173,18 @@ pub fn concat_result(
 /// The schedule outputs the configured duration for its first recurrence and
 /// then completes.
 ///
-/// **Example** (Recurring once after a duration)
-///
 /// - **Upstream**: `effect/Schedule.duration`
 /// - **TS Signature**: `duration(durationInput: Input): Schedule<Duration, unknown, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#duration
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L926
-pub fn[D : @Effect.ToDuration] duration(duration_input : D) -> ScheduleHandle {
+pub fn[D : @Effect.ToDuration] duration(
+  duration_input : D,
+) -> Schedule[
+  @Effect.Duration,
+  ScheduleDurationOut,
+  @Effect.NoError,
+  @Effect.NoEnv,
+] {
   ffi_duration(@ffi.js(duration_input.to_duration())).cast()
 }
 
@@ -188,13 +196,18 @@ pub fn[D : @Effect.ToDuration] duration(duration_input : D) -> ScheduleHandle {
 ///
 /// Use to bound a repeating or retrying schedule by elapsed time.
 ///
-/// **Example** (Repeating work during a duration)
-///
 /// - **Upstream**: `effect/Schedule.during`
 /// - **TS Signature**: `during(duration: Input): Schedule<Duration, unknown, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#during
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L957
-pub fn[D : @Effect.ToDuration] during(duration : D) -> ScheduleHandle {
+pub fn[D : @Effect.ToDuration] during(
+  duration : D,
+) -> Schedule[
+  @Effect.Duration,
+  ScheduleDuringOut,
+  @Effect.NoError,
+  @Effect.NoEnv,
+] {
   ffi_during(@ffi.js(duration.to_duration())).cast()
 }
 
@@ -203,13 +216,18 @@ pub fn[D : @Effect.ToDuration] during(duration : D) -> ScheduleHandle {
 /// two delays (similar to the Fibonacci sequence). Returns the current
 /// duration between recurrences.
 ///
-/// **Example** (Retrying with Fibonacci backoff)
-///
 /// - **Upstream**: `effect/Schedule.fibonacci`
 /// - **TS Signature**: `fibonacci(one: Input): Schedule<Duration, unknown, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#fibonacci
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L1092
-pub fn[D : @Effect.ToDuration] fibonacci(one : D) -> ScheduleHandle {
+pub fn[D : @Effect.ToDuration] fibonacci(
+  one : D,
+) -> Schedule[
+  @Effect.Duration,
+  ScheduleFibonacciOut,
+  @Effect.NoError,
+  @Effect.NoEnv,
+] {
   ffi_fibonacci(@ffi.js(one.to_duration())).cast()
 }
 
@@ -217,14 +235,15 @@ pub fn[D : @Effect.ToDuration] fibonacci(one : D) -> ScheduleHandle {
 /// Returns a new `Schedule` that modifies the delay of the next recurrence
 /// of the schedule using the specified effectful function.
 ///
-/// **Example** (Modifying delays from schedule metadata)
-///
 /// - **Upstream**: `effect/Schedule.modifyDelay`
 /// - **TS Signature**: `modifyDelay<Output, Input, Error, Env, Error2, Env2>(self: Schedule<Output, Input, Error, Env>, f: (metadata: Metadata<Output, Input>) => Effect<Input, Error2, Env2>): Schedule<Output, Input, Error | Error2, Env | Env2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#modifyDelay
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L1318
-pub fn modify_delay(self_ : ScheduleHandle, f : ScheduleF) -> ScheduleHandle {
-  ffi_modify_delay(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn[T, U, W, A] Schedule::modify_delay(
+  self_ : Schedule[T, U, W, A],
+  f : ScheduleF,
+) -> Schedule[T, U, ScheduleModifyDelayOut, ScheduleModifyDelayOut] {
+  ffi_schedule_modify_delay(@ffi.js(self_), f).cast()
 }
 
 ///|
@@ -237,14 +256,15 @@ pub fn modify_delay(self_ : ScheduleHandle, f : ScheduleF) -> ScheduleHandle {
 /// The callback receives the full schedule metadata, including the input, output,
 /// computed delay duration, current attempt, and elapsed timing information.
 ///
-/// **Example** (Tapping schedule metadata)
-///
 /// - **Upstream**: `effect/Schedule.tap`
 /// - **TS Signature**: `tap<Output, Input, Error, Env, X, Error2, Env2>(self: Schedule<Output, Input, Error, Env>, f: (metadata: Metadata<Output, Input>) => Effect<X, Error2, Env2>): Schedule<Output, Input, Error | Error2, Env | Env2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#tap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L1564
-pub fn tap(self_ : ScheduleHandle, f : ScheduleF) -> ScheduleHandle {
-  ffi_tap(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn[T, U, W, A] Schedule::tap(
+  self_ : Schedule[T, U, W, A],
+  f : ScheduleF,
+) -> Schedule[T, U, ScheduleTapOut, ScheduleTapOut] {
+  ffi_schedule_tap_2(@ffi.js(self_), f).cast()
 }
 
 ///|
@@ -256,13 +276,13 @@ pub fn tap(self_ : ScheduleHandle, f : ScheduleF) -> ScheduleHandle {
 /// For example, `Schedule.windowed("10 seconds")` would produce a schedule as
 /// follows:
 ///
-/// **Example** (Repeating on aligned windows)
-///
 /// - **Upstream**: `effect/Schedule.windowed`
 /// - **TS Signature**: `windowed(interval: Input): Schedule<number, unknown, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#windowed
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L1902
-pub fn[D : @Effect.ToDuration] windowed(interval : D) -> ScheduleHandle {
+pub fn[D : @Effect.ToDuration] windowed(
+  interval : D,
+) -> Schedule[Double, ScheduleWindowedOut, @Effect.NoError, @Effect.NoEnv] {
   ffi_windowed(@ffi.js(interval.to_duration())).cast()
 }
 
@@ -278,12 +298,10 @@ pub fn[D : @Effect.ToDuration] windowed(interval : D) -> ScheduleHandle {
 /// This helper is checked at compile time and does not change the schedule's
 /// runtime behavior.
 ///
-/// **Example** (Setting a schedule input type)
-///
 /// - **Upstream**: `effect/Schedule.setInputType`
 /// - **TS Signature**: `setInputType<T>(): <Output, Error, Env>(self: Schedule<Output, T, Error, Env>) => Schedule<Output, T, Error, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#setInputType
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L2014
 pub fn set_input_type() -> ScheduleSetInputTypeOut {
-  ffi_set_input_type().cast()
+  ffi_set_input_type()
 }

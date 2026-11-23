@@ -9,7 +9,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Reply#isReply
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Reply.ts#L44
 pub fn reply_is_reply(u : @Schema.Unknown) -> Bool {
-  ffi_reply_is_reply(@ffi.js(u)).cast()
+  ffi_reply_is_reply(@ffi.js(u))
 }
 
 ///|
@@ -20,8 +20,8 @@ pub fn reply_is_reply(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `Reply<R extends Any>(rpc: R, codecFor: CodecFor): Codec<Chunk<R> | WithExit<R>, Encoded, ServicesClient<R>, ServicesServer<R>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Reply#Reply
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Reply.ts#L54
-pub fn reply(rpc : @Schema.Unknown, codec_for : CodecFor) -> Codec {
-  ffi_reply(@ffi.js(rpc), @ffi.js(codec_for)).cast()
+pub fn[T] reply(rpc : T, codec_for : CodecFor) -> Codec {
+  ffi_reply(@ffi.js(rpc), codec_for)
 }
 
 ///|
@@ -33,13 +33,11 @@ pub fn reply(rpc : @Schema.Unknown, codec_for : CodecFor) -> Codec {
 /// - **TS Signature**: `serialize<R extends Any>(self: ReplyWithContext<R>, codecFor: CodecFor): Effect<Encoded, MalformedMessage, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Reply#serialize
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Reply.ts#L461
-pub fn[E, R] reply_serialize(
+pub fn[E, R] ReplyWithContext::serialize(
   self_ : ReplyWithContext,
   codec_for : CodecFor,
 ) -> @Effect.Effect[Encoded, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_reply_serialize(@ffi.js(self_), @ffi.js(codec_for)),
-  )
+  @Effect.unsafe_from_js(ffi_reply_with_context_serialize(self_, codec_for))
 }
 
 ///|
@@ -50,12 +48,12 @@ pub fn[E, R] reply_serialize(
 /// - **TS Signature**: `serializeOrDefect<R extends Any>(self: ReplyWithContext<R>, codecFor: CodecFor): Effect<Encoded, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Reply#serializeOrDefect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Reply.ts#L482
-pub fn[E, R] reply_serialize_or_defect(
+pub fn[E, R] ReplyWithContext::serialize_or_defect(
   self_ : ReplyWithContext,
   codec_for : CodecFor,
 ) -> @Effect.Effect[Encoded, E, R] {
   @Effect.unsafe_from_js(
-    ffi_reply_serialize_or_defect(@ffi.js(self_), @ffi.js(codec_for)),
+    ffi_reply_with_context_serialize_or_defect(self_, codec_for),
   )
 }
 
@@ -68,13 +66,13 @@ pub fn[E, R] reply_serialize_or_defect(
 /// - **TS Signature**: `serializeLastReceived<R extends Any>(self: OutgoingRequest<R>, codecFor: CodecFor): Effect<Option<Encoded>, MalformedMessage, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Reply#serializeLastReceived
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Reply.ts#L509
-pub fn[E, R] reply_serialize_last_received(
+pub fn[E, R] OutgoingRequest::serialize_last_received(
   self_ : OutgoingRequest,
   codec_for : CodecFor,
 ) -> @Effect.Effect[Encoded?, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(
-      ffi_reply_serialize_last_received(@ffi.js(self_), @ffi.js(codec_for)),
+      ffi_outgoing_request_serialize_last_received(self_, codec_for),
       fn(_ev) {
         let _ec : Encoded? = {
           let _jo0 = _ev

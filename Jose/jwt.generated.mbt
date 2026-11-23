@@ -8,19 +8,15 @@
 /// - **TS Signature**: `verifyWithKeySet<S extends Constraint>(schema: S, token: string | Redacted<string>, options: VerifyWithKeySetOptions): Effect<Verified<S["Type"], { readonly [x: string]: Json; readonly alg: "ES256" | "ES384" | "ES512" | "EdDSA" | "HS256" | "HS384" | "HS512" | "PS256" | "PS384" | "PS512" | "RS256" | "RS384" | "RS512"; readonly kid?: string | undefined; readonly typ?: string | undefined; readonly cty?: string | undefined; }> & ..., Jw...`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwt#verifyWithKeySet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwt.ts#L361
-pub fn[E, R : @Crypto.HasSignature] jwt_verify_with_key_set(
-  schema : @Schema.Unknown,
+pub fn[S, E, R : @Crypto.HasSignature] jwt_verify_with_key_set(
+  schema : S,
   token : @Providers.Redacted[String],
   options : VerifyWithKeySetOptions,
 ) -> @Effect.Effect[JwtVerifyWithKeySetResult, E, R] {
   let _cap_signature : (R) -> @Effect.Provided[@Crypto.Signature] = @Crypto.HasSignature::signature_cap
   ignore(_cap_signature)
   @Effect.unsafe_from_js(
-    ffi_jwt_verify_with_key_set(
-      @ffi.js(schema),
-      @ffi.js(token),
-      @ffi.js(options),
-    ),
+    ffi_jwt_verify_with_key_set(@ffi.js(schema), @ffi.js(token), options),
   )
 }
 
@@ -33,14 +29,12 @@ pub fn[E, R : @Crypto.HasSignature] jwt_verify_with_key_set(
 /// The encoded claims must be a JSON object whose registered claims match
 /// {@link RegisteredClaims}.
 ///
-/// **Example** (Encrypting and validating application claims)
-///
 /// - **Upstream**: `effect/jose/Jwt.encrypt`
 /// - **TS Signature**: `encrypt<S extends Constraint, H extends object & { readonly [P in keyof H]: Json | undefined; }>(schema: S, claims: S["Type"], key: SecretKey<"dir">, header?: (Header & H) | undefined): Effect<Redacted<string>, JwtError, Aead | SecureRandom | S["EncodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwt#encrypt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwt.ts#L425
-pub fn[E, R : @Crypto.HasAead + @Crypto.HasSecureRandom] jwt_encrypt(
-  schema : @Schema.Unknown,
+pub fn[S, E, R : @Crypto.HasAead + @Crypto.HasSecureRandom] jwt_encrypt(
+  schema : S,
   claims : JwtClaims,
   key : SecretKey,
   header? : JwtHeader,
@@ -52,8 +46,8 @@ pub fn[E, R : @Crypto.HasAead + @Crypto.HasSecureRandom] jwt_encrypt(
   @Effect.unsafe_from_js(
     ffi_jwt_encrypt(
       @ffi.js(schema),
-      @ffi.js(claims),
-      @ffi.js(key),
+      claims,
+      key,
       match header {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -80,11 +74,14 @@ pub fn[E, R : @Crypto.HasAead + @Crypto.HasSecureRandom] jwt_encrypt(
 /// - **TS Signature**: `decrypt<S extends Constraint, E, R>(schema: S, token: string | Redacted<string>, key?: SecretKey<"dir"> | ((header: { readonly [x: string]: Json; readonly alg: "dir"; readonly enc: "A256GCM"; readonly kid?: string | undefined; readonly typ?: string | undefined; readonly cty?: string | undefined; }) => Effect<...>), options?: VerifyOptions | undefined): Effect<Decrypted<S["Type"]>, E | JwtError, R | Aead | S["DecodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/jose/Jwt#decrypt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwt.ts#L458
-pub fn[E, R : @Crypto.HasAead] jwt_decrypt(
-  schema : @Schema.Unknown,
+pub fn[S, E, R : @Crypto.HasAead] jwt_decrypt(
+  schema : S,
   token : @Providers.Redacted[String],
   key? : JwtKey,
-  options? : VerifyOptions,
+  subject? : String,
+  typ? : String,
+  clock_tolerance? : @Effect.Duration,
+  max_token_age? : @Effect.Duration,
 ) -> @Effect.Effect[Decrypted, E, R] {
   let _cap_aead : (R) -> @Effect.Provided[@Crypto.Aead] = @Crypto.HasAead::aead_cap
   ignore(_cap_aead)
@@ -96,10 +93,24 @@ pub fn[E, R : @Crypto.HasAead] jwt_decrypt(
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_jwt_options(
+        match subject {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match typ {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match clock_tolerance {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match max_token_age {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

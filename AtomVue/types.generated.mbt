@@ -34,3 +34,13 @@ pub type AtomVueUseAtomSetOut
 /// - **Extension**: Generated opaque handle for `AtomVue`.
 #external
 pub type AtomVueUseAtomValueOut
+
+///|
+/// - **Extension**: Generated opaque handle for `AtomVue`.
+#external
+pub type ReadonlyRef
+
+///|
+/// - **Extension**: Generated opaque handle for `AtomVue`.
+#external
+pub type Writable

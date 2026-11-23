@@ -57,11 +57,11 @@ pub fn[E, R : HasFlusher] flusher() -> @Effect.Effect[Flusher, E, R] {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/OtlpExporter.ts#L73
 pub fn[E, R : @Effect.HasScope] Flusher::register(
   self : Flusher,
-  run : ObserveEffect,
+  run : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv],
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_svc_flusher_register(@ffi.js(self), @ffi.js(run)))
+  @Effect.unsafe_from_js(ffi_svc_flusher_register(self, @ffi.js(run)))
 }
 
 ///|

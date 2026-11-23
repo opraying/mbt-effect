@@ -3,8 +3,6 @@
 ///|
 /// Creates an empty `TxPriorityQueue` with the given ordering.
 ///
-/// **Example** (Creating an empty priority queue)
-///
 /// - **Upstream**: `effect/TxPriorityQueue.empty`
 /// - **TS Signature**: `empty<A>(order: Order<A>): Effect<TxPriorityQueue<A>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPriorityQueue#empty
@@ -12,83 +10,76 @@
 pub fn[E, R] tx_priority_queue_empty(
   order : Order,
 ) -> @Effect.Effect[TxPriorityQueue, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_priority_queue_empty(@ffi.js(order)))
+  @Effect.unsafe_from_js(ffi_tx_priority_queue_empty(order))
 }
 
 ///|
 /// Creates a `TxPriorityQueue` from an iterable of elements.
 ///
-/// **Example** (Creating a priority queue from an iterable)
-///
 /// - **Upstream**: `effect/TxPriorityQueue.fromIterable`
 /// - **TS Signature**: `fromIterable<A>(order: Order<A>, iterable: Iterable<A>): Effect<TxPriorityQueue<A>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPriorityQueue#fromIterable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPriorityQueue.ts#L168
-pub fn[E, R] tx_priority_queue_from_iterable(
+pub fn[A, E, R] tx_priority_queue_from_iterable(
   order : Order,
-  iterable : Iterable,
+  iterable : Array[A],
 ) -> @Effect.Effect[TxPriorityQueue, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_priority_queue_from_iterable(@ffi.js(order), @ffi.js(iterable)),
+    ffi_tx_priority_queue_from_iterable(
+      order,
+      FixedArray::from_array(iterable.map(fn(x) { @ffi.js(x) })),
+    ),
   )
 }
 
 ///|
 /// Creates a `TxPriorityQueue` from variadic elements.
 ///
-/// **Example** (Creating a priority queue from variadic values)
-///
 /// - **Upstream**: `effect/TxPriorityQueue.make`
 /// - **TS Signature**: `make<A>(order: Order<A>): (...elements: A[]) => Effect<TxPriorityQueue<A>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPriorityQueue#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPriorityQueue.ts#L209
 pub fn tx_priority_queue_make(order : Order) -> TxPriorityQueueMakeOut {
-  ffi_tx_priority_queue_make(@ffi.js(order)).cast()
+  ffi_tx_priority_queue_make(order)
 }
 
 ///|
 /// Returns the number of elements in the queue.
 ///
-/// **Example** (Getting the queue size)
-///
 /// - **Upstream**: `effect/TxPriorityQueue.size`
 /// - **TS Signature**: `size<A>(self: TxPriorityQueue<A>): Effect<number, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPriorityQueue#size
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPriorityQueue.ts#L232
-pub fn[E, R] tx_priority_queue_size(
+pub fn[E, R] TxPriorityQueue::size(
   self_ : TxPriorityQueue,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_priority_queue_size(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_priority_queue_size(self_))
 }
 
 ///|
 /// Returns `true` if the queue is empty.
 ///
-/// **Example** (Checking whether a queue is empty)
-///
 /// - **Upstream**: `effect/TxPriorityQueue.isEmpty`
 /// - **TS Signature**: `isEmpty<A>(self: TxPriorityQueue<A>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPriorityQueue#isEmpty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPriorityQueue.ts#L254
-pub fn[E, R] tx_priority_queue_is_empty(
+pub fn[E, R] TxPriorityQueue::is_empty(
   self_ : TxPriorityQueue,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_priority_queue_is_empty(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_priority_queue_is_empty(self_))
 }
 
 ///|
 /// Returns `true` if the queue has at least one element.
 ///
-/// **Example** (Checking whether a queue has elements)
-///
 /// - **Upstream**: `effect/TxPriorityQueue.isNonEmpty`
 /// - **TS Signature**: `isNonEmpty<A>(self: TxPriorityQueue<A>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPriorityQueue#isNonEmpty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPriorityQueue.ts#L276
-pub fn[E, R] tx_priority_queue_is_non_empty(
+pub fn[E, R] TxPriorityQueue::is_non_empty(
   self_ : TxPriorityQueue,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_priority_queue_is_non_empty(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_priority_queue_is_non_empty(self_))
 }
 
 ///|
@@ -99,16 +90,14 @@ pub fn[E, R] tx_priority_queue_is_non_empty(
 /// Use to inspect the next prioritized value and retry transactionally while
 /// the queue is empty.
 ///
-/// **Example** (Peeking at the next value)
-///
 /// - **Upstream**: `effect/TxPriorityQueue.peek`
 /// - **TS Signature**: `peek<A>(self: TxPriorityQueue<A>): Effect<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPriorityQueue#peek
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPriorityQueue.ts#L303
-pub fn[E, R] tx_priority_queue_peek(
+pub fn[E, R] TxPriorityQueue::peek(
   self_ : TxPriorityQueue,
 ) -> @Effect.Effect[TxPriorityQueuePeekResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_priority_queue_peek(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_priority_queue_peek(self_))
 }
 
 ///|
@@ -119,17 +108,15 @@ pub fn[E, R] tx_priority_queue_peek(
 ///
 /// Use to inspect the next prioritized value without retrying on an empty queue.
 ///
-/// **Example** (Peeking without retrying)
-///
 /// - **Upstream**: `effect/TxPriorityQueue.peekOption`
 /// - **TS Signature**: `peekOption<A>(self: TxPriorityQueue<A>): Effect<Option<A>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPriorityQueue#peekOption
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPriorityQueue.ts#L338
-pub fn[E, R] tx_priority_queue_peek_option(
+pub fn[E, R] TxPriorityQueue::peek_option(
   self_ : TxPriorityQueue,
 ) -> @Effect.Effect[TxPriorityQueuePeekOptionResultValue?, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_tx_priority_queue_peek_option(@ffi.js(self_)), fn(_ev) {
+    @ffi.ffi_map(ffi_tx_priority_queue_peek_option(self_), fn(_ev) {
       let _ec : TxPriorityQueuePeekOptionResultValue? = {
         let _jo0 = _ev
         if @ffi.ffi_option_is_some(_jo0) {
@@ -146,83 +133,74 @@ pub fn[E, R] tx_priority_queue_peek_option(
 ///|
 /// Inserts an element into the queue in sorted position.
 ///
-/// **Example** (Offering a value)
-///
 /// - **Upstream**: `effect/TxPriorityQueue.offer`
 /// - **TS Signature**: `offer<A>(self: TxPriorityQueue<A>, value: A): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPriorityQueue#offer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPriorityQueue.ts#L363
-pub fn[E, R] tx_priority_queue_offer(
+pub fn[A, E, R] TxPriorityQueue::offer(
   self_ : TxPriorityQueue,
-  value : TxPriorityQueueValue,
+  value : A,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_tx_priority_queue_offer(@ffi.js(self_), @ffi.js(value)),
-  )
+  @Effect.unsafe_from_js(ffi_tx_priority_queue_offer(self_, @ffi.js(value)))
 }
 
 ///|
 /// Inserts all elements from an iterable into the queue.
 ///
-/// **Example** (Offering multiple values)
-///
 /// - **Upstream**: `effect/TxPriorityQueue.offerAll`
 /// - **TS Signature**: `offerAll<A>(self: TxPriorityQueue<A>, values: Iterable<A>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPriorityQueue#offerAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPriorityQueue.ts#L437
-pub fn[E, R] tx_priority_queue_offer_all(
+pub fn[A, E, R] TxPriorityQueue::offer_all(
   self_ : TxPriorityQueue,
-  values : Iterable,
+  values : Array[A],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_priority_queue_offer_all(@ffi.js(self_), @ffi.js(values)),
+    ffi_tx_priority_queue_offer_all(
+      self_,
+      FixedArray::from_array(values.map(fn(x) { @ffi.js(x) })),
+    ),
   )
 }
 
 ///|
 /// Takes the smallest element from the queue. Retries if the queue is empty.
 ///
-/// **Example** (Taking the next value)
-///
 /// - **Upstream**: `effect/TxPriorityQueue.take`
 /// - **TS Signature**: `take<A>(self: TxPriorityQueue<A>): Effect<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPriorityQueue#take
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPriorityQueue.ts#L510
-pub fn[E, R] tx_priority_queue_take(
+pub fn[E, R] TxPriorityQueue::take(
   self_ : TxPriorityQueue,
 ) -> @Effect.Effect[TxPriorityQueueTakeResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_priority_queue_take(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_priority_queue_take(self_))
 }
 
 ///|
 /// Takes all elements from the queue, returning them in priority order.
 ///
-/// **Example** (Taking all values in priority order)
-///
 /// - **Upstream**: `effect/TxPriorityQueue.takeAll`
 /// - **TS Signature**: `takeAll<A>(self: TxPriorityQueue<A>): Effect<A[], never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPriorityQueue#takeAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPriorityQueue.ts#L541
-pub fn[E, R] tx_priority_queue_take_all(
+pub fn[E, R] TxPriorityQueue::take_all(
   self_ : TxPriorityQueue,
-) -> @Effect.Effect[TxPriorityQueueTakeAllResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_priority_queue_take_all(@ffi.js(self_)))
+) -> @Effect.Effect[Array[TxPriorityQueueTakeAllResultItem], E, R] {
+  @Effect.unsafe_from_js(ffi_tx_priority_queue_take_all(self_))
 }
 
 ///|
 /// Tries to take the smallest element. Returns `None` if the queue is empty.
 ///
-/// **Example** (Taking without retrying)
-///
 /// - **Upstream**: `effect/TxPriorityQueue.takeOption`
 /// - **TS Signature**: `takeOption<A>(self: TxPriorityQueue<A>): Effect<Option<A>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPriorityQueue#takeOption
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPriorityQueue.ts#L567
-pub fn[E, R] tx_priority_queue_take_option(
+pub fn[E, R] TxPriorityQueue::take_option(
   self_ : TxPriorityQueue,
 ) -> @Effect.Effect[TxPriorityQueueTakeOptionResultValue?, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_tx_priority_queue_take_option(@ffi.js(self_)), fn(_ev) {
+    @ffi.ffi_map(ffi_tx_priority_queue_take_option(self_), fn(_ev) {
       let _ec : TxPriorityQueueTakeOptionResultValue? = {
         let _jo0 = _ev
         if @ffi.ffi_option_is_some(_jo0) {
@@ -239,81 +217,69 @@ pub fn[E, R] tx_priority_queue_take_option(
 ///|
 /// Takes up to `n` elements from the queue in priority order.
 ///
-/// **Example** (Taking up to a limit)
-///
 /// - **Upstream**: `effect/TxPriorityQueue.takeUpTo`
 /// - **TS Signature**: `takeUpTo<A>(self: TxPriorityQueue<A>, n: number): Effect<A[], never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPriorityQueue#takeUpTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPriorityQueue.ts#L596
-pub fn[E, R] tx_priority_queue_take_up_to(
+pub fn[E, R] TxPriorityQueue::take_up_to(
   self_ : TxPriorityQueue,
   n : Int32,
-) -> @Effect.Effect[TxPriorityQueueTakeUpToResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_tx_priority_queue_take_up_to(@ffi.js(self_), @ffi.js(n)),
-  )
+) -> @Effect.Effect[Array[TxPriorityQueueTakeUpToResultItem], E, R] {
+  @Effect.unsafe_from_js(ffi_tx_priority_queue_take_up_to(self_, n))
 }
 
 ///|
 /// Removes elements matching the predicate.
 ///
-/// **Example** (Removing matching values)
-///
 /// - **Upstream**: `effect/TxPriorityQueue.removeIf`
 /// - **TS Signature**: `removeIf<A>(self: TxPriorityQueue<A>, predicate: Predicate<A>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPriorityQueue#removeIf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPriorityQueue.ts#L673
-pub fn[E, R] tx_priority_queue_remove_if(
+pub fn[A, E, R] TxPriorityQueue::remove_if(
   self_ : TxPriorityQueue,
-  predicate : Predicate,
+  predicate : (A) -> Bool,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_priority_queue_remove_if(@ffi.js(self_), @ffi.js(predicate)),
+    ffi_tx_priority_queue_remove_if(self_, fn(_fx) { predicate(_fx.cast()) }),
   )
 }
 
 ///|
 /// Keeps only elements matching the predicate.
 ///
-/// **Example** (Retaining matching values)
-///
 /// - **Upstream**: `effect/TxPriorityQueue.retainIf`
 /// - **TS Signature**: `retainIf<A>(self: TxPriorityQueue<A>, predicate: Predicate<A>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPriorityQueue#retainIf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPriorityQueue.ts#L745
-pub fn[E, R] tx_priority_queue_retain_if(
+pub fn[A, E, R] TxPriorityQueue::retain_if(
   self_ : TxPriorityQueue,
-  predicate : Predicate,
+  predicate : (A) -> Bool,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_priority_queue_retain_if(@ffi.js(self_), @ffi.js(predicate)),
+    ffi_tx_priority_queue_retain_if(self_, fn(_fx) { predicate(_fx.cast()) }),
   )
 }
 
 ///|
 /// Returns all elements in priority order without removing them.
 ///
-/// **Example** (Reading values in priority order)
-///
 /// - **Upstream**: `effect/TxPriorityQueue.toArray`
 /// - **TS Signature**: `toArray<A>(self: TxPriorityQueue<A>): Effect<A[], never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPriorityQueue#toArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPriorityQueue.ts#L816
-pub fn[E, R] tx_priority_queue_to_array(
+pub fn[E, R] TxPriorityQueue::to_array(
   self_ : TxPriorityQueue,
-) -> @Effect.Effect[TxPriorityQueueToArrayResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_priority_queue_to_array(@ffi.js(self_)))
+) -> @Effect.Effect[Array[TxPriorityQueueToArrayResultItem], E, R] {
+  @Effect.unsafe_from_js(ffi_tx_priority_queue_to_array(self_))
 }
 
 ///|
 /// Determines if the provided value is a `TxPriorityQueue`.
-///
-/// **Example** (Checking for a TxPriorityQueue)
 ///
 /// - **Upstream**: `effect/TxPriorityQueue.isTxPriorityQueue`
 /// - **TS Signature**: `isTxPriorityQueue(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPriorityQueue#isTxPriorityQueue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPriorityQueue.ts#L839
 pub fn tx_priority_queue_is_tx_priority_queue(u : TxPriorityQueueU) -> Bool {
-  ffi_tx_priority_queue_is_tx_priority_queue(@ffi.js(u)).cast()
+  ffi_tx_priority_queue_is_tx_priority_queue(u)
 }

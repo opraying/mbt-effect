@@ -19,7 +19,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/SqlRunnerStorage#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/SqlRunnerStorage.ts#L778
 pub fn[E, R : @Effect.HasScope + @Sql.HasSqlClient] sql_runner_storage_make(
-  options? : SqlRunnerStorageOptions,
+  prefix? : String,
 ) -> @Effect.Effect[SqlRunnerStorageMakeResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
@@ -27,10 +27,12 @@ pub fn[E, R : @Effect.HasScope + @Sql.HasSqlClient] sql_runner_storage_make(
   ignore(_cap_sql_client)
   @Effect.unsafe_from_js(
     ffi_sql_runner_storage_make(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_sql_runner_storage_options(
+        match prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -48,14 +50,16 @@ pub fn[E, R : @Effect.HasScope + @Sql.HasSqlClient] sql_runner_storage_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/SqlRunnerStorage#migrations
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/SqlRunnerStorage.ts#L798
 pub fn[E, R] sql_runner_storage_migrations(
-  options? : SqlRunnerStorageOptions,
-) -> @Effect.Effect[SqlRunnerStorageMigrationsResult, E, R] {
+  prefix? : String,
+) -> @Effect.Effect[Array[ResolvedMigration], E, R] {
   @Effect.unsafe_from_js(
     ffi_sql_runner_storage_migrations(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_sql_runner_storage_options_2(
+        match prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -75,16 +79,18 @@ pub fn[E, R] sql_runner_storage_migrations(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/SqlRunnerStorage#layerMigrations
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/SqlRunnerStorage.ts#L925
 pub fn[E, RIn : @Sql.HasSqlClient] sql_runner_storage_layer_migrations(
-  options? : SqlRunnerStorageOptions,
+  prefix? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_sql_client : (RIn) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
   @Effect.unsafe_layer_from_js(
     ffi_sql_runner_storage_layer_migrations(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_sql_runner_storage_options_3(
+        match prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -101,16 +107,18 @@ pub fn[E, RIn : @Sql.HasSqlClient] sql_runner_storage_layer_migrations(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/SqlRunnerStorage#layerStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/SqlRunnerStorage.ts#L940
 pub fn[E, RIn : @Sql.HasSqlClient] sql_runner_storage_layer_storage(
-  options? : SqlRunnerStorageOptions,
+  prefix? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_sql_client : (RIn) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
   @Effect.unsafe_layer_from_js(
     ffi_sql_runner_storage_layer_storage(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_sql_runner_storage_options_4(
+        match prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -130,16 +138,18 @@ pub fn[E, RIn : @Sql.HasSqlClient] sql_runner_storage_layer_storage(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/SqlRunnerStorage#layerWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/SqlRunnerStorage.ts#L959
 pub fn[RIn : @Sql.HasSqlClient] sql_runner_storage_layer_with(
-  options? : SqlRunnerStorageOptions,
+  prefix? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, @Sql.SqlError, RIn] {
   let _cap_sql_client : (RIn) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
   @Effect.unsafe_layer_from_js(
     ffi_sql_runner_storage_layer_with(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_sql_runner_storage_options_5(
+        match prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

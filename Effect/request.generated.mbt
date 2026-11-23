@@ -3,14 +3,12 @@
 ///|
 /// Checks whether a value is a `Request`.
 ///
-/// **Example** (Checking request values)
-///
 /// - **Upstream**: `effect/Request.isRequest`
 /// - **TS Signature**: `isRequest(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#isRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L272
 pub fn request_is_request(u : RequestU) -> Bool {
-  ffi_request_is_request(@ffi.js(u)).cast()
+  ffi_request_is_request(u)
 }
 
 ///|
@@ -22,14 +20,12 @@ pub fn request_is_request(u : RequestU) -> Bool {
 /// Request equality and hashing also use own enumerable string and symbol fields.
 /// Non-enumerable and inherited properties are ignored.
 ///
-/// **Example** (Creating untagged request constructors)
-///
 /// - **Upstream**: `effect/Request.of`
 /// - **TS Signature**: `of<R extends Request<any, any, any>>(): Constructor<R, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#of
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L313
 pub fn request_of() -> Constructor {
-  ffi_request_of().cast()
+  ffi_request_of()
 }
 
 ///|
@@ -42,14 +38,12 @@ pub fn request_of() -> Constructor {
 /// and adds `_tag`. Request equality and hashing use own enumerable string and
 /// symbol fields. Non-enumerable and inherited properties are ignored.
 ///
-/// **Example** (Creating tagged request constructors)
-///
 /// - **Upstream**: `effect/Request.tagged`
 /// - **TS Signature**: `tagged<R extends Request<any, any, any> & { _tag: string; }>(tag: R["_tag"]): Constructor<R, "_tag">`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#tagged
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L364
 pub fn request_tagged(tag : RequestTag) -> Constructor {
-  ffi_request_tagged(@ffi.js(tag)).cast()
+  ffi_request_tagged(tag)
 }
 
 ///|
@@ -63,14 +57,12 @@ pub fn request_tagged(tag : RequestTag) -> Constructor {
 /// and adds `_tag`. Request equality and hashing use own enumerable string and
 /// symbol fields. Non-enumerable and inherited properties are ignored.
 ///
-/// **Example** (Defining tagged request classes)
-///
 /// - **Upstream**: `effect/Request.TaggedClass`
 /// - **TS Signature**: `TaggedClass<Tag extends string>(tag: Tag): new <A extends Record<string, any>, Success, Error = never, Services = never>(args: Equals<Omit<A, "~effect/Request">, {}> extends true ? void : { readonly [P in keyof A as P extends "_tag" | "~effect/Request" ? never : P]: A[P]; }) => Request<...> & ... 1 more ... & ...`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#TaggedClass
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L444
-pub fn request_tagged_class(tag : Tag) -> RequestTaggedClassOut {
-  ffi_request_tagged_class(@ffi.js(tag)).cast()
+pub fn[T] request_tagged_class(tag : T) -> RequestTaggedClassOut {
+  ffi_request_tagged_class(@ffi.js(tag))
 }
 
 ///|
@@ -85,13 +77,13 @@ pub fn request_tagged_class(tag : Tag) -> RequestTaggedClassOut {
 /// - **TS Signature**: `complete<A extends Any>(self: Entry<A>, result: Result<A>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#complete
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L472
-pub fn[E, R] request_complete(
+pub fn[A, E, R] Entry::complete(
   self_ : Entry,
-  result : Result[RequestResultOk, NoError],
+  result : Result[A, NoError],
 ) -> Effect[Unit, E, R] {
   unsafe_from_js(
-    ffi_request_complete(
-      @ffi.js(self_),
+    ffi_entry_complete(
+      self_,
       match result {
         Ok(_rv0) => @ffi.ffi_result_succeed(@ffi.js(_rv0))
         Err(_re0) => @ffi.ffi_result_fail(@ffi.js(_re0))
@@ -117,11 +109,11 @@ pub fn[E, R] request_complete(
 /// - **TS Signature**: `completeEffect<A extends Any, R>(self: Entry<A>, effect: Effect<Success<A>, Error<A>, R>): Effect<void, never, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#completeEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L541
-pub fn[E, R] request_complete_effect(
+pub fn[E, R] Entry::complete_effect(
   self_ : Entry,
-  effect : EffectHandle,
+  effect : Effect[Success, EffectError, R],
 ) -> Effect[Unit, E, R] {
-  unsafe_from_js(ffi_request_complete_effect(@ffi.js(self_), @ffi.js(effect)))
+  unsafe_from_js(ffi_entry_complete_effect(self_, @ffi.js(effect)))
 }
 
 ///|
@@ -136,11 +128,11 @@ pub fn[E, R] request_complete_effect(
 /// - **TS Signature**: `fail<A extends Any>(self: Entry<A>, error: Error<A>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#fail
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L622
-pub fn[E, R] request_fail(
+pub fn[E, R] Entry::fail(
   self_ : Entry,
   error : EffectError,
 ) -> Effect[Unit, E, R] {
-  unsafe_from_js(ffi_request_fail(@ffi.js(self_), @ffi.js(error)))
+  unsafe_from_js(ffi_entry_fail(self_, error))
 }
 
 ///|
@@ -155,11 +147,11 @@ pub fn[E, R] request_fail(
 /// - **TS Signature**: `failCause<A extends Any>(self: Entry<A>, cause: Cause<Error<A>>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#failCause
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L681
-pub fn[E, R] request_fail_cause(
+pub fn[E, R] Entry::fail_cause(
   self_ : Entry,
   cause : EffectCause,
 ) -> Effect[Unit, E, R] {
-  unsafe_from_js(ffi_request_fail_cause(@ffi.js(self_), @ffi.js(cause)))
+  unsafe_from_js(ffi_entry_fail_cause(self_, cause))
 }
 
 ///|
@@ -174,11 +166,11 @@ pub fn[E, R] request_fail_cause(
 /// - **TS Signature**: `succeed<A extends Any>(self: Entry<A>, value: Success<A>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#succeed
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L741
-pub fn[E, R] request_succeed(
+pub fn[E, R] Entry::succeed(
   self_ : Entry,
   value : Success,
 ) -> Effect[Unit, E, R] {
-  unsafe_from_js(ffi_request_succeed(@ffi.js(self_), @ffi.js(value)))
+  unsafe_from_js(ffi_entry_succeed(self_, value))
 }
 
 ///|
@@ -195,5 +187,5 @@ pub fn[E, R] request_succeed(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#makeEntry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L824
 pub fn request_make_entry(options : RequestOptions) -> Entry {
-  ffi_request_make_entry(@ffi.js(options)).cast()
+  ffi_request_make_entry(options)
 }

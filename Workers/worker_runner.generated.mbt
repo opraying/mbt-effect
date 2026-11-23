@@ -55,5 +55,5 @@ pub fn[E, R : HasWorkerRunnerPlatform] worker_runner_platform() -> @Effect.Effec
 pub fn[E, R] WorkerRunnerPlatform::start(
   self : WorkerRunnerPlatform,
 ) -> @Effect.Effect[WorkerRunner, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_worker_runner_platform_start(@ffi.js(self)))
+  @Effect.unsafe_from_js(ffi_svc_worker_runner_platform_start(self))
 }

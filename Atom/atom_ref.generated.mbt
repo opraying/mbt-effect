@@ -12,6 +12,6 @@
 /// - **TS Signature**: `collection<A>(items: Iterable<A>): Collection<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/AtomRef#collection
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/AtomRef.ts#L113
-pub fn ref_collection(items : Iterable) -> Collection {
-  ffi_ref_collection(@ffi.js(items)).cast()
+pub fn[A] ref_collection(items : Array[A]) -> Collection {
+  ffi_ref_collection(FixedArray::from_array(items.map(fn(x) { @ffi.js(x) })))
 }

@@ -3,11 +3,6 @@
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenrouter`.
 #external
-pub type AiOpenrouterEffect
-
-///|
-/// - **Extension**: Generated opaque handle for `AiOpenrouter`.
-#external
 pub type DecisionModel
 
 ///|
@@ -24,21 +19,6 @@ pub type HttpClientResponse
 /// - **Extension**: Generated opaque handle for `AiOpenrouter`.
 #external
 pub type OpenRouterClientError
-
-///|
-/// - **Extension**: Generated opaque handle for `AiOpenrouter`.
-#external
-pub type OpenRouterClientOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `AiOpenrouter`.
-#external
-pub type OpenRouterConfigTransform
-
-///|
-/// - **Extension**: Generated opaque handle for `AiOpenrouter`.
-#external
-pub type OpenRouterDecisionModelConfig
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenrouter`.
@@ -79,11 +59,6 @@ pub type Options
 /// - **Extension**: Generated opaque handle for `AiOpenrouter`.
 #external
 pub type Service
-
-///|
-/// - **Extension**: Generated opaque handle for `AiOpenrouter`.
-#external
-pub type Tag
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenrouter`.

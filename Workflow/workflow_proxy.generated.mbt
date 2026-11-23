@@ -3,37 +3,35 @@
 ///|
 /// Derives an `RpcGroup` from a list of workflows.
 ///
-/// **Example** (Deriving RPC endpoints from workflows)
-///
 /// - **Upstream**: `effect/workflow/WorkflowProxy.toRpcGroup`
 /// - **TS Signature**: `toRpcGroup<Workflows extends readonly [Any, ...Any[]], Prefix extends string>(workflows: Workflows, options?: { readonly prefix?: Prefix | undefined; } | undefined): RpcGroup<ConvertRpcs<Workflows[number], Prefix>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/WorkflowProxy#toRpcGroup
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/WorkflowProxy.ts#L57
 pub fn proxy_to_rpc_group(
   workflows : Workflows,
-  options? : WorkflowProxyOptions,
+  prefix? : @Schema.Unknown,
 ) -> RpcGroup {
   ffi_proxy_to_rpc_group(
-    @ffi.js(workflows),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    workflows,
+    ffi_opts_workflow_proxy_options(
+      match prefix {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
 /// Derives an `HttpApiGroup` from a list of workflows.
 ///
-/// **Example** (Deriving HTTP API endpoints from workflows)
-///
 /// - **Upstream**: `effect/workflow/WorkflowProxy.toHttpApiGroup`
 /// - **TS Signature**: `toHttpApiGroup<Name extends string, Workflows extends readonly [Any, ...Any[]]>(name: Name, workflows: Workflows): HttpApiGroup<Name, ConvertHttpApi<Workflows[number]>, false>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/WorkflowProxy#toHttpApiGroup
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/WorkflowProxy.ts#L146
-pub fn proxy_to_http_api_group(
-  name : Name,
+pub fn[T] proxy_to_http_api_group(
+  name : T,
   workflows : Workflows,
 ) -> HttpApiGroup {
-  ffi_proxy_to_http_api_group(@ffi.js(name), @ffi.js(workflows)).cast()
+  ffi_proxy_to_http_api_group(@ffi.js(name), workflows)
 }

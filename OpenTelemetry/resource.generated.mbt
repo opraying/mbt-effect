@@ -86,16 +86,24 @@ pub fn[E, RIn] resource_layer(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/opentelemetry/src/Resource.ts#L87
 pub fn[E, R] resource_config_to_attributes(
   options? : ResourceOptions,
-) -> @Effect.Effect[ResourceConfigToAttributesOut, E, R] {
+) -> @Effect.Effect[Map[String, String], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_resource_config_to_attributes_run(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+    @ffi.ffi_map(
+      @ffi.ffi_promise(fn() {
+        ffi_resource_config_to_attributes_run(
+          match options {
+            Some(_pv) => @ffi.js(_pv)
+            None => @ffi.ffi_undefined()
+          },
+        )
+      }),
+      fn(_ev) {
+        let _ec : Map[String, String] = @ffi.ffi_record_to_map(_ev, fn(_mv0) {
+          _mv0.cast()
+        })
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 

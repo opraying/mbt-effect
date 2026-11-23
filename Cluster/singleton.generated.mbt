@@ -18,21 +18,23 @@
 /// - **TS Signature**: `make<E, R>(name: string, run: Effect<void, E, R>, options?: { readonly shardGroup?: string | undefined; } | undefined): Layer<never, never, Sharding | Exclude<R, Scope>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Singleton#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Singleton.ts#L48
-pub fn[E, RIn : HasSharding] singleton_make(
+pub fn[T, E, RIn : HasSharding] singleton_make(
   name : String,
-  run : ClusterEffect,
-  options? : SingletonOptions,
+  run : @Effect.Effect[Unit, E, T],
+  shard_group? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_sharding : (RIn) -> @Effect.Provided[Sharding] = HasSharding::sharding_cap
   ignore(_cap_sharding)
   @Effect.unsafe_layer_from_js(
     ffi_singleton_make(
-      @ffi.js(name),
+      name,
       @ffi.js(run),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_singleton_options(
+        match shard_group {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

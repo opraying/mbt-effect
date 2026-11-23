@@ -48,11 +48,6 @@ pub type DescriptionSearchRegexp
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
-pub type DescriptionSplitOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
 pub type DescriptionSplitSeparator
 
 ///|
@@ -74,11 +69,6 @@ pub type EffectIterator
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
 pub type ErrorsEveryPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
-pub type ErrorsFilterOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
@@ -113,27 +103,12 @@ pub type ErrorsFlatMapCallback
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
-pub type ErrorsFlatMapOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
-pub type ErrorsFlatOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
 pub type ErrorsForEachCallbackfn
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
 pub type ErrorsMapCallbackfn
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
-pub type ErrorsMapOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
@@ -148,17 +123,7 @@ pub type ErrorsReduceRightCallbackfn
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
-pub type ErrorsSliceOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
 pub type ErrorsSomePredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
-pub type ErrorsToReversedOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
@@ -168,22 +133,7 @@ pub type ErrorsToSortedCompareFn
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
-pub type ErrorsToSortedOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
-pub type ErrorsWithOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
 pub type ExamplesEveryPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
-pub type ExamplesFilterOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
@@ -218,27 +168,12 @@ pub type ExamplesFlatMapCallback
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
-pub type ExamplesFlatMapOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
-pub type ExamplesFlatOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
 pub type ExamplesForEachCallbackfn
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
 pub type ExamplesMapCallbackfn
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
-pub type ExamplesMapOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
@@ -253,17 +188,7 @@ pub type ExamplesReduceRightCallbackfn
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
-pub type ExamplesSliceOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
 pub type ExamplesSomePredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
-pub type ExamplesToReversedOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
@@ -273,22 +198,27 @@ pub type ExamplesToSortedCompareFn
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
-pub type ExamplesToSortedOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
-pub type ExamplesWithOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
 pub type Exit
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
+pub type FlatArray
+
+///|
+/// - **Extension**: Generated opaque handle for `Rpc`.
+#external
 pub type FromClientEncoded
+
+///|
+/// - **Extension**: Generated opaque handle for `Rpc`.
+#external
+pub type FromServerEncoded
+
+///|
+/// - **Extension**: Generated opaque handle for `Rpc`.
+#external
+pub type HttpServerResponse
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
@@ -323,17 +253,17 @@ pub type OpenRPCTag
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
+pub type OutDefault
+
+///|
+/// - **Extension**: Generated opaque handle for `Rpc`.
+#external
 pub type Parser
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
 pub type ProtocolRunF
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
-pub type ProtocolSendTransferables
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
@@ -378,12 +308,22 @@ pub type RpcCustomOut
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
-pub type RpcEffect
+pub type RpcF
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
-pub type RpcF
+pub type RpcFRet
+
+///|
+/// - **Extension**: Generated opaque handle for `Rpc`.
+#external
+pub type RpcMiddlewareClient
+
+///|
+/// - **Extension**: Generated opaque handle for `Rpc`.
+#external
+pub type RpcMiddlewareService
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
@@ -394,11 +334,6 @@ pub type RpcMiddlewareServiceOut
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
 pub type RpcObject
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
-pub type RpcOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
@@ -419,11 +354,6 @@ pub type RpcSerializationMakeUnsafeOptions
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
 pub type RpcSerializationNdJsonRpcOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
-pub type RpcSerializationOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
@@ -449,6 +379,26 @@ pub type RpcServerMakeProtocolWithHttpEffectResult
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
 pub type RpcServerOptions
+
+///|
+/// - **Extension**: Generated opaque handle for `Rpc`.
+#external
+pub type RpcServerToHttpEffectResult
+
+///|
+/// - **Extension**: Generated opaque handle for `Rpc`.
+#external
+pub type RpcServerToHttpEffectWebsocketResult
+
+///|
+/// - **Extension**: Generated opaque handle for `Rpc`.
+#external
+pub type RpcWorkerBuild
+
+///|
+/// - **Extension**: Generated opaque handle for `Rpc`.
+#external
+pub type RpcWorkerEffect
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
@@ -503,11 +453,6 @@ pub type SummarySearchRegexp
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
-pub type SummarySplitOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
 pub type SummarySplitSeparator
 
 ///|
@@ -524,11 +469,6 @@ pub type SummaryToLocaleUpperCaseLocales
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
 pub type TagsEveryPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
-pub type TagsFilterOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
@@ -563,27 +503,12 @@ pub type TagsFlatMapCallback
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
-pub type TagsFlatMapOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
-pub type TagsFlatOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
 pub type TagsForEachCallbackfn
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
 pub type TagsMapCallbackfn
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
-pub type TagsMapOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
@@ -598,37 +523,12 @@ pub type TagsReduceRightCallbackfn
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
-pub type TagsSliceOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
 pub type TagsSomePredicate
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
-pub type TagsToReversedOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
 pub type TagsToSortedCompareFn
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
-pub type TagsToSortedOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
-pub type TagsWithOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
-pub type This
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
@@ -658,11 +558,6 @@ pub type TracingEnabledSearchRegexp
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
-pub type TracingEnabledSplitOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
 pub type TracingEnabledSplitSeparator
 
 ///|
@@ -674,6 +569,11 @@ pub type TracingEnabledToLocaleLowerCaseLocales
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
 pub type TracingEnabledToLocaleUpperCaseLocales
+
+///|
+/// - **Extension**: Generated opaque handle for `Rpc`.
+#external
+pub type Transferable
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.

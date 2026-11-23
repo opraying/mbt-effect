@@ -2,826 +2,936 @@
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_is_channel(u : @ffi.Js) -> @ffi.Js = "isChannel"
+extern "js" fn ffi_channel_is_channel(u : ChannelU) -> Bool = "isChannel"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_from_transform(transform : @ffi.Js) -> @ffi.Js = "fromTransform"
+extern "js" fn ffi_channel_from_transform(
+  transform : ChannelTransform,
+) -> Channel = "fromTransform"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_transform_pull(
-  self_ : @ffi.Js,
-  f : @ffi.Js,
-) -> @ffi.Js = "transformPull"
+  self_ : Channel,
+  f : ChannelF,
+) -> Channel = "transformPull"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_from_pull(effect : @ffi.Js) -> @ffi.Js = "fromPull"
+extern "js" fn ffi_channel_from_pull(effect : @ffi.Js) -> Channel = "fromPull"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_from_transform_bracket(f : @ffi.Js) -> @ffi.Js = "fromTransformBracket"
+extern "js" fn ffi_channel_from_transform_bracket(f : ChannelF) -> Channel = "fromTransformBracket"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_to_transform(channel : @ffi.Js) -> @ffi.Js = "toTransform"
+extern "js" fn ffi_channel_to_transform(
+  channel : Channel,
+) -> ChannelToTransformOut = "toTransform"
+
+///|
+extern "js" fn ffi_opts_channel_options(buffer_size : @ffi.Js) -> @ffi.Js =
+  #| (bufferSize) => {
+  #|   const _o = {};
+  #|   if (bufferSize !== undefined) _o["bufferSize"] = bufferSize;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_callback(f : @ffi.Js, options : @ffi.Js) -> @ffi.Js = "callback"
+extern "js" fn ffi_channel_callback(
+  f : (@ffi.Js) -> @ffi.Js,
+  options : @ffi.Js,
+) -> Channel = "callback"
+
+///|
+extern "js" fn ffi_opts_channel_options_2(buffer_size : @ffi.Js) -> @ffi.Js =
+  #| (bufferSize) => {
+  #|   const _o = {};
+  #|   if (bufferSize !== undefined) _o["bufferSize"] = bufferSize;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_callback_array(
-  f : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
   options : @ffi.Js,
-) -> @ffi.Js = "callbackArray"
+) -> Channel = "callbackArray"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_suspend(evaluate : @ffi.Js) -> @ffi.Js = "suspend"
+extern "js" fn ffi_channel_suspend(evaluate : LazyArg) -> Channel = "suspend"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_acquire_use_release(
   acquire : @ffi.Js,
-  use_ : @ffi.Js,
-  release : @ffi.Js,
-) -> @ffi.Js = "acquireUseRelease"
+  use_ : ChannelUse,
+  release : ChannelRelease,
+) -> Channel = "acquireUseRelease"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_acquire_release(
   self_ : @ffi.Js,
-  release : @ffi.Js,
-) -> @ffi.Js = "acquireRelease"
+  release : ChannelRelease,
+) -> Channel = "acquireRelease"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_from_iterator(iterator : @ffi.Js) -> @ffi.Js = "fromIterator"
+extern "js" fn ffi_channel_from_iterator(iterator : LazyArg) -> Channel = "fromIterator"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_from_array(array : @ffi.Js) -> @ffi.Js = "fromArray"
+extern "js" fn ffi_channel_from_array(array : FixedArray[@ffi.Js]) -> Channel = "fromArray"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_from_chunk(chunk : @ffi.Js) -> @ffi.Js = "fromChunk"
+extern "js" fn ffi_channel_from_chunk(chunk : Chunk) -> Channel = "fromChunk"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_from_iterator_array(
-  iterator : @ffi.Js,
+  iterator : LazyArg,
   chunk_size : @ffi.Js,
-) -> @ffi.Js = "fromIteratorArray"
+) -> Channel = "fromIteratorArray"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_from_iterable(iterable : @ffi.Js) -> @ffi.Js = "fromIterable"
+extern "js" fn ffi_channel_from_iterable(
+  iterable : FixedArray[@ffi.Js],
+) -> Channel = "fromIterable"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_from_iterable_array(
-  iterable : @ffi.Js,
+  iterable : FixedArray[@ffi.Js],
   chunk_size : @ffi.Js,
-) -> @ffi.Js = "fromIterableArray"
+) -> Channel = "fromIterableArray"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_succeed(value : @ffi.Js) -> @ffi.Js = "succeed"
+extern "js" fn ffi_channel_succeed(value : @ffi.Js) -> Channel = "succeed"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_end(value : @ffi.Js) -> @ffi.Js = "end"
+extern "js" fn ffi_channel_end(value : @ffi.Js) -> Channel = "end"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_end_sync(evaluate : @ffi.Js) -> @ffi.Js = "endSync"
+extern "js" fn ffi_channel_end_sync(evaluate : LazyArg) -> Channel = "endSync"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_sync(evaluate : @ffi.Js) -> @ffi.Js = "sync"
+extern "js" fn ffi_channel_sync(evaluate : LazyArg) -> Channel = "sync"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_fail(error : @ffi.Js) -> @ffi.Js = "fail"
+extern "js" fn ffi_channel_fail(error : @ffi.Js) -> Channel = "fail"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_fail_sync(evaluate : @ffi.Js) -> @ffi.Js = "failSync"
+extern "js" fn ffi_channel_fail_sync(evaluate : LazyArg) -> Channel = "failSync"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_fail_cause(cause : @ffi.Js) -> @ffi.Js = "failCause"
+extern "js" fn ffi_channel_fail_cause(cause : Cause) -> Channel = "failCause"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_fail_cause_sync(evaluate : @ffi.Js) -> @ffi.Js = "failCauseSync"
+extern "js" fn ffi_channel_fail_cause_sync(evaluate : LazyArg) -> Channel = "failCauseSync"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_die(defect : @ffi.Js) -> @ffi.Js = "die"
+extern "js" fn ffi_channel_die(defect : ChannelDefect) -> Channel = "die"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_from_effect(effect : @ffi.Js) -> @ffi.Js = "fromEffect"
+extern "js" fn ffi_channel_from_effect(effect : @ffi.Js) -> Channel = "fromEffect"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_from_effect_done(effect : @ffi.Js) -> @ffi.Js = "fromEffectDone"
+extern "js" fn ffi_channel_from_effect_done(effect : @ffi.Js) -> Channel = "fromEffectDone"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_from_effect_drain(effect : @ffi.Js) -> @ffi.Js = "fromEffectDrain"
+extern "js" fn ffi_channel_from_effect_drain(effect : @ffi.Js) -> Channel = "fromEffectDrain"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_from_effect_take(effect : @ffi.Js) -> @ffi.Js = "fromEffectTake"
+extern "js" fn ffi_channel_from_effect_take(effect : @ffi.Js) -> Channel = "fromEffectTake"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_from_queue(queue : @ffi.Js) -> @ffi.Js = "fromQueue"
+extern "js" fn ffi_channel_from_queue(queue : Dequeue) -> Channel = "fromQueue"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_from_queue_array(queue : @ffi.Js) -> @ffi.Js = "fromQueueArray"
+extern "js" fn ffi_channel_from_queue_array(queue : Dequeue) -> Channel = "fromQueueArray"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_identity() -> @ffi.Js = "identity"
+extern "js" fn ffi_channel_identity() -> Channel = "identity"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_from_subscription(subscription : @ffi.Js) -> @ffi.Js = "fromSubscription"
+extern "js" fn ffi_channel_from_subscription(
+  subscription : Subscription,
+) -> Channel = "fromSubscription"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_from_subscription_array(
-  subscription : @ffi.Js,
-) -> @ffi.Js = "fromSubscriptionArray"
+  subscription : Subscription,
+) -> Channel = "fromSubscriptionArray"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_from_pub_sub(pubsub : @ffi.Js) -> @ffi.Js = "fromPubSub"
+extern "js" fn ffi_channel_from_pub_sub(pubsub : @ffi.Js) -> Channel = "fromPubSub"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_from_pub_sub_array(pubsub : @ffi.Js) -> @ffi.Js = "fromPubSubArray"
+extern "js" fn ffi_channel_from_pub_sub_array(pubsub : @ffi.Js) -> Channel = "fromPubSubArray"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_from_pub_sub_take(pubsub : @ffi.Js) -> @ffi.Js = "fromPubSubTake"
+extern "js" fn ffi_channel_from_pub_sub_take(pubsub : @ffi.Js) -> Channel = "fromPubSubTake"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_from_schedule(schedule : @ffi.Js) -> @ffi.Js = "fromSchedule"
+extern "js" fn ffi_channel_from_schedule(schedule : @ffi.Js) -> Channel = "fromSchedule"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_from_readable_stream(options : @ffi.Js) -> @ffi.Js = "fromReadableStream"
+extern "js" fn ffi_channel_from_readable_stream(options : @ffi.Js) -> Channel = "fromReadableStream"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_from_writable_stream(options : @ffi.Js) -> @ffi.Js = "fromWritableStream"
+extern "js" fn ffi_channel_from_writable_stream(options : @ffi.Js) -> Channel = "fromWritableStream"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_from_transform_stream(options : @ffi.Js) -> @ffi.Js = "fromTransformStream"
+extern "js" fn ffi_channel_from_transform_stream(options : @ffi.Js) -> Channel = "fromTransformStream"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_from_async_iterable(
-  iterable : @ffi.Js,
-  on_error : @ffi.Js,
-) -> @ffi.Js = "fromAsyncIterable"
+  iterable : AsyncIterable,
+  on_error : ChannelOnError,
+) -> Channel = "fromAsyncIterable"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_from_async_iterable_array(
-  iterable : @ffi.Js,
-  on_error : @ffi.Js,
-) -> @ffi.Js = "fromAsyncIterableArray"
+  iterable : AsyncIterable,
+  on_error : ChannelOnError,
+) -> Channel = "fromAsyncIterableArray"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_map(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "map"
+extern "js" fn ffi_channel_map(self_ : Channel, f : ChannelF) -> Channel = "map"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_map_done(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "mapDone"
+extern "js" fn ffi_channel_map_done(self_ : Channel, f : ChannelF) -> Channel = "mapDone"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_map_done_effect(
-  self_ : @ffi.Js,
-  f : @ffi.Js,
-) -> @ffi.Js = "mapDoneEffect"
+  self_ : Channel,
+  f : ChannelF,
+) -> Channel = "mapDoneEffect"
+
+///|
+extern "js" fn ffi_opts_channel_options_3(unordered : @ffi.Js) -> @ffi.Js =
+  #| (unordered) => {
+  #|   const _o = {};
+  #|   if (unordered !== undefined) _o["unordered"] = unordered;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_map_effect(
-  self_ : @ffi.Js,
-  f : @ffi.Js,
+  self_ : Channel,
+  f : ChannelF,
   options : @ffi.Js,
-) -> @ffi.Js = "mapEffect"
+) -> Channel = "mapEffect"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_map_input(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "mapInput"
+extern "js" fn ffi_channel_map_input(self_ : Channel, f : ChannelF) -> Channel = "mapInput"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_map_input_error(
-  self_ : @ffi.Js,
-  f : @ffi.Js,
-) -> @ffi.Js = "mapInputError"
+  self_ : Channel,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> Channel = "mapInputError"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_tap(
-  self_ : @ffi.Js,
-  f : @ffi.Js,
+  self_ : Channel,
+  f : ChannelF,
   options : @ffi.Js,
-) -> @ffi.Js = "tap"
+) -> Channel = "tap"
+
+///|
+extern "js" fn ffi_opts_channel_options_4(buffer_size : @ffi.Js) -> @ffi.Js =
+  #| (bufferSize) => {
+  #|   const _o = {};
+  #|   if (bufferSize !== undefined) _o["bufferSize"] = bufferSize;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_flat_map(
-  self_ : @ffi.Js,
-  f : @ffi.Js,
+  self_ : Channel,
+  f : ChannelF,
   options : @ffi.Js,
-) -> @ffi.Js = "flatMap"
+) -> Channel = "flatMap"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_concat_with(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "concatWith"
+extern "js" fn ffi_channel_concat_with(
+  self_ : Channel,
+  f : ChannelF,
+) -> Channel = "concatWith"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_concat(self_ : @ffi.Js, that : @ffi.Js) -> @ffi.Js = "concat"
+extern "js" fn ffi_channel_concat(self_ : Channel, that : Channel) -> Channel = "concat"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_combine(
-  self_ : @ffi.Js,
-  that : @ffi.Js,
-  s : @ffi.Js,
-  f : @ffi.Js,
-) -> @ffi.Js = "combine"
+  self_ : Channel,
+  that : Channel,
+  s : LazyArg,
+  f : ChannelF,
+) -> Channel = "combine"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_or_else_if_empty(
-  self_ : @ffi.Js,
-  f : @ffi.Js,
-) -> @ffi.Js = "orElseIfEmpty"
+  self_ : Channel,
+  f : ChannelF,
+) -> Channel = "orElseIfEmpty"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_flatten(channels : @ffi.Js) -> @ffi.Js = "flatten"
+extern "js" fn ffi_channel_flatten(channels : Channel) -> Channel = "flatten"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_flatten_array(self_ : @ffi.Js) -> @ffi.Js = "flattenArray"
+extern "js" fn ffi_channel_flatten_array(self_ : Channel) -> Channel = "flattenArray"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_flatten_take(self_ : @ffi.Js) -> @ffi.Js = "flattenTake"
+extern "js" fn ffi_channel_flatten_take(self_ : Channel) -> Channel = "flattenTake"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_drain(self_ : @ffi.Js) -> @ffi.Js = "drain"
+extern "js" fn ffi_channel_drain(self_ : Channel) -> Channel = "drain"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_repeat(
-  self_ : @ffi.Js,
-  schedule : @ffi.Js,
-) -> @ffi.Js = "repeat"
+  self_ : Channel,
+  schedule : ChannelSchedule,
+) -> Channel = "repeat"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_forever(self_ : @ffi.Js) -> @ffi.Js = "forever"
+extern "js" fn ffi_channel_forever(self_ : Channel) -> Channel = "forever"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_schedule(
-  self_ : @ffi.Js,
+  self_ : Channel,
   schedule : @ffi.Js,
-) -> @ffi.Js = "schedule"
+) -> Channel = "schedule"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_filter(
-  self_ : @ffi.Js,
-  refinement : @ffi.Js,
-) -> @ffi.Js = "filter"
+  self_ : Channel,
+  refinement : Refinement,
+) -> Channel = "filter"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_filter_map(
-  self_ : @ffi.Js,
-  filter : @ffi.Js,
-) -> @ffi.Js = "filterMap"
+  self_ : Channel,
+  filter : Filter,
+) -> Channel = "filterMap"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_filter_effect(
-  self_ : @ffi.Js,
-  predicate : @ffi.Js,
-) -> @ffi.Js = "filterEffect"
+  self_ : Channel,
+  predicate : ChannelPredicate,
+) -> Channel = "filterEffect"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_filter_map_effect(
-  self_ : @ffi.Js,
-  filter : @ffi.Js,
-) -> @ffi.Js = "filterMapEffect"
+  self_ : Channel,
+  filter : FilterEffect,
+) -> Channel = "filterMapEffect"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_filter_array(
-  self_ : @ffi.Js,
-  refinement : @ffi.Js,
-) -> @ffi.Js = "filterArray"
+  self_ : Channel,
+  refinement : Refinement,
+) -> Channel = "filterArray"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_filter_map_array(
-  self_ : @ffi.Js,
-  filter : @ffi.Js,
-) -> @ffi.Js = "filterMapArray"
+  self_ : Channel,
+  filter : Filter,
+) -> Channel = "filterMapArray"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_filter_array_effect(
-  self_ : @ffi.Js,
-  predicate : @ffi.Js,
-) -> @ffi.Js = "filterArrayEffect"
+  self_ : Channel,
+  predicate : ChannelPredicate,
+) -> Channel = "filterArrayEffect"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_filter_map_array_effect(
-  self_ : @ffi.Js,
-  filter : @ffi.Js,
-) -> @ffi.Js = "filterMapArrayEffect"
+  self_ : Channel,
+  filter : FilterEffect,
+) -> Channel = "filterMapArrayEffect"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_map_accum(
-  self_ : @ffi.Js,
-  initial : @ffi.Js,
-  f : @ffi.Js,
+  self_ : Channel,
+  initial : LazyArg,
+  f : ChannelF,
   options : @ffi.Js,
-) -> @ffi.Js = "mapAccum"
+) -> Channel = "mapAccum"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_scan(
-  self_ : @ffi.Js,
+  self_ : Channel,
   initial : @ffi.Js,
-  f : @ffi.Js,
-) -> @ffi.Js = "scan"
+  f : ChannelF,
+) -> Channel = "scan"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_scan_effect(
-  self_ : @ffi.Js,
+  self_ : Channel,
   initial : @ffi.Js,
-  f : @ffi.Js,
-) -> @ffi.Js = "scanEffect"
+  f : ChannelF,
+) -> Channel = "scanEffect"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_catch_cause(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "catchCause"
+extern "js" fn ffi_channel_catch_cause(
+  self_ : Channel,
+  f : ChannelF,
+) -> Channel = "catchCause"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_catch_defect(
-  self_ : @ffi.Js,
-  f : @ffi.Js,
-) -> @ffi.Js = "catchDefect"
+  self_ : Channel,
+  f : ChannelF,
+) -> Channel = "catchDefect"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_tap_cause(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "tapCause"
+extern "js" fn ffi_channel_tap_cause(self_ : Channel, f : ChannelF) -> Channel = "tapCause"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_catch_cause_if(
-  self_ : @ffi.Js,
-  predicate : @ffi.Js,
-  f : @ffi.Js,
-) -> @ffi.Js = "catchCauseIf"
+  self_ : Channel,
+  predicate : Predicate,
+  f : ChannelF,
+) -> Channel = "catchCauseIf"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_catch_cause_filter(
-  self_ : @ffi.Js,
-  filter : @ffi.Js,
-  f : @ffi.Js,
-) -> @ffi.Js = "catchCauseFilter"
+  self_ : Channel,
+  filter : Filter,
+  f : ChannelF,
+) -> Channel = "catchCauseFilter"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_tap_error(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "tapError"
+extern "js" fn ffi_channel_tap_error(
+  self_ : Channel,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> Channel = "tapError"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_catch_if(
-  self_ : @ffi.Js,
-  refinement : @ffi.Js,
-  f : @ffi.Js,
+  self_ : Channel,
+  refinement : Refinement,
+  f : ChannelF,
   or_else : @ffi.Js,
-) -> @ffi.Js = "catchIf"
+) -> Channel = "catchIf"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_catch_filter(
-  self_ : @ffi.Js,
-  filter : @ffi.Js,
-  f : @ffi.Js,
+  self_ : Channel,
+  filter : Filter,
+  f : ChannelF,
   or_else : @ffi.Js,
-) -> @ffi.Js = "catchFilter"
+) -> Channel = "catchFilter"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_catch_tag(
-  self_ : @ffi.Js,
+  self_ : Channel,
   k : @ffi.Js,
-  f : @ffi.Js,
+  f : ChannelF,
   or_else : @ffi.Js,
-) -> @ffi.Js = "catchTag"
+) -> Channel = "catchTag"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_catch_reason(
-  self_ : @ffi.Js,
+  self_ : Channel,
   error_tag : @ffi.Js,
   reason_tag : @ffi.Js,
-  f : @ffi.Js,
+  f : ChannelF,
   or_else : @ffi.Js,
-) -> @ffi.Js = "catchReason"
+) -> Channel = "catchReason"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_catch_reasons(
-  self_ : @ffi.Js,
+  self_ : Channel,
   error_tag : @ffi.Js,
   cases : @ffi.Js,
   or_else : @ffi.Js,
-) -> @ffi.Js = "catchReasons"
+) -> Channel = "catchReasons"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_unwrap_reason(
-  self_ : @ffi.Js,
+  self_ : Channel,
   error_tag : @ffi.Js,
-) -> @ffi.Js = "unwrapReason"
+) -> Channel = "unwrapReason"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_map_error(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "mapError"
+extern "js" fn ffi_channel_map_error(self_ : Channel, f : ChannelF) -> Channel = "mapError"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_or_die(self_ : @ffi.Js) -> @ffi.Js = "orDie"
+extern "js" fn ffi_channel_or_die(self_ : Channel) -> Channel = "orDie"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_ignore_(
   self_or_options : @ffi.Js,
   options : @ffi.Js,
-) -> @ffi.Js = "ignore"
+) -> ChannelIgnoreOut = "ignore"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_ignore_cause(
   self_or_options : @ffi.Js,
   options : @ffi.Js,
-) -> @ffi.Js = "ignoreCause"
+) -> ChannelIgnoreCauseOut = "ignoreCause"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_retry(
-  self_ : @ffi.Js,
-  schedule : @ffi.Js,
-) -> @ffi.Js = "retry"
+  self_ : Channel,
+  schedule : ChannelSchedule,
+) -> Channel = "retry"
+
+///|
+extern "js" fn ffi_opts_channel_options_5(buffer_size : @ffi.Js) -> @ffi.Js =
+  #| (bufferSize) => {
+  #|   const _o = {};
+  #|   if (bufferSize !== undefined) _o["bufferSize"] = bufferSize;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_switch_map(
-  self_ : @ffi.Js,
-  f : @ffi.Js,
+  self_ : Channel,
+  f : ChannelF,
   options : @ffi.Js,
-) -> @ffi.Js = "switchMap"
+) -> Channel = "switchMap"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_merge_all(
-  channels : @ffi.Js,
+  channels : Channel,
   options : @ffi.Js,
-) -> @ffi.Js = "mergeAll"
+) -> Channel = "mergeAll"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_merge(
-  left : @ffi.Js,
-  right : @ffi.Js,
+  left : Channel,
+  right : Channel,
   options : @ffi.Js,
-) -> @ffi.Js = "merge"
+) -> Channel = "merge"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_merge_effect(
-  self_ : @ffi.Js,
+  self_ : Channel,
   effect : @ffi.Js,
-) -> @ffi.Js = "mergeEffect"
+) -> Channel = "mergeEffect"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_split_lines() -> @ffi.Js = "splitLines"
+extern "js" fn ffi_channel_split_lines() -> Channel = "splitLines"
+
+///|
+extern "js" fn ffi_opts_channel_options_6(
+  fatal : @ffi.Js,
+  ignore_bom : @ffi.Js,
+) -> @ffi.Js =
+  #| (fatal, ignoreBOM) => {
+  #|   const _o = {};
+  #|   if (fatal !== undefined) _o["fatal"] = fatal;
+  #|   if (ignoreBOM !== undefined) _o["ignoreBOM"] = ignoreBOM;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_decode_text(
   encoding : @ffi.Js,
   options : @ffi.Js,
-) -> @ffi.Js = "decodeText"
+) -> Channel = "decodeText"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_encode_text() -> @ffi.Js = "encodeText"
+extern "js" fn ffi_channel_encode_text() -> Channel = "encodeText"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_pipe_to(self_ : @ffi.Js, that : @ffi.Js) -> @ffi.Js = "pipeTo"
+extern "js" fn ffi_channel_pipe_to(self_ : Channel, that : Channel) -> Channel = "pipeTo"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_pipe_to_or_fail(
-  self_ : @ffi.Js,
-  that : @ffi.Js,
-) -> @ffi.Js = "pipeToOrFail"
+  self_ : Channel,
+  that : Channel,
+) -> Channel = "pipeToOrFail"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_unwrap(channel : @ffi.Js) -> @ffi.Js = "unwrap"
+extern "js" fn ffi_channel_unwrap(channel : @ffi.Js) -> Channel = "unwrap"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_scoped(self_ : @ffi.Js) -> @ffi.Js = "scoped"
+extern "js" fn ffi_channel_scoped(self_ : Channel) -> Channel = "scoped"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_embed_input(
-  self_ : @ffi.Js,
-  input : @ffi.Js,
-) -> @ffi.Js = "embedInput"
+  self_ : Channel,
+  input : ChannelInput,
+) -> Channel = "embedInput"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_buffer(
-  self_ : @ffi.Js,
+  self_ : Channel,
   options : @ffi.Js,
-) -> @ffi.Js = "buffer"
+) -> Channel = "buffer"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_buffer_array(
-  self_ : @ffi.Js,
+  self_ : Channel,
   options : @ffi.Js,
-) -> @ffi.Js = "bufferArray"
+) -> Channel = "bufferArray"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_interrupt_when(
-  self_ : @ffi.Js,
+  self_ : Channel,
   effect : @ffi.Js,
-) -> @ffi.Js = "interruptWhen"
+) -> Channel = "interruptWhen"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_halt_when(
-  self_ : @ffi.Js,
+  self_ : Channel,
   effect : @ffi.Js,
-) -> @ffi.Js = "haltWhen"
+) -> Channel = "haltWhen"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_on_error(
-  self_ : @ffi.Js,
-  finalizer : @ffi.Js,
-) -> @ffi.Js = "onError"
+  self_ : Channel,
+  finalizer : ChannelFinalizer,
+) -> Channel = "onError"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_on_exit(
-  self_ : @ffi.Js,
-  finalizer : @ffi.Js,
-) -> @ffi.Js = "onExit"
+  self_ : Channel,
+  finalizer : ChannelFinalizer,
+) -> Channel = "onExit"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_on_start(
-  self_ : @ffi.Js,
+  self_ : Channel,
   on_start : @ffi.Js,
-) -> @ffi.Js = "onStart"
+) -> Channel = "onStart"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_on_first(
-  self_ : @ffi.Js,
-  on_first : @ffi.Js,
-) -> @ffi.Js = "onFirst"
+  self_ : Channel,
+  on_first : ChannelOnFirst,
+) -> Channel = "onFirst"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_on_end(self_ : @ffi.Js, on_end : @ffi.Js) -> @ffi.Js = "onEnd"
+extern "js" fn ffi_channel_on_end(self_ : Channel, on_end : @ffi.Js) -> Channel = "onEnd"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_ensuring(
-  self_ : @ffi.Js,
+  self_ : Channel,
   finalizer : @ffi.Js,
-) -> @ffi.Js = "ensuring"
+) -> Channel = "ensuring"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_context_with(f : @ffi.Js) -> @ffi.Js = "contextWith"
+extern "js" fn ffi_channel_context_with(f : ChannelF) -> Channel = "contextWith"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_provide_context(
-  self_ : @ffi.Js,
-  context : @ffi.Js,
-) -> @ffi.Js = "provideContext"
+  self_ : Channel,
+  context : Context,
+) -> Channel = "provideContext"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_provide_service(
-  self_ : @ffi.Js,
-  key : @ffi.Js,
-  service : @ffi.Js,
-) -> @ffi.Js = "provideService"
+  self_ : Channel,
+  key : Key,
+  service : NoInfer,
+) -> Channel = "provideService"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_provide_service_effect(
-  self_ : @ffi.Js,
-  key : @ffi.Js,
+  self_ : Channel,
+  key : Key,
   service : @ffi.Js,
-) -> @ffi.Js = "provideServiceEffect"
+) -> Channel = "provideServiceEffect"
+
+///|
+extern "js" fn ffi_opts_channel_options_7(local_ : @ffi.Js) -> @ffi.Js =
+  #| (opt_local) => {
+  #|   const _o = {};
+  #|   if (opt_local !== undefined) _o["local"] = opt_local;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_provide(
-  self_ : @ffi.Js,
-  layer : @ffi.Js,
+  self_ : Channel,
+  layer : Context,
   options : @ffi.Js,
-) -> @ffi.Js = "provide"
+) -> Channel = "provide"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_update_context(
-  self_ : @ffi.Js,
-  f : @ffi.Js,
-) -> @ffi.Js = "updateContext"
+  self_ : Channel,
+  f : ChannelF,
+) -> Channel = "updateContext"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_update_service(
-  self_ : @ffi.Js,
-  service : @ffi.Js,
-  f : @ffi.Js,
-) -> @ffi.Js = "updateService"
+  self_ : Channel,
+  service : Key,
+  f : ChannelF,
+) -> Channel = "updateService"
+
+///|
+extern "js" fn ffi_opts_channel_options_8(
+  root : @ffi.Js,
+  sampled : @ffi.Js,
+) -> @ffi.Js =
+  #| (root, sampled) => {
+  #|   const _o = {};
+  #|   if (root !== undefined) _o["root"] = root;
+  #|   if (sampled !== undefined) _o["sampled"] = sampled;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_with_span(
-  self_ : @ffi.Js,
-  name : @ffi.Js,
+  self_ : Channel,
+  name : String,
   options : @ffi.Js,
-) -> @ffi.Js = "withSpan"
+) -> Channel = "withSpan"
+
+///|
+extern "js" fn ffi_opts_channel_options_9(buffer_size : @ffi.Js) -> @ffi.Js =
+  #| (bufferSize) => {
+  #|   const _o = {};
+  #|   if (bufferSize !== undefined) _o["bufferSize"] = bufferSize;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_bind(
-  self_ : @ffi.Js,
-  name : @ffi.Js,
-  f : @ffi.Js,
+  self_ : Channel,
+  name : ChannelName,
+  f : ChannelF,
   options : @ffi.Js,
-) -> @ffi.Js = "bind"
+) -> Channel = "bind"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_bind_to(self_ : @ffi.Js, name : @ffi.Js) -> @ffi.Js = "bindTo"
+extern "js" fn ffi_channel_bind_to(self_ : Channel, name : @ffi.Js) -> Channel = "bindTo"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_run_count(self_ : @ffi.Js) -> @ffi.Js = "runCount"
+extern "js" fn ffi_channel_run_count(self_ : Channel) -> @ffi.Js = "runCount"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_run_drain(self_ : @ffi.Js) -> @ffi.Js = "runDrain"
+extern "js" fn ffi_channel_run_drain(self_ : Channel) -> @ffi.Js = "runDrain"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_run_for_each(
-  self_ : @ffi.Js,
-  f : @ffi.Js,
+  self_ : Channel,
+  f : ChannelF,
 ) -> @ffi.Js = "runForEach"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_run_for_each_while(
-  self_ : @ffi.Js,
-  f : @ffi.Js,
+  self_ : Channel,
+  f : ChannelF,
 ) -> @ffi.Js = "runForEachWhile"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_mk_uint8_array(self_ : @ffi.Js) -> @ffi.Js = "mkUint8Array"
+extern "js" fn ffi_channel_mk_uint8_array(self_ : Channel) -> @ffi.Js = "mkUint8Array"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_run_collect(self_ : @ffi.Js) -> @ffi.Js = "runCollect"
+extern "js" fn ffi_channel_run_collect(self_ : Channel) -> @ffi.Js = "runCollect"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_run_head(self_ : @ffi.Js) -> @ffi.Js = "runHead"
+extern "js" fn ffi_channel_run_head(self_ : Channel) -> @ffi.Js = "runHead"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_run_last(self_ : @ffi.Js) -> @ffi.Js = "runLast"
+extern "js" fn ffi_channel_run_last(self_ : Channel) -> @ffi.Js = "runLast"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_run_fold(
-  self_ : @ffi.Js,
-  initial : @ffi.Js,
-  f : @ffi.Js,
+  self_ : Channel,
+  initial : LazyArg,
+  f : ChannelF,
 ) -> @ffi.Js = "runFold"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_run_fold_effect(
-  self_ : @ffi.Js,
-  initial : @ffi.Js,
-  f : @ffi.Js,
+  self_ : Channel,
+  initial : LazyArg,
+  f : ChannelF,
 ) -> @ffi.Js = "runFoldEffect"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_to_pull(self_ : @ffi.Js) -> @ffi.Js = "toPull"
+extern "js" fn ffi_channel_to_pull(self_ : Channel) -> @ffi.Js = "toPull"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_to_pull_scoped(
-  self_ : @ffi.Js,
+  self_ : Channel,
   scope : @ffi.Js,
 ) -> @ffi.Js = "toPullScoped"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_run_into_queue(
-  self_ : @ffi.Js,
+  self_ : Channel,
   queue : @ffi.Js,
 ) -> @ffi.Js = "runIntoQueue"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_run_into_queue_array(
-  self_ : @ffi.Js,
+  self_ : Channel,
   queue : @ffi.Js,
 ) -> @ffi.Js = "runIntoQueueArray"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_to_queue(
-  self_ : @ffi.Js,
+  self_ : Channel,
   options : @ffi.Js,
 ) -> @ffi.Js = "toQueue"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_to_queue_array(
-  self_ : @ffi.Js,
+  self_ : Channel,
   options : @ffi.Js,
 ) -> @ffi.Js = "toQueueArray"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_to_pub_sub(
-  self_ : @ffi.Js,
+  self_ : Channel,
   options : @ffi.Js,
 ) -> @ffi.Js = "toPubSub"
 
 ///|
+extern "js" fn ffi_opts_channel_options_10(
+  shutdown_on_end : @ffi.Js,
+) -> @ffi.Js =
+  #| (shutdownOnEnd) => {
+  #|   const _o = {};
+  #|   if (shutdownOnEnd !== undefined) _o["shutdownOnEnd"] = shutdownOnEnd;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_run_into_pub_sub(
-  self_ : @ffi.Js,
+  self_ : Channel,
   pubsub : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "runIntoPubSub"
@@ -829,14 +939,24 @@ extern "js" fn ffi_channel_run_into_pub_sub(
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_to_pub_sub_array(
-  self_ : @ffi.Js,
+  self_ : Channel,
   options : @ffi.Js,
 ) -> @ffi.Js = "toPubSubArray"
 
 ///|
+extern "js" fn ffi_opts_channel_options_11(
+  shutdown_on_end : @ffi.Js,
+) -> @ffi.Js =
+  #| (shutdownOnEnd) => {
+  #|   const _o = {};
+  #|   if (shutdownOnEnd !== undefined) _o["shutdownOnEnd"] = shutdownOnEnd;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_run_into_pub_sub_array(
-  self_ : @ffi.Js,
+  self_ : Channel,
   pubsub : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "runIntoPubSubArray"
@@ -844,68 +964,68 @@ extern "js" fn ffi_channel_run_into_pub_sub_array(
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_to_pub_sub_take(
-  self_ : @ffi.Js,
+  self_ : Channel,
   options : @ffi.Js,
 ) -> @ffi.Js = "toPubSubTake"
 
 ///|
 #module("effect/Channel")
-extern "js" fn ffi_channel_catch_(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "catch"
+extern "js" fn ffi_channel_catch_(self_ : Channel, f : ChannelF) -> Channel = "catch"
 
 ///|
 #module("effect/Channel")
 extern "js" fn ffi_channel_let_(
-  self_ : @ffi.Js,
-  name : @ffi.Js,
-  f : @ffi.Js,
-) -> @ffi.Js = "let"
+  self_ : Channel,
+  name : ChannelName,
+  f : ChannelF,
+) -> Channel = "let"
 
 ///|
 #module("effect/Pull")
-extern "js" fn ffi_pull_catch_done(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "catchDone"
+extern "js" fn ffi_pull_catch_done(self_ : @ffi.Js, f : PullF) -> @ffi.Js = "catchDone"
 
 ///|
 #module("effect/Pull")
-extern "js" fn ffi_pull_is_done_cause(cause : @ffi.Js) -> @ffi.Js = "isDoneCause"
+extern "js" fn ffi_pull_is_done_cause(cause : Cause) -> Bool = "isDoneCause"
 
 ///|
 #module("effect/Pull")
-extern "js" fn ffi_pull_is_done_failure(failure : @ffi.Js) -> @ffi.Js = "isDoneFailure"
+extern "js" fn ffi_pull_is_done_failure(failure : Reason) -> Bool = "isDoneFailure"
 
 ///|
 #module("effect/Pull")
-extern "js" fn ffi_pull_filter_done(input : @ffi.Js) -> @ffi.Js = "filterDone"
+extern "js" fn ffi_pull_filter_done(input : Cause) -> @ffi.Js = "filterDone"
 
 ///|
 #module("effect/Pull")
-extern "js" fn ffi_pull_filter_done_void(input : @ffi.Js) -> @ffi.Js = "filterDoneVoid"
+extern "js" fn ffi_pull_filter_done_void(input : Cause) -> @ffi.Js = "filterDoneVoid"
 
 ///|
 #module("effect/Pull")
-extern "js" fn ffi_pull_filter_no_done(input : @ffi.Js) -> @ffi.Js = "filterNoDone"
+extern "js" fn ffi_pull_filter_no_done(input : Cause) -> @ffi.Js = "filterNoDone"
 
 ///|
 #module("effect/Pull")
-extern "js" fn ffi_pull_filter_done_leftover(cause : @ffi.Js) -> @ffi.Js = "filterDoneLeftover"
+extern "js" fn ffi_pull_filter_done_leftover(cause : Cause) -> @ffi.Js = "filterDoneLeftover"
 
 ///|
 #module("effect/Pull")
-extern "js" fn ffi_pull_done_exit_from_cause(cause : @ffi.Js) -> @ffi.Js = "doneExitFromCause"
+extern "js" fn ffi_pull_done_exit_from_cause(cause : Cause) -> @ffi.Js = "doneExitFromCause"
 
 ///|
 #module("effect/Pull")
 extern "js" fn ffi_pull_match_effect(
-  self_ : @ffi.Js,
-  options : @ffi.Js,
+  self_ : Pull,
+  options : PullOptions,
 ) -> @ffi.Js = "matchEffect"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_is_sink(u : @ffi.Js) -> @ffi.Js = "isSink"
+extern "js" fn ffi_sink_is_sink(u : SinkU) -> Bool = "isSink"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_from_channel(channel : @ffi.Js) -> @ffi.Js = "fromChannel"
+extern "js" fn ffi_sink_from_channel(channel : Channel) -> @ffi.Js = "fromChannel"
 
 ///|
 #module("effect/Sink")
@@ -913,15 +1033,15 @@ extern "js" fn ffi_sink_from_writable_stream(options : @ffi.Js) -> @ffi.Js = "fr
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_from_transform(transform : @ffi.Js) -> @ffi.Js = "fromTransform"
+extern "js" fn ffi_sink_from_transform(transform : SinkTransform) -> @ffi.Js = "fromTransform"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_to_channel(self_ : @ffi.Js) -> @ffi.Js = "toChannel"
+extern "js" fn ffi_sink_to_channel(self_ : @ffi.Js) -> Channel = "toChannel"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_make() -> @ffi.Js = "make"
+extern "js" fn ffi_sink_make() -> Constructor = "make"
 
 ///|
 #module("effect/Sink")
@@ -941,27 +1061,27 @@ extern "js" fn ffi_sink_from_pub_sub(pubsub : @ffi.Js) -> @ffi.Js = "fromPubSub"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_sync(a : @ffi.Js) -> @ffi.Js = "sync"
+extern "js" fn ffi_sink_sync(a : LazyArg) -> @ffi.Js = "sync"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_suspend(evaluate : @ffi.Js) -> @ffi.Js = "suspend"
+extern "js" fn ffi_sink_suspend(evaluate : () -> @ffi.Js) -> @ffi.Js = "suspend"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_fail_sync(evaluate : @ffi.Js) -> @ffi.Js = "failSync"
+extern "js" fn ffi_sink_fail_sync(evaluate : () -> @ffi.Js) -> @ffi.Js = "failSync"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_fail_cause(cause : @ffi.Js) -> @ffi.Js = "failCause"
+extern "js" fn ffi_sink_fail_cause(cause : Cause) -> @ffi.Js = "failCause"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_fail_cause_sync(evaluate : @ffi.Js) -> @ffi.Js = "failCauseSync"
+extern "js" fn ffi_sink_fail_cause_sync(evaluate : LazyArg) -> @ffi.Js = "failCauseSync"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_die(defect : @ffi.Js) -> @ffi.Js = "die"
+extern "js" fn ffi_sink_die(defect : SinkDefect) -> @ffi.Js = "die"
 
 ///|
 #module("effect/Sink")
@@ -970,17 +1090,17 @@ extern "js" fn ffi_sink_ignore_leftover(self_ : @ffi.Js) -> @ffi.Js = "ignoreLef
 ///|
 #module("effect/Sink")
 extern "js" fn ffi_sink_fold_array(
-  s : @ffi.Js,
-  cont_fn : @ffi.Js,
-  f : @ffi.Js,
+  s : LazyArg,
+  cont_fn : (@ffi.Js) -> Bool,
+  f : SinkF,
 ) -> @ffi.Js = "foldArray"
 
 ///|
 #module("effect/Sink")
 extern "js" fn ffi_sink_fold_until(
-  s : @ffi.Js,
-  max : @ffi.Js,
-  f : @ffi.Js,
+  s : LazyArg,
+  max : Int32,
+  f : SinkF,
 ) -> @ffi.Js = "foldUntil"
 
 ///|
@@ -989,135 +1109,151 @@ extern "js" fn ffi_sink_as_(self_ : @ffi.Js, a2 : @ffi.Js) -> @ffi.Js = "as"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_map_input(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "mapInput"
+extern "js" fn ffi_sink_map_input(
+  self_ : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "mapInput"
 
 ///|
 #module("effect/Sink")
 extern "js" fn ffi_sink_map_input_effect(
   self_ : @ffi.Js,
-  f : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "mapInputEffect"
 
 ///|
 #module("effect/Sink")
 extern "js" fn ffi_sink_map_input_array(
   self_ : @ffi.Js,
-  f : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "mapInputArray"
 
 ///|
 #module("effect/Sink")
 extern "js" fn ffi_sink_map_input_array_effect(
   self_ : @ffi.Js,
-  f : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "mapInputArrayEffect"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_map_end(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "mapEnd"
+extern "js" fn ffi_sink_map_end(self_ : @ffi.Js, f : SinkF) -> @ffi.Js = "mapEnd"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_map_effect_end(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "mapEffectEnd"
+extern "js" fn ffi_sink_map_effect_end(self_ : @ffi.Js, f : SinkF) -> @ffi.Js = "mapEffectEnd"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_map_effect(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "mapEffect"
+extern "js" fn ffi_sink_map_effect(
+  self_ : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "mapEffect"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_map_leftover(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "mapLeftover"
+extern "js" fn ffi_sink_map_leftover(self_ : @ffi.Js, f : SinkF) -> @ffi.Js = "mapLeftover"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_flat_map(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "flatMap"
+extern "js" fn ffi_sink_flat_map(
+  self_ : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "flatMap"
 
 ///|
 #module("effect/Sink")
 extern "js" fn ffi_sink_reduce_while(
-  initial : @ffi.Js,
-  predicate : @ffi.Js,
-  f : @ffi.Js,
+  initial : LazyArg,
+  predicate : (@ffi.Js) -> Bool,
+  f : SinkF,
 ) -> @ffi.Js = "reduceWhile"
 
 ///|
 #module("effect/Sink")
 extern "js" fn ffi_sink_reduce_while_effect_2(
-  initial : @ffi.Js,
-  predicate : @ffi.Js,
-  f : @ffi.Js,
+  initial : LazyArg,
+  predicate : (@ffi.Js) -> Bool,
+  f : SinkF,
 ) -> @ffi.Js = "reduceWhileEffect"
 
 ///|
 #module("effect/Sink")
 extern "js" fn ffi_sink_reduce_while_array(
-  initial : @ffi.Js,
-  cont_fn : @ffi.Js,
-  f : @ffi.Js,
+  initial : LazyArg,
+  cont_fn : (@ffi.Js) -> Bool,
+  f : SinkF,
 ) -> @ffi.Js = "reduceWhileArray"
 
 ///|
 #module("effect/Sink")
 extern "js" fn ffi_sink_reduce_while_array_effect(
-  initial : @ffi.Js,
-  predicate : @ffi.Js,
-  f : @ffi.Js,
+  initial : LazyArg,
+  predicate : (@ffi.Js) -> Bool,
+  f : SinkF,
 ) -> @ffi.Js = "reduceWhileArrayEffect"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_reduce_2(initial : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "reduce"
+extern "js" fn ffi_sink_reduce_2(initial : LazyArg, f : SinkF) -> @ffi.Js = "reduce"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_reduce_array(initial : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "reduceArray"
+extern "js" fn ffi_sink_reduce_array(initial : LazyArg, f : SinkF) -> @ffi.Js = "reduceArray"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_reduce_effect(
-  initial : @ffi.Js,
-  f : @ffi.Js,
-) -> @ffi.Js = "reduceEffect"
+extern "js" fn ffi_sink_reduce_effect(initial : LazyArg, f : SinkF) -> @ffi.Js = "reduceEffect"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_find_effect(predicate : @ffi.Js) -> @ffi.Js = "findEffect"
+extern "js" fn ffi_sink_find_effect(
+  predicate : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "findEffect"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_take_while(refinement : @ffi.Js) -> @ffi.Js = "takeWhile"
+extern "js" fn ffi_sink_take_while(refinement : Refinement) -> @ffi.Js = "takeWhile"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_take_while_filter(filter : @ffi.Js) -> @ffi.Js = "takeWhileFilter"
+extern "js" fn ffi_sink_take_while_filter(filter : Filter) -> @ffi.Js = "takeWhileFilter"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_take_while_effect(predicate : @ffi.Js) -> @ffi.Js = "takeWhileEffect"
+extern "js" fn ffi_sink_take_while_effect(
+  predicate : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "takeWhileEffect"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_take_while_filter_effect(filter : @ffi.Js) -> @ffi.Js = "takeWhileFilterEffect"
+extern "js" fn ffi_sink_take_while_filter_effect(
+  filter : FilterEffect,
+) -> @ffi.Js = "takeWhileFilterEffect"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_take_until(predicate : @ffi.Js) -> @ffi.Js = "takeUntil"
+extern "js" fn ffi_sink_take_until(predicate : (@ffi.Js) -> Bool) -> @ffi.Js = "takeUntil"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_take_until_effect(predicate : @ffi.Js) -> @ffi.Js = "takeUntilEffect"
+extern "js" fn ffi_sink_take_until_effect(
+  predicate : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "takeUntilEffect"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_for_each_array(f : @ffi.Js) -> @ffi.Js = "forEachArray"
+extern "js" fn ffi_sink_for_each_array(f : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "forEachArray"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_for_each_while(f : @ffi.Js) -> @ffi.Js = "forEachWhile"
+extern "js" fn ffi_sink_for_each_while(f : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "forEachWhile"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_for_each_while_array(f : @ffi.Js) -> @ffi.Js = "forEachWhileArray"
+extern "js" fn ffi_sink_for_each_while_array(
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "forEachWhileArray"
 
 ///|
 #module("effect/Sink")
@@ -1128,7 +1264,7 @@ extern "js" fn ffi_sink_unwrap(effect : @ffi.Js) -> @ffi.Js = "unwrap"
 extern "js" fn ffi_sink_summarized(
   self_ : @ffi.Js,
   summary : @ffi.Js,
-  f : @ffi.Js,
+  f : SinkF,
 ) -> @ffi.Js = "summarized"
 
 ///|
@@ -1139,28 +1275,31 @@ extern "js" fn ffi_sink_with_duration(self_ : @ffi.Js) -> @ffi.Js = "withDuratio
 #module("effect/Sink")
 extern "js" fn ffi_sink_provide_context(
   self_ : @ffi.Js,
-  context : @ffi.Js,
+  context : Context,
 ) -> @ffi.Js = "provideContext"
 
 ///|
 #module("effect/Sink")
 extern "js" fn ffi_sink_provide_service(
   self_ : @ffi.Js,
-  key : @ffi.Js,
-  value : @ffi.Js,
+  key : Key,
+  value : NoInfer,
 ) -> @ffi.Js = "provideService"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_or_else(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "orElse"
+extern "js" fn ffi_sink_or_else(
+  self_ : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "orElse"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_catch_cause(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "catchCause"
+extern "js" fn ffi_sink_catch_cause(self_ : @ffi.Js, f : SinkF) -> @ffi.Js = "catchCause"
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_on_exit(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "onExit"
+extern "js" fn ffi_sink_on_exit(self_ : @ffi.Js, f : SinkF) -> @ffi.Js = "onExit"
 
 ///|
 #module("effect/Sink")
@@ -1168,23 +1307,26 @@ extern "js" fn ffi_sink_ensuring(self_ : @ffi.Js, effect : @ffi.Js) -> @ffi.Js =
 
 ///|
 #module("effect/Sink")
-extern "js" fn ffi_sink_catch_(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "catch"
+extern "js" fn ffi_sink_catch_(
+  self_ : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "catch"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_is_stream(u : @ffi.Js) -> @ffi.Js = "isStream"
+extern "js" fn ffi_is_stream(u : StreamU) -> Bool = "isStream"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_from_channel(channel : @ffi.Js) -> @ffi.Js = "fromChannel"
+extern "js" fn ffi_from_channel(channel : Channel) -> @ffi.Js = "fromChannel"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_service(service : @ffi.Js) -> @ffi.Js = "service"
+extern "js" fn ffi_service(service : Key) -> @ffi.Js = "service"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_service_option(service : @ffi.Js) -> @ffi.Js = "serviceOption"
+extern "js" fn ffi_service_option(service : Key) -> @ffi.Js = "serviceOption"
 
 ///|
 #module("effect/Stream")
@@ -1203,54 +1345,76 @@ extern "js" fn ffi_from_pull(pull : @ffi.Js) -> @ffi.Js = "fromPull"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_transform_pull(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "transformPull"
+extern "js" fn ffi_stream_transform_pull(
+  self_ : @ffi.Js,
+  f : StreamF,
+) -> @ffi.Js = "transformPull"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_transform_pull_bracket(
+extern "js" fn ffi_stream_transform_pull_bracket(
   self_ : @ffi.Js,
-  f : @ffi.Js,
+  f : StreamF,
 ) -> @ffi.Js = "transformPullBracket"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_to_channel(stream : @ffi.Js) -> @ffi.Js = "toChannel"
+extern "js" fn ffi_to_channel(stream : @ffi.Js) -> Channel = "toChannel"
+
+///|
+extern "js" fn ffi_opts_stream_options(buffer_size : @ffi.Js) -> @ffi.Js =
+  #| (bufferSize) => {
+  #|   const _o = {};
+  #|   if (bufferSize !== undefined) _o["bufferSize"] = bufferSize;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_callback(f : @ffi.Js, options : @ffi.Js) -> @ffi.Js = "callback"
+extern "js" fn ffi_callback(
+  f : (@ffi.Js) -> @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js = "callback"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_suspend(stream : @ffi.Js) -> @ffi.Js = "suspend"
+extern "js" fn ffi_suspend(stream : () -> @ffi.Js) -> @ffi.Js = "suspend"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_fail_sync(evaluate : @ffi.Js) -> @ffi.Js = "failSync"
+extern "js" fn ffi_fail_sync(evaluate : () -> @ffi.Js) -> @ffi.Js = "failSync"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_fail_cause(cause : @ffi.Js) -> @ffi.Js = "failCause"
+extern "js" fn ffi_fail_cause(cause : Cause) -> @ffi.Js = "failCause"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_die(defect : @ffi.Js) -> @ffi.Js = "die"
+extern "js" fn ffi_die(defect : StreamDefect) -> @ffi.Js = "die"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_fail_cause_sync(evaluate : @ffi.Js) -> @ffi.Js = "failCauseSync"
+extern "js" fn ffi_fail_cause_sync(evaluate : LazyArg) -> @ffi.Js = "failCauseSync"
 
 ///|
 #module("effect/Stream")
 extern "js" fn ffi_from_iterator_succeed(
-  iterator : @ffi.Js,
+  iterator : IterableIterator,
   max_chunk_size : @ffi.Js,
 ) -> @ffi.Js = "fromIteratorSucceed"
 
 ///|
+extern "js" fn ffi_opts_stream_options_2(chunk_size : @ffi.Js) -> @ffi.Js =
+  #| (chunkSize) => {
+  #|   const _o = {};
+  #|   if (chunkSize !== undefined) _o["chunkSize"] = chunkSize;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/Stream")
 extern "js" fn ffi_from_iterable(
-  iterable : @ffi.Js,
+  iterable : FixedArray[@ffi.Js],
   options : @ffi.Js,
 ) -> @ffi.Js = "fromIterable"
 
@@ -1268,7 +1432,7 @@ extern "js" fn ffi_from_array_effect(effect : @ffi.Js) -> @ffi.Js = "fromArrayEf
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_from_queue(queue : @ffi.Js) -> @ffi.Js = "fromQueue"
+extern "js" fn ffi_from_queue(queue : Dequeue) -> @ffi.Js = "fromQueue"
 
 ///|
 #module("effect/Stream")
@@ -1281,8 +1445,8 @@ extern "js" fn ffi_from_readable_stream(options : @ffi.Js) -> @ffi.Js = "fromRea
 ///|
 #module("effect/Stream")
 extern "js" fn ffi_from_async_iterable(
-  iterable : @ffi.Js,
-  on_error : @ffi.Js,
+  iterable : AsyncIterable,
+  on_error : StreamOnError,
 ) -> @ffi.Js = "fromAsyncIterable"
 
 ///|
@@ -1291,19 +1455,19 @@ extern "js" fn ffi_from_schedule(schedule : @ffi.Js) -> @ffi.Js = "fromSchedule"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_from_subscription(pubsub : @ffi.Js) -> @ffi.Js = "fromSubscription"
+extern "js" fn ffi_from_subscription(pubsub : Subscription) -> @ffi.Js = "fromSubscription"
 
 ///|
 #module("effect/Stream")
 extern "js" fn ffi_from_event_listener(
-  target : @ffi.Js,
-  type_ : @ffi.Js,
+  target : EventListener,
+  type_ : String,
   options : @ffi.Js,
 ) -> @ffi.Js = "fromEventListener"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_paginate(s : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "paginate"
+extern "js" fn ffi_paginate(s : @ffi.Js, f : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "paginate"
 
 ///|
 #module("effect/Stream")
@@ -1311,115 +1475,166 @@ extern "js" fn ffi_unwrap(effect : @ffi.Js) -> @ffi.Js = "unwrap"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_scoped(self_ : @ffi.Js) -> @ffi.Js = "scoped"
+extern "js" fn ffi_stream_scoped(self_ : @ffi.Js) -> @ffi.Js = "scoped"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_as_(self_ : @ffi.Js, value : @ffi.Js) -> @ffi.Js = "as"
+extern "js" fn ffi_stream_as_(self_ : @ffi.Js, value : @ffi.Js) -> @ffi.Js = "as"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_map_both(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js = "mapBoth"
+extern "js" fn ffi_stream_map_both(
+  self_ : @ffi.Js,
+  options : StreamOptions,
+) -> @ffi.Js = "mapBoth"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_map_array(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "mapArray"
+extern "js" fn ffi_stream_map_array(self_ : @ffi.Js, f : StreamF) -> @ffi.Js = "mapArray"
+
+///|
+extern "js" fn ffi_opts_stream_options_3(unordered : @ffi.Js) -> @ffi.Js =
+  #| (unordered) => {
+  #|   const _o = {};
+  #|   if (unordered !== undefined) _o["unordered"] = unordered;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Stream")
 extern "js" fn ffi_flatten_effect(
   self_or_options : @ffi.Js,
   options : @ffi.Js,
-) -> @ffi.Js = "flattenEffect"
+) -> StreamFlattenEffectOut = "flattenEffect"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_map_array_effect(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "mapArrayEffect"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_result(self_ : @ffi.Js) -> @ffi.Js = "result"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_tap_both(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js = "tapBoth"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_tap_sink(self_ : @ffi.Js, sink : @ffi.Js) -> @ffi.Js = "tapSink"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_switch_map(
+extern "js" fn ffi_stream_map_array_effect(
   self_ : @ffi.Js,
-  f : @ffi.Js,
+  f : StreamF,
+) -> @ffi.Js = "mapArrayEffect"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_result(self_ : @ffi.Js) -> @ffi.Js = "result"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_tap_both(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js = "tapBoth"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_tap_sink(self_ : @ffi.Js, sink : @ffi.Js) -> @ffi.Js = "tapSink"
+
+///|
+extern "js" fn ffi_opts_stream_options_4(buffer_size : @ffi.Js) -> @ffi.Js =
+  #| (bufferSize) => {
+  #|   const _o = {};
+  #|   if (bufferSize !== undefined) _o["bufferSize"] = bufferSize;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_switch_map(
+  self_ : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "switchMap"
+
+///|
+extern "js" fn ffi_opts_stream_options_5(buffer_size : @ffi.Js) -> @ffi.Js =
+  #| (bufferSize) => {
+  #|   const _o = {};
+  #|   if (bufferSize !== undefined) _o["bufferSize"] = bufferSize;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Stream")
 extern "js" fn ffi_flatten(
   self_or_options : @ffi.Js,
   options : @ffi.Js,
-) -> @ffi.Js = "flatten"
+) -> StreamFlattenOut = "flatten"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_flatten_array(self_ : @ffi.Js) -> @ffi.Js = "flattenArray"
+extern "js" fn ffi_stream_flatten_array(self_ : @ffi.Js) -> @ffi.Js = "flattenArray"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_drain(self_ : @ffi.Js) -> @ffi.Js = "drain"
+extern "js" fn ffi_stream_drain(self_ : @ffi.Js) -> @ffi.Js = "drain"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_drain_fork(self_ : @ffi.Js, that : @ffi.Js) -> @ffi.Js = "drainFork"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_repeat(self_ : @ffi.Js, schedule : @ffi.Js) -> @ffi.Js = "repeat"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_schedule(self_ : @ffi.Js, schedule : @ffi.Js) -> @ffi.Js = "schedule"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_timeout(self_ : @ffi.Js, duration : @ffi.Js) -> @ffi.Js = "timeout"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_timeout_or_else(
+extern "js" fn ffi_stream_drain_fork(
   self_ : @ffi.Js,
-  options : @ffi.Js,
+  that : @ffi.Js,
+) -> @ffi.Js = "drainFork"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_repeat(
+  self_ : @ffi.Js,
+  schedule : StreamSchedule,
+) -> @ffi.Js = "repeat"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_schedule(
+  self_ : @ffi.Js,
+  schedule : @ffi.Js,
+) -> @ffi.Js = "schedule"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_timeout(
+  self_ : @ffi.Js,
+  duration : @ffi.Js,
+) -> @ffi.Js = "timeout"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_timeout_or_else(
+  self_ : @ffi.Js,
+  options : StreamOptions,
 ) -> @ffi.Js = "timeoutOrElse"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_repeat_elements(
+extern "js" fn ffi_stream_repeat_elements(
   self_ : @ffi.Js,
   schedule : @ffi.Js,
 ) -> @ffi.Js = "repeatElements"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_forever(self_ : @ffi.Js) -> @ffi.Js = "forever"
+extern "js" fn ffi_stream_forever(self_ : @ffi.Js) -> @ffi.Js = "forever"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_flatten_iterable(self_ : @ffi.Js) -> @ffi.Js = "flattenIterable"
+extern "js" fn ffi_stream_flatten_iterable(self_ : @ffi.Js) -> @ffi.Js = "flattenIterable"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_flatten_take(self_ : @ffi.Js) -> @ffi.Js = "flattenTake"
+extern "js" fn ffi_stream_flatten_take(self_ : @ffi.Js) -> @ffi.Js = "flattenTake"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_merge_effect(self_ : @ffi.Js, effect : @ffi.Js) -> @ffi.Js = "mergeEffect"
+extern "js" fn ffi_stream_merge_effect(
+  self_ : @ffi.Js,
+  effect : @ffi.Js,
+) -> @ffi.Js = "mergeEffect"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_merge_result(self_ : @ffi.Js, that : @ffi.Js) -> @ffi.Js = "mergeResult"
+extern "js" fn ffi_stream_merge_result(
+  self_ : @ffi.Js,
+  that : @ffi.Js,
+) -> @ffi.Js = "mergeResult"
 
 ///|
 #module("effect/Stream")
@@ -1431,7 +1646,10 @@ extern "js" fn ffi_merge_right(left : @ffi.Js, right : @ffi.Js) -> @ffi.Js = "me
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_merge_all(streams : @ffi.Js, options : @ffi.Js) -> @ffi.Js = "mergeAll"
+extern "js" fn ffi_merge_all(
+  streams : FixedArray[@ffi.Js],
+  options : @ffi.Js,
+) -> @ffi.Js = "mergeAll"
 
 ///|
 #module("effect/Stream")
@@ -1442,7 +1660,7 @@ extern "js" fn ffi_cross(left : @ffi.Js, right : @ffi.Js) -> @ffi.Js = "cross"
 extern "js" fn ffi_cross_with(
   left : @ffi.Js,
   right : @ffi.Js,
-  f : @ffi.Js,
+  f : StreamF,
 ) -> @ffi.Js = "crossWith"
 
 ///|
@@ -1450,7 +1668,7 @@ extern "js" fn ffi_cross_with(
 extern "js" fn ffi_zip_with_array(
   left : @ffi.Js,
   right : @ffi.Js,
-  f : @ffi.Js,
+  f : StreamF,
 ) -> @ffi.Js = "zipWithArray"
 
 ///|
@@ -1463,23 +1681,28 @@ extern "js" fn ffi_zip_right(left : @ffi.Js, right : @ffi.Js) -> @ffi.Js = "zipR
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_zip_flatten(self_ : @ffi.Js, that : @ffi.Js) -> @ffi.Js = "zipFlatten"
+extern "js" fn ffi_stream_zip_flatten(
+  self_ : @ffi.Js,
+  that : @ffi.Js,
+) -> @ffi.Js = "zipFlatten"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_zip_with_index(self_ : @ffi.Js) -> @ffi.Js = "zipWithIndex"
+extern "js" fn ffi_stream_zip_with_index(self_ : @ffi.Js) -> @ffi.Js = "zipWithIndex"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_zip_with_next(self_ : @ffi.Js) -> @ffi.Js = "zipWithNext"
+extern "js" fn ffi_stream_zip_with_next(self_ : @ffi.Js) -> @ffi.Js = "zipWithNext"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_zip_with_previous(self_ : @ffi.Js) -> @ffi.Js = "zipWithPrevious"
+extern "js" fn ffi_stream_zip_with_previous(self_ : @ffi.Js) -> @ffi.Js = "zipWithPrevious"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_zip_with_previous_and_next(self_ : @ffi.Js) -> @ffi.Js = "zipWithPreviousAndNext"
+extern "js" fn ffi_stream_zip_with_previous_and_next(
+  self_ : @ffi.Js,
+) -> @ffi.Js = "zipWithPreviousAndNext"
 
 ///|
 #module("effect/Stream")
@@ -1490,7 +1713,7 @@ extern "js" fn ffi_zip_latest(left : @ffi.Js, right : @ffi.Js) -> @ffi.Js = "zip
 extern "js" fn ffi_zip_latest_with(
   left : @ffi.Js,
   right : @ffi.Js,
-  f : @ffi.Js,
+  f : StreamF,
 ) -> @ffi.Js = "zipLatestWith"
 
 ///|
@@ -1499,116 +1722,119 @@ extern "js" fn ffi_race(left : @ffi.Js, right : @ffi.Js) -> @ffi.Js = "race"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_filter_map(self_ : @ffi.Js, filter : @ffi.Js) -> @ffi.Js = "filterMap"
+extern "js" fn ffi_filter_map(self_ : @ffi.Js, filter : Filter) -> @ffi.Js = "filterMap"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_filter_effect(
+extern "js" fn ffi_stream_filter_effect(
   self_ : @ffi.Js,
-  predicate : @ffi.Js,
+  predicate : StreamPredicate,
 ) -> @ffi.Js = "filterEffect"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_filter_map_effect(
+extern "js" fn ffi_stream_filter_map_effect(
   self_ : @ffi.Js,
-  filter : @ffi.Js,
+  filter : FilterEffect,
 ) -> @ffi.Js = "filterMapEffect"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_partition_queue(
+extern "js" fn ffi_stream_partition_queue(
   self_ : @ffi.Js,
-  filter : @ffi.Js,
+  filter : Filter,
   options : @ffi.Js,
 ) -> @ffi.Js = "partitionQueue"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_partition_effect(
+extern "js" fn ffi_stream_partition_effect(
   self_ : @ffi.Js,
-  filter : @ffi.Js,
+  filter : FilterEffect,
   options : @ffi.Js,
 ) -> @ffi.Js = "partitionEffect"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_partition(
+extern "js" fn ffi_stream_partition(
   self_ : @ffi.Js,
-  filter : @ffi.Js,
+  filter : Filter,
   options : @ffi.Js,
 ) -> @ffi.Js = "partition"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_when(self_ : @ffi.Js, test_ : @ffi.Js) -> @ffi.Js = "when"
+extern "js" fn ffi_stream_when(self_ : @ffi.Js, test_ : @ffi.Js) -> @ffi.Js = "when"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_peel(self_ : @ffi.Js, sink : @ffi.Js) -> @ffi.Js = "peel"
+extern "js" fn ffi_stream_peel(self_ : @ffi.Js, sink : @ffi.Js) -> @ffi.Js = "peel"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_buffer(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js = "buffer"
+extern "js" fn ffi_stream_buffer(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js = "buffer"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_buffer_array(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js = "bufferArray"
+extern "js" fn ffi_stream_buffer_array(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js = "bufferArray"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_catch_cause(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "catchCause"
+extern "js" fn ffi_stream_catch_cause(self_ : @ffi.Js, f : StreamF) -> @ffi.Js = "catchCause"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_catch_defect(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "catchDefect"
+extern "js" fn ffi_stream_catch_defect(self_ : @ffi.Js, f : StreamF) -> @ffi.Js = "catchDefect"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_tap_cause(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "tapCause"
+extern "js" fn ffi_stream_tap_cause(self_ : @ffi.Js, f : StreamF) -> @ffi.Js = "tapCause"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_tap_error_tag(
+extern "js" fn ffi_stream_tap_error_tag(
   self_ : @ffi.Js,
   k : @ffi.Js,
-  f : @ffi.Js,
+  f : StreamF,
 ) -> @ffi.Js = "tapErrorTag"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_tap_defect(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "tapDefect"
+extern "js" fn ffi_stream_tap_defect(self_ : @ffi.Js, f : StreamF) -> @ffi.Js = "tapDefect"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_catch_if(
+extern "js" fn ffi_stream_catch_if(
   self_ : @ffi.Js,
-  refinement : @ffi.Js,
-  f : @ffi.Js,
+  refinement : Refinement,
+  f : (@ffi.Js) -> @ffi.Js,
   or_else : @ffi.Js,
 ) -> @ffi.Js = "catchIf"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_catch_filter(
+extern "js" fn ffi_stream_catch_filter(
   self_ : @ffi.Js,
-  filter : @ffi.Js,
-  f : @ffi.Js,
+  filter : Filter,
+  f : (@ffi.Js) -> @ffi.Js,
   or_else : @ffi.Js,
 ) -> @ffi.Js = "catchFilter"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_catch_tag(
+extern "js" fn ffi_stream_catch_tag(
   self_ : @ffi.Js,
   k : @ffi.Js,
-  f : @ffi.Js,
+  f : StreamF,
   or_else : @ffi.Js,
 ) -> @ffi.Js = "catchTag"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_catch_tags(
+extern "js" fn ffi_stream_catch_tags(
   self_ : @ffi.Js,
   cases : @ffi.Js,
   or_else : @ffi.Js,
@@ -1616,17 +1842,17 @@ extern "js" fn ffi_catch_tags(
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_catch_reason(
+extern "js" fn ffi_stream_catch_reason(
   self_ : @ffi.Js,
   error_tag : @ffi.Js,
   reason_tag : @ffi.Js,
-  f : @ffi.Js,
+  f : StreamF,
   or_else : @ffi.Js,
 ) -> @ffi.Js = "catchReason"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_catch_reasons(
+extern "js" fn ffi_stream_catch_reasons(
   self_ : @ffi.Js,
   error_tag : @ffi.Js,
   cases : @ffi.Js,
@@ -1635,256 +1861,317 @@ extern "js" fn ffi_catch_reasons(
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_unwrap_reason(
+extern "js" fn ffi_stream_unwrap_reason(
   self_ : @ffi.Js,
   error_tag : @ffi.Js,
 ) -> @ffi.Js = "unwrapReason"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_catch_cause_if(
+extern "js" fn ffi_stream_catch_cause_if(
   self_ : @ffi.Js,
-  predicate : @ffi.Js,
-  f : @ffi.Js,
+  predicate : Predicate,
+  f : StreamF,
 ) -> @ffi.Js = "catchCauseIf"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_catch_cause_filter(
+extern "js" fn ffi_stream_catch_cause_filter(
   self_ : @ffi.Js,
-  filter : @ffi.Js,
-  f : @ffi.Js,
+  filter : Filter,
+  f : StreamF,
 ) -> @ffi.Js = "catchCauseFilter"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_or_else_if_empty(
+extern "js" fn ffi_stream_or_else_if_empty(
   self_ : @ffi.Js,
-  or_else : @ffi.Js,
+  or_else : () -> @ffi.Js,
 ) -> @ffi.Js = "orElseIfEmpty"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_or_die(self_ : @ffi.Js) -> @ffi.Js = "orDie"
+extern "js" fn ffi_stream_or_die(self_ : @ffi.Js) -> @ffi.Js = "orDie"
 
 ///|
 #module("effect/Stream")
 extern "js" fn ffi_ignore_(
   self_or_options : @ffi.Js,
   options : @ffi.Js,
-) -> @ffi.Js = "ignore"
+) -> StreamIgnoreOut = "ignore"
 
 ///|
 #module("effect/Stream")
 extern "js" fn ffi_ignore_cause(
   stream_or_options : @ffi.Js,
   options : @ffi.Js,
-) -> @ffi.Js = "ignoreCause"
+) -> StreamIgnoreCauseOut = "ignoreCause"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_retry(self_ : @ffi.Js, policy : @ffi.Js) -> @ffi.Js = "retry"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_with_execution_plan(
+extern "js" fn ffi_stream_retry(
   self_ : @ffi.Js,
-  policy : @ffi.Js,
+  policy : StreamPolicy,
+) -> @ffi.Js = "retry"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_with_execution_plan(
+  self_ : @ffi.Js,
+  policy : ExecutionPlan,
   options : @ffi.Js,
 ) -> @ffi.Js = "withExecutionPlan"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_limit_bytes(
+extern "js" fn ffi_stream_limit_bytes(
   self_ : @ffi.Js,
   bytes : @ffi.Js,
-  on_limit_reached : @ffi.Js,
+  on_limit_reached : () -> @ffi.Js,
 ) -> @ffi.Js = "limitBytes"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_take_right(self_ : @ffi.Js, n : @ffi.Js) -> @ffi.Js = "takeRight"
+extern "js" fn ffi_stream_take_right(self_ : @ffi.Js, n : Int32) -> @ffi.Js = "takeRight"
+
+///|
+extern "js" fn ffi_opts_stream_options_6(exclude_last : @ffi.Js) -> @ffi.Js =
+  #| (excludeLast) => {
+  #|   const _o = {};
+  #|   if (excludeLast !== undefined) _o["excludeLast"] = excludeLast;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_take_until(
+extern "js" fn ffi_stream_take_until(
   self_ : @ffi.Js,
-  predicate : @ffi.Js,
+  predicate : StreamPredicate,
   options : @ffi.Js,
 ) -> @ffi.Js = "takeUntil"
 
 ///|
+extern "js" fn ffi_opts_stream_options_7(exclude_last : @ffi.Js) -> @ffi.Js =
+  #| (excludeLast) => {
+  #|   const _o = {};
+  #|   if (excludeLast !== undefined) _o["excludeLast"] = excludeLast;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/Stream")
-extern "js" fn ffi_take_until_effect(
+extern "js" fn ffi_stream_take_until_effect(
   self_ : @ffi.Js,
-  predicate : @ffi.Js,
+  predicate : StreamPredicate,
   options : @ffi.Js,
 ) -> @ffi.Js = "takeUntilEffect"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_take_while_filter(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "takeWhileFilter"
+extern "js" fn ffi_stream_take_while_filter(
+  self_ : @ffi.Js,
+  f : Filter,
+) -> @ffi.Js = "takeWhileFilter"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_take_while_effect(
+extern "js" fn ffi_stream_take_while_effect(
   self_ : @ffi.Js,
-  predicate : @ffi.Js,
+  predicate : StreamPredicate,
 ) -> @ffi.Js = "takeWhileEffect"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_drop_until(self_ : @ffi.Js, predicate : @ffi.Js) -> @ffi.Js = "dropUntil"
+extern "js" fn ffi_stream_drop_until(
+  self_ : @ffi.Js,
+  predicate : StreamPredicate,
+) -> @ffi.Js = "dropUntil"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_drop_until_effect(
+extern "js" fn ffi_stream_drop_until_effect(
   self_ : @ffi.Js,
-  predicate : @ffi.Js,
+  predicate : StreamPredicate,
 ) -> @ffi.Js = "dropUntilEffect"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_drop_while_filter(
+extern "js" fn ffi_stream_drop_while_filter(
   self_ : @ffi.Js,
-  filter : @ffi.Js,
+  filter : Filter,
 ) -> @ffi.Js = "dropWhileFilter"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_drop_while_effect(
+extern "js" fn ffi_stream_drop_while_effect(
   self_ : @ffi.Js,
-  predicate : @ffi.Js,
+  predicate : StreamPredicate,
 ) -> @ffi.Js = "dropWhileEffect"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_drop_right(self_ : @ffi.Js, n : @ffi.Js) -> @ffi.Js = "dropRight"
+extern "js" fn ffi_stream_drop_right(self_ : @ffi.Js, n : Int32) -> @ffi.Js = "dropRight"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_rechunk(self_ : @ffi.Js, size : @ffi.Js) -> @ffi.Js = "rechunk"
+extern "js" fn ffi_stream_rechunk(self_ : @ffi.Js, size : Int32) -> @ffi.Js = "rechunk"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_sliding(self_ : @ffi.Js, chunk_size : @ffi.Js) -> @ffi.Js = "sliding"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_sliding_size(
+extern "js" fn ffi_stream_sliding(
   self_ : @ffi.Js,
-  chunk_size : @ffi.Js,
-  step_size : @ffi.Js,
+  chunk_size : Int32,
+) -> @ffi.Js = "sliding"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_sliding_size(
+  self_ : @ffi.Js,
+  chunk_size : Int32,
+  step_size : Int32,
 ) -> @ffi.Js = "slidingSize"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_split(self_ : @ffi.Js, refinement : @ffi.Js) -> @ffi.Js = "split"
+extern "js" fn ffi_stream_split(
+  self_ : @ffi.Js,
+  refinement : Refinement,
+) -> @ffi.Js = "split"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_combine(
+extern "js" fn ffi_stream_combine(
   self_ : @ffi.Js,
   that : @ffi.Js,
-  s : @ffi.Js,
-  f : @ffi.Js,
+  s : LazyArg,
+  f : StreamF,
 ) -> @ffi.Js = "combine"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_combine_array(
+extern "js" fn ffi_stream_combine_array(
   self_ : @ffi.Js,
   that : @ffi.Js,
-  s : @ffi.Js,
-  f : @ffi.Js,
+  s : LazyArg,
+  f : StreamF,
 ) -> @ffi.Js = "combineArray"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_map_accum(
+extern "js" fn ffi_stream_map_accum(
   self_ : @ffi.Js,
-  initial : @ffi.Js,
-  f : @ffi.Js,
+  initial : LazyArg,
+  f : StreamF,
   options : @ffi.Js,
 ) -> @ffi.Js = "mapAccum"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_map_accum_array(
+extern "js" fn ffi_stream_map_accum_array(
   self_ : @ffi.Js,
-  initial : @ffi.Js,
-  f : @ffi.Js,
+  initial : LazyArg,
+  f : StreamF,
   options : @ffi.Js,
 ) -> @ffi.Js = "mapAccumArray"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_map_accum_effect(
+extern "js" fn ffi_stream_map_accum_effect(
   self_ : @ffi.Js,
-  initial : @ffi.Js,
-  f : @ffi.Js,
+  initial : LazyArg,
+  f : StreamF,
   options : @ffi.Js,
 ) -> @ffi.Js = "mapAccumEffect"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_map_accum_array_effect(
+extern "js" fn ffi_stream_map_accum_array_effect(
   self_ : @ffi.Js,
-  initial : @ffi.Js,
-  f : @ffi.Js,
+  initial : LazyArg,
+  f : StreamF,
   options : @ffi.Js,
 ) -> @ffi.Js = "mapAccumArrayEffect"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_scan_effect(
+extern "js" fn ffi_stream_scan_effect(
   self_ : @ffi.Js,
-  initial : @ffi.Js,
-  f : @ffi.Js,
+  initial : LazyArg,
+  f : StreamF,
 ) -> @ffi.Js = "scanEffect"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_throttle_effect(
+extern "js" fn ffi_stream_throttle_effect(
   self_ : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "throttleEffect"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_throttle(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js = "throttle"
+extern "js" fn ffi_stream_throttle(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js = "throttle"
+
+///|
+extern "js" fn ffi_opts_stream_options_8(
+  buffer_size : @ffi.Js,
+  idle_time_to_live : @ffi.Js,
+) -> @ffi.Js =
+  #| (bufferSize, idleTimeToLive) => {
+  #|   const _o = {};
+  #|   if (bufferSize !== undefined) _o["bufferSize"] = bufferSize;
+  #|   if (idleTimeToLive !== undefined) _o["idleTimeToLive"] = idleTimeToLive;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_group_by(
+extern "js" fn ffi_stream_group_by(
   self_ : @ffi.Js,
-  f : @ffi.Js,
+  f : StreamF,
   options : @ffi.Js,
 ) -> @ffi.Js = "groupBy"
 
 ///|
+extern "js" fn ffi_opts_stream_options_9(
+  buffer_size : @ffi.Js,
+  idle_time_to_live : @ffi.Js,
+) -> @ffi.Js =
+  #| (bufferSize, idleTimeToLive) => {
+  #|   const _o = {};
+  #|   if (bufferSize !== undefined) _o["bufferSize"] = bufferSize;
+  #|   if (idleTimeToLive !== undefined) _o["idleTimeToLive"] = idleTimeToLive;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/Stream")
-extern "js" fn ffi_group_by_key(
+extern "js" fn ffi_stream_group_by_key(
   self_ : @ffi.Js,
-  f : @ffi.Js,
+  f : StreamF,
   options : @ffi.Js,
 ) -> @ffi.Js = "groupByKey"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_group_adjacent_by(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "groupAdjacentBy"
+extern "js" fn ffi_stream_group_adjacent_by(
+  self_ : @ffi.Js,
+  f : StreamF,
+) -> @ffi.Js = "groupAdjacentBy"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_transduce(self_ : @ffi.Js, sink : @ffi.Js) -> @ffi.Js = "transduce"
+extern "js" fn ffi_stream_transduce(self_ : @ffi.Js, sink : @ffi.Js) -> @ffi.Js = "transduce"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_aggregate(self_ : @ffi.Js, sink : @ffi.Js) -> @ffi.Js = "aggregate"
+extern "js" fn ffi_stream_aggregate(self_ : @ffi.Js, sink : @ffi.Js) -> @ffi.Js = "aggregate"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_aggregate_within(
+extern "js" fn ffi_stream_aggregate_within(
   self_ : @ffi.Js,
   sink : @ffi.Js,
   schedule : @ffi.Js,
@@ -1892,41 +2179,50 @@ extern "js" fn ffi_aggregate_within(
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_broadcast_n(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js = "broadcastN"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_broadcast(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js = "broadcast"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_share(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js = "share"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_pipe_through_channel(
+extern "js" fn ffi_stream_broadcast_n(
   self_ : @ffi.Js,
-  channel : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js = "broadcastN"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_broadcast(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js = "broadcast"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_share(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js = "share"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_pipe_through_channel(
+  self_ : @ffi.Js,
+  channel : Channel,
 ) -> @ffi.Js = "pipeThroughChannel"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_pipe_through_channel_or_fail(
+extern "js" fn ffi_stream_pipe_through_channel_or_fail(
   self_ : @ffi.Js,
-  channel : @ffi.Js,
+  channel : Channel,
 ) -> @ffi.Js = "pipeThroughChannelOrFail"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_pipe_through(self_ : @ffi.Js, sink : @ffi.Js) -> @ffi.Js = "pipeThrough"
+extern "js" fn ffi_stream_pipe_through(
+  self_ : @ffi.Js,
+  sink : @ffi.Js,
+) -> @ffi.Js = "pipeThrough"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_collect(self_ : @ffi.Js) -> @ffi.Js = "collect"
+extern "js" fn ffi_stream_collect(self_ : @ffi.Js) -> @ffi.Js = "collect"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_accumulate(self_ : @ffi.Js) -> @ffi.Js = "accumulate"
+extern "js" fn ffi_stream_accumulate(self_ : @ffi.Js) -> @ffi.Js = "accumulate"
 
 ///|
 #module("effect/Stream")
@@ -1934,26 +2230,32 @@ extern "js" fn ffi_changes(self_ : @ffi.Js) -> @ffi.Js = "changes"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_changes_with(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "changesWith"
+extern "js" fn ffi_stream_changes_with(self_ : @ffi.Js, f : StreamF) -> @ffi.Js = "changesWith"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_changes_with_effect(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "changesWithEffect"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_intersperse_affixes(
+extern "js" fn ffi_stream_changes_with_effect(
   self_ : @ffi.Js,
-  options : @ffi.Js,
+  f : StreamF,
+) -> @ffi.Js = "changesWithEffect"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_intersperse_affixes(
+  self_ : @ffi.Js,
+  options : StreamOptions,
 ) -> @ffi.Js = "intersperseAffixes"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_interleave(self_ : @ffi.Js, that : @ffi.Js) -> @ffi.Js = "interleave"
+extern "js" fn ffi_stream_interleave(
+  self_ : @ffi.Js,
+  that : @ffi.Js,
+) -> @ffi.Js = "interleave"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_interleave_with(
+extern "js" fn ffi_stream_interleave_with(
   self_ : @ffi.Js,
   that : @ffi.Js,
   decider : @ffi.Js,
@@ -1961,169 +2263,244 @@ extern "js" fn ffi_interleave_with(
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_interrupt_when(self_ : @ffi.Js, effect : @ffi.Js) -> @ffi.Js = "interruptWhen"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_halt_when(self_ : @ffi.Js, effect : @ffi.Js) -> @ffi.Js = "haltWhen"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_on_exit(self_ : @ffi.Js, finalizer : @ffi.Js) -> @ffi.Js = "onExit"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_on_error(self_ : @ffi.Js, cleanup : @ffi.Js) -> @ffi.Js = "onError"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_on_start(self_ : @ffi.Js, on_start : @ffi.Js) -> @ffi.Js = "onStart"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_on_first(self_ : @ffi.Js, on_first : @ffi.Js) -> @ffi.Js = "onFirst"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_on_end(self_ : @ffi.Js, on_end : @ffi.Js) -> @ffi.Js = "onEnd"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_provide(
+extern "js" fn ffi_stream_interrupt_when(
   self_ : @ffi.Js,
-  layer : @ffi.Js,
+  effect : @ffi.Js,
+) -> @ffi.Js = "interruptWhen"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_halt_when(
+  self_ : @ffi.Js,
+  effect : @ffi.Js,
+) -> @ffi.Js = "haltWhen"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_on_exit(
+  self_ : @ffi.Js,
+  finalizer : StreamFinalizer,
+) -> @ffi.Js = "onExit"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_on_error(
+  self_ : @ffi.Js,
+  cleanup : StreamCleanup,
+) -> @ffi.Js = "onError"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_on_start(
+  self_ : @ffi.Js,
+  on_start : @ffi.Js,
+) -> @ffi.Js = "onStart"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_on_first(
+  self_ : @ffi.Js,
+  on_first : StreamOnFirst,
+) -> @ffi.Js = "onFirst"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_on_end(self_ : @ffi.Js, on_end : @ffi.Js) -> @ffi.Js = "onEnd"
+
+///|
+extern "js" fn ffi_opts_stream_options_10(local_ : @ffi.Js) -> @ffi.Js =
+  #| (opt_local) => {
+  #|   const _o = {};
+  #|   if (opt_local !== undefined) _o["local"] = opt_local;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_provide(
+  self_ : @ffi.Js,
+  layer : Context,
   options : @ffi.Js,
 ) -> @ffi.Js = "provide"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_provide_context(
+extern "js" fn ffi_stream_provide_context(
   self_ : @ffi.Js,
-  context : @ffi.Js,
+  context : Context,
 ) -> @ffi.Js = "provideContext"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_provide_service(
+extern "js" fn ffi_stream_provide_service(
   self_ : @ffi.Js,
-  key : @ffi.Js,
-  service : @ffi.Js,
+  key : Key,
+  service : NoInfer,
 ) -> @ffi.Js = "provideService"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_provide_service_effect(
+extern "js" fn ffi_stream_provide_service_effect(
   self_ : @ffi.Js,
-  key : @ffi.Js,
+  key : Key,
   service : @ffi.Js,
 ) -> @ffi.Js = "provideServiceEffect"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_update_context(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "updateContext"
+extern "js" fn ffi_stream_update_context(
+  self_ : @ffi.Js,
+  f : StreamF,
+) -> @ffi.Js = "updateContext"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_update_service(
+extern "js" fn ffi_stream_update_service(
   self_ : @ffi.Js,
-  key : @ffi.Js,
-  f : @ffi.Js,
+  key : Key,
+  f : StreamF,
 ) -> @ffi.Js = "updateService"
 
 ///|
+extern "js" fn ffi_opts_stream_options_11(
+  root : @ffi.Js,
+  sampled : @ffi.Js,
+) -> @ffi.Js =
+  #| (root, sampled) => {
+  #|   const _o = {};
+  #|   if (root !== undefined) _o["root"] = root;
+  #|   if (sampled !== undefined) _o["sampled"] = sampled;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/Stream")
-extern "js" fn ffi_with_span(
+extern "js" fn ffi_stream_with_span(
   self_ : @ffi.Js,
-  name : @ffi.Js,
+  name : String,
   options : @ffi.Js,
 ) -> @ffi.Js = "withSpan"
 
 ///|
+extern "js" fn ffi_opts_stream_options_12(buffer_size : @ffi.Js) -> @ffi.Js =
+  #| (bufferSize) => {
+  #|   const _o = {};
+  #|   if (bufferSize !== undefined) _o["bufferSize"] = bufferSize;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/Stream")
-extern "js" fn ffi_bind(
+extern "js" fn ffi_stream_bind(
   self_ : @ffi.Js,
   name : @ffi.Js,
-  f : @ffi.Js,
+  f : StreamF,
   options : @ffi.Js,
 ) -> @ffi.Js = "bind"
 
 ///|
+extern "js" fn ffi_opts_stream_options_13(
+  buffer_size : @ffi.Js,
+  unordered : @ffi.Js,
+) -> @ffi.Js =
+  #| (bufferSize, unordered) => {
+  #|   const _o = {};
+  #|   if (bufferSize !== undefined) _o["bufferSize"] = bufferSize;
+  #|   if (unordered !== undefined) _o["unordered"] = unordered;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/Stream")
-extern "js" fn ffi_bind_effect(
+extern "js" fn ffi_stream_bind_effect(
   self_ : @ffi.Js,
   name : @ffi.Js,
-  f : @ffi.Js,
+  f : StreamF,
   options : @ffi.Js,
 ) -> @ffi.Js = "bindEffect"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_bind_to(self_ : @ffi.Js, name : @ffi.Js) -> @ffi.Js = "bindTo"
+extern "js" fn ffi_stream_bind_to(self_ : @ffi.Js, name : @ffi.Js) -> @ffi.Js = "bindTo"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_run_fold_effect(
+extern "js" fn ffi_stream_run_fold_effect(
   self_ : @ffi.Js,
-  initial : @ffi.Js,
-  f : @ffi.Js,
+  initial : LazyArg,
+  f : StreamF,
 ) -> @ffi.Js = "runFoldEffect"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_run_for_each_while(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "runForEachWhile"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_run_for_each_array(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "runForEachArray"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_mk_array_buffer(self_ : @ffi.Js) -> @ffi.Js = "mkArrayBuffer"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_mk_uint8_array(self_ : @ffi.Js) -> @ffi.Js = "mkUint8Array"
-
-///|
-#module("effect/Stream")
-extern "js" fn ffi_to_readable_stream_with(
+extern "js" fn ffi_stream_run_for_each_while(
   self_ : @ffi.Js,
-  context : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js = "toReadableStreamWith"
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "runForEachWhile"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_to_readable_stream(
+extern "js" fn ffi_stream_run_for_each_array(
+  self_ : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "runForEachArray"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_mk_array_buffer(self_ : @ffi.Js) -> @ffi.Js = "mkArrayBuffer"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_mk_uint8_array(self_ : @ffi.Js) -> @ffi.Js = "mkUint8Array"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_to_readable_stream_with(
+  self_ : @ffi.Js,
+  context : Context,
+  options : @ffi.Js,
+) -> ReadableStream = "toReadableStreamWith"
+
+///|
+#module("effect/Stream")
+extern "js" fn ffi_stream_to_readable_stream(
   self_ : @ffi.Js,
   options : @ffi.Js,
-) -> @ffi.Js = "toReadableStream"
+) -> ReadableStream = "toReadableStream"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_to_readable_stream_effect(
+extern "js" fn ffi_stream_to_readable_stream_effect(
   self_ : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "toReadableStreamEffect"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_to_async_iterable_with(
+extern "js" fn ffi_stream_to_async_iterable_with(
   self_ : @ffi.Js,
-  context : @ffi.Js,
-) -> @ffi.Js = "toAsyncIterableWith"
+  context : Context,
+) -> AsyncIterable = "toAsyncIterableWith"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_to_async_iterable_effect(self_ : @ffi.Js) -> @ffi.Js = "toAsyncIterableEffect"
+extern "js" fn ffi_stream_to_async_iterable_effect(self_ : @ffi.Js) -> @ffi.Js = "toAsyncIterableEffect"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_to_async_iterable(self_ : @ffi.Js) -> @ffi.Js = "toAsyncIterable"
+extern "js" fn ffi_stream_to_async_iterable(self_ : @ffi.Js) -> AsyncIterable = "toAsyncIterable"
+
+///|
+extern "js" fn ffi_opts_stream_options_14(shutdown_on_end : @ffi.Js) -> @ffi.Js =
+  #| (shutdownOnEnd) => {
+  #|   const _o = {};
+  #|   if (shutdownOnEnd !== undefined) _o["shutdownOnEnd"] = shutdownOnEnd;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_run_into_pub_sub(
+extern "js" fn ffi_stream_run_into_pub_sub(
   self_ : @ffi.Js,
   pubsub : @ffi.Js,
   options : @ffi.Js,
@@ -2131,27 +2508,33 @@ extern "js" fn ffi_run_into_pub_sub(
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_to_pub_sub(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js = "toPubSub"
+extern "js" fn ffi_stream_to_pub_sub(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js = "toPubSub"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_to_pub_sub_take(
+extern "js" fn ffi_stream_to_pub_sub_take(
   self_ : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "toPubSubTake"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_to_queue(self_ : @ffi.Js, options : @ffi.Js) -> @ffi.Js = "toQueue"
+extern "js" fn ffi_stream_to_queue(
+  self_ : @ffi.Js,
+  options : @ffi.Js,
+) -> @ffi.Js = "toQueue"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_let_(
+extern "js" fn ffi_stream_let_(
   self_ : @ffi.Js,
   name : @ffi.Js,
-  f : @ffi.Js,
+  f : StreamF,
 ) -> @ffi.Js = "let"
 
 ///|
 #module("effect/Take")
-extern "js" fn ffi_take_to_pull(take : @ffi.Js) -> @ffi.Js = "toPull"
+extern "js" fn ffi_take_to_pull(take : Take) -> @ffi.Js = "toPull"

@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Workflow#isResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Workflow.ts#L505
 pub fn is_result(u : @Schema.Unknown) -> Bool {
-  ffi_is_result(@ffi.js(u)).cast()
+  ffi_is_result(@ffi.js(u))
 }
 
 ///|
@@ -20,7 +20,7 @@ pub fn is_result(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Workflow#Result
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Workflow.ts#L517
 pub fn result(options : WorkflowOptions) -> Union {
-  ffi_result(@ffi.js(options)).cast()
+  ffi_result(options)
 }
 
 ///|
@@ -32,12 +32,12 @@ pub fn result(options : WorkflowOptions) -> Union {
 /// - **TS Signature**: `intoResult<A, E, R>(effect: Effect<A, E, R>): Effect<Result<A, E>, never, WorkflowInstance | Exclude<R, Scope>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Workflow#intoResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Workflow.ts#L708
-pub fn[E, R] into_result(
-  effect : WorkflowEffect,
-) -> @Effect.Effect[Result[@Schema.Unknown, @Schema.Unknown], E, R] {
+pub fn[A, E, R] into_result(
+  effect : @Effect.Effect[A, E, R],
+) -> @Effect.Effect[Result[A, E], E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(ffi_into_result(@ffi.js(effect)), fn(_ev) {
-      let _ec : Result[@Schema.Unknown, @Schema.Unknown] = {
+      let _ec : Result[A, E] = {
         let _jr0 = _ev
         if @ffi.ffi_result_is_ok(_jr0) {
           Ok(@ffi.ffi_result_ok(_jr0).cast())
@@ -58,12 +58,12 @@ pub fn[E, R] into_result(
 /// - **TS Signature**: `wrapActivityResult<A, E, R>(effect: Effect<A, E, R>, isSuspend: (value: A) => boolean): Effect<A, E, R | WorkflowInstance>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Workflow#wrapActivityResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Workflow.ts#L790
-pub fn[E, R] wrap_activity_result(
-  effect : WorkflowEffect,
-  is_suspend : WorkflowIsSuspend,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+pub fn[A, E, R] wrap_activity_result(
+  effect : @Effect.Effect[A, E, R],
+  is_suspend : (A) -> Bool,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_wrap_activity_result(@ffi.js(effect), @ffi.js(is_suspend)),
+    ffi_wrap_activity_result(@ffi.js(effect), fn(_fx) { is_suspend(_fx.cast()) }),
   )
 }
 
@@ -74,9 +74,9 @@ pub fn[E, R] wrap_activity_result(
 /// - **TS Signature**: `provideScope<A, E, R>(effect: Effect<A, E, R>): Effect<A, E, WorkflowInstance | Exclude<R, Scope>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Workflow#provideScope
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Workflow.ts#L910
-pub fn[E, R] provide_scope(
-  effect : WorkflowEffect,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+pub fn[A, E, R] provide_scope(
+  effect : @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(ffi_provide_scope(@ffi.js(effect)))
 }
 
@@ -97,7 +97,7 @@ pub fn[E, R] provide_scope(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Workflow#addFinalizer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Workflow.ts#L931
 pub fn[E, R] add_finalizer(f : WorkflowF) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_add_finalizer(@ffi.js(f)))
+  @Effect.unsafe_from_js(ffi_add_finalizer(f))
 }
 
 ///|
@@ -118,15 +118,13 @@ pub fn[E, R] add_finalizer(f : WorkflowF) -> @Effect.Effect[Unit, E, R] {
 /// - **TS Signature**: `withCompensation<A, E, R, R2>(effect: Effect<A, E, R>, compensation: (value: A, cause: Cause<unknown>) => Effect<void, never, R2>): Effect<A, E, R | R2 | Scope | WorkflowInstance>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Workflow#withCompensation
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Workflow.ts#L968
-pub fn[E, R : @Effect.HasScope] with_compensation(
-  effect : WorkflowEffect,
+pub fn[A, E, R : @Effect.HasScope] with_compensation(
+  effect : @Effect.Effect[A, E, R],
   compensation : WorkflowCompensation,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+) -> @Effect.Effect[A, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    ffi_with_compensation(@ffi.js(effect), @ffi.js(compensation)),
-  )
+  @Effect.unsafe_from_js(ffi_with_compensation(@ffi.js(effect), compensation))
 }
 
 ///|
@@ -209,7 +207,7 @@ pub fn[E, R : HasCaptureDefects] capture_defects() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Workflow#CaptureDefects
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Workflow.ts#L1055
 pub fn CaptureDefects::value_of(self : CaptureDefects) -> Bool {
-  ffi_svc_capture_defects_value_of(@ffi.js(self)).cast()
+  ffi_svc_capture_defects_value_of(self).cast()
 }
 
 ///|
@@ -271,5 +269,5 @@ pub fn[E, R : HasSuspendOnFailure] suspend_on_failure() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Workflow#SuspendOnFailure
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Workflow.ts#L1073
 pub fn SuspendOnFailure::value_of(self : SuspendOnFailure) -> Bool {
-  ffi_svc_suspend_on_failure_value_of(@ffi.js(self)).cast()
+  ffi_svc_suspend_on_failure_value_of(self).cast()
 }

@@ -48,7 +48,7 @@ pub fn[E, R : HasRedis] redis() -> @Effect.Effect[Redis, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/Redis#Redis
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/Redis.ts#L98
 pub fn Redis::eval(self : Redis, script : Script) -> RedisEvalOut {
-  ffi_svc_redis_eval(@ffi.js(self), @ffi.js(script)).cast()
+  ffi_svc_redis_eval(self, script).cast()
 }
 
 ///|
@@ -64,9 +64,7 @@ pub fn[E, R : @Effect.HasScope] Redis::subscribe(
 ) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    ffi_svc_redis_subscribe(@ffi.js(self), @ffi.js(channel)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_redis_subscribe(self, channel))
 }
 
 ///|
@@ -113,6 +111,6 @@ pub fn[E, R : @Effect.HasScope] redis_make(
 /// - **TS Signature**: `script<Params extends readonly any[]>(f: (...params: Params) => readonly unknown[], options: { readonly lua: string; readonly numberOfKeys: number | ((...params: Params) => number); }): Script<{ params: Params; result: void; }>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/Redis#script
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/Redis.ts#L352
-pub fn redis_script(f : RedisF, options : RedisOptions) -> Script {
-  ffi_redis_script(@ffi.js(f), @ffi.js(options)).cast()
+pub fn redis_script(f : Array[RedisFItem], options : RedisOptions) -> Script {
+  ffi_redis_script(FixedArray::from_array(f.map(fn(x) { @ffi.js(x) })), options)
 }

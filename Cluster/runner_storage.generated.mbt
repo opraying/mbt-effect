@@ -49,7 +49,6 @@ pub fn[E, R : HasRunnerStorage] runner_storage() -> @Effect.Effect[
 }
 
 ///|
-///   /**
 /// Register a new runner with the cluster.
 ///
 /// - **Upstream**: `effect/cluster/RunnerStorage.RunnerStorage.register`
@@ -61,17 +60,10 @@ pub fn[E, R] RunnerStorage::register(
   runner : Runner,
   healthy : Bool,
 ) -> @Effect.Effect[RunnerStorageRegisterResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_runner_storage_register(
-      @ffi.js(self),
-      @ffi.js(runner),
-      @ffi.js(healthy),
-    ),
-  )
+  @Effect.unsafe_from_js(ffi_svc_runner_storage_register(self, runner, healthy))
 }
 
 ///|
-///   /**
 /// Unregister the runner with the given address.
 ///
 /// - **Upstream**: `effect/cluster/RunnerStorage.RunnerStorage.unregister`
@@ -82,13 +74,10 @@ pub fn[E, R] RunnerStorage::unregister(
   self : RunnerStorage,
   address : RunnerAddress,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_runner_storage_unregister(@ffi.js(self), @ffi.js(address)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_runner_storage_unregister(self, address))
 }
 
 ///|
-///   /**
 /// Set the health status of the given runner.
 ///
 /// - **Upstream**: `effect/cluster/RunnerStorage.RunnerStorage.setRunnerHealth`
@@ -101,16 +90,11 @@ pub fn[E, R] RunnerStorage::set_runner_health(
   healthy : Bool,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_runner_storage_set_runner_health(
-      @ffi.js(self),
-      @ffi.js(address),
-      @ffi.js(healthy),
-    ),
+    ffi_svc_runner_storage_set_runner_health(self, address, healthy),
   )
 }
 
 ///|
-///   /**
 /// Acquire the lock on the given shards, returning the shards that were
 /// successfully locked.
 ///
@@ -121,19 +105,18 @@ pub fn[E, R] RunnerStorage::set_runner_health(
 pub fn[E, R] RunnerStorage::acquire(
   self : RunnerStorage,
   address : RunnerAddress,
-  shard_ids : Iterable,
-) -> @Effect.Effect[RunnerStorageAcquireResult, E, R] {
+  shard_ids : Array[ShardId],
+) -> @Effect.Effect[Array[ShardId], E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_runner_storage_acquire(
-      @ffi.js(self),
-      @ffi.js(address),
-      @ffi.js(shard_ids),
+      self,
+      address,
+      FixedArray::from_array(shard_ids.map(fn(x) { @ffi.js(x) })),
     ),
   )
 }
 
 ///|
-///   /**
 /// Refresh the lock on the given shards, returning the shards that were
 /// successfully locked.
 ///
@@ -144,19 +127,18 @@ pub fn[E, R] RunnerStorage::acquire(
 pub fn[E, R] RunnerStorage::refresh(
   self : RunnerStorage,
   address : RunnerAddress,
-  shard_ids : Iterable,
-) -> @Effect.Effect[RunnerStorageRefreshResult, E, R] {
+  shard_ids : Array[ShardId],
+) -> @Effect.Effect[Array[ShardId], E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_runner_storage_refresh(
-      @ffi.js(self),
-      @ffi.js(address),
-      @ffi.js(shard_ids),
+      self,
+      address,
+      FixedArray::from_array(shard_ids.map(fn(x) { @ffi.js(x) })),
     ),
   )
 }
 
 ///|
-///   /**
 /// Release the lock on the given shard.
 ///
 /// - **Upstream**: `effect/cluster/RunnerStorage.RunnerStorage.release`
@@ -169,16 +151,11 @@ pub fn[E, R] RunnerStorage::release(
   shard_id : ShardId,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_runner_storage_release(
-      @ffi.js(self),
-      @ffi.js(address),
-      @ffi.js(shard_id),
-    ),
+    ffi_svc_runner_storage_release(self, address, shard_id),
   )
 }
 
 ///|
-///   /**
 /// Release the lock on all shards for the given runner.
 ///
 /// - **Upstream**: `effect/cluster/RunnerStorage.RunnerStorage.releaseAll`
@@ -189,9 +166,7 @@ pub fn[E, R] RunnerStorage::release_all(
   self : RunnerStorage,
   address : RunnerAddress,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_runner_storage_release_all(@ffi.js(self), @ffi.js(address)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_runner_storage_release_all(self, address))
 }
 
 ///|
@@ -206,7 +181,7 @@ pub fn[E, R] RunnerStorage::release_all(
 pub fn runner_storage_make_encoded(
   encoded : Encoded,
 ) -> RunnerStorageMakeEncodedOut {
-  ffi_runner_storage_make_encoded(@ffi.js(encoded)).cast()
+  ffi_runner_storage_make_encoded(encoded)
 }
 
 ///|

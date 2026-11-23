@@ -9,16 +9,19 @@
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeStream.ts
 pub fn[E, R] stream_from_readable(
   options? : NodeStreamOptions,
-) -> @Effect.Effect[PlatformNodeStream, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_stream_from_readable_run(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+) -> @Stream.Stream[@Schema.Unknown, E, R] {
+  @Stream.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_stream_from_readable_run(
+          match options {
+            Some(_pv) => @ffi.js(_pv)
+            None => @ffi.ffi_undefined()
+          },
+        )
+      }),
+      fn(s) { s },
+    ),
   )
 }
 
@@ -73,20 +76,23 @@ pub fn[E, R] stream_from_duplex(
 /// - **TS Signature**: `pipeThroughDuplex<R, E, A, B, E2>(self: Stream<A, E, R>, options?: { readonly evaluate: LazyArg<Duplex>; readonly onError?: ((error: unknown) => E2) | undefined; readonly chunkSize?: number | undefined; readonly readSize?: number | undefined; readonly endOnDone?: boolean | undefined; readonly encoding?: BufferEncoding | undefined; }): Stream<B, E | E2, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeStream#pipeThroughDuplex
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeStream.ts
-pub fn[E, R] stream_pipe_through_duplex(
-  self_ : PlatformNodeStream,
+pub fn[A, E, R] stream_pipe_through_duplex(
+  self_ : @Stream.Stream[A, E, R],
   options? : NodeStreamOptions,
-) -> @Effect.Effect[PlatformNodeStream, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_stream_pipe_through_duplex_run(
-        @ffi.js(self_),
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+) -> @Stream.Stream[@Schema.Unknown, E, R] {
+  @Stream.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_stream_pipe_through_duplex_run(
+          @ffi.js(self_),
+          match options {
+            Some(_pv) => @ffi.js(_pv)
+            None => @ffi.ffi_undefined()
+          },
+        )
+      }),
+      fn(s) { s },
+    ),
   )
 }
 
@@ -98,13 +104,16 @@ pub fn[E, R] stream_pipe_through_duplex(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeStream#pipeThroughSimple
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeStream.ts
 pub fn[E, R] stream_pipe_through_simple(
-  self_ : PlatformNodeStream,
+  self_ : @Stream.Stream[String, E, R],
   duplex : LazyArg,
-) -> @Effect.Effect[PlatformNodeStream, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_stream_pipe_through_simple_run(@ffi.js(self_), @ffi.js(duplex))
-    }),
+) -> @Stream.Stream[Bytes, E, R] {
+  @Stream.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_stream_pipe_through_simple_run(@ffi.js(self_), @ffi.js(duplex))
+      }),
+      fn(s) { s },
+    ),
   )
 }
 
@@ -116,7 +125,7 @@ pub fn[E, R] stream_pipe_through_simple(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeStream#toReadable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeStream.ts
 pub fn[E, R] stream_to_readable(
-  stream : PlatformNodeStream,
+  stream : @Stream.Stream[String, E, R],
 ) -> @Effect.Effect[Readable, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_flat_map(
@@ -134,7 +143,7 @@ pub fn[E, R] stream_to_readable(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeStream#toReadableNever
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeStream.ts
 pub fn[E, R] stream_to_readable_never(
-  stream : PlatformNodeStream,
+  stream : @Stream.Stream[String, E, @Effect.NoEnv],
 ) -> @Effect.Effect[Readable, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() { ffi_stream_to_readable_never_run(@ffi.js(stream)) }),

@@ -1,8 +1,8 @@
 ///|
 fn make_lazy_vitest_suite(
   expr : @Schema.Unknown,
-  actual : @Vitest.Actual,
-  layer : @Vitest.Layer,
+  actual : Int32,
+  layer : @Effect.Layer[@Effect.NoEnv, @Effect.NoError, @Effect.NoEnv],
 ) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] {
   let _assert : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] = @Vitest.assert_(
     expr,

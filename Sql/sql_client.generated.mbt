@@ -26,7 +26,7 @@ pub fn client_make_sqlite_acquirers(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -50,9 +50,7 @@ pub fn client_make_sqlite_acquirers(
 pub fn[E, R] client_active_transaction_connection(
   transaction : SqlClientTransaction,
 ) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_client_active_transaction_connection(@ffi.js(transaction)),
-  )
+  @Effect.unsafe_from_js(ffi_client_active_transaction_connection(transaction))
 }
 
 ///|
@@ -64,7 +62,7 @@ pub fn[E, R] client_active_transaction_connection(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlClient#TransactionConnection
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlClient.ts#L836
 pub fn client_transaction_connection(client_id : Int32) -> Service {
-  ffi_client_transaction_connection(@ffi.js(client_id)).cast()
+  ffi_client_transaction_connection(client_id)
 }
 
 ///|
@@ -123,5 +121,5 @@ pub fn[E, R : HasSafeIntegers] safe_integers() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlClient#SafeIntegers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlClient.ts#L879
 pub fn SafeIntegers::value_of(self : SafeIntegers) -> Bool {
-  ffi_svc_safe_integers_value_of(@ffi.js(self)).cast()
+  ffi_svc_safe_integers_value_of(self).cast()
 }

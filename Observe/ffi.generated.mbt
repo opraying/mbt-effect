@@ -2,46 +2,46 @@
 
 ///|
 #module("effect/LogLevel")
-extern "js" fn ffi_log_level_order(self_ : @ffi.Js, that : @ffi.Js) -> @ffi.Js = "Order"
+extern "js" fn ffi_log_level_order(self_ : @ffi.Js, that : @ffi.Js) -> Ordering = "Order"
 
 ///|
 #module("effect/LogLevel")
 extern "js" fn ffi_log_level_equivalence(
   self_ : @ffi.Js,
   that : @ffi.Js,
-) -> @ffi.Js = "Equivalence"
+) -> Bool = "Equivalence"
 
 ///|
 #module("effect/LogLevel")
-extern "js" fn ffi_log_level_get_ordinal(self_ : @ffi.Js) -> @ffi.Js = "getOrdinal"
+extern "js" fn ffi_log_level_get_ordinal(self_ : @ffi.Js) -> Double = "getOrdinal"
 
 ///|
 #module("effect/LogLevel")
 extern "js" fn ffi_log_level_is_greater_than(
   self_ : @ffi.Js,
   that : @ffi.Js,
-) -> @ffi.Js = "isGreaterThan"
+) -> Bool = "isGreaterThan"
 
 ///|
 #module("effect/LogLevel")
 extern "js" fn ffi_log_level_is_greater_than_or_equal_to(
   self_ : @ffi.Js,
   that : @ffi.Js,
-) -> @ffi.Js = "isGreaterThanOrEqualTo"
+) -> Bool = "isGreaterThanOrEqualTo"
 
 ///|
 #module("effect/LogLevel")
 extern "js" fn ffi_log_level_is_less_than(
   self_ : @ffi.Js,
   that : @ffi.Js,
-) -> @ffi.Js = "isLessThan"
+) -> Bool = "isLessThan"
 
 ///|
 #module("effect/LogLevel")
 extern "js" fn ffi_log_level_is_less_than_or_equal_to(
   self_ : @ffi.Js,
   that : @ffi.Js,
-) -> @ffi.Js = "isLessThanOrEqualTo"
+) -> Bool = "isLessThanOrEqualTo"
 
 ///|
 #module("effect/LogLevel")
@@ -49,285 +49,319 @@ extern "js" fn ffi_log_level_is_enabled(self_ : @ffi.Js) -> @ffi.Js = "isEnabled
 
 ///|
 #module("effect/Logger")
-extern "js" fn ffi_logger_is_logger(u : @ffi.Js) -> @ffi.Js = "isLogger"
+extern "js" fn ffi_logger_is_logger(u : @ffi.Js) -> Bool = "isLogger"
 
 ///|
 extern "js" fn ffi_svc_current_loggers_for_each(
-  self_ : @ffi.Js,
-  callbackfn : @ffi.Js,
+  self_ : CurrentLoggers,
+  callbackfn : CurrentLoggersForEachCallbackfn,
   this_arg : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, callbackfn, thisArg) => self_.forEach(callbackfn, thisArg)
 
 ///|
 extern "js" fn ffi_svc_current_loggers_has(
-  self_ : @ffi.Js,
-  value : @ffi.Js,
+  self_ : CurrentLoggers,
+  value : Logger,
 ) -> @ffi.Js =
   #| (self_, value) => self_.has(value)
 
 ///|
 extern "js" fn ffi_svc_current_loggers_iterator_281474976710661(
-  self_ : @ffi.Js,
+  self_ : CurrentLoggers,
 ) -> @ffi.Js =
   #| (self_) => self_.__@iterator@281474976710661()
 
 ///|
-extern "js" fn ffi_svc_current_loggers_entries(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_current_loggers_entries(
+  self_ : CurrentLoggers,
+) -> @ffi.Js =
   #| (self_) => self_.entries()
 
 ///|
-extern "js" fn ffi_svc_current_loggers_keys(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_current_loggers_keys(self_ : CurrentLoggers) -> @ffi.Js =
   #| (self_) => self_.keys()
 
 ///|
-extern "js" fn ffi_svc_current_loggers_values(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_current_loggers_values(
+  self_ : CurrentLoggers,
+) -> @ffi.Js =
   #| (self_) => self_.values()
 
 ///|
 extern "js" fn ffi_svc_current_loggers_union(
-  self_ : @ffi.Js,
-  other : @ffi.Js,
+  self_ : CurrentLoggers,
+  other : ReadonlySetLike,
 ) -> @ffi.Js =
   #| (self_, other) => self_.union(other)
 
 ///|
 extern "js" fn ffi_svc_current_loggers_intersection(
-  self_ : @ffi.Js,
-  other : @ffi.Js,
+  self_ : CurrentLoggers,
+  other : ReadonlySetLike,
 ) -> @ffi.Js =
   #| (self_, other) => self_.intersection(other)
 
 ///|
 extern "js" fn ffi_svc_current_loggers_difference(
-  self_ : @ffi.Js,
-  other : @ffi.Js,
+  self_ : CurrentLoggers,
+  other : ReadonlySetLike,
 ) -> @ffi.Js =
   #| (self_, other) => self_.difference(other)
 
 ///|
 extern "js" fn ffi_svc_current_loggers_symmetric_difference(
-  self_ : @ffi.Js,
-  other : @ffi.Js,
+  self_ : CurrentLoggers,
+  other : ReadonlySetLike,
 ) -> @ffi.Js =
   #| (self_, other) => self_.symmetricDifference(other)
 
 ///|
 extern "js" fn ffi_svc_current_loggers_is_subset_of(
-  self_ : @ffi.Js,
-  other : @ffi.Js,
+  self_ : CurrentLoggers,
+  other : ReadonlySetLike,
 ) -> @ffi.Js =
   #| (self_, other) => self_.isSubsetOf(other)
 
 ///|
 extern "js" fn ffi_svc_current_loggers_is_superset_of(
-  self_ : @ffi.Js,
-  other : @ffi.Js,
+  self_ : CurrentLoggers,
+  other : ReadonlySetLike,
 ) -> @ffi.Js =
   #| (self_, other) => self_.isSupersetOf(other)
 
 ///|
 extern "js" fn ffi_svc_current_loggers_is_disjoint_from(
-  self_ : @ffi.Js,
-  other : @ffi.Js,
+  self_ : CurrentLoggers,
+  other : ReadonlySetLike,
 ) -> @ffi.Js =
   #| (self_, other) => self_.isDisjointFrom(other)
 
 ///|
-extern "js" fn ffi_svc_log_to_stderr_value_of(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_log_to_stderr_value_of(self_ : LogToStderr) -> @ffi.Js =
   #| (self_) => self_.valueOf()
 
 ///|
 #module("effect/Logger")
-extern "js" fn ffi_logger_map(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "map"
+extern "js" fn ffi_logger_map(self_ : Logger, f : LoggerF) -> Logger = "map"
 
 ///|
 #module("effect/Logger")
-extern "js" fn ffi_logger_with_console_log(self_ : @ffi.Js) -> @ffi.Js = "withConsoleLog"
+extern "js" fn ffi_logger_with_console_log(self_ : Logger) -> Logger = "withConsoleLog"
 
 ///|
 #module("effect/Logger")
-extern "js" fn ffi_logger_with_console_error(self_ : @ffi.Js) -> @ffi.Js = "withConsoleError"
+extern "js" fn ffi_logger_with_console_error(self_ : Logger) -> Logger = "withConsoleError"
 
 ///|
 #module("effect/Logger")
-extern "js" fn ffi_logger_with_leveled_console(self_ : @ffi.Js) -> @ffi.Js = "withLeveledConsole"
+extern "js" fn ffi_logger_with_leveled_console(self_ : Logger) -> Logger = "withLeveledConsole"
 
 ///|
 #module("effect/Logger")
 extern "js" fn ffi_logger_batched(
-  self_ : @ffi.Js,
-  options : @ffi.Js,
+  self_ : Logger,
+  options : LoggerOptions,
 ) -> @ffi.Js = "batched"
 
 ///|
 #module("effect/Logger")
-extern "js" fn ffi_logger_console_pretty(options : @ffi.Js) -> @ffi.Js = "consolePretty"
+extern "js" fn ffi_logger_console_pretty(options : @ffi.Js) -> Logger = "consolePretty"
 
 ///|
 #module("effect/Logger")
-extern "js" fn ffi_logger_console_pretty_browser(options : @ffi.Js) -> @ffi.Js = "consolePrettyBrowser"
+extern "js" fn ffi_logger_console_pretty_browser(options : @ffi.Js) -> Logger = "consolePrettyBrowser"
 
 ///|
 #module("effect/Logger")
-extern "js" fn ffi_logger_console_pretty_tty(options : @ffi.Js) -> @ffi.Js = "consolePrettyTty"
+extern "js" fn ffi_logger_console_pretty_tty(options : @ffi.Js) -> Logger = "consolePrettyTty"
+
+///|
+extern "js" fn ffi_opts_logger_options(
+  mode : @ffi.Js,
+  batch_window : @ffi.Js,
+) -> @ffi.Js =
+  #| (mode, batchWindow) => {
+  #|   const _o = {};
+  #|   if (mode !== undefined) _o["mode"] = mode;
+  #|   if (batchWindow !== undefined) _o["batchWindow"] = batchWindow;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Logger")
 extern "js" fn ffi_logger_to_file(
-  self_ : @ffi.Js,
-  path : @ffi.Js,
+  self_ : Logger,
+  path : String,
   options : @ffi.Js,
 ) -> @ffi.Js = "toFile"
 
 ///|
-extern "js" fn ffi_svc_metric_registry_clear(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_metric_registry_clear(self_ : MetricRegistry) -> @ffi.Js =
   #| (self_) => self_.clear()
 
 ///|
 extern "js" fn ffi_svc_metric_registry_delete_(
-  self_ : @ffi.Js,
-  key : @ffi.Js,
+  self_ : MetricRegistry,
+  key : String,
 ) -> @ffi.Js =
   #| (self_, key) => self_.delete(key)
 
 ///|
 extern "js" fn ffi_svc_metric_registry_for_each(
-  self_ : @ffi.Js,
-  callbackfn : @ffi.Js,
+  self_ : MetricRegistry,
+  callbackfn : MetricRegistryForEachCallbackfn,
   this_arg : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, callbackfn, thisArg) => self_.forEach(callbackfn, thisArg)
 
 ///|
 extern "js" fn ffi_svc_metric_registry_get(
-  self_ : @ffi.Js,
-  key : @ffi.Js,
+  self_ : MetricRegistry,
+  key : String,
 ) -> @ffi.Js =
   #| (self_, key) => self_.get(key)
 
 ///|
 extern "js" fn ffi_svc_metric_registry_has(
-  self_ : @ffi.Js,
-  key : @ffi.Js,
+  self_ : MetricRegistry,
+  key : String,
 ) -> @ffi.Js =
   #| (self_, key) => self_.has(key)
 
 ///|
 extern "js" fn ffi_svc_metric_registry_set(
-  self_ : @ffi.Js,
-  key : @ffi.Js,
-  value : @ffi.Js,
+  self_ : MetricRegistry,
+  key : String,
+  value : Metadata,
 ) -> @ffi.Js =
   #| (self_, key, value) => self_.set(key, value)
 
 ///|
 extern "js" fn ffi_svc_metric_registry_iterator_281474976710661(
-  self_ : @ffi.Js,
+  self_ : MetricRegistry,
 ) -> @ffi.Js =
   #| (self_) => self_.__@iterator@281474976710661()
 
 ///|
-extern "js" fn ffi_svc_metric_registry_entries(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_metric_registry_entries(
+  self_ : MetricRegistry,
+) -> @ffi.Js =
   #| (self_) => self_.entries()
 
 ///|
-extern "js" fn ffi_svc_metric_registry_keys(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_metric_registry_keys(self_ : MetricRegistry) -> @ffi.Js =
   #| (self_) => self_.keys()
 
 ///|
-extern "js" fn ffi_svc_metric_registry_values(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_metric_registry_values(
+  self_ : MetricRegistry,
+) -> @ffi.Js =
   #| (self_) => self_.values()
 
 ///|
 extern "js" fn ffi_svc_metric_registry_get_or_insert(
-  self_ : @ffi.Js,
-  key : @ffi.Js,
-  default_value : @ffi.Js,
+  self_ : MetricRegistry,
+  key : String,
+  default_value : Metadata,
 ) -> @ffi.Js =
   #| (self_, key, defaultValue) => self_.getOrInsert(key, defaultValue)
 
 ///|
 extern "js" fn ffi_svc_metric_registry_get_or_insert_computed(
-  self_ : @ffi.Js,
-  key : @ffi.Js,
-  callback : @ffi.Js,
+  self_ : MetricRegistry,
+  key : String,
+  callback : MetricRegistryGetOrInsertComputedCallback,
 ) -> @ffi.Js =
   #| (self_, key, callback) => self_.getOrInsertComputed(key, callback)
 
 ///|
 #module("effect/Metric")
-extern "js" fn ffi_metric_is_metric(u : @ffi.Js) -> @ffi.Js = "isMetric"
+extern "js" fn ffi_metric_is_metric(u : @ffi.Js) -> Bool = "isMetric"
 
 ///|
 #module("effect/Metric")
-extern "js" fn ffi_metric_summary(name : @ffi.Js, options : @ffi.Js) -> @ffi.Js = "summary"
+extern "js" fn ffi_metric_summary(name : String, options : @ffi.Js) -> Summary = "summary"
 
 ///|
 #module("effect/Metric")
 extern "js" fn ffi_metric_summary_with_timestamp(
-  name : @ffi.Js,
+  name : String,
   options : @ffi.Js,
-) -> @ffi.Js = "summaryWithTimestamp"
+) -> Summary = "summaryWithTimestamp"
+
+///|
+extern "js" fn ffi_opts_metric_options(
+  description : @ffi.Js,
+  boundaries : @ffi.Js,
+) -> @ffi.Js =
+  #| (description, boundaries) => {
+  #|   const _o = {};
+  #|   if (description !== undefined) _o["description"] = description;
+  #|   if (boundaries !== undefined) _o["boundaries"] = boundaries;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Metric")
-extern "js" fn ffi_metric_timer(name : @ffi.Js, options : @ffi.Js) -> @ffi.Js = "timer"
+extern "js" fn ffi_metric_timer(name : String, options : @ffi.Js) -> Histogram = "timer"
 
 ///|
 #module("effect/Metric")
-extern "js" fn ffi_metric_remove(self_ : @ffi.Js) -> @ffi.Js = "remove"
+extern "js" fn ffi_metric_remove(self_ : Metric) -> @ffi.Js = "remove"
 
 ///|
 #module("effect/Metric")
 extern "js" fn ffi_metric_remove_unsafe(
-  self_ : @ffi.Js,
-  context : @ffi.Js,
-) -> @ffi.Js = "removeUnsafe"
+  self_ : Metric,
+  context : Context,
+) -> Unit = "removeUnsafe"
 
 ///|
 #module("effect/Metric")
 extern "js" fn ffi_metric_register_unsafe(
-  self_ : @ffi.Js,
-  context : @ffi.Js,
-  hooks : @ffi.Js,
-) -> @ffi.Js = "registerUnsafe"
+  self_ : Metric,
+  context : Context,
+  hooks : Hooks,
+) -> Registration = "registerUnsafe"
 
 ///|
 #module("effect/Metric")
-extern "js" fn ffi_metric_map_input(self_ : @ffi.Js, f : @ffi.Js) -> @ffi.Js = "mapInput"
+extern "js" fn ffi_metric_map_input(self_ : Metric, f : MetricF) -> Metric = "mapInput"
 
 ///|
 #module("effect/Metric")
 extern "js" fn ffi_metric_with_constant_input(
-  self_ : @ffi.Js,
+  self_ : Metric,
   input : @ffi.Js,
-) -> @ffi.Js = "withConstantInput"
+) -> Metric = "withConstantInput"
 
 ///|
 #module("effect/Metric")
 extern "js" fn ffi_metric_with_attributes(
-  self_ : @ffi.Js,
-  attributes : @ffi.Js,
-) -> @ffi.Js = "withAttributes"
+  self_ : Metric,
+  attributes : Attributes,
+) -> Metric = "withAttributes"
 
 ///|
 #module("effect/Metric")
-extern "js" fn ffi_metric_snapshot_unsafe(context : @ffi.Js) -> @ffi.Js = "snapshotUnsafe"
+extern "js" fn ffi_metric_snapshot_unsafe(context : Context) -> @ffi.Js = "snapshotUnsafe"
 
 ///|
 #module("effect/Metric")
 extern "js" fn ffi_metric_boundaries_from_iterable(
-  iterable : @ffi.Js,
+  iterable : FixedArray[@ffi.Js],
 ) -> @ffi.Js = "boundariesFromIterable"
 
 ///|
 #module("effect/Metric")
-extern "js" fn ffi_metric_linear_boundaries(options : @ffi.Js) -> @ffi.Js = "linearBoundaries"
+extern "js" fn ffi_metric_linear_boundaries(options : MetricOptions) -> @ffi.Js = "linearBoundaries"
 
 ///|
 #module("effect/Metric")
-extern "js" fn ffi_metric_exponential_boundaries(options : @ffi.Js) -> @ffi.Js = "exponentialBoundaries"
+extern "js" fn ffi_metric_exponential_boundaries(
+  options : MetricOptions,
+) -> @ffi.Js = "exponentialBoundaries"
 
 ///|
 extern "js" fn ffi_metric_enable_runtime_metrics_layer() -> @ffi.Js =
@@ -347,80 +381,82 @@ extern "js" fn ffi_metric_disable_runtime_metrics(self_ : @ffi.Js) -> @ffi.Js = 
 
 ///|
 #module("effect/Tracer")
-extern "js" fn ffi_tracer_external_span(options : @ffi.Js) -> @ffi.Js = "externalSpan"
+extern "js" fn ffi_tracer_external_span(options : @ffi.Js) -> ExternalSpan = "externalSpan"
 
 ///|
-extern "js" fn ffi_svc_disable_propagation_value_of(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_disable_propagation_value_of(
+  self_ : DisablePropagation,
+) -> @ffi.Js =
   #| (self_) => self_.valueOf()
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_to_string(
-  self_ : @ffi.Js,
+  self_ : CurrentTraceLevel,
 ) -> @ffi.Js =
   #| (self_) => self_.toString()
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_char_at(
-  self_ : @ffi.Js,
-  pos : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  pos : Int32,
 ) -> @ffi.Js =
   #| (self_, pos) => self_.charAt(pos)
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_char_code_at(
-  self_ : @ffi.Js,
-  index : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  index : Int32,
 ) -> @ffi.Js =
   #| (self_, index) => self_.charCodeAt(index)
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_index_of(
-  self_ : @ffi.Js,
-  search_string : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  search_string : String,
   position : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, searchString, position) => self_.indexOf(searchString, position)
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_last_index_of(
-  self_ : @ffi.Js,
-  search_string : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  search_string : String,
   position : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, searchString, position) => self_.lastIndexOf(searchString, position)
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_locale_compare(
-  self_ : @ffi.Js,
-  that : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  that : String,
 ) -> @ffi.Js =
   #| (self_, that) => self_.localeCompare(that)
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_match_(
-  self_ : @ffi.Js,
-  regexp : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  regexp : CurrentTraceLevelMatchRegexp,
 ) -> @ffi.Js =
   #| (self_, regexp) => self_.match(regexp)
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_replace(
-  self_ : @ffi.Js,
-  search_value : @ffi.Js,
-  replace_value : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  search_value : CurrentTraceLevelReplaceSearchValue,
+  replace_value : String,
 ) -> @ffi.Js =
   #| (self_, searchValue, replaceValue) => self_.replace(searchValue, replaceValue)
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_search(
-  self_ : @ffi.Js,
-  regexp : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  regexp : CurrentTraceLevelSearchRegexp,
 ) -> @ffi.Js =
   #| (self_, regexp) => self_.search(regexp)
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_slice(
-  self_ : @ffi.Js,
+  self_ : CurrentTraceLevel,
   start : @ffi.Js,
   end : @ffi.Js,
 ) -> @ffi.Js =
@@ -428,317 +464,341 @@ extern "js" fn ffi_svc_current_trace_level_slice(
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_split(
-  self_ : @ffi.Js,
-  separator : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  separator : CurrentTraceLevelSplitSeparator,
   limit : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, separator, limit) => self_.split(separator, limit)
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_substring(
-  self_ : @ffi.Js,
-  start : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  start : Int32,
   end : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, start, end) => self_.substring(start, end)
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_to_lower_case(
-  self_ : @ffi.Js,
+  self_ : CurrentTraceLevel,
 ) -> @ffi.Js =
   #| (self_) => self_.toLowerCase()
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_to_locale_lower_case(
-  self_ : @ffi.Js,
+  self_ : CurrentTraceLevel,
   locales : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, locales) => self_.toLocaleLowerCase(locales)
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_to_upper_case(
-  self_ : @ffi.Js,
+  self_ : CurrentTraceLevel,
 ) -> @ffi.Js =
   #| (self_) => self_.toUpperCase()
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_to_locale_upper_case(
-  self_ : @ffi.Js,
+  self_ : CurrentTraceLevel,
   locales : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, locales) => self_.toLocaleUpperCase(locales)
 
 ///|
-extern "js" fn ffi_svc_current_trace_level_trim(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_current_trace_level_trim(
+  self_ : CurrentTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.trim()
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_substr(
-  self_ : @ffi.Js,
-  from : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  from : Int32,
   length : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, from, length) => self_.substr(from, length)
 
 ///|
-extern "js" fn ffi_svc_current_trace_level_value_of(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_current_trace_level_value_of(
+  self_ : CurrentTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.valueOf()
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_code_point_at(
-  self_ : @ffi.Js,
-  pos : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  pos : Int32,
 ) -> @ffi.Js =
   #| (self_, pos) => self_.codePointAt(pos)
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_includes(
-  self_ : @ffi.Js,
-  search_string : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  search_string : String,
   position : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, searchString, position) => self_.includes(searchString, position)
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_ends_with(
-  self_ : @ffi.Js,
-  search_string : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  search_string : String,
   end_position : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, searchString, endPosition) => self_.endsWith(searchString, endPosition)
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_normalize(
-  self_ : @ffi.Js,
-  form : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  form : String,
 ) -> @ffi.Js =
   #| (self_, form) => self_.normalize(form)
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_repeat(
-  self_ : @ffi.Js,
-  count : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  count : Int32,
 ) -> @ffi.Js =
   #| (self_, count) => self_.repeat(count)
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_starts_with(
-  self_ : @ffi.Js,
-  search_string : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  search_string : String,
   position : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, searchString, position) => self_.startsWith(searchString, position)
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_anchor(
-  self_ : @ffi.Js,
-  name : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  name : String,
 ) -> @ffi.Js =
   #| (self_, name) => self_.anchor(name)
 
 ///|
-extern "js" fn ffi_svc_current_trace_level_big(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_current_trace_level_big(
+  self_ : CurrentTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.big()
 
 ///|
-extern "js" fn ffi_svc_current_trace_level_blink(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_current_trace_level_blink(
+  self_ : CurrentTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.blink()
 
 ///|
-extern "js" fn ffi_svc_current_trace_level_bold(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_current_trace_level_bold(
+  self_ : CurrentTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.bold()
 
 ///|
-extern "js" fn ffi_svc_current_trace_level_fixed(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_current_trace_level_fixed(
+  self_ : CurrentTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.fixed()
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_fontcolor(
-  self_ : @ffi.Js,
-  color : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  color : String,
 ) -> @ffi.Js =
   #| (self_, color) => self_.fontcolor(color)
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_fontsize(
-  self_ : @ffi.Js,
-  size : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  size : Int32,
 ) -> @ffi.Js =
   #| (self_, size) => self_.fontsize(size)
 
 ///|
-extern "js" fn ffi_svc_current_trace_level_italics(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_current_trace_level_italics(
+  self_ : CurrentTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.italics()
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_link(
-  self_ : @ffi.Js,
-  url : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  url : String,
 ) -> @ffi.Js =
   #| (self_, url) => self_.link(url)
 
 ///|
-extern "js" fn ffi_svc_current_trace_level_small(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_current_trace_level_small(
+  self_ : CurrentTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.small()
 
 ///|
-extern "js" fn ffi_svc_current_trace_level_strike(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_current_trace_level_strike(
+  self_ : CurrentTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.strike()
 
 ///|
-extern "js" fn ffi_svc_current_trace_level_sub(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_current_trace_level_sub(
+  self_ : CurrentTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.sub()
 
 ///|
-extern "js" fn ffi_svc_current_trace_level_sup(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_current_trace_level_sup(
+  self_ : CurrentTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.sup()
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_iterator_281474976710661(
-  self_ : @ffi.Js,
+  self_ : CurrentTraceLevel,
 ) -> @ffi.Js =
   #| (self_) => self_.__@iterator@281474976710661()
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_pad_start(
-  self_ : @ffi.Js,
-  target_length : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  target_length : Int32,
   pad_string : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, targetLength, padString) => self_.padStart(targetLength, padString)
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_pad_end(
-  self_ : @ffi.Js,
-  target_length : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  target_length : Int32,
   pad_string : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, targetLength, padString) => self_.padEnd(targetLength, padString)
 
 ///|
-extern "js" fn ffi_svc_current_trace_level_trim_end(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_current_trace_level_trim_end(
+  self_ : CurrentTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.trimEnd()
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_trim_start(
-  self_ : @ffi.Js,
+  self_ : CurrentTraceLevel,
 ) -> @ffi.Js =
   #| (self_) => self_.trimStart()
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_trim_left(
-  self_ : @ffi.Js,
+  self_ : CurrentTraceLevel,
 ) -> @ffi.Js =
   #| (self_) => self_.trimLeft()
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_trim_right(
-  self_ : @ffi.Js,
+  self_ : CurrentTraceLevel,
 ) -> @ffi.Js =
   #| (self_) => self_.trimRight()
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_match_all(
-  self_ : @ffi.Js,
-  regexp : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  regexp : RegExp,
 ) -> @ffi.Js =
   #| (self_, regexp) => self_.matchAll(regexp)
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_replace_all(
-  self_ : @ffi.Js,
-  search_value : @ffi.Js,
-  replace_value : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  search_value : CurrentTraceLevelReplaceAllSearchValue,
+  replace_value : String,
 ) -> @ffi.Js =
   #| (self_, searchValue, replaceValue) => self_.replaceAll(searchValue, replaceValue)
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_at(
-  self_ : @ffi.Js,
-  index : @ffi.Js,
+  self_ : CurrentTraceLevel,
+  index : Int32,
 ) -> @ffi.Js =
   #| (self_, index) => self_.at(index)
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_is_well_formed(
-  self_ : @ffi.Js,
+  self_ : CurrentTraceLevel,
 ) -> @ffi.Js =
   #| (self_) => self_.isWellFormed()
 
 ///|
 extern "js" fn ffi_svc_current_trace_level_to_well_formed(
-  self_ : @ffi.Js,
+  self_ : CurrentTraceLevel,
 ) -> @ffi.Js =
   #| (self_) => self_.toWellFormed()
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_to_string(
-  self_ : @ffi.Js,
+  self_ : MinimumTraceLevel,
 ) -> @ffi.Js =
   #| (self_) => self_.toString()
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_char_at(
-  self_ : @ffi.Js,
-  pos : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  pos : Int32,
 ) -> @ffi.Js =
   #| (self_, pos) => self_.charAt(pos)
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_char_code_at(
-  self_ : @ffi.Js,
-  index : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  index : Int32,
 ) -> @ffi.Js =
   #| (self_, index) => self_.charCodeAt(index)
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_index_of(
-  self_ : @ffi.Js,
-  search_string : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  search_string : String,
   position : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, searchString, position) => self_.indexOf(searchString, position)
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_last_index_of(
-  self_ : @ffi.Js,
-  search_string : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  search_string : String,
   position : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, searchString, position) => self_.lastIndexOf(searchString, position)
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_locale_compare(
-  self_ : @ffi.Js,
-  that : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  that : String,
 ) -> @ffi.Js =
   #| (self_, that) => self_.localeCompare(that)
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_match_(
-  self_ : @ffi.Js,
-  regexp : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  regexp : MinimumTraceLevelMatchRegexp,
 ) -> @ffi.Js =
   #| (self_, regexp) => self_.match(regexp)
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_replace(
-  self_ : @ffi.Js,
-  search_value : @ffi.Js,
-  replace_value : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  search_value : MinimumTraceLevelReplaceSearchValue,
+  replace_value : String,
 ) -> @ffi.Js =
   #| (self_, searchValue, replaceValue) => self_.replace(searchValue, replaceValue)
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_search(
-  self_ : @ffi.Js,
-  regexp : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  regexp : MinimumTraceLevelSearchRegexp,
 ) -> @ffi.Js =
   #| (self_, regexp) => self_.search(regexp)
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_slice(
-  self_ : @ffi.Js,
+  self_ : MinimumTraceLevel,
   start : @ffi.Js,
   end : @ffi.Js,
 ) -> @ffi.Js =
@@ -746,252 +806,290 @@ extern "js" fn ffi_svc_minimum_trace_level_slice(
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_split(
-  self_ : @ffi.Js,
-  separator : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  separator : MinimumTraceLevelSplitSeparator,
   limit : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, separator, limit) => self_.split(separator, limit)
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_substring(
-  self_ : @ffi.Js,
-  start : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  start : Int32,
   end : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, start, end) => self_.substring(start, end)
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_to_lower_case(
-  self_ : @ffi.Js,
+  self_ : MinimumTraceLevel,
 ) -> @ffi.Js =
   #| (self_) => self_.toLowerCase()
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_to_locale_lower_case(
-  self_ : @ffi.Js,
+  self_ : MinimumTraceLevel,
   locales : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, locales) => self_.toLocaleLowerCase(locales)
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_to_upper_case(
-  self_ : @ffi.Js,
+  self_ : MinimumTraceLevel,
 ) -> @ffi.Js =
   #| (self_) => self_.toUpperCase()
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_to_locale_upper_case(
-  self_ : @ffi.Js,
+  self_ : MinimumTraceLevel,
   locales : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, locales) => self_.toLocaleUpperCase(locales)
 
 ///|
-extern "js" fn ffi_svc_minimum_trace_level_trim(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_minimum_trace_level_trim(
+  self_ : MinimumTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.trim()
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_substr(
-  self_ : @ffi.Js,
-  from : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  from : Int32,
   length : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, from, length) => self_.substr(from, length)
 
 ///|
-extern "js" fn ffi_svc_minimum_trace_level_value_of(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_minimum_trace_level_value_of(
+  self_ : MinimumTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.valueOf()
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_code_point_at(
-  self_ : @ffi.Js,
-  pos : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  pos : Int32,
 ) -> @ffi.Js =
   #| (self_, pos) => self_.codePointAt(pos)
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_includes(
-  self_ : @ffi.Js,
-  search_string : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  search_string : String,
   position : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, searchString, position) => self_.includes(searchString, position)
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_ends_with(
-  self_ : @ffi.Js,
-  search_string : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  search_string : String,
   end_position : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, searchString, endPosition) => self_.endsWith(searchString, endPosition)
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_normalize(
-  self_ : @ffi.Js,
-  form : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  form : String,
 ) -> @ffi.Js =
   #| (self_, form) => self_.normalize(form)
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_repeat(
-  self_ : @ffi.Js,
-  count : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  count : Int32,
 ) -> @ffi.Js =
   #| (self_, count) => self_.repeat(count)
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_starts_with(
-  self_ : @ffi.Js,
-  search_string : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  search_string : String,
   position : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, searchString, position) => self_.startsWith(searchString, position)
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_anchor(
-  self_ : @ffi.Js,
-  name : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  name : String,
 ) -> @ffi.Js =
   #| (self_, name) => self_.anchor(name)
 
 ///|
-extern "js" fn ffi_svc_minimum_trace_level_big(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_minimum_trace_level_big(
+  self_ : MinimumTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.big()
 
 ///|
-extern "js" fn ffi_svc_minimum_trace_level_blink(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_minimum_trace_level_blink(
+  self_ : MinimumTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.blink()
 
 ///|
-extern "js" fn ffi_svc_minimum_trace_level_bold(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_minimum_trace_level_bold(
+  self_ : MinimumTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.bold()
 
 ///|
-extern "js" fn ffi_svc_minimum_trace_level_fixed(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_minimum_trace_level_fixed(
+  self_ : MinimumTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.fixed()
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_fontcolor(
-  self_ : @ffi.Js,
-  color : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  color : String,
 ) -> @ffi.Js =
   #| (self_, color) => self_.fontcolor(color)
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_fontsize(
-  self_ : @ffi.Js,
-  size : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  size : Int32,
 ) -> @ffi.Js =
   #| (self_, size) => self_.fontsize(size)
 
 ///|
-extern "js" fn ffi_svc_minimum_trace_level_italics(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_minimum_trace_level_italics(
+  self_ : MinimumTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.italics()
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_link(
-  self_ : @ffi.Js,
-  url : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  url : String,
 ) -> @ffi.Js =
   #| (self_, url) => self_.link(url)
 
 ///|
-extern "js" fn ffi_svc_minimum_trace_level_small(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_minimum_trace_level_small(
+  self_ : MinimumTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.small()
 
 ///|
-extern "js" fn ffi_svc_minimum_trace_level_strike(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_minimum_trace_level_strike(
+  self_ : MinimumTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.strike()
 
 ///|
-extern "js" fn ffi_svc_minimum_trace_level_sub(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_minimum_trace_level_sub(
+  self_ : MinimumTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.sub()
 
 ///|
-extern "js" fn ffi_svc_minimum_trace_level_sup(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_minimum_trace_level_sup(
+  self_ : MinimumTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.sup()
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_iterator_281474976710661(
-  self_ : @ffi.Js,
+  self_ : MinimumTraceLevel,
 ) -> @ffi.Js =
   #| (self_) => self_.__@iterator@281474976710661()
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_pad_start(
-  self_ : @ffi.Js,
-  target_length : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  target_length : Int32,
   pad_string : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, targetLength, padString) => self_.padStart(targetLength, padString)
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_pad_end(
-  self_ : @ffi.Js,
-  target_length : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  target_length : Int32,
   pad_string : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, targetLength, padString) => self_.padEnd(targetLength, padString)
 
 ///|
-extern "js" fn ffi_svc_minimum_trace_level_trim_end(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_minimum_trace_level_trim_end(
+  self_ : MinimumTraceLevel,
+) -> @ffi.Js =
   #| (self_) => self_.trimEnd()
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_trim_start(
-  self_ : @ffi.Js,
+  self_ : MinimumTraceLevel,
 ) -> @ffi.Js =
   #| (self_) => self_.trimStart()
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_trim_left(
-  self_ : @ffi.Js,
+  self_ : MinimumTraceLevel,
 ) -> @ffi.Js =
   #| (self_) => self_.trimLeft()
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_trim_right(
-  self_ : @ffi.Js,
+  self_ : MinimumTraceLevel,
 ) -> @ffi.Js =
   #| (self_) => self_.trimRight()
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_match_all(
-  self_ : @ffi.Js,
-  regexp : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  regexp : RegExp,
 ) -> @ffi.Js =
   #| (self_, regexp) => self_.matchAll(regexp)
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_replace_all(
-  self_ : @ffi.Js,
-  search_value : @ffi.Js,
-  replace_value : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  search_value : MinimumTraceLevelReplaceAllSearchValue,
+  replace_value : String,
 ) -> @ffi.Js =
   #| (self_, searchValue, replaceValue) => self_.replaceAll(searchValue, replaceValue)
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_at(
-  self_ : @ffi.Js,
-  index : @ffi.Js,
+  self_ : MinimumTraceLevel,
+  index : Int32,
 ) -> @ffi.Js =
   #| (self_, index) => self_.at(index)
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_is_well_formed(
-  self_ : @ffi.Js,
+  self_ : MinimumTraceLevel,
 ) -> @ffi.Js =
   #| (self_) => self_.isWellFormed()
 
 ///|
 extern "js" fn ffi_svc_minimum_trace_level_to_well_formed(
-  self_ : @ffi.Js,
+  self_ : MinimumTraceLevel,
 ) -> @ffi.Js =
   #| (self_) => self_.toWellFormed()
 
 ///|
 #module("effect/observability/Otlp")
 extern "js" fn ffi_otlp_layer(options : @ffi.Js) -> @ffi.Js = "layer"
+
+///|
+extern "js" fn ffi_opts_otlp_options(
+  headers : @ffi.Js,
+  logger_exclude_log_spans : @ffi.Js,
+  logger_merge_with_existing : @ffi.Js,
+) -> @ffi.Js =
+  #| (headers, loggerExcludeLogSpans, loggerMergeWithExisting) => {
+  #|   const _o = {};
+  #|   if (headers !== undefined) _o["headers"] = headers;
+  #|   if (loggerExcludeLogSpans !== undefined) _o["loggerExcludeLogSpans"] = loggerExcludeLogSpans;
+  #|   if (loggerMergeWithExisting !== undefined) _o["loggerMergeWithExisting"] = loggerMergeWithExisting;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/observability/Otlp")
@@ -1003,7 +1101,7 @@ extern "js" fn ffi_otlp_layer_protobuf(options : @ffi.Js) -> @ffi.Js = "layerPro
 
 ///|
 extern "js" fn ffi_svc_flusher_register(
-  self_ : @ffi.Js,
+  self_ : Flusher,
   run : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, run) => self_.register(run)
@@ -1025,6 +1123,20 @@ extern "js" fn ffi_otlp_logger_make(options : @ffi.Js) -> @ffi.Js = "make"
 extern "js" fn ffi_otlp_logger_layer(options : @ffi.Js) -> @ffi.Js = "layer"
 
 ///|
+extern "js" fn ffi_opts_otlp_logger_options(
+  headers : @ffi.Js,
+  exclude_log_spans : @ffi.Js,
+  merge_with_existing : @ffi.Js,
+) -> @ffi.Js =
+  #| (headers, excludeLogSpans, mergeWithExisting) => {
+  #|   const _o = {};
+  #|   if (headers !== undefined) _o["headers"] = headers;
+  #|   if (excludeLogSpans !== undefined) _o["excludeLogSpans"] = excludeLogSpans;
+  #|   if (mergeWithExisting !== undefined) _o["mergeWithExisting"] = mergeWithExisting;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/observability/OtlpLogger")
 extern "js" fn ffi_otlp_logger_layer_from_config(options : @ffi.Js) -> @ffi.Js = "layerFromConfig"
 
@@ -1035,6 +1147,14 @@ extern "js" fn ffi_otlp_metrics_make(options : @ffi.Js) -> @ffi.Js = "make"
 ///|
 #module("effect/observability/OtlpMetrics")
 extern "js" fn ffi_otlp_metrics_layer(options : @ffi.Js) -> @ffi.Js = "layer"
+
+///|
+extern "js" fn ffi_opts_otlp_metrics_options(headers : @ffi.Js) -> @ffi.Js =
+  #| (headers) => {
+  #|   const _o = {};
+  #|   if (headers !== undefined) _o["headers"] = headers;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/observability/OtlpMetrics")
@@ -1049,12 +1169,56 @@ extern "js" fn ffi_otlp_proxy_make(options : @ffi.Js) -> @ffi.Js = "make"
 extern "js" fn ffi_otlp_proxy_layer(options : @ffi.Js) -> @ffi.Js = "layer"
 
 ///|
+extern "js" fn ffi_opts_otlp_proxy_options(
+  headers : @ffi.Js,
+  max_body_size : @ffi.Js,
+  timeout : @ffi.Js,
+  prefix : @ffi.Js,
+) -> @ffi.Js =
+  #| (headers, maxBodySize, timeout, prefix) => {
+  #|   const _o = {};
+  #|   if (headers !== undefined) _o["headers"] = headers;
+  #|   if (maxBodySize !== undefined) _o["maxBodySize"] = maxBodySize;
+  #|   if (timeout !== undefined) _o["timeout"] = timeout;
+  #|   if (prefix !== undefined) _o["prefix"] = prefix;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/observability/OtlpProxy")
 extern "js" fn ffi_otlp_proxy_layer_from_config(options : @ffi.Js) -> @ffi.Js = "layerFromConfig"
 
 ///|
+extern "js" fn ffi_opts_otlp_resource_options(
+  service_name : @ffi.Js,
+  service_version : @ffi.Js,
+  attributes : @ffi.Js,
+) -> @ffi.Js =
+  #| (serviceName, serviceVersion, attributes) => {
+  #|   const _o = {};
+  #|   if (serviceName !== undefined) _o["serviceName"] = serviceName;
+  #|   if (serviceVersion !== undefined) _o["serviceVersion"] = serviceVersion;
+  #|   if (attributes !== undefined) _o["attributes"] = attributes;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/observability/OtlpResource")
-extern "js" fn ffi_otlp_resource_make(options : @ffi.Js) -> @ffi.Js = "make"
+extern "js" fn ffi_otlp_resource_make(options : @ffi.Js) -> Resource = "make"
+
+///|
+extern "js" fn ffi_opts_otlp_resource_options_2(
+  service_name : @ffi.Js,
+  service_version : @ffi.Js,
+  attributes : @ffi.Js,
+) -> @ffi.Js =
+  #| (serviceName, serviceVersion, attributes) => {
+  #|   const _o = {};
+  #|   if (serviceName !== undefined) _o["serviceName"] = serviceName;
+  #|   if (serviceVersion !== undefined) _o["serviceVersion"] = serviceVersion;
+  #|   if (attributes !== undefined) _o["attributes"] = attributes;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/observability/OtlpResource")
@@ -1063,39 +1227,39 @@ extern "js" fn ffi_otlp_resource_from_config(options : @ffi.Js) -> @ffi.Js = "fr
 ///|
 #module("effect/observability/OtlpResource")
 extern "js" fn ffi_otlp_resource_service_name_unsafe(
-  resource : @ffi.Js,
-) -> @ffi.Js = "serviceNameUnsafe"
+  resource : Resource,
+) -> String = "serviceNameUnsafe"
 
 ///|
 #module("effect/observability/OtlpResource")
 extern "js" fn ffi_otlp_resource_entries_to_attributes(
-  entries : @ffi.Js,
+  entries : FixedArray[@ffi.Js],
 ) -> @ffi.Js = "entriesToAttributes"
 
 ///|
 #module("effect/observability/OtlpResource")
 extern "js" fn ffi_otlp_resource_unknown_to_attribute_value(
   value : @ffi.Js,
-) -> @ffi.Js = "unknownToAttributeValue"
+) -> AnyValue = "unknownToAttributeValue"
 
 ///|
 extern "js" fn ffi_svc_otlp_serialization_traces(
-  self_ : @ffi.Js,
-  data : @ffi.Js,
+  self_ : OtlpSerialization,
+  data : TraceData,
 ) -> @ffi.Js =
   #| (self_, data) => self_.traces(data)
 
 ///|
 extern "js" fn ffi_svc_otlp_serialization_metrics(
-  self_ : @ffi.Js,
-  data : @ffi.Js,
+  self_ : OtlpSerialization,
+  data : MetricsData,
 ) -> @ffi.Js =
   #| (self_, data) => self_.metrics(data)
 
 ///|
 extern "js" fn ffi_svc_otlp_serialization_logs(
-  self_ : @ffi.Js,
-  data : @ffi.Js,
+  self_ : OtlpSerialization,
+  data : LogsData,
 ) -> @ffi.Js =
   #| (self_, data) => self_.logs(data)
 
@@ -1116,15 +1280,41 @@ extern "js" fn ffi_otlp_tracer_make(options : @ffi.Js) -> @ffi.Js = "make"
 extern "js" fn ffi_otlp_tracer_layer(options : @ffi.Js) -> @ffi.Js = "layer"
 
 ///|
+extern "js" fn ffi_opts_otlp_tracer_options(headers : @ffi.Js) -> @ffi.Js =
+  #| (headers) => {
+  #|   const _o = {};
+  #|   if (headers !== undefined) _o["headers"] = headers;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/observability/OtlpTracer")
 extern "js" fn ffi_otlp_tracer_layer_from_config(options : @ffi.Js) -> @ffi.Js = "layerFromConfig"
 
 ///|
+extern "js" fn ffi_opts_prometheus_metrics_options(prefix : @ffi.Js) -> @ffi.Js =
+  #| (prefix) => {
+  #|   const _o = {};
+  #|   if (prefix !== undefined) _o["prefix"] = prefix;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/observability/PrometheusMetrics")
 extern "js" fn ffi_prometheus_metrics_format_unsafe(
-  context : @ffi.Js,
+  context : Context,
   options : @ffi.Js,
-) -> @ffi.Js = "formatUnsafe"
+) -> String = "formatUnsafe"
+
+///|
+extern "js" fn ffi_opts_prometheus_metrics_options_2(
+  prefix : @ffi.Js,
+) -> @ffi.Js =
+  #| (prefix) => {
+  #|   const _o = {};
+  #|   if (prefix !== undefined) _o["prefix"] = prefix;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/observability/PrometheusMetrics")

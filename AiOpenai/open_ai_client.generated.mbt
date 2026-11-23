@@ -72,16 +72,33 @@ pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_layer(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClient#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClient.ts#L414
 pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_layer_config(
-  options? : OpenAiClientOptions,
+  api_key? : AiOpenaiConfig,
+  api_url? : AiOpenaiConfig,
+  organization_id? : AiOpenaiConfig,
+  project_id? : AiOpenaiConfig,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_open_ai_client_layer_config_load(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_open_ai_client_options(
+        match api_key {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match api_url {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match organization_id {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match project_id {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     )
   })
 }
@@ -145,7 +162,6 @@ pub fn[E, R : HasOpenAiSocket] open_ai_socket() -> @Effect.Effect[
 }
 
 ///|
-///   /**
 /// Create a streaming response using the OpenAI responses endpoint.
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClient.OpenAiSocket.createResponseStream`
@@ -158,7 +174,7 @@ pub fn[E, R] OpenAiSocket::create_response_stream(
 ) -> @Effect.Effect[OpenAiSocketCreateResponseStreamResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_open_ai_socket_create_response_stream(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -185,9 +201,9 @@ pub fn[E, R] OpenAiSocket::create_response_stream(
 /// - **TS Signature**: `withWebSocketMode<A, E, R>(effect: Effect<A, E, R>): Effect<A, E, OpenAiClient | WebSocketConstructor | Exclude<R, OpenAiSocket | ResponseIdTracker>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClient#withWebSocketMode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClient.ts#L787
-pub fn[E, R : @Socket.HasWebSocketConstructor] open_ai_client_with_web_socket_mode(
-  effect : AiOpenaiEffect,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+pub fn[A, E, R : @Socket.HasWebSocketConstructor] open_ai_client_with_web_socket_mode(
+  effect : @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   let _cap_web_socket_constructor : (R) -> @Effect.Provided[
     @Socket.WebSocketConstructor,
   ] = @Socket.HasWebSocketConstructor::web_socket_constructor_cap

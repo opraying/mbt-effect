@@ -8,8 +8,8 @@
 /// - **TS Signature**: `SqlRequest<In, A, E, R>(payload: In): SqlRequest<In, A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlResolver#SqlRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlResolver.ts#L52
-pub fn resolver_sql_request(payload : In) -> SqlRequest {
-  ffi_resolver_sql_request(@ffi.js(payload)).cast()
+pub fn[T] resolver_sql_request(payload : T) -> SqlRequest {
+  ffi_resolver_sql_request(@ffi.js(payload))
 }
 
 ///|
@@ -20,13 +20,11 @@ pub fn resolver_sql_request(payload : In) -> SqlRequest {
 /// - **TS Signature**: `request<In, A, E, R>(payload: In, resolver: RequestResolver<SqlRequest<In, A, E, R>>): Effect<A, E | SchemaError, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlResolver#request
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlResolver.ts#L77
-pub fn[E, R] resolver_request(
-  payload : In,
+pub fn[T, E, R] resolver_request(
+  payload : T,
   resolver : RequestResolver,
 ) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_resolver_request(@ffi.js(payload), @ffi.js(resolver)),
-  )
+  @Effect.unsafe_from_js(ffi_resolver_request(@ffi.js(payload), resolver))
 }
 
 ///|
@@ -44,7 +42,7 @@ pub fn[E, R] resolver_request(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlResolver#ordered
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlResolver.ts#L135
 pub fn resolver_ordered(options : SqlResolverOptions) -> RequestResolver {
-  ffi_resolver_ordered(@ffi.js(options)).cast()
+  ffi_resolver_ordered(options)
 }
 
 ///|
@@ -57,7 +55,7 @@ pub fn resolver_ordered(options : SqlResolverOptions) -> RequestResolver {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlResolver#grouped
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlResolver.ts#L185
 pub fn resolver_grouped(options : SqlResolverOptions) -> RequestResolver {
-  ffi_resolver_grouped(@ffi.js(options)).cast()
+  ffi_resolver_grouped(options)
 }
 
 ///|
@@ -70,7 +68,7 @@ pub fn resolver_grouped(options : SqlResolverOptions) -> RequestResolver {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlResolver#findById
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlResolver.ts#L256
 pub fn resolver_find_by_id(options : SqlResolverOptions) -> RequestResolver {
-  ffi_resolver_find_by_id(@ffi.js(options)).cast()
+  ffi_resolver_find_by_id(options)
 }
 
 ///|
@@ -81,5 +79,5 @@ pub fn resolver_find_by_id(options : SqlResolverOptions) -> RequestResolver {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlResolver#void
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlResolver.ts
 pub fn resolver_void_(options : SqlResolverOptions) -> RequestResolver {
-  ffi_resolver_void_(@ffi.js(options)).cast()
+  ffi_resolver_void_(options)
 }

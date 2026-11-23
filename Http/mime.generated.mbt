@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Mime#getType
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Mime.ts#L58
 pub fn mime_get_type(path : String) -> String? {
-  let _jo0 = ffi_mime_get_type(@ffi.js(path))
+  let _jo0 = ffi_mime_get_type(path)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -24,7 +24,7 @@ pub fn mime_get_type(path : String) -> String? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Mime#getExtension
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Mime.ts#L79
 pub fn mime_get_extension(type_ : String) -> String? {
-  let _jo0 = ffi_mime_get_extension(@ffi.js(type_))
+  let _jo0 = ffi_mime_get_extension(type_)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -40,7 +40,7 @@ pub fn mime_get_extension(type_ : String) -> String? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Mime#getAllExtensions
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Mime.ts#L93
 pub fn mime_get_all_extensions(type_ : String) -> ReadonlySet? {
-  let _jo0 = ffi_mime_get_all_extensions(@ffi.js(type_))
+  let _jo0 = ffi_mime_get_all_extensions(type_)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {

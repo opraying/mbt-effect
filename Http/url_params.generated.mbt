@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/UrlParams#isUrlParams
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/UrlParams.ts#L60
 pub fn url_params_is_url_params(u : @Schema.Unknown) -> Bool {
-  ffi_url_params_is_url_params(@ffi.js(u)).cast()
+  ffi_url_params_is_url_params(@ffi.js(u))
 }
 
 ///|
@@ -23,7 +23,7 @@ pub fn url_params_is_url_params(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/UrlParams#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/UrlParams.ts#L161
 pub fn url_params_make(params : UrlParamsParams) -> UrlParams {
-  ffi_url_params_make(@ffi.js(params)).cast()
+  ffi_url_params_make(params)
 }
 
 ///|
@@ -38,8 +38,8 @@ pub fn url_params_make(params : UrlParamsParams) -> UrlParams {
 /// - **TS Signature**: `Equivalence(self: UrlParams, that: UrlParams): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/UrlParams#Equivalence
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/UrlParams.ts#L235
-pub fn url_params_equivalence(self_ : UrlParams, that : UrlParams) -> Bool {
-  ffi_url_params_equivalence(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn UrlParams::equivalence(self_ : UrlParams, that : UrlParams) -> Bool {
+  ffi_url_params_equivalence(self_, that)
 }
 
 ///|
@@ -53,8 +53,8 @@ pub fn url_params_equivalence(self_ : UrlParams, that : UrlParams) -> Bool {
 /// - **TS Signature**: `transform(self: UrlParams, f: (params: readonly (readonly [string, string | Redacted<string>])[]) => readonly (readonly [string, string | Redacted<string>])[]): UrlParams`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/UrlParams#transform
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/UrlParams.ts#L472
-pub fn url_params_transform(self_ : UrlParams, f : UrlParamsF) -> UrlParams {
-  ffi_url_params_transform(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn UrlParams::transform(self_ : UrlParams, f : UrlParamsF) -> UrlParams {
+  ffi_url_params_transform(self_, f)
 }
 
 ///|
@@ -62,14 +62,16 @@ pub fn url_params_transform(self_ : UrlParams, f : UrlParamsF) -> UrlParams {
 /// as `string` (if only one value for a key) or a `NonEmptyArray<string>`
 /// (when more than one value for a key)
 ///
-/// **Example** (Converting parameters to a record)
-///
 /// - **Upstream**: `effect/http/UrlParams.toRecord`
 /// - **TS Signature**: `toRecord(self: UrlParams): Record<string, string | [string, ...string[]]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/UrlParams#toRecord
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/UrlParams.ts#L685
-pub fn url_params_to_record(self_ : UrlParams) -> UrlParamsToRecordOut {
-  ffi_url_params_to_record(@ffi.js(self_)).cast()
+pub fn UrlParams::to_record(
+  self_ : UrlParams,
+) -> Map[String, UrlParamsToRecordOutVal] {
+  @ffi.ffi_record_to_map(ffi_url_params_to_record(self_), fn(_mv0) {
+    _mv0.cast()
+  })
 }
 
 ///|
@@ -84,8 +86,12 @@ pub fn url_params_to_record(self_ : UrlParams) -> UrlParamsToRecordOut {
 /// - **TS Signature**: `toReadonlyRecord(self: UrlParams): ReadonlyRecord<string, string | readonly [string, ...string[]]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/UrlParams#toReadonlyRecord
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/UrlParams.ts#L715
-pub fn url_params_to_readonly_record(self_ : UrlParams) -> ReadonlyRecord {
-  ffi_url_params_to_readonly_record(@ffi.js(self_)).cast()
+pub fn UrlParams::to_readonly_record(
+  self_ : UrlParams,
+) -> Map[String, UrlParamsToReadonlyRecordOutVal] {
+  @ffi.ffi_record_to_map(ffi_url_params_to_readonly_record(self_), fn(_mv0) {
+    _mv0.cast()
+  })
 }
 
 ///|
@@ -100,11 +106,11 @@ pub fn url_params_to_readonly_record(self_ : UrlParams) -> ReadonlyRecord {
 /// - **TS Signature**: `redact(self: UrlParams, key: string | readonly (string | RegExp)[] | RegExp): [string, string | Redacted<string>][]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/UrlParams#redact
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/UrlParams.ts#L730
-pub fn url_params_redact(
+pub fn UrlParams::redact(
   self_ : UrlParams,
   key : UrlParamsKey,
 ) -> UrlParamsRedactOut {
-  ffi_url_params_redact(@ffi.js(self_), @ffi.js(key)).cast()
+  ffi_url_params_redact(self_, key)
 }
 
 ///|
@@ -120,9 +126,12 @@ pub fn url_params_redact(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/UrlParams.ts#L782
 pub fn url_params_is_redacted_name(
   name : String,
-  patterns : UrlParamsPatterns,
+  patterns : Array[UrlParamsPatternsItem],
 ) -> Bool {
-  ffi_url_params_is_redacted_name(@ffi.js(name), @ffi.js(patterns)).cast()
+  ffi_url_params_is_redacted_name(
+    name,
+    FixedArray::from_array(patterns.map(fn(x) { @ffi.js(x) })),
+  )
 }
 
 ///|
@@ -135,21 +144,20 @@ pub fn url_params_is_redacted_name(
 /// When names are omitted, uses the current fiber's `CurrentRedactedNames`,
 /// falling back to the defaults outside a fiber.
 ///
-/// **Example** (Redacting a signed URL)
-///
 /// - **Upstream**: `effect/http/UrlParams.redactUrl`
 /// - **TS Signature**: `redactUrl(url: string, redactedNames?: readonly (string | RegExp)[] | undefined): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/UrlParams#redactUrl
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/UrlParams.ts#L808
 pub fn url_params_redact_url(
   url : String,
-  redacted_names? : UrlParamsRedactedNames,
+  redacted_names? : Array[UrlParamsRedactedNamesItem],
 ) -> String {
   ffi_url_params_redact_url(
-    @ffi.js(url),
+    url,
     match redacted_names {
-      Some(_pv) => @ffi.js(_pv)
+      Some(_pv) =>
+        @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }

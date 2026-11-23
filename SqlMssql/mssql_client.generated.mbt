@@ -48,7 +48,6 @@ pub fn[E, R : HasMssqlClient] mssql_client() -> @Effect.Effect[
 }
 
 ///|
-///   /**
 /// Creates a statement parameter with an explicit `tedious` data type.
 ///
 /// - **Upstream**: `@effect/sql-mssql/MssqlClient.MssqlClient.param`
@@ -59,16 +58,33 @@ pub fn MssqlClient::param(
   self : MssqlClient,
   type_ : DataType,
   value : @Schema.Unknown,
-  options? : ParameterOptions,
+  output? : Bool,
+  length? : Int32,
+  precision? : Int32,
+  scale? : Int32,
 ) -> Fragment {
   ffi_svc_mssql_client_param(
-    @ffi.js(self),
-    @ffi.js(type_),
+    self,
+    type_,
     @ffi.js(value),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_mssql_client_param_options(
+      match output {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match length {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match precision {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match scale {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   ).cast()
 }
 
@@ -84,9 +100,7 @@ pub fn[E, R] MssqlClient::call(
   procedure : ProcedureWithValues,
 ) -> @Effect.Effect[Result[@Schema.Unknown, @Schema.Unknown], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_svc_mssql_client_call(@ffi.js(self), @ffi.js(procedure)), fn(
-      _ev,
-    ) {
+    @ffi.ffi_map(ffi_svc_mssql_client_call(self, procedure), fn(_ev) {
       let _ec : Result[@Schema.Unknown, @Schema.Unknown] = {
         let _jr0 = _ev
         if @ffi.ffi_result_is_ok(_jr0) {
@@ -110,14 +124,15 @@ pub fn[E, R] MssqlClient::call(
 pub fn[E, R] MssqlClient::unsafe_(
   self : MssqlClient,
   sql : String,
-  params? : MssqlClientUnsafeParams,
-) -> @Effect.Effect[MssqlClientUnsafeResult, E, R] {
+  params? : Array[@Schema.Unknown],
+) -> @Effect.Effect[Array[@Schema.Unknown], E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_mssql_client_unsafe_(
-      @ffi.js(self),
-      @ffi.js(sql),
+      self,
+      sql,
       match params {
-        Some(_pv) => @ffi.js(_pv)
+        Some(_pv) =>
+          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
         None => @ffi.ffi_undefined()
       },
     ),
@@ -130,7 +145,7 @@ pub fn[E, R] MssqlClient::unsafe_(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/MssqlClient#MssqlClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L173
 pub fn MssqlClient::literal(self : MssqlClient, sql : String) -> Fragment {
-  ffi_svc_mssql_client_literal(@ffi.js(self), @ffi.js(sql)).cast()
+  ffi_svc_mssql_client_literal(self, sql).cast()
 }
 
 ///|
@@ -140,9 +155,12 @@ pub fn MssqlClient::literal(self : MssqlClient, sql : String) -> Fragment {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L173
 pub fn MssqlClient::in_(
   self : MssqlClient,
-  value : MssqlClientInValue,
+  value : Array[@Schema.Unknown],
 ) -> ArrayHelper {
-  ffi_svc_mssql_client_in_(@ffi.js(self), @ffi.js(value)).cast()
+  ffi_svc_mssql_client_in_(
+    self,
+    FixedArray::from_array(value.map(fn(x) { @ffi.js(x) })),
+  ).cast()
 }
 
 ///|
@@ -154,7 +172,7 @@ pub fn MssqlClient::insert(
   self : MssqlClient,
   value : MssqlClientInsertValue,
 ) -> RecordInsertHelper {
-  ffi_svc_mssql_client_insert(@ffi.js(self), @ffi.js(value)).cast()
+  ffi_svc_mssql_client_insert(self, value).cast()
 }
 
 ///|
@@ -164,16 +182,17 @@ pub fn MssqlClient::insert(
 /// - **TS Signature**: `update<A extends Record<string, unknown>>(value: A, omit?: readonly (keyof A)[] | undefined): RecordUpdateHelperSingle`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/MssqlClient#MssqlClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L173
-pub fn MssqlClient::update(
+pub fn[A] MssqlClient::update(
   self : MssqlClient,
-  value : @Schema.Unknown,
-  omit? : MssqlClientUpdateOmit,
+  value : A,
+  omit? : Array[MssqlClientUpdateOmitItem],
 ) -> RecordUpdateHelperSingle {
   ffi_svc_mssql_client_update(
-    @ffi.js(self),
+    self,
     @ffi.js(value),
     match omit {
-      Some(_pv) => @ffi.js(_pv)
+      Some(_pv) =>
+        @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -191,11 +210,7 @@ pub fn MssqlClient::update_values(
   value : MssqlClientUpdateValuesValue,
   alias_ : String,
 ) -> RecordUpdateHelper {
-  ffi_svc_mssql_client_update_values(
-    @ffi.js(self),
-    @ffi.js(value),
-    @ffi.js(alias_),
-  ).cast()
+  ffi_svc_mssql_client_update_values(self, value, alias_).cast()
 }
 
 ///|
@@ -207,9 +222,12 @@ pub fn MssqlClient::update_values(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L173
 pub fn MssqlClient::and_(
   self : MssqlClient,
-  clauses : MssqlClientAndClauses,
+  clauses : Array[MssqlClientAndClausesItem],
 ) -> Fragment {
-  ffi_svc_mssql_client_and_(@ffi.js(self), @ffi.js(clauses)).cast()
+  ffi_svc_mssql_client_and_(
+    self,
+    FixedArray::from_array(clauses.map(fn(x) { @ffi.js(x) })),
+  ).cast()
 }
 
 ///|
@@ -221,9 +239,12 @@ pub fn MssqlClient::and_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L173
 pub fn MssqlClient::or_(
   self : MssqlClient,
-  clauses : MssqlClientOrClauses,
+  clauses : Array[MssqlClientOrClausesItem],
 ) -> Fragment {
-  ffi_svc_mssql_client_or_(@ffi.js(self), @ffi.js(clauses)).cast()
+  ffi_svc_mssql_client_or_(
+    self,
+    FixedArray::from_array(clauses.map(fn(x) { @ffi.js(x) })),
+  ).cast()
 }
 
 ///|
@@ -235,9 +256,12 @@ pub fn MssqlClient::or_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L173
 pub fn MssqlClient::csv(
   self : MssqlClient,
-  values : MssqlClientCsvValues,
+  values : Array[MssqlClientCsvValuesItem],
 ) -> Fragment {
-  ffi_svc_mssql_client_csv(@ffi.js(self), @ffi.js(values)).cast()
+  ffi_svc_mssql_client_csv(
+    self,
+    FixedArray::from_array(values.map(fn(x) { @ffi.js(x) })),
+  ).cast()
 }
 
 ///|
@@ -252,8 +276,8 @@ pub fn MssqlClient::join(
   fallback? : String,
 ) -> MssqlClientJoinOut {
   ffi_svc_mssql_client_join(
-    @ffi.js(self),
-    @ffi.js(literal),
+    self,
+    literal,
     match add_parens {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -274,7 +298,7 @@ pub fn MssqlClient::on_dialect(
   self : MssqlClient,
   options : MssqlClientOnDialectOptions,
 ) -> MssqlClientOnDialectOut {
-  ffi_svc_mssql_client_on_dialect(@ffi.js(self), @ffi.js(options)).cast()
+  ffi_svc_mssql_client_on_dialect(self, options).cast()
 }
 
 ///|
@@ -287,7 +311,7 @@ pub fn MssqlClient::on_dialect_or_else(
   options? : MssqlClientOnDialectOrElseOptions,
 ) -> MssqlClientOnDialectOrElseOut {
   ffi_svc_mssql_client_on_dialect_or_else(
-    @ffi.js(self),
+    self,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -305,7 +329,7 @@ pub fn MssqlClient::on_dialect_or_else(
 pub fn MssqlClient::without_transforms(
   self : MssqlClient,
 ) -> MssqlClientWithoutTransformsOut {
-  ffi_svc_mssql_client_without_transforms(@ffi.js(self)).cast()
+  ffi_svc_mssql_client_without_transforms(self).cast()
 }
 
 ///|
@@ -315,12 +339,12 @@ pub fn MssqlClient::without_transforms(
 /// - **TS Signature**: `withTransaction<R, E, A>(self: Effect<A, E, R>): Effect<A, E | SqlError, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/MssqlClient#MssqlClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L173
-pub fn[E, R] MssqlClient::with_transaction(
+pub fn[A, E, R] MssqlClient::with_transaction(
   self : MssqlClient,
-  self_ : SqlMssqlEffect,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+  self_ : @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_mssql_client_with_transaction(@ffi.js(self), @ffi.js(self_)),
+    ffi_svc_mssql_client_with_transaction(self, @ffi.js(self_)),
   )
 }
 
@@ -333,10 +357,10 @@ pub fn[E, R] MssqlClient::with_transaction(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L173
 pub fn[E, R] MssqlClient::after_commit(
   self : MssqlClient,
-  effect : SqlMssqlEffect,
+  effect : @Effect.Effect[Unit, @Effect.NoError, R],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_mssql_client_after_commit(@ffi.js(self), @ffi.js(effect)),
+    ffi_svc_mssql_client_after_commit(self, @ffi.js(effect)),
   )
 }
 
@@ -347,12 +371,14 @@ pub fn[E, R] MssqlClient::after_commit(
 /// - **TS Signature**: `reactive<A, E, R>(keys: readonly unknown[] | ReadonlyRecord<string, readonly unknown[]>, effect: Effect<A, E, R>): Stream<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/MssqlClient#MssqlClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L173
-pub fn MssqlClient::reactive(
+pub fn[A, E, R] MssqlClient::reactive(
   self : MssqlClient,
   keys : MssqlClientReactiveKeys,
-  effect : SqlMssqlEffect,
-) -> SqlMssqlStream {
-  ffi_svc_mssql_client_reactive(@ffi.js(self), @ffi.js(keys), @ffi.js(effect)).cast()
+  effect : @Effect.Effect[A, E, R],
+) -> @Stream.Stream[A, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_mssql_client_reactive(self, keys, @ffi.js(effect)),
+  )
 }
 
 ///|
@@ -362,19 +388,15 @@ pub fn MssqlClient::reactive(
 /// - **TS Signature**: `reactiveMailbox<A, E, R>(keys: readonly unknown[] | ReadonlyRecord<string, readonly unknown[]>, effect: Effect<A, E, R>): Effect<Dequeue<A, E>, never, R | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/MssqlClient#MssqlClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/MssqlClient.ts#L173
-pub fn[E, R : @Effect.HasScope] MssqlClient::reactive_mailbox(
+pub fn[A, E, R : @Effect.HasScope] MssqlClient::reactive_mailbox(
   self : MssqlClient,
   keys : MssqlClientReactiveMailboxKeys,
-  effect : SqlMssqlEffect,
+  effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
-    ffi_svc_mssql_client_reactive_mailbox(
-      @ffi.js(self),
-      @ffi.js(keys),
-      @ffi.js(effect),
-    ),
+    ffi_svc_mssql_client_reactive_mailbox(self, keys, @ffi.js(effect)),
   )
 }
 

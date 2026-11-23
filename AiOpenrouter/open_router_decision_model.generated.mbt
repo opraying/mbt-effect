@@ -56,15 +56,22 @@ pub fn[E, R : HasAiOpenrouterConfig] ai_openrouter_config() -> @Effect.Effect[
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/OpenRouterDecisionModel.ts#L60
 pub fn[E, RIn] open_router_decision_model_model(
   model : String,
-  config? : OpenRouterDecisionModelConfig,
+  session_id? : String,
+  user? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_open_router_decision_model_model_load(
       @ffi.js(model),
-      match config {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_open_router_decision_model_config(
+        match session_id {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match user {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     )
   })
 }

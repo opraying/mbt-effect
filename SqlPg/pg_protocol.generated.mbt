@@ -13,15 +13,17 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgProtocol#makeParser
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgProtocol.ts#L95
 pub fn[E, R] pg_protocol_make_parser(
-  options? : PgProtocolOptions,
+  max_message_size? : Int32,
 ) -> @Effect.Effect[Parser, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_pg_protocol_make_parser_run(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_pg_protocol_options(
+          match max_message_size {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )
@@ -94,8 +96,6 @@ pub fn[E, R] pg_protocol_encode_bind(
 ///
 /// `textFormat` identifies parameters encoded as text. All other parameters
 /// use the binary format.
-///
-/// **Example** (Encoding a `Bind` message)
 ///
 /// - **Upstream**: `@effect/sql-pg/PgProtocol.makeBindEncoder`
 /// - **TS Signature**: `makeBindEncoder<A, E>(writeParameter: (sink: ValueSink, value: A) => Result<void, E>, textFormat?: ((value: A) => boolean) | undefined): (options: { readonly portal: string; readonly statement: string; readonly parameters: readonly A[]; }) => Result<Uint8Array<ArrayBufferLike>, E | EncodeError>`

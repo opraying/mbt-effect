@@ -8,15 +8,17 @@
 /// - **TS Signature**: `asyncPauseResume<A, E, R>(register: (emit: { readonly single: (item: A) => void; readonly array: (arr: readonly A[]) => void; readonly fail: (error: E) => void; readonly end: () => void; }) => Effect<{ onPause(): void; onResume(): void; }, E, R | Scope>, bufferSize?: number | undefined): Stream<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlStream#asyncPauseResume
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlStream.ts#L29
-pub fn stream_async_pause_resume(
+pub fn[E, R] stream_async_pause_resume(
   register : SqlStreamRegister,
   buffer_size? : Int32,
-) -> SqlStream {
-  ffi_stream_async_pause_resume(
-    @ffi.js(register),
-    match buffer_size {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+) -> @Stream.Stream[@Schema.Unknown, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_stream_async_pause_resume(
+      register,
+      match buffer_size {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }

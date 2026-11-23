@@ -9,20 +9,18 @@
 /// service from the current Effect context before applying a function, and `of`
 /// is a type-level helper for service values.
 ///
-/// **Example** (Defining a service key)
-///
 /// - **Upstream**: `effect/Context.Service`
 /// - **TS Signature**: `Service<Identifier, Shape>(key: string, options?: {} | undefined): Service<Identifier, Shape>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Context#Service
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Context.ts#L103
 pub fn context_service(key : String, options? : ContextOptions) -> Service {
   ffi_context_service(
-    @ffi.js(key),
+    key,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -45,15 +43,17 @@ pub fn context_service(key : String, options? : ContextOptions) -> Service {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Context.ts#L764
 pub fn context_make_unsafe(
   map_unsafe : ReadonlyMap,
-  options? : ContextOptions,
+  max_depth? : Int32,
 ) -> Context {
   ffi_context_make_unsafe(
-    @ffi.js(map_unsafe),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    map_unsafe,
+    ffi_opts_context_options(
+      match max_depth {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -74,59 +74,51 @@ pub fn context_make_unsafe(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Context#isContext
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Context.ts#L843
 pub fn context_is_context(u : ContextU) -> Bool {
-  ffi_context_is_context(@ffi.js(u)).cast()
+  ffi_context_is_context(u)
 }
 
 ///|
 /// Checks whether the provided argument is a `Key`.
-///
-/// **Example** (Checking for keys)
 ///
 /// - **Upstream**: `effect/Context.isKey`
 /// - **TS Signature**: `isKey(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Context#isKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Context.ts#L859
 pub fn context_is_key(u : ContextU) -> Bool {
-  ffi_context_is_key(@ffi.js(u)).cast()
+  ffi_context_is_key(u)
 }
 
 ///|
 /// Checks whether the provided argument is a `Reference`.
-///
-/// **Example** (Checking for references)
 ///
 /// - **Upstream**: `effect/Context.isReference`
 /// - **TS Signature**: `isReference<I, S>(u: Key<I, S>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Context#isReference
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Context.ts#L881
 pub fn context_is_reference(u : Key) -> Bool {
-  ffi_context_is_reference(@ffi.js(u)).cast()
+  ffi_context_is_reference(u)
 }
 
 ///|
 /// Returns an empty `Context`.
-///
-/// **Example** (Creating an empty context)
 ///
 /// - **Upstream**: `effect/Context.empty`
 /// - **TS Signature**: `empty(): Context<never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Context#empty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Context.ts#L897
 pub fn context_empty() -> Context {
-  ffi_context_empty().cast()
+  ffi_context_empty()
 }
 
 ///|
 /// Creates a new `Context` with a single service associated to the key.
-///
-/// **Example** (Creating a context with one service)
 ///
 /// - **Upstream**: `effect/Context.make`
 /// - **TS Signature**: `make<I, S>(key: Key<I, S>, service: NoInfer<S>): Context<I>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Context#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Context.ts#L919
 pub fn context_make(key : Key, service : NoInfer) -> Context {
-  ffi_context_make(@ffi.js(key), @ffi.js(service)).cast()
+  ffi_context_make(key, service)
 }
 
 ///|
@@ -141,14 +133,12 @@ pub fn context_make(key : Key, service : NoInfer) -> Context {
 /// If the context already contains the same service key, the new service
 /// replaces the previous one.
 ///
-/// **Example** (Adding a service to a context)
-///
 /// - **Upstream**: `effect/Context.add`
 /// - **TS Signature**: `add<Services, I, S>(self: Context<Services>, key: Key<I, S>, service: NoInfer<S>): Context<I | Services>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Context#add
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Context.ts#L961
-pub fn context_add(self_ : Context, key : Key, service : NoInfer) -> Context {
-  ffi_context_add(@ffi.js(self_), @ffi.js(key), @ffi.js(service)).cast()
+pub fn Context::add(self_ : Context, key : Key, service : NoInfer) -> Context {
+  ffi_context_add(self_, key, service)
 }
 
 ///|
@@ -158,12 +148,12 @@ pub fn context_add(self_ : Context, key : Key, service : NoInfer) -> Context {
 /// - **TS Signature**: `addUnsafe<Services, I, S>(self: Context<Services>, key: string, service: NoInfer<S>): Context<I | Services>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Context#addUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Context.ts#L1051
-pub fn context_add_unsafe(
+pub fn Context::add_unsafe(
   self_ : Context,
   key : String,
   service : NoInfer,
 ) -> Context {
-  ffi_context_add_unsafe(@ffi.js(self_), @ffi.js(key), @ffi.js(service)).cast()
+  ffi_context_add_unsafe(self_, key, service)
 }
 
 ///|
@@ -178,25 +168,23 @@ pub fn context_add_unsafe(
 /// When `service` is `Option.some`, the value is stored for the key. When it is
 /// `Option.none`, the key is removed from the returned `Context`.
 ///
-/// **Example** (Adding optional services)
-///
 /// - **Upstream**: `effect/Context.addOrOmit`
 /// - **TS Signature**: `addOrOmit<Services, I, S>(self: Context<Services>, key: Key<I, S>, service: Option<NoInfer<S>>): Context<Exclude<Services, I>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Context#addOrOmit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Context.ts#L1111
-pub fn context_add_or_omit(
+pub fn Context::add_or_omit(
   self_ : Context,
   key : Key,
   service : NoInfer?,
 ) -> Context {
   ffi_context_add_or_omit(
-    @ffi.js(self_),
-    @ffi.js(key),
+    self_,
+    key,
     match service {
       Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
       None => @ffi.ffi_option_none()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -217,12 +205,12 @@ pub fn context_add_or_omit(
 /// - **TS Signature**: `getOrElse<Services, S, I, B>(self: Context<Services>, key: Key<I, S>, orElse: LazyArg<B>): B | S`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Context#getOrElse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Context.ts#L1247
-pub fn context_get_or_else(
+pub fn Context::get_or_else(
   self_ : Context,
   key : Key,
   or_else : LazyArg,
 ) -> ContextGetOrElseOut {
-  ffi_context_get_or_else(@ffi.js(self_), @ffi.js(key), @ffi.js(or_else)).cast()
+  ffi_context_get_or_else(self_, key, or_else)
 }
 
 ///|
@@ -243,11 +231,11 @@ pub fn context_get_or_else(
 /// - **TS Signature**: `getOrUndefined<Services, S, I>(self: Context<Services>, key: Key<I, S>): S | undefined`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Context#getOrUndefined
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Context.ts#L1372
-pub fn context_get_or_undefined(
+pub fn Context::get_or_undefined(
   self_ : Context,
   key : Key,
 ) -> ContextGetOrUndefinedOut? {
-  ffi_context_get_or_undefined(@ffi.js(self_), @ffi.js(key)).cast()
+  ffi_context_get_or_undefined(self_, key).cast()
 }
 
 ///|
@@ -268,11 +256,11 @@ pub fn context_get_or_undefined(
 /// - **TS Signature**: `getUnsafe<Services, S, I>(self: Context<Services>, services: Key<I, S>): S`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Context#getUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Context.ts#L1462
-pub fn context_get_unsafe(
+pub fn Context::get_unsafe(
   self_ : Context,
   services : Key,
 ) -> ContextGetUnsafeOut {
-  ffi_context_get_unsafe(@ffi.js(self_), @ffi.js(services)).cast()
+  ffi_context_get_unsafe(self_, services)
 }
 
 ///|
@@ -283,14 +271,12 @@ pub fn context_get_unsafe(
 /// Use when you need type-checked access to a service already included in the
 /// context type.
 ///
-/// **Example** (Getting a service from a context)
-///
 /// - **Upstream**: `effect/Context.get`
 /// - **TS Signature**: `get<Services, I extends Services, S>(self: Context<Services>, service: Key<I, S>): S`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Context#get
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Context.ts#L1580
-pub fn context_get(self_ : Context, service : Key) -> ContextGetOut {
-  ffi_context_get(@ffi.js(self_), @ffi.js(service)).cast()
+pub fn Context::get(self_ : Context, service : Key) -> ContextGetOut {
+  ffi_context_get(self_, service)
 }
 
 ///|
@@ -311,11 +297,11 @@ pub fn context_get(self_ : Context, service : Key) -> ContextGetOut {
 /// - **TS Signature**: `getOption<Services, S, I>(self: Context<Services>, service: Key<I, S>): Option<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Context#getOption
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Context.ts#L1734
-pub fn context_get_option(
+pub fn Context::get_option(
   self_ : Context,
   service : Key,
 ) -> ContextGetOptionOutValue? {
-  let _jo0 = ffi_context_get_option(@ffi.js(self_), @ffi.js(service))
+  let _jo0 = ffi_context_get_option(self_, service)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {
@@ -335,12 +321,10 @@ pub fn context_get_option(
 /// When both contexts contain the same service key, the service from `that`
 /// overrides the service from `self`.
 ///
-/// **Example** (Merging two contexts)
-///
 /// - **Upstream**: `effect/Context.merge`
 /// - **TS Signature**: `merge<Services, R1>(self: Context<Services>, that: Context<R1>): Context<R1 | Services>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Context#merge
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Context.ts#L1846
-pub fn context_merge(self_ : Context, that : Context) -> Context {
-  ffi_context_merge(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn Context::merge(self_ : Context, that : Context) -> Context {
+  ffi_context_merge(self_, that)
 }

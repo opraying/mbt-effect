@@ -66,10 +66,7 @@ pub fn EventLogServerUnencrypted::make_write(
   self : EventLogServerUnencrypted,
   schema : EventLogSchema,
 ) -> EventLogServerUnencryptedMakeWriteOut {
-  ffi_svc_event_log_server_unencrypted_make_write(
-    @ffi.js(self),
-    @ffi.js(schema),
-  ).cast()
+  ffi_svc_event_log_server_unencrypted_make_write(self, schema).cast()
 }
 
 ///|
@@ -83,7 +80,7 @@ pub fn EventLogServerUnencrypted::make_write(
 pub fn[E, R] server_unencrypted_make_write(
   schema : EventLogSchema,
 ) -> @Effect.Effect[EventLogServerUnencryptedMakeWriteResult, E, R] {
-  @Effect.unsafe_from_js(ffi_server_unencrypted_make_write(@ffi.js(schema)))
+  @Effect.unsafe_from_js(ffi_server_unencrypted_make_write(schema))
 }
 
 ///|
@@ -180,10 +177,7 @@ pub fn[E, R] EventLogServerAuthorization::authorize_write(
   options : EventLogServerAuthorizationAuthorizeWriteOptions,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_event_log_server_authorization_authorize_write(
-      @ffi.js(self),
-      @ffi.js(options),
-    ),
+    ffi_svc_event_log_server_authorization_authorize_write(self, options),
   )
 }
 
@@ -197,10 +191,7 @@ pub fn[E, R] EventLogServerAuthorization::authorize_read(
   options : EventLogServerAuthorizationAuthorizeReadOptions,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_event_log_server_authorization_authorize_read(
-      @ffi.js(self),
-      @ffi.js(options),
-    ),
+    ffi_svc_event_log_server_authorization_authorize_read(self, options),
   )
 }
 
@@ -215,7 +206,7 @@ pub fn[E, R] EventLogServerAuthorization::authorize_identity(
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_event_log_server_authorization_authorize_identity(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -286,9 +277,7 @@ pub fn[E, R] StoreMapping::resolve(
   self : StoreMapping,
   options : StoreMappingResolveOptions,
 ) -> @Effect.Effect[StoreId, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_store_mapping_resolve(@ffi.js(self), @ffi.js(options)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_store_mapping_resolve(self, options))
 }
 
 ///|
@@ -300,9 +289,7 @@ pub fn[E, R] StoreMapping::has_store(
   self : StoreMapping,
   options : StoreMappingHasStoreOptions,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_store_mapping_has_store(@ffi.js(self), @ffi.js(options)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_store_mapping_has_store(self, options))
 }
 
 ///|
@@ -317,7 +304,7 @@ pub fn[E, RIn] server_unencrypted_layer_store_mapping_static(
   options : EventLogServerUnencryptedOptions,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
-    ffi_server_unencrypted_layer_store_mapping_static(@ffi.js(options)),
+    ffi_server_unencrypted_layer_store_mapping_static(options),
   )
 }
 
@@ -341,10 +328,8 @@ pub fn[E, RIn] server_unencrypted_layer_store_mapping_static(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServerUnencrypted.ts#L630
 pub fn[E, R] server_unencrypted_compact_backlog(
   options : EventLogServerUnencryptedOptions,
-) -> @Effect.Effect[EventLogServerUnencryptedCompactBacklogResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_server_unencrypted_compact_backlog(@ffi.js(options)),
-  )
+) -> @Effect.Effect[Array[RemoteEntry], E, R] {
+  @Effect.unsafe_from_js(ffi_server_unencrypted_compact_backlog(options))
 }
 
 ///|
@@ -403,12 +388,12 @@ pub fn[E, RIn] server_unencrypted_layer_server() -> @Effect.Layer[
 /// - **TS Signature**: `layer<Groups extends Any, E, R>(_schema: EventLogSchema<Groups>, layer: Layer<ToService<Groups>, E, R>): Layer<never, E, EventLogServerAuthorization | Protocol | Storage | StoreMapping | Exclude<R, EventLogServerUnencrypted | Registry>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServerUnencrypted#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServerUnencrypted.ts#L959
-pub fn[E, RIn] server_unencrypted_layer(
+pub fn[U, E, RIn] server_unencrypted_layer(
   schema : EventLogSchema,
-  layer : Layer,
+  layer : @Effect.Layer[ToService, E, U],
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
-    ffi_server_unencrypted_layer(@ffi.js(schema), @ffi.js(layer)),
+    ffi_server_unencrypted_layer(schema, @ffi.js(layer)),
   )
 }
 
@@ -420,11 +405,11 @@ pub fn[E, RIn] server_unencrypted_layer(
 /// - **TS Signature**: `layerNoRpcServer<Groups extends Any, E, R>(_schema: EventLogSchema<Groups>, layer: Layer<ToService<Groups>, E, R>): Layer<EventLogAuthentication | Handler<"EventLog.Authenticate"> | Handler<"EventLog.Changes"> | Handler<"EventLog.Hello"> | Handler<...> | Handler<...>, E, EventLogServerAuthorization | ... 2 more ... | Exclude<...>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServerUnencrypted#layerNoRpcServer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServerUnencrypted.ts#L985
-pub fn[E, RIn] server_unencrypted_layer_no_rpc_server(
+pub fn[U, E, RIn] server_unencrypted_layer_no_rpc_server(
   schema : EventLogSchema,
-  layer : Layer,
+  layer : @Effect.Layer[ToService, E, U],
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
-    ffi_server_unencrypted_layer_no_rpc_server(@ffi.js(schema), @ffi.js(layer)),
+    ffi_server_unencrypted_layer_no_rpc_server(schema, @ffi.js(layer)),
   )
 }

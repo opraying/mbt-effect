@@ -25,8 +25,8 @@ pub fn[E, R] markdown_post(
 ) -> @Effect.Effect[ChatResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_markdown_post(
-      @ffi.js(thread),
-      @ffi.js(markdown),
+      thread,
+      markdown,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -55,12 +55,12 @@ pub fn[E, R] markdown_post(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatMarkdown.ts#L1382
 pub fn[E, R] markdown_stream(
   thread : ChatMarkdownThread,
-  deltas : ChatStream,
+  deltas : @Stream.Stream[String, E, R],
   options? : ChatMarkdownOptions,
 ) -> @Effect.Effect[ChatResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_markdown_stream(
-      @ffi.js(thread),
+      thread,
       @ffi.js(deltas),
       match options {
         Some(_pv) => @ffi.js(_pv)

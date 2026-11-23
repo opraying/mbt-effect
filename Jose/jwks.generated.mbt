@@ -50,15 +50,11 @@ pub fn[E, R] Jwks::resolve(
   self : Jwks,
   selection : Selection,
 ) -> @Effect.Effect[PublicKey, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_jwks_resolve(@ffi.js(self), @ffi.js(selection)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_jwks_resolve(self, selection))
 }
 
 ///|
 /// Builds a `Jwks` service for a fixed key set.
-///
-/// **Example** (Resolving a key by `kid`)
 ///
 /// - **Upstream**: `effect/jose/Jwks.makeLocal`
 /// - **TS Signature**: `makeLocal(keySet: { readonly keys: readonly ({ readonly d?: undefined; readonly p?: undefined; readonly q?: undefined; readonly dp?: undefined; readonly dq?: undefined; readonly qi?: undefined; readonly oth?: undefined; readonly k?: undefined; ... 6 more ...; readonly e: string; } | ... | ... | ...)[]; }): Effect<{ readonly resolve: (selection: Selection) => Effect<PublicKey, JoseError, never>; }, never, never>`
@@ -67,7 +63,7 @@ pub fn[E, R] Jwks::resolve(
 pub fn[E, R] jwks_make_local(
   key_set : JwksKeySet,
 ) -> @Effect.Effect[JwksMakeLocalResult, E, R] {
-  @Effect.unsafe_from_js(ffi_jwks_make_local(@ffi.js(key_set)))
+  @Effect.unsafe_from_js(ffi_jwks_make_local(key_set))
 }
 
 ///|
@@ -80,7 +76,7 @@ pub fn[E, R] jwks_make_local(
 pub fn[E, RIn] jwks_layer_local(
   key_set : JwksKeySet,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(ffi_jwks_layer_local(@ffi.js(key_set)))
+  @Effect.unsafe_layer_from_js(ffi_jwks_layer_local(key_set))
 }
 
 ///|
@@ -108,7 +104,7 @@ pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope] jwks_make_remote(
   ignore(_cap_http_client)
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_jwks_make_remote(@ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_jwks_make_remote(options))
 }
 
 ///|
@@ -124,5 +120,5 @@ pub fn[E, RIn : @Http.HasHttpClient] jwks_layer_remote(
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.unsafe_layer_from_js(ffi_jwks_layer_remote(@ffi.js(options)))
+  @Effect.unsafe_layer_from_js(ffi_jwks_layer_remote(options))
 }

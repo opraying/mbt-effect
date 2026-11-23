@@ -18,17 +18,22 @@
 /// - **TS Signature**: `toPrompt(input?: { readonly threadId: string; readonly runId: string; readonly protocolVersion?: string | undefined; readonly parentRunId?: string | undefined; readonly state?: unknown; readonly messages: readonly ({ readonly subagentRunId?: string | undefined; ... 5 more ...; readonly content: string; } | ... 5 more ... | ...)[]; r..., options?: { readonly trustClientInstructions?: boolean | undefined; } | undefined): Prompt`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/AgUi#toPrompt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/AgUi.ts#L73
-pub fn ag_ui_to_prompt(input? : AgUiInput, options? : AgUiOptions) -> Prompt {
+pub fn ag_ui_to_prompt(
+  input? : AgUiInput,
+  trust_client_instructions? : Bool,
+) -> Prompt {
   ffi_ag_ui_to_prompt(
     match input {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_ag_ui_options(
+      match trust_client_instructions {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -49,8 +54,10 @@ pub fn ag_ui_to_prompt(input? : AgUiInput, options? : AgUiOptions) -> Prompt {
 /// - **TS Signature**: `fromStreamParts<E, R>(self: Stream<AnyPart, E, R>): Stream<{ readonly timestamp?: number | undefined; readonly rawEvent?: unknown; readonly metadata?: { readonly [x: string]: unknown; } | undefined; readonly subagentRunId?: string | undefined; readonly type: "TEXT_MESSAGE_START"; readonly messageId: string; readonly role?: "assistant" | ... 3 more ... | undefined; re...`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/AgUi#fromStreamParts
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/AgUi.ts#L220
-pub fn ag_ui_from_stream_parts(self_ : AiStream) -> AgUiFromStreamPartsOut {
-  ffi_ag_ui_from_stream_parts(@ffi.js(self_)).cast()
+pub fn[E, R] ag_ui_from_stream_parts(
+  self_ : @Stream.Stream[AnyPart, E, R],
+) -> @Stream.Stream[AgUiFromStreamPartsElem, E, R] {
+  @Stream.unsafe_from_js(ffi_ag_ui_from_stream_parts(@ffi.js(self_)))
 }
 
 ///|
@@ -72,5 +79,5 @@ pub fn ag_ui_from_stream_parts(self_ : AiStream) -> AgUiFromStreamPartsOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/AgUi#withRunLifecycle
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/AgUi.ts#L353
 pub fn ag_ui_with_run_lifecycle(run : AgUiRun) -> AgUiWithRunLifecycleOut {
-  ffi_ag_ui_with_run_lifecycle(@ffi.js(run)).cast()
+  ffi_ag_ui_with_run_lifecycle(run)
 }

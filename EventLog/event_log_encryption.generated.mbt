@@ -62,14 +62,14 @@ pub fn[E, R] EventLogEncryption::encrypt(
   self : EventLogEncryption,
   identity : EventLogEncryptionEncryptIdentity,
   store_id : String,
-  entries : EventLogEncryptionEncryptEntries,
-) -> @Effect.Effect[EventLogEncryptionEncryptResult, E, R] {
+  entries : Array[Entry],
+) -> @Effect.Effect[Array[EncryptedBatch], E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_event_log_encryption_encrypt(
-      @ffi.js(self),
-      @ffi.js(identity),
-      @ffi.js(store_id),
-      @ffi.js(entries),
+      self,
+      identity,
+      store_id,
+      FixedArray::from_array(entries.map(fn(x) { @ffi.js(x) })),
     ),
   )
 }
@@ -83,14 +83,14 @@ pub fn[E, R] EventLogEncryption::decrypt(
   self : EventLogEncryption,
   identity : EventLogEncryptionDecryptIdentity,
   store_id : String,
-  batches : EventLogEncryptionDecryptBatches,
-) -> @Effect.Effect[EventLogEncryptionDecryptResult, E, R] {
+  batches : Array[EncryptedRemoteBatch],
+) -> @Effect.Effect[Array[RemoteEntry], E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_event_log_encryption_decrypt(
-      @ffi.js(self),
-      @ffi.js(identity),
-      @ffi.js(store_id),
-      @ffi.js(batches),
+      self,
+      identity,
+      store_id,
+      FixedArray::from_array(batches.map(fn(x) { @ffi.js(x) })),
     ),
   )
 }
@@ -104,9 +104,7 @@ pub fn[E, R] EventLogEncryption::sha256(
   self : EventLogEncryption,
   data : Bytes,
 ) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_event_log_encryption_sha256(@ffi.js(self), @ffi.js(data)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_event_log_encryption_sha256(self, data))
 }
 
 ///|
@@ -136,7 +134,7 @@ pub fn[E, RIn] encryption_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
 pub fn[E, R] encryption_make_encryption_subtle(
   crypto : EventLogCrypto,
 ) -> @Effect.Effect[EventLogEncryptionMakeEncryptionSubtleResult, E, R] {
-  @Effect.unsafe_from_js(ffi_encryption_make_encryption_subtle(@ffi.js(crypto)))
+  @Effect.unsafe_from_js(ffi_encryption_make_encryption_subtle(crypto))
 }
 
 ///|

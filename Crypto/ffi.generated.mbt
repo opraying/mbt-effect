@@ -2,7 +2,7 @@
 
 ///|
 #module("effect/crypto/Aead")
-extern "js" fn ffi_aead_is_key(u : @ffi.Js) -> @ffi.Js = "isKey"
+extern "js" fn ffi_aead_is_key(u : @ffi.Js) -> Bool = "isKey"
 
 ///|
 #module("effect/crypto/Aead")
@@ -14,36 +14,50 @@ extern "js" fn ffi_aead_layer_web_crypto() -> @ffi.Js =
 
 ///|
 #module("effect/crypto/Aead")
-extern "js" fn ffi_aead_key(algorithm : @ffi.Js, bytes : @ffi.Js) -> @ffi.Js = "key"
+extern "js" fn ffi_aead_key(algorithm : @ffi.Js, bytes : Bytes) -> @ffi.Js = "key"
 
 ///|
 #module("effect/crypto/Aead")
 extern "js" fn ffi_aead_from_crypto_key(
   algorithm : @ffi.Js,
-  crypto_key : @ffi.Js,
+  crypto_key : CryptoKey,
 ) -> @ffi.Js = "fromCryptoKey"
 
 ///|
 #module("effect/crypto/Aead")
-extern "js" fn ffi_aead_to_bytes(key : @ffi.Js) -> @ffi.Js = "toBytes"
+extern "js" fn ffi_aead_to_bytes(key : Key) -> @ffi.Js = "toBytes"
 
 ///|
 #module("effect/crypto/Kdf")
-extern "js" fn ffi_kdf_hkdf(hash : @ffi.Js) -> @ffi.Js = "hkdf"
+extern "js" fn ffi_kdf_hkdf(hash : Algorithm) -> Hkdf = "hkdf"
 
 ///|
 #module("effect/crypto/Kdf")
-extern "js" fn ffi_kdf_pbkdf2(options : @ffi.Js) -> @ffi.Js = "pbkdf2"
+extern "js" fn ffi_kdf_pbkdf2(options : KdfOptions) -> Pbkdf2 = "pbkdf2"
+
+///|
+extern "js" fn ffi_opts_kdf_options(
+  memory : @ffi.Js,
+  passes : @ffi.Js,
+  parallelism : @ffi.Js,
+) -> @ffi.Js =
+  #| (memory, passes, parallelism) => {
+  #|   const _o = {};
+  #|   if (memory !== undefined) _o["memory"] = memory;
+  #|   if (passes !== undefined) _o["passes"] = passes;
+  #|   if (parallelism !== undefined) _o["parallelism"] = parallelism;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/crypto/Kdf")
-extern "js" fn ffi_kdf_argon2id(options : @ffi.Js) -> @ffi.Js = "argon2id"
+extern "js" fn ffi_kdf_argon2id(options : @ffi.Js) -> Argon2id = "argon2id"
 
 ///|
 extern "js" fn ffi_svc_kdf_derive_(
-  self_ : @ffi.Js,
-  algorithm : @ffi.Js,
-  secret : @ffi.Js,
+  self_ : Kdf,
+  algorithm : Algorithm,
+  secret : Bytes,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, algorithm, secret, options) => self_.derive(algorithm, secret, options)
@@ -54,31 +68,31 @@ extern "js" fn ffi_kdf_layer_web_crypto() -> @ffi.Js =
 
 ///|
 #module("effect/crypto/KeyAgreement")
-extern "js" fn ffi_key_agreement_is_private_key(u : @ffi.Js) -> @ffi.Js = "isPrivateKey"
+extern "js" fn ffi_key_agreement_is_private_key(u : @ffi.Js) -> Bool = "isPrivateKey"
 
 ///|
 #module("effect/crypto/KeyAgreement")
-extern "js" fn ffi_key_agreement_is_public_key(u : @ffi.Js) -> @ffi.Js = "isPublicKey"
+extern "js" fn ffi_key_agreement_is_public_key(u : @ffi.Js) -> Bool = "isPublicKey"
 
 ///|
 extern "js" fn ffi_svc_key_agreement_generate_key_pair(
-  self_ : @ffi.Js,
+  self_ : KeyAgreement,
   algorithm : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, algorithm) => self_.generateKeyPair(algorithm)
 
 ///|
 extern "js" fn ffi_svc_key_agreement_derive_shared_secret(
-  self_ : @ffi.Js,
-  private_key : @ffi.Js,
-  public_key : @ffi.Js,
+  self_ : KeyAgreement,
+  private_key : PrivateKey,
+  public_key : PublicKey,
 ) -> @ffi.Js =
   #| (self_, privateKey, publicKey) => self_.deriveSharedSecret(privateKey, publicKey)
 
 ///|
 extern "js" fn ffi_svc_key_agreement_public_key_of(
-  self_ : @ffi.Js,
-  private_key : @ffi.Js,
+  self_ : KeyAgreement,
+  private_key : PrivateKey,
 ) -> @ffi.Js =
   #| (self_, privateKey) => self_.publicKeyOf(privateKey)
 
@@ -90,78 +104,78 @@ extern "js" fn ffi_key_agreement_layer_web_crypto() -> @ffi.Js =
 #module("effect/crypto/KeyAgreement")
 extern "js" fn ffi_key_agreement_private_key(
   algorithm : @ffi.Js,
-  bytes : @ffi.Js,
+  bytes : Bytes,
 ) -> @ffi.Js = "privateKey"
 
 ///|
 #module("effect/crypto/KeyAgreement")
 extern "js" fn ffi_key_agreement_public_key(
   algorithm : @ffi.Js,
-  bytes : @ffi.Js,
+  bytes : Bytes,
 ) -> @ffi.Js = "publicKey"
 
 ///|
 #module("effect/crypto/KeyAgreement")
 extern "js" fn ffi_key_agreement_private_key_from_crypto_key(
   algorithm : @ffi.Js,
-  crypto_key : @ffi.Js,
+  crypto_key : CryptoKey,
 ) -> @ffi.Js = "privateKeyFromCryptoKey"
 
 ///|
 #module("effect/crypto/KeyAgreement")
 extern "js" fn ffi_key_agreement_public_key_from_crypto_key(
   algorithm : @ffi.Js,
-  crypto_key : @ffi.Js,
+  crypto_key : CryptoKey,
 ) -> @ffi.Js = "publicKeyFromCryptoKey"
 
 ///|
 #module("effect/crypto/KeyAgreement")
-extern "js" fn ffi_key_agreement_to_bytes(key : @ffi.Js) -> @ffi.Js = "toBytes"
+extern "js" fn ffi_key_agreement_to_bytes(key : PrivateKey) -> @ffi.Js = "toBytes"
 
 ///|
 #module("effect/crypto/KeyWrap")
-extern "js" fn ffi_key_wrap_rsa_oaep(options : @ffi.Js) -> @ffi.Js = "rsaOaep"
+extern "js" fn ffi_key_wrap_rsa_oaep(options : KeyWrapOptions) -> RsaOaep = "rsaOaep"
 
 ///|
 #module("effect/crypto/KeyWrap")
-extern "js" fn ffi_key_wrap_is_key(u : @ffi.Js) -> @ffi.Js = "isKey"
+extern "js" fn ffi_key_wrap_is_key(u : @ffi.Js) -> Bool = "isKey"
 
 ///|
 #module("effect/crypto/KeyWrap")
-extern "js" fn ffi_key_wrap_is_private_key(u : @ffi.Js) -> @ffi.Js = "isPrivateKey"
+extern "js" fn ffi_key_wrap_is_private_key(u : @ffi.Js) -> Bool = "isPrivateKey"
 
 ///|
 #module("effect/crypto/KeyWrap")
-extern "js" fn ffi_key_wrap_is_public_key(u : @ffi.Js) -> @ffi.Js = "isPublicKey"
+extern "js" fn ffi_key_wrap_is_public_key(u : @ffi.Js) -> Bool = "isPublicKey"
 
 ///|
 extern "js" fn ffi_svc_key_wrap_generate_key(
-  self_ : @ffi.Js,
+  self_ : KeyWrap,
   algorithm : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, algorithm) => self_.generateKey(algorithm)
 
 ///|
 extern "js" fn ffi_svc_key_wrap_generate_key_pair(
-  self_ : @ffi.Js,
+  self_ : KeyWrap,
   algorithm : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, algorithm) => self_.generateKeyPair(algorithm)
 
 ///|
 extern "js" fn ffi_svc_key_wrap_wrap(
-  self_ : @ffi.Js,
-  wrap_key : @ffi.Js,
-  key : @ffi.Js,
+  self_ : KeyWrap,
+  wrap_key : WrapKey,
+  key : Key,
 ) -> @ffi.Js =
   #| (self_, wrapKey, key) => self_.wrap(wrapKey, key)
 
 ///|
 extern "js" fn ffi_svc_key_wrap_unwrap(
-  self_ : @ffi.Js,
-  unwrap_key : @ffi.Js,
+  self_ : KeyWrap,
+  unwrap_key : UnwrapKey,
   algorithm : @ffi.Js,
-  wrapped : @ffi.Js,
+  wrapped : Bytes,
 ) -> @ffi.Js =
   #| (self_, unwrapKey, algorithm, wrapped) => self_.unwrap(unwrapKey, algorithm, wrapped)
 
@@ -171,39 +185,36 @@ extern "js" fn ffi_key_wrap_layer_web_crypto() -> @ffi.Js =
 
 ///|
 #module("effect/crypto/KeyWrap")
-extern "js" fn ffi_key_wrap_key(
-  algorithm : @ffi.Js,
-  bytes : @ffi.Js,
-) -> @ffi.Js = "key"
+extern "js" fn ffi_key_wrap_key(algorithm : @ffi.Js, bytes : Bytes) -> @ffi.Js = "key"
 
 ///|
 #module("effect/crypto/KeyWrap")
 extern "js" fn ffi_key_wrap_from_crypto_key(
   algorithm : @ffi.Js,
-  crypto_key : @ffi.Js,
+  crypto_key : CryptoKey,
 ) -> @ffi.Js = "fromCryptoKey"
 
 ///|
 #module("effect/crypto/KeyWrap")
 extern "js" fn ffi_key_wrap_private_key_from_crypto_key(
   algorithm : @ffi.Js,
-  crypto_key : @ffi.Js,
+  crypto_key : CryptoKey,
 ) -> @ffi.Js = "privateKeyFromCryptoKey"
 
 ///|
 #module("effect/crypto/KeyWrap")
 extern "js" fn ffi_key_wrap_public_key_from_crypto_key(
   algorithm : @ffi.Js,
-  crypto_key : @ffi.Js,
+  crypto_key : CryptoKey,
 ) -> @ffi.Js = "publicKeyFromCryptoKey"
 
 ///|
 #module("effect/crypto/KeyWrap")
-extern "js" fn ffi_key_wrap_to_bytes(key : @ffi.Js) -> @ffi.Js = "toBytes"
+extern "js" fn ffi_key_wrap_to_bytes(key : Key) -> @ffi.Js = "toBytes"
 
 ///|
 #module("effect/crypto/Mac")
-extern "js" fn ffi_mac_is_key(u : @ffi.Js) -> @ffi.Js = "isKey"
+extern "js" fn ffi_mac_is_key(u : @ffi.Js) -> Bool = "isKey"
 
 ///|
 #module("effect/crypto/Mac")
@@ -215,60 +226,62 @@ extern "js" fn ffi_mac_layer_web_crypto() -> @ffi.Js =
 
 ///|
 #module("effect/crypto/Mac")
-extern "js" fn ffi_mac_key(algorithm : @ffi.Js, bytes : @ffi.Js) -> @ffi.Js = "key"
+extern "js" fn ffi_mac_key(algorithm : @ffi.Js, bytes : Bytes) -> @ffi.Js = "key"
 
 ///|
 #module("effect/crypto/Mac")
 extern "js" fn ffi_mac_from_crypto_key(
   algorithm : @ffi.Js,
-  crypto_key : @ffi.Js,
+  crypto_key : CryptoKey,
 ) -> @ffi.Js = "fromCryptoKey"
 
 ///|
 #module("effect/crypto/Mac")
-extern "js" fn ffi_mac_to_bytes(key : @ffi.Js) -> @ffi.Js = "toBytes"
+extern "js" fn ffi_mac_to_bytes(key : Key) -> @ffi.Js = "toBytes"
 
 ///|
 #module("effect/crypto/Mac")
-extern "js" fn ffi_mac_timing_safe_equal(a : @ffi.Js, b : @ffi.Js) -> @ffi.Js = "timingSafeEqual"
+extern "js" fn ffi_mac_timing_safe_equal(a : Bytes, b : Bytes) -> Bool = "timingSafeEqual"
 
 ///|
 #module("effect/crypto/Password")
-extern "js" fn ffi_password_decode(phc : @ffi.Js) -> @ffi.Js = "decode"
+extern "js" fn ffi_password_decode(phc : String) -> @ffi.Js = "decode"
 
 ///|
 #module("effect/crypto/Password")
-extern "js" fn ffi_password_encode(hash : @ffi.Js) -> @ffi.Js = "encode"
+extern "js" fn ffi_password_encode(hash : PasswordHash) -> String = "encode"
 
 ///|
 extern "js" fn ffi_svc_password_hash(
-  self_ : @ffi.Js,
+  self_ : Password,
   password : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, password) => self_.hash(password)
 
 ///|
 extern "js" fn ffi_svc_password_verify(
-  self_ : @ffi.Js,
+  self_ : Password,
   password : @ffi.Js,
-  hash : @ffi.Js,
+  hash : String,
 ) -> @ffi.Js =
   #| (self_, password, hash) => self_.verify(password, hash)
 
 ///|
 extern "js" fn ffi_svc_password_needs_rehash(
-  self_ : @ffi.Js,
-  hash : @ffi.Js,
+  self_ : Password,
+  hash : String,
 ) -> @ffi.Js =
   #| (self_, hash) => self_.needsRehash(hash)
 
 ///|
 #module("effect/crypto/Password")
-extern "js" fn ffi_password_layer(options : @ffi.Js) -> @ffi.Js = "layer"
+extern "js" fn ffi_password_layer(options : PasswordOptions) -> @ffi.Js = "layer"
 
 ///|
 #module("effect/crypto/SecureRandom")
-extern "js" fn ffi_secure_random_make(random_bytes : @ffi.Js) -> @ffi.Js = "make"
+extern "js" fn ffi_secure_random_make(
+  random_bytes : (@ffi.Js) -> @ffi.Js,
+) -> SecureRandomMakeOut = "make"
 
 ///|
 extern "js" fn ffi_secure_random_layer_web_crypto() -> @ffi.Js =
@@ -276,35 +289,53 @@ extern "js" fn ffi_secure_random_layer_web_crypto() -> @ffi.Js =
 
 ///|
 #module("effect/crypto/SecureRandom")
-extern "js" fn ffi_secure_random_random_bytes_unsafe(size : @ffi.Js) -> @ffi.Js = "randomBytesUnsafe"
+extern "js" fn ffi_secure_random_random_bytes_unsafe(size : Int32) -> Bytes = "randomBytesUnsafe"
+
+///|
+extern "js" fn ffi_opts_secure_random_options(format : @ffi.Js) -> @ffi.Js =
+  #| (format) => {
+  #|   const _o = {};
+  #|   if (format !== undefined) _o["format"] = format;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/crypto/SecureRandom")
-extern "js" fn ffi_secure_random_uuid_v4_unsafe(options : @ffi.Js) -> @ffi.Js = "uuidV4Unsafe"
+extern "js" fn ffi_secure_random_uuid_v4_unsafe(options : @ffi.Js) -> String = "uuidV4Unsafe"
+
+///|
+extern "js" fn ffi_opts_secure_random_options_2(format : @ffi.Js) -> @ffi.Js =
+  #| (format) => {
+  #|   const _o = {};
+  #|   if (format !== undefined) _o["format"] = format;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/crypto/SecureRandom")
-extern "js" fn ffi_secure_random_uuid_v7_unsafe(options : @ffi.Js) -> @ffi.Js = "uuidV7Unsafe"
+extern "js" fn ffi_secure_random_uuid_v7_unsafe(options : @ffi.Js) -> String = "uuidV7Unsafe"
 
 ///|
 #module("effect/crypto/SecureRandom")
-extern "js" fn ffi_secure_random_ulid_unsafe() -> @ffi.Js = "ulidUnsafe"
+extern "js" fn ffi_secure_random_ulid_unsafe() -> String = "ulidUnsafe"
 
 ///|
 #module("effect/crypto/Signature")
-extern "js" fn ffi_signature_rsa_pss(options : @ffi.Js) -> @ffi.Js = "rsaPss"
+extern "js" fn ffi_signature_rsa_pss(options : @ffi.Js) -> RsaPss = "rsaPss"
 
 ///|
 #module("effect/crypto/Signature")
-extern "js" fn ffi_signature_rsa_pkcs1v15(options : @ffi.Js) -> @ffi.Js = "rsaPkcs1v15"
+extern "js" fn ffi_signature_rsa_pkcs1v15(
+  options : SignatureOptions,
+) -> RsaPkcs1v15 = "rsaPkcs1v15"
 
 ///|
 #module("effect/crypto/Signature")
-extern "js" fn ffi_signature_is_private_key(u : @ffi.Js) -> @ffi.Js = "isPrivateKey"
+extern "js" fn ffi_signature_is_private_key(u : @ffi.Js) -> Bool = "isPrivateKey"
 
 ///|
 #module("effect/crypto/Signature")
-extern "js" fn ffi_signature_is_public_key(u : @ffi.Js) -> @ffi.Js = "isPublicKey"
+extern "js" fn ffi_signature_is_public_key(u : @ffi.Js) -> Bool = "isPublicKey"
 
 ///|
 extern "js" fn ffi_signature_layer_web_crypto() -> @ffi.Js =
@@ -314,45 +345,45 @@ extern "js" fn ffi_signature_layer_web_crypto() -> @ffi.Js =
 #module("effect/crypto/Signature")
 extern "js" fn ffi_signature_private_key(
   algorithm : @ffi.Js,
-  bytes : @ffi.Js,
+  bytes : Bytes,
 ) -> @ffi.Js = "privateKey"
 
 ///|
 #module("effect/crypto/Signature")
 extern "js" fn ffi_signature_public_key(
   algorithm : @ffi.Js,
-  bytes : @ffi.Js,
+  bytes : Bytes,
 ) -> @ffi.Js = "publicKey"
 
 ///|
 #module("effect/crypto/Signature")
 extern "js" fn ffi_signature_private_key_from_crypto_key(
   algorithm : @ffi.Js,
-  crypto_key : @ffi.Js,
+  crypto_key : CryptoKey,
 ) -> @ffi.Js = "privateKeyFromCryptoKey"
 
 ///|
 #module("effect/crypto/Signature")
 extern "js" fn ffi_signature_public_key_from_crypto_key(
   algorithm : @ffi.Js,
-  crypto_key : @ffi.Js,
+  crypto_key : CryptoKey,
 ) -> @ffi.Js = "publicKeyFromCryptoKey"
 
 ///|
 #module("effect/crypto/Signature")
-extern "js" fn ffi_signature_to_bytes(key : @ffi.Js) -> @ffi.Js = "toBytes"
+extern "js" fn ffi_signature_to_bytes(key : PrivateKey) -> @ffi.Js = "toBytes"
 
 ///|
 extern "js" fn ffi_svc_web_crypto_get_random_values(
-  self_ : @ffi.Js,
+  self_ : WebCrypto,
   array : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, array) => self_.getRandomValues(array)
 
 ///|
-extern "js" fn ffi_svc_web_crypto_random_uuid(self_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_svc_web_crypto_random_uuid(self_ : WebCrypto) -> @ffi.Js =
   #| (self_) => self_.randomUUID()
 
 ///|
 #module("effect/crypto/WebCrypto")
-extern "js" fn ffi_web_crypto_layer(crypto : @ffi.Js) -> @ffi.Js = "layer"
+extern "js" fn ffi_web_crypto_layer(crypto : CryptoHandle) -> @ffi.Js = "layer"

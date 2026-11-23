@@ -1,7 +1,7 @@
 ///|
 fn make_lazy_solid_effects(
   atom : @AtomSolid.HooksAtom,
-  f : @AtomSolid.HooksF,
+  f : (String) -> @Schema.Unknown,
 ) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] {
   let _val : @Effect.Effect[@AtomSolid.Accessor, @Effect.NoError, @Effect.NoEnv] = @AtomSolid.hooks_use_atom_value(
     atom, f,

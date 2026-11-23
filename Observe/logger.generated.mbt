@@ -3,14 +3,12 @@
 ///|
 /// Returns `true` if the specified value is a `Logger`, otherwise returns `false`.
 ///
-/// **Example** (Checking logger values)
-///
 /// - **Upstream**: `effect/Logger.isLogger`
 /// - **TS Signature**: `isLogger(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#isLogger
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L131
 pub fn logger_is_logger(u : @Schema.Unknown) -> Bool {
-  ffi_logger_is_logger(@ffi.js(u)).cast()
+  ffi_logger_is_logger(@ffi.js(u))
 }
 
 ///|
@@ -21,8 +19,6 @@ pub fn logger_is_logger(u : @Schema.Unknown) -> Bool {
 /// By default this set includes the default logger and the tracer logger.
 /// Providing `Logger.layer` replaces or merges with this set depending on its
 /// options.
-///
-/// **Example** (Accessing current loggers)
 ///
 /// - **Upstream**: `effect/Logger.CurrentLoggers`
 /// - **TS Signature**: `CurrentLoggers: Reference<ReadonlySet<Logger<unknown, any>>>`
@@ -80,13 +76,7 @@ pub fn CurrentLoggers::for_each(
   callbackfn : CurrentLoggersForEachCallbackfn,
   this_arg : @Schema.Unknown,
 ) -> Unit {
-  ignore(
-    ffi_svc_current_loggers_for_each(
-      @ffi.js(self),
-      @ffi.js(callbackfn),
-      @ffi.js(this_arg),
-    ),
-  )
+  ignore(ffi_svc_current_loggers_for_each(self, callbackfn, @ffi.js(this_arg)))
 }
 
 ///|
@@ -95,7 +85,7 @@ pub fn CurrentLoggers::for_each(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#CurrentLoggers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L167
 pub fn CurrentLoggers::has(self : CurrentLoggers, value : Logger) -> Bool {
-  ffi_svc_current_loggers_has(@ffi.js(self), @ffi.js(value)).cast()
+  ffi_svc_current_loggers_has(self, value).cast()
 }
 
 ///|
@@ -108,7 +98,7 @@ pub fn CurrentLoggers::has(self : CurrentLoggers, value : Logger) -> Bool {
 pub fn CurrentLoggers::iterator_281474976710661(
   self : CurrentLoggers,
 ) -> SetIterator {
-  ffi_svc_current_loggers_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_current_loggers_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -119,7 +109,7 @@ pub fn CurrentLoggers::iterator_281474976710661(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#CurrentLoggers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L167
 pub fn CurrentLoggers::entries(self : CurrentLoggers) -> SetIterator {
-  ffi_svc_current_loggers_entries(@ffi.js(self)).cast()
+  ffi_svc_current_loggers_entries(self).cast()
 }
 
 ///|
@@ -130,7 +120,7 @@ pub fn CurrentLoggers::entries(self : CurrentLoggers) -> SetIterator {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#CurrentLoggers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L167
 pub fn CurrentLoggers::keys(self : CurrentLoggers) -> SetIterator {
-  ffi_svc_current_loggers_keys(@ffi.js(self)).cast()
+  ffi_svc_current_loggers_keys(self).cast()
 }
 
 ///|
@@ -141,7 +131,7 @@ pub fn CurrentLoggers::keys(self : CurrentLoggers) -> SetIterator {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#CurrentLoggers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L167
 pub fn CurrentLoggers::values(self : CurrentLoggers) -> SetIterator {
-  ffi_svc_current_loggers_values(@ffi.js(self)).cast()
+  ffi_svc_current_loggers_values(self).cast()
 }
 
 ///|
@@ -153,7 +143,7 @@ pub fn CurrentLoggers::union(
   self : CurrentLoggers,
   other : ReadonlySetLike,
 ) -> ObserveSet {
-  ffi_svc_current_loggers_union(@ffi.js(self), @ffi.js(other)).cast()
+  ffi_svc_current_loggers_union(self, other).cast()
 }
 
 ///|
@@ -165,7 +155,7 @@ pub fn CurrentLoggers::intersection(
   self : CurrentLoggers,
   other : ReadonlySetLike,
 ) -> ObserveSet {
-  ffi_svc_current_loggers_intersection(@ffi.js(self), @ffi.js(other)).cast()
+  ffi_svc_current_loggers_intersection(self, other).cast()
 }
 
 ///|
@@ -177,7 +167,7 @@ pub fn CurrentLoggers::difference(
   self : CurrentLoggers,
   other : ReadonlySetLike,
 ) -> ObserveSet {
-  ffi_svc_current_loggers_difference(@ffi.js(self), @ffi.js(other)).cast()
+  ffi_svc_current_loggers_difference(self, other).cast()
 }
 
 ///|
@@ -189,7 +179,7 @@ pub fn CurrentLoggers::symmetric_difference(
   self : CurrentLoggers,
   other : ReadonlySetLike,
 ) -> ObserveSet {
-  ffi_svc_current_loggers_symmetric_difference(@ffi.js(self), @ffi.js(other)).cast()
+  ffi_svc_current_loggers_symmetric_difference(self, other).cast()
 }
 
 ///|
@@ -201,7 +191,7 @@ pub fn CurrentLoggers::is_subset_of(
   self : CurrentLoggers,
   other : ReadonlySetLike,
 ) -> Bool {
-  ffi_svc_current_loggers_is_subset_of(@ffi.js(self), @ffi.js(other)).cast()
+  ffi_svc_current_loggers_is_subset_of(self, other).cast()
 }
 
 ///|
@@ -213,7 +203,7 @@ pub fn CurrentLoggers::is_superset_of(
   self : CurrentLoggers,
   other : ReadonlySetLike,
 ) -> Bool {
-  ffi_svc_current_loggers_is_superset_of(@ffi.js(self), @ffi.js(other)).cast()
+  ffi_svc_current_loggers_is_superset_of(self, other).cast()
 }
 
 ///|
@@ -225,7 +215,7 @@ pub fn CurrentLoggers::is_disjoint_from(
   self : CurrentLoggers,
   other : ReadonlySetLike,
 ) -> Bool {
-  ffi_svc_current_loggers_is_disjoint_from(@ffi.js(self), @ffi.js(other)).cast()
+  ffi_svc_current_loggers_is_disjoint_from(self, other).cast()
 }
 
 ///|
@@ -294,7 +284,7 @@ pub fn[E, R : HasLogToStderr] log_to_stderr() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#LogToStderr
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L191
 pub fn LogToStderr::value_of(self : LogToStderr) -> Bool {
-  ffi_svc_log_to_stderr_value_of(@ffi.js(self)).cast()
+  ffi_svc_log_to_stderr_value_of(self).cast()
 }
 
 ///|
@@ -305,14 +295,12 @@ pub fn LogToStderr::value_of(self : LogToStderr) -> Bool {
 /// Use when an existing logger's output should be transformed without recreating the
 /// logging logic.
 ///
-/// **Example** (Transforming logger output)
-///
 /// - **Upstream**: `effect/Logger.map`
 /// - **TS Signature**: `map<Message, Output, Output2>(self: Logger<Message, Output>, f: (output: Output) => Output2): Logger<Message, Output2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#map
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L227
-pub fn logger_map(self_ : Logger, f : LoggerF) -> Logger {
-  ffi_logger_map(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn Logger::map(self_ : Logger, f : LoggerF) -> Logger {
+  ffi_logger_map(self_, f)
 }
 
 ///|
@@ -324,14 +312,12 @@ pub fn logger_map(self_ : Logger, f : LoggerF) -> Logger {
 /// Use when a logger's string or object output should be routed to `console.log` for
 /// development or debugging.
 ///
-/// **Example** (Writing logger output with console.log)
-///
 /// - **Upstream**: `effect/Logger.withConsoleLog`
 /// - **TS Signature**: `withConsoleLog<Message, Output>(self: Logger<Message, Output>): Logger<Message, void>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#withConsoleLog
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L336
-pub fn logger_with_console_log(self_ : Logger) -> Logger {
-  ffi_logger_with_console_log(@ffi.js(self_)).cast()
+pub fn Logger::with_console_log(self_ : Logger) -> Logger {
+  ffi_logger_with_console_log(self_)
 }
 
 ///|
@@ -343,14 +329,12 @@ pub fn logger_with_console_log(self_ : Logger) -> Logger {
 /// Use when logger output should be routed to `console.error`, such as error logs that
 /// should appear on stderr instead of stdout.
 ///
-/// **Example** (Writing logger output with console.error)
-///
 /// - **Upstream**: `effect/Logger.withConsoleError`
 /// - **TS Signature**: `withConsoleError<Message, Output>(self: Logger<Message, Output>): Logger<Message, void>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#withConsoleError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L377
-pub fn logger_with_console_error(self_ : Logger) -> Logger {
-  ffi_logger_with_console_error(@ffi.js(self_)).cast()
+pub fn Logger::with_console_error(self_ : Logger) -> Logger {
+  ffi_logger_with_console_error(self_)
 }
 
 ///|
@@ -370,8 +354,8 @@ pub fn logger_with_console_error(self_ : Logger) -> Logger {
 /// - **TS Signature**: `withLeveledConsole<Message, Output>(self: Logger<Message, Output>): Logger<Message, void>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#withLeveledConsole
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L432
-pub fn logger_with_leveled_console(self_ : Logger) -> Logger {
-  ffi_logger_with_leveled_console(@ffi.js(self_)).cast()
+pub fn Logger::with_leveled_console(self_ : Logger) -> Logger {
+  ffi_logger_with_leveled_console(self_)
 }
 
 ///|
@@ -383,19 +367,17 @@ pub fn logger_with_leveled_console(self_ : Logger) -> Logger {
 /// passes buffered outputs to `flush`. When the scope closes, the background
 /// process is interrupted and any remaining buffered entries are flushed.
 ///
-/// **Example** (Batching logger output)
-///
 /// - **Upstream**: `effect/Logger.batched`
 /// - **TS Signature**: `batched<Message, Output>(self: Logger<Message, Output>, options: { readonly window: Input; readonly flush: (messages: NoInfer<Output>[]) => Effect<void, never, never>; }): Effect<Logger<Message, void>, never, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#batched
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L782
-pub fn[E, R : @Effect.HasScope] logger_batched(
+pub fn[E, R : @Effect.HasScope] Logger::batched(
   self_ : Logger,
   options : LoggerOptions,
 ) -> @Effect.Effect[Logger, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_logger_batched(@ffi.js(self_), @ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_logger_batched(self_, options))
 }
 
 ///|
@@ -410,8 +392,6 @@ pub fn[E, R : @Effect.HasScope] logger_batched(
 /// `[09:37:17.579] INFO (#1) label=0ms: hello` followed by an annotation line
 /// such as `key: value`.
 ///
-/// **Example** (Logging with pretty console output)
-///
 /// - **Upstream**: `effect/Logger.consolePretty`
 /// - **TS Signature**: `consolePretty(options?: { readonly colors?: "auto" | boolean | undefined; readonly formatDate?: ((date: Date) => string) | undefined; readonly mode?: "auto" | "browser" | "tty" | undefined; } | undefined): Logger<unknown, void>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#consolePretty
@@ -422,7 +402,7 @@ pub fn logger_console_pretty(options? : LoggerOptions) -> Logger {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -435,8 +415,6 @@ pub fn logger_console_pretty(options? : LoggerOptions) -> Logger {
 /// `[09:37:17.579] INFO (#1) label=0ms: hello` followed by an annotation line
 /// such as `key: value`.
 ///
-/// **Example** (Logging with pretty console output)
-///
 /// - **Upstream**: `effect/Logger.consolePrettyBrowser`
 /// - **TS Signature**: `consolePrettyBrowser(options?: { readonly colors?: boolean | undefined; readonly formatDate?: ((date: Date) => string) | undefined; } | undefined): Logger<unknown, void>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#consolePrettyBrowser
@@ -447,7 +425,7 @@ pub fn logger_console_pretty_browser(options? : LoggerOptions) -> Logger {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -460,10 +438,6 @@ pub fn logger_console_pretty_browser(options? : LoggerOptions) -> Logger {
 /// `[09:37:17.579] INFO (#1) label=0ms: hello` followed by an annotation line
 /// such as `key: value`.
 ///
-/// **Example** (Logging with pretty console output)
-///
-/// **Example** (Logging with console.error)
-///
 /// - **Upstream**: `effect/Logger.consolePrettyTty`
 /// - **TS Signature**: `consolePrettyTty(options?: { readonly colors?: boolean | undefined; readonly formatDate?: ((date: Date) => string) | undefined; } | undefined): Logger<unknown, void>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#consolePrettyTty
@@ -474,7 +448,7 @@ pub fn logger_console_pretty_tty(options? : LoggerOptions) -> Logger {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -486,18 +460,15 @@ pub fn logger_console_pretty_tty(options? : LoggerOptions) -> Logger {
 /// string output, writes each batch to the specified path, and flushes remaining
 /// entries when the scope closes.
 ///
-/// **Example** (Writing JSON logs to a file)
-///
-/// **Example** (Writing logs to files)
-///
 /// - **Upstream**: `effect/Logger.toFile`
 /// - **TS Signature**: `toFile<Message>(self: Logger<Message, string>, path: string, options?: { readonly flag?: OpenFlag | undefined; readonly mode?: number | undefined; readonly batchWindow?: Input | undefined; } | undefined): Effect<Logger<Message, void>, PlatformError, FileSystem | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#toFile
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L1284
-pub fn[E, R : @FileSystem.HasFileSystem + @Effect.HasScope] logger_to_file(
+pub fn[E, R : @FileSystem.HasFileSystem + @Effect.HasScope] Logger::to_file(
   self_ : Logger,
   path : String,
-  options? : LoggerOptions,
+  mode? : Int32,
+  batch_window? : @Effect.Duration,
 ) -> @Effect.Effect[Logger, E, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
@@ -505,12 +476,18 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Effect.HasScope] logger_to_file(
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_logger_to_file(
-      @ffi.js(self_),
-      @ffi.js(path),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self_,
+      path,
+      ffi_opts_logger_options(
+        match mode {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match batch_window {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

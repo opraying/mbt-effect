@@ -8,7 +8,7 @@ pub type ArrayHelper
 ///|
 /// - **Extension**: Generated opaque handle for `SqlD1`.
 #external
-pub type D1ClientAndClauses
+pub type D1ClientAndClausesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlD1`.
@@ -23,17 +23,12 @@ pub type D1ClientConfig
 ///|
 /// - **Extension**: Generated opaque handle for `SqlD1`.
 #external
-pub type D1ClientCsvValues
+pub type D1ClientCsvValuesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlD1`.
 #external
 pub type D1ClientInsertValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlD1`.
-#external
-pub type D1ClientInValue
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlD1`.
@@ -68,7 +63,7 @@ pub type D1ClientOnDialectOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlD1`.
 #external
-pub type D1ClientOrClauses
+pub type D1ClientOrClausesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlD1`.
@@ -83,17 +78,7 @@ pub type D1ClientReactiveMailboxKeys
 ///|
 /// - **Extension**: Generated opaque handle for `SqlD1`.
 #external
-pub type D1ClientUnsafeParams
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlD1`.
-#external
-pub type D1ClientUnsafeResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlD1`.
-#external
-pub type D1ClientUpdateOmit
+pub type D1ClientUpdateOmitItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlD1`.
@@ -119,16 +104,6 @@ pub type RecordInsertHelper
 /// - **Extension**: Generated opaque handle for `SqlD1`.
 #external
 pub type RecordUpdateHelperSingle
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlD1`.
-#external
-pub type SqlD1Effect
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlD1`.
-#external
-pub type SqlD1Stream
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlD1`.

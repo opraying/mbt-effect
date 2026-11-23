@@ -4,8 +4,6 @@
 /// Creates a bounded TxPubSub with the specified capacity. When a subscriber's
 /// queue is full, the publisher will retry the transaction until space is available.
 ///
-/// **Example** (Creating a bounded pub/sub)
-///
 /// - **Upstream**: `effect/TxPubSub.bounded`
 /// - **TS Signature**: `bounded<A>(capacity: number): Effect<TxPubSub<A>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#bounded
@@ -13,14 +11,12 @@
 pub fn[E, R] tx_pub_sub_bounded(
   capacity : Int32,
 ) -> @Effect.Effect[TxPubSub, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_bounded(@ffi.js(capacity)))
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_bounded(capacity))
 }
 
 ///|
 /// Creates a dropping TxPubSub with the specified capacity. When a subscriber's
 /// queue is full, the message is dropped for that subscriber.
-///
-/// **Example** (Creating a dropping pub/sub)
 ///
 /// - **Upstream**: `effect/TxPubSub.dropping`
 /// - **TS Signature**: `dropping<A>(capacity: number): Effect<TxPubSub<A>, never, never>`
@@ -29,14 +25,12 @@ pub fn[E, R] tx_pub_sub_bounded(
 pub fn[E, R] tx_pub_sub_dropping(
   capacity : Int32,
 ) -> @Effect.Effect[TxPubSub, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_dropping(@ffi.js(capacity)))
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_dropping(capacity))
 }
 
 ///|
 /// Creates a sliding TxPubSub with the specified capacity. When a subscriber's
 /// queue is full, the oldest message in that subscriber's queue is dropped.
-///
-/// **Example** (Creating a sliding pub/sub)
 ///
 /// - **Upstream**: `effect/TxPubSub.sliding`
 /// - **TS Signature**: `sliding<A>(capacity: number): Effect<TxPubSub<A>, never, never>`
@@ -45,13 +39,11 @@ pub fn[E, R] tx_pub_sub_dropping(
 pub fn[E, R] tx_pub_sub_sliding(
   capacity : Int32,
 ) -> @Effect.Effect[TxPubSub, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_sliding(@ffi.js(capacity)))
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_sliding(capacity))
 }
 
 ///|
 /// Creates an unbounded TxPubSub with unlimited capacity. Messages are always accepted.
-///
-/// **Example** (Creating an unbounded pub/sub)
 ///
 /// - **Upstream**: `effect/TxPubSub.unbounded`
 /// - **TS Signature**: `unbounded<A>(): Effect<TxPubSub<A>, never, never>`
@@ -64,86 +56,72 @@ pub fn[E, R] tx_pub_sub_unbounded() -> @Effect.Effect[TxPubSub, E, R] {
 ///|
 /// Returns the capacity of the TxPubSub.
 ///
-/// **Example** (Reading pub/sub capacity)
-///
 /// - **Upstream**: `effect/TxPubSub.capacity`
 /// - **TS Signature**: `capacity<A>(self: TxPubSub<A>): number`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#capacity
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L272
-pub fn tx_pub_sub_capacity(self_ : TxPubSub) -> Double {
-  ffi_tx_pub_sub_capacity(@ffi.js(self_)).cast()
+pub fn TxPubSub::capacity(self_ : TxPubSub) -> Double {
+  ffi_tx_pub_sub_capacity(self_)
 }
 
 ///|
 /// Returns the current number of messages across all subscriber queues (the max).
 ///
-/// **Example** (Reading subscriber queue size)
-///
 /// - **Upstream**: `effect/TxPubSub.size`
 /// - **TS Signature**: `size<A>(self: TxPubSub<A>): Effect<number, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#size
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L302
-pub fn[E, R] tx_pub_sub_size(self_ : TxPubSub) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_size(@ffi.js(self_)))
+pub fn[E, R] TxPubSub::size(self_ : TxPubSub) -> @Effect.Effect[Double, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_size(self_))
 }
 
 ///|
 /// Checks whether the TxPubSub has no pending messages (all subscriber queues are empty).
 ///
-/// **Example** (Checking whether a pub/sub is empty)
-///
 /// - **Upstream**: `effect/TxPubSub.isEmpty`
 /// - **TS Signature**: `isEmpty<A>(self: TxPubSub<A>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#isEmpty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L333
-pub fn[E, R] tx_pub_sub_is_empty(
-  self_ : TxPubSub,
-) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_is_empty(@ffi.js(self_)))
+pub fn[E, R] TxPubSub::is_empty(self_ : TxPubSub) -> @Effect.Effect[Bool, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_is_empty(self_))
 }
 
 ///|
 /// Checks whether any subscriber queue has pending messages.
 /// A pub/sub with no subscribers is empty, even if values have been published.
 ///
-/// **Example** (Checking whether a pub/sub is non-empty)
-///
 /// - **Upstream**: `effect/TxPubSub.isNonEmpty`
 /// - **TS Signature**: `isNonEmpty<A>(self: TxPubSub<A>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#isNonEmpty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L363
-pub fn[E, R] tx_pub_sub_is_non_empty(
+pub fn[E, R] TxPubSub::is_non_empty(
   self_ : TxPubSub,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_is_non_empty(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_is_non_empty(self_))
 }
 
 ///|
 /// Checks whether any subscriber queue is at capacity.
 ///
-/// **Example** (Checking whether a pub/sub is full)
-///
 /// - **Upstream**: `effect/TxPubSub.isFull`
 /// - **TS Signature**: `isFull<A>(self: TxPubSub<A>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#isFull
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L385
-pub fn[E, R] tx_pub_sub_is_full(self_ : TxPubSub) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_is_full(@ffi.js(self_)))
+pub fn[E, R] TxPubSub::is_full(self_ : TxPubSub) -> @Effect.Effect[Bool, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_is_full(self_))
 }
 
 ///|
 /// Checks whether the TxPubSub has been shut down.
 ///
-/// **Example** (Checking whether a pub/sub is shut down)
-///
 /// - **Upstream**: `effect/TxPubSub.isShutdown`
 /// - **TS Signature**: `isShutdown<A>(self: TxPubSub<A>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#isShutdown
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L417
-pub fn[E, R] tx_pub_sub_is_shutdown(
+pub fn[E, R] TxPubSub::is_shutdown(
   self_ : TxPubSub,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_is_shutdown(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_is_shutdown(self_))
 }
 
 ///|
@@ -153,17 +131,15 @@ pub fn[E, R] tx_pub_sub_is_shutdown(
 ///
 /// Returns `true` if the message was delivered to all subscribers, or `false` if the hub is shut down or the message was dropped for any subscriber. For the bounded strategy, the transaction retries if any subscriber queue is full. For the sliding strategy, full subscriber queues drop their oldest messages. For the dropping strategy, full subscriber queues drop the new message and the operation returns `false`.
 ///
-/// **Example** (Publishing a message to subscribers)
-///
 /// - **Upstream**: `effect/TxPubSub.publish`
 /// - **TS Signature**: `publish<A>(self: TxPubSub<A>, value: A): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#publish
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L458
-pub fn[E, R] tx_pub_sub_publish(
+pub fn[A, E, R] TxPubSub::publish(
   self_ : TxPubSub,
-  value : TxPubSubValue,
+  value : A,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_publish(@ffi.js(self_), @ffi.js(value)))
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_publish(self_, @ffi.js(value)))
 }
 
 ///|
@@ -173,18 +149,19 @@ pub fn[E, R] tx_pub_sub_publish(
 ///
 /// Returns `true` if all messages were delivered to all subscribers.
 ///
-/// **Example** (Publishing multiple messages to subscribers)
-///
 /// - **Upstream**: `effect/TxPubSub.publishAll`
 /// - **TS Signature**: `publishAll<A>(self: TxPubSub<A>, values: Iterable<A>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#publishAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L591
-pub fn[E, R] tx_pub_sub_publish_all(
+pub fn[A, E, R] TxPubSub::publish_all(
   self_ : TxPubSub,
-  values : Iterable,
+  values : Array[A],
 ) -> @Effect.Effect[Bool, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_pub_sub_publish_all(@ffi.js(self_), @ffi.js(values)),
+    ffi_tx_pub_sub_publish_all(
+      self_,
+      FixedArray::from_array(values.map(fn(x) { @ffi.js(x) })),
+    ),
   )
 }
 
@@ -195,18 +172,16 @@ pub fn[E, R] tx_pub_sub_publish_all(
 ///
 /// The returned queue uses the hub's capacity strategy: bounded subscriptions backpressure publishers when full, dropping subscriptions may miss new messages when full, and sliding subscriptions may evict older queued messages. The subscription is automatically removed when the scope is closed.
 ///
-/// **Example** (Subscribing multiple queues)
-///
 /// - **Upstream**: `effect/TxPubSub.subscribe`
 /// - **TS Signature**: `subscribe<A>(self: TxPubSub<A>): Effect<TxQueue<A, never>, never, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#subscribe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L715
-pub fn[E, R : @Effect.HasScope] tx_pub_sub_subscribe(
+pub fn[E, R : @Effect.HasScope] TxPubSub::subscribe(
   self_ : TxPubSub,
 ) -> @Effect.Effect[TxQueue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_subscribe(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_subscribe(self_))
 }
 
 ///|
@@ -225,10 +200,10 @@ pub fn[E, R : @Effect.HasScope] tx_pub_sub_subscribe(
 /// - **TS Signature**: `acquireSubscriber<A>(self: TxPubSub<A>): Effect<TxQueue<A, never>, never, Transaction>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#acquireSubscriber
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L740
-pub fn[E, R] tx_pub_sub_acquire_subscriber(
+pub fn[E, R] TxPubSub::acquire_subscriber(
   self_ : TxPubSub,
 ) -> @Effect.Effect[TxQueue, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_acquire_subscriber(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_acquire_subscriber(self_))
 }
 
 ///|
@@ -248,13 +223,11 @@ pub fn[E, R] tx_pub_sub_acquire_subscriber(
 /// - **TS Signature**: `releaseSubscriber<A>(self: TxPubSub<A>, queue: TxQueue<A, never>): Effect<void, never, Transaction>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#releaseSubscriber
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L774
-pub fn[E, R] tx_pub_sub_release_subscriber(
+pub fn[E, R] TxPubSub::release_subscriber(
   self_ : TxPubSub,
   queue : TxQueue,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_tx_pub_sub_release_subscriber(@ffi.js(self_), @ffi.js(queue)),
-  )
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_release_subscriber(self_, queue))
 }
 
 ///|
@@ -268,42 +241,34 @@ pub fn[E, R] tx_pub_sub_release_subscriber(
 ///
 /// Subscribers acquired after shutdown are not automatically shut down by this call.
 ///
-/// **Example** (Shutting down a pub/sub)
-///
 /// - **Upstream**: `effect/TxPubSub.shutdown`
 /// - **TS Signature**: `shutdown<A>(self: TxPubSub<A>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#shutdown
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L887
-pub fn[E, R] tx_pub_sub_shutdown(
-  self_ : TxPubSub,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_shutdown(@ffi.js(self_)))
+pub fn[E, R] TxPubSub::shutdown(self_ : TxPubSub) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_shutdown(self_))
 }
 
 ///|
 /// Waits for the TxPubSub to be shut down.
 ///
-/// **Example** (Waiting for shutdown)
-///
 /// - **Upstream**: `effect/TxPubSub.awaitShutdown`
 /// - **TS Signature**: `awaitShutdown<A>(self: TxPubSub<A>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#awaitShutdown
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L923
-pub fn[E, R] tx_pub_sub_await_shutdown(
+pub fn[E, R] TxPubSub::await_shutdown(
   self_ : TxPubSub,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_pub_sub_await_shutdown(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_pub_sub_await_shutdown(self_))
 }
 
 ///|
 /// Checks whether the given value is a TxPubSub.
-///
-/// **Example** (Checking for a TxPubSub)
 ///
 /// - **Upstream**: `effect/TxPubSub.isTxPubSub`
 /// - **TS Signature**: `isTxPubSub(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPubSub#isTxPubSub
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPubSub.ts#L950
 pub fn tx_pub_sub_is_tx_pub_sub(u : TxPubSubU) -> Bool {
-  ffi_tx_pub_sub_is_tx_pub_sub(@ffi.js(u)).cast()
+  ffi_tx_pub_sub_is_tx_pub_sub(u)
 }

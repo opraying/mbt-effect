@@ -65,21 +65,15 @@ pub fn[E, R] AddressResolver::resolve(
   self : AddressResolver,
   target : AddressResolverResolveTarget,
   options : AddressResolverResolveOptions,
-) -> @Effect.Effect[AddressResolverResolveResult, E, R] {
+) -> @Effect.Effect[Array[Inet], E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_address_resolver_resolve(
-      @ffi.js(self),
-      @ffi.js(target),
-      @ffi.js(options),
-    ),
+    ffi_svc_address_resolver_resolve(self, target, options),
   )
 }
 
 ///|
 /// Creates an `AddressResolver` that looks up domain names with a `Dns`
 /// service.
-///
-/// **Example** (Resolving an endpoint with a static resolver)
 ///
 /// - **Upstream**: `effect/net/AddressResolver.make`
 /// - **TS Signature**: `make(dns?: { lookup<F extends NetAddress.IpFamily>(host: DomainNameInput, options: { readonly family: F; }): Effect<readonly [FamilyAddress<F>, ...FamilyAddress<F>[]], DnsError, never>; lookup(host: DomainNameInput, options?: LookupOptions | undefined): Effect<...>; resolve<T extends RecordType>(name: DomainNameInput, type: T)..., options?: MakeOptions | undefined): { resolve<F extends NetAddress.IpFamily>(target: HostPortInput | InetAddress, options: ResolveOptions & { readonly family: F; }): Effect<...>; resolve(target: HostPortInput | InetAddress, options?: ResolveOptions | undefined): Effect<...>; resolve(target: HostPortInput | SocketAddress, options?: ResolveOptions | und...`
@@ -98,7 +92,7 @@ pub fn address_resolver_make(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|

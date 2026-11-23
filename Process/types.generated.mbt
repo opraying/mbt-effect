@@ -3,22 +3,12 @@
 ///|
 /// - **Extension**: Generated opaque handle for `Process`.
 #external
-pub type ChildProcessArgs
-
-///|
-/// - **Extension**: Generated opaque handle for `Process`.
-#external
 pub type CommandLineError
 
 ///|
 /// - **Extension**: Generated opaque handle for `Process`.
 #external
 pub type CommandLineOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Process`.
-#external
-pub type CommandLineWords
 
 ///|
 /// - **Extension**: Generated opaque handle for `Process`.

@@ -18,5 +18,5 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/EntityAddress#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/EntityAddress.ts#L96
 pub fn entity_address_make(options : EntityAddressOptions) -> EntityAddress {
-  ffi_entity_address_make(@ffi.js(options)).cast()
+  ffi_entity_address_make(options)
 }

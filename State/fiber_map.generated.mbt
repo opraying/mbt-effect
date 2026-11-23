@@ -7,14 +7,12 @@
 ///
 /// This is a type guard that checks for the `FiberMap` runtime marker.
 ///
-/// **Example** (Checking if a value is a FiberMap)
-///
 /// - **Upstream**: `effect/FiberMap.isFiberMap`
 /// - **TS Signature**: `isFiberMap(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberMap#isFiberMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberMap.ts#L106
 pub fn fiber_map_is_fiber_map(u : FiberMapU) -> Bool {
-  ffi_fiber_map_is_fiber_map(@ffi.js(u)).cast()
+  ffi_fiber_map_is_fiber_map(u)
 }
 
 ///|
@@ -27,8 +25,6 @@ pub fn fiber_map_is_fiber_map(u : FiberMapU) -> Bool {
 /// unless `onlyIfMissing` is set. All managed fibers are interrupted when the
 /// map's scope closes.
 /// The returned function starts fibers like `Effect.runForkWith`.
-///
-/// **Example** (Creating a scoped runtime)
 ///
 /// - **Upstream**: `effect/FiberMap.makeRuntime`
 /// - **TS Signature**: `makeRuntime<R, K, E, A>(): Effect<<XE extends E, XA extends A>(key: K, effect: Effect<XA, XE, R>, options?: (RunOptions & { readonly onlyIfMissing?: boolean | undefined; }) | undefined) => Fiber<XA, XE>, never, R | Scope>`
@@ -90,19 +86,24 @@ pub fn[E, R : @Effect.HasScope] fiber_map_make_runtime_promise() -> @Effect.Effe
 /// - **TS Signature**: `setUnsafe<K, A, E, XE extends E, XA extends A>(self: FiberMap<K, A, E>, key: K, fiber: Fiber<XA, XE>, options?: { readonly onlyIfMissing?: boolean | undefined; readonly propagateInterruption?: boolean | undefined; } | undefined): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberMap#setUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberMap.ts#L351
-pub fn fiber_map_set_unsafe(
-  self_ : StateFiberMap,
-  key : FiberMapKey,
-  fiber : Fiber,
-  options? : FiberMapOptions,
+pub fn[K, A, T, XA, XE] FiberMap::set_unsafe(
+  self_ : FiberMap[K, A, T],
+  key : K,
+  fiber : @Effect.Fiber[XA, XE],
+  only_if_missing? : Bool,
+  propagate_interruption? : Bool,
 ) -> Unit {
-  ignore(
-    ffi_fiber_map_set_unsafe(
-      @ffi.js(self_),
-      @ffi.js(key),
-      @ffi.js(fiber),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
+  ffi_fiber_map_set_unsafe(
+    @ffi.js(self_),
+    @ffi.js(key),
+    @ffi.js(fiber),
+    ffi_opts_fiber_map_options(
+      match only_if_missing {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match propagate_interruption {
+        Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -127,21 +128,28 @@ pub fn fiber_map_set_unsafe(
 /// - **TS Signature**: `set<K, A, E, XE extends E, XA extends A>(self: FiberMap<K, A, E>, key: K, fiber: Fiber<XA, XE>, options?: { readonly onlyIfMissing?: boolean | undefined; readonly propagateInterruption?: boolean | undefined; } | undefined): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberMap#set
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberMap.ts#L549
-pub fn[E, R] fiber_map_set(
-  self_ : StateFiberMap,
-  key : FiberMapKey,
-  fiber : Fiber,
-  options? : FiberMapOptions,
+pub fn[K, A, XA, XE, E, R] FiberMap::set(
+  self_ : FiberMap[K, A, E],
+  key : K,
+  fiber : @Effect.Fiber[XA, XE],
+  only_if_missing? : Bool,
+  propagate_interruption? : Bool,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_fiber_map_set(
       @ffi.js(self_),
       @ffi.js(key),
       @ffi.js(fiber),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_fiber_map_options_2(
+        match only_if_missing {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match propagate_interruption {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -154,13 +162,14 @@ pub fn[E, R] fiber_map_set(
 /// Use when synchronous keyed lookup of a fiber in a `FiberMap` is needed and an
 /// `Option` result is enough outside the Effect workflow.
 ///
-/// **Example** (Retrieving a fiber unsafely)
-///
 /// - **Upstream**: `effect/FiberMap.getUnsafe`
 /// - **TS Signature**: `getUnsafe<K, A, E>(self: FiberMap<K, A, E>, key: K): Option<Fiber<A, E>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberMap#getUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberMap.ts#L697
-pub fn fiber_map_get_unsafe(self_ : StateFiberMap, key : FiberMapKey) -> Fiber? {
+pub fn[K, A, T] FiberMap::get_unsafe(
+  self_ : FiberMap[K, A, T],
+  key : K,
+) -> @Effect.Fiber[A, T]? {
   let _jo0 = ffi_fiber_map_get_unsafe(@ffi.js(self_), @ffi.js(key))
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
@@ -176,19 +185,17 @@ pub fn fiber_map_get_unsafe(self_ : StateFiberMap, key : FiberMapKey) -> Fiber? 
 ///
 /// Returns an `Option` wrapped in `Effect`.
 ///
-/// **Example** (Retrieving a fiber)
-///
 /// - **Upstream**: `effect/FiberMap.get`
 /// - **TS Signature**: `get<K, A, E>(self: FiberMap<K, A, E>, key: K): Effect<Option<Fiber<A, E>>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberMap#get
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberMap.ts#L814
-pub fn[E, R] fiber_map_get(
-  self_ : StateFiberMap,
-  key : FiberMapKey,
-) -> @Effect.Effect[Fiber?, E, R] {
+pub fn[K, A, E, R] FiberMap::get(
+  self_ : FiberMap[K, A, E],
+  key : K,
+) -> @Effect.Effect[@Effect.Fiber[A, E]?, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(ffi_fiber_map_get(@ffi.js(self_), @ffi.js(key)), fn(_ev) {
-      let _ec : Fiber? = {
+      let _ec : @Effect.Fiber[A, E]? = {
         let _jo0 = _ev
         if @ffi.ffi_option_is_some(_jo0) {
           Some(@ffi.ffi_option_value(_jo0).cast())
@@ -204,14 +211,15 @@ pub fn[E, R] fiber_map_get(
 ///|
 /// Checks whether a key exists in the FiberMap.
 ///
-/// **Example** (Checking if a key exists unsafely)
-///
 /// - **Upstream**: `effect/FiberMap.hasUnsafe`
 /// - **TS Signature**: `hasUnsafe<K, A, E>(self: FiberMap<K, A, E>, key: K): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberMap#hasUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberMap.ts#L919
-pub fn fiber_map_has_unsafe(self_ : StateFiberMap, key : FiberMapKey) -> Bool {
-  ffi_fiber_map_has_unsafe(@ffi.js(self_), @ffi.js(key)).cast()
+pub fn[K, A, T] FiberMap::has_unsafe(
+  self_ : FiberMap[K, A, T],
+  key : K,
+) -> Bool {
+  ffi_fiber_map_has_unsafe(@ffi.js(self_), @ffi.js(key))
 }
 
 ///|
@@ -224,14 +232,14 @@ pub fn fiber_map_has_unsafe(self_ : StateFiberMap, key : FiberMapKey) -> Bool {
 /// has a fiber, the previous fiber is interrupted unless `onlyIfMissing` is set.
 /// The returned function starts fibers like `Effect.runForkWith`.
 ///
-/// **Example** (Capturing a runtime)
-///
 /// - **Upstream**: `effect/FiberMap.runtime`
 /// - **TS Signature**: `runtime<K, A, E>(self: FiberMap<K, A, E>): <R = never>() => Effect<<XE extends E, XA extends A>(key: K, effect: Effect<XA, XE, R>, options?: (RunOptions & { readonly onlyIfMissing?: boolean | undefined; readonly propagateInterruption?: boolean | undefined; }) | undefined) => Fiber<...>, never, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberMap#runtime
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberMap.ts#L1496
-pub fn fiber_map_runtime(self_ : StateFiberMap) -> FiberMapRuntimeOut {
-  ffi_fiber_map_runtime(@ffi.js(self_)).cast()
+pub fn[K, A, T] FiberMap::runtime(
+  self_ : FiberMap[K, A, T],
+) -> FiberMapRuntimeOut {
+  ffi_fiber_map_runtime(@ffi.js(self_))
 }
 
 ///|
@@ -246,14 +254,12 @@ pub fn fiber_map_runtime(self_ : StateFiberMap) -> FiberMapRuntimeOut {
 /// cause.
 /// The returned function starts fibers like `Effect.runForkWith`.
 ///
-/// **Example** (Running effects as promises)
-///
 /// - **Upstream**: `effect/FiberMap.runtimePromise`
 /// - **TS Signature**: `runtimePromise<K, A, E>(self: FiberMap<K, A, E>): <R = never>() => Effect<<XE extends E, XA extends A>(key: K, effect: Effect<XA, XE, R>, options?: (RunOptions & { readonly onlyIfMissing?: boolean | undefined; readonly propagateInterruption?: boolean | undefined; }) | undefined) => Promise<...>, never, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberMap#runtimePromise
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberMap.ts#L1575
-pub fn fiber_map_runtime_promise(
-  self_ : StateFiberMap,
+pub fn[K, A, T] FiberMap::runtime_promise(
+  self_ : FiberMap[K, A, T],
 ) -> FiberMapRuntimePromiseOut {
-  ffi_fiber_map_runtime_promise(@ffi.js(self_)).cast()
+  ffi_fiber_map_runtime_promise(@ffi.js(self_))
 }

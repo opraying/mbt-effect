@@ -27,9 +27,9 @@ pub fn[E, R] generated_make(
 /// - **TS Signature**: `OpenRouterClientError<Tag extends string, E>(tag: Tag, cause: E, response: HttpClientResponse): OpenRouterClientError<Tag, E>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/Generated#OpenRouterClientError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/Generated.ts#L60639
-pub fn[E, R] generated_open_router_client_error(
-  tag : Tag,
-  cause : @Schema.Unknown,
+pub fn[T, E, R] generated_open_router_client_error(
+  tag : T,
+  cause : E,
   response : HttpClientResponse,
 ) -> @Effect.Effect[OpenRouterClientError, E, R] {
   @Effect.unsafe_from_js(

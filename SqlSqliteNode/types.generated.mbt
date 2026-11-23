@@ -38,7 +38,12 @@ pub type RecordUpdateHelperSingle
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
 #external
-pub type SqliteClientAndClauses
+pub type ResolvedMigration
+
+///|
+/// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
+#external
+pub type SqliteClientAndClausesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
@@ -48,17 +53,12 @@ pub type SqliteClientConfig
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
 #external
-pub type SqliteClientCsvValues
+pub type SqliteClientCsvValuesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
 #external
 pub type SqliteClientInsertValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
-#external
-pub type SqliteClientInValue
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
@@ -93,7 +93,7 @@ pub type SqliteClientOnDialectOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
 #external
-pub type SqliteClientOrClauses
+pub type SqliteClientOrClausesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
@@ -108,17 +108,7 @@ pub type SqliteClientReactiveMailboxKeys
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
 #external
-pub type SqliteClientUnsafeParams
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
-#external
-pub type SqliteClientUnsafeResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
-#external
-pub type SqliteClientUpdateOmit
+pub type SqliteClientUpdateOmitItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
@@ -128,32 +118,17 @@ pub type SqliteClientWithoutTransformsOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
 #external
-pub type SqliteMigratorFromBabelGlobResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
-#external
-pub type SqliteMigratorFromFileSystemResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
-#external
-pub type SqliteMigratorFromGlobResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
-#external
-pub type SqliteMigratorFromRecordResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
-#external
 pub type SqliteMigratorMakeOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
 #external
-pub type SqliteMigratorMigrations
+pub type SqliteMigratorMigrationsVal
+
+///|
+/// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
+#external
+pub type SqliteMigratorMigrationsValRet
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
@@ -164,16 +139,6 @@ pub type SqliteMigratorRunResult
 /// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
 #external
 pub type SqliteMigratorT0
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
-#external
-pub type SqlSqliteNodeEffect
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
-#external
-pub type SqlSqliteNodeStream
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteNode`.

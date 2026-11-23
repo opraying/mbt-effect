@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#isSemVerError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L87
 pub fn sem_ver_is_sem_ver_error(u : @Schema.Unknown) -> Bool {
-  ffi_sem_ver_is_sem_ver_error(@ffi.js(u)).cast()
+  ffi_sem_ver_is_sem_ver_error(@ffi.js(u))
 }
 
 ///|
@@ -19,7 +19,7 @@ pub fn sem_ver_is_sem_ver_error(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#isSemVer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L231
 pub fn sem_ver_is_sem_ver(u : @Schema.Unknown) -> Bool {
-  ffi_sem_ver_is_sem_ver(@ffi.js(u)).cast()
+  ffi_sem_ver_is_sem_ver(@ffi.js(u))
 }
 
 ///|
@@ -41,7 +41,7 @@ pub fn sem_ver_is_sem_ver(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L310
 pub fn sem_ver_make(components : Components) -> SemVer {
-  ffi_sem_ver_make(@ffi.js(components)).cast()
+  ffi_sem_ver_make(components)
 }
 
 ///|
@@ -53,7 +53,7 @@ pub fn sem_ver_make(components : Components) -> SemVer {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#parseUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L384
 pub fn sem_ver_parse_unsafe(input : String) -> SemVer {
-  ffi_sem_ver_parse_unsafe(@ffi.js(input)).cast()
+  ffi_sem_ver_parse_unsafe(input)
 }
 
 ///|
@@ -64,8 +64,6 @@ pub fn sem_ver_parse_unsafe(input : String) -> SemVer {
 /// Versions are returned unchanged, strings are parsed like {@link parse}, and
 /// components are validated like {@link make}. Invalid input fails with
 /// `SemVerError`.
-///
-/// **Example** (Accepting flexible version input)
 ///
 /// - **Upstream**: `effect/SemVer.fromInput`
 /// - **TS Signature**: `fromInput(input: Input): Result<SemVer, SemVerError>`
@@ -91,7 +89,7 @@ pub fn[D : @Effect.ToDuration] sem_ver_from_input(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#fromInputUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L425
 pub fn[D : @Effect.ToDuration] sem_ver_from_input_unsafe(input : D) -> SemVer {
-  ffi_sem_ver_from_input_unsafe(@ffi.js(input.to_duration())).cast()
+  ffi_sem_ver_from_input_unsafe(@ffi.js(input.to_duration()))
 }
 
 ///|
@@ -101,8 +99,8 @@ pub fn[D : @Effect.ToDuration] sem_ver_from_input_unsafe(input : D) -> SemVer {
 /// - **TS Signature**: `isPrerelease(self: SemVer): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#isPrerelease
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L450
-pub fn sem_ver_is_prerelease(self_ : SemVer) -> Bool {
-  ffi_sem_ver_is_prerelease(@ffi.js(self_)).cast()
+pub fn SemVer::is_prerelease(self_ : SemVer) -> Bool {
+  ffi_sem_ver_is_prerelease(self_)
 }
 
 ///|
@@ -117,8 +115,8 @@ pub fn sem_ver_is_prerelease(self_ : SemVer) -> Bool {
 /// - **TS Signature**: `hasBuild(self: SemVer): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#hasBuild
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L464
-pub fn sem_ver_has_build(self_ : SemVer) -> Bool {
-  ffi_sem_ver_has_build(@ffi.js(self_)).cast()
+pub fn SemVer::has_build(self_ : SemVer) -> Bool {
+  ffi_sem_ver_has_build(self_)
 }
 
 ///|
@@ -134,8 +132,8 @@ pub fn sem_ver_has_build(self_ : SemVer) -> Bool {
 /// - **TS Signature**: `isInitialDevelopment(self: SemVer): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#isInitialDevelopment
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L479
-pub fn sem_ver_is_initial_development(self_ : SemVer) -> Bool {
-  ffi_sem_ver_is_initial_development(@ffi.js(self_)).cast()
+pub fn SemVer::is_initial_development(self_ : SemVer) -> Bool {
+  ffi_sem_ver_is_initial_development(self_)
 }
 
 ///|
@@ -145,8 +143,8 @@ pub fn sem_ver_is_initial_development(self_ : SemVer) -> Bool {
 /// - **TS Signature**: `Equivalence(self: SemVer, that: SemVer): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#Equivalence
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L524
-pub fn sem_ver_equivalence(self_ : SemVer, that : SemVer) -> Bool {
-  ffi_sem_ver_equivalence(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn SemVer::equivalence(self_ : SemVer, that : SemVer) -> Bool {
+  ffi_sem_ver_equivalence(self_, that)
 }
 
 ///|
@@ -156,8 +154,8 @@ pub fn sem_ver_equivalence(self_ : SemVer, that : SemVer) -> Bool {
 /// - **TS Signature**: `isLessThan(self: SemVer, that: SemVer): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#isLessThan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L568
-pub fn sem_ver_is_less_than(self_ : SemVer, that : SemVer) -> Bool {
-  ffi_sem_ver_is_less_than(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn SemVer::is_less_than(self_ : SemVer, that : SemVer) -> Bool {
+  ffi_sem_ver_is_less_than(self_, that)
 }
 
 ///|
@@ -168,8 +166,8 @@ pub fn sem_ver_is_less_than(self_ : SemVer, that : SemVer) -> Bool {
 /// - **TS Signature**: `isLessThanOrEqualTo(self: SemVer, that: SemVer): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#isLessThanOrEqualTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L595
-pub fn sem_ver_is_less_than_or_equal_to(self_ : SemVer, that : SemVer) -> Bool {
-  ffi_sem_ver_is_less_than_or_equal_to(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn SemVer::is_less_than_or_equal_to(self_ : SemVer, that : SemVer) -> Bool {
+  ffi_sem_ver_is_less_than_or_equal_to(self_, that)
 }
 
 ///|
@@ -179,8 +177,8 @@ pub fn sem_ver_is_less_than_or_equal_to(self_ : SemVer, that : SemVer) -> Bool {
 /// - **TS Signature**: `isGreaterThan(self: SemVer, that: SemVer): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#isGreaterThan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L623
-pub fn sem_ver_is_greater_than(self_ : SemVer, that : SemVer) -> Bool {
-  ffi_sem_ver_is_greater_than(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn SemVer::is_greater_than(self_ : SemVer, that : SemVer) -> Bool {
+  ffi_sem_ver_is_greater_than(self_, that)
 }
 
 ///|
@@ -191,11 +189,11 @@ pub fn sem_ver_is_greater_than(self_ : SemVer, that : SemVer) -> Bool {
 /// - **TS Signature**: `isGreaterThanOrEqualTo(self: SemVer, that: SemVer): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#isGreaterThanOrEqualTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L650
-pub fn sem_ver_is_greater_than_or_equal_to(
+pub fn SemVer::is_greater_than_or_equal_to(
   self_ : SemVer,
   that : SemVer,
 ) -> Bool {
-  ffi_sem_ver_is_greater_than_or_equal_to(@ffi.js(self_), @ffi.js(that)).cast()
+  ffi_sem_ver_is_greater_than_or_equal_to(self_, that)
 }
 
 ///|
@@ -205,8 +203,8 @@ pub fn sem_ver_is_greater_than_or_equal_to(
 /// - **TS Signature**: `between(self: SemVer, options: { minimum: SemVer; maximum: SemVer; }): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#between
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L678
-pub fn sem_ver_between(self_ : SemVer, options : SemVerOptions) -> Bool {
-  ffi_sem_ver_between(@ffi.js(self_), @ffi.js(options)).cast()
+pub fn SemVer::between(self_ : SemVer, options : SemVerOptions) -> Bool {
+  ffi_sem_ver_between(self_, options)
 }
 
 ///|
@@ -216,8 +214,8 @@ pub fn sem_ver_between(self_ : SemVer, options : SemVerOptions) -> Bool {
 /// - **TS Signature**: `min(self: SemVer, that: SemVer): SemVer`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#min
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L704
-pub fn sem_ver_min(self_ : SemVer, that : SemVer) -> SemVer {
-  ffi_sem_ver_min(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn SemVer::min(self_ : SemVer, that : SemVer) -> SemVer {
+  ffi_sem_ver_min(self_, that)
 }
 
 ///|
@@ -227,8 +225,8 @@ pub fn sem_ver_min(self_ : SemVer, that : SemVer) -> SemVer {
 /// - **TS Signature**: `max(self: SemVer, that: SemVer): SemVer`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#max
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L730
-pub fn sem_ver_max(self_ : SemVer, that : SemVer) -> SemVer {
-  ffi_sem_ver_max(@ffi.js(self_), @ffi.js(that)).cast()
+pub fn SemVer::max(self_ : SemVer, that : SemVer) -> SemVer {
+  ffi_sem_ver_max(self_, that)
 }
 
 ///|
@@ -238,8 +236,8 @@ pub fn sem_ver_max(self_ : SemVer, that : SemVer) -> SemVer {
 /// - **TS Signature**: `clamp(self: SemVer, options: { minimum: SemVer; maximum: SemVer; }): SemVer`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#clamp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L756
-pub fn sem_ver_clamp(self_ : SemVer, options : SemVerOptions) -> SemVer {
-  ffi_sem_ver_clamp(@ffi.js(self_), @ffi.js(options)).cast()
+pub fn SemVer::clamp(self_ : SemVer, options : SemVerOptions) -> SemVer {
+  ffi_sem_ver_clamp(self_, options)
 }
 
 ///|
@@ -255,11 +253,14 @@ pub fn sem_ver_clamp(self_ : SemVer, options : SemVerOptions) -> SemVer {
 /// - **TS Signature**: `withPrerelease(self: SemVer, prerelease: readonly (string | number)[]): SemVer`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#withPrerelease
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L788
-pub fn sem_ver_with_prerelease(
+pub fn SemVer::with_prerelease(
   self_ : SemVer,
-  prerelease : SemVerPrerelease,
+  prerelease : Array[SemVerPrereleaseItem],
 ) -> SemVer {
-  ffi_sem_ver_with_prerelease(@ffi.js(self_), @ffi.js(prerelease)).cast()
+  ffi_sem_ver_with_prerelease(
+    self_,
+    FixedArray::from_array(prerelease.map(fn(x) { @ffi.js(x) })),
+  )
 }
 
 ///|
@@ -275,21 +276,22 @@ pub fn sem_ver_with_prerelease(
 /// - **TS Signature**: `withBuild(self: SemVer, build: readonly string[]): SemVer`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#withBuild
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L836
-pub fn sem_ver_with_build(self_ : SemVer, build : SemVerBuild) -> SemVer {
-  ffi_sem_ver_with_build(@ffi.js(self_), @ffi.js(build)).cast()
+pub fn SemVer::with_build(self_ : SemVer, build : Array[String]) -> SemVer {
+  ffi_sem_ver_with_build(
+    self_,
+    FixedArray::from_array(build.map(fn(x) { @ffi.js(x) })),
+  )
 }
 
 ///|
 /// Removes pre-release identifiers and build metadata from a version.
 ///
-/// **Example** (Finalizing a release candidate)
-///
 /// - **Upstream**: `effect/SemVer.release`
 /// - **TS Signature**: `release(self: SemVer): SemVer`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#release
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L886
-pub fn sem_ver_release(self_ : SemVer) -> SemVer {
-  ffi_sem_ver_release(@ffi.js(self_)).cast()
+pub fn SemVer::release(self_ : SemVer) -> SemVer {
+  ffi_sem_ver_release(self_)
 }
 
 ///|
@@ -304,14 +306,14 @@ pub fn sem_ver_release(self_ : SemVer) -> SemVer {
 /// - **TS Signature**: `bumpPremajor(self: SemVer, identifier?: string | undefined): SemVer`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#bumpPremajor
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L984
-pub fn sem_ver_bump_premajor(self_ : SemVer, identifier? : String) -> SemVer {
+pub fn SemVer::bump_premajor(self_ : SemVer, identifier? : String) -> SemVer {
   ffi_sem_ver_bump_premajor(
-    @ffi.js(self_),
+    self_,
     match identifier {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -326,14 +328,14 @@ pub fn sem_ver_bump_premajor(self_ : SemVer, identifier? : String) -> SemVer {
 /// - **TS Signature**: `bumpPreminor(self: SemVer, identifier?: string | undefined): SemVer`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#bumpPreminor
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L1029
-pub fn sem_ver_bump_preminor(self_ : SemVer, identifier? : String) -> SemVer {
+pub fn SemVer::bump_preminor(self_ : SemVer, identifier? : String) -> SemVer {
   ffi_sem_ver_bump_preminor(
-    @ffi.js(self_),
+    self_,
     match identifier {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -348,14 +350,14 @@ pub fn sem_ver_bump_preminor(self_ : SemVer, identifier? : String) -> SemVer {
 /// - **TS Signature**: `bumpPrepatch(self: SemVer, identifier?: string | undefined): SemVer`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#bumpPrepatch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L1074
-pub fn sem_ver_bump_prepatch(self_ : SemVer, identifier? : String) -> SemVer {
+pub fn SemVer::bump_prepatch(self_ : SemVer, identifier? : String) -> SemVer {
   ffi_sem_ver_bump_prepatch(
-    @ffi.js(self_),
+    self_,
     match identifier {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -376,14 +378,14 @@ pub fn sem_ver_bump_prepatch(self_ : SemVer, identifier? : String) -> SemVer {
 /// - **TS Signature**: `bumpPrerelease(self: SemVer, identifier?: string | undefined): SemVer`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#bumpPrerelease
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L1152
-pub fn sem_ver_bump_prerelease(self_ : SemVer, identifier? : String) -> SemVer {
+pub fn SemVer::bump_prerelease(self_ : SemVer, identifier? : String) -> SemVer {
   ffi_sem_ver_bump_prerelease(
-    @ffi.js(self_),
+    self_,
     match identifier {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -404,19 +406,19 @@ pub fn sem_ver_bump_prerelease(self_ : SemVer, identifier? : String) -> SemVer {
 /// - **TS Signature**: `bump(self: SemVer, releaseType: ReleaseType, identifier?: string | undefined): SemVer`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#bump
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L1293
-pub fn sem_ver_bump(
+pub fn SemVer::bump(
   self_ : SemVer,
   release_type : ReleaseType,
   identifier? : String,
 ) -> SemVer {
   ffi_sem_ver_bump(
-    @ffi.js(self_),
-    @ffi.js(release_type),
+    self_,
+    release_type,
     match identifier {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -437,8 +439,8 @@ pub fn sem_ver_bump(
 /// - **TS Signature**: `difference(self: SemVer, that: SemVer): Option<ReleaseType>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#difference
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L1446
-pub fn sem_ver_difference(self_ : SemVer, that : SemVer) -> ReleaseType? {
-  let _jo0 = ffi_sem_ver_difference(@ffi.js(self_), @ffi.js(that))
+pub fn SemVer::difference(self_ : SemVer, that : SemVer) -> ReleaseType? {
+  let _jo0 = ffi_sem_ver_difference(self_, that)
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {

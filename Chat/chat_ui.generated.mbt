@@ -8,12 +8,10 @@
 /// Use to put a link beside the buttons of a message. It is the one element
 /// with no definition in `ChatInteraction`, since it produces no click.
 ///
-/// **Example** (Posting a link button)
-///
 /// - **Upstream**: `effect/chat/ChatUi.linkButton`
 /// - **TS Signature**: `linkButton(options: { readonly label: string; readonly url: string; }): { readonly _tag: "LinkButton"; readonly label: string; readonly url: string; }`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatUi#linkButton
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatUi.ts#L317
 pub fn ui_link_button(options : ChatUiOptions) -> ChatUiLinkButtonOut {
-  ffi_ui_link_button(@ffi.js(options)).cast()
+  ffi_ui_link_button(options)
 }

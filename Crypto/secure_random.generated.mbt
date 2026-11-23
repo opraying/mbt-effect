@@ -19,9 +19,9 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/SecureRandom#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/SecureRandom.ts#L222
 pub fn secure_random_make(
-  random_bytes : SecureRandomRandomBytes,
+  random_bytes : (Int32) -> Bytes,
 ) -> SecureRandomMakeOut {
-  ffi_secure_random_make(@ffi.js(random_bytes)).cast()
+  ffi_secure_random_make(fn(_fx) { @ffi.js(random_bytes(_fx.cast())) })
 }
 
 ///|
@@ -65,7 +65,7 @@ pub fn[E, RIn] secure_random_layer_web_crypto() -> @Effect.Layer[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/SecureRandom#randomBytesUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/SecureRandom.ts#L306
 pub fn secure_random_random_bytes_unsafe(size : Int32) -> Bytes {
-  ffi_secure_random_random_bytes_unsafe(@ffi.js(size)).cast()
+  ffi_secure_random_random_bytes_unsafe(size)
 }
 
 ///|
@@ -81,13 +81,15 @@ pub fn secure_random_random_bytes_unsafe(size : Int32) -> Bytes {
 /// - **TS Signature**: `uuidV4Unsafe(options?: { readonly format?: "string" | undefined; } | undefined): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/SecureRandom#uuidV4Unsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/SecureRandom.ts#L324
-pub fn secure_random_uuid_v4_unsafe(options? : SecureRandomOptions) -> String {
+pub fn secure_random_uuid_v4_unsafe(format? : String) -> String {
   ffi_secure_random_uuid_v4_unsafe(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_secure_random_options(
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -108,13 +110,15 @@ pub fn secure_random_uuid_v4_unsafe(options? : SecureRandomOptions) -> String {
 /// - **TS Signature**: `uuidV7Unsafe(options?: { readonly format?: "string" | undefined; } | undefined): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/SecureRandom#uuidV7Unsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/SecureRandom.ts#L381
-pub fn secure_random_uuid_v7_unsafe(options? : SecureRandomOptions) -> String {
+pub fn secure_random_uuid_v7_unsafe(format? : String) -> String {
   ffi_secure_random_uuid_v7_unsafe(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_secure_random_options_2(
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -135,5 +139,5 @@ pub fn secure_random_uuid_v7_unsafe(options? : SecureRandomOptions) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/SecureRandom#ulidUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/SecureRandom.ts#L457
 pub fn secure_random_ulid_unsafe() -> String {
-  ffi_secure_random_ulid_unsafe().cast()
+  ffi_secure_random_ulid_unsafe()
 }

@@ -115,7 +115,7 @@ pub fn[E, R : HasMetricRegistry] metric_registry() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#MetricRegistry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L1636
 pub fn MetricRegistry::clear(self : MetricRegistry) -> Unit {
-  ignore(ffi_svc_metric_registry_clear(@ffi.js(self)))
+  ignore(ffi_svc_metric_registry_clear(self))
 }
 
 ///|
@@ -124,7 +124,7 @@ pub fn MetricRegistry::clear(self : MetricRegistry) -> Unit {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#MetricRegistry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L1636
 pub fn MetricRegistry::delete_(self : MetricRegistry, key : String) -> Bool {
-  ffi_svc_metric_registry_delete_(@ffi.js(self), @ffi.js(key)).cast()
+  ffi_svc_metric_registry_delete_(self, key).cast()
 }
 
 ///|
@@ -139,13 +139,7 @@ pub fn MetricRegistry::for_each(
   callbackfn : MetricRegistryForEachCallbackfn,
   this_arg : @Schema.Unknown,
 ) -> Unit {
-  ignore(
-    ffi_svc_metric_registry_for_each(
-      @ffi.js(self),
-      @ffi.js(callbackfn),
-      @ffi.js(this_arg),
-    ),
-  )
+  ignore(ffi_svc_metric_registry_for_each(self, callbackfn, @ffi.js(this_arg)))
 }
 
 ///|
@@ -156,7 +150,7 @@ pub fn MetricRegistry::for_each(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#MetricRegistry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L1636
 pub fn MetricRegistry::get(self : MetricRegistry, key : String) -> Metadata? {
-  ffi_svc_metric_registry_get(@ffi.js(self), @ffi.js(key)).cast()
+  ffi_svc_metric_registry_get(self, key).cast()
 }
 
 ///|
@@ -165,7 +159,7 @@ pub fn MetricRegistry::get(self : MetricRegistry, key : String) -> Metadata? {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#MetricRegistry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L1636
 pub fn MetricRegistry::has(self : MetricRegistry, key : String) -> Bool {
-  ffi_svc_metric_registry_has(@ffi.js(self), @ffi.js(key)).cast()
+  ffi_svc_metric_registry_has(self, key).cast()
 }
 
 ///|
@@ -180,7 +174,7 @@ pub fn MetricRegistry::set(
   key : String,
   value : Metadata,
 ) -> MetricRegistry {
-  ffi_svc_metric_registry_set(@ffi.js(self), @ffi.js(key), @ffi.js(value)).cast()
+  ffi_svc_metric_registry_set(self, key, value).cast()
 }
 
 ///|
@@ -193,7 +187,7 @@ pub fn MetricRegistry::set(
 pub fn MetricRegistry::iterator_281474976710661(
   self : MetricRegistry,
 ) -> MapIterator {
-  ffi_svc_metric_registry_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_metric_registry_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -204,7 +198,7 @@ pub fn MetricRegistry::iterator_281474976710661(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#MetricRegistry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L1636
 pub fn MetricRegistry::entries(self : MetricRegistry) -> MapIterator {
-  ffi_svc_metric_registry_entries(@ffi.js(self)).cast()
+  ffi_svc_metric_registry_entries(self).cast()
 }
 
 ///|
@@ -215,7 +209,7 @@ pub fn MetricRegistry::entries(self : MetricRegistry) -> MapIterator {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#MetricRegistry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L1636
 pub fn MetricRegistry::keys(self : MetricRegistry) -> MapIterator {
-  ffi_svc_metric_registry_keys(@ffi.js(self)).cast()
+  ffi_svc_metric_registry_keys(self).cast()
 }
 
 ///|
@@ -226,7 +220,7 @@ pub fn MetricRegistry::keys(self : MetricRegistry) -> MapIterator {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#MetricRegistry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L1636
 pub fn MetricRegistry::values(self : MetricRegistry) -> MapIterator {
-  ffi_svc_metric_registry_values(@ffi.js(self)).cast()
+  ffi_svc_metric_registry_values(self).cast()
 }
 
 ///|
@@ -241,11 +235,7 @@ pub fn MetricRegistry::get_or_insert(
   key : String,
   default_value : Metadata,
 ) -> Metadata {
-  ffi_svc_metric_registry_get_or_insert(
-    @ffi.js(self),
-    @ffi.js(key),
-    @ffi.js(default_value),
-  ).cast()
+  ffi_svc_metric_registry_get_or_insert(self, key, default_value).cast()
 }
 
 ///|
@@ -260,11 +250,7 @@ pub fn MetricRegistry::get_or_insert_computed(
   key : String,
   callback : MetricRegistryGetOrInsertComputedCallback,
 ) -> Metadata {
-  ffi_svc_metric_registry_get_or_insert_computed(
-    @ffi.js(self),
-    @ffi.js(key),
-    @ffi.js(callback),
-  ).cast()
+  ffi_svc_metric_registry_get_or_insert_computed(self, key, callback).cast()
 }
 
 ///|
@@ -275,14 +261,12 @@ pub fn MetricRegistry::get_or_insert_computed(
 /// Use when you need runtime type checking and ensuring that a value
 /// conforms to the Metric interface before performing metric operations.
 ///
-/// **Example** (Checking metric values)
-///
 /// - **Upstream**: `effect/Metric.isMetric`
 /// - **TS Signature**: `isMetric(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#isMetric
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L2095
 pub fn metric_is_metric(u : @Schema.Unknown) -> Bool {
-  ffi_metric_is_metric(@ffi.js(u)).cast()
+  ffi_metric_is_metric(@ffi.js(u))
 }
 
 ///|
@@ -305,12 +289,12 @@ pub fn metric_is_metric(u : @Schema.Unknown) -> Bool {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L2749
 pub fn metric_summary(name : String, options? : MetricOptions) -> Summary {
   ffi_metric_summary(
-    @ffi.js(name),
+    name,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -336,12 +320,12 @@ pub fn metric_summary_with_timestamp(
   options? : MetricOptions,
 ) -> Summary {
   ffi_metric_summary_with_timestamp(
-    @ffi.js(name),
+    name,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -356,20 +340,29 @@ pub fn metric_summary_with_timestamp(
 /// If `options.boundaries` is not provided, the boundaries will be computed
 /// using `Metric.exponentialBoundaries({ start: 0.5, factor: 2, count: 35 })`.
 ///
-/// **Example** (Recording durations with a timer)
-///
 /// - **Upstream**: `effect/Metric.timer`
 /// - **TS Signature**: `timer(name: string, options?: { readonly description?: string | undefined; readonly attributes?: Attributes | undefined; readonly boundaries?: readonly number[] | undefined; } | undefined): Histogram<Duration>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#timer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L2856
-pub fn metric_timer(name : String, options? : MetricOptions) -> Histogram {
+pub fn metric_timer(
+  name : String,
+  description? : String,
+  boundaries? : Array[Int32],
+) -> Histogram {
   ffi_metric_timer(
-    @ffi.js(name),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    name,
+    ffi_opts_metric_options(
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match boundaries {
+        Some(_ov) =>
+          @ffi.js(FixedArray::from_array(_ov.map(fn(_av0) { @ffi.js(_av0) })))
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -390,8 +383,8 @@ pub fn metric_timer(name : String, options? : MetricOptions) -> Histogram {
 /// - **TS Signature**: `remove<Input, State>(self: Metric<Input, State>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#remove
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L3294
-pub fn[E, R] metric_remove(self_ : Metric) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_metric_remove(@ffi.js(self_)))
+pub fn[E, R] Metric::remove(self_ : Metric) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(ffi_metric_remove(self_))
 }
 
 ///|
@@ -407,8 +400,8 @@ pub fn[E, R] metric_remove(self_ : Metric) -> @Effect.Effect[Unit, E, R] {
 /// - **TS Signature**: `removeUnsafe<Input, State>(self: Metric<Input, State>, context: Context<never>): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#removeUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L3312
-pub fn metric_remove_unsafe(self_ : Metric, context : Context) -> Unit {
-  ignore(ffi_metric_remove_unsafe(@ffi.js(self_), @ffi.js(context)))
+pub fn Metric::remove_unsafe(self_ : Metric, context : Context) -> Unit {
+  ffi_metric_remove_unsafe(self_, context)
 }
 
 ///|
@@ -429,12 +422,12 @@ pub fn metric_remove_unsafe(self_ : Metric, context : Context) -> Unit {
 /// - **TS Signature**: `registerUnsafe<Input, State>(self: Metric<Input, State>, context: Context<never>, hooks: Hooks<Input, State>): Registration`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#registerUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L3367
-pub fn metric_register_unsafe(
+pub fn Metric::register_unsafe(
   self_ : Metric,
   context : Context,
   hooks : Hooks,
 ) -> Registration {
-  ffi_metric_register_unsafe(@ffi.js(self_), @ffi.js(context), @ffi.js(hooks)).cast()
+  ffi_metric_register_unsafe(self_, context, hooks)
 }
 
 ///|
@@ -442,14 +435,12 @@ pub fn metric_register_unsafe(
 /// of the specified new type, which must be transformable to the input type of
 /// this metric.
 ///
-/// **Example** (Mapping metric inputs)
-///
 /// - **Upstream**: `effect/Metric.mapInput`
 /// - **TS Signature**: `mapInput<Input, State, Input2>(self: Metric<Input, State>, f: (input: Input2, context: Context<never>) => Input): Metric<Input2, State>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#mapInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L3407
-pub fn metric_map_input(self_ : Metric, f : MetricF) -> Metric {
-  ffi_metric_map_input(@ffi.js(self_), @ffi.js(f)).cast()
+pub fn Metric::map_input(self_ : Metric, f : MetricF) -> Metric {
+  ffi_metric_map_input(self_, f)
 }
 
 ///|
@@ -457,17 +448,12 @@ pub fn metric_map_input(self_ : Metric, f : MetricF) -> Metric {
 /// of any type, and translates them to updates with the specified constant
 /// update value.
 ///
-/// **Example** (Ignoring inputs with a constant value)
-///
 /// - **Upstream**: `effect/Metric.withConstantInput`
 /// - **TS Signature**: `withConstantInput<Input, State>(self: Metric<Input, State>, input: Input): Metric<unknown, State>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#withConstantInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L3530
-pub fn[D : @Effect.ToDuration] metric_with_constant_input(
-  self_ : Metric,
-  input : D,
-) -> Metric {
-  ffi_metric_with_constant_input(@ffi.js(self_), @ffi.js(input.to_duration())).cast()
+pub fn[T] Metric::with_constant_input(self_ : Metric, input : T) -> Metric {
+  ffi_metric_with_constant_input(self_, @ffi.js(input))
 }
 
 ///|
@@ -479,17 +465,15 @@ pub fn[D : @Effect.ToDuration] metric_with_constant_input(
 /// enabling filtering, grouping, and more detailed analysis. Each combination
 /// of attribute values creates a separate metric series.
 ///
-/// **Example** (Applying metric attributes)
-///
 /// - **Upstream**: `effect/Metric.withAttributes`
 /// - **TS Signature**: `withAttributes<Input, State>(self: Metric<Input, State>, attributes: Attributes): Metric<Input, State>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#withAttributes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L3668
-pub fn metric_with_attributes(
+pub fn Metric::with_attributes(
   self_ : Metric,
   attributes : Attributes,
 ) -> Metric {
-  ffi_metric_with_attributes(@ffi.js(self_), @ffi.js(attributes)).cast()
+  ffi_metric_with_attributes(self_, attributes)
 }
 
 ///|
@@ -510,8 +494,8 @@ pub fn metric_with_attributes(
 /// - **TS Signature**: `snapshotUnsafe(context: Context<never>): readonly Snapshot[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#snapshotUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L3973
-pub fn metric_snapshot_unsafe(context : Context) -> MetricSnapshotUnsafeOut {
-  ffi_metric_snapshot_unsafe(@ffi.js(context)).cast()
+pub fn metric_snapshot_unsafe(context : Context) -> Array[Snapshot] {
+  ffi_metric_snapshot_unsafe(context).cast()
 }
 
 ///|
@@ -523,16 +507,16 @@ pub fn metric_snapshot_unsafe(context : Context) -> MetricSnapshotUnsafeOut {
 /// non-positive values, and automatically appending positive infinity as the
 /// final boundary.
 ///
-/// **Example** (Creating boundaries from values)
-///
 /// - **Upstream**: `effect/Metric.boundariesFromIterable`
 /// - **TS Signature**: `boundariesFromIterable(iterable: Iterable<number>): readonly number[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#boundariesFromIterable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L4063
 pub fn metric_boundaries_from_iterable(
-  iterable : Iterable,
-) -> MetricBoundariesFromIterableOut {
-  ffi_metric_boundaries_from_iterable(@ffi.js(iterable)).cast()
+  iterable : Array[Int32],
+) -> Array[Double] {
+  ffi_metric_boundaries_from_iterable(
+    FixedArray::from_array(iterable.map(fn(x) { @ffi.js(x) })),
+  ).cast()
 }
 
 ///|
@@ -546,16 +530,12 @@ pub fn metric_boundaries_from_iterable(
 /// `boundariesFromIterable`: non-positive values are removed, duplicates are
 /// collapsed, and `Infinity` is appended.
 ///
-/// **Example** (Creating linear boundaries)
-///
 /// - **Upstream**: `effect/Metric.linearBoundaries`
 /// - **TS Signature**: `linearBoundaries(options: { readonly start: number; readonly width: number; readonly count: number; }): readonly number[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#linearBoundaries
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L4089
-pub fn metric_linear_boundaries(
-  options : MetricOptions,
-) -> MetricLinearBoundariesOut {
-  ffi_metric_linear_boundaries(@ffi.js(options)).cast()
+pub fn metric_linear_boundaries(options : MetricOptions) -> Array[Double] {
+  ffi_metric_linear_boundaries(options).cast()
 }
 
 ///|
@@ -566,16 +546,12 @@ pub fn metric_linear_boundaries(
 /// Creates boundaries that grow exponentially, useful for metrics that span
 /// multiple orders of magnitude. Each boundary is calculated as start * factor^i.
 ///
-/// **Example** (Creating exponential boundaries)
-///
 /// - **Upstream**: `effect/Metric.exponentialBoundaries`
 /// - **TS Signature**: `exponentialBoundaries(options: { readonly start: number; readonly factor: number; readonly count: number; }): readonly number[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#exponentialBoundaries
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L4116
-pub fn metric_exponential_boundaries(
-  options : MetricOptions,
-) -> MetricExponentialBoundariesOut {
-  ffi_metric_exponential_boundaries(@ffi.js(options)).cast()
+pub fn metric_exponential_boundaries(options : MetricOptions) -> Array[Double] {
+  ffi_metric_exponential_boundaries(options).cast()
 }
 
 ///|
@@ -645,8 +621,6 @@ pub fn[E, R : HasFiberRuntimeMetrics] fiber_runtime_metrics() -> @Effect.Effect[
 /// Use when you need runtime metrics collection for all Effects in the
 /// application context rather than wrapping individual Effects.
 ///
-/// **Example** (Enabling runtime metrics with a layer)
-///
 /// - **Upstream**: `effect/Metric.enableRuntimeMetricsLayer`
 /// - **TS Signature**: `enableRuntimeMetricsLayer: Layer<never, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#enableRuntimeMetricsLayer
@@ -661,8 +635,6 @@ pub fn[E, RIn] metric_enable_runtime_metrics_layer() -> @Effect.Layer[
 
 ///|
 /// Layer that disables automatic collection of fiber runtime metrics.
-///
-/// **Example** (Disabling runtime metrics with a layer)
 ///
 /// - **Upstream**: `effect/Metric.disableRuntimeMetricsLayer`
 /// - **TS Signature**: `disableRuntimeMetricsLayer: Layer<never, never, never>`
@@ -685,15 +657,13 @@ pub fn[E, RIn] metric_disable_runtime_metrics_layer() -> @Effect.Layer[
 /// started fibers, successful completions, and failures. These metrics provide valuable
 /// insights into the concurrency patterns and health of your Effect application.
 ///
-/// **Example** (Enabling runtime metrics for an effect)
-///
 /// - **Upstream**: `effect/Metric.enableRuntimeMetrics`
 /// - **TS Signature**: `enableRuntimeMetrics<A, E, R>(self: Effect<A, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#enableRuntimeMetrics
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L4357
-pub fn[E, R] metric_enable_runtime_metrics(
-  self_ : ObserveEffect,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+pub fn[A, E, R] metric_enable_runtime_metrics(
+  self_ : @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(ffi_metric_enable_runtime_metrics(@ffi.js(self_)))
 }
 
@@ -705,14 +675,12 @@ pub fn[E, R] metric_enable_runtime_metrics(
 /// Use when you need to disable runtime metrics for a specific effect while
 /// keeping them enabled elsewhere.
 ///
-/// **Example** (Disabling runtime metrics for an effect)
-///
 /// - **Upstream**: `effect/Metric.disableRuntimeMetrics`
 /// - **TS Signature**: `disableRuntimeMetrics<A, E, R>(self: Effect<A, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#disableRuntimeMetrics
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L4387
-pub fn[E, R] metric_disable_runtime_metrics(
-  self_ : ObserveEffect,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+pub fn[A, E, R] metric_disable_runtime_metrics(
+  self_ : @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(ffi_metric_disable_runtime_metrics(@ffi.js(self_)))
 }

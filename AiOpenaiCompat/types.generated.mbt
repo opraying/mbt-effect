@@ -3,11 +3,6 @@
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenaiCompat`.
 #external
-pub type AiOpenaiCompatEffect
-
-///|
-/// - **Extension**: Generated opaque handle for `AiOpenaiCompat`.
-#external
 pub type ChatCompletionRequest
 
 ///|
@@ -43,27 +38,12 @@ pub type OpenAiClientCreateResponseStreamResult
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenaiCompat`.
 #external
-pub type OpenAiClientOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `AiOpenaiCompat`.
-#external
-pub type OpenAiConfigTransform
-
-///|
-/// - **Extension**: Generated opaque handle for `AiOpenaiCompat`.
-#external
 pub type OpenAiEmbeddingModelArgs0
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenaiCompat`.
 #external
 pub type OpenAiEmbeddingModelOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `AiOpenaiCompat`.
-#external
-pub type OpenAiEmbeddingModelOverrides
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenaiCompat`.

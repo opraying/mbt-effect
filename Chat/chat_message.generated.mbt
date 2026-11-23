@@ -18,7 +18,7 @@ pub fn message_mentions_self(message? : ChatMessageMessage) -> Bool {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -45,5 +45,5 @@ pub fn message_replies_to_self(message? : ChatMessageMessage) -> Bool {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }

@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#isHttpBody
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L40
 pub fn body_is_http_body(u : @Schema.Unknown) -> Bool {
-  ffi_body_is_http_body(@ffi.js(u)).cast()
+  ffi_body_is_http_body(@ffi.js(u))
 }
 
 ///|
@@ -19,7 +19,7 @@ pub fn body_is_http_body(u : @Schema.Unknown) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#isHttpBodyError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L125
 pub fn body_is_http_body_error(u : @Schema.Unknown) -> Bool {
-  ffi_body_is_http_body_error(@ffi.js(u)).cast()
+  ffi_body_is_http_body_error(@ffi.js(u))
 }
 
 ///|
@@ -29,14 +29,24 @@ pub fn body_is_http_body_error(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `raw(body: unknown, options?: { readonly contentType?: string | undefined; readonly contentLength?: number | undefined; } | undefined): Raw`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#raw
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L231
-pub fn body_raw(body : @Schema.Unknown, options? : HttpBodyOptions) -> Raw {
+pub fn body_raw(
+  body : @Schema.Unknown,
+  content_type? : String,
+  content_length? : Int32,
+) -> Raw {
   ffi_body_raw(
     @ffi.js(body),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_http_body_options(
+      match content_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_length {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -52,12 +62,12 @@ pub fn body_raw(body : @Schema.Unknown, options? : HttpBodyOptions) -> Raw {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L296
 pub fn body_uint8_array(body : Bytes, content_type? : String) -> Bytes {
   ffi_body_uint8_array(
-    @ffi.js(body),
+    body,
     match content_type {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -73,12 +83,12 @@ pub fn body_uint8_array(body : Bytes, content_type? : String) -> Bytes {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L323
 pub fn body_text(body : String, content_type? : String) -> Bytes {
   ffi_body_text(
-    @ffi.js(body),
+    body,
     match content_type {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -102,7 +112,7 @@ pub fn body_json_unsafe(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -142,17 +152,24 @@ pub fn[E, R] body_json(
 /// - **TS Signature**: `jsonSchema<S extends Constraint>(schema: S, options?: ParseOptions | undefined): (body: S["Type"], contentType?: string | undefined) => Effect<Uint8Array, HttpBodyError, S["EncodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#jsonSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L377
-pub fn body_json_schema(
-  schema : @Schema.Unknown,
-  options? : ParseOptions,
+pub fn[S] body_json_schema(
+  schema : S,
+  disable_checks? : Bool,
+  report_input? : Bool,
 ) -> HttpBodyJsonSchemaOut {
   ffi_body_json_schema(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_http_body_options_2(
+      match disable_checks {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match report_input {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -172,7 +189,7 @@ pub fn[D : @Effect.ToDuration] body_url_params(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -183,7 +200,7 @@ pub fn[D : @Effect.ToDuration] body_url_params(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#formData
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L438
 pub fn body_form_data(body : FormData) -> FormData {
-  ffi_body_form_data(@ffi.js(body)).cast()
+  ffi_body_form_data(body)
 }
 
 ///|
@@ -198,7 +215,7 @@ pub fn body_form_data(body : FormData) -> FormData {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#formDataRecord
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L488
 pub fn body_form_data_record(entries : FormDataInput) -> FormData {
-  ffi_body_form_data_record(@ffi.js(entries)).cast()
+  ffi_body_form_data_record(entries)
 }
 
 ///|
@@ -213,7 +230,7 @@ pub fn body_form_data_record(entries : FormDataInput) -> FormData {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#stream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L546
 pub fn body_stream(
-  body : HttpStream,
+  body : @Stream.Stream[Bytes, @Schema.Unknown, @Effect.NoEnv],
   content_type? : String,
   content_length? : Int32,
 ) -> HttpStream {
@@ -227,7 +244,7 @@ pub fn body_stream(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -250,17 +267,34 @@ pub fn body_stream(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L612
 pub fn[E, R : @FileSystem.HasFileSystem] body_file(
   path : String,
-  options? : HttpBodyOptions,
+  bytes_to_read? : @Effect.Duration,
+  chunk_size? : Int32,
+  offset? : @Effect.Duration,
+  content_type? : String,
 ) -> @Effect.Effect[HttpStream, E, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   @Effect.unsafe_from_js(
     ffi_body_file(
-      @ffi.js(path),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      path,
+      ffi_opts_http_body_options_3(
+        match bytes_to_read {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match chunk_size {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match offset {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match content_type {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -285,18 +319,35 @@ pub fn[E, R : @FileSystem.HasFileSystem] body_file(
 pub fn[E, R : @FileSystem.HasFileSystem] body_file_from_info(
   path : String,
   info : Info,
-  options? : HttpBodyOptions,
+  bytes_to_read? : @Effect.Duration,
+  chunk_size? : Int32,
+  offset? : @Effect.Duration,
+  content_type? : String,
 ) -> @Effect.Effect[HttpStream, E, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   @Effect.unsafe_from_js(
     ffi_body_file_from_info(
-      @ffi.js(path),
-      @ffi.js(info),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      path,
+      info,
+      ffi_opts_http_body_options_4(
+        match bytes_to_read {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match chunk_size {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match offset {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match content_type {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

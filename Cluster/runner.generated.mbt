@@ -19,5 +19,5 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Runner#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Runner.ts#L136
 pub fn runner_make(props : RunnerProps) -> Runner {
-  ffi_runner_make(@ffi.js(props)).cast()
+  ffi_runner_make(props)
 }

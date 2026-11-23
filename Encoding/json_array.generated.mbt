@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/JsonArray#isJsonArrayError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/JsonArray.ts#L99
 pub fn json_array_is_json_array_error(u : @Schema.Unknown) -> Bool {
-  ffi_json_array_is_json_array_error(@ffi.js(u)).cast()
+  ffi_json_array_is_json_array_error(@ffi.js(u))
 }
 
 ///|
@@ -29,13 +29,27 @@ pub fn json_array_is_json_array_error(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `decodeString<IE, Done>(options?: DecodeOptions | undefined): Channel<readonly [unknown, ...unknown[]], IE | JsonArrayError, Done, readonly [string, ...string[]], IE, Done, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/JsonArray#decodeString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/JsonArray.ts#L592
-pub fn json_array_decode_string(options? : DecodeOptions) -> Channel {
+pub fn json_array_decode_string(
+  pointer? : String,
+  max_depth? : Int32,
+  max_element_size? : Int32,
+) -> Channel {
   ffi_json_array_decode_string(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_json_array_options(
+      match pointer {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_depth {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_element_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -51,13 +65,27 @@ pub fn json_array_decode_string(options? : DecodeOptions) -> Channel {
 /// - **TS Signature**: `decode<IE, Done>(options?: DecodeOptions | undefined): Channel<readonly [unknown, ...unknown[]], IE | JsonArrayError, Done, readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE, Done, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/JsonArray#decode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/JsonArray.ts#L651
-pub fn json_array_decode(options? : DecodeOptions) -> Channel {
+pub fn json_array_decode(
+  pointer? : String,
+  max_depth? : Int32,
+  max_element_size? : Int32,
+) -> Channel {
   ffi_json_array_decode(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_json_array_options_2(
+      match pointer {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_depth {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_element_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -68,10 +96,10 @@ pub fn json_array_decode(options? : DecodeOptions) -> Channel {
 /// - **TS Signature**: `decodeSchemaString<S extends Constraint>(schema: S): <IE = never, Done = unknown>(options?: DecodeOptions | undefined) => Channel<readonly [S["Type"], ...S["Type"][]], IE | JsonArrayError | SchemaError, Done, ..., IE, Done, S["DecodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/JsonArray#decodeSchemaString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/JsonArray.ts#L669
-pub fn json_array_decode_schema_string(
-  schema : @Schema.Unknown,
+pub fn[S] json_array_decode_schema_string(
+  schema : S,
 ) -> JsonArrayDecodeSchemaStringOut {
-  ffi_json_array_decode_schema_string(@ffi.js(schema)).cast()
+  ffi_json_array_decode_schema_string(@ffi.js(schema))
 }
 
 ///|
@@ -82,10 +110,8 @@ pub fn json_array_decode_schema_string(
 /// - **TS Signature**: `decodeSchema<S extends Constraint>(schema: S): <IE = never, Done = unknown>(options?: DecodeOptions | undefined) => Channel<readonly [S["Type"], ...S["Type"][]], IE | JsonArrayError | SchemaError, Done, ..., IE, Done, S["DecodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/JsonArray#decodeSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/JsonArray.ts#L691
-pub fn json_array_decode_schema(
-  schema : @Schema.Unknown,
-) -> JsonArrayDecodeSchemaOut {
-  ffi_json_array_decode_schema(@ffi.js(schema)).cast()
+pub fn[S] json_array_decode_schema(schema : S) -> JsonArrayDecodeSchemaOut {
+  ffi_json_array_decode_schema(@ffi.js(schema))
 }
 
 ///|
@@ -107,7 +133,7 @@ pub fn json_array_decode_schema(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/JsonArray#encodeString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/JsonArray.ts#L751
 pub fn json_array_encode_string() -> Channel {
-  ffi_json_array_encode_string().cast()
+  ffi_json_array_encode_string()
 }
 
 ///|
@@ -119,7 +145,7 @@ pub fn json_array_encode_string() -> Channel {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/JsonArray#encode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/JsonArray.ts#L798
 pub fn json_array_encode() -> Channel {
-  ffi_json_array_encode().cast()
+  ffi_json_array_encode()
 }
 
 ///|
@@ -130,10 +156,10 @@ pub fn json_array_encode() -> Channel {
 /// - **TS Signature**: `encodeSchemaString<S extends Constraint>(schema: S): <IE = never, Done = unknown>() => Channel<readonly [string, ...string[]], IE | JsonArrayError | SchemaError, Done, readonly [S["Type"], ...S["Type"][]], IE, Done, S["EncodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/JsonArray#encodeSchemaString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/JsonArray.ts#L816
-pub fn json_array_encode_schema_string(
-  schema : @Schema.Unknown,
+pub fn[S] json_array_encode_schema_string(
+  schema : S,
 ) -> JsonArrayEncodeSchemaStringOut {
-  ffi_json_array_encode_schema_string(@ffi.js(schema)).cast()
+  ffi_json_array_encode_schema_string(@ffi.js(schema))
 }
 
 ///|
@@ -144,8 +170,6 @@ pub fn json_array_encode_schema_string(
 /// - **TS Signature**: `encodeSchema<S extends Constraint>(schema: S): <IE = never, Done = unknown>() => Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | JsonArrayError | SchemaError, ... 4 more ..., S["EncodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/JsonArray#encodeSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/JsonArray.ts#L838
-pub fn json_array_encode_schema(
-  schema : @Schema.Unknown,
-) -> JsonArrayEncodeSchemaOut {
-  ffi_json_array_encode_schema(@ffi.js(schema)).cast()
+pub fn[S] json_array_encode_schema(schema : S) -> JsonArrayEncodeSchemaOut {
+  ffi_json_array_encode_schema(@ffi.js(schema))
 }

@@ -144,17 +144,34 @@ pub fn[E, R] live(
 /// - **API Docs**: https://effect.website/docs/v4/api/vitest#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/vitest/src/index.ts#L363
 pub fn[E, R] layer(
-  layer : Layer,
-  options? : VitestOptions,
+  layer : @Effect.Layer[R, E, @Effect.NoEnv],
+  concurrent? : Bool,
+  timeout? : @Effect.Duration,
+  exclude_test_services? : Bool,
+  build_per_test? : Bool,
 ) -> @Effect.Effect[VitestLayerOut, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_layer_run(
         @ffi.js(layer),
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_vitest_options(
+          match concurrent {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match timeout {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match exclude_test_services {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match build_per_test {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )
@@ -167,10 +184,10 @@ pub fn[E, R] layer(
 /// - **TS Signature**: `flakyTest<A, E, R>(self: Effect<A, E, R | Scope>, timeout?: Input | undefined): Effect<A, never, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/vitest#flakyTest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/vitest/src/index.ts#L384
-pub fn[E, R] flaky_test(
-  self_ : VitestEffect,
+pub fn[A, E, R] flaky_test(
+  self_ : @Effect.Effect[A, E, VitestSelf],
   timeout? : @Effect.Duration,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_flat_map(
       @ffi.ffi_promise(fn() {
@@ -194,9 +211,9 @@ pub fn[E, R] flaky_test(
 /// - **TS Signature**: `prop<Arbs extends Arbitraries>(name: string, arbitraries: Arbs, self: (properties: { [K in keyof Arbs]: ArbitraryValue<Arbs[K]>; }, ctx: TestContext) => void | boolean, timeout?: number | (TestOptions & { arbitrary?: CheckOptions | undefined; }) | undefined): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/vitest#prop
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/vitest/src/index.ts#L396
-pub fn[E, R] prop(
+pub fn[T, E, R] prop(
   name : String,
-  arbitraries : Arbs,
+  arbitraries : T,
   self_ : VitestSelf,
   timeout? : VitestTimeout,
 ) -> @Effect.Effect[Unit, E, R] {
@@ -423,8 +440,8 @@ pub fn[E, R] on_test_finished(
 /// - **TS Signature**: `expectTypeOf<Actual>(actual: Actual): PositiveExpectTypeOf<Actual>`
 /// - **API Docs**: https://effect.website/docs/v4/api/vitest#expectTypeOf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/vitest/src/index.ts
-pub fn[E, R] expect_type_of(
-  actual : Actual,
+pub fn[T, E, R] expect_type_of(
+  actual : T,
 ) -> @Effect.Effect[PositiveExpectTypeOf, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() { ffi_expect_type_of_run(@ffi.js(actual)) }),
@@ -458,7 +475,7 @@ pub fn[E, R] assert_(
 /// - **TS Signature**: `assertType<T>(value: T): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/vitest#assertType
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/vitest/src/index.ts
-pub fn[E, R] assert_type(value : @Schema.Unknown) -> @Effect.Effect[Unit, E, R] {
+pub fn[T, E, R] assert_type(value : T) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() { ffi_assert_type_run(@ffi.js(value)) }),
   )
@@ -538,9 +555,7 @@ pub fn[E, R] expect(
 /// - **TS Signature**: `inject<T extends never>(key: T): ProvidedContext[T]`
 /// - **API Docs**: https://effect.website/docs/v4/api/vitest#inject
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/vitest/src/index.ts
-pub fn[E, R] inject(
-  key : @Schema.Unknown,
-) -> @Effect.Effect[VitestInjectOut, E, R] {
+pub fn[T, E, R] inject(key : T) -> @Effect.Effect[VitestInjectOut, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() { ffi_inject_run(@ffi.js(key)) }),
   )

@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Xml#isXmlError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Xml.ts#L77
 pub fn xml_is_xml_error(u : @Schema.Unknown) -> Bool {
-  ffi_xml_is_xml_error(@ffi.js(u)).cast()
+  ffi_xml_is_xml_error(@ffi.js(u))
 }
 
 ///|
@@ -28,13 +28,32 @@ pub fn xml_is_xml_error(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `decodeString<IE, Done>(options?: DecodeOptions | undefined): Channel<readonly [Event, ...Event[]], IE | XmlError, Done, readonly [string, ...string[]], IE, Done, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Xml#decodeString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Xml.ts#L418
-pub fn xml_decode_string(options? : DecodeOptions) -> Channel {
+pub fn xml_decode_string(
+  max_token_size? : Int32,
+  max_depth? : Int32,
+  positions? : Bool,
+  namespaces? : String,
+) -> Channel {
   ffi_xml_decode_string(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_xml_options(
+      match max_token_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_depth {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match positions {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match namespaces {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -55,13 +74,32 @@ pub fn xml_decode_string(options? : DecodeOptions) -> Channel {
 /// - **TS Signature**: `decode<IE, Done>(options?: DecodeOptions | undefined): Channel<readonly [Event, ...Event[]], IE | XmlError, Done, readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE, Done, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Xml#decode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Xml.ts#L455
-pub fn xml_decode(options? : DecodeOptions) -> Channel {
+pub fn xml_decode(
+  max_token_size? : Int32,
+  max_depth? : Int32,
+  positions? : Bool,
+  namespaces? : String,
+) -> Channel {
   ffi_xml_decode(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_xml_options_2(
+      match max_token_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_depth {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match positions {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match namespaces {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -82,14 +120,16 @@ pub fn xml_decode(options? : DecodeOptions) -> Channel {
 /// - **TS Signature**: `elements<IE, Done>(path: readonly string[], options?: ElementsOptions | undefined): Channel<readonly [Element, ...Element[]], IE | XmlError, Done, readonly [Event, ...Event[]], IE, Done, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Xml#elements
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Xml.ts#L528
-pub fn xml_elements(path : XmlPath, options? : ElementsOptions) -> Channel {
+pub fn xml_elements(path : Array[String], max_element_size? : Int32) -> Channel {
   ffi_xml_elements(
-    @ffi.js(path),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    FixedArray::from_array(path.map(fn(x) { @ffi.js(x) })),
+    ffi_opts_xml_options_3(
+      match max_element_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -111,7 +151,7 @@ pub fn xml_elements(path : XmlPath, options? : ElementsOptions) -> Channel {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Xml#encodeString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Xml.ts#L601
 pub fn xml_encode_string() -> Channel {
-  ffi_xml_encode_string().cast()
+  ffi_xml_encode_string()
 }
 
 ///|
@@ -131,7 +171,7 @@ pub fn xml_encode_string() -> Channel {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Xml#encode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Xml.ts#L628
 pub fn xml_encode() -> Channel {
-  ffi_xml_encode().cast()
+  ffi_xml_encode()
 }
 
 ///|
@@ -152,6 +192,6 @@ pub fn xml_encode() -> Channel {
 /// - **TS Signature**: `toEvents(element: Element): readonly [Event, ...Event[]]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Xml#toEvents
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Xml.ts#L680
-pub fn xml_to_events(element : Element) -> XmlToEventsOut {
-  ffi_xml_to_events(@ffi.js(element)).cast()
+pub fn xml_to_events(element : Element) -> Array[Event] {
+  ffi_xml_to_events(element).cast()
 }

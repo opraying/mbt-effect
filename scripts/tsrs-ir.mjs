@@ -16,7 +16,7 @@ import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
-const IR_SCHEMA_VERSION = 2
+const IR_SCHEMA_VERSION = 3
 const CACHE_PATH = "_build/tsrs-ir.json"
 
 const pkgMetaCache = new Map()
@@ -82,8 +82,8 @@ export function resolveUpstreamMeta(pkgName, spec, repoRoot = process.cwd()) {
 function parseJsDocComment(rawComment) {
   // rawComment is lines inside `/** ... */`
   const rawLines = rawComment
-    .replace(/^\/\*\*\s*/, "")
-    .replace(/\s*\*\/$/, "")
+    .replace(/^\s*\/\*\*\s*/, "")
+    .replace(/\s*\*\/\s*$/, "")
     .split("\n")
     .map((l) => l.replace(/^\s*\*\s?/, ""))
 
@@ -117,7 +117,7 @@ function parseJsDocComment(rawComment) {
       continue
     }
     if (skipExampleSection) continue
-    if (/^\*\*Example\*\*$/i.test(trimmed)) {
+    if (/^\*\*Example\b/i.test(trimmed)) {
       skipExampleSection = true
       continue
     }
@@ -408,7 +408,17 @@ function classifyTypeShape(checker, Sync, ty, serviceKeys, srcDocs) {
     return { kind: "stream", typeStr: tStr, ...(vt ? readEffectChannels(checker, Sync, vt) : extractTypeArgsFallback(tStr, "Stream")) }
   }
   if (checker.getPropertyOfType(ty, "~effect/Sink")) {
-    return { kind: "sink", typeStr: tStr, ...(extractTypeArgsFallback(tStr, "Sink") ?? {}) }
+    const mSink = /^Sink<([\s\S]+)>$/.exec(tStr)
+    const sArgs = mSink ? splitGenericArgs(mSink[1]) : []
+    return {
+      kind: "sink",
+      typeStr: tStr,
+      a: sArgs[0] ?? "unknown",
+      in: sArgs[1] ?? "unknown",
+      l: sArgs[2] ?? "never",
+      e: sArgs[3] ?? "never",
+      r: sArgs[4] ?? "never",
+    }
   }
   if (checker.getPropertyOfType(ty, "~effect/Layer")) {
     const variance = checker.getPropertyOfType(ty, "~effect/Layer")
@@ -574,20 +584,30 @@ function pickDataFirstSignature(checker, Sync, sigs) {
   return sigs.reduce((best, s) => (s.getParameters().length >= best.getParameters().length ? s : best), sigs[0])
 }
 
+const NON_OPTIONS_RE = /^(?:string|number|boolean|bigint|symbol|any|unknown|void|never|object|undefined|null|Date|RegExp|URL|Error|Promise|Uint8Array|Iterable|Array|ReadonlyArray|ReadonlyRecord|Record|Map|Set|Chunk|Effect|Stream|Layer|Sink|Schedule|Option|Result|Redacted|Schema|Duration|Context)\b/
+
 function serializeOptionFields(checker, Sync, optType) {
   const nonUndef = splitUnionTop(checker.typeToString(optType)).filter((x) => x !== "undefined")
   if (nonUndef.length !== 1) return undefined
-  const targetStr = nonUndef[0]
-  if (!targetStr.startsWith("{")) return undefined
+  const targetStr = nonUndef[0].trim()
+  if (!targetStr.startsWith("{")) {
+    if (targetStr.startsWith("\"") || targetStr.startsWith("(") || NON_OPTIONS_RE.test(targetStr)) return undefined
+  }
   const objTy = checker.getNonNullableType?.(optType) ?? optType
+  if (checker.getSignaturesOfType(objTy, Sync.SignatureKind.Call).length > 0) return undefined
   const props = checker.getPropertiesOfType(objTy)
-  if (!props || props.length === 0) return undefined
+  if (!props || props.length === 0 || props.length > 12) return undefined
+  if (props.some((pr) => pr.name.startsWith("~effect/") || pr.name === "toString" || pr.name === "then" || pr.name === "getTime")) {
+    return undefined
+  }
   const fields = []
   for (const pr of props) {
     if (pr.name.startsWith("~")) continue
     const optional = Boolean(pr.flags & Sync.SymbolFlags.Optional)
+    if (!optional) return undefined
     const pt = checker.getTypeOfSymbol(pr)
     const ptStr = checker.typeToString(pt)
+    if (ptStr.includes("=>")) continue
     fields.push({ name: pr.name, optional, typeStr: ptStr })
   }
   return fields.length > 0 ? fields : undefined
@@ -606,7 +626,7 @@ function serializeSignature(checker, Sync, sig) {
     const optional = Boolean(p.flags & Sync.SymbolFlags.Optional) || /\|\s*undefined\b/.test(ptStr)
     const isRest = Boolean(hasRest && idx === sig.getParameters().length - 1)
     let optionFields
-    if (!isRest && /^(\{\s*readonly\b|\{)/.test(ptStr.replace(/\s*\|\s*undefined$/, ""))) {
+    if (optional && !isRest && !ptStr.includes("=>")) {
       optionFields = serializeOptionFields(checker, Sync, pt)
     }
     return {

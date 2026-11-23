@@ -3,8 +3,6 @@
 ///|
 /// Service key for stateful AI conversations.
 ///
-/// **Example** (Accessing the Chat service)
-///
 /// - **Upstream**: `effect/ai/Chat.Chat`
 /// - **TS Signature**: `Chat: Service<Chat, Chat>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Chat#Chat
@@ -51,8 +49,6 @@ pub fn[E, R : HasAiChat] ai_chat() -> @Effect.Effect[AiChat, E, R] {
 /// Restores a chat session from structured data that was previously exported
 /// using the `export` method. Useful for persisting and restoring conversation
 /// state.
-///
-/// **Example** (Restoring chat data)
 ///
 /// - **Upstream**: `effect/ai/Chat.fromExport`
 /// - **TS Signature**: `fromExport(data: unknown): Effect<Chat, SchemaError, never>`
@@ -126,16 +122,18 @@ pub fn[E, R : HasAiPersistence] ai_persistence() -> @Effect.Effect[
 pub fn[E, R] AiPersistence::get(
   self : AiPersistence,
   chat_id : String,
-  options? : AiPersistenceGetOptions,
+  time_to_live? : @Effect.Duration,
 ) -> @Effect.Effect[Persisted, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_ai_persistence_get(
-      @ffi.js(self),
-      @ffi.js(chat_id),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self,
+      chat_id,
+      ffi_opts_ai_persistence_get_options(
+        match time_to_live {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -150,16 +148,18 @@ pub fn[E, R] AiPersistence::get(
 pub fn[E, R] AiPersistence::get_or_create(
   self : AiPersistence,
   chat_id : String,
-  options? : AiPersistenceGetOrCreateOptions,
+  time_to_live? : @Effect.Duration,
 ) -> @Effect.Effect[Persisted, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_ai_persistence_get_or_create(
-      @ffi.js(self),
-      @ffi.js(chat_id),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self,
+      chat_id,
+      ffi_opts_ai_persistence_get_or_create_options(
+        match time_to_live {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -186,7 +186,7 @@ pub fn[E, R : @Effect.HasScope] chat_make_persisted(
 ) -> @Effect.Effect[Service, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_chat_make_persisted(@ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_chat_make_persisted(options))
 }
 
 ///|
@@ -209,5 +209,5 @@ pub fn[E, R : @Effect.HasScope] chat_make_persisted(
 pub fn[E, RIn] chat_layer_persisted(
   options : ChatOptions,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(ffi_chat_layer_persisted(@ffi.js(options)))
+  @Effect.unsafe_layer_from_js(ffi_chat_layer_persisted(options))
 }

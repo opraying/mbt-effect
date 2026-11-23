@@ -54,7 +54,7 @@ pub fn[E, R] Runners::ping(
   self : Runners,
   address : RunnerAddress,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_runners_ping(@ffi.js(self), @ffi.js(address)))
+  @Effect.unsafe_from_js(ffi_svc_runners_ping(self, address))
 }
 
 ///|
@@ -68,9 +68,7 @@ pub fn[E, R] Runners::send_local(
   self : Runners,
   options : RunnersSendLocalOptions,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_runners_send_local(@ffi.js(self), @ffi.js(options)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_runners_send_local(self, options))
 }
 
 ///|
@@ -84,7 +82,7 @@ pub fn[E, R] Runners::send(
   self : Runners,
   options : RunnersSendOptions,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_runners_send(@ffi.js(self), @ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_svc_runners_send(self, options))
 }
 
 ///|
@@ -98,9 +96,7 @@ pub fn[E, R] Runners::notify(
   self : Runners,
   options : RunnersNotifyOptions,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_runners_notify(@ffi.js(self), @ffi.js(options)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_runners_notify(self, options))
 }
 
 ///|
@@ -116,7 +112,7 @@ pub fn[E, R] Runners::notify_local(
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_runners_notify_local(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -136,9 +132,7 @@ pub fn[E, R] Runners::on_runner_unavailable(
   self : Runners,
   address : RunnerAddress,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_runners_on_runner_unavailable(@ffi.js(self), @ffi.js(address)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_runners_on_runner_unavailable(self, address))
 }
 
 ///|
@@ -163,7 +157,7 @@ pub fn[E, R : @Effect.HasScope] runners_make(
 ) -> @Effect.Effect[RunnersMakeResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_runners_make(@ffi.js(options)))
+  @Effect.unsafe_from_js(ffi_runners_make(options))
 }
 
 ///|
@@ -249,9 +243,7 @@ pub fn[E, R : @Effect.HasScope] RpcClientProtocol::make(
 ) -> @Effect.Effect[RpcClientProtocolMakeResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    ffi_svc_rpc_client_protocol_make(@ffi.js(self), @ffi.js(address)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_rpc_client_protocol_make(self, address))
 }
 
 ///|
@@ -259,9 +251,9 @@ pub fn[E, R : @Effect.HasScope] RpcClientProtocol::make(
 /// - **TS Signature**: `codecFor<S extends Top>(schema: S): Codec<S["Type"], unknown, S["DecodingServices"], S["EncodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Runners#RpcClientProtocol
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Runners.ts#L823
-pub fn RpcClientProtocol::codec_for(
+pub fn[S] RpcClientProtocol::codec_for(
   self : RpcClientProtocol,
-  schema : @Schema.Unknown,
+  schema : S,
 ) -> Codec {
-  ffi_svc_rpc_client_protocol_codec_for(@ffi.js(self), @ffi.js(schema)).cast()
+  ffi_svc_rpc_client_protocol_codec_for(self, @ffi.js(schema)).cast()
 }

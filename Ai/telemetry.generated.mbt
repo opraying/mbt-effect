@@ -9,17 +9,17 @@
 /// The returned function mutates the supplied span by adding each non-nullish
 /// attribute as `${prefix}.${transformedKey}`.
 ///
-/// **Example** (Adding prefixed span attributes)
-///
 /// - **Upstream**: `effect/ai/Telemetry.addSpanAttributes`
 /// - **TS Signature**: `addSpanAttributes(keyPrefix: string, transformKey: (key: string) => string): <Attributes extends Record<string, any>>(span: Span, attributes: Attributes) => void`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Telemetry#addSpanAttributes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Telemetry.ts#L352
 pub fn telemetry_add_span_attributes(
   key_prefix : String,
-  transform_key : TelemetryTransformKey,
+  transform_key : (String) -> String,
 ) -> TelemetryAddSpanAttributesOut {
-  ffi_telemetry_add_span_attributes(@ffi.js(key_prefix), @ffi.js(transform_key)).cast()
+  ffi_telemetry_add_span_attributes(key_prefix, fn(_fx) {
+    @ffi.js(transform_key(_fx.cast()))
+  })
 }
 
 ///|
@@ -43,7 +43,7 @@ pub fn telemetry_add_gen_ai_annotations(
   span : Span,
   options : GenAITelemetryAttributeOptions,
 ) -> Unit {
-  ignore(ffi_telemetry_add_gen_ai_annotations(@ffi.js(span), @ffi.js(options)))
+  ffi_telemetry_add_gen_ai_annotations(span, options)
 }
 
 ///|

@@ -15,5 +15,5 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/AtomHttpApi#Service
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/AtomHttpApi.ts#L171
 pub fn http_api_service() -> AtomHttpApiServiceOut {
-  ffi_http_api_service().cast()
+  ffi_http_api_service()
 }

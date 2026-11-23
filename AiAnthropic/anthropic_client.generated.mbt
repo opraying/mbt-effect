@@ -53,22 +53,20 @@ pub fn[E, R : HasAnthropicClient] anthropic_client() -> @Effect.Effect[
 }
 
 ///|
-///   /**
 /// Executes a low-level streaming HTTP request and decodes the Server-Sent Events response using the provided schema.
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicClient.AnthropicClient.streamRequest`
 /// - **TS Signature**: `streamRequest<S extends EventCodec>(schema: S): (request: HttpClientRequest) => Stream<S["Type"], HttpClientError | Retry | SchemaError | SseError, S["DecodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicClient#AnthropicClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicClient.ts#L53
-pub fn AnthropicClient::stream_request(
+pub fn[S] AnthropicClient::stream_request(
   self : AnthropicClient,
-  schema : @Schema.Unknown,
+  schema : S,
 ) -> AnthropicClientStreamRequestOut {
-  ffi_svc_anthropic_client_stream_request(@ffi.js(self), @ffi.js(schema)).cast()
+  ffi_svc_anthropic_client_stream_request(self, @ffi.js(schema)).cast()
 }
 
 ///|
-///   /**
 /// Creates a message using the Anthropic Messages API and maps all errors to the unified `AiError` type.
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicClient.AnthropicClient.createMessage`
@@ -81,7 +79,7 @@ pub fn[E, R] AnthropicClient::create_message(
 ) -> @Effect.Effect[AnthropicClientCreateMessageResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_anthropic_client_create_message(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -91,7 +89,6 @@ pub fn[E, R] AnthropicClient::create_message(
 }
 
 ///|
-///   /**
 /// Creates a streaming message using the Anthropic Messages API and maps all errors to the unified `AiError` type.
 ///
 /// **Details**
@@ -109,7 +106,7 @@ pub fn[E, R] AnthropicClient::create_message_stream(
 ) -> @Effect.Effect[AnthropicClientCreateMessageStreamResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_anthropic_client_create_message_stream(
-      @ffi.js(self),
+      self,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -186,16 +183,28 @@ pub fn[E, RIn : @Http.HasHttpClient] anthropic_client_layer(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicClient#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicClient.ts#L433
 pub fn[E, RIn : @Http.HasHttpClient] anthropic_client_layer_config(
-  options? : AnthropicClientOptions,
+  api_key? : AiAnthropicConfig,
+  api_url? : AiAnthropicConfig,
+  api_version? : AiAnthropicConfig,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_anthropic_client_layer_config_load(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_anthropic_client_options(
+        match api_key {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match api_url {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match api_version {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     )
   })
 }

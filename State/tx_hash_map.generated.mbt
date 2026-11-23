@@ -3,8 +3,6 @@
 ///|
 /// Creates an empty TxHashMap.
 ///
-/// **Example** (Creating an empty map)
-///
 /// - **Upstream**: `effect/TxHashMap.empty`
 /// - **TS Signature**: `empty<K, V>(): Effect<TxHashMap<K, V>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#empty
@@ -16,33 +14,33 @@ pub fn[E, R] tx_hash_map_empty() -> @Effect.Effect[TxHashMap, E, R] {
 ///|
 /// Creates a TxHashMap from an iterable of key-value pairs.
 ///
-/// **Example** (Creating a map from an iterable)
-///
 /// - **Upstream**: `effect/TxHashMap.fromIterable`
 /// - **TS Signature**: `fromIterable<K, V>(entries: Iterable<readonly [K, V]>): Effect<TxHashMap<K, V>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#fromIterable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L343
 pub fn[E, R] tx_hash_map_from_iterable(
-  entries : Iterable,
+  entries : Array[TxHashMapEntriesItem],
 ) -> @Effect.Effect[TxHashMap, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_from_iterable(@ffi.js(entries)))
+  @Effect.unsafe_from_js(
+    ffi_tx_hash_map_from_iterable(
+      FixedArray::from_array(entries.map(fn(x) { @ffi.js(x) })),
+    ),
+  )
 }
 
 ///|
 /// Looks up the value for the specified key in the TxHashMap.
 ///
-/// **Example** (Looking up values safely)
-///
 /// - **Upstream**: `effect/TxHashMap.get`
 /// - **TS Signature**: `get<K1 extends K, K, V>(self: TxHashMap<K, V>, key: K1): Effect<Option<V>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#get
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L382
-pub fn[E, R] tx_hash_map_get(
+pub fn[K1, E, R] TxHashMap::get(
   self_ : TxHashMap,
-  key : TxHashMapKey,
+  key : K1,
 ) -> @Effect.Effect[TxHashMapGetResultValue?, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_tx_hash_map_get(@ffi.js(self_), @ffi.js(key)), fn(_ev) {
+    @ffi.ffi_map(ffi_tx_hash_map_get(self_, @ffi.js(key)), fn(_ev) {
       let _ec : TxHashMapGetResultValue? = {
         let _jo0 = _ev
         if @ffi.ffi_option_is_some(_jo0) {
@@ -64,36 +62,32 @@ pub fn[E, R] tx_hash_map_get(
 /// This function mutates the original TxHashMap by updating its internal state.
 /// It does not return a new TxHashMap reference.
 ///
-/// **Example** (Setting values)
-///
 /// - **Upstream**: `effect/TxHashMap.set`
 /// - **TS Signature**: `set<K, V>(self: TxHashMap<K, V>, key: K, value: V): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#set
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L491
-pub fn[E, R] tx_hash_map_set(
+pub fn[K, V, E, R] TxHashMap::set(
   self_ : TxHashMap,
-  key : TxHashMapKey,
-  value : TxHashMapValue,
+  key : K,
+  value : V,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_hash_map_set(@ffi.js(self_), @ffi.js(key), @ffi.js(value)),
+    ffi_tx_hash_map_set(self_, @ffi.js(key), @ffi.js(value)),
   )
 }
 
 ///|
 /// Checks whether the specified key exists in the TxHashMap.
 ///
-/// **Example** (Checking for keys)
-///
 /// - **Upstream**: `effect/TxHashMap.has`
 /// - **TS Signature**: `has<K1 extends K, K, V>(self: TxHashMap<K, V>, key: K1): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#has
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L608
-pub fn[E, R] tx_hash_map_has(
+pub fn[K1, E, R] TxHashMap::has(
   self_ : TxHashMap,
-  key : TxHashMapKey,
+  key : K1,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_has(@ffi.js(self_), @ffi.js(key)))
+  @Effect.unsafe_from_js(ffi_tx_hash_map_has(self_, @ffi.js(key)))
 }
 
 ///|
@@ -104,17 +98,15 @@ pub fn[E, R] tx_hash_map_has(
 /// This function mutates the original TxHashMap by removing the specified
 /// key-value pair. It does not return a new TxHashMap reference.
 ///
-/// **Example** (Removing keys)
-///
 /// - **Upstream**: `effect/TxHashMap.remove`
 /// - **TS Signature**: `remove<K1 extends K, K, V>(self: TxHashMap<K, V>, key: K1): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#remove
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L718
-pub fn[E, R] tx_hash_map_remove(
+pub fn[K1, E, R] TxHashMap::remove(
   self_ : TxHashMap,
-  key : TxHashMapKey,
+  key : K1,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_remove(@ffi.js(self_), @ffi.js(key)))
+  @Effect.unsafe_from_js(ffi_tx_hash_map_remove(self_, @ffi.js(key)))
 }
 
 ///|
@@ -125,59 +117,49 @@ pub fn[E, R] tx_hash_map_remove(
 /// This function mutates the original TxHashMap by clearing all key-value pairs.
 /// It does not return a new TxHashMap reference.
 ///
-/// **Example** (Clearing all entries)
-///
 /// - **Upstream**: `effect/TxHashMap.clear`
 /// - **TS Signature**: `clear<K, V>(self: TxHashMap<K, V>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#clear
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L848
-pub fn[E, R] tx_hash_map_clear(self_ : TxHashMap) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_clear(@ffi.js(self_)))
+pub fn[E, R] TxHashMap::clear(self_ : TxHashMap) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_hash_map_clear(self_))
 }
 
 ///|
 /// Returns the number of entries in the TxHashMap.
 ///
-/// **Example** (Counting entries)
-///
 /// - **Upstream**: `effect/TxHashMap.size`
 /// - **TS Signature**: `size<K, V>(self: TxHashMap<K, V>): Effect<number, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#size
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L883
-pub fn[E, R] tx_hash_map_size(
-  self_ : TxHashMap,
-) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_size(@ffi.js(self_)))
+pub fn[E, R] TxHashMap::size(self_ : TxHashMap) -> @Effect.Effect[Double, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_hash_map_size(self_))
 }
 
 ///|
 /// Checks whether the TxHashMap is empty.
 ///
-/// **Example** (Checking for an empty map)
-///
 /// - **Upstream**: `effect/TxHashMap.isEmpty`
 /// - **TS Signature**: `isEmpty<K, V>(self: TxHashMap<K, V>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#isEmpty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L918
-pub fn[E, R] tx_hash_map_is_empty(
+pub fn[E, R] TxHashMap::is_empty(
   self_ : TxHashMap,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_is_empty(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_hash_map_is_empty(self_))
 }
 
 ///|
 /// Checks whether the TxHashMap is non-empty.
 ///
-/// **Example** (Checking for a non-empty map)
-///
 /// - **Upstream**: `effect/TxHashMap.isNonEmpty`
 /// - **TS Signature**: `isNonEmpty<K, V>(self: TxHashMap<K, V>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#isNonEmpty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L949
-pub fn[E, R] tx_hash_map_is_non_empty(
+pub fn[E, R] TxHashMap::is_non_empty(
   self_ : TxHashMap,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_is_non_empty(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_hash_map_is_non_empty(self_))
 }
 
 ///|
@@ -188,22 +170,22 @@ pub fn[E, R] tx_hash_map_is_non_empty(
 /// This function mutates the original TxHashMap by updating the value at the
 /// specified key. It does not return a new TxHashMap reference.
 ///
-/// **Example** (Updating existing values)
-///
 /// - **Upstream**: `effect/TxHashMap.modify`
 /// - **TS Signature**: `modify<K, V>(self: TxHashMap<K, V>, key: K, f: (value: V) => V): Effect<Option<V>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#modify
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L1001
-pub fn[E, R] tx_hash_map_modify(
+pub fn[K, V, E, R] TxHashMap::modify(
   self_ : TxHashMap,
-  key : TxHashMapKey,
-  f : TxHashMapF,
-) -> @Effect.Effect[TxHashMapModifyResultValue?, E, R] {
+  key : K,
+  f : (V) -> V,
+) -> @Effect.Effect[V?, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(
-      ffi_tx_hash_map_modify(@ffi.js(self_), @ffi.js(key), @ffi.js(f)),
+      ffi_tx_hash_map_modify(self_, @ffi.js(key), fn(_fx) {
+        @ffi.js(f(_fx.cast()))
+      }),
       fn(_ev) {
-        let _ec : TxHashMapModifyResultValue? = {
+        let _ec : V? = {
           let _jo0 = _ev
           if @ffi.ffi_option_is_some(_jo0) {
             Some(@ffi.ffi_option_value(_jo0).cast())
@@ -226,80 +208,85 @@ pub fn[E, R] tx_hash_map_modify(
 /// the key-value pair based on the function result. It does not return a new
 /// TxHashMap reference.
 ///
-/// **Example** (Updating values with Option)
-///
 /// - **Upstream**: `effect/TxHashMap.modifyAt`
 /// - **TS Signature**: `modifyAt<K, V>(self: TxHashMap<K, V>, key: K, f: (value: Option<V>) => Option<V>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#modifyAt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L1166
-pub fn[E, R] tx_hash_map_modify_at(
+pub fn[K, V, E, R] TxHashMap::modify_at(
   self_ : TxHashMap,
-  key : TxHashMapKey,
-  f : TxHashMapF,
+  key : K,
+  f : (V?) -> V?,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_hash_map_modify_at(@ffi.js(self_), @ffi.js(key), @ffi.js(f)),
+    ffi_tx_hash_map_modify_at(self_, @ffi.js(key), fn(_fx) {
+      match
+        f(
+          {
+            let _jo0 = _fx
+            if @ffi.ffi_option_is_some(_jo0) {
+              Some(@ffi.ffi_option_value(_jo0).cast())
+            } else {
+              None
+            }
+          },
+        ) {
+        Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
+        None => @ffi.ffi_option_none()
+      }
+    }),
   )
 }
 
 ///|
 /// Returns an array of all keys in the TxHashMap.
 ///
-/// **Example** (Reading keys)
-///
 /// - **Upstream**: `effect/TxHashMap.keys`
 /// - **TS Signature**: `keys<K, V>(self: TxHashMap<K, V>): Effect<K[], never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#keys
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L1319
-pub fn[E, R] tx_hash_map_keys(
+pub fn[E, R] TxHashMap::keys(
   self_ : TxHashMap,
-) -> @Effect.Effect[TxHashMapKeysResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_keys(@ffi.js(self_)))
+) -> @Effect.Effect[Array[TxHashMapKeysResultItem], E, R] {
+  @Effect.unsafe_from_js(ffi_tx_hash_map_keys(self_))
 }
 
 ///|
 /// Returns an array of all values in the TxHashMap.
 ///
-/// **Example** (Reading values)
-///
 /// - **Upstream**: `effect/TxHashMap.values`
 /// - **TS Signature**: `values<K, V>(self: TxHashMap<K, V>): Effect<V[], never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#values
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L1359
-pub fn[E, R] tx_hash_map_values(
+pub fn[E, R] TxHashMap::values(
   self_ : TxHashMap,
-) -> @Effect.Effect[TxHashMapValuesResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_values(@ffi.js(self_)))
+) -> @Effect.Effect[Array[TxHashMapValuesResultItem], E, R] {
+  @Effect.unsafe_from_js(ffi_tx_hash_map_values(self_))
 }
 
 ///|
 /// Returns an array of all key-value pairs in the TxHashMap.
 ///
-/// **Example** (Reading entries)
-///
 /// - **Upstream**: `effect/TxHashMap.entries`
 /// - **TS Signature**: `entries<K, V>(self: TxHashMap<K, V>): Effect<(readonly [K, V])[], never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#entries
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L1390
-pub fn[E, R] tx_hash_map_entries(
+pub fn[E, R] TxHashMap::entries(
   self_ : TxHashMap,
 ) -> @Effect.Effect[TxHashMapEntriesResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_entries(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_hash_map_entries(self_))
 }
 
 ///|
 /// Returns an immutable snapshot of the current TxHashMap state.
 ///
-/// **Example** (Taking immutable snapshots)
-///
 /// - **Upstream**: `effect/TxHashMap.snapshot`
 /// - **TS Signature**: `snapshot<K, V>(self: TxHashMap<K, V>): Effect<HashMap<K, V>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#snapshot
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L1435
-pub fn[E, R] tx_hash_map_snapshot(
+pub fn[E, R] TxHashMap::snapshot(
   self_ : TxHashMap,
 ) -> @Effect.Effect[HashMap, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_snapshot(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_hash_map_snapshot(self_))
 }
 
 ///|
@@ -311,17 +298,15 @@ pub fn[E, R] tx_hash_map_snapshot(
 /// This function mutates the original TxHashMap by merging the provided HashMap
 /// into it. It does not return a new TxHashMap reference.
 ///
-/// **Example** (Merging HashMaps)
-///
 /// - **Upstream**: `effect/TxHashMap.union`
 /// - **TS Signature**: `union<K1 extends K, K, V1 extends V, V>(self: TxHashMap<K, V>, other: HashMap<K1, V1>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#union
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L1485
-pub fn[E, R] tx_hash_map_union(
+pub fn[E, R] TxHashMap::union(
   self_ : TxHashMap,
   other : HashMap,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_union(@ffi.js(self_), @ffi.js(other)))
+  @Effect.unsafe_from_js(ffi_tx_hash_map_union(self_, other))
 }
 
 ///|
@@ -332,18 +317,19 @@ pub fn[E, R] tx_hash_map_union(
 /// This function mutates the original TxHashMap by removing all specified keys.
 /// It does not return a new TxHashMap reference.
 ///
-/// **Example** (Removing multiple keys)
-///
 /// - **Upstream**: `effect/TxHashMap.removeMany`
 /// - **TS Signature**: `removeMany<K1 extends K, K, V>(self: TxHashMap<K, V>, keys: Iterable<K1>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#removeMany
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L1635
-pub fn[E, R] tx_hash_map_remove_many(
+pub fn[K1, E, R] TxHashMap::remove_many(
   self_ : TxHashMap,
-  keys : Iterable,
+  keys : Array[K1],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_hash_map_remove_many(@ffi.js(self_), @ffi.js(keys)),
+    ffi_tx_hash_map_remove_many(
+      self_,
+      FixedArray::from_array(keys.map(fn(x) { @ffi.js(x) })),
+    ),
   )
 }
 
@@ -355,32 +341,31 @@ pub fn[E, R] tx_hash_map_remove_many(
 /// This function mutates the original TxHashMap by setting all provided key-value
 /// pairs. It does not return a new TxHashMap reference.
 ///
-/// **Example** (Setting multiple entries)
-///
 /// - **Upstream**: `effect/TxHashMap.setMany`
 /// - **TS Signature**: `setMany<K1 extends K, K, V1 extends V, V>(self: TxHashMap<K, V>, entries: Iterable<readonly [K1, V1]>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#setMany
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L1803
-pub fn[E, R] tx_hash_map_set_many(
+pub fn[E, R] TxHashMap::set_many(
   self_ : TxHashMap,
-  entries : Iterable,
+  entries : Array[TxHashMapEntriesItem],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_hash_map_set_many(@ffi.js(self_), @ffi.js(entries)),
+    ffi_tx_hash_map_set_many(
+      self_,
+      FixedArray::from_array(entries.map(fn(x) { @ffi.js(x) })),
+    ),
   )
 }
 
 ///|
 /// Returns `true` if the specified value is a `TxHashMap`, `false` otherwise.
 ///
-/// **Example** (Checking TxHashMap values)
-///
 /// - **Upstream**: `effect/TxHashMap.isTxHashMap`
 /// - **TS Signature**: `isTxHashMap<K, V>(value: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#isTxHashMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L1979
 pub fn tx_hash_map_is_tx_hash_map(value : TxHashMapValue) -> Bool {
-  ffi_tx_hash_map_is_tx_hash_map(@ffi.js(value)).cast()
+  ffi_tx_hash_map_is_tx_hash_map(value)
 }
 
 ///|
@@ -392,32 +377,27 @@ pub fn tx_hash_map_is_tx_hash_map(value : TxHashMapValue) -> Bool {
 /// `Hash.hash(key)` value. If the hash does not match the key, an existing entry
 /// may not be found.
 ///
-/// **Example** (Looking up values with precomputed hashes)
-///
 /// - **Upstream**: `effect/TxHashMap.getHash`
 /// - **TS Signature**: `getHash<K1 extends K, K, V>(self: TxHashMap<K, V>, key: K1, hash: number): Effect<Option<V>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#getHash
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L2027
-pub fn[E, R] tx_hash_map_get_hash(
+pub fn[K1, E, R] TxHashMap::get_hash(
   self_ : TxHashMap,
-  key : TxHashMapKey,
+  key : K1,
   hash : Int32,
 ) -> @Effect.Effect[TxHashMapGetHashResultValue?, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(
-      ffi_tx_hash_map_get_hash(@ffi.js(self_), @ffi.js(key), @ffi.js(hash)),
-      fn(_ev) {
-        let _ec : TxHashMapGetHashResultValue? = {
-          let _jo0 = _ev
-          if @ffi.ffi_option_is_some(_jo0) {
-            Some(@ffi.ffi_option_value(_jo0).cast())
-          } else {
-            None
-          }
+    @ffi.ffi_map(ffi_tx_hash_map_get_hash(self_, @ffi.js(key), hash), fn(_ev) {
+      let _ec : TxHashMapGetHashResultValue? = {
+        let _jo0 = _ev
+        if @ffi.ffi_option_is_some(_jo0) {
+          Some(@ffi.ffi_option_value(_jo0).cast())
+        } else {
+          None
         }
-        @ffi.js(_ec)
-      },
-    ),
+      }
+      @ffi.js(_ec)
+    }),
   )
 }
 
@@ -430,20 +410,16 @@ pub fn[E, R] tx_hash_map_get_hash(
 /// `Hash.hash(key)` value. If the hash does not match the key, an existing entry
 /// may not be found.
 ///
-/// **Example** (Checking keys with precomputed hashes)
-///
 /// - **Upstream**: `effect/TxHashMap.hasHash`
 /// - **TS Signature**: `hasHash<K1 extends K, K, V>(self: TxHashMap<K, V>, key: K1, hash: number): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#hasHash
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L2180
-pub fn[E, R] tx_hash_map_has_hash(
+pub fn[K1, E, R] TxHashMap::has_hash(
   self_ : TxHashMap,
-  key : TxHashMapKey,
+  key : K1,
   hash : Int32,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_tx_hash_map_has_hash(@ffi.js(self_), @ffi.js(key), @ffi.js(hash)),
-  )
+  @Effect.unsafe_from_js(ffi_tx_hash_map_has_hash(self_, @ffi.js(key), hash))
 }
 
 ///|
@@ -454,17 +430,15 @@ pub fn[E, R] tx_hash_map_has_hash(
 /// This function returns a new TxHashMap reference with the transformed values.
 /// The original TxHashMap is not modified.
 ///
-/// **Example** (Mapping values)
-///
 /// - **Upstream**: `effect/TxHashMap.map`
 /// - **TS Signature**: `map<K, V, A>(self: TxHashMap<K, V>, f: (value: V, key: K) => A): Effect<TxHashMap<K, A>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#map
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L2346
-pub fn[E, R] tx_hash_map_map(
+pub fn[E, R] TxHashMap::map(
   self_ : TxHashMap,
   f : TxHashMapF,
 ) -> @Effect.Effect[TxHashMap, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_map(@ffi.js(self_), @ffi.js(f)))
+  @Effect.unsafe_from_js(ffi_tx_hash_map_map(self_, f))
 }
 
 ///|
@@ -475,39 +449,31 @@ pub fn[E, R] tx_hash_map_map(
 /// This function returns a new TxHashMap reference containing only the entries
 /// that match the condition. The original TxHashMap is not modified.
 ///
-/// **Example** (Filtering entries)
-///
 /// - **Upstream**: `effect/TxHashMap.filter`
 /// - **TS Signature**: `filter<K, V, B extends V>(self: TxHashMap<K, V>, predicate: (value: V, key: K) => value is B): Effect<TxHashMap<K, B>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#filter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L2510
-pub fn[E, R] tx_hash_map_filter(
+pub fn[E, R] TxHashMap::filter(
   self_ : TxHashMap,
   predicate : TxHashMapPredicate,
 ) -> @Effect.Effect[TxHashMap, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_tx_hash_map_filter(@ffi.js(self_), @ffi.js(predicate)),
-  )
+  @Effect.unsafe_from_js(ffi_tx_hash_map_filter(self_, predicate))
 }
 
 ///|
 /// Reduces the TxHashMap entries to a single value by applying a reducer function.
 /// Iterates over all key-value pairs and accumulates them into a final result.
 ///
-/// **Example** (Reducing entries)
-///
 /// - **Upstream**: `effect/TxHashMap.reduce`
 /// - **TS Signature**: `reduce<K, V, A>(self: TxHashMap<K, V>, zero: A, f: (accumulator: A, value: V, key: K) => A): Effect<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#reduce
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L2783
-pub fn[E, R] tx_hash_map_reduce(
+pub fn[A, E, R] TxHashMap::reduce(
   self_ : TxHashMap,
-  zero : TxHashMapZero,
+  zero : A,
   f : TxHashMapF,
-) -> @Effect.Effect[TxHashMapReduceResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_tx_hash_map_reduce(@ffi.js(self_), @ffi.js(zero), @ffi.js(f)),
-  )
+) -> @Effect.Effect[A, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_hash_map_reduce(self_, @ffi.js(zero), f))
 }
 
 ///|
@@ -519,120 +485,99 @@ pub fn[E, R] tx_hash_map_reduce(
 /// This function returns a new TxHashMap reference containing only the transformed
 /// entries that succeeded. The original TxHashMap is not modified.
 ///
-/// **Example** (Filtering and mapping entries)
-///
 /// - **Upstream**: `effect/TxHashMap.filterMap`
 /// - **TS Signature**: `filterMap<K, V, A, X>(self: TxHashMap<K, V>, f: (input: V, key: K) => Result<A, X>): Effect<TxHashMap<K, A>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#filterMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L2949
-pub fn[E, R] tx_hash_map_filter_map(
+pub fn[E, R] TxHashMap::filter_map(
   self_ : TxHashMap,
   f : TxHashMapF,
 ) -> @Effect.Effect[TxHashMap, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_filter_map(@ffi.js(self_), @ffi.js(f)))
+  @Effect.unsafe_from_js(ffi_tx_hash_map_filter_map(self_, f))
 }
 
 ///|
 /// Checks whether any entry in the TxHashMap matches the given predicate.
 ///
-/// **Example** (Checking entries with a predicate)
-///
 /// - **Upstream**: `effect/TxHashMap.hasBy`
 /// - **TS Signature**: `hasBy<K, V>(self: TxHashMap<K, V>, predicate: (value: V, key: K) => boolean): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#hasBy
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L3127
-pub fn[E, R] tx_hash_map_has_by(
+pub fn[E, R] TxHashMap::has_by(
   self_ : TxHashMap,
   predicate : TxHashMapPredicate,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_tx_hash_map_has_by(@ffi.js(self_), @ffi.js(predicate)),
-  )
+  @Effect.unsafe_from_js(ffi_tx_hash_map_has_by(self_, predicate))
 }
 
 ///|
 /// Finds the first entry in the TxHashMap that matches the given predicate.
 /// Returns the key-value pair as a tuple wrapped in an Option.
 ///
-/// **Example** (Finding the first matching entry)
-///
 /// - **Upstream**: `effect/TxHashMap.findFirst`
 /// - **TS Signature**: `findFirst<K, V>(self: TxHashMap<K, V>, predicate: (value: V, key: K) => boolean): Effect<Option<[K, V]>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#findFirst
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L3260
-pub fn[E, R] tx_hash_map_find_first(
+pub fn[E, R] TxHashMap::find_first(
   self_ : TxHashMap,
   predicate : TxHashMapPredicate,
 ) -> @Effect.Effect[TxHashMapFindFirstResultValue?, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(
-      ffi_tx_hash_map_find_first(@ffi.js(self_), @ffi.js(predicate)),
-      fn(_ev) {
-        let _ec : TxHashMapFindFirstResultValue? = {
-          let _jo0 = _ev
-          if @ffi.ffi_option_is_some(_jo0) {
-            Some(@ffi.ffi_option_value(_jo0).cast())
-          } else {
-            None
-          }
+    @ffi.ffi_map(ffi_tx_hash_map_find_first(self_, predicate), fn(_ev) {
+      let _ec : TxHashMapFindFirstResultValue? = {
+        let _jo0 = _ev
+        if @ffi.ffi_option_is_some(_jo0) {
+          Some(@ffi.ffi_option_value(_jo0).cast())
+        } else {
+          None
         }
-        @ffi.js(_ec)
-      },
-    ),
+      }
+      @ffi.js(_ec)
+    }),
   )
 }
 
 ///|
 /// Checks whether at least one entry in the TxHashMap satisfies the given predicate.
 ///
-/// **Example** (Checking whether some entries match)
-///
 /// - **Upstream**: `effect/TxHashMap.some`
 /// - **TS Signature**: `some<K, V>(self: TxHashMap<K, V>, predicate: (value: V, key: K) => boolean): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#some
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L3389
-pub fn[E, R] tx_hash_map_some(
+pub fn[E, R] TxHashMap::some(
   self_ : TxHashMap,
   predicate : TxHashMapPredicate,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_tx_hash_map_some(@ffi.js(self_), @ffi.js(predicate)),
-  )
+  @Effect.unsafe_from_js(ffi_tx_hash_map_some(self_, predicate))
 }
 
 ///|
 /// Checks whether all entries in the TxHashMap satisfy the given predicate.
 ///
-/// **Example** (Checking whether every entry matches)
-///
 /// - **Upstream**: `effect/TxHashMap.every`
 /// - **TS Signature**: `every<K, V>(self: TxHashMap<K, V>, predicate: (value: V, key: K) => boolean): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#every
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L3523
-pub fn[E, R] tx_hash_map_every(
+pub fn[E, R] TxHashMap::every(
   self_ : TxHashMap,
   predicate : TxHashMapPredicate,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_tx_hash_map_every(@ffi.js(self_), @ffi.js(predicate)),
-  )
+  @Effect.unsafe_from_js(ffi_tx_hash_map_every(self_, predicate))
 }
 
 ///|
 /// Executes a side-effect function for each entry in the TxHashMap.
 /// The function receives the value and key as parameters and can perform effects.
 ///
-/// **Example** (Running effects for each entry)
-///
 /// - **Upstream**: `effect/TxHashMap.forEach`
 /// - **TS Signature**: `forEach<K, V, R, E>(self: TxHashMap<K, V>, f: (value: V, key: K) => Effect<void, E, R>): Effect<void, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#forEach
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L3650
-pub fn[E, R] tx_hash_map_for_each(
+pub fn[E, R] TxHashMap::for_each(
   self_ : TxHashMap,
   f : TxHashMapF,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_for_each(@ffi.js(self_), @ffi.js(f)))
+  @Effect.unsafe_from_js(ffi_tx_hash_map_for_each(self_, f))
 }
 
 ///|
@@ -643,17 +588,15 @@ pub fn[E, R] tx_hash_map_for_each(
 /// This function returns a new TxHashMap reference with the flattened results.
 /// The original TxHashMap is not modified.
 ///
-/// **Example** (Flat mapping entries)
-///
 /// - **Upstream**: `effect/TxHashMap.flatMap`
 /// - **TS Signature**: `flatMap<K, V, A>(self: TxHashMap<K, V>, f: (value: V, key: K) => Effect<TxHashMap<K, A>, never, never>): Effect<TxHashMap<K, A>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#flatMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L3785
-pub fn[E, R] tx_hash_map_flat_map(
+pub fn[E, R] TxHashMap::flat_map(
   self_ : TxHashMap,
   f : TxHashMapF,
 ) -> @Effect.Effect[TxHashMap, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_flat_map(@ffi.js(self_), @ffi.js(f)))
+  @Effect.unsafe_from_js(ffi_tx_hash_map_flat_map(self_, f))
 }
 
 ///|
@@ -664,46 +607,40 @@ pub fn[E, R] tx_hash_map_flat_map(
 /// This function returns a new TxHashMap reference with only the Some values
 /// unwrapped. The original TxHashMap is not modified.
 ///
-/// **Example** (Compacting optional values)
-///
 /// - **Upstream**: `effect/TxHashMap.compact`
 /// - **TS Signature**: `compact<K, A>(self: TxHashMap<K, Option<A>>): Effect<TxHashMap<K, A>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#compact
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L3960
-pub fn[E, R] tx_hash_map_compact(
+pub fn[E, R] TxHashMap::compact(
   self_ : TxHashMap,
 ) -> @Effect.Effect[TxHashMap, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_compact(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_hash_map_compact(self_))
 }
 
 ///|
 /// Returns an array of all key-value pairs in the TxHashMap.
 /// This is an alias for the `entries` function, providing API consistency with HashMap.
 ///
-/// **Example** (Converting to entries)
-///
 /// - **Upstream**: `effect/TxHashMap.toEntries`
 /// - **TS Signature**: `toEntries<K, V>(self: TxHashMap<K, V>): Effect<(readonly [K, V])[], never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#toEntries
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L4001
-pub fn[E, R] tx_hash_map_to_entries(
+pub fn[E, R] TxHashMap::to_entries(
   self_ : TxHashMap,
 ) -> @Effect.Effect[TxHashMapToEntriesResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_to_entries(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_hash_map_to_entries(self_))
 }
 
 ///|
 /// Returns an array of all values in the TxHashMap.
 /// This is an alias for the `values` function, providing API consistency with HashMap.
 ///
-/// **Example** (Converting to values)
-///
 /// - **Upstream**: `effect/TxHashMap.toValues`
 /// - **TS Signature**: `toValues<K, V>(self: TxHashMap<K, V>): Effect<V[], never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#toValues
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L4043
-pub fn[E, R] tx_hash_map_to_values(
+pub fn[E, R] TxHashMap::to_values(
   self_ : TxHashMap,
-) -> @Effect.Effect[TxHashMapToValuesResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_to_values(@ffi.js(self_)))
+) -> @Effect.Effect[Array[TxHashMapToValuesResultItem], E, R] {
+  @Effect.unsafe_from_js(ffi_tx_hash_map_to_values(self_))
 }

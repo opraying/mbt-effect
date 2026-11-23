@@ -19,14 +19,16 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserPersistence#layerBackingIndexedDb
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserPersistence.ts#L46
 pub fn[E, RIn] persistence_layer_backing_indexed_db(
-  options? : BrowserPersistenceOptions,
+  database? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_persistence_layer_backing_indexed_db_load(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_browser_persistence_options(
+        match database {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     )
   })
 }
@@ -39,14 +41,16 @@ pub fn[E, RIn] persistence_layer_backing_indexed_db(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserPersistence#layerIndexedDb
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserPersistence.ts#L82
 pub fn[E, RIn] persistence_layer_indexed_db(
-  options? : BrowserPersistenceOptions,
+  database? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_persistence_layer_indexed_db_load(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_browser_persistence_options_2(
+        match database {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     )
   })
 }

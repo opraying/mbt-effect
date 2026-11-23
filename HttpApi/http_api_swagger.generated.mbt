@@ -19,7 +19,7 @@ pub fn[E, RIn] swagger_layer(
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_swagger_layer(
-      @ffi.js(api),
+      api,
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()

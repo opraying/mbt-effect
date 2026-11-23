@@ -19,16 +19,23 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/SqlEventLogServerEncrypted#makeStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/SqlEventLogServerEncrypted.ts#L82
 pub fn[E, R : @Effect.HasScope] sql_event_log_server_encrypted_make_storage(
-  options? : SqlEventLogServerEncryptedOptions,
+  entry_table_prefix? : String,
+  remote_id_table? : String,
 ) -> @Effect.Effect[SqlEventLogServerEncryptedMakeStorageResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_sql_event_log_server_encrypted_make_storage(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_sql_event_log_server_encrypted_options(
+        match entry_table_prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match remote_id_table {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -41,14 +48,21 @@ pub fn[E, R : @Effect.HasScope] sql_event_log_server_encrypted_make_storage(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/SqlEventLogServerEncrypted#layerStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/SqlEventLogServerEncrypted.ts#L1552
 pub fn[E, RIn] sql_event_log_server_encrypted_layer_storage(
-  options? : SqlEventLogServerEncryptedOptions,
+  entry_table_prefix? : String,
+  remote_id_table? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_sql_event_log_server_encrypted_layer_storage(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_sql_event_log_server_encrypted_options_2(
+        match entry_table_prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match remote_id_table {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -62,14 +76,21 @@ pub fn[E, RIn] sql_event_log_server_encrypted_layer_storage(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/SqlEventLogServerEncrypted#layerStorageSubtle
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/SqlEventLogServerEncrypted.ts#L1570
 pub fn[E, RIn] sql_event_log_server_encrypted_layer_storage_subtle(
-  options? : SqlEventLogServerEncryptedOptions,
+  entry_table_prefix? : String,
+  remote_id_table? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_sql_event_log_server_encrypted_layer_storage_subtle(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_sql_event_log_server_encrypted_options_3(
+        match entry_table_prefix {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match remote_id_table {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

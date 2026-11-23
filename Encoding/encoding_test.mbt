@@ -195,3 +195,17 @@ test "ini, json5, jsonc, and csv row/schema codecs" {
   assert_eq(@Encoding.parse_json5_json("{ a: 3, }"), { "a": 3 })
   assert_eq(@Encoding.parse_jsonc_json("// c\n{\"a\": 4}"), { "a": 4 })
 }
+
+///|
+test "Encoding: Phase 8 unpadded base64 and lenient decode raise EncodingError" {
+  assert_eq(@Encoding.base64_encode_unpadded("hello"), "aGVsbG8")
+  assert_eq(@Encoding.base64_encode_unpadded("f"), "Zg")
+  assert_eq(@Encoding.base64_decode_lenient("aGVsbG8"), b"hello")
+  let caught = try {
+    let _ = @Encoding.base64_decode_lenient("bad!base64")
+    false
+  } catch {
+    @Encoding.EncodingError(_) => true
+  }
+  assert_true(caught)
+}

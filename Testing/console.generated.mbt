@@ -47,7 +47,7 @@ pub fn[E, R : HasConsole] console() -> @Effect.Effect[Console, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#Console
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L29
 pub fn Console::clear(self : Console) -> Unit {
-  ignore(ffi_svc_console_clear(@ffi.js(self)))
+  ignore(ffi_svc_console_clear(self))
 }
 
 ///|
@@ -58,7 +58,7 @@ pub fn Console::clear(self : Console) -> Unit {
 pub fn Console::count(self : Console, label? : String) -> Unit {
   ignore(
     ffi_svc_console_count(
-      @ffi.js(self),
+      self,
       match label {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -75,7 +75,7 @@ pub fn Console::count(self : Console, label? : String) -> Unit {
 pub fn Console::count_reset(self : Console, label? : String) -> Unit {
   ignore(
     ffi_svc_console_count_reset(
-      @ffi.js(self),
+      self,
       match label {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -94,7 +94,7 @@ pub fn Console::dir(
   item : @Schema.Unknown,
   options : @Schema.Unknown,
 ) -> Unit {
-  ignore(ffi_svc_console_dir(@ffi.js(self), @ffi.js(item), @ffi.js(options)))
+  ignore(ffi_svc_console_dir(self, @ffi.js(item), @ffi.js(options)))
 }
 
 ///|
@@ -103,7 +103,7 @@ pub fn Console::dir(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#Console
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L38
 pub fn Console::group_end(self : Console) -> Unit {
-  ignore(ffi_svc_console_group_end(@ffi.js(self)))
+  ignore(ffi_svc_console_group_end(self))
 }
 
 ///|
@@ -114,14 +114,15 @@ pub fn Console::group_end(self : Console) -> Unit {
 pub fn Console::table(
   self : Console,
   tabular_data : @Schema.Unknown,
-  properties? : ConsoleTableProperties,
+  properties? : Array[String],
 ) -> Unit {
   ignore(
     ffi_svc_console_table(
-      @ffi.js(self),
+      self,
       @ffi.js(tabular_data),
       match properties {
-        Some(_pv) => @ffi.js(_pv)
+        Some(_pv) =>
+          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
         None => @ffi.ffi_undefined()
       },
     ),
@@ -136,7 +137,7 @@ pub fn Console::table(
 pub fn Console::time(self : Console, label? : String) -> Unit {
   ignore(
     ffi_svc_console_time(
-      @ffi.js(self),
+      self,
       match label {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -153,7 +154,7 @@ pub fn Console::time(self : Console, label? : String) -> Unit {
 pub fn Console::time_end(self : Console, label? : String) -> Unit {
   ignore(
     ffi_svc_console_time_end(
-      @ffi.js(self),
+      self,
       match label {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -165,22 +166,18 @@ pub fn Console::time_end(self : Console, label? : String) -> Unit {
 ///|
 /// Creates an Effect that provides access to the current console service and lets you perform operations with it within an Effect context.
 ///
-/// **Example** (Accessing the current console service)
-///
 /// - **Upstream**: `effect/Console.consoleWith`
 /// - **TS Signature**: `consoleWith<A, E, R>(f: (console: Console) => Effect<A, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#consoleWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L116
 pub fn[E, R] console_with(
-  f : ConsoleF,
+  f : (Console) -> @Effect.Effect[@Schema.Unknown, E, R],
 ) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_console_with(@ffi.js(f)))
+  @Effect.unsafe_from_js(ffi_console_with(fn(_fx) { @ffi.js(f(_fx.cast())) }))
 }
 
 ///|
 /// Logs and increments the counter associated with `label`, using the console's default counter when no label is provided.
-///
-/// **Example** (Counting repeated calls)
 ///
 /// - **Upstream**: `effect/Console.count`
 /// - **TS Signature**: `count(label?: string | undefined): Effect<void, never, never>`
@@ -200,8 +197,6 @@ pub fn[E, R] console_count(label? : String) -> @Effect.Effect[Unit, E, R] {
 ///|
 /// Resets the counter associated with the specified label back to zero.
 ///
-/// **Example** (Resetting a counter)
-///
 /// - **Upstream**: `effect/Console.countReset`
 /// - **TS Signature**: `countReset(label?: string | undefined): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#countReset
@@ -220,8 +215,6 @@ pub fn[E, R] console_count_reset(label? : String) -> @Effect.Effect[Unit, E, R] 
 ///|
 /// Displays an interactive list of the properties of the specified object, optionally using console-specific inspection options for debugging complex data structures.
 ///
-/// **Example** (Inspecting an object)
-///
 /// - **Upstream**: `effect/Console.dir`
 /// - **TS Signature**: `dir(item: any, options: any): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#dir
@@ -236,23 +229,28 @@ pub fn[E, R] console_dir(
 ///|
 /// Creates a scoped console group, optionally collapsed and labeled, and closes it automatically when the Effect scope is finalized.
 ///
-/// **Example** (Grouping scoped output)
-///
 /// - **Upstream**: `effect/Console.group`
 /// - **TS Signature**: `group(options?: { label?: string | undefined; collapsed?: boolean | undefined; } | undefined): Effect<void, never, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#group
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L460
 pub fn[E, R : @Effect.HasScope] console_group(
-  options? : ConsoleOptions,
+  label? : String,
+  collapsed? : Bool,
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
     ffi_console_group(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_console_options(
+        match label {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match collapsed {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -260,21 +258,20 @@ pub fn[E, R : @Effect.HasScope] console_group(
 ///|
 /// Displays tabular data as a formatted table in the console, optionally limited to selected properties.
 ///
-/// **Example** (Displaying tabular data)
-///
 /// - **Upstream**: `effect/Console.table`
 /// - **TS Signature**: `table(tabularData: any, properties?: readonly string[] | undefined): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#table
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L590
 pub fn[E, R] console_table(
   tabular_data : @Schema.Unknown,
-  properties? : ConsoleProperties,
+  properties? : Array[String],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_console_table(
       @ffi.js(tabular_data),
       match properties {
-        Some(_pv) => @ffi.js(_pv)
+        Some(_pv) =>
+          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
         None => @ffi.ffi_undefined()
       },
     ),
@@ -283,8 +280,6 @@ pub fn[E, R] console_table(
 
 ///|
 /// Starts a scoped timer for `label` and automatically ends it when the Effect scope is finalized.
-///
-/// **Example** (Timing scoped work)
 ///
 /// - **Upstream**: `effect/Console.time`
 /// - **TS Signature**: `time(label?: string | undefined): Effect<void, never, Scope>`
@@ -308,23 +303,28 @@ pub fn[E, R : @Effect.HasScope] console_time(
 ///|
 /// Runs an Effect inside an optionally labeled or collapsed console group, starting the group before execution and ending it after the Effect completes.
 ///
-/// **Example** (Wrapping an effect in a group)
-///
 /// - **Upstream**: `effect/Console.withGroup`
 /// - **TS Signature**: `withGroup<A, E, R>(self: Effect<A, E, R>, options?: { readonly label?: string | undefined; readonly collapsed?: boolean | undefined; } | undefined): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#withGroup
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L796
-pub fn[E, R] console_with_group(
-  self_ : TestingEffect,
-  options? : ConsoleOptions,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+pub fn[A, E, R] console_with_group(
+  self_ : @Effect.Effect[A, E, R],
+  label? : String,
+  collapsed? : Bool,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     ffi_console_with_group(
       @ffi.js(self_),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_console_options_2(
+        match label {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match collapsed {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -332,16 +332,14 @@ pub fn[E, R] console_with_group(
 ///|
 /// Runs an Effect with a console timer, starting the timer before execution and ending it after the Effect completes.
 ///
-/// **Example** (Timing an effect)
-///
 /// - **Upstream**: `effect/Console.withTime`
 /// - **TS Signature**: `withTime<A, E, R>(self: Effect<A, E, R>, label?: string | undefined): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#withTime
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L940
-pub fn[E, R] console_with_time(
-  self_ : TestingEffect,
+pub fn[A, E, R] console_with_time(
+  self_ : @Effect.Effect[A, E, R],
   label? : String,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     ffi_console_with_time(
       @ffi.js(self_),

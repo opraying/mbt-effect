@@ -15,6 +15,6 @@
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Take.ts#L46
 pub fn[E, R] take_to_pull(
   take : Take,
-) -> @Effect.Effect[TakeToPullResult, E, R] {
-  @Effect.unsafe_from_js(ffi_take_to_pull(@ffi.js(take)))
+) -> @Effect.Effect[Array[TakeToPullResultItem], E, R] {
+  @Effect.unsafe_from_js(ffi_take_to_pull(take))
 }

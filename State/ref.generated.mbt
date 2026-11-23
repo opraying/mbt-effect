@@ -12,13 +12,11 @@
 ///
 /// Prefer `Ref.make` for Effect-wrapped creation in Effect programs.
 ///
-/// **Example** (Creating a ref unsafely)
-///
 /// - **Upstream**: `effect/Ref.makeUnsafe`
 /// - **TS Signature**: `makeUnsafe<A>(value: A): Ref<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Ref#makeUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Ref.ts#L146
-pub fn ref_make_unsafe(value : RefValue) -> StateRef {
+pub fn[A] ref_make_unsafe(value : A) -> Ref[A] {
   ffi_ref_make_unsafe(@ffi.js(value)).cast()
 }
 
@@ -39,12 +37,17 @@ pub fn ref_make_unsafe(value : RefValue) -> StateRef {
 /// - **TS Signature**: `getAndUpdateSome<A>(self: Ref<A>, pf: (a: A) => Option<A>): Effect<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Ref#getAndUpdateSome
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Ref.ts#L562
-pub fn[E, R] ref_get_and_update_some(
-  self_ : StateRef,
-  pf : RefPf,
-) -> @Effect.Effect[RefGetAndUpdateSomeResult, E, R] {
+pub fn[A, E, R] Ref::get_and_update_some(
+  self_ : Ref[A],
+  pf : (A) -> A?,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_ref_get_and_update_some(@ffi.js(self_), @ffi.js(pf)),
+    ffi_ref_get_and_update_some(@ffi.js(self_), fn(_fx) {
+      match pf(_fx.cast()) {
+        Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
+        None => @ffi.ffi_option_none()
+      }
+    }),
   )
 }
 
@@ -56,16 +59,14 @@ pub fn[E, R] ref_get_and_update_some(
 /// Use when you want to set a `Ref` value and immediately get it back in one
 /// atomic operation.
 ///
-/// **Example** (Setting and returning the new value)
-///
 /// - **Upstream**: `effect/Ref.setAndGet`
 /// - **TS Signature**: `setAndGet<A>(self: Ref<A>, value: A): Effect<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Ref#setAndGet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Ref.ts#L697
-pub fn[E, R] ref_set_and_get(
-  self_ : StateRef,
-  value : RefValue,
-) -> @Effect.Effect[RefSetAndGetResult, E, R] {
+pub fn[A, E, R] Ref::set_and_get(
+  self_ : Ref[A],
+  value : A,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(ffi_ref_set_and_get(@ffi.js(self_), @ffi.js(value)))
 }
 
@@ -87,11 +88,11 @@ pub fn[E, R] ref_set_and_get(
 /// - **TS Signature**: `modifySome<A, B>(self: Ref<A>, pf: (a: A) => readonly [B, Option<A>]): Effect<B, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Ref#modifySome
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Ref.ts#L978
-pub fn[E, R] ref_modify_some(
-  self_ : StateRef,
+pub fn[A, E, R] Ref::modify_some(
+  self_ : Ref[A],
   pf : RefPf,
 ) -> @Effect.Effect[RefModifySomeResult, E, R] {
-  @Effect.unsafe_from_js(ffi_ref_modify_some(@ffi.js(self_), @ffi.js(pf)))
+  @Effect.unsafe_from_js(ffi_ref_modify_some(@ffi.js(self_), pf))
 }
 
 ///|
@@ -106,17 +107,22 @@ pub fn[E, R] ref_modify_some(
 /// If the partial function returns `Option.some`, the Ref is updated with the
 /// new value. If it returns `Option.none`, the Ref is left unchanged.
 ///
-/// **Example** (Conditionally updating a value)
-///
 /// - **Upstream**: `effect/Ref.updateSome`
 /// - **TS Signature**: `updateSome<A>(self: Ref<A>, f: (a: A) => Option<A>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Ref#updateSome
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Ref.ts#L1352
-pub fn[E, R] ref_update_some(
-  self_ : StateRef,
-  f : RefF,
+pub fn[A, E, R] Ref::update_some(
+  self_ : Ref[A],
+  f : (A) -> A?,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_ref_update_some(@ffi.js(self_), @ffi.js(f)))
+  @Effect.unsafe_from_js(
+    ffi_ref_update_some(@ffi.js(self_), fn(_fx) {
+      match f(_fx.cast()) {
+        Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
+        None => @ffi.ffi_option_none()
+      }
+    }),
+  )
 }
 
 ///|
@@ -137,12 +143,17 @@ pub fn[E, R] ref_update_some(
 /// - **TS Signature**: `updateSomeAndGet<A>(self: Ref<A>, pf: (a: A) => Option<A>): Effect<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Ref#updateSomeAndGet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Ref.ts#L1494
-pub fn[E, R] ref_update_some_and_get(
-  self_ : StateRef,
-  pf : RefPf,
-) -> @Effect.Effect[RefUpdateSomeAndGetResult, E, R] {
+pub fn[A, E, R] Ref::update_some_and_get(
+  self_ : Ref[A],
+  pf : (A) -> A?,
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_ref_update_some_and_get(@ffi.js(self_), @ffi.js(pf)),
+    ffi_ref_update_some_and_get(@ffi.js(self_), fn(_fx) {
+      match pf(_fx.cast()) {
+        Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
+        None => @ffi.ffi_option_none()
+      }
+    }),
   )
 }
 
@@ -158,12 +169,10 @@ pub fn[E, R] ref_update_some_and_get(
 ///
 /// Prefer `Ref.get` for Effect-wrapped access in Effect programs.
 ///
-/// **Example** (Reading a ref unsafely)
-///
 /// - **Upstream**: `effect/Ref.getUnsafe`
 /// - **TS Signature**: `getUnsafe<A>(self: Ref<A>): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Ref#getUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Ref.ts#L1617
-pub fn ref_get_unsafe(self_ : StateRef) -> RefGetUnsafeOut {
+pub fn[A] Ref::get_unsafe(self_ : Ref[A]) -> A {
   ffi_ref_get_unsafe(@ffi.js(self_)).cast()
 }

@@ -17,8 +17,8 @@
 /// - **TS Signature**: `encodeUnpadded(input: string | Uint8Array<ArrayBufferLike>): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Base64#encodeUnpadded
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Base64.ts#L201
-pub fn base64_encode_unpadded(input : Base64Input) -> String {
-  ffi_base64_encode_unpadded(@ffi.js(input)).cast()
+pub fn base64_encode_unpadded(input : String) -> String {
+  ffi_base64_encode_unpadded(input)
 }
 
 ///|
@@ -40,5 +40,5 @@ pub fn base64_encode_unpadded(input : Base64Input) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Base64#decodeLenient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Base64.ts#L238
 pub fn base64_decode_lenient(str : String) -> Bytes raise EncodingError {
-  decode_effect_result(ffi_base64_decode_lenient(@ffi.js(str)))
+  decode_effect_result(ffi_base64_decode_lenient(str))
 }

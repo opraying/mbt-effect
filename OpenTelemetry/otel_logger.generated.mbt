@@ -91,14 +91,16 @@ pub fn[E, R] otel_logger_log_level_to_severity_number(
 /// - **API Docs**: https://effect.website/docs/v4/api/opentelemetry/OtelLogger#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/opentelemetry/src/OtelLogger.ts#L164
 pub fn[E, RIn] otel_logger_layer(
-  options? : OtelLoggerOptions,
+  merge_with_existing? : Bool,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_otel_logger_layer_load(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_otel_logger_options(
+        match merge_with_existing {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     )
   })
 }

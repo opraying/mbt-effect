@@ -3,7 +3,17 @@
 ///|
 /// - **Extension**: Generated opaque handle for `Mcp`.
 #external
+pub type Check
+
+///|
+/// - **Extension**: Generated opaque handle for `Mcp`.
+#external
 pub type Client
+
+///|
+/// - **Extension**: Generated opaque handle for `Mcp`.
+#external
+pub type Fn
 
 ///|
 /// - **Extension**: Generated opaque handle for `Mcp`.
@@ -18,22 +28,12 @@ pub type JsonRpcResponse
 ///|
 /// - **Extension**: Generated opaque handle for `Mcp`.
 #external
-pub type Layer
-
-///|
-/// - **Extension**: Generated opaque handle for `Mcp`.
-#external
 pub type Made
 
 ///|
 /// - **Extension**: Generated opaque handle for `Mcp`.
 #external
 pub type McpClientOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Mcp`.
-#external
-pub type McpEffect
 
 ///|
 /// - **Extension**: Generated opaque handle for `Mcp`.

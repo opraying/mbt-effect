@@ -19,7 +19,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FileSystem#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FileSystem.ts#L567
 pub fn make(impl_ : FileSystemImpl) -> FileSystem {
-  ffi_make(@ffi.js(impl_)).cast()
+  ffi_make(impl_)
 }
 
 ///|
@@ -30,8 +30,6 @@ pub fn make(impl_ : FileSystemImpl) -> FileSystem {
 /// This is a convenience function that wraps `makeNoop` in a Layer, making it easy
 /// to provide the test filesystem to your Effect programs.
 ///
-/// **Example** (Providing a no-op FileSystem layer)
-///
 /// - **Upstream**: `effect/FileSystem.layerNoop`
 /// - **TS Signature**: `layerNoop(fileSystem: Partial<FileSystem>): Layer<FileSystem, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FileSystem#layerNoop
@@ -39,7 +37,7 @@ pub fn make(impl_ : FileSystemImpl) -> FileSystem {
 pub fn[E, RIn] layer_noop(
   file_system : FileSystemFileSystem,
 ) -> @Effect.Layer[@Effect.Provided[FileSystem], E, RIn] {
-  @Effect.unsafe_layer_from_js(ffi_layer_noop(@ffi.js(file_system)))
+  @Effect.unsafe_layer_from_js(ffi_layer_noop(file_system))
 }
 
 ///|
@@ -50,8 +48,6 @@ pub fn[E, RIn] layer_noop(
 /// This service provides the low-level file watching capabilities that can be
 /// implemented differently on various platforms (e.g., inotify on Linux,
 /// FSEvents on macOS, etc.).
-///
-/// **Example** (Providing a custom watch backend)
 ///
 /// - **Upstream**: `effect/FileSystem.WatchBackend`
 /// - **TS Signature**: `WatchBackend: typeof WatchBackend`
@@ -106,16 +102,18 @@ pub fn WatchBackend::register(
   self : WatchBackend,
   path : String,
   stat : Info,
-  options? : WatchOptions,
-) -> FileSystemStream? {
+  recursive? : Bool,
+) -> @Stream.Stream[WatchEvent, PlatformError, @Effect.NoEnv]? {
   let _jo0 = ffi_svc_watch_backend_register(
-    @ffi.js(self),
-    @ffi.js(path),
-    @ffi.js(stat),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    self,
+    path,
+    stat,
+    ffi_opts_watch_backend_register_options(
+      match recursive {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())

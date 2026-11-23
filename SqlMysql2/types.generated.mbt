@@ -28,7 +28,7 @@ pub type MigratorOptions
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
 #external
-pub type MysqlClientAndClauses
+pub type MysqlClientAndClausesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
@@ -38,17 +38,12 @@ pub type MysqlClientConfig
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
 #external
-pub type MysqlClientCsvValues
+pub type MysqlClientCsvValuesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
 #external
 pub type MysqlClientInsertValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
-pub type MysqlClientInValue
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
@@ -83,7 +78,7 @@ pub type MysqlClientOnDialectOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
 #external
-pub type MysqlClientOrClauses
+pub type MysqlClientOrClausesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
@@ -103,17 +98,7 @@ pub type MysqlClientTransform
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
 #external
-pub type MysqlClientUnsafeParams
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
-pub type MysqlClientUnsafeResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
-pub type MysqlClientUpdateOmit
+pub type MysqlClientUpdateOmitItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
@@ -128,32 +113,17 @@ pub type MysqlClientWithoutTransformsOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
 #external
-pub type MysqlMigratorFromBabelGlobResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
-pub type MysqlMigratorFromFileSystemResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
-pub type MysqlMigratorFromGlobResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
-pub type MysqlMigratorFromRecordResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
 pub type MysqlMigratorMakeOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
 #external
-pub type MysqlMigratorMigrations
+pub type MysqlMigratorMigrationsVal
+
+///|
+/// - **Extension**: Generated opaque handle for `SqlMysql2`.
+#external
+pub type MysqlMigratorMigrationsValRet
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
@@ -183,12 +153,7 @@ pub type RecordUpdateHelperSingle
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
 #external
-pub type SqlMysql2Effect
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
-pub type SqlMysql2Stream
+pub type ResolvedMigration
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.

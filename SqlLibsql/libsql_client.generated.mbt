@@ -57,7 +57,7 @@ pub fn[E, R : HasLibsqlClient] libsql_client() -> @Effect.Effect[
 pub fn LibsqlClient::without_transforms(
   self : LibsqlClient,
 ) -> LibsqlClientWithoutTransformsOut {
-  ffi_svc_libsql_client_without_transforms(@ffi.js(self)).cast()
+  ffi_svc_libsql_client_without_transforms(self).cast()
 }
 
 ///|
@@ -70,14 +70,15 @@ pub fn LibsqlClient::without_transforms(
 pub fn[E, R] LibsqlClient::unsafe_(
   self : LibsqlClient,
   sql : String,
-  params? : LibsqlClientUnsafeParams,
-) -> @Effect.Effect[LibsqlClientUnsafeResult, E, R] {
+  params? : Array[@Schema.Unknown],
+) -> @Effect.Effect[Array[@Schema.Unknown], E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_libsql_client_unsafe_(
-      @ffi.js(self),
-      @ffi.js(sql),
+      self,
+      sql,
       match params {
-        Some(_pv) => @ffi.js(_pv)
+        Some(_pv) =>
+          @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
         None => @ffi.ffi_undefined()
       },
     ),
@@ -90,7 +91,7 @@ pub fn[E, R] LibsqlClient::unsafe_(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-libsql/LibsqlClient#LibsqlClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/libsql/src/LibsqlClient.ts#L59
 pub fn LibsqlClient::literal(self : LibsqlClient, sql : String) -> Fragment {
-  ffi_svc_libsql_client_literal(@ffi.js(self), @ffi.js(sql)).cast()
+  ffi_svc_libsql_client_literal(self, sql).cast()
 }
 
 ///|
@@ -100,9 +101,12 @@ pub fn LibsqlClient::literal(self : LibsqlClient, sql : String) -> Fragment {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/libsql/src/LibsqlClient.ts#L59
 pub fn LibsqlClient::in_(
   self : LibsqlClient,
-  value : LibsqlClientInValue,
+  value : Array[@Schema.Unknown],
 ) -> ArrayHelper {
-  ffi_svc_libsql_client_in_(@ffi.js(self), @ffi.js(value)).cast()
+  ffi_svc_libsql_client_in_(
+    self,
+    FixedArray::from_array(value.map(fn(x) { @ffi.js(x) })),
+  ).cast()
 }
 
 ///|
@@ -114,7 +118,7 @@ pub fn LibsqlClient::insert(
   self : LibsqlClient,
   value : LibsqlClientInsertValue,
 ) -> RecordInsertHelper {
-  ffi_svc_libsql_client_insert(@ffi.js(self), @ffi.js(value)).cast()
+  ffi_svc_libsql_client_insert(self, value).cast()
 }
 
 ///|
@@ -124,16 +128,17 @@ pub fn LibsqlClient::insert(
 /// - **TS Signature**: `update<A extends Record<string, unknown>>(value: A, omit?: readonly (keyof A)[] | undefined): RecordUpdateHelperSingle`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-libsql/LibsqlClient#LibsqlClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/libsql/src/LibsqlClient.ts#L59
-pub fn LibsqlClient::update(
+pub fn[A] LibsqlClient::update(
   self : LibsqlClient,
-  value : @Schema.Unknown,
-  omit? : LibsqlClientUpdateOmit,
+  value : A,
+  omit? : Array[LibsqlClientUpdateOmitItem],
 ) -> RecordUpdateHelperSingle {
   ffi_svc_libsql_client_update(
-    @ffi.js(self),
+    self,
     @ffi.js(value),
     match omit {
-      Some(_pv) => @ffi.js(_pv)
+      Some(_pv) =>
+        @ffi.js(FixedArray::from_array(_pv.map(fn(_av0) { @ffi.js(_av0) })))
       None => @ffi.ffi_undefined()
     },
   ).cast()
@@ -151,11 +156,7 @@ pub fn LibsqlClient::update_values(
   value : LibsqlClientUpdateValuesValue,
   alias_ : String,
 ) -> RecordUpdateHelper {
-  ffi_svc_libsql_client_update_values(
-    @ffi.js(self),
-    @ffi.js(value),
-    @ffi.js(alias_),
-  ).cast()
+  ffi_svc_libsql_client_update_values(self, value, alias_).cast()
 }
 
 ///|
@@ -167,9 +168,12 @@ pub fn LibsqlClient::update_values(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/libsql/src/LibsqlClient.ts#L59
 pub fn LibsqlClient::and_(
   self : LibsqlClient,
-  clauses : LibsqlClientAndClauses,
+  clauses : Array[LibsqlClientAndClausesItem],
 ) -> Fragment {
-  ffi_svc_libsql_client_and_(@ffi.js(self), @ffi.js(clauses)).cast()
+  ffi_svc_libsql_client_and_(
+    self,
+    FixedArray::from_array(clauses.map(fn(x) { @ffi.js(x) })),
+  ).cast()
 }
 
 ///|
@@ -181,9 +185,12 @@ pub fn LibsqlClient::and_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/libsql/src/LibsqlClient.ts#L59
 pub fn LibsqlClient::or_(
   self : LibsqlClient,
-  clauses : LibsqlClientOrClauses,
+  clauses : Array[LibsqlClientOrClausesItem],
 ) -> Fragment {
-  ffi_svc_libsql_client_or_(@ffi.js(self), @ffi.js(clauses)).cast()
+  ffi_svc_libsql_client_or_(
+    self,
+    FixedArray::from_array(clauses.map(fn(x) { @ffi.js(x) })),
+  ).cast()
 }
 
 ///|
@@ -195,9 +202,12 @@ pub fn LibsqlClient::or_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/libsql/src/LibsqlClient.ts#L59
 pub fn LibsqlClient::csv(
   self : LibsqlClient,
-  values : LibsqlClientCsvValues,
+  values : Array[LibsqlClientCsvValuesItem],
 ) -> Fragment {
-  ffi_svc_libsql_client_csv(@ffi.js(self), @ffi.js(values)).cast()
+  ffi_svc_libsql_client_csv(
+    self,
+    FixedArray::from_array(values.map(fn(x) { @ffi.js(x) })),
+  ).cast()
 }
 
 ///|
@@ -212,8 +222,8 @@ pub fn LibsqlClient::join(
   fallback? : String,
 ) -> LibsqlClientJoinOut {
   ffi_svc_libsql_client_join(
-    @ffi.js(self),
-    @ffi.js(literal),
+    self,
+    literal,
     match add_parens {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -234,7 +244,7 @@ pub fn LibsqlClient::on_dialect(
   self : LibsqlClient,
   options : LibsqlClientOnDialectOptions,
 ) -> LibsqlClientOnDialectOut {
-  ffi_svc_libsql_client_on_dialect(@ffi.js(self), @ffi.js(options)).cast()
+  ffi_svc_libsql_client_on_dialect(self, options).cast()
 }
 
 ///|
@@ -247,7 +257,7 @@ pub fn LibsqlClient::on_dialect_or_else(
   options? : LibsqlClientOnDialectOrElseOptions,
 ) -> LibsqlClientOnDialectOrElseOut {
   ffi_svc_libsql_client_on_dialect_or_else(
-    @ffi.js(self),
+    self,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -262,12 +272,12 @@ pub fn LibsqlClient::on_dialect_or_else(
 /// - **TS Signature**: `withTransaction<R, E, A>(self: Effect<A, E, R>): Effect<A, E | SqlError, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-libsql/LibsqlClient#LibsqlClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/libsql/src/LibsqlClient.ts#L59
-pub fn[E, R] LibsqlClient::with_transaction(
+pub fn[A, E, R] LibsqlClient::with_transaction(
   self : LibsqlClient,
-  self_ : SqlLibsqlEffect,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+  self_ : @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_libsql_client_with_transaction(@ffi.js(self), @ffi.js(self_)),
+    ffi_svc_libsql_client_with_transaction(self, @ffi.js(self_)),
   )
 }
 
@@ -280,10 +290,10 @@ pub fn[E, R] LibsqlClient::with_transaction(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/libsql/src/LibsqlClient.ts#L59
 pub fn[E, R] LibsqlClient::after_commit(
   self : LibsqlClient,
-  effect : SqlLibsqlEffect,
+  effect : @Effect.Effect[Unit, @Effect.NoError, R],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_libsql_client_after_commit(@ffi.js(self), @ffi.js(effect)),
+    ffi_svc_libsql_client_after_commit(self, @ffi.js(effect)),
   )
 }
 
@@ -294,12 +304,14 @@ pub fn[E, R] LibsqlClient::after_commit(
 /// - **TS Signature**: `reactive<A, E, R>(keys: readonly unknown[] | ReadonlyRecord<string, readonly unknown[]>, effect: Effect<A, E, R>): Stream<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-libsql/LibsqlClient#LibsqlClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/libsql/src/LibsqlClient.ts#L59
-pub fn LibsqlClient::reactive(
+pub fn[A, E, R] LibsqlClient::reactive(
   self : LibsqlClient,
   keys : LibsqlClientReactiveKeys,
-  effect : SqlLibsqlEffect,
-) -> SqlLibsqlStream {
-  ffi_svc_libsql_client_reactive(@ffi.js(self), @ffi.js(keys), @ffi.js(effect)).cast()
+  effect : @Effect.Effect[A, E, R],
+) -> @Stream.Stream[A, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_libsql_client_reactive(self, keys, @ffi.js(effect)),
+  )
 }
 
 ///|
@@ -309,19 +321,15 @@ pub fn LibsqlClient::reactive(
 /// - **TS Signature**: `reactiveMailbox<A, E, R>(keys: readonly unknown[] | ReadonlyRecord<string, readonly unknown[]>, effect: Effect<A, E, R>): Effect<Dequeue<A, E>, never, R | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-libsql/LibsqlClient#LibsqlClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/libsql/src/LibsqlClient.ts#L59
-pub fn[E, R : @Effect.HasScope] LibsqlClient::reactive_mailbox(
+pub fn[A, E, R : @Effect.HasScope] LibsqlClient::reactive_mailbox(
   self : LibsqlClient,
   keys : LibsqlClientReactiveMailboxKeys,
-  effect : SqlLibsqlEffect,
+  effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
-    ffi_svc_libsql_client_reactive_mailbox(
-      @ffi.js(self),
-      @ffi.js(keys),
-      @ffi.js(effect),
-    ),
+    ffi_svc_libsql_client_reactive_mailbox(self, keys, @ffi.js(effect)),
   )
 }
 

@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApi#isHttpApi
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApi.ts#L36
 pub fn is_http_api(u : @Schema.Unknown) -> Bool {
-  ffi_is_http_api(@ffi.js(u)).cast()
+  ffi_is_http_api(@ffi.js(u))
 }
 
 ///|
@@ -23,15 +23,13 @@ pub fn is_http_api(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `reflect<Id extends string, Groups extends Constraint>(self: HttpApi<Id, Groups>, options?: { readonly predicate?: Predicate<{ readonly endpoint: Top; readonly group: Top; }> | undefined; readonly onGroup: (options: { readonly group: Top; readonly mergedAnnotations: Context<never>; }) => void; readonly onEndpoint: ...; }): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApi#reflect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApi.ts#L255
-pub fn reflect(self_ : HttpApi, options? : HttpApiOptions) -> Unit {
-  ignore(
-    ffi_reflect(
-      @ffi.js(self_),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    ),
+pub fn HttpApi::reflect(self_ : HttpApi, options? : HttpApiOptions) -> Unit {
+  ffi_http_api_reflect(
+    self_,
+    match options {
+      Some(_pv) => @ffi.js(_pv)
+      None => @ffi.ffi_undefined()
+    },
   )
 }
 
@@ -91,7 +89,7 @@ pub fn[E, R : HasAdditionalSchemas] additional_schemas() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApi#AdditionalSchemas
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApi.ts#L345
 pub fn AdditionalSchemas::to_string(self : AdditionalSchemas) -> String {
-  ffi_svc_additional_schemas_to_string(@ffi.js(self)).cast()
+  ffi_svc_additional_schemas_to_string(self).cast()
 }
 
 ///|
@@ -102,7 +100,7 @@ pub fn AdditionalSchemas::to_string(self : AdditionalSchemas) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApi#AdditionalSchemas
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApi.ts#L345
 pub fn AdditionalSchemas::to_locale_string(self : AdditionalSchemas) -> String {
-  ffi_svc_additional_schemas_to_locale_string(@ffi.js(self)).cast()
+  ffi_svc_additional_schemas_to_locale_string(self).cast()
 }
 
 ///|
@@ -117,7 +115,7 @@ pub fn AdditionalSchemas::join(
   separator? : String,
 ) -> String {
   ffi_svc_additional_schemas_join(
-    @ffi.js(self),
+    self,
     match separator {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -136,9 +134,9 @@ pub fn AdditionalSchemas::slice(
   self : AdditionalSchemas,
   start? : Int32,
   end? : Int32,
-) -> AdditionalSchemasSliceOut {
+) -> Array[Constraint] {
   ffi_svc_additional_schemas_slice(
-    @ffi.js(self),
+    self,
     match start {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -163,8 +161,8 @@ pub fn AdditionalSchemas::index_of(
   from_index? : Int32,
 ) -> Double {
   ffi_svc_additional_schemas_index_of(
-    @ffi.js(self),
-    @ffi.js(search_element),
+    self,
+    search_element,
     match from_index {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -185,8 +183,8 @@ pub fn AdditionalSchemas::last_index_of(
   from_index? : Int32,
 ) -> Double {
   ffi_svc_additional_schemas_last_index_of(
-    @ffi.js(self),
-    @ffi.js(search_element),
+    self,
+    search_element,
     match from_index {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -206,11 +204,7 @@ pub fn AdditionalSchemas::every(
   predicate : AdditionalSchemasEveryPredicate,
   this_arg : @Schema.Unknown,
 ) -> Bool {
-  ffi_svc_additional_schemas_every(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_additional_schemas_every(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -225,11 +219,7 @@ pub fn AdditionalSchemas::some(
   predicate : AdditionalSchemasSomePredicate,
   this_arg : @Schema.Unknown,
 ) -> Bool {
-  ffi_svc_additional_schemas_some(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_additional_schemas_some(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -245,11 +235,7 @@ pub fn AdditionalSchemas::for_each(
   this_arg : @Schema.Unknown,
 ) -> Unit {
   ignore(
-    ffi_svc_additional_schemas_for_each(
-      @ffi.js(self),
-      @ffi.js(callbackfn),
-      @ffi.js(this_arg),
-    ),
+    ffi_svc_additional_schemas_for_each(self, callbackfn, @ffi.js(this_arg)),
   )
 }
 
@@ -264,12 +250,8 @@ pub fn AdditionalSchemas::map(
   self : AdditionalSchemas,
   callbackfn : AdditionalSchemasMapCallbackfn,
   this_arg : @Schema.Unknown,
-) -> AdditionalSchemasMapOut {
-  ffi_svc_additional_schemas_map(
-    @ffi.js(self),
-    @ffi.js(callbackfn),
-    @ffi.js(this_arg),
-  ).cast()
+) -> Array[@Schema.Unknown] {
+  ffi_svc_additional_schemas_map(self, callbackfn, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -283,12 +265,8 @@ pub fn AdditionalSchemas::filter(
   self : AdditionalSchemas,
   predicate : AdditionalSchemasFilterPredicate,
   this_arg : @Schema.Unknown,
-) -> AdditionalSchemasFilterOut {
-  ffi_svc_additional_schemas_filter(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+) -> Array[@Schema.Unknown] {
+  ffi_svc_additional_schemas_filter(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -302,7 +280,7 @@ pub fn AdditionalSchemas::reduce(
   self : AdditionalSchemas,
   callbackfn : AdditionalSchemasReduceCallbackfn,
 ) -> Constraint {
-  ffi_svc_additional_schemas_reduce(@ffi.js(self), @ffi.js(callbackfn)).cast()
+  ffi_svc_additional_schemas_reduce(self, callbackfn).cast()
 }
 
 ///|
@@ -316,7 +294,7 @@ pub fn AdditionalSchemas::reduce_right(
   self : AdditionalSchemas,
   callbackfn : AdditionalSchemasReduceRightCallbackfn,
 ) -> Constraint {
-  ffi_svc_additional_schemas_reduce_right(@ffi.js(self), @ffi.js(callbackfn)).cast()
+  ffi_svc_additional_schemas_reduce_right(self, callbackfn).cast()
 }
 
 ///|
@@ -331,11 +309,7 @@ pub fn AdditionalSchemas::find(
   predicate : AdditionalSchemasFindPredicate,
   this_arg : @Schema.Unknown,
 ) -> @Schema.Unknown? {
-  ffi_svc_additional_schemas_find(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_additional_schemas_find(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -350,11 +324,7 @@ pub fn AdditionalSchemas::find_index(
   predicate : AdditionalSchemasFindIndexPredicate,
   this_arg : @Schema.Unknown,
 ) -> Double {
-  ffi_svc_additional_schemas_find_index(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_additional_schemas_find_index(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -367,7 +337,7 @@ pub fn AdditionalSchemas::find_index(
 pub fn AdditionalSchemas::iterator_281474976710661(
   self : AdditionalSchemas,
 ) -> ArrayIterator {
-  ffi_svc_additional_schemas_iterator_281474976710661(@ffi.js(self)).cast()
+  ffi_svc_additional_schemas_iterator_281474976710661(self).cast()
 }
 
 ///|
@@ -378,7 +348,7 @@ pub fn AdditionalSchemas::iterator_281474976710661(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApi#AdditionalSchemas
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApi.ts#L345
 pub fn AdditionalSchemas::entries(self : AdditionalSchemas) -> ArrayIterator {
-  ffi_svc_additional_schemas_entries(@ffi.js(self)).cast()
+  ffi_svc_additional_schemas_entries(self).cast()
 }
 
 ///|
@@ -389,7 +359,7 @@ pub fn AdditionalSchemas::entries(self : AdditionalSchemas) -> ArrayIterator {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApi#AdditionalSchemas
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApi.ts#L345
 pub fn AdditionalSchemas::keys(self : AdditionalSchemas) -> ArrayIterator {
-  ffi_svc_additional_schemas_keys(@ffi.js(self)).cast()
+  ffi_svc_additional_schemas_keys(self).cast()
 }
 
 ///|
@@ -400,7 +370,7 @@ pub fn AdditionalSchemas::keys(self : AdditionalSchemas) -> ArrayIterator {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApi#AdditionalSchemas
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApi.ts#L345
 pub fn AdditionalSchemas::values(self : AdditionalSchemas) -> ArrayIterator {
-  ffi_svc_additional_schemas_values(@ffi.js(self)).cast()
+  ffi_svc_additional_schemas_values(self).cast()
 }
 
 ///|
@@ -416,8 +386,8 @@ pub fn AdditionalSchemas::includes(
   from_index? : Int32,
 ) -> Bool {
   ffi_svc_additional_schemas_includes(
-    @ffi.js(self),
-    @ffi.js(search_element),
+    self,
+    search_element,
     match from_index {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -432,14 +402,14 @@ pub fn AdditionalSchemas::includes(
 /// - **TS Signature**: `flatMap<U, This>(callback: (this: This, value: Constraint, index: number, array: Constraint[]) => U | readonly U[], thisArg?: This | undefined): U[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApi#AdditionalSchemas
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApi.ts#L345
-pub fn AdditionalSchemas::flat_map(
+pub fn[T] AdditionalSchemas::flat_map(
   self : AdditionalSchemas,
   callback : AdditionalSchemasFlatMapCallback,
-  this_arg? : This,
-) -> AdditionalSchemasFlatMapOut {
+  this_arg? : T,
+) -> Array[@Schema.Unknown] {
   ffi_svc_additional_schemas_flat_map(
-    @ffi.js(self),
-    @ffi.js(callback),
+    self,
+    callback,
     match this_arg {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -454,12 +424,12 @@ pub fn AdditionalSchemas::flat_map(
 /// - **TS Signature**: `flat<A, D extends number>(depth?: D | undefined): FlatArray<A, D>[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApi#AdditionalSchemas
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApi.ts#L345
-pub fn AdditionalSchemas::flat(
+pub fn[T] AdditionalSchemas::flat(
   self : AdditionalSchemas,
-  depth? : @Schema.Unknown,
-) -> AdditionalSchemasFlatOut {
+  depth? : T,
+) -> Array[FlatArray] {
   ffi_svc_additional_schemas_flat(
-    @ffi.js(self),
+    self,
     match depth {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -478,7 +448,7 @@ pub fn AdditionalSchemas::at(
   self : AdditionalSchemas,
   index : Int32,
 ) -> Constraint? {
-  ffi_svc_additional_schemas_at(@ffi.js(self), @ffi.js(index)).cast()
+  ffi_svc_additional_schemas_at(self, index).cast()
 }
 
 ///|
@@ -493,11 +463,7 @@ pub fn AdditionalSchemas::find_last(
   predicate : AdditionalSchemasFindLastPredicate,
   this_arg : @Schema.Unknown,
 ) -> @Schema.Unknown? {
-  ffi_svc_additional_schemas_find_last(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_additional_schemas_find_last(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -512,11 +478,7 @@ pub fn AdditionalSchemas::find_last_index(
   predicate : AdditionalSchemasFindLastIndexPredicate,
   this_arg : @Schema.Unknown,
 ) -> Double {
-  ffi_svc_additional_schemas_find_last_index(
-    @ffi.js(self),
-    @ffi.js(predicate),
-    @ffi.js(this_arg),
-  ).cast()
+  ffi_svc_additional_schemas_find_last_index(self, predicate, @ffi.js(this_arg)).cast()
 }
 
 ///|
@@ -528,8 +490,8 @@ pub fn AdditionalSchemas::find_last_index(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApi.ts#L345
 pub fn AdditionalSchemas::to_reversed(
   self : AdditionalSchemas,
-) -> AdditionalSchemasToReversedOut {
-  ffi_svc_additional_schemas_to_reversed(@ffi.js(self)).cast()
+) -> Array[Constraint] {
+  ffi_svc_additional_schemas_to_reversed(self).cast()
 }
 
 ///|
@@ -542,9 +504,9 @@ pub fn AdditionalSchemas::to_reversed(
 pub fn AdditionalSchemas::to_sorted(
   self : AdditionalSchemas,
   compare_fn? : AdditionalSchemasToSortedCompareFn,
-) -> AdditionalSchemasToSortedOut {
+) -> Array[Constraint] {
   ffi_svc_additional_schemas_to_sorted(
-    @ffi.js(self),
+    self,
     match compare_fn {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -563,12 +525,8 @@ pub fn AdditionalSchemas::with_(
   self : AdditionalSchemas,
   index : Int32,
   value : Constraint,
-) -> AdditionalSchemasWithOut {
-  ffi_svc_additional_schemas_with_(
-    @ffi.js(self),
-    @ffi.js(index),
-    @ffi.js(value),
-  ).cast()
+) -> Array[Constraint] {
+  ffi_svc_additional_schemas_with_(self, index, value).cast()
 }
 
 ///|

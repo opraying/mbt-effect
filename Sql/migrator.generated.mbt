@@ -10,9 +10,13 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Migrator#fromGlob
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Migrator.ts#L398
 pub fn[E, R] migrator_from_glob(
-  migrations : MigratorMigrations,
-) -> @Effect.Effect[MigratorFromGlobResult, E, R] {
-  @Effect.unsafe_from_js(ffi_migrator_from_glob(@ffi.js(migrations)))
+  migrations : Map[String, MigratorMigrationsVal],
+) -> @Effect.Effect[Array[ResolvedMigration], E, R] {
+  @Effect.unsafe_from_js(
+    ffi_migrator_from_glob(
+      @ffi.ffi_map_to_record(migrations, fn(_mv0) { @ffi.js(_mv0) }),
+    ),
+  )
 }
 
 ///|
@@ -25,7 +29,11 @@ pub fn[E, R] migrator_from_glob(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Migrator#fromBabelGlob
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Migrator.ts#L424
 pub fn[E, R] migrator_from_babel_glob(
-  migrations : MigratorMigrations,
-) -> @Effect.Effect[MigratorFromBabelGlobResult, E, R] {
-  @Effect.unsafe_from_js(ffi_migrator_from_babel_glob(@ffi.js(migrations)))
+  migrations : Map[String, @Schema.Unknown],
+) -> @Effect.Effect[Array[ResolvedMigration], E, R] {
+  @Effect.unsafe_from_js(
+    ffi_migrator_from_babel_glob(
+      @ffi.ffi_map_to_record(migrations, fn(_mv0) { @ffi.js(_mv0) }),
+    ),
+  )
 }

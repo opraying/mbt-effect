@@ -7,8 +7,6 @@
 ///
 /// Use to create a transactional semaphore with a fixed permit capacity.
 ///
-/// **Example** (Creating a semaphore)
-///
 /// - **Upstream**: `effect/TxSemaphore.make`
 /// - **TS Signature**: `make(permits: number): Effect<TxSemaphore, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#make
@@ -16,7 +14,7 @@
 pub fn[E, R] tx_semaphore_make(
   permits : Int32,
 ) -> @Effect.Effect[TxSemaphore, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_semaphore_make(@ffi.js(permits)))
+  @Effect.unsafe_from_js(ffi_tx_semaphore_make(permits))
 }
 
 ///|
@@ -26,16 +24,14 @@ pub fn[E, R] tx_semaphore_make(
 ///
 /// Use to inspect how many permits are currently available.
 ///
-/// **Example** (Checking available permits)
-///
 /// - **Upstream**: `effect/TxSemaphore.available`
 /// - **TS Signature**: `available(self: TxSemaphore): Effect<number, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#available
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L177
-pub fn[E, R] tx_semaphore_available(
+pub fn[E, R] TxSemaphore::available(
   self_ : TxSemaphore,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_semaphore_available(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_semaphore_available(self_))
 }
 
 ///|
@@ -45,16 +41,14 @@ pub fn[E, R] tx_semaphore_available(
 ///
 /// Use to inspect the fixed total number of permits managed by the semaphore.
 ///
-/// **Example** (Checking semaphore capacity)
-///
 /// - **Upstream**: `effect/TxSemaphore.capacity`
 /// - **TS Signature**: `capacity(self: TxSemaphore): Effect<number, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#capacity
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L211
-pub fn[E, R] tx_semaphore_capacity(
+pub fn[E, R] TxSemaphore::capacity(
   self_ : TxSemaphore,
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_semaphore_capacity(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_semaphore_capacity(self_))
 }
 
 ///|
@@ -66,16 +60,14 @@ pub fn[E, R] tx_semaphore_capacity(
 /// Use to manually acquire one permit transactionally, waiting until one is
 /// available.
 ///
-/// **Example** (Acquiring a permit)
-///
 /// - **Upstream**: `effect/TxSemaphore.acquire`
 /// - **TS Signature**: `acquire(self: TxSemaphore): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#acquire
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L248
-pub fn[E, R] tx_semaphore_acquire(
+pub fn[E, R] TxSemaphore::acquire(
   self_ : TxSemaphore,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_semaphore_acquire(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_semaphore_acquire(self_))
 }
 
 ///|
@@ -95,11 +87,11 @@ pub fn[E, R] tx_semaphore_acquire(
 /// - **TS Signature**: `acquireN(self: TxSemaphore, n: number): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#acquireN
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L299
-pub fn[E, R] tx_semaphore_acquire_n(
+pub fn[E, R] TxSemaphore::acquire_n(
   self_ : TxSemaphore,
   n : Int32,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_semaphore_acquire_n(@ffi.js(self_), @ffi.js(n)))
+  @Effect.unsafe_from_js(ffi_tx_semaphore_acquire_n(self_, n))
 }
 
 ///|
@@ -111,16 +103,14 @@ pub fn[E, R] tx_semaphore_acquire_n(
 /// Use to attempt a single-permit acquisition without retrying when no permit is
 /// available.
 ///
-/// **Example** (Trying to acquire a permit)
-///
 /// - **Upstream**: `effect/TxSemaphore.tryAcquire`
 /// - **TS Signature**: `tryAcquire(self: TxSemaphore): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#tryAcquire
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L434
-pub fn[E, R] tx_semaphore_try_acquire(
+pub fn[E, R] TxSemaphore::try_acquire(
   self_ : TxSemaphore,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_semaphore_try_acquire(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_semaphore_try_acquire(self_))
 }
 
 ///|
@@ -133,19 +123,15 @@ pub fn[E, R] tx_semaphore_try_acquire(
 /// Use to attempt a multi-permit acquisition without retrying when not enough
 /// permits are available.
 ///
-/// **Example** (Trying to acquire multiple permits)
-///
 /// - **Upstream**: `effect/TxSemaphore.tryAcquireN`
 /// - **TS Signature**: `tryAcquireN(self: TxSemaphore, n: number): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#tryAcquireN
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L478
-pub fn[E, R] tx_semaphore_try_acquire_n(
+pub fn[E, R] TxSemaphore::try_acquire_n(
   self_ : TxSemaphore,
   n : Int32,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_tx_semaphore_try_acquire_n(@ffi.js(self_), @ffi.js(n)),
-  )
+  @Effect.unsafe_from_js(ffi_tx_semaphore_try_acquire_n(self_, n))
 }
 
 ///|
@@ -165,10 +151,10 @@ pub fn[E, R] tx_semaphore_try_acquire_n(
 /// - **TS Signature**: `release(self: TxSemaphore): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#release
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L606
-pub fn[E, R] tx_semaphore_release(
+pub fn[E, R] TxSemaphore::release(
   self_ : TxSemaphore,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_semaphore_release(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_semaphore_release(self_))
 }
 
 ///|
@@ -188,11 +174,11 @@ pub fn[E, R] tx_semaphore_release(
 /// - **TS Signature**: `releaseN(self: TxSemaphore, n: number): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#releaseN
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L652
-pub fn[E, R] tx_semaphore_release_n(
+pub fn[E, R] TxSemaphore::release_n(
   self_ : TxSemaphore,
   n : Int32,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_semaphore_release_n(@ffi.js(self_), @ffi.js(n)))
+  @Effect.unsafe_from_js(ffi_tx_semaphore_release_n(self_, n))
 }
 
 ///|
@@ -213,13 +199,11 @@ pub fn[E, R] tx_semaphore_release_n(
 /// - **TS Signature**: `withPermit<A, E, R>(self: TxSemaphore, effect: Effect<A, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#withPermit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L816
-pub fn[E, R] tx_semaphore_with_permit(
+pub fn[A, E, R] TxSemaphore::with_permit(
   self_ : TxSemaphore,
-  effect : StateEffect,
-) -> @Effect.Effect[TxSemaphoreWithPermitResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_tx_semaphore_with_permit(@ffi.js(self_), @ffi.js(effect)),
-  )
+  effect : @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_semaphore_with_permit(self_, @ffi.js(effect)))
 }
 
 ///|
@@ -240,13 +224,13 @@ pub fn[E, R] tx_semaphore_with_permit(
 /// - **TS Signature**: `withPermits<A, E, R>(self: TxSemaphore, n: number, effect: Effect<A, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#withPermits
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L981
-pub fn[E, R] tx_semaphore_with_permits(
+pub fn[A, E, R] TxSemaphore::with_permits(
   self_ : TxSemaphore,
   n : Int32,
-  effect : StateEffect,
-) -> @Effect.Effect[TxSemaphoreWithPermitsResult, E, R] {
+  effect : @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_semaphore_with_permits(@ffi.js(self_), @ffi.js(n), @ffi.js(effect)),
+    ffi_tx_semaphore_with_permits(self_, n, @ffi.js(effect)),
   )
 }
 
@@ -268,12 +252,12 @@ pub fn[E, R] tx_semaphore_with_permits(
 /// - **TS Signature**: `withPermitScoped(self: TxSemaphore): Effect<void, never, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#withPermitScoped
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L1150
-pub fn[E, R : @Effect.HasScope] tx_semaphore_with_permit_scoped(
+pub fn[E, R : @Effect.HasScope] TxSemaphore::with_permit_scoped(
   self_ : TxSemaphore,
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_tx_semaphore_with_permit_scoped(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_tx_semaphore_with_permit_scoped(self_))
 }
 
 ///|
@@ -283,12 +267,10 @@ pub fn[E, R : @Effect.HasScope] tx_semaphore_with_permit_scoped(
 ///
 /// Use to narrow an unknown value before treating it as a `TxSemaphore`.
 ///
-/// **Example** (Checking semaphore values)
-///
 /// - **Upstream**: `effect/TxSemaphore.isTxSemaphore`
 /// - **TS Signature**: `isTxSemaphore(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSemaphore#isTxSemaphore
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSemaphore.ts#L1193
 pub fn tx_semaphore_is_tx_semaphore(u : TxSemaphoreU) -> Bool {
-  ffi_tx_semaphore_is_tx_semaphore(@ffi.js(u)).cast()
+  ffi_tx_semaphore_is_tx_semaphore(u)
 }

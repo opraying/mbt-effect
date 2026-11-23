@@ -61,15 +61,27 @@ pub fn[E, R : HasGeolocation] geolocation() -> @Effect.Effect[Geolocation, E, R]
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/Geolocation.ts#L54
 pub fn[E, R] Geolocation::get_current_position(
   self : Geolocation,
-  options? : PositionOptions,
+  enable_high_accuracy? : Bool,
+  maximum_age? : Int32,
+  timeout? : Int32,
 ) -> @Effect.Effect[GeolocationPosition, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_geolocation_get_current_position(
-      @ffi.js(self),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      self,
+      ffi_opts_geolocation_get_current_position_options(
+        match enable_high_accuracy {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match maximum_age {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match timeout {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -79,17 +91,19 @@ pub fn[E, R] Geolocation::get_current_position(
 /// - **TS Signature**: `watchPosition(options?: (PositionOptions & { readonly bufferSize?: number | undefined; }) | undefined): Stream<GeolocationPosition, GeolocationError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/Geolocation#Geolocation
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/Geolocation.ts#L57
-pub fn Geolocation::watch_position(
+pub fn[E, R] Geolocation::watch_position(
   self : Geolocation,
   options? : GeolocationWatchPositionOptions,
-) -> PlatformBrowserStream {
-  ffi_svc_geolocation_watch_position(
-    @ffi.js(self),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+) -> @Stream.Stream[GeolocationPosition, E, R] {
+  @Stream.unsafe_from_js(
+    ffi_svc_geolocation_watch_position(
+      self,
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -113,15 +127,18 @@ pub fn[E, RIn] geolocation_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/Geolocation.ts#L233
 pub fn[E, R] geolocation_watch_position(
   options? : GeolocationOptions,
-) -> @Effect.Effect[PlatformBrowserStream, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_geolocation_watch_position_run(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+) -> @Stream.Stream[GeolocationPosition, E, R] {
+  @Stream.unsafe_from_js(
+    @ffi.ffi_flat_map(
+      @ffi.ffi_promise(fn() {
+        ffi_geolocation_watch_position_run(
+          match options {
+            Some(_pv) => @ffi.js(_pv)
+            None => @ffi.ffi_undefined()
+          },
+        )
+      }),
+      fn(s) { s },
+    ),
   )
 }

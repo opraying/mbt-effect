@@ -9,7 +9,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiEndpoint#isHttpApiEndpoint
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiEndpoint.ts#L107
 pub fn endpoint_is_http_api_endpoint(u : @Schema.Unknown) -> Bool {
-  ffi_endpoint_is_http_api_endpoint(@ffi.js(u)).cast()
+  ffi_endpoint_is_http_api_endpoint(@ffi.js(u))
 }
 
 ///|
@@ -30,8 +30,8 @@ pub fn endpoint_is_http_api_endpoint(u : @Schema.Unknown) -> Bool {
 /// - **TS Signature**: `make<Method extends HttpMethod>(method: Method): { <const Identifier extends string, const Path extends HttpRouter.PathInput, Params extends Schema.Top | Schema.Struct.Fields = never, Query extends Schema.Top | Schema.Struct.Fields = never, Payload extends PayloadConstraintCodecs<Method> = never, Headers extends Schema.Top | Schema.Struct.Fields = never, const Suc...`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiEndpoint#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiEndpoint.ts#L1196
-pub fn endpoint_make(method_ : Method) -> HttpApiEndpointMakeOut {
-  ffi_endpoint_make(@ffi.js(method_)).cast()
+pub fn[T] endpoint_make(method_ : T) -> HttpApiEndpointMakeOut {
+  ffi_endpoint_make(@ffi.js(method_))
 }
 
 ///|
@@ -41,19 +41,26 @@ pub fn endpoint_make(method_ : Method) -> HttpApiEndpointMakeOut {
 /// - **TS Signature**: `head<Identifier extends string, Path extends PathInput, Params extends Fields | Top, Query extends Fields | Top, Payload extends Record<string, Top>, Headers extends Fields | Top, Success extends SuccessConstraint, Error extends readonly Top[] | Top>(identifier: Identifier, path: Path, options?: { readonly disableCodecs?: false | undefined; readonly params?: Params | undefined; readonly query?: Query | undefined; readonly headers?: Headers | undefined; readonly payload?: Payload | undefined; readonly success?: Success | undefined; readonly error?: (Error & ErrorNoStream<...>) | undefined; } | undefined): HttpApiEndpoint<Identifier, "HEAD", Path, ToStringTreeCodec<...>, ToStringTreeCodec<...>, ToStringTreeCodec<...>, ... 4 more ..., never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiEndpoint#head
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiEndpoint.ts#L1737
-pub fn endpoint_head(
+pub fn[T] endpoint_head(
   identifier : Identifier,
-  path : @Path.Path,
-  options? : HttpApiEndpointOptions,
+  path : T,
+  params? : @Schema.Unknown,
+  query? : @Schema.Unknown,
 ) -> HttpApiEndpoint {
   ffi_endpoint_head(
-    @ffi.js(identifier),
+    identifier,
     @ffi.js(path),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_http_api_endpoint_options(
+      match params {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match query {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }
 
 ///|
@@ -63,17 +70,24 @@ pub fn endpoint_head(
 /// - **TS Signature**: `options<Identifier extends string, Path extends PathInput, Params extends Fields | Top, Query extends Fields | Top, Payload extends Record<string, Top>, Headers extends Fields | Top, Success extends SuccessConstraint, Error extends readonly Top[] | Top>(identifier: Identifier, path: Path, options?: { readonly disableCodecs?: false | undefined; readonly params?: Params | undefined; readonly query?: Query | undefined; readonly headers?: Headers | undefined; readonly payload?: Payload | undefined; readonly success?: Success | undefined; readonly error?: (Error & ErrorNoStream<...>) | undefined; } | undefined): HttpApiEndpoint<Identifier, "OPTIONS", Path, ToStringTreeCodec<...>, ToStringTreeCodec<...>, ToStringTreeCodec<...>, ... 4 more ..., never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiEndpoint#options
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiEndpoint.ts#L1746
-pub fn endpoint_options(
+pub fn[T] endpoint_options(
   identifier : Identifier,
-  path : @Path.Path,
-  options? : HttpApiEndpointOptions,
+  path : T,
+  params? : @Schema.Unknown,
+  query? : @Schema.Unknown,
 ) -> HttpApiEndpoint {
   ffi_endpoint_options(
-    @ffi.js(identifier),
+    identifier,
     @ffi.js(path),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
+    ffi_opts_http_api_endpoint_options_2(
+      match params {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match query {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+  )
 }

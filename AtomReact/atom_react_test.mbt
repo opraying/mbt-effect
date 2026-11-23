@@ -2,7 +2,7 @@
 fn make_lazy_react_effects(
   atom : @AtomReact.AtomReactAtom,
   writable : @AtomReact.Writable,
-  initial : @AtomReact.Iterable,
+  initial : Array[@AtomReact.HooksInitialValuesItem],
 ) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] {
   let _init : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] = @AtomReact.hooks_use_atom_initial_values(
     initial,

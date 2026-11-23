@@ -4,8 +4,6 @@
 /// Creates a scope with the given finalizer strategy, defaulting to
 /// `"sequential"`.
 ///
-/// **Example** (Creating a scope)
-///
 /// - **Upstream**: `effect/Scope.make`
 /// - **TS Signature**: `make(finalizerStrategy?: "parallel" | "sequential" | undefined): Effect<Closeable, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Scope#make
@@ -32,8 +30,6 @@ pub fn[E, R] scope_make(
 /// Use when a scope must be allocated synchronously and the caller will close it
 /// manually.
 ///
-/// **Example** (Creating a scope synchronously)
-///
 /// - **Upstream**: `effect/Scope.makeUnsafe`
 /// - **TS Signature**: `makeUnsafe(finalizerStrategy?: "parallel" | "sequential" | undefined): Closeable`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Scope#makeUnsafe
@@ -46,7 +42,7 @@ pub fn scope_make_unsafe(
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -61,17 +57,15 @@ pub fn scope_make_unsafe(
 ///
 /// Providing the scope removes the `Scope` requirement from the effect context.
 ///
-/// **Example** (Providing a scope)
-///
 /// - **Upstream**: `effect/Scope.provide`
 /// - **TS Signature**: `provide<A, E, R>(self: Effect<A, E, R>, value: Scope): Effect<A, E, Exclude<R, Scope>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Scope#provide
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Scope.ts#L325
-pub fn[E, R] scope_provide(
-  self_ : EffectHandle,
+pub fn[A, E, R] Effect::provide(
+  self_ : Effect[A, E, R],
   value : Scope,
-) -> Effect[ScopeProvideResult, E, R] {
-  unsafe_from_js(ffi_scope_provide(@ffi.js(self_), @ffi.js(value)))
+) -> Effect[A, E, R] {
+  unsafe_from_js(ffi_effect_provide(@ffi.js(self_), value))
 }
 
 ///|
@@ -96,9 +90,7 @@ pub fn[E, R] scope_add_finalizer_exit(
   scope : Scope,
   finalizer : ScopeFinalizer,
 ) -> Effect[Unit, E, R] {
-  unsafe_from_js(
-    ffi_scope_add_finalizer_exit(@ffi.js(scope), @ffi.js(finalizer)),
-  )
+  unsafe_from_js(ffi_scope_add_finalizer_exit(scope, finalizer))
 }
 
 ///|
@@ -110,8 +102,6 @@ pub fn[E, R] scope_add_finalizer_exit(
 /// child detaches it from the parent. The optional finalizer strategy configures
 /// the child scope and defaults to `"sequential"` when omitted.
 ///
-/// **Example** (Creating a child scope)
-///
 /// - **Upstream**: `effect/Scope.fork`
 /// - **TS Signature**: `fork(scope: Scope, finalizerStrategy?: "parallel" | "sequential" | undefined): Effect<Closeable, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Scope#fork
@@ -122,7 +112,7 @@ pub fn[E, R] scope_fork(
 ) -> Effect[Closeable, E, R] {
   unsafe_from_js(
     ffi_scope_fork(
-      @ffi.js(scope),
+      scope,
       match finalizer_strategy {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -154,12 +144,12 @@ pub fn scope_fork_unsafe(
   finalizer_strategy? : ScopeFinalizerStrategy,
 ) -> Closeable {
   ffi_scope_fork_unsafe(
-    @ffi.js(scope),
+    scope,
     match finalizer_strategy {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  ).cast()
+  )
 }
 
 ///|
@@ -179,11 +169,11 @@ pub fn scope_fork_unsafe(
 /// - **TS Signature**: `close<A, E>(self: Closeable, exit: Exit<A, E>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Scope#close
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Scope.ts#L599
-pub fn[E, R] scope_close(
+pub fn[E, R] Closeable::close(
   self_ : Closeable,
   exit : EffectExit,
 ) -> Effect[Unit, E, R] {
-  unsafe_from_js(ffi_scope_close(@ffi.js(self_), @ffi.js(exit)))
+  unsafe_from_js(ffi_closeable_close(self_, exit))
 }
 
 ///|
@@ -204,9 +194,9 @@ pub fn[E, R] scope_close(
 /// - **TS Signature**: `closeUnsafe<A, E>(self: Closeable, exit_: Exit<A, E>): Effect<void, never, never> | undefined`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Scope#closeUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Scope.ts#L627
-pub fn scope_close_unsafe(
+pub fn Closeable::close_unsafe(
   self_ : Closeable,
   exit : EffectExit,
-) -> EffectHandle? {
-  ffi_scope_close_unsafe(@ffi.js(self_), @ffi.js(exit)).cast()
+) -> Effect[Unit, NoError, NoEnv]? {
+  ffi_closeable_close_unsafe(self_, exit).cast()
 }

@@ -54,7 +54,6 @@ pub fn[E, R : HasTokenizer] tokenizer() -> @Effect.Effect[Tokenizer, E, R] {
 }
 
 ///|
-///   /**
 /// Converts text input into an array of token numbers.
 ///
 /// - **Upstream**: `effect/ai/Tokenizer.Tokenizer.tokenize`
@@ -64,14 +63,11 @@ pub fn[E, R : HasTokenizer] tokenizer() -> @Effect.Effect[Tokenizer, E, R] {
 pub fn[E, R] Tokenizer::tokenize(
   self : Tokenizer,
   input : RawInput,
-) -> @Effect.Effect[TokenizerTokenizeResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_tokenizer_tokenize(@ffi.js(self), @ffi.js(input)),
-  )
+) -> @Effect.Effect[Array[Double], E, R] {
+  @Effect.unsafe_from_js(ffi_svc_tokenizer_tokenize(self, input))
 }
 
 ///|
-///   /**
 /// Truncates text input to fit within the specified token limit.
 ///
 /// - **Upstream**: `effect/ai/Tokenizer.Tokenizer.truncate`
@@ -83,9 +79,7 @@ pub fn[E, R] Tokenizer::truncate(
   input : RawInput,
   tokens : Int32,
 ) -> @Effect.Effect[Prompt, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_tokenizer_truncate(@ffi.js(self), @ffi.js(input), @ffi.js(tokens)),
-  )
+  @Effect.unsafe_from_js(ffi_svc_tokenizer_truncate(self, input, tokens))
 }
 
 ///|
@@ -97,12 +91,10 @@ pub fn[E, R] Tokenizer::truncate(
 /// tokenization function. The service handles both tokenization and
 /// truncation operations using the provided tokenizer.
 ///
-/// **Example** (Creating a word tokenizer)
-///
 /// - **Upstream**: `effect/ai/Tokenizer.make`
 /// - **TS Signature**: `make(options: { readonly tokenize: (content: Prompt) => Effect<number[], AiError, never>; }): Service`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tokenizer#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tokenizer.ts#L154
 pub fn tokenizer_make(options : TokenizerOptions) -> Service {
-  ffi_tokenizer_make(@ffi.js(options)).cast()
+  ffi_tokenizer_make(options)
 }

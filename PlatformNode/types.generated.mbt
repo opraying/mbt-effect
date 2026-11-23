@@ -28,11 +28,6 @@ pub type BufferEncoding
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type BuildOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
 pub type ByteReadableStream
 
 ///|
@@ -73,17 +68,17 @@ pub type DatagramSocket
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
+pub type DatagramSocketError
+
+///|
+/// - **Extension**: Generated opaque handle for `PlatformNode`.
+#external
 pub type DispatcherAddListenerCallback
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type DispatcherCloseCallback
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type DispatcherComposeDispatchers
+pub type DispatcherComposeInterceptor
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -93,22 +88,12 @@ pub type DispatcherConnectCallback
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type DispatcherDestroyCallback
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
 pub type DispatcherDestroyErr
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type DispatcherEmitTargets
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type DispatcherEventNamesOut
+pub type DispatcherEventNamesOutItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -228,6 +213,11 @@ pub type Headers
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
+pub type Http2SecureServer
+
+///|
+/// - **Extension**: Generated opaque handle for `PlatformNode`.
+#external
 pub type Http2ServerResponse
 
 ///|
@@ -243,6 +233,11 @@ pub type HttpServerRequest
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
+pub type HttpServerResponse
+
+///|
+/// - **Extension**: Generated opaque handle for `PlatformNode`.
+#external
 pub type IncomingHttpHeaders
 
 ///|
@@ -253,7 +248,7 @@ pub type IncomingMessageAddListenerListener
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type IncomingMessageAsyncDispose281474976727354Out
+pub type IncomingMessageAsyncDispose281474976727472Out
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -263,17 +258,12 @@ pub type IncomingMessageComposeStream
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type IncomingMessageEventNamesOut
+pub type IncomingMessageEventNamesOutItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
 pub type IncomingMessageEveryFn
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type IncomingMessageEveryOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -293,11 +283,6 @@ pub type IncomingMessageFindFn
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type IncomingMessageFindOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
 pub type IncomingMessageFindOut
 
 ///|
@@ -308,17 +293,7 @@ pub type IncomingMessageFlatMapFn
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type IncomingMessageFlatMapOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
 pub type IncomingMessageForEachFn
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type IncomingMessageForEachOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -398,11 +373,6 @@ pub type IncomingMessageSomeFn
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type IncomingMessageSomeOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
 pub type IncomingMessageSomeOut
 
 ///|
@@ -438,7 +408,7 @@ pub type NetSocketAddressOut
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type NetSocketAsyncDispose281474976727354Out
+pub type NetSocketAsyncDispose281474976727472Out
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -468,17 +438,12 @@ pub type NetSocketEndCallback
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type NetSocketEventNamesOut
+pub type NetSocketEventNamesOutItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
 pub type NetSocketEveryFn
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type NetSocketEveryOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -503,11 +468,6 @@ pub type NetSocketFindFn
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type NetSocketFindOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
 pub type NetSocketFindOut
 
 ///|
@@ -518,17 +478,7 @@ pub type NetSocketFlatMapFn
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type NetSocketFlatMapOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
 pub type NetSocketForEachFn
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type NetSocketForEachOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -608,22 +558,12 @@ pub type NetSocketSomeFn
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type NetSocketSomeOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
 pub type NetSocketSomeOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
 pub type NetSocketToArrayOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type NetSocketWriteBuffer
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -712,7 +652,7 @@ pub type NodeRedisUseF
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type NodeRuntimeOptions
+pub type NodeRedisUseFRet
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -757,6 +697,11 @@ pub type NodeStreamOptions
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
+pub type NodeStreamReadableRet
+
+///|
+/// - **Extension**: Generated opaque handle for `PlatformNode`.
+#external
 pub type NodeTerminalShouldQuit
 
 ///|
@@ -767,7 +712,17 @@ pub type NodeWorkerSpawn
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
+pub type NodeWorkerSpawnRet
+
+///|
+/// - **Extension**: Generated opaque handle for `PlatformNode`.
+#external
 pub type Options
+
+///|
+/// - **Extension**: Generated opaque handle for `PlatformNode`.
+#external
+pub type Part
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -787,22 +742,7 @@ pub type PipelineOptions
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type PipeOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type PlatformNodeEffect
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
 pub type PlatformNodeError
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type PlatformNodeStream
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -812,17 +752,12 @@ pub type Readable
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type ReadableIteratorOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type ReadableOperatorOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
 pub type ReadableStream
+
+///|
+/// - **Extension**: Generated opaque handle for `PlatformNode`.
+#external
+pub type RedisClientType
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -847,22 +782,17 @@ pub type SetKeepAliveOptions
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type Sink
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
 pub type SocketConnectOpts
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type StreamFactory
+pub type SocketError
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type UndiciAttributes
+pub type StreamFactory
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -873,16 +803,6 @@ pub type UndiciConnectOut
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
 pub type UndiciFetchOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type UndiciGetCookiesOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type UndiciGetSetCookiesOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -928,6 +848,11 @@ pub type UpgradeOptions
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
 pub type WebSocket
+
+///|
+/// - **Extension**: Generated opaque handle for `PlatformNode`.
+#external
+pub type WebSocketServer
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.

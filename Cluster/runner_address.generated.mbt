@@ -19,5 +19,5 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/RunnerAddress#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/RunnerAddress.ts#L120
 pub fn runner_address_make(host : String, port : Int32) -> RunnerAddress {
-  ffi_runner_address_make(@ffi.js(host), @ffi.js(port)).cast()
+  ffi_runner_address_make(host, port)
 }
