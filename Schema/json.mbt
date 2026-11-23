@@ -1,6 +1,5 @@
 ///|
-/// Convert a validated JSON-like JavaScript value into MoonBit's native `Json`.
-pub fn js_to_json(v : @ffi.Js) -> Json {
+fn js_to_json(v : @ffi.Js) -> Json {
   match ffi_json_kind(v) {
     0 => Json::null()
     1 => Json::boolean(true)
@@ -25,8 +24,7 @@ pub fn js_to_json(v : @ffi.Js) -> Json {
 }
 
 ///|
-/// Convert a MoonBit `Json` value into its plain JavaScript wire representation.
-pub fn json_to_js(j : Json) -> @ffi.Js {
+fn json_to_js(j : Json) -> @ffi.Js {
   match j {
     Null => ffi_null()
     True => @ffi.js(true)
@@ -96,6 +94,18 @@ fn parse_i64_decimal(s : String) -> Int64? {
   } else {
     Some(acc.reinterpret_as_int64())
   }
+}
+
+///|
+/// Convert a JSON-like `@Schema.Unknown` value into MoonBit's native `Json`.
+pub fn unknown_to_json(v : Unknown) -> Json {
+  js_to_json(@ffi.js(v))
+}
+
+///|
+/// Convert a MoonBit `Json` value into `@Schema.Unknown` (its plain JavaScript representation).
+pub fn json_to_unknown(j : Json) -> Unknown {
+  json_to_js(j).cast()
 }
 
 ///|

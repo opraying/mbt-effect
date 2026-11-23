@@ -84,9 +84,10 @@ Operations that live in another package than `Effect` are pipeline functions: `e
 | `examples/app` | an application in MoonBit only: schemas, files, atoms, a stream, a retried save, a scoped session |
 | `examples/workbench` | a 16-package pure-MoonBit Holt rehearsal app (Config, TOML/NDJSON, KVS + CircuitBreaker, SQL, TxRef/Cache/PubSub, RPC, AI + MCP, Atom, Observe) bundled to Hermes bytecode |
 | `examples/module` | a MoonBit module used from TypeScript: `settings.js` + `settings.d.ts` (12 multi-service exports), and `consumer.ts` |
-| `tests/inference` | 62 cases of what type inference does and does not do, each with its expected outcome |
+| `tests/inference` | 68 cases of what type inference does and does not do, each with its expected outcome |
 | `tests/schema_derive`, `tests/infer-env` | fixtures of `gen-schema` and `infer-env` |
-| `scripts/` | `effect-build.sh` (one CLI), `ci.sh`, the generators |
+| `scripts/` | `effect-build.sh` (one CLI), `ci.sh`, `check-parity.mjs`, and the generators |
+| `BUILD.md` | build, codegen, TypeScript parity audit, and MoonBit DX / type-conversion guide |
 
 ## Quick start
 
@@ -110,6 +111,7 @@ Generators:
 ./scripts/effect-build.sh dts <package-dir> <out.d.ts>          # a typed .d.ts for a module used from TypeScript
 ./scripts/effect-build.sh infer-env [--prune] [--structs] [path]
 ./scripts/effect-build.sh generated [--check]                   # every checked-in generated file
+./scripts/effect-build.sh parity [--missing] [filter...]        # compare TypeScript effect/* vs MoonBit exports
 ```
 
 No TypeScript and no JavaScript is generated into the repository; `examples/module/consumer.ts` is the one hand-written TypeScript file, and CI checks that.

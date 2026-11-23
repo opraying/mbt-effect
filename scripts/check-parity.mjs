@@ -1404,7 +1404,7 @@ const totalNativeMembers = moduleReports.reduce((s, r) => s + r.nativeMbt.length
 const totalUnboundMembers = moduleReports.reduce((s, r) => s + r.unbound.length, 0)
 const totalActionable = totalBoundMembers + totalNativeMembers + totalUnboundMembers
 const totalMbtPubFns = [...mbtCountsByPkg.values()].reduce((a, b) => a + b, 0)
-const MIN_BOUND_RATCHET = 780
+const MIN_BOUND_RATCHET = 880
 
 // Aggregate by MoonBit package
 const byPkg = new Map()

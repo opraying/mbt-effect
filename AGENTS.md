@@ -70,7 +70,8 @@ Sibling conventions (flake, one unified script, forced recipes, 0-warning check)
 | R6 | Anything under `examples/`, or `gen-dts.mjs` | `./scripts/effect-build.sh example`; if the app's output changed on purpose, update `examples/app/expected.txt` from a reviewed run |
 | R7 | Anything that reaches `examples/app` (most library code) | `./scripts/effect-build.sh hermes` |
 | R8 | `scripts/infer-env.mjs` changed | `./scripts/effect-build.sh check-infer-env` (`--update` after reviewing the diff) |
-| R9 | Gate, once at the end | `./scripts/ci.sh` (with `HERMESC` or `HERMES_KIT_DIR` set for the bytecode step) |
+| R9 | `effect` upgraded or checking TypeScript surface parity | `./scripts/effect-build.sh parity [--missing] [filter...]` (`--check` in CI) |
+| R10 | Gate, once at the end | `./scripts/ci.sh` (with `HERMESC` or `HERMES_KIT_DIR` set for the bytecode step) |
 
 ## Do not
 

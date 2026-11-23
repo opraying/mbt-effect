@@ -101,7 +101,7 @@ pub fn parse_toml(text : String) -> @Schema.Unknown raise EncodingError {
 
 ///|
 pub fn parse_toml_json(text : String) -> Json raise EncodingError {
-  @Schema.js_to_json(@ffi.js(parse_toml(text)))
+  @Schema.unknown_to_json(parse_toml(text))
 }
 
 ///|
@@ -141,7 +141,7 @@ pub fn parse_yaml(text : String) -> @Schema.Unknown raise EncodingError {
 
 ///|
 pub fn parse_yaml_json(text : String) -> Json raise EncodingError {
-  @Schema.js_to_json(@ffi.js(parse_yaml(text)))
+  @Schema.unknown_to_json(parse_yaml(text))
 }
 
 ///|
@@ -181,7 +181,7 @@ pub fn parse_ini(text : String) -> @Schema.Unknown raise EncodingError {
 
 ///|
 pub fn parse_ini_json(text : String) -> Json raise EncodingError {
-  @Schema.js_to_json(@ffi.js(parse_ini(text)))
+  @Schema.unknown_to_json(parse_ini(text))
 }
 
 ///|
@@ -214,7 +214,7 @@ pub fn parse_json5(text : String) -> @Schema.Unknown raise EncodingError {
 
 ///|
 pub fn parse_json5_json(text : String) -> Json raise EncodingError {
-  @Schema.js_to_json(@ffi.js(parse_json5(text)))
+  @Schema.unknown_to_json(parse_json5(text))
 }
 
 ///|
@@ -247,7 +247,7 @@ pub fn parse_jsonc(text : String) -> @Schema.Unknown raise EncodingError {
 
 ///|
 pub fn parse_jsonc_json(text : String) -> Json raise EncodingError {
-  @Schema.js_to_json(@ffi.js(parse_jsonc(text)))
+  @Schema.unknown_to_json(parse_jsonc(text))
 }
 
 ///|

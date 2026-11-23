@@ -101,7 +101,10 @@ pub fn JsonPatch::apply_json(
 ///|
 /// Compute a deterministic RFC 6902 `JsonPatch` between two MoonBit `Json` values.
 pub fn JsonPatch::diff_value(old_doc : Json, new_doc : Json) -> JsonPatch {
-  ffi_json_patch_get(@Schema.json_to_js(old_doc), @Schema.json_to_js(new_doc)).cast()
+  ffi_json_patch_get(
+    @ffi.js(@Schema.json_to_unknown(old_doc)),
+    @ffi.js(@Schema.json_to_unknown(new_doc)),
+  ).cast()
 }
 
 ///|
@@ -113,10 +116,10 @@ pub fn JsonPatch::apply_value(
   let r = ffi_json_patch_apply_val(
     ffi_json_patch_apply,
     @ffi.js(self),
-    @Schema.json_to_js(doc),
+    @ffi.js(@Schema.json_to_unknown(doc)),
   )
   if ffi_try_ok(r) {
-    @Schema.js_to_json(ffi_try_val(r))
+    @Schema.unknown_to_json(ffi_try_val(r).cast())
   } else {
     raise DataError(message=ffi_try_err(r))
   }
@@ -125,13 +128,13 @@ pub fn JsonPatch::apply_value(
 ///|
 /// Convert this `JsonPatch` into its MoonBit `Json` array representation.
 pub fn JsonPatch::to_json_value(self : JsonPatch) -> Json {
-  @Schema.js_to_json(@ffi.js(self))
+  @Schema.unknown_to_json(@Schema.Unknown::from(self))
 }
 
 ///|
 /// Validate and construct a `JsonPatch` from a MoonBit `Json` value.
 pub fn JsonPatch::from_json_value(raw : Json) -> JsonPatch raise DataError {
-  let r = ffi_json_patch_validate(@Schema.json_to_js(raw))
+  let r = ffi_json_patch_validate(@ffi.js(@Schema.json_to_unknown(raw)))
   if ffi_try_ok(r) {
     ffi_try_val(r).cast()
   } else {

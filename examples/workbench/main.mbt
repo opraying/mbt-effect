@@ -25,21 +25,6 @@ impl @Path.HasPath for FsPathEnv with fn path_cap(self) {
 }
 
 ///|
-struct CbOnly {
-  cb : @Effect.Provided[@Persistence.CircuitBreaker]
-}
-
-///|
-impl @Persistence.HasCircuitBreaker for CbOnly with fn circuit_breaker_cap(self) {
-  self.cb
-}
-
-///|
-struct RpcHandlersOnly {
-  handlers : @Effect.Provided[@Rpc.RpcHandlers]
-}
-
-///|
 struct RpcSessionEnv {
   handlers : @Effect.Provided[@Rpc.RpcHandlers]
   scope : @Effect.Provided[@Effect.Scope]
@@ -75,16 +60,6 @@ impl @Ai.HasEmbeddingModel for AiEnv with fn embedding_model_cap(self) {
 ///|
 impl @Ai.HasToolHandlers for AiEnv with fn tool_handlers_cap(self) {
   self.tools
-}
-
-///|
-struct McpOnly {
-  mcp : @Effect.Provided[@Mcp.McpServer]
-}
-
-///|
-impl @Mcp.HasMcpServer for McpOnly with fn mcp_server_cap(self) {
-  self.mcp
 }
 
 ///|
@@ -159,20 +134,26 @@ fn stage_persistence(
     loaded.unwrap_or([]).length()
   })
 
-  let cb_layer : @Effect.Layer[CbOnly, Error, @Effect.NoEnv] = @Persistence.CircuitBreaker::memory_layer(
+  let cb_layer : @Effect.Layer[
+    @Effect.Provided[@Persistence.CircuitBreaker],
+    Error,
+    @Effect.NoEnv,
+  ] = @Persistence.CircuitBreaker::memory_layer(
     trip_policy=@Persistence.TripPolicy::consecutive(2),
     open_millis=30_000,
-  ).prove(fn(cb) { CbOnly::{ cb, } })
+  )
 
   let cb_prog : @Effect.Effect[
     (@Persistence.BreakerState, Bool, Int32),
     Error,
-    CbOnly,
+    @Effect.Provided[@Persistence.CircuitBreaker],
   ] = @Effect.gen(g => {
     let cb = g.bind(@Persistence.circuit_breaker())
-    let down : @Effect.Effect[Int32, ConnectorFault, CbOnly] = @Effect.fail(
-      UpstreamDown("503"),
-    )
+    let down : @Effect.Effect[
+      Int32,
+      ConnectorFault,
+      @Effect.Provided[@Persistence.CircuitBreaker],
+    ] = @Effect.fail(UpstreamDown("503"))
     let _ = g.bind(cb.execute_widen(down, key="cloud-index").exit())
     let _ = g.bind(cb.execute_widen(down, key="cloud-index").exit())
     let st = g.widen(cb.state("cloud-index"))
@@ -182,14 +163,17 @@ fn stage_persistence(
     let blocked = fast_fail is Failure(Fail(@Persistence.CircuitOpen(..)))
 
     let mut tries : Int32 = 0
-    let local_sync : @Effect.Effect[Int32, ConnectorFault, CbOnly] = @Effect.gen(g2 => {
-        tries += 1
-        if tries < 3 {
-          raise TransientBusy
-        }
-        g2.bind(@Effect.succeed(tries))
-      },
-    )
+    let local_sync : @Effect.Effect[
+      Int32,
+      ConnectorFault,
+      @Effect.Provided[@Persistence.CircuitBreaker],
+    ] = @Effect.gen(g2 => {
+      tries += 1
+      if tries < 3 {
+        raise TransientBusy
+      }
+      g2.bind(@Effect.succeed(tries))
+    })
     let synced_after = g.bind_map(
       local_sync
       |> @Schedule.retry(
@@ -220,113 +204,116 @@ fn stage_sql(
 ) -> @Effect.Effect[Array[TaskItem], Error, @Effect.NoEnv] {
   let rows_store : Array[@Sql.Row] = []
   let sql_statements : Array[String] = []
-  let sql_layer : @Effect.Layer[@Sql.SqlClientEnv, Error, @Effect.NoEnv] = @Sql.SqlClient::mock_layer_async(fn(
-      sql,
-      params,
-    ) {
-      sql_statements.push(sql)
-      if sql.has_prefix("INSERT INTO tasks") {
-        let id = match params.get(0) {
-          Some(@Sql.Int(n)) => n
-          _ => 0
-        }
-        let title = match params.get(1) {
-          Some(@Sql.Text(s)) => s
-          _ => ""
-        }
-        let done = match params.get(2) {
-          Some(@Sql.Bool(b)) => b
-          _ => false
-        }
-        rows_store.push(
-          @Sql.Row::from_map({
-            "id": @Sql.Int(id),
-            "title": @Sql.Text(title),
-            "done": @Sql.Bool(done),
-          }),
-        )
-        Ok([])
-      } else if sql.has_prefix("SELECT id, title, done") {
-        let want_done = match params.get(0) {
-          Some(@Sql.Bool(b)) => b
-          _ => false
-        }
-        let out : Array[@Sql.Row] = []
-        for r in rows_store {
-          if r.bool("done") == want_done {
-            out.push(r)
-          }
-        }
-        Ok(out)
-      } else {
-        Ok([])
+  let sql_layer : @Effect.Layer[
+    @Effect.Provided[@Sql.SqlClient],
+    Error,
+    @Effect.NoEnv,
+  ] = @Sql.SqlClient::mock_layer_async(fn(sql, params) {
+    sql_statements.push(sql)
+    if sql.has_prefix("INSERT INTO tasks") {
+      let id = match params.get(0) {
+        Some(@Sql.Int(n)) => n
+        _ => 0
       }
-    },
-  ).prove(fn(sql) { @Sql.SqlClientEnv::{ sql, } })
-
-  let prog : @Effect.Effect[Array[TaskItem], Error, @Sql.SqlClientEnv] = @Effect.gen(g => {
-      let applied = g.widen(
-        @Sql.run_migrations({
-          "0001_create_tasks": @Effect.gen(g2 => {
-            let db = g2.bind(@Sql.sql_client())
-            g2.bind(
-              db.execute("CREATE TABLE tasks (id INT, title TEXT, done BOOL)"),
-            )
-          }),
-          "0002_add_span_idx": @Effect.gen(g2 => {
-            let db = g2.bind(@Sql.sql_client())
-            g2.bind(db.execute("CREATE INDEX idx_tasks_done ON tasks(done)"))
-          }),
+      let title = match params.get(1) {
+        Some(@Sql.Text(s)) => s
+        _ => ""
+      }
+      let done = match params.get(2) {
+        Some(@Sql.Bool(b)) => b
+        _ => false
+      }
+      rows_store.push(
+        @Sql.Row::from_map({
+          "id": @Sql.Int(id),
+          "title": @Sql.Text(title),
+          "done": @Sql.Bool(done),
         }),
       )
-      let sql = g.bind(@Sql.sql_client())
-      let insert_task = @Sql.execute_schema(request=task_row_schema(), execute=fn(
-        enc_wire,
-      ) {
-        @Effect.gen(g2 => {
-          let decoded = g2.bind_map(task_row_schema().decode(enc_wire), e => {
-            @Sql.SqlError(kind=@Sql.Unknown, message=e.to_string())
-          })
+      Ok([])
+    } else if sql.has_prefix("SELECT id, title, done") {
+      let want_done = match params.get(0) {
+        Some(@Sql.Bool(b)) => b
+        _ => false
+      }
+      let out : Array[@Sql.Row] = []
+      for r in rows_store {
+        if r.bool("done") == want_done {
+          out.push(r)
+        }
+      }
+      Ok(out)
+    } else {
+      Ok([])
+    }
+  })
+
+  let prog : @Effect.Effect[
+    Array[TaskItem],
+    Error,
+    @Effect.Provided[@Sql.SqlClient],
+  ] = @Effect.gen(g => {
+    let applied = g.widen(
+      @Sql.run_migrations({
+        "0001_create_tasks": @Effect.gen(g2 => {
+          let db = g2.bind(@Sql.sql_client())
           g2.bind(
-            sql.execute("INSERT INTO tasks VALUES (?, ?, ?)", params=[
-              @Sql.Int(decoded.id),
-              @Sql.Text(decoded.title),
-              @Sql.Bool(decoded.done),
-            ]),
+            db.execute("CREATE TABLE tasks (id INT, title TEXT, done BOOL)"),
           )
+        }),
+        "0002_add_span_idx": @Effect.gen(g2 => {
+          let db = g2.bind(@Sql.sql_client())
+          g2.bind(db.execute("CREATE INDEX idx_tasks_done ON tasks(done)"))
+        }),
+      }),
+    )
+    let sql = g.bind(@Sql.sql_client())
+    let insert_task = @Sql.execute_schema(request=task_row_schema(), execute=fn(
+      enc_wire,
+    ) {
+      @Effect.gen(g2 => {
+        let decoded = g2.bind_map(task_row_schema().decode(enc_wire), e => {
+          @Sql.SqlError(kind=@Sql.Unknown, message=e.to_string())
         })
+        g2.bind(
+          sql.execute_with("INSERT INTO tasks VALUES (?, ?, ?)", [
+            decoded.id,
+            decoded.title,
+            decoded.done,
+          ]),
+        )
       })
-      let query_by_done = @Sql.find_all(
-        request=@Schema.bool(),
-        result=task_row_schema(),
-        execute=fn(done_flag) {
-          sql.query("SELECT id, title, done FROM tasks WHERE done = ?", params=[
-            @Sql.Bool(done_flag),
-          ])
-        },
-      )
-      let open_rows = g.bind(
-        sql.with_transaction_widen(
-          @Effect.gen(g2 => {
-            for t in seed_tasks {
-              g2.bind(
-                insert_task(TaskRow::{ id: t.id, title: t.title, done: t.done, }),
-              )
-            }
-            g2.bind(query_by_done(false))
-          }),
-        ),
-      )
-      let open_ids = open_rows.map(r => r.id)
-      let open_tasks = seed_tasks.filter(t => open_ids.contains(t.id))
-      let mig_names = applied.map(p => "\{p.0}_\{p.1}").join(",")
-      let open_titles = open_rows.map(r => "#\{r.id}:\{r.title}").join(", ")
-      println(
-        "4. sql: driver=\{sql.driver()} stmts=\{sql_statements.length()} migrations=[\{mig_names}] open=[\{open_titles}]",
-      )
-      open_tasks
-    },
-  )
+    })
+    let query_by_done = @Sql.find_all(
+      request=@Schema.bool(),
+      result=task_row_schema(),
+      execute=fn(done_flag) {
+        sql.query_with("SELECT id, title, done FROM tasks WHERE done = ?", [
+          done_flag,
+        ])
+      },
+    )
+    let open_rows = g.bind(
+      sql.with_transaction_widen(
+        @Effect.gen(g2 => {
+          for t in seed_tasks {
+            g2.bind(
+              insert_task(TaskRow::{ id: t.id, title: t.title, done: t.done, }),
+            )
+          }
+          g2.bind(query_by_done(false))
+        }),
+      ),
+    )
+    let open_ids = open_rows.map(r => r.id)
+    let open_tasks = seed_tasks.filter(t => open_ids.contains(t.id))
+    let mig_names = applied.map(p => "\{p.0}_\{p.1}").join(",")
+    let open_titles = open_rows.map(r => "#\{r.id}:\{r.title}").join(", ")
+    println(
+      "4. sql: driver=\{sql.driver()} stmts=\{sql_statements.length()} migrations=[\{mig_names}] open=[\{open_titles}]",
+    )
+    open_tasks
+  })
   prog.provide_layer(sql_layer)
 }
 
@@ -387,27 +374,29 @@ fn stage_state_and_rpc(
     let rpc_group = @Rpc.RpcGroup::empty()
       .add(inspect_rpc)
       .add_stream(stream_titles)
-    let rpc_layer : @Effect.Layer[RpcHandlersOnly, Error, @Effect.NoEnv] = rpc_group
-      .to_layer([
-        inspect_rpc.handler(fn(id) {
-          let found = tasks
-            .filter(t => t.id == id)
-            .get(0)
-            .unwrap_or(TaskItem::{
-              id,
-              title: "none",
-              span: (0, 0),
-              meta: {},
-              done: false,
-            })
-          @Effect.succeed(found)
-        }),
-        stream_titles.handler(fn(limit) {
-          let names = tasks.filter(t => t.id <= limit).map(t => t.title)
-          @Stream.Stream::from_array(names)
-        }),
-      ])
-      .prove(fn(handlers) { RpcHandlersOnly::{ handlers, } })
+    let rpc_layer : @Effect.Layer[
+      @Effect.Provided[@Rpc.RpcHandlers],
+      Error,
+      @Effect.NoEnv,
+    ] = rpc_group.to_layer([
+      inspect_rpc.handler(fn(id) {
+        let found = tasks
+          .filter(t => t.id == id)
+          .get(0)
+          .unwrap_or(TaskItem::{
+            id,
+            title: "none",
+            span: (0, 0),
+            meta: {},
+            done: false,
+          })
+        @Effect.succeed(found)
+      }),
+      stream_titles.handler(fn(limit) {
+        let names = tasks.filter(t => t.id <= limit).map(t => t.title)
+        @Stream.Stream::from_array(names)
+      }),
+    ])
 
     let rpc_session : @Effect.Effect[
       (String, Array[String]),
@@ -425,8 +414,11 @@ fn stage_state_and_rpc(
     })
     let (inspected, streamed) = g.bind(
       rpc_session
-      .scoped_some(fn(rest : RpcHandlersOnly, scope) -> RpcSessionEnv {
-        { handlers: rest.handlers, scope, }
+      .scoped_some(fn(
+        handlers : @Effect.Provided[@Rpc.RpcHandlers],
+        scope,
+      ) -> RpcSessionEnv {
+        { handlers, scope, }
       })
       .provide_layer(rpc_layer),
     )
@@ -524,7 +516,11 @@ fn stage_ai_and_mcp(
     },
   )
 
-  let mcp_regs : @Effect.Layer[@Effect.NoEnv, @Effect.NoError, McpOnly] = @Effect.Layer::merge2(
+  let mcp_regs : @Effect.Layer[
+    @Effect.NoEnv,
+    @Effect.NoError,
+    @Effect.Provided[@Mcp.McpServer],
+  ] = @Effect.Layer::merge2(
     @Mcp.toolkit_layer(toolkit, handlers_layer),
     @Mcp.resource_layer(
       uri="holt://workspace/manifest",
@@ -540,9 +536,7 @@ fn stage_ai_and_mcp(
     @Effect.ScopeOnly,
   ] = @Effect.gen(g => {
     let client = g.bind(
-      @Mcp.make_test_client(mcp_regs.widen(), fn(_scope, mcp) {
-        McpOnly::{ mcp, }
-      }),
+      @Mcp.make_test_client(mcp_regs.widen(), fn(_scope, mcp) { mcp }),
     )
     g.widen(client.ping())
     let tools = g.widen(client.list_tool_names())

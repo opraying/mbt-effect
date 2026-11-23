@@ -329,7 +329,7 @@ pub fn ConfigProvider::from_json_value(
   preserve_empty_strings~ : Bool = false,
 ) -> ConfigProvider {
   ffi_prov_from_unknown(
-    @Schema.json_to_js(value),
+    @ffi.js(@Schema.json_to_unknown(value)),
     ffi_preserve_options(preserve_empty_strings),
   ).cast()
 }

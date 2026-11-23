@@ -45,4 +45,13 @@ echo "==> 9. one IIFE bundle, run in a bare context, compiled to Hermes bytecode
 echo "==> 10. .moonignore packaging check"
 ./scripts/effect-build.sh publish-check
 
+echo "==> 11. TypeScript <-> MoonBit API parity & module classification gate"
+./scripts/effect-build.sh parity --check
+
+echo "==> 12. public API snapshot diff (when baseline exists)"
+default_baseline="${API_BASELINE_DIR:-$(cd ../.. && pwd)/mbt-platforms/api-baselines/effect/0.1.0}"
+if [[ -d "${default_baseline}" ]]; then
+  ./scripts/api-snapshot.sh diff "${default_baseline}"
+fi
+
 echo "ci: ok"
