@@ -1,0 +1,12 @@
+holt workbench: boot
+1. config+toml: ws=holt-local file=holt.toml dims=2x3 owner=ada tier=offline-first workers=4 offline=true
+2. cursor: aG9sdC1sb2NhbDoyeDM6dzQ -> holt-local:2x3:w4
+3. persistence: fs_kvs=3 breaker=Open fast_fail=true local_tries=3
+4. sql: driver=mock-sqlite stmts=14 migrations=[1_create_tasks,2_add_span_idx] open=[#1:Derive Schema codecs, #2:Bundle Hermes workbench]
+5. state+rpc: tx=350/650 cache=snippet(model.mbt)(loads=1) pubsub=indexed+ready rpc=Derive Schema codecs@1-48 stream=[Derive Schema codecs, Bundle Hermes workbench]
+6. ai: agent:plan=bundle-hermes chat=turn#1:ready->turn#2:ready embed=2x2 tokens=8
+7. mcp: tools=[search_tasks] call=#1:Derive Schema codecs (err=false) resource=holt-local@2x3
+8. atom: batches=1 banner="2/2 open @ holt-local:pane#1:active" family=holt-local:pane#1:active prefs=holt-coder-v4@8192 action=saved:rev-1
+9. ndjson: Booted(holt-local,2x3) | TaskIndexed(#1:Derive Schema codecs@1-48) | ToolInvoked(search_tasks,hits=2) | Checkpoint(aG9sdC1sb2NhbDoyeDM6dzQ)
+10. observe: metric=4 spans=[workbench.ndjson(internal,ws=holt-local)] logs=[Info@1700000000:ndjson-committed]
+holt workbench: ok
