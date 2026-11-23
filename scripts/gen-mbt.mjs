@@ -421,6 +421,7 @@ function generate(sf) {
     "/// The key is found by its id (" + "\x60" + key + "\x60" + "), read from the module when this file was generated.\npub impl @Effect.ServiceTag for " + serviceName + " with fn service_id() {\n  \"" + key + "\"\n}",
     "pub extend " + serviceName + " with @Effect.ServiceTag::{service_id}",
     "pub(open) trait Has" + serviceName + " {\n  fn " + cap + "(Self) -> @Effect.Provided[" + serviceName + "]\n}",
+    "pub impl Has" + serviceName + " for @Effect.Provided[" + serviceName + "] with fn " + cap + "(self) {\n  self\n}",
     "/// The " + serviceName + " of the environment.\npub fn[E, R : Has" + serviceName + "] " + snake(serviceName) + "() -> @Effect.Effect[" + serviceName + ", E, R] {\n  @Effect.service(Has" + serviceName + "::" + cap + ")\n}",
     ...localOpaque.map((name) => "/// Wrapped by hand in this package.\n#external\npub type " + name),
     ...liftHelpers.values(),

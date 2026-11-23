@@ -25,6 +25,13 @@ pub(open) trait HasKeyValueStore {
 }
 
 ///|
+pub impl HasKeyValueStore for @Effect.Provided[KeyValueStore] with fn key_value_store_cap(
+  self,
+) {
+  self
+}
+
+///|
 /// The KeyValueStore of the environment.
 pub fn[E, R : HasKeyValueStore] key_value_store() -> @Effect.Effect[
   KeyValueStore,

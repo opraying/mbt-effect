@@ -28,10 +28,17 @@ pub(all) enum Exit[A, E] {
 
 ///|
 /// Raised by the `run_*` functions for failures outside the typed channel.
+#derive(Eq, @debug.Debug)
 pub(all) suberror FiberFailure {
   Died(String)
   Interrupted
 }
+
+///|
+pub extend FiberFailure with Eq::{equal, not_equal}
+
+///|
+pub extend FiberFailure with @debug.Debug::{to_repr}
 
 ///|
 pub impl Show for FiberFailure with fn output(self, logger) {

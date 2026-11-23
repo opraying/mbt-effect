@@ -144,3 +144,69 @@ pub async fn[A, E, E2 : Error, R] Gen::bind_other(
     })
   })
 }
+
+///|
+/// Bind any `Effect[A, E2, R]` (`E2 : Error`) inside a `Gen[Error, R]` block
+/// without writing `bind_map(e, fn(err) -> Error { err })`.
+pub async fn[A, E2 : Error, R] Gen::widen(
+  self : Gen[Error, R],
+  effect : Effect[A, E2, R],
+) -> A raise Error {
+  self.bind(effect.widen())
+}
+
+///|
+/// Run a synchronous `raise E2` computation inside `gen`, mapping its error to `E`.
+pub fn[A, E : Error, E2 : Error, R] Gen::try_sync(
+  self : Gen[E, R],
+  f : () -> A raise E2,
+  map_err : (E2) -> E,
+) -> A raise E {
+  ignore(self)
+  f() catch {
+    e => raise map_err(e)
+  }
+}
+
+///|
+fn[E2 : Error] widen_error(e : E2) -> Error = "%identity"
+
+///|
+/// Run a synchronous `raise E2` computation inside a `Gen[Error, R]` block,
+/// widening `E2` to `Error` automatically.
+pub fn[A, E2 : Error, R] Gen::try_widen(
+  self : Gen[Error, R],
+  f : () -> A raise E2,
+) -> A raise Error {
+  ignore(self)
+  f() catch {
+    e => raise widen_error(e)
+  }
+}
+
+///|
+/// Unwrap a `Result[A, E]` inside `gen`, raising `E` on `Err`.
+pub fn[A, E : Error, R] Gen::unwrap_result(
+  self : Gen[E, R],
+  res : Result[A, E],
+) -> A raise E {
+  ignore(self)
+  match res {
+    Ok(a) => a
+    Err(e) => raise e
+  }
+}
+
+///|
+/// Unwrap an `A?` inside `gen`, raising `on_none()` on `None`.
+pub fn[A, E : Error, R] Gen::unwrap_option(
+  self : Gen[E, R],
+  opt : A?,
+  on_none : () -> E,
+) -> A raise E {
+  ignore(self)
+  match opt {
+    Some(a) => a
+    None => raise on_none()
+  }
+}

@@ -23,6 +23,11 @@ pub(open) trait HasPath {
 }
 
 ///|
+pub impl HasPath for @Effect.Provided[Path] with fn path_cap(self) {
+  self
+}
+
+///|
 /// The Path of the environment.
 pub fn[E, R : HasPath] path() -> @Effect.Effect[Path, E, R] {
   @Effect.service(HasPath::path_cap)

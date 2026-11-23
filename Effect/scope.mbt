@@ -31,6 +31,22 @@ pub impl HasScope for ScopeOnly with fn scope_cap(self) {
 pub extend ScopeOnly with HasScope::{scope_cap}
 
 ///|
+pub impl HasScope for Provided[Scope] with fn scope_cap(self) {
+  self
+}
+
+///|
+pub extend Provided with HasScope::{scope_cap}
+
+///|
+/// Close a `Provided[Scope]` directly without `ScopeOnly`.
+pub fn[A, E, R0] Effect::scoped_1(
+  self : Effect[A, E, Provided[Scope]],
+) -> Effect[A, E, R0] {
+  @ffi.ffi_scoped(@ffi.js(self)).cast()
+}
+
+///|
 /// `Effect.acquireRelease`: `release` runs when the enclosing scope closes,
 /// also when the fiber is interrupted. Needing `HasScope` makes a missing
 /// `scoped` a compile error.

@@ -189,3 +189,129 @@ extern "js" fn ffi_entry_key(entry : @ffi.Js) -> String =
 ///|
 extern "js" fn ffi_entry_val(entry : @ffi.Js) -> @ffi.Js =
   #| (entry) => entry[1]
+
+///|
+#module("effect/Schema")
+extern "js" fn ffi_decode_unknown_sync(
+  schema : @ffi.Js,
+) -> (@ffi.Js) -> @ffi.Js = "decodeUnknownSync"
+
+///|
+#module("effect/Schema")
+extern "js" fn ffi_encode_unknown_sync(
+  schema : @ffi.Js,
+) -> (@ffi.Js) -> @ffi.Js = "encodeUnknownSync"
+
+///|
+#module("effect/Schema")
+extern "js" fn ffi_is_schema(schema : @ffi.Js) -> (@ffi.Js) -> Bool = "is"
+
+///|
+extern "js" fn ffi_try_sync(thunk : () -> @ffi.Js) -> @ffi.Js =
+  #| (thunk) => {
+  #|   try { return { ok: true, value: thunk() } }
+  #|   catch (e) { return { ok: false, error: (e && typeof e.message === "string") ? e.message : String(e) } }
+  #| }
+
+///|
+extern "js" fn ffi_sync_ok(res : @ffi.Js) -> Bool =
+  #| (res) => res.ok === true
+
+///|
+extern "js" fn ffi_sync_val(res : @ffi.Js) -> @ffi.Js =
+  #| (res) => res.value
+
+///|
+extern "js" fn ffi_sync_err(res : @ffi.Js) -> String =
+  #| (res) => res.error
+
+///|
+extern "js" fn ffi_json_kind(v : @ffi.Js) -> Int32 =
+  #| (v) => {
+  #|   if (v === null || v === undefined) return 0;
+  #|   if (v === true) return 1;
+  #|   if (v === false) return 2;
+  #|   if (typeof v === "number") return Number.isFinite(v) ? 3 : -1;
+  #|   if (typeof v === "string") return 4;
+  #|   if (Array.isArray(v)) return 5;
+  #|   if (typeof v === "object") return 6;
+  #|   return -1;
+  #| }
+
+///|
+extern "js" fn ffi_is_json_wire(v : @ffi.Js) -> Bool =
+  #| (v) => {
+  #|   const check = (x) => {
+  #|     if (x === null || typeof x === "boolean" || typeof x === "string") return true;
+  #|     if (typeof x === "number") return Number.isFinite(x);
+  #|     if (Array.isArray(x)) return x.every(check);
+  #|     if (typeof x === "object") {
+  #|       const p = Object.getPrototypeOf(x);
+  #|       if (p !== Object.prototype && p !== null) return false;
+  #|       return Object.values(x).every(check);
+  #|     }
+  #|     return false;
+  #|   };
+  #|   return check(v);
+  #| }
+
+///|
+extern "js" fn ffi_json_pretty(v : @ffi.Js, indent : Int32) -> String =
+  #| (v, indent) => JSON.stringify(v, null, indent)
+
+///|
+extern "js" fn ffi_json_parse_try(s : String) -> @ffi.Js =
+  #| (s) => {
+  #|   try { return { ok: true, value: JSON.parse(s) } }
+  #|   catch (e) { return { ok: false, error: (e && typeof e.message === "string") ? e.message : String(e) } }
+  #| }
+
+///|
+extern "js" fn ffi_b64_encode(bytes : Bytes) -> String =
+  #| (bytes) => {
+  #|   const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  #|   let out = "";
+  #|   for (let i = 0; i < bytes.length; i += 3) {
+  #|     const a = bytes[i], b = i + 1 < bytes.length ? bytes[i + 1] : 0, c = i + 2 < bytes.length ? bytes[i + 2] : 0;
+  #|     const n = (a << 16) | (b << 8) | c;
+  #|     out += alpha[(n >>> 18) & 63] + alpha[(n >>> 12) & 63] + (i + 1 < bytes.length ? alpha[(n >>> 6) & 63] : "=") + (i + 2 < bytes.length ? alpha[n & 63] : "=");
+  #|   }
+  #|   return out;
+  #| }
+
+///|
+extern "js" fn ffi_b64_decode_try(s : String) -> @ffi.Js =
+  #| (s) => {
+  #|   const clean = s.replace(/\s+/g, "");
+  #|   if (clean.length % 4 !== 0 || /[^A-Za-z0-9+/=]/.test(clean)) return { ok: false, error: "Invalid base64" };
+  #|   const map = new Int16Array(128).fill(-1);
+  #|   const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  #|   for (let i = 0; i < 64; i++) map[alpha.charCodeAt(i)] = i;
+  #|   const pad = clean.endsWith("==") ? 2 : clean.endsWith("=") ? 1 : 0;
+  #|   const out = new Uint8Array(clean.length ? (clean.length / 4) * 3 - pad : 0);
+  #|   let o = 0;
+  #|   for (let i = 0; i < clean.length; i += 4) {
+  #|     const c0 = map[clean.charCodeAt(i)], c1 = map[clean.charCodeAt(i + 1)];
+  #|     const c2 = clean[i + 2] === "=" ? 0 : map[clean.charCodeAt(i + 2)];
+  #|     const c3 = clean[i + 3] === "=" ? 0 : map[clean.charCodeAt(i + 3)];
+  #|     if (c0 < 0 || c1 < 0 || c2 < 0 || c3 < 0) return { ok: false, error: "Invalid base64" };
+  #|     const n = (c0 << 18) | (c1 << 12) | (c2 << 6) | c3;
+  #|     out[o++] = (n >>> 16) & 255;
+  #|     if (o < out.length) out[o++] = (n >>> 8) & 255;
+  #|     if (o < out.length) out[o++] = n & 255;
+  #|   }
+  #|   return { ok: true, value: out };
+  #| }
+
+///|
+extern "js" fn ffi_hex_encode(bytes : Bytes) -> String =
+  #| (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")
+
+///|
+extern "js" fn ffi_hex_decode_try(s : String) -> @ffi.Js =
+  #| (s) => {
+  #|   if (s.length % 2 !== 0 || /[^0-9a-fA-F]/.test(s)) return { ok: false, error: "Invalid hex string" };
+  #|   const out = new Uint8Array(s.length / 2);
+  #|   for (let i = 0; i < out.length; i++) out[i] = parseInt(s.slice(i * 2, i * 2 + 2), 16);
+  #|   return { ok: true, value: out };
+  #| }

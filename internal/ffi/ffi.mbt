@@ -82,15 +82,15 @@ pub extern "js" fn ffi_concurrency(n : Int32) -> Js =
 
 ///|
 #module("effect/Effect")
-pub extern "js" fn ffi_sleep(millis : Int32) -> Js = "sleep"
+pub extern "js" fn ffi_sleep(duration : Js) -> Js = "sleep"
 
 ///|
 #module("effect/Effect")
-pub extern "js" fn ffi_timeout_option(eff : Js, millis : Int32) -> Js = "timeoutOption"
+pub extern "js" fn ffi_timeout_option(eff : Js, duration : Js) -> Js = "timeoutOption"
 
 ///|
 #module("effect/Effect")
-pub extern "js" fn ffi_delay(eff : Js, millis : Int32) -> Js = "delay"
+pub extern "js" fn ffi_delay(eff : Js, duration : Js) -> Js = "delay"
 
 ///|
 #module("effect/Effect")
@@ -404,16 +404,16 @@ pub extern "js" fn ffi_schedule_recurs(times : Int32) -> Js = "recurs"
 
 ///|
 #module("effect/Schedule")
-pub extern "js" fn ffi_schedule_spaced(millis : Int32) -> Js = "spaced"
+pub extern "js" fn ffi_schedule_spaced(duration : Js) -> Js = "spaced"
 
 ///|
 #module("effect/Schedule")
-pub extern "js" fn ffi_schedule_fixed(millis : Int32) -> Js = "fixed"
+pub extern "js" fn ffi_schedule_fixed(duration : Js) -> Js = "fixed"
 
 ///|
 #module("effect/Schedule")
 pub extern "js" fn ffi_schedule_exponential(
-  base_millis : Int32,
+  base_duration : Js,
   factor : Double,
 ) -> Js = "exponential"
 
@@ -644,3 +644,203 @@ pub extern "js" fn ffi_sink_unwrap(eff : Js) -> Js = "unwrap"
 ///|
 #module("effect/Sink")
 pub extern "js" fn ffi_sink_for_each_array(f : (FixedArray[Bytes]) -> Js) -> Js = "forEachArray"
+
+// ---- Duration & Effect DX extensions --------------------------------------------
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_from_millis(ms : Double) -> Js = "millis"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_seconds(n : Double) -> Js = "seconds"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_minutes(n : Double) -> Js = "minutes"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_hours(n : Double) -> Js = "hours"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_days(n : Double) -> Js = "days"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_weeks(n : Double) -> Js = "weeks"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_from_input(input : Js) -> Js = "fromInput"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_from_input_unsafe(input : Js) -> Js = "fromInputUnsafe"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_from_iso(iso : String) -> Js = "fromIso"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_format(d : Js) -> String = "format"
+
+///|
+pub extern "js" fn ffi_duration_format_iso(d : Js, fmt : (Js) -> Js) -> String? =
+  #| (d, fmt) => { const o = fmt(d); return o && o._tag === "Some" ? o.value : undefined }
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_format_iso_raw(d : Js) -> Js = "formatIso"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_to_seconds(d : Js) -> Double = "toSeconds"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_to_minutes(d : Js) -> Double = "toMinutes"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_to_hours(d : Js) -> Double = "toHours"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_to_days(d : Js) -> Double = "toDays"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_equals(a : Js, b : Js) -> Bool = "equals"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_less_than(a : Js, b : Js) -> Bool = "isLessThan"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_is_zero(d : Js) -> Bool = "isZero"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_is_finite(d : Js) -> Bool = "isFinite"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_sum(a : Js, b : Js) -> Js = "sum"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_subtract(a : Js, b : Js) -> Js = "subtract"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_times(d : Js, n : Double) -> Js = "times"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_max(a : Js, b : Js) -> Js = "max"
+
+///|
+#module("effect/Duration")
+pub extern "js" fn ffi_duration_min(a : Js, b : Js) -> Js = "min"
+
+///|
+pub extern "js" fn ffi_pos_infinity() -> Double =
+  #| () => Infinity
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_as(eff : Js, value : Js) -> Js = "as"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_as_void(eff : Js) -> Js = "asVoid"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_ignore(eff : Js) -> Js = "ignore"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_and_then(eff : Js, next : Js) -> Js = "andThen"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_tap_error(eff : Js, f : (Js) -> Js) -> Js = "tapError"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_or_else_succeed(eff : Js, f : () -> Js) -> Js = "orElseSucceed"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_flip(eff : Js) -> Js = "flip"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_forever(eff : Js) -> Js = "forever"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_for_each(
+  items : FixedArray[Js],
+  f : (Js) -> Js,
+  options : Js,
+) -> Js = "forEach"
+
+///|
+pub extern "js" fn ffi_for_each_options(
+  concurrency : Int32,
+  discard : Bool,
+) -> Js =
+  #| (n, discard) => ({ concurrency: n <= 0 ? "unbounded" : n, discard })
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_option(eff : Js) -> Js = "option"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_result(eff : Js) -> Js = "result"
+
+///|
+pub extern "js" fn ffi_result_is_ok(r : Js) -> Bool =
+  #| (r) => r._tag === "Success"
+
+///|
+pub extern "js" fn ffi_result_ok(r : Js) -> Js =
+  #| (r) => r.success
+
+///|
+pub extern "js" fn ffi_result_err(r : Js) -> Js =
+  #| (r) => r.failure
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_race_all(effects : FixedArray[Js]) -> Js = "raceAll"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_timed(eff : Js) -> Js = "timed"
+
+///|
+pub extern "js" fn ffi_tuple_at(tup : Js, idx : Int32) -> Js =
+  #| (tup, idx) => tup[idx]
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_repeat_n(eff : Js, n : Int32) -> Js = "repeatN"
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_timeout_or_else(eff : Js, options : Js) -> Js = "timeoutOrElse"
+
+///|
+pub extern "js" fn ffi_timeout_or_else_opts(
+  duration : Js,
+  on_timeout : () -> Js,
+) -> Js =
+  #| (duration, onTimeout) => ({ duration, onTimeout })

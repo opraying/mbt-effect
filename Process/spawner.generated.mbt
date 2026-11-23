@@ -21,6 +21,13 @@ pub(open) trait HasChildProcessSpawner {
 }
 
 ///|
+pub impl HasChildProcessSpawner for @Effect.Provided[ChildProcessSpawner] with fn child_process_spawner_cap(
+  self,
+) {
+  self
+}
+
+///|
 /// The ChildProcessSpawner of the environment.
 pub fn[E, R : HasChildProcessSpawner] child_process_spawner() -> @Effect.Effect[
   ChildProcessSpawner,

@@ -47,6 +47,18 @@ pub fn[S : ServiceTag, E, R, RIn] Layer::scoped(
 }
 
 ///|
+/// `Layer::scoped` when `build` requires only `Scope` (`Provided[Scope]`),
+/// needing no proof closure.
+pub fn[S : ServiceTag, E, RIn] Layer::scoped_1(
+  build : Effect[S, E, Provided[Scope]],
+) -> Layer[Provided[S], E, RIn] {
+  @ffi.ffi_layer_effect(
+    @ffi.ffi_service_key_cached(S::service_id()),
+    @ffi.js(build),
+  ).cast()
+}
+
+///|
 /// Re-type what a layer provides: `proof` builds the environment `ROut`
 /// from the proofs the layer really provides. Identity at run time.
 pub fn[A, ROut, E, RIn] Layer::prove(

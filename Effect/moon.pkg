@@ -2,6 +2,7 @@
 // runtimes. No dependency on moonbitlang/async (see the Async package).
 
 import {
+  "moonbitlang/core/debug",
   "opraying/effect/internal/ffi",
 }
 

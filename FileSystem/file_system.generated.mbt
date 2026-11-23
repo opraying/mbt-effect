@@ -24,6 +24,13 @@ pub(open) trait HasFileSystem {
 }
 
 ///|
+pub impl HasFileSystem for @Effect.Provided[FileSystem] with fn file_system_cap(
+  self,
+) {
+  self
+}
+
+///|
 /// The FileSystem of the environment.
 pub fn[E, R : HasFileSystem] file_system() -> @Effect.Effect[FileSystem, E, R] {
   @Effect.service(HasFileSystem::file_system_cap)

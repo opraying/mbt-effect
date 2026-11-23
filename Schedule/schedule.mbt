@@ -12,14 +12,8 @@
 pub type Schedule[Out, In, E, R]
 
 ///|
-/// A span of time, as Effect represents it.
-#external
-pub type Duration
-
-///|
-pub fn Duration::to_millis(self : Duration) -> Double {
-  @ffi.ffi_duration_millis(@ffi.js(self))
-}
+/// A span of time, re-exported from `@Effect.Duration`.
+pub type Duration = @Effect.Duration
 
 ///|
 /// At most `times` recurrences, without delay. The output is the count.
@@ -28,24 +22,31 @@ pub fn[In, E, R] Schedule::recurs(times : Int32) -> Schedule[Int32, In, E, R] {
 }
 
 ///|
-/// Recur forever, `millis` apart.
-pub fn[In, E, R] Schedule::spaced(millis : Int32) -> Schedule[Int32, In, E, R] {
-  @ffi.ffi_schedule_spaced(millis).cast()
+/// Recur forever, `duration` apart (`Int` millis, `Duration`, or `"5 seconds"`).
+pub fn[D : @Effect.ToDuration, In, E, R] Schedule::spaced(
+  duration : D,
+) -> Schedule[Int32, In, E, R] {
+  let d = duration.to_duration()
+  @ffi.ffi_schedule_spaced(@ffi.js(d)).cast()
 }
 
 ///|
-/// Recur forever on a fixed interval of `millis`.
-pub fn[In, E, R] Schedule::fixed(millis : Int32) -> Schedule[Int32, In, E, R] {
-  @ffi.ffi_schedule_fixed(millis).cast()
+/// Recur forever on a fixed interval of `duration`.
+pub fn[D : @Effect.ToDuration, In, E, R] Schedule::fixed(
+  duration : D,
+) -> Schedule[Int32, In, E, R] {
+  let d = duration.to_duration()
+  @ffi.ffi_schedule_fixed(@ffi.js(d)).cast()
 }
 
 ///|
-/// Recur forever with delays `base_millis * factor^n`.
-pub fn[In, E, R] Schedule::exponential(
-  base_millis : Int32,
+/// Recur forever with delays `base * factor^n`.
+pub fn[D : @Effect.ToDuration, In, E, R] Schedule::exponential(
+  base : D,
   factor~ : Double = 2.0,
 ) -> Schedule[Duration, In, E, R] {
-  @ffi.ffi_schedule_exponential(base_millis, factor).cast()
+  let d = base.to_duration()
+  @ffi.ffi_schedule_exponential(@ffi.js(d), factor).cast()
 }
 
 ///|

@@ -76,6 +76,29 @@ pub fn[A, E, R, S] Effect::requiring(
 }
 
 ///|
+/// Provide the sole service an effect requires when its environment is
+/// `Provided[S]` directly (no wrapper struct or proof closure needed).
+pub fn[A, E, R0, S : ServiceTag] Effect::provide_one(
+  self : Effect[A, E, Provided[S]],
+  value : S,
+) -> Effect[A, E, R0] {
+  @ffi.ffi_provide_service(
+    @ffi.js(self),
+    @ffi.ffi_service_key_cached(S::service_id()),
+    @ffi.js(value),
+  ).cast()
+}
+
+///|
+/// Pipeline form of `Effect::provide_one`.
+pub fn[A, E, R0, S : ServiceTag] provide_one(
+  effect : Effect[A, E, Provided[S]],
+  value : S,
+) -> Effect[A, E, R0] {
+  effect.provide_one(value)
+}
+
+///|
 /// Provide the only service an effect needs. `proof` builds the inner
 /// environment `R` from the proof of `S`; it is type-checked and never
 /// called.

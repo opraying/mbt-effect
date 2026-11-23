@@ -31,9 +31,16 @@ pub fn[X] Unknown::from(value : X) -> Unknown = "%identity"
 
 ///|
 /// Why a value does not fit a schema.
+#derive(Eq, @debug.Debug)
 pub(all) suberror SchemaError {
   SchemaError(message~ : String)
 }
+
+///|
+pub extend SchemaError with Eq::{equal, not_equal}
+
+///|
+pub extend SchemaError with @debug.Debug::{to_repr}
 
 ///|
 pub impl Show for SchemaError with fn output(self, logger) {

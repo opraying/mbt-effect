@@ -2,12 +2,9 @@
 // (primitives come from SchemaRepresentation.fromRepresentation, the rest from function exports).
 
 import {
+  "moonbitlang/core/debug",
   "opraying/effect/internal/ffi",
   "opraying/effect/Effect",
 }
 
 supported_targets = "js"
-
-import {
-  "moonbitlang/core/debug",
-} for "test"

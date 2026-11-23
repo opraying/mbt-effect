@@ -124,9 +124,10 @@ function schemaOf(type, where) {
   if (t.endsWith("?")) return "@Schema.nullable(" + schemaOf(t.slice(0, -1), where) + ")"
   if (t.startsWith("(") && t.endsWith(")")) {
     const items = splitTop(t.slice(1, -1))
-    if (items.length === 2) return "@Schema.tuple2(" + items.map((x) => schemaOf(x, where)).join(", ") + ")"
-    if (items.length === 3) return "@Schema.tuple3(" + items.map((x) => schemaOf(x, where)).join(", ") + ")"
-    fail(where + ": tuple schema supports 2 or 3 elements, got " + items.length)
+    if (items.length >= 2 && items.length <= 4) {
+      return "@Schema.tuple" + items.length + "(" + items.map((x) => schemaOf(x, where)).join(", ") + ")"
+    }
+    fail(where + ": tuple schema supports 2 to 4 elements, got " + items.length)
   }
   const generic = /^(\w+)\[(.+)\]$/.exec(t)
   if (generic?.[1] === "FixedArray") return "@Schema.array(" + schemaOf(generic[2], where) + ")"
@@ -138,9 +139,12 @@ function schemaOf(type, where) {
   }
   switch (t) {
     case "Int": case "Int32": return "@Schema.int()"
+    case "Int64": return "@Schema.int64()"
     case "Double": return "@Schema.number()"
     case "String": return "@Schema.string()"
     case "Bool": return "@Schema.bool()"
+    case "Bytes": return "@Schema.bytes_base64()"
+    case "Json": return "@Schema.json()"
     case "@Schema.Unknown": return "@Schema.unknown()"
   }
   if (derived.has(t)) return snake(t) + "_schema()"

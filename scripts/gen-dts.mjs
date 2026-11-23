@@ -289,8 +289,11 @@ function ts(t) {
           return use("Schema", "effect/Schema") + ".Codec<" + ts(args[0]) + ", " + ts(args[1]) + ", " + env(args[2]) + ", " + env(args[3]) + ">"
         case "@Effect.ManagedRuntime":
           return use("ManagedRuntime", "effect/ManagedRuntime") + ".ManagedRuntime<" + env(args[0]) + ", " + error(args[1]) + ">"
+        case "@Effect.Duration":
         case "@Schedule.Duration":
           return use("Duration", "effect/Duration") + ".Duration"
+        case "Json":
+          return "unknown"
         case "@Interop.Tagged":
         case "@Interop.TaggedPlain":
           return error(t)

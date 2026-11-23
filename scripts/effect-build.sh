@@ -40,6 +40,7 @@ Commands:
                            as .js + .d.ts used by a TypeScript consumer (run, then type-checked with tsc).
   hermes                   examples/app and examples/workbench -> IIFE (rolldown) -> bare-context run ->
                            Hermes bytecode (hermesc from $HERMESC, $HERMES_KIT_DIR/bin, or PATH).
+  parity [args...]         Compare upstream TypeScript effect/* exports against MoonBit packages.
   publish-check            Verify .moonignore archive contents and 0-warning check.
   pack [--check]           Stage consumer SDK tarball under _release/.
 EOF
@@ -118,6 +119,10 @@ case "${cmd}" in
   dts)
     moon info --target js >/dev/null
     node scripts/gen-dts.mjs "$@"
+    ;;
+  parity)
+    need_npm
+    node scripts/check-parity.mjs "$@"
     ;;
   example)
     need_npm
