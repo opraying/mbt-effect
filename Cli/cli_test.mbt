@@ -87,4 +87,27 @@ async test "Cli Flag::choice, Argument::choice, Flag::with_schema, and Command::
     _ => true
   }
   assert_true(rejected)
+
+  // Verify Command::run_argv reads user args directly from @Providers.Stdio::args
+  // without double-slicing (NodeStdio/BunStdio/Stdio::test_layer already strip argv[0..2]).
+  let argv_seen : Array[String] = []
+  let argv_cmd : @Cli.Command[
+    @Effect.NoError,
+    @Effect.Provided[@Providers.Stdio],
+  ] = @Cli.Command::make1(
+    "greet",
+    @Cli.Flag::string("name").with_default("world").param(),
+    fn(name) { @Effect.sync(fn() { argv_seen.push(name) }) },
+  )
+  let root_argv : @Cli.Command[
+    @Effect.NoError,
+    @Effect.Provided[@Providers.Stdio],
+  ] = @Cli.Command::make0("app", fn() { @Effect.succeed(()) }).with_subcommands(
+    [argv_cmd],
+  )
+  root_argv
+  .run_argv(version="0.1.0")
+  .provide_layer(@Providers.Stdio::test_layer(args=["greet", "--name", "holt"]))
+  |> @Async.wait
+  assert_eq(argv_seen, ["holt"])
 }

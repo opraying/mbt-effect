@@ -502,8 +502,9 @@ pub fn[E, R] Command::run_with_args(
 }
 
 ///|
-/// Parse CLI arguments directly from `@Providers.Stdio::args` (stripping `node`/`script`
-/// prefix automatically via Effect's `Stdio` service) and execute `self`.
+/// Parse CLI arguments directly from `@Providers.Stdio::args` (already stripped of
+/// runtime executable & script path by `NodeStdio`/`BunStdio`/`Stdio::test_layer`)
+/// and execute `self`.
 ///
 /// - **Extension**: MoonBit idiomatic argv runner in `opraying/effect/Cli`.
 pub fn[E, R : @Providers.HasStdio] Command::run_argv(
@@ -511,13 +512,6 @@ pub fn[E, R : @Providers.HasStdio] Command::run_argv(
   version~ : String,
 ) -> @Effect.Effect[Unit, Error, R] {
   @Providers.stdio().flat_map(fn(io) {
-    io.args().flat_map(fn(raw) {
-      let user_args : Array[String] = []
-      let start = if raw.length() >= 2 { 2 } else { 0 }
-      for i = start; i < raw.length(); i = i + 1 {
-        user_args.push(raw[i])
-      }
-      self.run_with_args(version~, user_args)
-    })
+    io.args().flat_map(fn(args) { self.run_with_args(version~, args) })
   })
 }
