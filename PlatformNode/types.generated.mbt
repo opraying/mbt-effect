@@ -21,14 +21,121 @@ pub type Connector
 pub type Cookie
 
 ///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type DatagramSocket
+/// Read the `name` field of `Cookie`.
+///
+/// - **Extension**: Generated data-record field getter for `@effect/platform-node/Undici.getSetCookies` (`name: string`).
+pub fn Cookie::name(self : Cookie) -> String {
+  ffi_get_cookie_name(self)
+}
+
+///|
+/// Read the `value` field of `Cookie`.
+///
+/// - **Extension**: Generated data-record field getter for `@effect/platform-node/Undici.getSetCookies` (`value: string`).
+pub fn Cookie::value(self : Cookie) -> String {
+  ffi_get_cookie_value(self)
+}
+
+///|
+/// Read the `maxAge` field of `Cookie`.
+///
+/// - **Extension**: Generated data-record field getter for `@effect/platform-node/Undici.getSetCookies` (`maxAge?: number | undefined`).
+pub fn Cookie::max_age(self : Cookie) -> Double? {
+  let _jo0 = ffi_get_cookie_max_age(self)
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(_jo0.cast())
+  }
+}
+
+///|
+/// Read the `domain` field of `Cookie`.
+///
+/// - **Extension**: Generated data-record field getter for `@effect/platform-node/Undici.getSetCookies` (`domain?: string | undefined`).
+pub fn Cookie::domain(self : Cookie) -> String? {
+  let _jo0 = ffi_get_cookie_domain(self)
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(_jo0.cast())
+  }
+}
+
+///|
+/// Read the `path` field of `Cookie`.
+///
+/// - **Extension**: Generated data-record field getter for `@effect/platform-node/Undici.getSetCookies` (`path?: string | undefined`).
+pub fn Cookie::path(self : Cookie) -> String? {
+  let _jo0 = ffi_get_cookie_path(self)
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(_jo0.cast())
+  }
+}
+
+///|
+/// Read the `secure` field of `Cookie`.
+///
+/// - **Extension**: Generated data-record field getter for `@effect/platform-node/Undici.getSetCookies` (`secure?: boolean | undefined`).
+pub fn Cookie::secure(self : Cookie) -> Bool? {
+  let _jb0 = ffi_get_cookie_secure(self)
+  if @ffi.ffi_is_nullish(_jb0) {
+    None
+  } else {
+    Some(@ffi.ffi_to_bool(_jb0))
+  }
+}
+
+///|
+/// Read the `httpOnly` field of `Cookie`.
+///
+/// - **Extension**: Generated data-record field getter for `@effect/platform-node/Undici.getSetCookies` (`httpOnly?: boolean | undefined`).
+pub fn Cookie::http_only(self : Cookie) -> Bool? {
+  let _jb0 = ffi_get_cookie_http_only(self)
+  if @ffi.ffi_is_nullish(_jb0) {
+    None
+  } else {
+    Some(@ffi.ffi_to_bool(_jb0))
+  }
+}
+
+///|
+/// Read the `sameSite` field of `Cookie`.
+///
+/// - **Extension**: Generated data-record field getter for `@effect/platform-node/Undici.getSetCookies` (`sameSite?: "Lax" | "None" | "Strict" | undefined`).
+pub fn Cookie::same_site(self : Cookie) -> String? {
+  let _jo0 = ffi_get_cookie_same_site(self)
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(_jo0.cast())
+  }
+}
+
+///|
+/// Read the `unparsed` field of `Cookie`.
+///
+/// - **Extension**: Generated data-record field getter for `@effect/platform-node/Undici.getSetCookies` (`unparsed?: string[] | undefined`).
+pub fn Cookie::unparsed(self : Cookie) -> Array[String]? {
+  let _jo0 = ffi_get_cookie_unparsed(self)
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(
+      {
+        let _ja1 : FixedArray[String] = _jo0.cast()
+        Array::from_fixed_array(_ja1)
+      },
+    )
+  }
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type DatagramSocketError
+pub type DatagramSocket
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -49,19 +156,6 @@ pub type File
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
 pub type FlattenedPipeline
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type FromSocketOptions
-
-///|
-/// Construct a `FromSocketOptions` handle from a MoonBit `Json` object/value.
-///
-/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
-pub fn FromSocketOptions::from_json(json : Json) -> FromSocketOptions {
-  @ffi.ffi_json_to_js(json).cast()
-}
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.

@@ -115,3 +115,9 @@ extern "js" fn ffi_amazon_bedrock_language_model_with_config_override(
   self_ : @ffi.Js,
   overrides : @ffi.Js,
 ) -> @ffi.Js = "withConfigOverride"
+
+///|
+extern "js" fn ffi_get_amazon_bedrock_client_converse_result_stop_reason(
+  self_ : AmazonBedrockClientConverseResult,
+) -> String =
+  #| (self_) => self_.stopReason

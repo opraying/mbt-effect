@@ -112,7 +112,7 @@ extern "js" fn ffi_ndjson_encode_string() -> Channel = "encodeString"
 
 ///|
 #module("effect/encoding/Ndjson")
-extern "js" fn ffi_ndjson_encode_channel() -> Channel = "encode"
+extern "js" fn ffi_ndjson_encode_bytes() -> Channel = "encode"
 
 ///|
 #module("effect/encoding/Ndjson")
@@ -146,7 +146,7 @@ extern "js" fn ffi_opts_ndjson_options_2(
 
 ///|
 #module("effect/encoding/Ndjson")
-extern "js" fn ffi_ndjson_decode_channel(options : @ffi.Js) -> Channel = "decode"
+extern "js" fn ffi_ndjson_decode_bytes(options : @ffi.Js) -> Channel = "decode"
 
 ///|
 #module("effect/encoding/Ndjson")
@@ -589,3 +589,7 @@ extern "js" fn ffi_zip_decode() -> Channel = "decode"
 ///|
 #module("effect/encoding/Zip")
 extern "js" fn ffi_zip_encode() -> Channel = "encode"
+
+///|
+extern "js" fn ffi_get_content_entry_content(self_ : ContentEntry) -> Bytes =
+  #| (self_) => self_.content

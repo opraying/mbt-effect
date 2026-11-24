@@ -382,10 +382,10 @@ pub fn[A, E, R] Effect::race(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#race
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L9819
 pub fn[A, E, R] race(
-  self_ : Effect[A, E, R],
+  effect : Effect[A, E, R],
   that : Effect[A, E, R],
 ) -> Effect[A, E, R] {
-  self_.race(that)
+  effect.race(that)
 }
 
 ///|

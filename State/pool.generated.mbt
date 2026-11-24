@@ -21,39 +21,6 @@ pub fn[A] pool_is_pool(u : A) -> Bool {
 }
 
 ///|
-/// Creates a scoped pool with minimum and maximum sizes and a time-to-live
-/// policy for shrinking unused excess items.
-///
-/// **When to use**
-///
-/// Use to create an elastic scoped pool that can grow up to a maximum size and
-/// later reclaim unused excess items.
-///
-/// **Details**
-///
-/// The returned pool requires `Scope`; when that scope is closed, allocated
-/// items are released in an unspecified order. `concurrency` controls how many
-///
-/// - **Upstream**: `effect/Pool.makeWithTTL`
-/// - **TS Signature**: `makeWithTTL<A, E, R>(options?: { readonly acquire: Effect<A, E, R>; readonly min: number; readonly max: number; readonly concurrency?: number | undefined; readonly targetUtilization?: number | undefined; readonly timeToLive: Input; readonly timeToLiveStrategy?: "creatio…): Effect<Pool<A, E>, never, R | Scope>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Pool#makeWithTTL
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pool.ts#L335
-pub fn[E, R : @Effect.HasScope] pool_make_with_ttl(
-  options? : PoolOptionsHandle,
-) -> @Effect.Effect[Pool[PoolMakeWithTTLResult, E], E, R] {
-  let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
-  ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    ffi_pool_make_with_ttl(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
-}
-
-///|
 /// Creates a scoped pool using a custom resizing and reclamation strategy.
 ///
 /// **When to use**

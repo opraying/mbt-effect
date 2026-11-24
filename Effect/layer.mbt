@@ -60,10 +60,10 @@ pub fn[S : ServiceTag, E, R, RIn] Layer::scoped(
 
 ///|
 /// `Layer::scoped` when `build` requires only `Scope` (`Provided[Scope]`),
-/// needing no proof closure.
+/// needing no proof closure (symmetric with `Effect::provide_one`).
 ///
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
-pub fn[S : ServiceTag, E, RIn] Layer::scoped_1(
+pub fn[S : ServiceTag, E, RIn] Layer::scoped_one(
   build : Effect[S, E, Provided[Scope]],
 ) -> Layer[Provided[S], E, RIn] {
   @ffi.ffi_layer_effect(
@@ -338,13 +338,14 @@ pub fn[S : ServiceTag, E : Error, R, RIn] Layer::scoped_gen(
 }
 
 ///|
-/// Build scoped service `S` using `@Effect.gen` when only `Provided[Scope]` is required.
+/// Build scoped service `S` using `@Effect.gen` when only `Provided[Scope]` is
+/// required (symmetric with `Effect::provide_one`).
 ///
 /// - **Extension**: MoonBit direct-style capability / binding helper (`do` / `gen` / `bind`).
-pub fn[S : ServiceTag, E : Error, RIn] Layer::scoped_gen_1(
+pub fn[S : ServiceTag, E : Error, RIn] Layer::scoped_gen_one(
   body : async (Gen[E, Provided[Scope]]) -> S raise E,
 ) -> Layer[Provided[S], E, RIn] {
-  Layer::scoped_1(gen(body))
+  Layer::scoped_one(gen(body))
 }
 
 ///|

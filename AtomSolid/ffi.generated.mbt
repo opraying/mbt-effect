@@ -96,11 +96,13 @@ extern "js" fn ffi_hooks_use_atom_ref_prop_value_run(
 
 ///|
 extern "js" fn ffi_opts_registry_context_options(
+  schedule_task : @ffi.Js,
   timeout_resolution : @ffi.Js,
   default_idle_ttl : @ffi.Js,
 ) -> @ffi.Js =
-  #| (timeoutResolution, defaultIdleTTL) => {
+  #| (scheduleTask, timeoutResolution, defaultIdleTTL) => {
   #|   const _o = {};
+  #|   if (scheduleTask !== undefined) _o["scheduleTask"] = scheduleTask;
   #|   if (timeoutResolution !== undefined) _o["timeoutResolution"] = timeoutResolution;
   #|   if (defaultIdleTTL !== undefined) _o["defaultIdleTTL"] = defaultIdleTTL;
   #|   return Object.keys(_o).length ? _o : undefined;

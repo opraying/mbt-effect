@@ -26,6 +26,7 @@ pub fn[E, R] datagram_socket_make(
   ipv6_only? : Bool,
   broadcast? : Bool,
   ttl? : Int32,
+  on_error? : (@Socket.DatagramSocketError) -> Unit,
 ) -> @Effect.Effect[DatagramSocket, E, R] {
   @Effect.unsafe_from_js(
     ffi_datagram_socket_make(
@@ -54,6 +55,14 @@ pub fn[E, R] datagram_socket_make(
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
         },
+        match on_error {
+          Some(_cb) =>
+            @ffi.js(fn(_fx : @ffi.Js) -> @ffi.Js {
+              _cb(_fx.cast())
+              @ffi.ffi_undefined()
+            })
+          None => @ffi.ffi_undefined()
+        },
       ),
     ),
   )
@@ -79,15 +88,21 @@ pub fn[E, R] datagram_socket_make(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunDatagramSocket.ts#L229
 pub fn[E, R] datagram_socket_from_udp_socket(
   acquire : PlatformBunEffect,
-  options? : AdoptOptions,
+  on_error? : (@Socket.DatagramSocketError) -> Unit,
 ) -> @Effect.Effect[DatagramSocket, E, R] {
   @Effect.unsafe_from_js(
     ffi_datagram_socket_from_udp_socket(
       acquire,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_bun_datagram_socket_options_2(
+        match on_error {
+          Some(_cb) =>
+            @ffi.js(fn(_fx : @ffi.Js) -> @ffi.Js {
+              _cb(_fx.cast())
+              @ffi.ffi_undefined()
+            })
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -107,6 +122,7 @@ pub fn[E, RIn] datagram_socket_layer(
   ipv6_only? : Bool,
   broadcast? : Bool,
   ttl? : Int32,
+  on_error? : (@Socket.DatagramSocketError) -> Unit,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_datagram_socket_layer(
@@ -133,6 +149,14 @@ pub fn[E, RIn] datagram_socket_layer(
         },
         match ttl {
           Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match on_error {
+          Some(_cb) =>
+            @ffi.js(fn(_fx : @ffi.Js) -> @ffi.Js {
+              _cb(_fx.cast())
+              @ffi.ffi_undefined()
+            })
           None => @ffi.ffi_undefined()
         },
       ),

@@ -1118,3 +1118,131 @@ extern "js" fn ffi_sql_runner_storage_layer() -> @ffi.Js =
 ///|
 extern "js" fn ffi_test_runner_layer() -> @ffi.Js =
   #| () => import("effect/cluster/TestRunner").then((m) => m.layer)
+
+///|
+extern "js" fn ffi_get_entity_address_shard_id(
+  self_ : EntityAddress,
+) -> ShardId =
+  #| (self_) => self_.shardId
+
+///|
+extern "js" fn ffi_get_entity_address_entity_type(
+  self_ : EntityAddress,
+) -> String =
+  #| (self_) => self_.entityType
+
+///|
+extern "js" fn ffi_get_entity_address_entity_id(
+  self_ : EntityAddress,
+) -> String =
+  #| (self_) => self_.entityId
+
+///|
+extern "js" fn ffi_get_entity_registered_tag(
+  self_ : EntityRegistered,
+) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_entity_registered_entity(
+  self_ : EntityRegistered,
+) -> Entity =
+  #| (self_) => self_.entity
+
+///|
+extern "js" fn ffi_get_partial_request_tag(self_ : PartialRequest) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_partial_request_request_id(
+  self_ : PartialRequest,
+) -> Int64 =
+  #| (self_) => self_.requestId
+
+///|
+extern "js" fn ffi_get_partial_request_address(
+  self_ : PartialRequest,
+) -> EntityAddress =
+  #| (self_) => self_.address
+
+///|
+extern "js" fn ffi_get_partial_request_headers(
+  self_ : PartialRequest,
+) -> @ffi.Js =
+  #| (self_) => self_.headers
+
+///|
+extern "js" fn ffi_get_partial_request_trace_id(
+  self_ : PartialRequest,
+) -> @ffi.Js =
+  #| (self_) => self_.traceId
+
+///|
+extern "js" fn ffi_get_partial_request_span_id(
+  self_ : PartialRequest,
+) -> @ffi.Js =
+  #| (self_) => self_.spanId
+
+///|
+extern "js" fn ffi_get_partial_request_sampled(
+  self_ : PartialRequest,
+) -> @ffi.Js =
+  #| (self_) => self_.sampled
+
+///|
+extern "js" fn ffi_get_parts_timestamp(self_ : Parts) -> Double =
+  #| (self_) => self_.timestamp
+
+///|
+extern "js" fn ffi_get_parts_machine_id(self_ : Parts) -> @ffi.Js =
+  #| (self_) => self_.machineId
+
+///|
+extern "js" fn ffi_get_parts_sequence(self_ : Parts) -> @ffi.Js =
+  #| (self_) => self_.sequence
+
+///|
+extern "js" fn ffi_get_runner_address(self_ : Runner) -> RunnerAddress =
+  #| (self_) => self_.address
+
+///|
+extern "js" fn ffi_get_runner_groups(self_ : Runner) -> @ffi.Js =
+  #| (self_) => self_.groups
+
+///|
+extern "js" fn ffi_get_runner_weight(self_ : Runner) -> Double =
+  #| (self_) => self_.weight
+
+///|
+extern "js" fn ffi_get_runner_address_host(self_ : RunnerAddress) -> String =
+  #| (self_) => self_.host
+
+///|
+extern "js" fn ffi_get_runner_address_port(self_ : RunnerAddress) -> @ffi.Js =
+  #| (self_) => self_.port
+
+///|
+extern "js" fn ffi_get_shard_id_group(self_ : ShardId) -> String =
+  #| (self_) => self_.group
+
+///|
+extern "js" fn ffi_get_shard_id_id(self_ : ShardId) -> @ffi.Js =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_shard_id_from_string_encoded_out_group(
+  self_ : ShardIdFromStringEncodedOut,
+) -> String =
+  #| (self_) => self_.group
+
+///|
+extern "js" fn ffi_get_shard_id_from_string_encoded_out_id(
+  self_ : ShardIdFromStringEncodedOut,
+) -> Double =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_singleton_registered_tag(
+  self_ : SingletonRegistered,
+) -> String =
+  #| (self_) => self_._tag

@@ -329,3 +329,16 @@ pub fn[A, E, R] Effect::interruptible(
 ) -> Effect[A, E, R] {
   ffi_comb_interruptible(@ffi.js(self)).cast()
 }
+
+///|
+/// Pipeline form of `Effect::timeout_or_fail`: fails with a `TimeoutError`
+/// (`UpstreamError`) if `effect` does not finish within `duration`
+/// (`eff |> @Effect.timeout_or_fail(50)`).
+///
+/// - **Extension**: Pipeline companion to `Effect::timeout_or_fail` in `opraying/effect/Effect`.
+pub fn[A, E : Error, R, D : ToDuration] timeout_or_fail(
+  effect : Effect[A, E, R],
+  duration : D,
+) -> Effect[A, Error, R] {
+  effect.timeout_or_fail(duration)
+}

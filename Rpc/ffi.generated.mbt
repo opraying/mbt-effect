@@ -371,3 +371,15 @@ fn _gen_try_decode_union_944b65ff(_raw : @Effect.RawError) -> Error? {
     _ => None
   }
 }
+
+///|
+extern "js" fn ffi_get_open_rpc_spec_openrpc(self_ : OpenRPCSpec) -> String =
+  #| (self_) => self_.openrpc
+
+///|
+extern "js" fn ffi_get_wrapper_fork(self_ : Wrapper) -> @ffi.Js =
+  #| (self_) => self_.fork
+
+///|
+extern "js" fn ffi_get_wrapper_uninterruptible(self_ : Wrapper) -> @ffi.Js =
+  #| (self_) => self_.uninterruptible

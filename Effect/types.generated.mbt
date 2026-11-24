@@ -91,6 +91,17 @@ pub type Die
 pub type Done
 
 ///|
+/// Read the `_tag` field of `Done`.
+///
+/// - **Upstream**: `effect/Cause.Done._tag`
+/// - **TS Signature**: `_tag: "Done"`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#Done
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L1369
+pub fn Done::tag(self : Done) -> String {
+  ffi_get_done_tag(self)
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
 pub type DurationMatchOut
@@ -104,6 +115,54 @@ pub type DurationMatchPairOut
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
 pub type DurationPartsOut
+
+///|
+/// Read the `days` field of `DurationPartsOut`.
+///
+/// - **Extension**: Generated data-record field getter for `effect/Duration.parts` (`days: number`).
+pub fn DurationPartsOut::days(self : DurationPartsOut) -> Int32 {
+  @ffi.ffi_to_int32(ffi_get_duration_parts_out_days(self))
+}
+
+///|
+/// Read the `hours` field of `DurationPartsOut`.
+///
+/// - **Extension**: Generated data-record field getter for `effect/Duration.parts` (`hours: number`).
+pub fn DurationPartsOut::hours(self : DurationPartsOut) -> Int32 {
+  @ffi.ffi_to_int32(ffi_get_duration_parts_out_hours(self))
+}
+
+///|
+/// Read the `minutes` field of `DurationPartsOut`.
+///
+/// - **Extension**: Generated data-record field getter for `effect/Duration.parts` (`minutes: number`).
+pub fn DurationPartsOut::minutes(self : DurationPartsOut) -> Int32 {
+  @ffi.ffi_to_int32(ffi_get_duration_parts_out_minutes(self))
+}
+
+///|
+/// Read the `seconds` field of `DurationPartsOut`.
+///
+/// - **Extension**: Generated data-record field getter for `effect/Duration.parts` (`seconds: number`).
+pub fn DurationPartsOut::seconds(self : DurationPartsOut) -> Int32 {
+  @ffi.ffi_to_int32(ffi_get_duration_parts_out_seconds(self))
+}
+
+///|
+/// Read the `millis` field of `DurationPartsOut`.
+///
+/// - **Extension**: Generated data-record field getter for `effect/Duration.parts` (`millis: number`).
+pub fn DurationPartsOut::millis(self : DurationPartsOut) -> Int32 {
+  @ffi.ffi_to_int32(ffi_get_duration_parts_out_millis(self))
+}
+
+///|
+/// Read the `nanos` field of `DurationPartsOut`.
+///
+/// - **Extension**: Generated data-record field getter for `effect/Duration.parts` (`nanos: number`).
+pub fn DurationPartsOut::nanos(self : DurationPartsOut) -> Int32 {
+  @ffi.ffi_to_int32(ffi_get_duration_parts_out_nanos(self))
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
@@ -446,14 +505,6 @@ pub type LayerMap
 pub type LayerMapOptions
 
 ///|
-/// Construct a `LayerMapOptions` handle from a MoonBit `Json` object/value.
-///
-/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
-pub fn LayerMapOptions::from_json(json : Json) -> LayerMapOptions {
-  @ffi.ffi_json_to_js(json).cast()
-}
-
-///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
 pub type LayerMapServiceOut
@@ -522,11 +573,6 @@ pub type RcMapGetOptionResultValue
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
 pub type RcMapGetResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type RcMapOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.

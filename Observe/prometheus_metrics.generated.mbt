@@ -15,12 +15,18 @@
 pub fn prometheus_metrics_format_unsafe(
   context : @Effect.Context,
   prefix? : String,
+  metric_name_mapper? : (String) -> String,
 ) -> String {
   ffi_prometheus_metrics_format_unsafe(
     @ffi.js(context),
     ffi_opts_prometheus_metrics_options(
       match prefix {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match metric_name_mapper {
+        Some(_cb) =>
+          @ffi.js(fn(_fx : @ffi.Js) -> @ffi.Js { @ffi.js(_cb(_fx.cast())) })
         None => @ffi.ffi_undefined()
       },
     ),
@@ -43,12 +49,18 @@ pub fn prometheus_metrics_format_unsafe(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/PrometheusMetrics.ts#L191
 pub fn[E, RIn] prometheus_metrics_layer_http(
   prefix? : String,
+  metric_name_mapper? : (String) -> String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_prometheus_metrics_layer_http(
       ffi_opts_prometheus_metrics_options(
         match prefix {
           Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match metric_name_mapper {
+          Some(_cb) =>
+            @ffi.js(fn(_fx : @ffi.Js) -> @ffi.Js { @ffi.js(_cb(_fx.cast())) })
           None => @ffi.ffi_undefined()
         },
       ),

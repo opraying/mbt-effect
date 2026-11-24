@@ -1,0 +1,10 @@
+combinators showcase: start
+1. services+env: prefix=usr u1=Ada miss=missing#99 files=[readme.txt] audit=[loaded:Ada,miss:missing#99]
+2. effect: partition=([10,30],[Invalid(0),Invalid(2),Invalid(4)]) validate=[Invalid(2),Invalid(4)] reduce=63 find=3 filter_map=[v2,v4] first_ok=primary-ok race=fast mask=42
+3. batching: results=[usr-1,usr-2,usr-3,usr-1] batches=[2,1]
+4. stream: paginate=[p1,p2,p3] unfold=[10,20,30] callback=[10,20,30] cb_err=StreamAbort(halt) switch=[300] iter=[1,2,3,4] flat_buf=[1,2,3,4]
+5. schedule: retry_or_else=fallback(Transient(try#3),retries=2) tap=[1:v1->0,2:v2->1] min_runs=4 max_runs=2 both=[0:s0,1:s1] either_final=(None,r3)
+6. http+cli: status=201 body=created:ai-docs attempts=3 tapped=3 cli=[greet:Adax2,status:ok]
+7. data+fs+refs: dt_parts=2025-01-15T12:30:00.000+00:00[UTC] dt_i64=2025-01-15T12:30:00.000+00:00[UTC] utc=2025-1-15(wd=3) dur=2m5s450ms bytes=2 KiB/4096 log=Warn(ov=Warn) trace=Debug ai_buf=4
+8. state+file: cache=cached:k1#1/cached:k1#1(loads=1) pool=conn#1(idle=0,used=1,pending=0,min=1,max=3) file=note.txt(9B:effect-v4) entries=[note.txt:File:true]
+combinators showcase: ok

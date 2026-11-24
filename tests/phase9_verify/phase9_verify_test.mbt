@@ -415,7 +415,7 @@ test "Phase 9 B5+B9+Q3: Cookies::make_cookie with Utc expires, SameSite::Strict,
   assert_true(header.contains("SameSite=Strict"))
 
   // B5 output direction: DateTime::to_date_utc converts JS Date back to @Data.Utc
-  let dt : @Data.DateTime = @ffi.js(utc).cast()
+  let dt = utc.to_date_time()
   let back_utc = dt.to_date_utc()
   assert_eq(back_utc.to_epoch_millis(), 1735689600000.0)
 }
@@ -1548,4 +1548,220 @@ test "Phase 10C (Opus F1): nested typed error channels decode WatchBackend::regi
         "expected decoded SocketError(OpenTimeout) from Socket::reader_string",
       )
   }
+}
+
+///|
+extern "js" fn make_web_headers_set_cookie(val : String) -> @Http.Headers =
+  #| (val) => new Headers([["set-cookie", val]])
+
+///|
+async test "Phase 11: returnFields getters, Bucket C callback optionFields, KVS bytes, and ChildProcessSpawner::exit_code" {
+  // 1) Auto-generated `returnFields` getters across 6 packages (including optional Some/None):
+  // 1a) Effect.DurationPartsOut (Int32 getters)
+  let dur_parts = @Effect.millis(125450).parts()
+  assert_eq(dur_parts.days(), 0)
+  assert_eq(dur_parts.hours(), 0)
+  assert_eq(dur_parts.minutes(), 2)
+  assert_eq(dur_parts.seconds(), 5)
+  assert_eq(dur_parts.millis(), 450)
+  assert_eq(dur_parts.nanos(), 0)
+
+  // 1b) Data.PartsWithWeekday via pure-MoonBit `Utc::to_date_time().to_parts_utc()` (Int32 getters)
+  let utc = @Data.Utc::from_epoch_millis(1736944245123.0) // 2025-01-15T12:30:45.123Z (Wednesday = 3)
+  let dt_parts = utc.to_date_time().to_parts_utc()
+  assert_eq(dt_parts.year(), 2025)
+  assert_eq(dt_parts.month(), 1)
+  assert_eq(dt_parts.day(), 15)
+  assert_eq(dt_parts.hour(), 12)
+  assert_eq(dt_parts.minute(), 30)
+  assert_eq(dt_parts.second(), 45)
+  assert_eq(dt_parts.millisecond(), 123)
+  assert_eq(dt_parts.week_day(), 3)
+
+  // 1c) Observe.ExternalSpan
+  let ext_span = @Observe.tracer_external_span(
+    span_id="abcd1234",
+    trace_id="0123456789abcdef",
+    sampled=true,
+  )
+  assert_eq(ext_span.tag(), "ExternalSpan")
+  assert_eq(ext_span.span_id(), "abcd1234")
+  assert_eq(ext_span.trace_id(), "0123456789abcdef")
+  assert_true(ext_span.sampled())
+
+  // 1d) Cluster.RunnerAddress & Cluster.ShardId (Int32 port/id getters)
+  let addr = @Cluster.runner_address_make("10.0.0.1", 9000)
+  assert_eq(addr.host(), "10.0.0.1")
+  assert_eq(addr.port(), 9000)
+  let shard = @Cluster.shard_id_make("orders", 7)
+  assert_eq(shard.group(), "orders")
+  assert_eq(shard.id(), 7)
+
+  // 1e) Optional getters returning BOTH Some and None (`PlatformNode.Cookie`)
+  let cookies = @PlatformNode.undici_get_set_cookies(
+    make_web_headers_set_cookie("sid=tok; Path=/api; Secure"),
+  )
+  assert_eq(cookies.length(), 1)
+  let c = cookies[0]
+  assert_eq(c.name(), "sid")
+  assert_eq(c.value(), "tok")
+  assert_eq(c.path(), Some("/api"))
+  assert_eq(c.secure(), Some(true))
+  assert_eq(c.domain(), None)
+  assert_eq(c.http_only(), None)
+  assert_eq(c.max_age(), None)
+
+  // 1f) State.Stats via live Pool::make_with_ttl + pool.stats() (Int32 getters)
+  let mut next_conn = 0
+  let pool_prog : @Effect.Effect[
+    (String, Int32, Int32, Int32, Int32, Int32),
+    @Effect.NoError,
+    @Effect.ScopeOnly,
+  ] = @Effect.gen(g => {
+    let pool = @State.Pool::make_with_ttl(
+      acquire=@Effect.sync(fn() {
+        next_conn += 1
+        "conn#\{next_conn}"
+      }),
+      min=1,
+      max=3,
+      time_to_live=@Effect.seconds(30),
+    ).bind(g)
+    let item = pool.get().bind(g)
+    let stats = pool.stats().bind(g)
+    (
+      item,
+      stats.idle(),
+      stats.used(),
+      stats.pending(),
+      stats.min(),
+      stats.max(),
+    )
+  })
+  assert_eq(@Effect.scoped(pool_prog) |> @Async.wait, ("conn#1", 0, 1, 0, 1, 3))
+
+  // 2) Auto-generated Bucket C callback optionFields invoked by upstream JS:
+  // 2a) Observe.prometheus_metrics_format_unsafe(metric_name_mapper=...)
+  let mapped_names : Array[String] = []
+  let counter = @Observe.Counter::make("p11_hits")
+  let prom_prog : @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] = @Effect.gen(g => {
+      counter.increment().bind(g)
+      let ctx = @Effect.context().bind(g)
+      @Observe.prometheus_metrics_format_unsafe(ctx, metric_name_mapper=fn(
+        name,
+      ) {
+        mapped_names.push(name)
+        "mapped_" + name
+      })
+    },
+  )
+  let prom_text = prom_prog.run_sync()
+  assert_true(mapped_names.contains("p11_hits"))
+  assert_true(prom_text.contains("mapped_p11_hits"))
+
+  // 2b) Effect.layer_span(..., on_end=...)
+  let ended_spans : Array[String] = []
+  let span_layer : @Effect.Layer[@Effect.NoEnv, @Effect.NoError, @Effect.NoEnv] = @Effect.layer_span(
+    "p11-cb-span",
+    on_end=fn(span, _exit) {
+      @Effect.sync(fn() { ended_spans.push(span.name()) })
+    },
+  )
+  let span_res : @Effect.Effect[Int32, @Effect.NoError, @Effect.NoEnv] = @Effect.succeed(
+    42,
+  ).provide_layer(span_layer)
+  assert_eq(span_res.run_sync(), 42)
+  assert_eq(ended_spans, ["p11-cb-span"])
+
+  // 3) KeyValueStore::{set_bytes, get_bytes, modify_bytes} round-trip
+  let kvs_prog : @Effect.Effect[
+    (Bytes?, Bytes?, Bytes?, Bytes?),
+    @Persistence.KeyValueStoreError,
+    @Effect.Provided[@Persistence.KeyValueStore],
+  ] = @Effect.gen(g => {
+    let kvs = @Persistence.key_value_store().bind(g)
+    let before = kvs.get_bytes("bin").bind(g)
+    kvs.set_bytes("bin", b"hi").bind(g)
+    let after_set = kvs.get_bytes("bin").bind(g)
+    let modified = kvs.modify_bytes("bin", fn(prev) { prev + b"!" }).bind(g)
+    let after_mod = kvs.get_bytes("bin").bind(g)
+    (before, after_set, modified, after_mod)
+  })
+  assert_eq(
+    kvs_prog
+    .provide_layer(@Persistence.KeyValueStore::memory_layer())
+    .run_sync(),
+    (None, Some(b"hi"), Some(b"hi!"), Some(b"hi!")),
+  )
+
+  // 4) ChildProcessSpawner::exit_code returns Int32 on real Node process
+  let proc_prog : @Effect.Effect[
+    (Int32, Int32),
+    @FileSystem.PlatformError,
+    @Providers.PlatformServices,
+  ] = @Effect.gen(g => {
+    let spawner = @Process.child_process_spawner().bind(g)
+    let ok_code : Int32 = spawner
+      .exit_code(@Process.Command::make("node", args=["-e", "process.exit(0)"]))
+      .bind(g)
+    let nonzero_code : Int32 = spawner
+      .exit_code(@Process.Command::make("node", args=["-e", "process.exit(7)"]))
+      .bind(g)
+    (ok_code, nonzero_code)
+  })
+  assert_eq(
+    proc_prog.provide_layer(@PlatformNode.node_services_layer()) |> @Async.wait,
+    (0, 7),
+  )
+
+  // 5) Phase 11 R2 (Opus F1): live Jose JWK importPublic / importSpki / importPkcs8
+  //    verifying PublicKey / PrivateKey::{tag, algorithm, kid} (both Some & None)
+  let pub_jwk = @Jose.JwkJwk::from_json(
+    Json::object({
+      "kty": Json::string("OKP"),
+      "crv": Json::string("Ed25519"),
+      "x": Json::string("LACpdaBtJ2wZwTbLlDEZ_8zd0odwy5597FgFhUOR1IY"),
+      "kid": Json::string("k-pub-1"),
+    }),
+  )
+  let spki_pem = "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEALACpdaBtJ2wZwTbLlDEZ/8zd0odwy5597FgFhUOR1IY=\n-----END PUBLIC KEY-----\n"
+  let pkcs8_pem = "-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VwBCIEINQHbRopa2Ogrv5QdSpEArW4LwCdvk6HbsuSUA2HOqUD\n-----END PRIVATE KEY-----\n"
+  let jose_prog : @Effect.Effect[
+    (String, String, String?, String, String, String?, String, String, String?),
+    @Jose.JoseError,
+    @Effect.NoEnv,
+  ] = @Effect.gen(g => {
+    let pub1 = @Jose.jwk_import_public(jwk=pub_jwk, "EdDSA").bind(g)
+    let pub2 = @Jose.jwk_import_spki(spki_pem, "EdDSA").bind(g)
+    let priv_key = @Jose.jwk_import_pkcs8(
+      @Providers.Redacted::make(pkcs8_pem),
+      "EdDSA",
+      kid="k-priv-1",
+    ).bind(g)
+    (
+      pub1.tag(),
+      pub1.algorithm(),
+      pub1.kid(),
+      pub2.tag(),
+      pub2.algorithm(),
+      pub2.kid(),
+      priv_key.tag(),
+      priv_key.algorithm(),
+      priv_key.kid(),
+    )
+  })
+  assert_eq(
+    jose_prog |> @Async.wait,
+    (
+      "PublicKey",
+      "EdDSA",
+      Some("k-pub-1"),
+      "PublicKey",
+      "EdDSA",
+      None,
+      "PrivateKey",
+      "EdDSA",
+      Some("k-priv-1"),
+    ),
+  )
 }

@@ -29,6 +29,29 @@ pub fn CreateEmbeddingRequest::from_json(json : Json) -> CreateEmbeddingRequest 
 pub type CreateEmbeddingResponse
 
 ///|
+/// Read the `model` field of `CreateEmbeddingResponse`.
+///
+/// - **Extension**: Generated data-record field getter for `@effect/ai-openai-compat/OpenAiClient.OpenAiClient.createEmbedding` (`model: string`).
+pub fn CreateEmbeddingResponse::model(self : CreateEmbeddingResponse) -> String {
+  ffi_get_create_embedding_response_model(self)
+}
+
+///|
+/// Read the `object` field of `CreateEmbeddingResponse`.
+///
+/// - **Extension**: Generated data-record field getter for `@effect/ai-openai-compat/OpenAiClient.OpenAiClient.createEmbedding` (`object?: "list" | null | undefined`).
+pub fn CreateEmbeddingResponse::object(
+  self : CreateEmbeddingResponse,
+) -> String? {
+  let _jo0 = ffi_get_create_embedding_response_object(self)
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(_jo0.cast())
+  }
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `AiOpenaiCompat`.
 #external
 pub type OpenAiClientCreateResponseResult

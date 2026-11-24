@@ -288,3 +288,39 @@ extern "js" fn ffi_procedure_with_rows() -> ProcedureWithRowsOut = "withRows"
 ///|
 #module("@effect/sql-mssql/Procedure")
 extern "js" fn ffi_procedure_compile(self_ : Procedure) -> ProcedureCompileOut = "compile"
+
+///|
+extern "js" fn ffi_get_array_helper_tag(self_ : ArrayHelper) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_dequeue_strategy(self_ : Dequeue) -> @ffi.Js =
+  #| (self_) => self_.strategy
+
+///|
+extern "js" fn ffi_get_dequeue_capacity(self_ : Dequeue) -> Double =
+  #| (self_) => self_.capacity
+
+///|
+extern "js" fn ffi_get_dequeue_schedule_running(self_ : Dequeue) -> @ffi.Js =
+  #| (self_) => self_.scheduleRunning
+
+///|
+extern "js" fn ffi_get_parameter_tag(self_ : Parameter) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_parameter_name(self_ : Parameter) -> String =
+  #| (self_) => self_.name
+
+///|
+extern "js" fn ffi_get_parameter_type_(self_ : Parameter) -> DataType =
+  #| (self_) => self_.type
+
+///|
+extern "js" fn ffi_get_procedure_tag(self_ : Procedure) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_procedure_name(self_ : Procedure) -> String =
+  #| (self_) => self_.name

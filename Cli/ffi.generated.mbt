@@ -724,3 +724,25 @@ extern "js" fn ffi_prompt_string(options : TextOptions) -> @ffi.Js = "String"
 ///|
 #module("effect/cli/Prompt")
 extern "js" fn ffi_prompt_toggle(options : ToggleOptions) -> @ffi.Js = "Toggle"
+
+///|
+extern "js" fn ffi_get_command_descriptor_name(
+  self_ : CommandDescriptor,
+) -> String =
+  #| (self_) => self_.name
+
+///|
+extern "js" fn ffi_get_command_descriptor_description(
+  self_ : CommandDescriptor,
+) -> @ffi.Js =
+  #| (self_) => self_.description
+
+///|
+extern "js" fn ffi_get_command_descriptor_subcommands(
+  self_ : CommandDescriptor,
+) -> @ffi.Js =
+  #| (self_) => self_.subcommands
+
+///|
+extern "js" fn ffi_get_service_built_ins(self_ : Service) -> @ffi.Js =
+  #| (self_) => self_.builtIns

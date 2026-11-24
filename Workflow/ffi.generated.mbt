@@ -201,3 +201,11 @@ extern "js" fn ffi_proxy_server_layer_rpc_handlers(
   workflows : Workflows,
   options : @ffi.Js,
 ) -> @ffi.Js = "layerRpcHandlers"
+
+///|
+extern "js" fn ffi_get_durable_clock_name(self_ : DurableClock) -> String =
+  #| (self_) => self_.name
+
+///|
+extern "js" fn ffi_get_durable_clock_duration(self_ : DurableClock) -> @ffi.Js =
+  #| (self_) => self_.duration

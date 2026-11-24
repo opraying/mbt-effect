@@ -802,3 +802,59 @@ extern "js" fn ffi_sem_ver_range_min_satisfying(
   versions : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "minSatisfying"
+
+///|
+extern "js" fn ffi_get_named_tag(self_ : Named) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_named_id(self_ : Named) -> String =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_parts_with_weekday_millisecond(
+  self_ : PartsWithWeekday,
+) -> @ffi.Js =
+  #| (self_) => self_.millisecond
+
+///|
+extern "js" fn ffi_get_parts_with_weekday_second(
+  self_ : PartsWithWeekday,
+) -> @ffi.Js =
+  #| (self_) => self_.second
+
+///|
+extern "js" fn ffi_get_parts_with_weekday_minute(
+  self_ : PartsWithWeekday,
+) -> @ffi.Js =
+  #| (self_) => self_.minute
+
+///|
+extern "js" fn ffi_get_parts_with_weekday_hour(
+  self_ : PartsWithWeekday,
+) -> @ffi.Js =
+  #| (self_) => self_.hour
+
+///|
+extern "js" fn ffi_get_parts_with_weekday_day(
+  self_ : PartsWithWeekday,
+) -> @ffi.Js =
+  #| (self_) => self_.day
+
+///|
+extern "js" fn ffi_get_parts_with_weekday_week_day(
+  self_ : PartsWithWeekday,
+) -> @ffi.Js =
+  #| (self_) => self_.weekDay
+
+///|
+extern "js" fn ffi_get_parts_with_weekday_month(
+  self_ : PartsWithWeekday,
+) -> @ffi.Js =
+  #| (self_) => self_.month
+
+///|
+extern "js" fn ffi_get_parts_with_weekday_year(
+  self_ : PartsWithWeekday,
+) -> @ffi.Js =
+  #| (self_) => self_.year

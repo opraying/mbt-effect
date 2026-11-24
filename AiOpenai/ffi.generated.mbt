@@ -3478,3 +3478,159 @@ extern "js" fn ffi_open_ai_workload_identity_make(
 extern "js" fn ffi_open_ai_workload_identity_layer(
   options : OpenAiWorkloadIdentityOptionsHandle,
 ) -> @ffi.Js = "layer"
+
+///|
+extern "js" fn ffi_get_open_ai_client_error_request(
+  self_ : OpenAiClientError,
+) -> @ffi.Js =
+  #| (self_) => self_.request
+
+///|
+extern "js" fn ffi_get_open_ai_client_error_response(
+  self_ : OpenAiClientError,
+) -> @ffi.Js =
+  #| (self_) => self_.response
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_beta_create_response_sse_elem_event(
+  self_ : OpenAiClientGeneratedBetaCreateResponseSseElem,
+) -> String =
+  #| (self_) => self_.event
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_beta_create_response_sse_elem_id(
+  self_ : OpenAiClientGeneratedBetaCreateResponseSseElem,
+) -> @ffi.Js =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_create_agent_session_sse_elem_event(
+  self_ : OpenAiClientGeneratedCreateAgentSessionSseElem,
+) -> String =
+  #| (self_) => self_.event
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_create_agent_session_sse_elem_id(
+  self_ : OpenAiClientGeneratedCreateAgentSessionSseElem,
+) -> @ffi.Js =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_create_chat_completion_sse_elem_event(
+  self_ : OpenAiClientGeneratedCreateChatCompletionSseElem,
+) -> String =
+  #| (self_) => self_.event
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_create_chat_completion_sse_elem_id(
+  self_ : OpenAiClientGeneratedCreateChatCompletionSseElem,
+) -> @ffi.Js =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_create_image_edit_sse_elem_event(
+  self_ : OpenAiClientGeneratedCreateImageEditSseElem,
+) -> String =
+  #| (self_) => self_.event
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_create_image_edit_sse_elem_id(
+  self_ : OpenAiClientGeneratedCreateImageEditSseElem,
+) -> @ffi.Js =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_create_image_sse_elem_event(
+  self_ : OpenAiClientGeneratedCreateImageSseElem,
+) -> String =
+  #| (self_) => self_.event
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_create_image_sse_elem_id(
+  self_ : OpenAiClientGeneratedCreateImageSseElem,
+) -> @ffi.Js =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_create_response_sse_elem_event(
+  self_ : OpenAiClientGeneratedCreateResponseSseElem,
+) -> String =
+  #| (self_) => self_.event
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_create_response_sse_elem_id(
+  self_ : OpenAiClientGeneratedCreateResponseSseElem,
+) -> @ffi.Js =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_create_run_sse_elem_event(
+  self_ : OpenAiClientGeneratedCreateRunSseElem,
+) -> String =
+  #| (self_) => self_.event
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_create_run_sse_elem_id(
+  self_ : OpenAiClientGeneratedCreateRunSseElem,
+) -> @ffi.Js =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_create_speech_sse_elem_event(
+  self_ : OpenAiClientGeneratedCreateSpeechSseElem,
+) -> String =
+  #| (self_) => self_.event
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_create_speech_sse_elem_id(
+  self_ : OpenAiClientGeneratedCreateSpeechSseElem,
+) -> @ffi.Js =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_create_thread_and_run_sse_elem_event(
+  self_ : OpenAiClientGeneratedCreateThreadAndRunSseElem,
+) -> String =
+  #| (self_) => self_.event
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_create_thread_and_run_sse_elem_id(
+  self_ : OpenAiClientGeneratedCreateThreadAndRunSseElem,
+) -> @ffi.Js =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_create_transcription_sse_elem_event(
+  self_ : OpenAiClientGeneratedCreateTranscriptionSseElem,
+) -> String =
+  #| (self_) => self_.event
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_create_transcription_sse_elem_id(
+  self_ : OpenAiClientGeneratedCreateTranscriptionSseElem,
+) -> @ffi.Js =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_list_agent_session_events_sse_elem_event(
+  self_ : OpenAiClientGeneratedListAgentSessionEventsSseElem,
+) -> String =
+  #| (self_) => self_.event
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_list_agent_session_events_sse_elem_id(
+  self_ : OpenAiClientGeneratedListAgentSessionEventsSseElem,
+) -> @ffi.Js =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_submit_tool_ouputs_to_run_sse_elem_event(
+  self_ : OpenAiClientGeneratedSubmitToolOuputsToRunSseElem,
+) -> String =
+  #| (self_) => self_.event
+
+///|
+extern "js" fn ffi_get_open_ai_client_generated_submit_tool_ouputs_to_run_sse_elem_id(
+  self_ : OpenAiClientGeneratedSubmitToolOuputsToRunSseElem,
+) -> @ffi.Js =
+  #| (self_) => self_.id

@@ -11,6 +11,17 @@ pub type Channel
 pub type ContentEntry
 
 ///|
+/// Read the `content` field of `ContentEntry`.
+///
+/// - **Upstream**: `effect/encoding/Zip.ContentEntry.content`
+/// - **TS Signature**: `content: Uint8Array<ArrayBufferLike>`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Zip#ContentEntry
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Zip.ts#L152
+pub fn ContentEntry::content(self : ContentEntry) -> Bytes {
+  ffi_get_content_entry_content(self)
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Encoding`.
 #external
 pub type CsvDecodeSchemaOut

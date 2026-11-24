@@ -359,6 +359,7 @@ pub fn layer_satisfies_services_type() -> LayerSatisfiesServicesTypeOut {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L4471
 pub fn[E, RIn] layer_span(
   name : String,
+  on_end? : (Span, ExitRaw) -> Effect[Unit, NoError, NoEnv],
   attributes? : Map[String, Json],
   root? : Bool,
   kind? : String,
@@ -368,7 +369,14 @@ pub fn[E, RIn] layer_span(
   unsafe_layer_from_js(
     ffi_layer_span(
       name,
-      ffi_opts_effect_options_7(
+      ffi_opts_layer_options(
+        match on_end {
+          Some(_cb) =>
+            @ffi.js(fn(_fx0 : @ffi.Js, _fx1 : @ffi.Js) -> @ffi.Js {
+              @ffi.js(_cb(_fx0.cast(), _fx1.cast()))
+            })
+          None => @ffi.ffi_undefined()
+        },
         match attributes {
           Some(_ov) =>
             @ffi.ffi_map_to_record(_ov, fn(_mv0) { @ffi.ffi_json_to_js(_mv0) })
@@ -430,6 +438,7 @@ pub fn[E, RIn] layer_parent_span(span : AnySpan) -> Layer[NoEnv, E, RIn] {
 pub fn[A, R, E, RIn] Layer::layer_with_span(
   self : Layer[A, E, R],
   name : String,
+  on_end? : (Span, ExitRaw) -> Effect[Unit, NoError, NoEnv],
   attributes? : Map[String, Json],
   root? : Bool,
   kind? : String,
@@ -440,7 +449,14 @@ pub fn[A, R, E, RIn] Layer::layer_with_span(
     ffi_layer_with_span(
       @ffi.js(self),
       name,
-      ffi_opts_effect_options_7(
+      ffi_opts_layer_options(
+        match on_end {
+          Some(_cb) =>
+            @ffi.js(fn(_fx0 : @ffi.Js, _fx1 : @ffi.Js) -> @ffi.Js {
+              @ffi.js(_cb(_fx0.cast(), _fx1.cast()))
+            })
+          None => @ffi.ffi_undefined()
+        },
         match attributes {
           Some(_ov) =>
             @ffi.ffi_map_to_record(_ov, fn(_mv0) { @ffi.ffi_json_to_js(_mv0) })

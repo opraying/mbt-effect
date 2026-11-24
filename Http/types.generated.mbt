@@ -21,9 +21,53 @@ pub type Compression
 pub type Cookie
 
 ///|
+/// Read the `name` field of `Cookie`.
+///
+/// - **Upstream**: `effect/http/Cookies.Cookie.name`
+/// - **TS Signature**: `name: string`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#Cookie
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L70
+pub fn Cookie::name(self : Cookie) -> String {
+  ffi_get_cookie_name(self)
+}
+
+///|
+/// Read the `value` field of `Cookie`.
+///
+/// - **Upstream**: `effect/http/Cookies.Cookie.value`
+/// - **TS Signature**: `value: string`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#Cookie
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L71
+pub fn Cookie::value(self : Cookie) -> String {
+  ffi_get_cookie_value(self)
+}
+
+///|
+/// Read the `valueEncoded` field of `Cookie`.
+///
+/// - **Upstream**: `effect/http/Cookies.Cookie.valueEncoded`
+/// - **TS Signature**: `valueEncoded: string`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#Cookie
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L72
+pub fn Cookie::value_encoded(self : Cookie) -> String {
+  ffi_get_cookie_value_encoded(self)
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
 pub type Cookies
+
+///|
+/// Read the `cookies` field of `Cookies`.
+///
+/// - **Upstream**: `effect/http/Cookies.Cookies.cookies`
+/// - **TS Signature**: `cookies: ReadonlyRecord<string, Cookie>`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#Cookies
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L49
+pub fn Cookies::cookies(self : Cookies) -> Map[String, Cookie] {
+  @ffi.ffi_record_to_map(ffi_get_cookies_cookies(self), fn(_mv0) { _mv0.cast() })
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -44,6 +88,61 @@ pub type Etag
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
 pub type ExternalSpan
+
+///|
+/// Read the `_tag` field of `ExternalSpan`.
+///
+/// - **Upstream**: `effect/Tracer.ExternalSpan._tag`
+/// - **TS Signature**: `_tag: "ExternalSpan"`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#ExternalSpan
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L208
+pub fn ExternalSpan::tag(self : ExternalSpan) -> String {
+  ffi_get_external_span_tag(self)
+}
+
+///|
+/// Read the `spanId` field of `ExternalSpan`.
+///
+/// - **Upstream**: `effect/Tracer.ExternalSpan.spanId`
+/// - **TS Signature**: `spanId: string`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#ExternalSpan
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L209
+pub fn ExternalSpan::span_id(self : ExternalSpan) -> String {
+  ffi_get_external_span_span_id(self)
+}
+
+///|
+/// Read the `traceId` field of `ExternalSpan`.
+///
+/// - **Upstream**: `effect/Tracer.ExternalSpan.traceId`
+/// - **TS Signature**: `traceId: string`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#ExternalSpan
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L210
+pub fn ExternalSpan::trace_id(self : ExternalSpan) -> String {
+  ffi_get_external_span_trace_id(self)
+}
+
+///|
+/// Read the `sampled` field of `ExternalSpan`.
+///
+/// - **Upstream**: `effect/Tracer.ExternalSpan.sampled`
+/// - **TS Signature**: `sampled: boolean`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#ExternalSpan
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L211
+pub fn ExternalSpan::sampled(self : ExternalSpan) -> Bool {
+  @ffi.ffi_to_bool(ffi_get_external_span_sampled(self))
+}
+
+///|
+/// Read the `annotations` field of `ExternalSpan`.
+///
+/// - **Upstream**: `effect/Tracer.ExternalSpan.annotations`
+/// - **TS Signature**: `annotations: Context<never>`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#ExternalSpan
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L212
+pub fn ExternalSpan::annotations(self : ExternalSpan) -> @Effect.Context {
+  ffi_get_external_span_annotations(self).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -69,6 +168,11 @@ pub type FormDataInput
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
 pub type HeaderParseError
+
+///|
+/// - **Extension**: Generated opaque handle for `Http`.
+#external
+pub type HeadersRedactOutVal
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -264,6 +368,66 @@ pub type HttpServerRequestSchemaBodyFormJsonOut
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
 pub type HttpServerResponse
+
+///|
+/// Read the `status` field of `HttpServerResponse`.
+///
+/// - **Upstream**: `effect/http/HttpServerResponse.HttpServerResponse.status`
+/// - **TS Signature**: `status: number`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#HttpServerResponse
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L61
+pub fn HttpServerResponse::status(self : HttpServerResponse) -> Int32 {
+  @ffi.ffi_to_int32(ffi_get_http_server_response_status(self))
+}
+
+///|
+/// Read the `statusText` field of `HttpServerResponse`.
+///
+/// - **Upstream**: `effect/http/HttpServerResponse.HttpServerResponse.statusText`
+/// - **TS Signature**: `statusText?: string | undefined`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#HttpServerResponse
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L62
+pub fn HttpServerResponse::status_text(self : HttpServerResponse) -> String? {
+  let _jo0 = ffi_get_http_server_response_status_text(self)
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(_jo0.cast())
+  }
+}
+
+///|
+/// Read the `headers` field of `HttpServerResponse`.
+///
+/// - **Upstream**: `effect/http/HttpServerResponse.HttpServerResponse.headers`
+/// - **TS Signature**: `headers: Headers`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#HttpServerResponse
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L63
+pub fn HttpServerResponse::headers(self : HttpServerResponse) -> Headers {
+  ffi_get_http_server_response_headers(self)
+}
+
+///|
+/// Read the `cookies` field of `HttpServerResponse`.
+///
+/// - **Upstream**: `effect/http/HttpServerResponse.HttpServerResponse.cookies`
+/// - **TS Signature**: `cookies: Cookies`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#HttpServerResponse
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L64
+pub fn HttpServerResponse::cookies(self : HttpServerResponse) -> Cookies {
+  ffi_get_http_server_response_cookies(self)
+}
+
+///|
+/// Read the `body` field of `HttpServerResponse`.
+///
+/// - **Upstream**: `effect/http/HttpServerResponse.HttpServerResponse.body`
+/// - **TS Signature**: `body: HttpBody`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#HttpServerResponse
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L65
+pub fn HttpServerResponse::body(self : HttpServerResponse) -> HttpBody {
+  ffi_get_http_server_response_body(self)
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.

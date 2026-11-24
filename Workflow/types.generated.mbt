@@ -21,6 +21,28 @@ pub type DeferredState
 pub type DurableClock
 
 ///|
+/// Read the `name` field of `DurableClock`.
+///
+/// - **Upstream**: `effect/workflow/DurableClock.DurableClock.name`
+/// - **TS Signature**: `name: string`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableClock#DurableClock
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableClock.ts#L32
+pub fn DurableClock::name(self : DurableClock) -> String {
+  ffi_get_durable_clock_name(self)
+}
+
+///|
+/// Read the `duration` field of `DurableClock`.
+///
+/// - **Upstream**: `effect/workflow/DurableClock.DurableClock.duration`
+/// - **TS Signature**: `duration: Duration`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableClock#DurableClock
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableClock.ts#L33
+pub fn DurableClock::duration(self : DurableClock) -> @Effect.Duration {
+  ffi_get_durable_clock_duration(self).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
 #external
 pub type DurableClockOptionsHandle

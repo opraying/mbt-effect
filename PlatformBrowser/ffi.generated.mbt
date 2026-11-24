@@ -337,3 +337,9 @@ extern "js" fn ffi_svc_permissions_query(
 ///|
 extern "js" fn ffi_permissions_layer() -> @ffi.Js =
   #| () => import("@effect/platform-browser/Permissions").then((m) => m.layer)
+
+///|
+extern "js" fn ffi_get_geolocation_position_timestamp(
+  self_ : GeolocationPosition,
+) -> Double =
+  #| (self_) => self_.timestamp

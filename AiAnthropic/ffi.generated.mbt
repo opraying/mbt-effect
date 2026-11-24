@@ -368,3 +368,15 @@ extern "js" fn ffi_generated_anthropic_client_error(
   cause : @ffi.Js,
   response : @ffi.Js,
 ) -> AnthropicClientError = "AnthropicClientError"
+
+///|
+extern "js" fn ffi_get_anthropic_client_error_request(
+  self_ : AnthropicClientError,
+) -> @ffi.Js =
+  #| (self_) => self_.request
+
+///|
+extern "js" fn ffi_get_anthropic_client_error_response(
+  self_ : AnthropicClientError,
+) -> @ffi.Js =
+  #| (self_) => self_.response

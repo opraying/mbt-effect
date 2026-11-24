@@ -898,7 +898,7 @@ pub fn address_inet_address_v6(
   let _jr0 = ffi_address_inet_address_v6(
     address,
     port,
-    ffi_opts_net_address_options(
+    ffi_opts_address_resolver_options(
       match scope_id {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()

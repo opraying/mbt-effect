@@ -16,9 +16,10 @@ import { tmpdir } from "node:os"
 import { dirname, join, relative, resolve, sep } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
-const IR_SCHEMA_VERSION = 7
+const IR_SCHEMA_VERSION = 8
 const CACHE_PATH = "_build/tsrs-ir.json"
 const OPTION_FIELDS_CAP = 32
+const RETURN_FIELDS_CAP = 20
 
 // M3: Sanitize machine-local absolute `import("<abs>/node_modules/<spec>")` paths emitted by
 // TypeScript/tsrs `typeToString(..., NoTruncation)` into portable package specifiers.
@@ -1007,6 +1008,234 @@ function contravariantProp(checker, Sync, ty, propName) {
   return typeToStr(checker, Sync, checker.getTypeOfSymbol(params[0]))
 }
 
+const NON_PLAIN_RECORD_EFFECT_BRANDS = new Set([
+  "~effect/Context/Service",
+  "~effect/Context/Reference",
+  "~effect/Effect",
+  "~effect/Stream",
+  "~effect/Sink",
+  "~effect/Layer",
+  "~effect/Schedule",
+  "~effect/Schema/Schema",
+  "~effect/Schema/AST",
+  "~effect/Channel",
+  "~effect/Cause",
+  "~effect/Exit",
+  "~effect/Duration",
+  "~effect/DateTime",
+  "~effect/ByteSize",
+  "~effect/Redacted",
+  "~effect/Context",
+  "~effect/Chunk",
+  "~effect/HashMap",
+  "~effect/HashSet",
+  "~effect/Option",
+  "~effect/Result",
+  "~effect/http/Headers",
+  "~effect/Fiber",
+  "~effect/Queue",
+  "~effect/PubSub",
+  "~effect/Pool",
+  "~effect/Cache",
+  "~effect/ScopedCache",
+  "~effect/Deferred",
+  "~effect/Ref",
+  "~effect/Latch",
+  "~effect/Semaphore",
+  "~effect/Metric",
+  "~effect/Scope",
+  "~effect/Config",
+  "~effect/Logger",
+  "~effect/RequestResolver",
+  "~effect/RcMap",
+  "~effect/RcRef",
+  "~effect/LayerMap",
+  "~effect/LayerRef",
+  "~effect/FiberHandle",
+  "~effect/FiberMap",
+  "~effect/FiberSet",
+  "~effect/SubscriptionRef",
+  "~effect/SynchronizedRef",
+  "~effect/TxRef",
+  "~effect/TxQueue",
+  "~effect/TxPubSub",
+  "~effect/TxHashMap",
+  "~effect/TxHashSet",
+  "~effect/TxChunk",
+  "~effect/TxDeferred",
+  "~effect/TxPriorityQueue",
+  "~effect/TxReentrantLock",
+  "~effect/TxSemaphore",
+  "~effect/TxSubscriptionRef",
+  "~effect/FileSystem",
+  "~effect/FileSystem/File",
+  "~effect/Path",
+])
+
+const BOILERPLATE_DATA_METHODS = new Set([
+  "toString",
+  "valueOf",
+  "hasOwnProperty",
+  "toJSON",
+  "pipe",
+  "toLocaleString",
+])
+
+const plainReturnFieldsMemoByChecker = new WeakMap()
+
+function unwrapReturnContainerPayload(checker, Sync, ty, depth = 0) {
+  if (!ty || depth > 3) return { ty, wrapper: "none" }
+  const nn = checker.getNonNullableType?.(ty) ?? ty
+  const optSym = checker.getPropertyOfType(nn, "~effect/Option")
+  if (optSym) {
+    const aTy = covariantPropType(checker, Sync, checker.getTypeOfSymbol(optSym), "_A")
+    if (aTy) {
+      const inner = unwrapReturnContainerPayload(checker, Sync, aTy, depth + 1)
+      return { ty: inner.ty, wrapper: inner.wrapper === "none" ? "option" : `option_${inner.wrapper}` }
+    }
+  }
+  const resSym = checker.getPropertyOfType(nn, "~effect/Result")
+  if (resSym) {
+    const aTy = covariantPropType(checker, Sync, checker.getTypeOfSymbol(resSym), "_A")
+    if (aTy) {
+      const inner = unwrapReturnContainerPayload(checker, Sync, aTy, depth + 1)
+      return { ty: inner.ty, wrapper: inner.wrapper === "none" ? "result" : `result_${inner.wrapper}` }
+    }
+  }
+  if (checker.isArrayType?.(nn)) {
+    const elem = nn.getNumberIndexType?.()
+    if (elem) {
+      const inner = unwrapReturnContainerPayload(checker, Sync, elem, depth + 1)
+      return { ty: inner.ty, wrapper: inner.wrapper === "none" ? "array" : `array_${inner.wrapper}` }
+    }
+  }
+  return { ty: nn, wrapper: "none" }
+}
+
+// Phase 11A.2: Extract `returnFields` for concrete non-union, non-service plain-data-record return types
+// (0 domain methods, 0 call/construct signatures, 0 Effect/Stream/Sink/Layer props, 1..20 public data props).
+function extractPlainReturnFields(checker, Sync, ty, repoRoot) {
+  if (!ty) return undefined
+  const { ty: payload, wrapper } = unwrapReturnContainerPayload(checker, Sync, ty)
+  if (!payload) return undefined
+
+  let cache = plainReturnFieldsMemoByChecker.get(checker)
+  if (!cache) {
+    cache = new Map()
+    plainReturnFieldsMemoByChecker.set(checker, cache)
+  }
+  const cacheKey = payload.id !== undefined ? `${payload.id}::${wrapper}` : undefined
+  if (cacheKey !== undefined && cache.has(cacheKey)) return cache.get(cacheKey)
+  const finish = (res) => {
+    if (cacheKey !== undefined) cache.set(cacheKey, res)
+    return res
+  }
+
+  const flags = payload.flags ?? 0
+  if (payload.isUnionType?.() || (flags & Sync.TypeFlags.Union) !== 0) return finish(undefined)
+
+  const NON_RECORD_FLAGS =
+    Sync.TypeFlags.Any |
+    Sync.TypeFlags.Unknown |
+    Sync.TypeFlags.Void |
+    Sync.TypeFlags.Null |
+    Sync.TypeFlags.Undefined |
+    Sync.TypeFlags.Never |
+    Sync.TypeFlags.NonPrimitive |
+    Sync.TypeFlags.String |
+    Sync.TypeFlags.Number |
+    Sync.TypeFlags.BigInt |
+    Sync.TypeFlags.StringLiteral |
+    Sync.TypeFlags.NumberLiteral |
+    Sync.TypeFlags.BigIntLiteral |
+    Sync.TypeFlags.BooleanLiteral |
+    Sync.TypeFlags.ESSymbol |
+    Sync.TypeFlags.UniqueESSymbol |
+    Sync.TypeFlags.TemplateLiteral |
+    Sync.TypeFlags.StringMapping |
+    Sync.TypeFlags.EnumLiteral
+  if ((flags & NON_RECORD_FLAGS) !== 0) return finish(undefined)
+  if (payload.isTypeParameter?.() || (flags & Sync.TypeFlags.TypeParameter) !== 0) return finish(undefined)
+  if (
+    payload.isConditionalType?.() ||
+    payload.isIndexedAccessType?.() ||
+    (flags & (Sync.TypeFlags.Conditional | Sync.TypeFlags.IndexedAccess | Sync.TypeFlags.Index)) !== 0
+  ) {
+    return finish(undefined)
+  }
+  if (checker.isArrayType?.(payload) || checker.isTupleType?.(payload) || payload.isTupleType?.()) {
+    return finish(undefined)
+  }
+  if (checker.getSignaturesOfType(payload, Sync.SignatureKind.Call).length > 0) return finish(undefined)
+  if (checker.getSignaturesOfType(payload, Sync.SignatureKind.Construct).length > 0) return finish(undefined)
+
+  const sym = payload.getSymbol?.() ?? payload.symbol
+  const alias = payload.getAliasSymbol?.() ?? payload.aliasSymbol
+  if (sym && NON_JSON_BUILTINS.has(sym.name)) return finish(undefined)
+  if (alias && NON_JSON_BUILTINS.has(alias.name)) return finish(undefined)
+
+  const props = checker.getPropertiesOfType(payload)
+  if (!props || props.length === 0) return finish(undefined)
+  for (const p of props) {
+    if (NON_PLAIN_RECORD_EFFECT_BRANDS.has(p.name)) return finish(undefined)
+    if (p.name === "charCodeAt" || p.name === "toFixed" || p.name === "toReversed" || p.name === "then") {
+      return finish(undefined)
+    }
+  }
+
+  const publicProps = props.filter(
+    (p) =>
+      !p.name.startsWith("~") &&
+      !p.name.startsWith("__@") &&
+      !p.name.startsWith("__#") &&
+      !p.name.includes("TypeId") &&
+      !BOILERPLATE_DATA_METHODS.has(p.name),
+  )
+  if (publicProps.length === 0 || publicProps.length > RETURN_FIELDS_CAP) return finish(undefined)
+
+  const fields = []
+  for (const p of publicProps) {
+    if ((p.flags & Sync.SymbolFlags.Method) !== 0) return finish(undefined)
+    const pt = checker.getTypeOfSymbol(p)
+    const nnPt = checker.getNonNullableType?.(pt) ?? pt
+    if (checker.getSignaturesOfType(nnPt, Sync.SignatureKind.Call).length > 0) return finish(undefined)
+    if (
+      nnPt.isUnionType?.() &&
+      nnPt.getTypes().some((u) => checker.getSignaturesOfType(u, Sync.SignatureKind.Call).length > 0)
+    ) {
+      return finish(undefined)
+    }
+    if (
+      checker.getPropertyOfType(nnPt, "~effect/Effect") ||
+      checker.getPropertyOfType(nnPt, "~effect/Stream") ||
+      checker.getPropertyOfType(nnPt, "~effect/Sink") ||
+      checker.getPropertyOfType(nnPt, "~effect/Layer")
+    ) {
+      return finish(undefined)
+    }
+    const ptStr = typeToStr(checker, Sync, pt)
+    const optional = Boolean(p.flags & Sync.SymbolFlags.Optional) || /\|\s*undefined\b/.test(ptStr)
+    const meta = inspectTypeMeta(checker, Sync, pt, repoRoot)
+    fields.push({
+      name: p.name,
+      optional,
+      typeStr: ptStr,
+      ...meta,
+    })
+  }
+
+  if (fields.length === 0) return finish(undefined)
+  const ownerMeta = inspectTypeMeta(checker, Sync, payload, repoRoot)
+  return finish({
+    returnFields: fields,
+    returnFieldsMeta: {
+      wrapper,
+      ...(ownerMeta.typeDeclName ? { typeDeclName: ownerMeta.typeDeclName } : {}),
+      ...(ownerMeta.typeDeclModule ? { typeDeclModule: ownerMeta.typeDeclModule } : {}),
+    },
+  })
+}
+
 function readEffectChannels(checker, Sync, vt, repoRoot, sigTypeParamNames = undefined) {
   const aTy = covariantPropType(checker, Sync, vt, "_A")
   const eTy = covariantPropType(checker, Sync, vt, "_E")
@@ -1015,6 +1244,7 @@ function readEffectChannels(checker, Sync, vt, repoRoot, sigTypeParamNames = und
   const r = covariantProp(checker, Sync, vt, "_R")
   if (a === undefined && e === undefined && r === undefined) return undefined
   const aMeta = aTy ? inspectTypeMeta(checker, Sync, aTy, repoRoot) : undefined
+  const aPlain = aTy ? extractPlainReturnFields(checker, Sync, aTy, repoRoot) : undefined
   const errRes = resolveErrorChannelMeta(checker, Sync, eTy, sigTypeParamNames)
   return {
     a: a ?? "unknown",
@@ -1027,6 +1257,7 @@ function readEffectChannels(checker, Sync, vt, repoRoot, sigTypeParamNames = und
     ...(aMeta?.typeDeclName ? { aTypeDeclName: aMeta.typeDeclName } : {}),
     ...(aMeta?.typeDeclModule ? { aTypeDeclModule: aMeta.typeDeclModule } : {}),
     ...(aMeta?.stringLiteralMembers ? { aStringLiteralMembers: aMeta.stringLiteralMembers } : {}),
+    ...(aPlain?.returnFields ? { aReturnFields: aPlain.returnFields, aReturnFieldsMeta: aPlain.returnFieldsMeta } : {}),
   }
 }
 
@@ -1105,7 +1336,7 @@ function extractServiceMembers(checker, Sync, svcType, srcDocs, repoRoot) {
   const out = []
   const props = checker.getPropertiesOfType(svcType)
   for (const p of props) {
-    if (p.name.startsWith("~")) continue
+    if (p.name.startsWith("~") || p.name.startsWith("__@") || p.name.startsWith("__#")) continue
     const pt = checker.getTypeOfSymbol(p)
     const sigs = checker.getSignaturesOfType(pt, Sync.SignatureKind.Call)
     const doc = formatDoc(p.getDocumentationComment(checker))
@@ -1217,6 +1448,75 @@ function unwrapOuterParens(s) {
   return out
 }
 
+// Phase 11A.3 Layer 1: Serialize simple, single-signature, non-generic callback option fields
+// (e.g. `() => void`, `(x: string) => string`, `(x: T) => void`, `(x: T) => boolean`, `(f: () => void) => () => void`).
+// Skips generic, overloaded, rest-arg, explicit-`this`, or complex higher-order CPS callbacks cleanly.
+function serializeCallbackOptionField(checker, Sync, nnPt, ptStr, repoRoot) {
+  if (/\(\s*this\s*:/.test(ptStr)) return undefined
+  const callSigs = checker.getSignaturesOfType(nnPt, Sync.SignatureKind.Call)
+  if (callSigs.length !== 1) return undefined
+  const sig = callSigs[0]
+  if (sig.getThisParameter?.()) return undefined
+  if ((sig.getTypeParameters()?.length ?? 0) > 0) return undefined
+  const hasRest = typeof sig.hasRestParameter === "function" ? sig.hasRestParameter() : Boolean(sig.hasRestParameter)
+  if (hasRest) return undefined
+  const rawParams = sig.getParameters()
+  if (rawParams.length > 3) return undefined
+  if (rawParams[0]?.name === "this") return undefined
+
+  const isZeroArgVoidThunk = (ty) => {
+    const innerSigs = checker.getSignaturesOfType(ty, Sync.SignatureKind.Call)
+    if (innerSigs.length !== 1) return false
+    const isig = innerSigs[0]
+    if ((isig.getTypeParameters()?.length ?? 0) > 0 || isig.getParameters().length > 0) return false
+    const iret = checker.getReturnTypeOfSignature(isig)
+    return Boolean((iret.flags ?? 0) & (Sync.TypeFlags.Void | Sync.TypeFlags.Undefined))
+  }
+
+  const cbParams = []
+  for (const cp of rawParams) {
+    const cpTy = checker.getTypeOfSymbol(cp)
+    const cpStr = typeToStr(checker, Sync, cpTy)
+    const nnCp = checker.getNonNullableType?.(cpTy) ?? cpTy
+    const cpHasCall = checker.getSignaturesOfType(nnCp, Sync.SignatureKind.Call).length > 0
+    if (cpHasCall) {
+      if (!isZeroArgVoidThunk(nnCp)) return undefined
+    } else if (cpStr.includes("=>")) {
+      return undefined
+    }
+    const cpOpt = Boolean(cp.flags & Sync.SymbolFlags.Optional) || /\|\s*undefined\b/.test(cpStr)
+    cbParams.push({
+      name: cp.name,
+      optional: cpOpt,
+      typeStr: cpStr,
+      ...inspectTypeMeta(checker, Sync, cpTy, repoRoot),
+    })
+  }
+
+  const cbRetTy = checker.getReturnTypeOfSignature(sig)
+  const cbRetStr = typeToStr(checker, Sync, cbRetTy)
+  const nnRet = checker.getNonNullableType?.(cbRetTy) ?? cbRetTy
+  const retHasCall = checker.getSignaturesOfType(nnRet, Sync.SignatureKind.Call).length > 0
+  if (retHasCall) {
+    if (!isZeroArgVoidThunk(nnRet)) return undefined
+  } else if (cbRetStr.includes("=>")) {
+    return undefined
+  }
+
+  const cbRetMeta = inspectTypeMeta(checker, Sync, cbRetTy, repoRoot)
+  const cbRetShape = classifyTypeShape(checker, Sync, cbRetTy, {}, undefined, repoRoot)
+  return {
+    isCallback: true,
+    cbArity: cbParams.length,
+    cbParams,
+    cbReturn: {
+      typeStr: cbRetStr,
+      ...cbRetMeta,
+      returnShape: cbRetShape,
+    },
+  }
+}
+
 function serializeOptionFields(checker, Sync, optType, repoRoot, jsonMemo = undefined) {
   // B9: allow `nonUndef.length >= 1` when stripping `undefined` / `null` (don't reject union option bags).
   const nonUndef = splitUnionTop(typeToStr(checker, Sync, optType)).filter((x) => x !== "undefined" && x !== "null")
@@ -1278,9 +1578,24 @@ function serializeOptionFields(checker, Sync, optType, repoRoot, jsonMemo = unde
   for (const pr of nonInternalProps) {
     const pt = checker.getTypeOfSymbol(pr)
     const ptStr = typeToStr(checker, Sync, pt)
-    if (ptStr.includes("=>")) continue
-    const meta = inspectTypeMeta(checker, Sync, pt, repoRoot)
     const nnPt = checker.getNonNullableType?.(pt) ?? pt
+    const hasCallSig = checker.getSignaturesOfType(nnPt, Sync.SignatureKind.Call).length > 0
+    if (hasCallSig || ptStr.includes("=>")) {
+      const cbMeta = hasCallSig ? serializeCallbackOptionField(checker, Sync, nnPt, ptStr, repoRoot) : undefined
+      if (!cbMeta) continue
+      const meta = inspectTypeMeta(checker, Sync, pt, repoRoot)
+      fields.push({
+        name: pr.name,
+        optional: true,
+        typeStr: ptStr,
+        ...meta,
+        ...cbMeta,
+        isJsonObject: false,
+        jsonRejectReason: "has-call-sig",
+      })
+      continue
+    }
+    const meta = inspectTypeMeta(checker, Sync, pt, repoRoot)
     const jsonCheck = isJsonObjectType(checker, Sync, nnPt, 0, new Set(), jsonMemo)
     fields.push({
       name: pr.name,
@@ -1697,6 +2012,10 @@ function serializeSignature(checker, Sync, sig, repoRoot, jsonMemo = undefined) 
   const retTy = checker.getReturnTypeOfSignature(sig)
   const retShape = classifyTypeShape(checker, Sync, retTy, {}, undefined, repoRoot, sigTypeParamNames)
   const retMeta = inspectTypeMeta(checker, Sync, retTy, repoRoot)
+  const directPlain =
+    retShape.kind === "value" ? extractPlainReturnFields(checker, Sync, retTy, repoRoot) : undefined
+  const returnFields = directPlain?.returnFields ?? retShape.aReturnFields
+  const returnFieldsMeta = directPlain?.returnFieldsMeta ?? retShape.aReturnFieldsMeta
   return {
     typeParams: tparams,
     params,
@@ -1707,6 +2026,7 @@ function serializeSignature(checker, Sync, sig, repoRoot, jsonMemo = undefined) 
     ...(retMeta.typeDeclName ? { returnTypeDeclName: retMeta.typeDeclName } : {}),
     ...(retMeta.typeDeclModule ? { returnTypeDeclModule: retMeta.typeDeclModule } : {}),
     ...(retMeta.stringLiteralMembers ? { returnStringLiteralMembers: retMeta.stringLiteralMembers } : {}),
+    ...(returnFields ? { returnFields, returnFieldsMeta } : {}),
     returnShape: retShape,
   }
 }

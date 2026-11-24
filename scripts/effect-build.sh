@@ -114,7 +114,7 @@ case "${cmd}" in
     for pkg in tests/schema_derive examples/app examples/workbench examples/module; do
       node scripts/gen-schema.mjs "${pkg}" "$@"
     done
-    for pkg in tests/service_derive examples/app examples/workbench; do
+    for pkg in tests/service_derive examples/app examples/workbench examples/combinators; do
       node scripts/gen-service.mjs "${pkg}" "$@"
     done
     ;;
@@ -132,13 +132,15 @@ case "${cmd}" in
     ;;
   example)
     need_npm
-    moon build examples/app examples/workbench examples/module --target js --release
+    moon build examples/app examples/workbench examples/combinators examples/module --target js --release
     out="_build/js/release/build/examples"
     # Pure MoonBit applications: their output on Node is the expected one.
     node "${out}/app/app.js" | diff -u examples/app/expected.txt -
     echo "example: examples/app prints examples/app/expected.txt"
     node "${out}/workbench/workbench.js" | diff -u examples/workbench/expected.txt -
     echo "example: examples/workbench prints examples/workbench/expected.txt"
+    node "${out}/combinators/combinators.js" | diff -u examples/combinators/expected.txt -
+    echo "example: examples/combinators prints examples/combinators/expected.txt"
     # A MoonBit module among TypeScript modules: .js + .d.ts, nothing else.
     moon info --target js >/dev/null
     mkdir -p examples/module/dist

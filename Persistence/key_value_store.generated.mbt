@@ -83,13 +83,13 @@ pub fn[R] KeyValueStore::get(
 /// - **TS Signature**: `getUint8Array(key: string): Effect<Uint8Array<ArrayBufferLike> | undefined, KeyValueStoreError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/KeyValueStore#KeyValueStore
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/KeyValueStore.ts#L50
-pub fn[R] KeyValueStore::get_uint8_array(
+pub fn[R] KeyValueStore::get_bytes(
   self : KeyValueStore,
   key : String,
 ) -> @Effect.Effect[Bytes?, KeyValueStoreError, R] {
   @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(
-      @ffi.ffi_map(ffi_svc_key_value_store_get_uint8_array(self, key), fn(_ev) {
+      @ffi.ffi_map(ffi_svc_key_value_store_get_bytes(self, key), fn(_ev) {
         let _ec : Bytes? = {
           let _jo0 = _ev
           if @ffi.ffi_is_nullish(_jo0) {
@@ -202,7 +202,7 @@ pub fn[R] KeyValueStore::keys(
 /// - **TS Signature**: `modifyUint8Array(key: string, f: (value: Uint8Array<ArrayBufferLike>) => Uint8Array<ArrayBufferLike>): Effect<Uint8Array<ArrayBufferLike> | undefined, KeyValueStoreError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/KeyValueStore#KeyValueStore
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/KeyValueStore.ts#L93
-pub fn[R] KeyValueStore::modify_uint8_array(
+pub fn[R] KeyValueStore::modify_bytes(
   self : KeyValueStore,
   key : String,
   f : (Bytes) -> Bytes,
@@ -210,7 +210,7 @@ pub fn[R] KeyValueStore::modify_uint8_array(
   @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(
       @ffi.ffi_map(
-        ffi_svc_key_value_store_modify_uint8_array(self, key, fn(_fx) {
+        ffi_svc_key_value_store_modify_bytes(self, key, fn(_fx) {
           @ffi.js(f(_fx.cast()))
         }),
         fn(_ev) {

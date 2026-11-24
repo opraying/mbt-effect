@@ -16,6 +16,32 @@ pub type GeneratedOptionsHandle
 pub type OpenRouterClientError
 
 ///|
+/// Read the `request` field of `OpenRouterClientError`.
+///
+/// - **Upstream**: `@effect/ai-openrouter/Generated.OpenRouterClientError.request`
+/// - **TS Signature**: `request: HttpClientRequest`
+/// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/Generated#OpenRouterClientError
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/Generated.ts#L60641
+pub fn OpenRouterClientError::request(
+  self : OpenRouterClientError,
+) -> @Http.HttpClientRequest {
+  ffi_get_open_router_client_error_request(self).cast()
+}
+
+///|
+/// Read the `response` field of `OpenRouterClientError`.
+///
+/// - **Upstream**: `@effect/ai-openrouter/Generated.OpenRouterClientError.response`
+/// - **TS Signature**: `response: HttpClientResponse`
+/// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/Generated#OpenRouterClientError
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/Generated.ts#L60642
+pub fn OpenRouterClientError::response(
+  self : OpenRouterClientError,
+) -> @Http.HttpClientResponse {
+  ffi_get_open_router_client_error_response(self).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `AiOpenrouter`.
 #external
 pub type OpenRouterClientOptions

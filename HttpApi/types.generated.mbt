@@ -11,6 +11,50 @@ pub type AnyService
 pub type ApiKey
 
 ///|
+/// Read the `_tag` field of `ApiKey`.
+///
+/// - **Upstream**: `effect/http-api/HttpApiSecurity.ApiKey._tag`
+/// - **TS Signature**: `_tag: "ApiKey"`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSecurity#ApiKey
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSecurity.ts#L68
+pub fn ApiKey::tag(self : ApiKey) -> String {
+  ffi_get_api_key_tag(self)
+}
+
+///|
+/// Read the `in` field of `ApiKey`.
+///
+/// - **Upstream**: `effect/http-api/HttpApiSecurity.ApiKey.in`
+/// - **TS Signature**: `in: "cookie" | "header" | "query"`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSecurity#ApiKey
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSecurity.ts#L85
+pub fn ApiKey::in_(self : ApiKey) -> String {
+  ffi_get_api_key_in_(self)
+}
+
+///|
+/// Read the `key` field of `ApiKey`.
+///
+/// - **Upstream**: `effect/http-api/HttpApiSecurity.ApiKey.key`
+/// - **TS Signature**: `key: string`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSecurity#ApiKey
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSecurity.ts#L86
+pub fn ApiKey::key(self : ApiKey) -> String {
+  ffi_get_api_key_key(self)
+}
+
+///|
+/// Read the `annotations` field of `ApiKey`.
+///
+/// - **Upstream**: `effect/http-api/HttpApiSecurity.ApiKey.annotations`
+/// - **TS Signature**: `annotations: Context<never>`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSecurity#ApiKey
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSecurity.ts
+pub fn ApiKey::annotations(self : ApiKey) -> @Effect.Context {
+  ffi_get_api_key_annotations(self).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `HttpApi`.
 #external
 pub type AST
@@ -54,6 +98,39 @@ pub type HttpApiEndpointMakeOut
 /// - **Extension**: Generated opaque handle for `HttpApi`.
 #external
 pub type HttpApiHttp
+
+///|
+/// Read the `_tag` field of `HttpApiHttp`.
+///
+/// - **Upstream**: `effect/http-api/HttpApiSecurity.Http._tag`
+/// - **TS Signature**: `_tag: "Http"`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSecurity#Http
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSecurity.ts#L68
+pub fn HttpApiHttp::tag(self : HttpApiHttp) -> String {
+  ffi_get_http_api_http_tag(self)
+}
+
+///|
+/// Read the `scheme` field of `HttpApiHttp`.
+///
+/// - **Upstream**: `effect/http-api/HttpApiSecurity.Http.scheme`
+/// - **TS Signature**: `scheme: string`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSecurity#Http
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSecurity.ts#L69
+pub fn HttpApiHttp::scheme(self : HttpApiHttp) -> String {
+  ffi_get_http_api_http_scheme(self)
+}
+
+///|
+/// Read the `annotations` field of `HttpApiHttp`.
+///
+/// - **Upstream**: `effect/http-api/HttpApiSecurity.Http.annotations`
+/// - **TS Signature**: `annotations: Context<never>`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSecurity#Http
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSecurity.ts
+pub fn HttpApiHttp::annotations(self : HttpApiHttp) -> @Effect.Context {
+  ffi_get_http_api_http_annotations(self).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `HttpApi`.
@@ -246,6 +323,22 @@ pub fn OpenApiOptions::from_json(json : Json) -> OpenApiOptions {
 /// - **Extension**: Generated opaque handle for `HttpApi`.
 #external
 pub type ResponseEncoding
+
+///|
+/// Read the `_tag` field of `ResponseEncoding`.
+///
+/// - **Extension**: Generated data-record field getter for `effect/http-api/HttpApiSchema.getResponseEncodingSchema` (`_tag: "FormUrlEncoded" | "Json" | "Text" | "Uint8Array"`).
+pub fn ResponseEncoding::tag(self : ResponseEncoding) -> String {
+  ffi_get_response_encoding_tag(self)
+}
+
+///|
+/// Read the `contentType` field of `ResponseEncoding`.
+///
+/// - **Extension**: Generated data-record field getter for `effect/http-api/HttpApiSchema.getResponseEncodingSchema` (`contentType: string`).
+pub fn ResponseEncoding::content_type(self : ResponseEncoding) -> String {
+  ffi_get_response_encoding_content_type(self)
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `HttpApi`.

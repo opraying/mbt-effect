@@ -70,10 +70,15 @@ pub fn[E, R : HasChildProcessSpawner] child_process_spawner() -> @Effect.Effect[
 pub fn[R] ChildProcessSpawner::exit_code(
   self : ChildProcessSpawner,
   command : Command,
-) -> @Effect.Effect[Double, @FileSystem.PlatformError, R] {
+) -> @Effect.Effect[Int32, @FileSystem.PlatformError, R] {
   @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_child_process_spawner_exit_code(self, command),
+      @ffi.ffi_map(ffi_svc_child_process_spawner_exit_code(self, command), fn(
+        _ev,
+      ) {
+        let _ec : Int32 = @ffi.ffi_to_int32(_ev)
+        @ffi.js(_ec)
+      }),
     ),
     @FileSystem.PlatformError::from_raw,
   )

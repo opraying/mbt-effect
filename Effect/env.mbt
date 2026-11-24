@@ -244,6 +244,33 @@ pub fn RawRefValue::to_string(self : RawRefValue) -> String? {
 }
 
 ///|
+extern "js" fn ffi_raw_ref_is_int32(v : @ffi.Js) -> Bool =
+  #| (v) => typeof v === "number" && Number.isInteger(v) && v >= -2147483648 && v <= 2147483647
+
+///|
+/// Convert a MoonBit `Int32` to a `RawRefValue` (used by numeric / union
+/// `UpstreamReference`s such as `@Ai.PreliminaryBuffer`).
+///
+/// - **Extension**: MoonBit upstream `Context.Reference` ABI codec in `opraying/effect/Effect`.
+pub fn RawRefValue::from_int32(value : Int32) -> RawRefValue {
+  @ffi.js(value).cast()
+}
+
+///|
+/// Decode a `RawRefValue` as an `Int32` when the stored JS value is a 32-bit
+/// signed integer, otherwise `None`.
+///
+/// - **Extension**: MoonBit upstream `Context.Reference` ABI codec in `opraying/effect/Effect`.
+pub fn RawRefValue::to_int32(self : RawRefValue) -> Int32? {
+  let raw = @ffi.js(self)
+  if ffi_raw_ref_is_int32(raw) {
+    Some(@ffi.ffi_to_int32(raw))
+  } else {
+    None
+  }
+}
+
+///|
 /// A type that names an upstream Effect `Context.Reference` whose default value
 /// is owned by TypeScript/Effect rather than MoonBit.
 ///

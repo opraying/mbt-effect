@@ -603,6 +603,18 @@ extern "js" fn ffi_svc_file_system_utimes(
   #| (self_, path, atime, mtime) => self_.utimes(path, atime, mtime)
 
 ///|
+extern "js" fn ffi_opts_file_system_options_12(
+  recursive : @ffi.Js,
+  on_ready : @ffi.Js,
+) -> @ffi.Js =
+  #| (recursive, onReady) => {
+  #|   const _o = {};
+  #|   if (recursive !== undefined) _o["recursive"] = recursive;
+  #|   if (onReady !== undefined) _o["onReady"] = onReady;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 extern "js" fn ffi_svc_file_system_watch(
   self_ : FileSystem,
   path : String,
@@ -652,3 +664,59 @@ extern "js" fn ffi_platform_error_is_platform_error(u : @ffi.Js) -> Bool = "isPl
 ///|
 #module("effect/PlatformError")
 extern "js" fn ffi_platform_error_bad_argument(options : @ffi.Js) -> @ffi.Js = "badArgument"
+
+///|
+extern "js" fn ffi_get_file_info_type_(self_ : FileInfo) -> @ffi.Js =
+  #| (self_) => self_.type
+
+///|
+extern "js" fn ffi_get_file_info_mtime(self_ : FileInfo) -> @ffi.Js =
+  #| (self_) => self_.mtime
+
+///|
+extern "js" fn ffi_gen_date_to_ms(d : @ffi.Js) -> Double =
+  #| (d) => d.getTime()
+
+///|
+extern "js" fn ffi_get_file_info_atime(self_ : FileInfo) -> @ffi.Js =
+  #| (self_) => self_.atime
+
+///|
+extern "js" fn ffi_get_file_info_birthtime(self_ : FileInfo) -> @ffi.Js =
+  #| (self_) => self_.birthtime
+
+///|
+extern "js" fn ffi_get_file_info_dev(self_ : FileInfo) -> Int64 =
+  #| (self_) => self_.dev
+
+///|
+extern "js" fn ffi_get_file_info_ino(self_ : FileInfo) -> @ffi.Js =
+  #| (self_) => self_.ino
+
+///|
+extern "js" fn ffi_get_file_info_mode(self_ : FileInfo) -> @ffi.Js =
+  #| (self_) => self_.mode
+
+///|
+extern "js" fn ffi_get_file_info_nlink(self_ : FileInfo) -> @ffi.Js =
+  #| (self_) => self_.nlink
+
+///|
+extern "js" fn ffi_get_file_info_uid(self_ : FileInfo) -> @ffi.Js =
+  #| (self_) => self_.uid
+
+///|
+extern "js" fn ffi_get_file_info_gid(self_ : FileInfo) -> @ffi.Js =
+  #| (self_) => self_.gid
+
+///|
+extern "js" fn ffi_get_file_info_rdev(self_ : FileInfo) -> @ffi.Js =
+  #| (self_) => self_.rdev
+
+///|
+extern "js" fn ffi_get_file_info_blksize(self_ : FileInfo) -> @ffi.Js =
+  #| (self_) => self_.blksize
+
+///|
+extern "js" fn ffi_get_file_info_blocks(self_ : FileInfo) -> @ffi.Js =
+  #| (self_) => self_.blocks

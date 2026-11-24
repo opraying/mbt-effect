@@ -378,3 +378,27 @@ extern "js" fn ffi_reactivity_invalidate(keys : @ffi.Js) -> @ffi.Js = "invalidat
 ///|
 extern "js" fn ffi_reactivity_layer() -> @ffi.Js =
   #| () => import("effect/reactivity/Reactivity").then((m) => m.layer)
+
+///|
+extern "js" fn ffi_get_dehydrated_atom_value_key(
+  self_ : DehydratedAtomValue,
+) -> String =
+  #| (self_) => self_.key
+
+///|
+extern "js" fn ffi_get_dehydrated_atom_value_dehydrated_at(
+  self_ : DehydratedAtomValue,
+) -> Double =
+  #| (self_) => self_.dehydratedAt
+
+///|
+extern "js" fn ffi_get_dequeue_strategy(self_ : Dequeue) -> @ffi.Js =
+  #| (self_) => self_.strategy
+
+///|
+extern "js" fn ffi_get_dequeue_capacity(self_ : Dequeue) -> Double =
+  #| (self_) => self_.capacity
+
+///|
+extern "js" fn ffi_get_dequeue_schedule_running(self_ : Dequeue) -> @ffi.Js =
+  #| (self_) => self_.scheduleRunning

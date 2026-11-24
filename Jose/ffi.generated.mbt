@@ -249,3 +249,53 @@ fn _gen_try_decode_union_none(_raw : @Effect.RawError) -> Error? {
 ///|
 #module("effect/jose/Jwt")
 extern "js" fn ffi_jwt_decode_unverified(token : @ffi.Js) -> @ffi.Js = "decodeUnverified"
+
+///|
+extern "js" fn ffi_get_decrypted_key(self_ : Decrypted) -> SecretKey =
+  #| (self_) => self_.key
+
+///|
+extern "js" fn ffi_get_jws_verify_with_key_set_result_payload(
+  self_ : JwsVerifyWithKeySetResult,
+) -> Bytes =
+  #| (self_) => self_.payload
+
+///|
+extern "js" fn ffi_get_jws_verify_with_key_set_result_key(
+  self_ : JwsVerifyWithKeySetResult,
+) -> PublicKey =
+  #| (self_) => self_.key
+
+///|
+extern "js" fn ffi_get_jwt_verify_with_key_set_result_key(
+  self_ : JwtVerifyWithKeySetResult,
+) -> PublicKey =
+  #| (self_) => self_.key
+
+///|
+extern "js" fn ffi_get_private_key_tag(self_ : PrivateKey) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_private_key_algorithm(self_ : PrivateKey) -> String =
+  #| (self_) => self_.algorithm
+
+///|
+extern "js" fn ffi_get_private_key_kid(self_ : PrivateKey) -> @ffi.Js =
+  #| (self_) => self_.kid
+
+///|
+extern "js" fn ffi_get_public_key_tag(self_ : PublicKey) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_public_key_algorithm(self_ : PublicKey) -> String =
+  #| (self_) => self_.algorithm
+
+///|
+extern "js" fn ffi_get_public_key_kid(self_ : PublicKey) -> @ffi.Js =
+  #| (self_) => self_.kid
+
+///|
+extern "js" fn ffi_get_verified_payload(self_ : Verified) -> Bytes =
+  #| (self_) => self_.payload

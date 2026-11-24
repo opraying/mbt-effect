@@ -272,3 +272,33 @@ extern "js" fn ffi_clickhouse_migrator_from_file_system_run(
   directory : @ffi.Js,
 ) -> @ffi.Js =
   #| (directory) => import("@effect/sql-clickhouse/ClickhouseMigrator").then((m) => m.fromFileSystem(directory))
+
+///|
+extern "js" fn ffi_get_array_helper_tag(self_ : ArrayHelper) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_dequeue_strategy(self_ : Dequeue) -> @ffi.Js =
+  #| (self_) => self_.strategy
+
+///|
+extern "js" fn ffi_get_dequeue_capacity(self_ : Dequeue) -> Double =
+  #| (self_) => self_.capacity
+
+///|
+extern "js" fn ffi_get_dequeue_schedule_running(self_ : Dequeue) -> @ffi.Js =
+  #| (self_) => self_.scheduleRunning
+
+///|
+extern "js" fn ffi_get_insert_result_executed(self_ : InsertResult) -> @ffi.Js =
+  #| (self_) => self_.executed
+
+///|
+extern "js" fn ffi_get_insert_result_query_id(self_ : InsertResult) -> String =
+  #| (self_) => self_.query_id
+
+///|
+extern "js" fn ffi_get_insert_result_http_status_code(
+  self_ : InsertResult,
+) -> @ffi.Js =
+  #| (self_) => self_.http_status_code

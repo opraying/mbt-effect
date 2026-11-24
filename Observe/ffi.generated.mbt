@@ -475,10 +475,14 @@ extern "js" fn ffi_otlp_tracer_layer(options : @ffi.Js) -> @ffi.Js = "layer"
 extern "js" fn ffi_otlp_tracer_layer_from_config(options : @ffi.Js) -> @ffi.Js = "layerFromConfig"
 
 ///|
-extern "js" fn ffi_opts_prometheus_metrics_options(prefix : @ffi.Js) -> @ffi.Js =
-  #| (prefix) => {
+extern "js" fn ffi_opts_prometheus_metrics_options(
+  prefix : @ffi.Js,
+  metric_name_mapper : @ffi.Js,
+) -> @ffi.Js =
+  #| (prefix, metricNameMapper) => {
   #|   const _o = {};
   #|   if (prefix !== undefined) _o["prefix"] = prefix;
+  #|   if (metricNameMapper !== undefined) _o["metricNameMapper"] = metricNameMapper;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
 
@@ -492,3 +496,59 @@ extern "js" fn ffi_prometheus_metrics_format_unsafe(
 ///|
 #module("effect/observability/PrometheusMetrics")
 extern "js" fn ffi_prometheus_metrics_layer_http(options : @ffi.Js) -> @ffi.Js = "layerHttp"
+
+///|
+extern "js" fn ffi_get_any_value_string_value(self_ : AnyValue) -> @ffi.Js =
+  #| (self_) => self_.stringValue
+
+///|
+extern "js" fn ffi_get_any_value_bool_value(self_ : AnyValue) -> @ffi.Js =
+  #| (self_) => self_.boolValue
+
+///|
+extern "js" fn ffi_get_any_value_double_value(self_ : AnyValue) -> @ffi.Js =
+  #| (self_) => self_.doubleValue
+
+///|
+extern "js" fn ffi_get_any_value_bytes_value(self_ : AnyValue) -> @ffi.Js =
+  #| (self_) => self_.bytesValue
+
+///|
+extern "js" fn ffi_get_external_span_tag(self_ : ExternalSpan) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_external_span_span_id(self_ : ExternalSpan) -> String =
+  #| (self_) => self_.spanId
+
+///|
+extern "js" fn ffi_get_external_span_trace_id(self_ : ExternalSpan) -> String =
+  #| (self_) => self_.traceId
+
+///|
+extern "js" fn ffi_get_external_span_sampled(self_ : ExternalSpan) -> @ffi.Js =
+  #| (self_) => self_.sampled
+
+///|
+extern "js" fn ffi_get_external_span_annotations(
+  self_ : ExternalSpan,
+) -> @ffi.Js =
+  #| (self_) => self_.annotations
+
+///|
+extern "js" fn ffi_get_key_value_key(self_ : KeyValue) -> String =
+  #| (self_) => self_.key
+
+///|
+extern "js" fn ffi_get_key_value_value(self_ : KeyValue) -> AnyValue =
+  #| (self_) => self_.value
+
+///|
+extern "js" fn ffi_get_resource_attributes(self_ : Resource) -> @ffi.Js =
+  #| (self_) => self_.attributes
+
+///|
+extern "js" fn ffi_get_resource_dropped_attributes_count(
+  self_ : Resource,
+) -> @ffi.Js =
+  #| (self_) => self_.droppedAttributesCount

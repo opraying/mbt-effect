@@ -36,6 +36,49 @@ pub type CliConfigOptionsHandle
 pub type CommandDescriptor
 
 ///|
+/// Read the `name` field of `CommandDescriptor`.
+///
+/// - **Upstream**: `effect/cli/Completions.CommandDescriptor.name`
+/// - **TS Signature**: `name: string`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Completions#CommandDescriptor
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Completions.ts#L34
+pub fn CommandDescriptor::name(self : CommandDescriptor) -> String {
+  ffi_get_command_descriptor_name(self)
+}
+
+///|
+/// Read the `description` field of `CommandDescriptor`.
+///
+/// - **Upstream**: `effect/cli/Completions.CommandDescriptor.description`
+/// - **TS Signature**: `description?: string | undefined`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Completions#CommandDescriptor
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Completions.ts#L35
+pub fn CommandDescriptor::description(self : CommandDescriptor) -> String? {
+  let _jo0 = ffi_get_command_descriptor_description(self)
+  if @ffi.ffi_is_nullish(_jo0) {
+    None
+  } else {
+    Some(_jo0.cast())
+  }
+}
+
+///|
+/// Read the `subcommands` field of `CommandDescriptor`.
+///
+/// - **Upstream**: `effect/cli/Completions.CommandDescriptor.subcommands`
+/// - **TS Signature**: `subcommands: readonly CommandDescriptor[]`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Completions#CommandDescriptor
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Completions.ts#L38
+pub fn CommandDescriptor::subcommands(
+  self : CommandDescriptor,
+) -> Array[CommandDescriptor] {
+  let _ja0 : FixedArray[CommandDescriptor] = ffi_get_command_descriptor_subcommands(
+    self,
+  ).cast()
+  Array::from_fixed_array(_ja0)
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
 pub type CommandEffect
@@ -199,6 +242,15 @@ pub type SelectOptions
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
 pub type Service
+
+///|
+/// Read the `builtIns` field of `Service`.
+///
+/// - **Extension**: Generated data-record field getter for `effect/cli/CliConfig.make` (`builtIns: readonly (Action<Option<Shell>> | Action<boolean> | Setting<"log-level", Option<LogLevel>>)[]`).
+pub fn Service::built_ins(self : Service) -> Array[Action] {
+  let _ja0 : FixedArray[Action] = ffi_get_service_built_ins(self).cast()
+  Array::from_fixed_array(_ja0)
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.

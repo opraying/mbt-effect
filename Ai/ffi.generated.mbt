@@ -363,3 +363,129 @@ extern "js" fn ffi_tool_failure_result_schema(tool : @ffi.Js) -> Union = "failur
 ///|
 #module("effect/ai/WorkloadIdentity")
 extern "js" fn ffi_workload_identity_make(options : @ffi.Js) -> @ffi.Js = "make"
+
+///|
+extern "js" fn ffi_get_file_part_media_type(self_ : FilePart) -> String =
+  #| (self_) => self_.mediaType
+
+///|
+extern "js" fn ffi_get_file_part_file_name(self_ : FilePart) -> @ffi.Js =
+  #| (self_) => self_.fileName
+
+///|
+extern "js" fn ffi_get_file_part_type_(self_ : FilePart) -> String =
+  #| (self_) => self_.type
+
+///|
+extern "js" fn ffi_get_language_model_default_codec_transformer_out_codec(
+  self_ : LanguageModelDefaultCodecTransformerOut,
+) -> @ffi.Js =
+  #| (self_) => self_.codec
+
+///|
+extern "js" fn ffi_get_language_model_default_codec_transformer_out_json_schema(
+  self_ : LanguageModelDefaultCodecTransformerOut,
+) -> JsonSchema =
+  #| (self_) => self_.jsonSchema
+
+///|
+extern "js" fn ffi_get_reasoning_part_text(self_ : ReasoningPart) -> String =
+  #| (self_) => self_.text
+
+///|
+extern "js" fn ffi_get_reasoning_part_type_(self_ : ReasoningPart) -> String =
+  #| (self_) => self_.type
+
+///|
+extern "js" fn ffi_get_tool_approval_request_part_approval_id(
+  self_ : ToolApprovalRequestPart,
+) -> String =
+  #| (self_) => self_.approvalId
+
+///|
+extern "js" fn ffi_get_tool_approval_request_part_tool_call_id(
+  self_ : ToolApprovalRequestPart,
+) -> String =
+  #| (self_) => self_.toolCallId
+
+///|
+extern "js" fn ffi_get_tool_approval_request_part_type_(
+  self_ : ToolApprovalRequestPart,
+) -> String =
+  #| (self_) => self_.type
+
+///|
+extern "js" fn ffi_get_tool_approval_response_part_approval_id(
+  self_ : ToolApprovalResponsePart,
+) -> String =
+  #| (self_) => self_.approvalId
+
+///|
+extern "js" fn ffi_get_tool_approval_response_part_approved(
+  self_ : ToolApprovalResponsePart,
+) -> @ffi.Js =
+  #| (self_) => self_.approved
+
+///|
+extern "js" fn ffi_get_tool_approval_response_part_reason(
+  self_ : ToolApprovalResponsePart,
+) -> @ffi.Js =
+  #| (self_) => self_.reason
+
+///|
+extern "js" fn ffi_get_tool_approval_response_part_type_(
+  self_ : ToolApprovalResponsePart,
+) -> String =
+  #| (self_) => self_.type
+
+///|
+extern "js" fn ffi_get_tool_call_part_id(self_ : ToolCallPart) -> String =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_tool_call_part_name(self_ : ToolCallPart) -> String =
+  #| (self_) => self_.name
+
+///|
+extern "js" fn ffi_get_tool_call_part_provider_executed(
+  self_ : ToolCallPart,
+) -> @ffi.Js =
+  #| (self_) => self_.providerExecuted
+
+///|
+extern "js" fn ffi_get_tool_call_part_type_(self_ : ToolCallPart) -> String =
+  #| (self_) => self_.type
+
+///|
+extern "js" fn ffi_get_tool_message_role(self_ : ToolMessage) -> String =
+  #| (self_) => self_.role
+
+///|
+extern "js" fn ffi_get_tool_result_part_id(self_ : ToolResultPart) -> String =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_tool_result_part_name(self_ : ToolResultPart) -> String =
+  #| (self_) => self_.name
+
+///|
+extern "js" fn ffi_get_tool_result_part_is_failure(
+  self_ : ToolResultPart,
+) -> @ffi.Js =
+  #| (self_) => self_.isFailure
+
+///|
+extern "js" fn ffi_get_tool_result_part_model_output(
+  self_ : ToolResultPart,
+) -> @ffi.Js =
+  #| (self_) => self_.modelOutput
+
+///|
+extern "js" fn ffi_get_tool_result_part_provider_executed(
+  self_ : ToolResultPart,
+) -> @ffi.Js =
+  #| (self_) => self_.providerExecuted
+
+///|
+extern "js" fn ffi_get_tool_result_part_type_(self_ : ToolResultPart) -> String =
+  #| (self_) => self_.type

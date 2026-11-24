@@ -2,9 +2,9 @@
 
 ///|
 /// A typed batchable request carrying payload `Req` that resolves to `Res` or
-/// fails with `Err` (`effect/Request.Request`).
+/// fails with `E` (`effect/Request.Request`).
 #external
-pub type BatchRequest[Req, Res, Err]
+pub type BatchRequest[Req, Res, E]
 
 ///|
 /// Construct a typed `BatchRequest` tagged with `tag` (`Request.tagged`).
@@ -18,11 +18,11 @@ pub type BatchRequest[Req, Res, Err]
 /// - **Upstream**: `effect/Request.tagged`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#tagged
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts
-pub fn[Req, Res, Err] BatchRequest::make(
+pub fn[Req, Res, E] BatchRequest::make(
   tag : String,
   payload : Req,
   key? : String,
-) -> BatchRequest[Req, Res, Err] {
+) -> BatchRequest[Req, Res, E] {
   let ctor = ffi_rr_tagged_ctor(tag)
   let key_js = match key {
     Some(k) => @ffi.js(k)
@@ -34,14 +34,14 @@ pub fn[Req, Res, Err] BatchRequest::make(
 ///|
 /// A pending entry delivered to a `BatchResolver` callback (`Request.Entry`).
 #external
-pub type RequestEntry[Req, Res, Err]
+pub type RequestEntry[Req, Res, E]
 
 ///|
 /// Extract the typed request payload from this entry (`entry.request`).
 ///
 /// - **Extension**: MoonBit typed accessor for `effect/Request.Entry`.
-pub fn[Req, Res, Err] RequestEntry::request(
-  self : RequestEntry[Req, Res, Err],
+pub fn[Req, Res, E] RequestEntry::request(
+  self : RequestEntry[Req, Res, E],
 ) -> Req {
   ffi_rr_entry_payload(@ffi.js(self)).cast()
 }
@@ -52,8 +52,8 @@ pub fn[Req, Res, Err] RequestEntry::request(
 /// - **Upstream**: `effect/Request.succeed`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#succeed
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts
-pub fn[Req, Res, Err] RequestEntry::succeed(
-  self : RequestEntry[Req, Res, Err],
+pub fn[Req, Res, E] RequestEntry::succeed(
+  self : RequestEntry[Req, Res, E],
   value : Res,
 ) -> Unit {
   ffi_rr_entry_complete_unsafe(@ffi.js(self), ffi_rr_exit_succeed(@ffi.js(value)))
@@ -65,22 +65,22 @@ pub fn[Req, Res, Err] RequestEntry::succeed(
 /// - **Upstream**: `effect/Request.fail`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#fail
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts
-pub fn[Req, Res, Err] RequestEntry::fail(
-  self : RequestEntry[Req, Res, Err],
-  error : Err,
+pub fn[Req, Res, E] RequestEntry::fail(
+  self : RequestEntry[Req, Res, E],
+  error : E,
 ) -> Unit {
   ffi_rr_entry_complete_unsafe(@ffi.js(self), ffi_rr_exit_fail(@ffi.js(error)))
 }
 
 ///|
-/// Complete this entry synchronously with an `Exit[Res, Err]` (`entry.completeUnsafe(exit)`).
+/// Complete this entry synchronously with an `Exit[Res, E]` (`entry.completeUnsafe(exit)`).
 ///
 /// - **Upstream**: `effect/Request.complete`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#complete
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts
-pub fn[Req, Res, Err] RequestEntry::complete(
-  self : RequestEntry[Req, Res, Err],
-  exit : Exit[Res, Err],
+pub fn[Req, Res, E] RequestEntry::complete(
+  self : RequestEntry[Req, Res, E],
+  exit : Exit[Res, E],
 ) -> Unit {
   let raw_exit = match exit {
     Success(a) => ffi_rr_exit_succeed(@ffi.js(a))
@@ -105,9 +105,9 @@ pub extend CacheStrategy with @debug.Debug::{to_repr}
 
 ///|
 /// A typed batching resolver (`effect/RequestResolver.RequestResolver`)
-/// executing `BatchRequest[Req, Res, Err]` batches with environment `R`.
+/// executing `BatchRequest[Req, Res, E]` batches with environment `R`.
 #external
-pub type BatchResolver[Req, Res, Err, R]
+pub type BatchResolver[Req, Res, E, R]
 
 ///|
 /// Construct a `BatchResolver` whose `run_all` callback receives all batched
@@ -122,11 +122,11 @@ pub type BatchResolver[Req, Res, Err, R]
 /// - **Upstream**: `effect/RequestResolver.make`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts
-pub fn[Req, Res, Err, R] BatchResolver::make(
-  run_all : (Array[RequestEntry[Req, Res, Err]]) -> Effect[Unit, Err, R],
-) -> BatchResolver[Req, Res, Err, R] {
+pub fn[Req, Res, E, R] BatchResolver::make(
+  run_all : (Array[RequestEntry[Req, Res, E]]) -> Effect[Unit, E, R],
+) -> BatchResolver[Req, Res, E, R] {
   ffi_rr_make(fn(raw_entries) {
-    let entries : Array[RequestEntry[Req, Res, Err]] = Array::makei(
+    let entries : Array[RequestEntry[Req, Res, E]] = Array::makei(
       raw_entries.length(),
       fn(i) { raw_entries[i].cast() },
     )
@@ -138,7 +138,7 @@ pub fn[Req, Res, Err, R] BatchResolver::make(
 /// Construct a `BatchResolver` from an effectful batch function returning one
 /// result per request in matching order.
 ///
-/// If `run_batch` fails with `Err` (or dies/interrupts), every pending entry in
+/// If `run_batch` fails with `E` (or dies/interrupts), every pending entry in
 /// the batch is completed with that failure `Cause`.
 ///
 /// **Context semantics**: As with `BatchResolver::make`, each batch runs with
@@ -146,9 +146,9 @@ pub fn[Req, Res, Err, R] BatchResolver::make(
 /// different instances of a service in `R` share the creator fiber's instance.
 ///
 /// - **Extension**: MoonBit idiomatic 1:1 batching constructor over `effect/RequestResolver.make`.
-pub fn[Req, Res, Err, R] BatchResolver::make_batched(
-  run_batch : (Array[Req]) -> Effect[Array[Res], Err, R],
-) -> BatchResolver[Req, Res, Err, R] {
+pub fn[Req, Res, E, R] BatchResolver::make_batched(
+  run_batch : (Array[Req]) -> Effect[Array[Res], E, R],
+) -> BatchResolver[Req, Res, E, R] {
   BatchResolver::make(fn(entries) {
     let reqs = Array::makei(entries.length(), fn(i) { entries[i].request() })
     run_batch(reqs)
@@ -187,9 +187,9 @@ pub fn[Req, Res, Err, R] BatchResolver::make_batched(
 /// - **Upstream**: `effect/RequestResolver.fromFunction`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#fromFunction
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts
-pub fn[Req, Res, Err, R] BatchResolver::from_function(
+pub fn[Req, Res, E, R] BatchResolver::from_function(
   f : (Req) -> Res,
-) -> BatchResolver[Req, Res, Err, R] {
+) -> BatchResolver[Req, Res, E, R] {
   ffi_rr_from_function(fn(entry) {
     let req : Req = ffi_rr_entry_payload(entry).cast()
     @ffi.js(f(req))
@@ -203,9 +203,9 @@ pub fn[Req, Res, Err, R] BatchResolver::from_function(
 /// - **Upstream**: `effect/RequestResolver.fromFunctionBatched`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#fromFunctionBatched
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts
-pub fn[Req, Res, Err, R] BatchResolver::from_function_batched(
+pub fn[Req, Res, E, R] BatchResolver::from_function_batched(
   f : (Array[Req]) -> Array[Res],
-) -> BatchResolver[Req, Res, Err, R] {
+) -> BatchResolver[Req, Res, E, R] {
   ffi_rr_from_function_batched(fn(raw_entries) {
     let reqs : Array[Req] = Array::makei(raw_entries.length(), fn(i) {
       ffi_rr_entry_payload(raw_entries[i]).cast()
@@ -222,9 +222,9 @@ pub fn[Req, Res, Err, R] BatchResolver::from_function_batched(
 /// - **Upstream**: `effect/RequestResolver.fromEffect`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#fromEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts
-pub fn[Req, Res, Err, R] BatchResolver::from_effect(
-  f : (Req) -> Effect[Res, Err, R],
-) -> BatchResolver[Req, Res, Err, R] {
+pub fn[Req, Res, E, R] BatchResolver::from_effect(
+  f : (Req) -> Effect[Res, E, R],
+) -> BatchResolver[Req, Res, E, R] {
   ffi_rr_from_effect(fn(entry) {
     let req : Req = ffi_rr_entry_payload(entry).cast()
     @ffi.js(f(req))
@@ -237,10 +237,10 @@ pub fn[Req, Res, Err, R] BatchResolver::from_effect(
 /// - **Upstream**: `effect/RequestResolver.setDelay`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#setDelay
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts
-pub fn[Req, Res, Err, R, D : ToDuration] BatchResolver::set_delay(
-  self : BatchResolver[Req, Res, Err, R],
+pub fn[Req, Res, E, R, D : ToDuration] BatchResolver::set_delay(
+  self : BatchResolver[Req, Res, E, R],
   duration : D,
-) -> BatchResolver[Req, Res, Err, R] {
+) -> BatchResolver[Req, Res, E, R] {
   let d = duration.to_duration()
   ffi_rr_set_delay(@ffi.js(self), @ffi.js(d)).cast()
 }
@@ -251,10 +251,10 @@ pub fn[Req, Res, Err, R, D : ToDuration] BatchResolver::set_delay(
 /// - **Upstream**: `effect/RequestResolver.batchN`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#batchN
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts
-pub fn[Req, Res, Err, R] BatchResolver::batch_n(
-  self : BatchResolver[Req, Res, Err, R],
+pub fn[Req, Res, E, R] BatchResolver::batch_n(
+  self : BatchResolver[Req, Res, E, R],
   n : Int32,
-) -> BatchResolver[Req, Res, Err, R] {
+) -> BatchResolver[Req, Res, E, R] {
   ffi_rr_batch_n(@ffi.js(self), n).cast()
 }
 
@@ -264,10 +264,10 @@ pub fn[Req, Res, Err, R] BatchResolver::batch_n(
 /// - **Upstream**: `effect/RequestResolver.withSpan`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#withSpan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts
-pub fn[Req, Res, Err, R] BatchResolver::with_span(
-  self : BatchResolver[Req, Res, Err, R],
+pub fn[Req, Res, E, R] BatchResolver::with_span(
+  self : BatchResolver[Req, Res, E, R],
   name : String,
-) -> BatchResolver[Req, Res, Err, R] {
+) -> BatchResolver[Req, Res, E, R] {
   ffi_rr_with_span(@ffi.js(self), name).cast()
 }
 
@@ -277,11 +277,11 @@ pub fn[Req, Res, Err, R] BatchResolver::with_span(
 /// - **Upstream**: `effect/RequestResolver.withCache`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#withCache
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts
-pub fn[Req, Res, Err, R, E2, R2] BatchResolver::with_cache(
-  self : BatchResolver[Req, Res, Err, R],
+pub fn[Req, Res, E, R, E2, R2] BatchResolver::with_cache(
+  self : BatchResolver[Req, Res, E, R],
   capacity~ : Int32,
   strategy? : CacheStrategy,
-) -> Effect[BatchResolver[Req, Res, Err, R], E2, R2] {
+) -> Effect[BatchResolver[Req, Res, E, R], E2, R2] {
   let strat_js = match strategy {
     Some(CacheStrategy::Lru) => @ffi.js("lru")
     Some(CacheStrategy::Fifo) => @ffi.js("fifo")
@@ -297,9 +297,9 @@ pub fn[Req, Res, Err, R, E2, R2] BatchResolver::with_cache(
 /// - **Upstream**: `effect/Effect.request`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#request
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts
-pub fn[Req, Res, Err, R] request(
-  req : BatchRequest[Req, Res, Err],
-  resolver : BatchResolver[Req, Res, Err, R],
-) -> Effect[Res, Err, R] {
+pub fn[Req, Res, E, R] request(
+  req : BatchRequest[Req, Res, E],
+  resolver : BatchResolver[Req, Res, E, R],
+) -> Effect[Res, E, R] {
   ffi_rr_request(@ffi.js(req), @ffi.js(resolver)).cast()
 }

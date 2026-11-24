@@ -52,7 +52,7 @@ extern "js" fn ffi_svc_key_value_store_get(
   #| (self_, key) => self_.get(key)
 
 ///|
-extern "js" fn ffi_svc_key_value_store_get_uint8_array(
+extern "js" fn ffi_svc_key_value_store_get_bytes(
   self_ : KeyValueStore,
   key : String,
 ) -> @ffi.Js =
@@ -85,7 +85,7 @@ extern "js" fn ffi_svc_key_value_store_keys(self_ : KeyValueStore) -> @ffi.Js =
   #| (self_) => self_.keys
 
 ///|
-extern "js" fn ffi_svc_key_value_store_modify_uint8_array(
+extern "js" fn ffi_svc_key_value_store_modify_bytes(
   self_ : KeyValueStore,
   key : String,
   f : (@ffi.Js) -> @ffi.Js,
@@ -459,3 +459,45 @@ extern "js" fn ffi_user_directories_layer() -> @ffi.Js =
 extern "js" fn ffi_user_directories_layer_platform(
   platform : String,
 ) -> @ffi.Js = "layerPlatform"
+
+///|
+extern "js" fn ffi_get_adaptive_consume_result_delay(
+  self_ : AdaptiveConsumeResult,
+) -> @ffi.Js =
+  #| (self_) => self_.delay
+
+///|
+extern "js" fn ffi_get_adaptive_consume_result_epoch(
+  self_ : AdaptiveConsumeResult,
+) -> Double =
+  #| (self_) => self_.epoch
+
+///|
+extern "js" fn ffi_get_adaptive_consume_result_phase(
+  self_ : AdaptiveConsumeResult,
+) -> @ffi.Js =
+  #| (self_) => self_.phase
+
+///|
+extern "js" fn ffi_get_dequeue_strategy(self_ : Dequeue) -> @ffi.Js =
+  #| (self_) => self_.strategy
+
+///|
+extern "js" fn ffi_get_dequeue_capacity(self_ : Dequeue) -> Double =
+  #| (self_) => self_.capacity
+
+///|
+extern "js" fn ffi_get_dequeue_schedule_running(self_ : Dequeue) -> @ffi.Js =
+  #| (self_) => self_.scheduleRunning
+
+///|
+extern "js" fn ffi_get_persisted_queue_store_take_result_id(
+  self_ : PersistedQueueStoreTakeResult,
+) -> String =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_persisted_queue_store_take_result_attempts(
+  self_ : PersistedQueueStoreTakeResult,
+) -> Double =
+  #| (self_) => self_.attempts

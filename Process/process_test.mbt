@@ -65,7 +65,7 @@ async test "Process: Command builder and generated ChildProcessSpawner methods" 
       .stream_lines(cmd, include_stderr=true)
       .run_collect()
       .bind(g)
-    let code = s.exit_code(cmd).bind(g)
+    let code : Int32 = s.exit_code(cmd).bind(g)
     [lines.join("|"), streamed.join("|"), code.to_string()]
   })
   assert_eq(run_lines.provide_layer(layer) |> @Async.wait, [

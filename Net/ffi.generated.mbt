@@ -20,6 +20,14 @@ fn _gen_try_decode_union_0e050eb4(_raw : @Effect.RawError) -> Error? {
 }
 
 ///|
+extern "js" fn ffi_opts_address_resolver_options(scope_id : @ffi.Js) -> @ffi.Js =
+  #| (scopeId) => {
+  #|   const _o = {};
+  #|   if (scopeId !== undefined) _o["scopeId"] = scopeId;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/net/AddressResolver")
 extern "js" fn ffi_address_resolver_make(
   dns : @ffi.Js,
@@ -668,14 +676,6 @@ extern "js" fn ffi_address_inet_address_v4(
 ) -> @ffi.Js = "inetAddressV4"
 
 ///|
-extern "js" fn ffi_opts_net_address_options(scope_id : @ffi.Js) -> @ffi.Js =
-  #| (scopeId) => {
-  #|   const _o = {};
-  #|   if (scopeId !== undefined) _o["scopeId"] = scopeId;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
 #module("effect/net/NetAddress")
 extern "js" fn ffi_address_inet_address_v6(
   address : Ipv6Address,
@@ -837,3 +837,63 @@ extern "js" fn ffi_address_socket_address_from_input_unsafe(
 extern "js" fn ffi_socket_address_format_socket_address(
   self_ : SocketAddress,
 ) -> String = "formatSocketAddress"
+
+///|
+extern "js" fn ffi_get_host_port_tag(self_ : HostPort) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_host_port_host(self_ : HostPort) -> Host =
+  #| (self_) => self_.host
+
+///|
+extern "js" fn ffi_get_host_port_port(self_ : HostPort) -> @ffi.Js =
+  #| (self_) => self_.port
+
+///|
+extern "js" fn ffi_get_ip_interface_tag(self_ : IpInterface) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_ip_interface_address(self_ : IpInterface) -> IpAddress =
+  #| (self_) => self_.address
+
+///|
+extern "js" fn ffi_get_ip_interface_prefix_length(
+  self_ : IpInterface,
+) -> @ffi.Js =
+  #| (self_) => self_.prefixLength
+
+///|
+extern "js" fn ffi_get_ip_network_tag(self_ : IpNetwork) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_ip_network_address(self_ : IpNetwork) -> Family =
+  #| (self_) => self_.address
+
+///|
+extern "js" fn ffi_get_ip_network_prefix_length(self_ : IpNetwork) -> @ffi.Js =
+  #| (self_) => self_.prefixLength
+
+///|
+extern "js" fn ffi_get_ipv4_address_tag(self_ : Ipv4Address) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_ipv6_address_tag(self_ : Ipv6Address) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_mac_address_tag(self_ : MacAddress) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_unix_path_address_tag(self_ : UnixPathAddress) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_unix_path_address_path(
+  self_ : UnixPathAddress,
+) -> String =
+  #| (self_) => self_.path

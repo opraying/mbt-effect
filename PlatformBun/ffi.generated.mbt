@@ -113,8 +113,9 @@ extern "js" fn ffi_opts_bun_datagram_socket_options(
   ipv6_only : @ffi.Js,
   broadcast : @ffi.Js,
   ttl : @ffi.Js,
+  on_error : @ffi.Js,
 ) -> @ffi.Js =
-  #| (family, reuseAddress, reusePort, ipv6Only, broadcast, ttl) => {
+  #| (family, reuseAddress, reusePort, ipv6Only, broadcast, ttl, onError) => {
   #|   const _o = {};
   #|   if (family !== undefined) _o["family"] = family;
   #|   if (reuseAddress !== undefined) _o["reuseAddress"] = reuseAddress;
@@ -122,12 +123,23 @@ extern "js" fn ffi_opts_bun_datagram_socket_options(
   #|   if (ipv6Only !== undefined) _o["ipv6Only"] = ipv6Only;
   #|   if (broadcast !== undefined) _o["broadcast"] = broadcast;
   #|   if (ttl !== undefined) _o["ttl"] = ttl;
+  #|   if (onError !== undefined) _o["onError"] = onError;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
 
 ///|
 #module("@effect/platform-bun/BunDatagramSocket")
 extern "js" fn ffi_datagram_socket_make(options : @ffi.Js) -> @ffi.Js = "make"
+
+///|
+extern "js" fn ffi_opts_bun_datagram_socket_options_2(
+  on_error : @ffi.Js,
+) -> @ffi.Js =
+  #| (onError) => {
+  #|   const _o = {};
+  #|   if (onError !== undefined) _o["onError"] = onError;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("@effect/platform-bun/BunDatagramSocket")

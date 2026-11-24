@@ -62,12 +62,14 @@ import {
   EFFECT_MODULE_MAP,
   ERROR_DECODER_REGISTRY,
   INT32_PARAM_TABLE,
+  INT32_RETURN_FIELD_TABLE,
   INT32_RETURN_INDEX_FNS,
   KNOWN_MBT_SERVICES,
   KNOWN_MBT_TYPES,
   RENAMED_UPSTREAM,
   SUPPRESSED_UPSTREAM,
   resolveExpandedEffectPkg,
+  resolveUpstreamTarget,
 } from "./effect-manifest.mjs"
 import { loadTsrsIR } from "./tsrs-ir.mjs"
 
@@ -345,8 +347,106 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
   const workflowPfx = pkgName === "Workflow" ? "" : "@Workflow."
   const httpPfx = pkgName === "Http" ? "" : "@Http."
   const opaqueTypes = new Map()
-  const opaqueJsonMeta = new Map() // hName -> { sawJsonData: bool, sawNonJsonData: bool }
+  const opaqueJsonMeta = new Map() // hName -> { jsonSites, nonJsonSites, rejectReasons, sampleSites }
+  const opaqueReturnFields = new Map() // hName -> { fields, declMod, declName, decls, multiOwner, sourceUpstreamRef, modSpec }
+  const emittedCallbackOptions = []
   const generatedEnums = new Map() // enumName -> { variants: [{ctor, lit}], doc }
+
+  // Phase 11A.2 + Round 2 (Opus F1): Record IR v8 `returnFields` metadata against emitted package-local `#external pub type` handles.
+  // Tracks declaration ownership `(typeDeclModule, typeDeclName)` per handle: if multiple distinct declarations map to
+  // the same handle name (e.g. `Jwe.Decrypted` + `Jwt.Decrypted`), marks `multiOwner = true` and retains ONLY the
+  // intersection of fields with identical normalized `typeStr`, optionality, and field declaration identity.
+  const declIdOf = (mod, name) => (mod && name ? `${mod}.${name}` : null)
+  const recordFieldMatches = (a, b) =>
+    a.name === b.name &&
+    normalizeTsType(a.typeStr) === normalizeTsType(b.typeStr) &&
+    Boolean(a.optional) === Boolean(b.optional) &&
+    Boolean(a.nullable) === Boolean(b.nullable) &&
+    (a.typeDeclModule ?? null) === (b.typeDeclModule ?? null) &&
+    (a.typeDeclName ?? null) === (b.typeDeclName ?? null)
+
+  const recordOpaqueReturnFields = (retMapped, returnFields, returnFieldsMeta, { modSpec, upstreamRef }) => {
+    if (!retMapped || !Array.isArray(returnFields) || returnFields.length === 0) return
+    const wrapper = returnFieldsMeta?.wrapper ?? "none"
+    let target = retMapped
+    if (wrapper === "option") {
+      target = retMapped.isEffectOption ? retMapped.innerMapped : retMapped.baseMapped
+    } else if (wrapper === "array") {
+      target = retMapped.isArray ? retMapped.innerMapped : null
+    }
+    const hName = target?.mbt
+    if (!hName || !/^[A-Z][A-Za-z0-9_]*$/.test(hName)) return
+    if (!opaqueTypes.has(hName)) return
+    const newDeclMod = returnFieldsMeta?.typeDeclModule ?? null
+    const newDeclName = returnFieldsMeta?.typeDeclName ?? null
+    const newDeclKey = declIdOf(newDeclMod, newDeclName)
+    const prev = opaqueReturnFields.get(hName)
+    if (!prev) {
+      opaqueReturnFields.set(hName, {
+        fields: [...returnFields],
+        declMod: newDeclMod,
+        declName: newDeclName,
+        decls: new Set(newDeclKey ? [newDeclKey] : []),
+        multiOwner: false,
+        sourceUpstreamRef: upstreamRef,
+        modSpec,
+      })
+      return
+    }
+    const exactSameFields =
+      prev.fields.length === returnFields.length &&
+      prev.fields.every((pf) => returnFields.some((nf) => recordFieldMatches(pf, nf)))
+    if (!prev.multiOwner && newDeclKey && prev.decls.size === 1 && prev.decls.has(newDeclKey)) {
+      if (returnFields.length > prev.fields.length) {
+        prev.fields = [...returnFields]
+      }
+      return
+    }
+    if (!prev.multiOwner && !newDeclKey && prev.decls.size === 0 && exactSameFields) {
+      return
+    }
+    if (!prev.multiOwner && newDeclKey && prev.decls.size === 0 && exactSameFields) {
+      prev.declMod = newDeclMod
+      prev.declName = newDeclName
+      prev.decls.add(newDeclKey)
+      return
+    }
+    // Distinct declarations (or non-identical anonymous record shapes) share this handle name:
+    // intersect to strictly identical fields and clear single-owner Upstream metadata.
+    if (newDeclKey) prev.decls.add(newDeclKey)
+    prev.multiOwner = true
+    prev.declMod = null
+    prev.declName = null
+    prev.fields = prev.fields.filter((pf) => returnFields.some((nf) => recordFieldMatches(pf, nf)))
+  }
+
+  const isCleanGetterType = (m) => {
+    if (!m || !m.mbt) return false
+    if (
+      m.isOpaqueFallback ||
+      m.isSyntheticFallback ||
+      m.isFn ||
+      m.isTypeVar ||
+      m.isEffectContainer ||
+      m.isStreamContainer ||
+      m.isSinkContainer ||
+      m.isLayerContainer
+    ) {
+      return false
+    }
+    if (m.mbt === "Unit" || m.mbt === "Unknown" || m.mbt === "@Schema.Unknown" || m.mbt.includes("@ffi.Js")) {
+      return false
+    }
+    if (m.innerMapped && !isCleanGetterType(m.innerMapped)) return false
+    if (m.valMapped && !isCleanGetterType(m.valMapped)) return false
+    if (m.okMapped && !isCleanGetterType(m.okMapped)) return false
+    if (m.errMapped && !isCleanGetterType(m.errMapped)) return false
+    if (m.baseMapped && !isCleanGetterType(m.baseMapped)) return false
+    if (m.elem0 && !isCleanGetterType(m.elem0)) return false
+    if (m.elem1 && !isCleanGetterType(m.elem1)) return false
+    if (m.aMapped && !isCleanGetterType(m.aMapped)) return false
+    return true
+  }
   const emittedFns = new Set([...handOverlay.fns])
   const emittedTypes = new Set([...handOverlay.types])
   const emittedTraits = new Set([...handOverlay.traits])
@@ -459,7 +559,13 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     }
     const activeVals = ctx?.activeTypeVars ? new Set(ctx.activeTypeVars.values()) : null
     if (activeVals?.has(clean)) clean = `${clean}Handle`
-    if (emittedTypes.has(clean) || localServices.has(clean) || localReferences.has(clean) || Object.hasOwn(KNOWN_MBT_SERVICES, clean)) {
+    if (
+      emittedTypes.has(clean) ||
+      localServices.has(clean) ||
+      localReferences.has(clean) ||
+      Object.hasOwn(KNOWN_MBT_SERVICES, clean) ||
+      (ctx?.allowExistingOpaque && opaqueTypes.has(clean))
+    ) {
       return { mbt: clean, isOpaqueFallback: false }
     }
     if (ctx?.dryOpaque) {
@@ -612,6 +718,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
 
   const snapshotFfiState = () => ({
     ffiLen: ffiBlocks.length,
+    emittedCbLen: emittedCallbackOptions.length,
     optFfiEntries: [...optFfiCache.entries()],
     usedFfiNames: new Set(usedFfiNames),
     opaqueJsonEntries: [...opaqueJsonMeta.entries()].map(([k, v]) => [
@@ -629,6 +736,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
   })
   const restoreFfiState = (snap) => {
     ffiBlocks.length = snap.ffiLen
+    emittedCallbackOptions.length = snap.emittedCbLen
     optFfiCache.clear()
     for (const [k, v] of snap.optFfiEntries) optFfiCache.set(k, v)
     usedFfiNames.clear()
@@ -1011,13 +1119,16 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     if (RESERVED_TYPE_NAMES.has(enumName) || localServices.has(enumName) || opaqueTypes.has(enumName)) return null
     if (emittedTypes.has(enumName) && !generatedEnums.has(enumName)) return null
 
+    // Opus F2: Prefer `Unknown` variant as enum-out fallback when present (e.g. FileSystem.Type)
+    const pickDefaultCtor = (vs) => vs.find((v) => v.ctor === "Unknown")?.ctor ?? vs[0].ctor
+
     if (generatedEnums.has(enumName)) {
       const existing = generatedEnums.get(enumName)
       return {
         mbt: enumName,
         isGeneratedEnum: true,
         enumName,
-        defaultCtor: existing.variants[0].ctor,
+        defaultCtor: pickDefaultCtor(existing.variants),
         needsConversion: true,
       }
     }
@@ -1041,7 +1152,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       mbt: enumName,
       isGeneratedEnum: true,
       enumName,
-      defaultCtor: variants[0].ctor,
+      defaultCtor: pickDefaultCtor(variants),
       needsConversion: true,
     }
   }
@@ -1157,7 +1268,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       }
     }
     if (pkgName === "Process" && (s === "ExitCode" || s === "ChildProcessSpawner.ExitCode")) {
-      return { mbt: "Double" }
+      return { mbt: "Int32", needsConversion: pos === "out" }
     }
     if (pos === "in" && (pkgName === "Crypto" || pkgName === "Jose") && (s === "Algorithm" || s === "Digest.Algorithm")) {
       return { mbt: "String" }
@@ -1316,13 +1427,13 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       if (unionParts.every((p) => /^-?\d+$/.test(p))) {
         return { mbt: "Int32", needsConversion: pos === "out" }
       }
-      if (unionParts.includes("Redacted<string>") && unionParts.includes("string")) {
+      if (pos === "in" && unionParts.includes("Redacted<string>") && unionParts.includes("string")) {
         if (pkgName === "Providers") return { mbt: "Redacted[String]" }
         if (canDependOn(pkgName, "Providers")) return { mbt: "@Providers.Redacted[String]" }
         const oq = ensureOpaque("RedactedSecret", "", ctx)
         return { mbt: oq.mbt, isOpaqueFallback: oq.isOpaqueFallback }
       }
-      if (unionParts.includes("Uint8Array") && unionParts.includes("string")) return { mbt: "String" }
+      if (pos === "in" && unionParts.includes("Uint8Array") && unionParts.includes("string")) return { mbt: "String" }
       if (pos === "in" && unionParts.includes("string") && unionParts.includes("symbol")) return { mbt: "String" }
       if (pos === "in" && unionParts.includes("string") && unionParts.some((u) => u === "TimeZone" || u === "Function" || u === "RegExp" || /^Effect<string\b/.test(u) || /^InetAddressParts</.test(u))) {
         return { mbt: "String" }
@@ -1362,7 +1473,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       if (pos === "in" && ctx?.modSpec === "effect/Effect" && unionParts.length === 2 && unionParts.includes("Input") && unionParts.some((u) => u.includes("=>"))) {
         return { mbt: `${effPfx}Duration`, isDurationInput: true }
       }
-      if (unionParts.includes("Date") && unionParts.includes("number")) return { mbt: "Double" }
+      if (pos === "in" && unionParts.includes("Date") && unionParts.includes("number")) return { mbt: "Double" }
       if (pos === "in" && unionParts.length === 2 && unionParts.includes("number") && unionParts.includes("bigint")) {
         return { mbt: "Int64", needsConversion: true }
       }
@@ -2536,22 +2647,117 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
               hasOpaqueFallback(m.retMapped),
           )
         }
+        const hasCallbackFallback = (m) => {
+          if (!m) return false
+          return Boolean(
+            m.isOpaqueFallback ||
+              m.isSyntheticFallback ||
+              m.mbt === "Unknown" ||
+              m.mbt === "@Schema.Unknown" ||
+              hasCallbackFallback(m.innerMapped) ||
+              hasCallbackFallback(m.valMapped) ||
+              hasCallbackFallback(m.okMapped) ||
+              hasCallbackFallback(m.errMapped) ||
+              hasCallbackFallback(m.baseMapped) ||
+              hasCallbackFallback(m.argMapped) ||
+              hasCallbackFallback(m.arg0Mapped) ||
+              hasCallbackFallback(m.arg1Mapped) ||
+              hasCallbackFallback(m.retMapped),
+          )
+        }
+        // Phase 11A.3 Layer 1 (Bucket C): Map simple non-generic IR v8 callback optionFields cleanly
+        const mapCallbackOptionField = (f, cbBaseCtx) => {
+          if (!f?.isCallback || !Array.isArray(f.cbParams) || !f.cbReturn) return undefined
+          const arity = f.cbArity ?? f.cbParams.length
+          if (arity < 0 || arity > 2) return undefined
+          const cbCtx = {
+            ...cbBaseCtx,
+            inFn: true,
+            inOptionField: true,
+            forceInt32: false,
+            allowExistingOpaque: true,
+            sawDryOpaque: false,
+            flags: { hasUnusableFallbackER: false },
+          }
+          const mapLeaf = (rawStr, pos, hint, meta) => {
+            const trimmed = (rawStr ?? "").trim()
+            if (/^\(\s*\)\s*=>\s*(?:void|undefined)$/.test(trimmed)) {
+              return { mbt: "() -> Unit", isVoidThunk: true }
+            }
+            const m = mapType(trimmed, pos, hint, cbCtx, meta)
+            if (!m || cbCtx.sawDryOpaque || cbCtx.flags.hasUnusableFallbackER || hasCallbackFallback(m)) return undefined
+            if (m.isFn) return undefined
+            if (m.isTypeVar && !cbBaseCtx?.boundInputTypeVars?.has(m.mbt)) return undefined
+            return m
+          }
+          const argMappedList = []
+          for (let ci = 0; ci < arity; ci++) {
+            const cp = f.cbParams[ci]
+            const rawParamStr = cp.optional && !/\bundefined\b/.test(cp.typeStr) ? `${cp.typeStr} | undefined` : cp.typeStr
+            const am = mapLeaf(rawParamStr, "out", `${modShort}${pascal(f.name)}Arg${ci}`, {
+              nullable: cp.nullable,
+              isDurationInput: cp.isDurationInput,
+              isDuration: cp.isDuration,
+              isDateTimeInput: cp.isDateTimeInput,
+              isByteSizeInput: cp.isByteSizeInput,
+              typeAliasName: cp.typeAliasName,
+              typeAliasModule: cp.typeAliasModule,
+              stringLiteralMembers: cp.stringLiteralMembers,
+            })
+            if (!am || am.mbt === "Unit") return undefined
+            argMappedList.push(am)
+          }
+          const retStr = (f.cbReturn.typeStr ?? "void").trim()
+          const retM =
+            retStr === "void" || retStr === "undefined"
+              ? { mbt: "Unit" }
+              : mapLeaf(retStr, "in", `${modShort}${pascal(f.name)}Ret`, {
+                  nullable: f.cbReturn.nullable,
+                  isDurationInput: f.cbReturn.isDurationInput,
+                  isDuration: f.cbReturn.isDuration,
+                  isDateTimeInput: f.cbReturn.isDateTimeInput,
+                  isByteSizeInput: f.cbReturn.isByteSizeInput,
+                  typeAliasName: f.cbReturn.typeAliasName,
+                  typeAliasModule: f.cbReturn.typeAliasModule,
+                  stringLiteralMembers: f.cbReturn.stringLiteralMembers,
+                })
+          if (!retM) return undefined
+          const paramSig = argMappedList.map((a) => (a.isVoidThunk ? `(${a.mbt})` : a.mbt)).join(", ")
+          const retSig = retM.mbt
+          const baseObj = {
+            mbt: `(${paramSig}) -> ${retSig}`,
+            isFn: true,
+            isCallbackOption: true,
+            arity,
+            retMapped: retM,
+            isPredicate: retM.mbt === "Bool",
+          }
+          if (arity === 1) baseObj.argMapped = argMappedList[0]
+          if (arity === 2) {
+            baseObj.arg0Mapped = argMappedList[0]
+            baseObj.arg1Mapped = argMappedList[1]
+          }
+          return baseObj
+        }
         for (const f of candidateFields) {
-          if (!isReqBag && f.typeStr.includes("=>")) continue
+          if (!isReqBag && f.typeStr.includes("=>") && !f.isCallback) continue
           dryCtx.sawDryOpaque = false
+          dryCtx.flags.hasUnusableFallbackER = false
           dryCtx.forceInt32 = INT32_PARAM_TABLE.has(`${modShort}.${expName}.${f.name}`)
           const parsedF = parseNullishUnion(f.typeStr, f.nullable)
-          const fm = mapCoreType(parsedF.inner, "in", `${modShort}${pascal(f.name)}`, dryCtx, {
-            isDurationInput: f.isDurationInput,
-            isDuration: f.isDuration,
-            isDateTimeInput: f.isDateTimeInput,
-            isByteSizeInput: f.isByteSizeInput,
-            typeAliasName: f.typeAliasName,
-            typeAliasModule: f.typeAliasModule,
-            stringLiteralMembers: f.stringLiteralMembers,
-          })
-          if (!fm || dryCtx.sawDryOpaque || hasOpaqueFallback(fm)) continue
-          if (fm.isFn && !isReqBag) continue
+          const fm = f.isCallback
+            ? mapCallbackOptionField(f, dryCtx)
+            : mapCoreType(parsedF.inner, "in", `${modShort}${pascal(f.name)}`, dryCtx, {
+                isDurationInput: f.isDurationInput,
+                isDuration: f.isDuration,
+                isDateTimeInput: f.isDateTimeInput,
+                isByteSizeInput: f.isByteSizeInput,
+                typeAliasName: f.typeAliasName,
+                typeAliasModule: f.typeAliasModule,
+                stringLiteralMembers: f.stringLiteralMembers,
+              })
+          if (!fm || dryCtx.sawDryOpaque || dryCtx.flags.hasUnusableFallbackER || hasOpaqueFallback(fm)) continue
+          if (fm.isFn && !isReqBag && !f.isCallback) continue
           const fnField = ident(f.name)
           if (seenOptField.has(fnField)) {
             collision = true
@@ -2562,7 +2768,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           mappedFields.push({ rawKey: f.name, jsKey: safeJsKey, fnName: fnField, fm, parsedF, fMeta: f, requiredField: !f.optional })
         }
         const reqBagComplete = !isReqBag || mappedFields.length === candidateFields.length
-        if (!collision && mappedFields.length > 0 && reqBagComplete && !dryCtx.flags.hasUnusableFallbackER) {
+        if (!collision && mappedFields.length > 0 && reqBagComplete) {
           // Commit any non-dry generated enums / bound type vars now that expansion succeeded
           const commitCtx = {
             ...paramCtx,
@@ -2572,15 +2778,20 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           }
           for (const mf of mappedFields) {
             commitCtx.forceInt32 = INT32_PARAM_TABLE.has(`${modShort}.${expName}.${mf.rawKey}`)
-            mf.fm = mapCoreType(mf.parsedF.inner, "in", `${modShort}${pascal(mf.rawKey)}`, commitCtx, {
-              isDurationInput: mf.fMeta.isDurationInput,
-              isDuration: mf.fMeta.isDuration,
-              isDateTimeInput: mf.fMeta.isDateTimeInput,
-              isByteSizeInput: mf.fMeta.isByteSizeInput,
-              typeAliasName: mf.fMeta.typeAliasName,
-              typeAliasModule: mf.fMeta.typeAliasModule,
-              stringLiteralMembers: mf.fMeta.stringLiteralMembers,
-            })
+            mf.fm = mf.fMeta.isCallback
+              ? mapCallbackOptionField(mf.fMeta, commitCtx)
+              : mapCoreType(mf.parsedF.inner, "in", `${modShort}${pascal(mf.rawKey)}`, commitCtx, {
+                  isDurationInput: mf.fMeta.isDurationInput,
+                  isDuration: mf.fMeta.isDuration,
+                  isDateTimeInput: mf.fMeta.isDateTimeInput,
+                  isByteSizeInput: mf.fMeta.isByteSizeInput,
+                  typeAliasName: mf.fMeta.typeAliasName,
+                  typeAliasModule: mf.fMeta.typeAliasModule,
+                  stringLiteralMembers: mf.fMeta.stringLiteralMembers,
+                })
+            if (mf.fMeta.isCallback) {
+              emittedCallbackOptions.push({ pkg: pkgName, site: `${modShort}.${expName}`, field: mf.fnName, sig: mf.fm.mbt })
+            }
             seenPn.add(mf.fnName)
             const fieldMbt = mf.fm.isDurationInput
               ? `${effPfx}Duration`
@@ -2598,9 +2809,10 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           const optFfiName = allocOrReuseOptsFfi(mappedFields, `ffi_opts_${snake(modShort)}_${ident(p.name)}`, { required: hasAnyRequired })
           const marshalCbField = (pn, fm, typed = false) => {
             if (fm.arity === 0) {
-              return typed
-                ? `fn() -> @ffi.Js { ${toJsExpr(`${pn}()`, fm.retMapped)} }`
-                : `fn() { ${toJsExpr(`${pn}()`, fm.retMapped)} }`
+              const retBody = fm.retMapped.mbt === "Unit"
+                ? `{ ${pn}(); @ffi.ffi_undefined() }`
+                : toJsExpr(`${pn}()`, fm.retMapped)
+              return typed ? `fn() -> @ffi.Js { ${retBody} }` : `fn() { ${retBody} }`
             }
             if (fm.arity === 1 && fm.isPredicate) {
               return typed
@@ -2946,10 +3158,10 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
   const pkgPrefix = snake(pkgName)
   const allocFnName = (modSpec, rawName) => {
     const upstreamRef = `${modSpec}.${rawName}`
-    if (Object.hasOwn(RENAMED_UPSTREAM, upstreamRef) && !RENAMED_UPSTREAM[upstreamRef].includes("::")) {
-      const target = RENAMED_UPSTREAM[upstreamRef]
-      usedFnNames.add(target)
-      return target
+    const renamed = Object.hasOwn(RENAMED_UPSTREAM, upstreamRef) ? RENAMED_UPSTREAM[upstreamRef] : null
+    if (renamed && renamed.kind === "fn") {
+      usedFnNames.add(renamed.name)
+      return renamed.name
     }
     const modBase = snake(modSpec.split("/").pop() === "index" ? pkgName : modSpec.split("/").pop())
     let shortMod = modBase
@@ -3066,17 +3278,20 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     bp.paramMeta[0].pn = npn
   }
 
-  // Q5.3 + Stage 10B-2: Upstream-keyed rename override + Opus's 4-rule `pickPubSymbol`
+  // Q5.3 + Stage 10B-2 + Phase 11B.1: Upstream-keyed structured rename override + Opus's 4-rule `pickPubSymbol`
   const pickPubSymbol = (modSpec, exp, bp, retMapped = null) => {
     const firstP = bp?.paramMeta?.[0]
     const upstreamRef = `${modSpec}.${exp.name}`
     if (Object.hasOwn(RENAMED_UPSTREAM, upstreamRef)) {
-      const target = RENAMED_UPSTREAM[upstreamRef]
-      usedFnNames.add(target)
-      if (target.includes("::")) {
-        const ffiBase = `ffi_${snake(target.replace("::", "_"))}`
+      const entry = RENAMED_UPSTREAM[upstreamRef]
+      if (entry.kind === "method") {
+        const target = `${entry.type}::${entry.name}`
+        usedFnNames.add(target)
+        const ffiBase = `ffi_${snake(entry.type)}_${entry.name}`
         return { pubName: target, ffiName: allocFfiName(ffiBase), isMethod: true }
       }
+      const target = entry.name
+      usedFnNames.add(target)
       if (firstP?.pn === "self") {
         renameFirstParamFromSelf(bp, deriveSelfParamName(firstP.mapped, bp.seenPn), true)
       }
@@ -3439,9 +3654,10 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
             if (m.kind !== "method" && !isProp) continue
             if (!isProp && m.params?.[0]?.name === "selfOrOptions") continue
             const mUpRef = `${upstreamRef}.${m.name}`
-            if (handOverlay.upstreamRefs?.has(mUpRef)) continue
-            const mName = ident(m.name)
-            const methodKey = `${svcName}::${mName}`
+            if (handOverlay.upstreamRefs?.has(mUpRef) || SUPPRESSED_UPSTREAM.has(mUpRef)) continue
+            const renamedSvc = Object.hasOwn(RENAMED_UPSTREAM, mUpRef) ? RENAMED_UPSTREAM[mUpRef] : null
+            const mName = renamedSvc?.name ?? ident(m.name)
+            const methodKey = `${renamedSvc?.type ?? svcName}::${mName}`
             if (usedFnNames.has(methodKey)) continue
             const mRetShape = isProp ? m.retShape : m.returnShape
             const mRetType = isProp ? m.typeStr : m.returnType
@@ -3513,6 +3729,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
                 extraLines,
               })
               const errWitness = errorWitnessLinesFor(tparams)
+              recordOpaqueReturnFields(retAMapped, mRetShape.aReturnFields, mRetShape.aReturnFieldsMeta, { modSpec, upstreamRef: mUpRef })
               pubBlocks.push(`${mDoc}\npub fn[${tparams.join(", ")}] ${methodKey}(${allMbtParams.join(", ")}) -> ${effRetSig} {\n${capLines}${errWitness}  ${finalEff}\n}`)
             } else if (retKind === "stream" && (pkgName === "Stream" || canDependOn(pkgName, "Stream"))) {
               const retAMapped = mapType(mRetShape.a ?? "unknown", "out", `${svcName}${pascal(m.name)}Elem`, retCtx, extractReturnShapeAMeta(mRetShape)) ?? mapUnknown(`${svcName}Elem`, retCtx)
@@ -3549,6 +3766,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
                 extraLines,
               })
               const errWitness = errorWitnessLinesFor(tparams)
+              recordOpaqueReturnFields(retAMapped, mRetShape.aReturnFields, mRetShape.aReturnFieldsMeta, { modSpec, upstreamRef: mUpRef })
               pubBlocks.push(`${mDoc}\npub fn[${tparams.join(", ")}] ${methodKey}(${allMbtParams.join(", ")}) -> ${streamRetSig} {\n${capLines}${errWitness}  ${finalStream}\n}`)
             } else if (retKind === "sink" && (pkgName === "Stream" || canDependOn(pkgName, "Stream"))) {
               const retAMapped = mapType(mRetShape.a ?? "void", "out", `${svcName}${pascal(m.name)}Done`, retCtx, extractReturnShapeAMeta(mRetShape)) ?? { mbt: "Unit" }
@@ -3586,6 +3804,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
                 extraLines,
               })
               const errWitness = errorWitnessLinesFor(tparams)
+              recordOpaqueReturnFields(retAMapped, mRetShape.aReturnFields, mRetShape.aReturnFieldsMeta, { modSpec, upstreamRef: mUpRef })
               pubBlocks.push(`${mDoc}\npub fn[${tparams.join(", ")}] ${methodKey}(${allMbtParams.join(", ")}) -> ${sinkRetSig} {\n${capLines}${errWitness}  ${finalSink}\n}`)
             } else {
               const retMapped = mapType(mRetType ?? "void", "out", `${svcName}${pascal(m.name)}Out`, retCtx, { nullable: isProp ? m.nullable : m.returnNullable, typeAliasName: m.returnTypeAliasName, typeAliasModule: m.returnTypeAliasModule, stringLiteralMembers: m.returnStringLiteralMembers }) ?? mapUnknown(`${svcName}Out`, retCtx)
@@ -3608,6 +3827,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
                 sourceUrl: mod.sourceBaseUrl && m.sourceLine ? `${mod.sourceBaseUrl}#L${m.sourceLine}` : exp.sourceUrl,
                 extraLines: extraDocNotes,
               })
+              recordOpaqueReturnFields(retMapped, m.returnFields, m.returnFieldsMeta, { modSpec, upstreamRef: mUpRef })
               pubBlocks.push(`${mDoc}\npub fn${tp} ${methodKey}(${allMbtParams.join(", ")}) -> ${retMapped.mbt} {\n  ${bodyCall}\n}`)
             }
           }
@@ -3732,6 +3952,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           continue
         }
         const { pubName, ffiName } = pickPubSymbol(modSpec, exp, bp, retAMapped)
+        recordOpaqueReturnFields(retAMapped, exp.returnShape.aReturnFields, exp.returnShape.aReturnFieldsMeta, { modSpec, upstreamRef })
         const errInfo = classifyTsError(exp.returnShape.e, ctx, exp.returnShape.eResolved)
         const { reqConstraint, capLines } = collectReqs(exp.returnShape.r, "R")
         const effRetSig = `${effPfx}Effect[${retAMapped.mbt}, ${errInfo.mbtErr}, R]`
@@ -3798,6 +4019,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           continue
         }
         const { pubName, ffiName } = pickPubSymbol(modSpec, exp, bp, retAMapped)
+        recordOpaqueReturnFields(retAMapped, exp.returnShape.aReturnFields, exp.returnShape.aReturnFieldsMeta, { modSpec, upstreamRef })
         const errInfo = classifyTsError(exp.returnShape.e, ctx, exp.returnShape.eResolved)
         const { reqConstraint, capLines } = collectReqs(exp.returnShape.r, "R")
         const streamRetSig = `${streamPfx}Stream[${retAMapped.mbt}, ${errInfo.mbtErr}, R]`
@@ -3863,6 +4085,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           continue
         }
         const { pubName, ffiName } = pickPubSymbol(modSpec, exp, bp, retAMapped)
+        recordOpaqueReturnFields(retAMapped, exp.returnShape.aReturnFields, exp.returnShape.aReturnFieldsMeta, { modSpec, upstreamRef })
         const errInfo = classifyTsError(exp.returnShape.e, ctx, exp.returnShape.eResolved)
         const { reqConstraint, capLines } = collectReqs(exp.returnShape.r, "R")
         const sinkRetSig = `${streamPfx}Sink[${retAMapped.mbt}, ${inMapped.mbt}, ${errInfo.mbtErr}, R]`
@@ -3962,6 +4185,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           continue
         }
         const { pubName, ffiName } = pickPubSymbol(modSpec, exp, bp, retMapped)
+        recordOpaqueReturnFields(retMapped, exp.returnFields, exp.returnFieldsMeta, { modSpec, upstreamRef })
         const expDoc = formatDocLines({
           docBody: exp.docBody,
           doc: exp.doc,
@@ -4066,6 +4290,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
 
   const emittedFromJson = []
   const disqualifiedFromJson = []
+  const emittedRecordGetters = []
   const files = {}
   if (opaqueTypes.size > 0 || generatedEnums.size > 0) {
     const typeLines = [
@@ -4075,6 +4300,133 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     for (const [hName, doc] of [...opaqueTypes.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
       const tDoc = doc ? `/// ${doc}\n///\n/// - **Extension**: Generated opaque handle for \`${pkgName}\`.\n` : `/// - **Extension**: Generated opaque handle for \`${pkgName}\`.\n`
       typeLines.push(`///|\n${tDoc}#external\npub type ${hName}\n`)
+
+      // Phase 11A.2 + Round 2 (Opus F1/F3): Emit clean typed property getters for plain-data-record `#external` handles
+      const rfInfo = opaqueReturnFields.get(hName)
+      if (rfInfo?.fields?.length) {
+        // Only unwrap `T | undefined` / `T | null` (NOT `Array[T]`, `Map[String, T]`, `Option<T>`),
+        // because IR `f.typeDeclModule`/`f.typeDeclName` identifies the outermost field type.
+        const unwrapDirectLocalHandle = (m) => {
+          if (!m) return null
+          if (m.optional && !m.isEffectOption && m.baseMapped) return unwrapDirectLocalHandle(m.baseMapped)
+          return opaqueTypes.has(m.mbt) ? m.mbt : null
+        }
+        for (const f of rfInfo.fields) {
+          const memUpRef =
+            !rfInfo.multiOwner && rfInfo.declMod && rfInfo.declName
+              ? `${rfInfo.declMod}.${rfInfo.declName}.${f.name}`
+              : null
+          if (memUpRef && (handOverlay.upstreamRefs?.has(memUpRef) || SUPPRESSED_UPSTREAM.has(memUpRef))) continue
+          const renamedField = memUpRef && Object.hasOwn(RENAMED_UPSTREAM, memUpRef) ? RENAMED_UPSTREAM[memUpRef] : null
+          const mName = renamedField?.name ?? ident(f.name)
+          const getterKey = `${hName}::${mName}`
+          if (usedFnNames.has(getterKey)) continue
+
+          const rawFieldType = f.optional && !/\bundefined\b/.test(f.typeStr) ? `${f.typeStr} | undefined` : f.typeStr
+          const fMeta = {
+            nullable: f.nullable,
+            isDurationInput: f.isDurationInput,
+            isDuration: f.isDuration,
+            isDateTimeInput: f.isDateTimeInput,
+            isByteSizeInput: f.isByteSizeInput,
+            typeAliasName: f.typeAliasName,
+            typeAliasModule: f.typeAliasModule,
+            stringLiteralMembers: f.stringLiteralMembers,
+          }
+          const forceInt32 = INT32_RETURN_FIELD_TABLE.has(`${pkgName}.${hName}.${f.name}`)
+          const dryFieldCtx = {
+            dryOpaque: true,
+            sawDryOpaque: false,
+            allowExistingOpaque: true,
+            forceInt32,
+            modSpec: rfInfo.declMod || rfInfo.modSpec,
+            flags: { hasUnusableFallbackER: false },
+          }
+          const dryMapped = mapType(rawFieldType, "out", `${hName}${pascal(f.name)}`, dryFieldCtx, fMeta)
+          if (
+            !dryMapped ||
+            dryFieldCtx.sawDryOpaque ||
+            dryFieldCtx.flags.hasUnusableFallbackER ||
+            !isCleanGetterType(dryMapped)
+          ) {
+            continue
+          }
+          // Opus F1: Reject getters whose field declaration disagrees with the recorded owner of the
+          // package-local handle it maps to (e.g. `Jwk.PrivateKey.key: Signature.PrivateKey` -> `Jose.PrivateKey`).
+          const targetHandle = unwrapDirectLocalHandle(dryMapped)
+          if (targetHandle) {
+            const targetOwner = opaqueReturnFields.get(targetHandle)
+            const fDeclKey = declIdOf(f.typeDeclModule, f.typeDeclName)
+            if (targetOwner) {
+              const allSameModAsField =
+                Boolean(f.typeDeclModule) &&
+                f.typeDeclName === targetHandle &&
+                [...targetOwner.decls].every((dk) => dk.startsWith(`${f.typeDeclModule}.`))
+              if (!allSameModAsField) {
+                if (targetOwner.multiOwner) {
+                  if (!fDeclKey || !targetOwner.decls.has(fDeclKey)) continue
+                } else if (targetOwner.declMod && targetOwner.declName) {
+                  const ownerKey = `${targetOwner.declMod}.${targetOwner.declName}`
+                  if (fDeclKey && fDeclKey !== ownerKey) continue
+                  if (!fDeclKey && f.typeDeclModule && f.typeDeclModule !== targetOwner.declMod) continue
+                }
+              }
+            }
+          }
+          const commitFieldCtx = {
+            dryOpaque: false,
+            allowExistingOpaque: true,
+            forceInt32,
+            modSpec: rfInfo.declMod || rfInfo.modSpec,
+            flags: { hasUnusableFallbackER: false },
+          }
+          const fm = mapType(rawFieldType, "out", `${hName}${pascal(f.name)}`, commitFieldCtx, fMeta)
+          if (!fm || !isCleanGetterType(fm)) continue
+
+          usedFnNames.add(getterKey)
+          const ffiName = allocFfiName(`ffi_get_${snake(hName)}_${mName}`)
+          // Force Bool getters through @ffi.ffi_to_bool for strict JS property ABI hygiene
+          const canDirectRet =
+            !fm.isTypeVar &&
+            !fm.needsConversion &&
+            !fm.optional &&
+            fm.mbt !== "Bool" &&
+            isDirectFfiReturnType(fm.mbt)
+          const ffiRet = canDirectRet ? fm.mbt : "@ffi.Js"
+          const propAccess = /^[A-Za-z_$][\w$]*$/.test(f.name)
+            ? `self_.${f.name}`
+            : `self_[${JSON.stringify(f.name)}]`
+          ffiBlocks.push(
+            `extern "js" fn ${ffiName}(self_ : ${hName}) -> ${ffiRet} =\n  #| (self_) => ${propAccess}`,
+          )
+          const bodyCall = canDirectRet ? `${ffiName}(self)` : fromJsExpr(`${ffiName}(self)`, fm)
+          const resolvedMem = memUpRef ? resolveUpstreamTarget(ir, memUpRef) : undefined
+          const tsFieldSig = `${f.name}${f.optional ? "?" : ""}: ${f.typeStr}`
+          let docBlock
+          if (resolvedMem && (!resolvedMem.exp || resolvedMem.exp.kind === "property")) {
+            docBlock = formatDocLines({
+              docBody: [],
+              doc: `Read the \`${f.name}\` field of \`${hName}\`.`,
+              upstream: memUpRef,
+              tsSig: tsFieldSig,
+              apiUrl: resolvedMem.apiUrl,
+              sourceUrl: resolvedMem.sourceUrl,
+            })
+          } else if (rfInfo.multiOwner) {
+            const ownerList = [...rfInfo.decls].sort().join(", ")
+            docBlock = `/// Read the \`${f.name}\` field of \`${hName}\`.\n///\n/// - **Extension**: Generated shared data-record field getter for multi-owner handle \`${hName}\` (${ownerList ? `\`${ownerList}\`` : `\`${rfInfo.sourceUpstreamRef}\``}; \`${tsFieldSig}\`).`
+          } else {
+            docBlock = `/// Read the \`${f.name}\` field of \`${hName}\`.\n///\n/// - **Extension**: Generated data-record field getter for \`${rfInfo.sourceUpstreamRef}\` (\`${tsFieldSig}\`).`
+          }
+          const warnAttr =
+            fm.isEffectResult && (fm.errMapped?.isDomainError || handOverlay.suberrors?.has(fm.errMapped?.mbt))
+              ? '#warnings("-result_error_return")\n'
+              : ""
+          typeLines.push(`///|\n${docBlock}\n${warnAttr}pub fn ${getterKey}(self : ${hName}) -> ${fm.mbt} {\n  ${bodyCall}\n}\n`)
+          emittedRecordGetters.push({ pkg: pkgName, type: hName, field: mName, mbt: fm.mbt })
+        }
+      }
+
       const jMeta = opaqueJsonMeta.get(hName)
       const fromJsonKey = `${hName}::from_json`
       if (
@@ -4148,6 +4500,8 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     moduleFileCount: moduleFiles.length,
     emittedFromJson,
     disqualifiedFromJson,
+    emittedRecordGetters,
+    emittedCallbackOptions,
   }
 }
 
@@ -4287,11 +4641,16 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
 
   const allEmittedFromJson = []
   const allDisqualifiedFromJson = []
+  const allRecordGetters = []
+  const allCallbackOptions = []
   for (const pkgName of Object.keys(expectedByPkg)) {
     const { res } = targetMeta[pkgName]
     allEmittedFromJson.push(...(res.emittedFromJson ?? []))
     allDisqualifiedFromJson.push(...(res.disqualifiedFromJson ?? []))
+    allRecordGetters.push(...(res.emittedRecordGetters ?? []))
+    allCallbackOptions.push(...(res.emittedCallbackOptions ?? []))
   }
+  const recordGetterTypes = new Set(allRecordGetters.map((g) => `${g.pkg}.${g.type}`)).size
 
   if (listDisqualifiedFromJson) {
     const mixed = allDisqualifiedFromJson.filter((d) => d.jsonSites > 0)
@@ -4316,8 +4675,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
 
   if (checkMode) {
     if (stale > 0) process.exit(1)
-    console.log(`gen-effect: all ${Object.keys(formatted).length} generated file(s) up to date (${allEmittedFromJson.length} from_json, ${allDisqualifiedFromJson.length} disqualified)`)
+    console.log(`gen-effect: all ${Object.keys(formatted).length} generated file(s) up to date (${allEmittedFromJson.length} from_json, ${allDisqualifiedFromJson.length} disqualified, ${allRecordGetters.length} getters across ${recordGetterTypes} types, ${allCallbackOptions.length} callback opt fields)`)
   } else {
-    console.log(`gen-effect: processed ${Object.keys(formatted).length} file(s) (${written} written/cleaned, ${allEmittedFromJson.length} from_json, ${allDisqualifiedFromJson.length} disqualified)`)
+    console.log(`gen-effect: processed ${Object.keys(formatted).length} file(s) (${written} written/cleaned, ${allEmittedFromJson.length} from_json, ${allDisqualifiedFromJson.length} disqualified, ${allRecordGetters.length} getters across ${recordGetterTypes} types, ${allCallbackOptions.length} callback opt fields)`)
   }
 }

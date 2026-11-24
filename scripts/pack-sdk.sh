@@ -19,7 +19,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 VERSION="$(sed -n 's/^version *= *"\([^"]*\)".*/\1/p' moon.mod | head -1)"
-VERSION="${VERSION:-0.2.0}"
+VERSION="${VERSION:-0.3.0}"
 NAME="effect-${VERSION}"
 OUT_ROOT="_release"
 TARBALL="${OUT_ROOT}/${NAME}.tar.gz"

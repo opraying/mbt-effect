@@ -464,17 +464,122 @@ pub fn[R : @Effect.HasScope] pg_client_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgClient#makeClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L248
 pub fn[R : @Effect.HasScope] pg_client_make_client(
-  options? : PgClientOptions,
+  url? : @Providers.Redacted[String],
+  host? : String,
+  port? : Double,
+  path? : String,
+  database? : String,
+  username? : String,
+  connect_timeout? : @Effect.Duration,
+  keep_alive? : @Effect.Duration,
+  application_name? : String,
+  startup_options? : String,
+  span_attributes? : Map[String, Json],
+  transform_result_names? : (String) -> String,
+  transform_query_names? : (String) -> String,
+  transform_json? : Bool,
+  multiplex? : Bool,
+  multiplex_concurrency? : Double,
+  prepare? : Bool,
+  prepared_statement_cache_size? : Double,
+  max_message_size? : Double,
+  on_acquire? : @Effect.Effect[Unit, @Effect.NoError, R],
+  acquire_for_stream? : Bool,
 ) -> @Effect.Effect[PgClientMakeClientResult, @Sql.SqlError, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(
       ffi_pg_client_make_client(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_pg_client_options_3(
+          match url {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match host {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match port {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match path {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match database {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match username {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match connect_timeout {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match keep_alive {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match application_name {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match startup_options {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match span_attributes {
+            Some(_ov) =>
+              @ffi.ffi_map_to_record(_ov, fn(_mv0) { @ffi.ffi_json_to_js(_mv0) })
+            None => @ffi.ffi_undefined()
+          },
+          match transform_result_names {
+            Some(_cb) =>
+              @ffi.js(fn(_fx : @ffi.Js) -> @ffi.Js { @ffi.js(_cb(_fx.cast())) })
+            None => @ffi.ffi_undefined()
+          },
+          match transform_query_names {
+            Some(_cb) =>
+              @ffi.js(fn(_fx : @ffi.Js) -> @ffi.Js { @ffi.js(_cb(_fx.cast())) })
+            None => @ffi.ffi_undefined()
+          },
+          match transform_json {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match multiplex {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match multiplex_concurrency {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match prepare {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match prepared_statement_cache_size {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match max_message_size {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match on_acquire {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match acquire_for_stream {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
     @Sql.SqlError::from_raw,

@@ -233,3 +233,15 @@ extern "js" fn ffi_open_ai_telemetry_add_gen_ai_annotations(
   span : @ffi.Js,
   options : OpenAiTelemetryAttributeOptions,
 ) -> Unit = "addGenAIAnnotations"
+
+///|
+extern "js" fn ffi_get_create_embedding_response_model(
+  self_ : CreateEmbeddingResponse,
+) -> String =
+  #| (self_) => self_.model
+
+///|
+extern "js" fn ffi_get_create_embedding_response_object(
+  self_ : CreateEmbeddingResponse,
+) -> @ffi.Js =
+  #| (self_) => self_.object

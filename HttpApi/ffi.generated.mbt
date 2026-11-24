@@ -710,3 +710,45 @@ extern "js" fn ffi_http_server_layer_test_client() -> @ffi.Js =
 ///|
 extern "js" fn ffi_http_server_layer_services() -> @ffi.Js =
   #| () => import("effect/http/HttpServer").then((m) => m.layerServices)
+
+///|
+extern "js" fn ffi_get_api_key_tag(self_ : ApiKey) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_api_key_in_(self_ : ApiKey) -> String =
+  #| (self_) => self_.in
+
+///|
+extern "js" fn ffi_get_api_key_key(self_ : ApiKey) -> String =
+  #| (self_) => self_.key
+
+///|
+extern "js" fn ffi_get_api_key_annotations(self_ : ApiKey) -> @ffi.Js =
+  #| (self_) => self_.annotations
+
+///|
+extern "js" fn ffi_get_http_api_http_tag(self_ : HttpApiHttp) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_http_api_http_scheme(self_ : HttpApiHttp) -> String =
+  #| (self_) => self_.scheme
+
+///|
+extern "js" fn ffi_get_http_api_http_annotations(
+  self_ : HttpApiHttp,
+) -> @ffi.Js =
+  #| (self_) => self_.annotations
+
+///|
+extern "js" fn ffi_get_response_encoding_tag(
+  self_ : ResponseEncoding,
+) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_response_encoding_content_type(
+  self_ : ResponseEncoding,
+) -> String =
+  #| (self_) => self_.contentType

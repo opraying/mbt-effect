@@ -11,6 +11,32 @@ pub type AnthropicClientCreateMessageResult
 pub type AnthropicClientError
 
 ///|
+/// Read the `request` field of `AnthropicClientError`.
+///
+/// - **Upstream**: `@effect/ai-anthropic/Generated.AnthropicClientError.request`
+/// - **TS Signature**: `request: HttpClientRequest`
+/// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/Generated#AnthropicClientError
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/Generated.ts#L22750
+pub fn AnthropicClientError::request(
+  self : AnthropicClientError,
+) -> @Http.HttpClientRequest {
+  ffi_get_anthropic_client_error_request(self).cast()
+}
+
+///|
+/// Read the `response` field of `AnthropicClientError`.
+///
+/// - **Upstream**: `@effect/ai-anthropic/Generated.AnthropicClientError.response`
+/// - **TS Signature**: `response: HttpClientResponse`
+/// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/Generated#AnthropicClientError
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/Generated.ts#L22751
+pub fn AnthropicClientError::response(
+  self : AnthropicClientError,
+) -> @Http.HttpClientResponse {
+  ffi_get_anthropic_client_error_response(self).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
 #external
 pub type AnthropicClientOptions

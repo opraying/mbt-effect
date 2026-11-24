@@ -34,6 +34,17 @@ pub fn OpenRpcOptions::from_json(json : Json) -> OpenRpcOptions {
 pub type OpenRPCSpec
 
 ///|
+/// Read the `openrpc` field of `OpenRPCSpec`.
+///
+/// - **Upstream**: `effect/rpc/OpenRpc.OpenRPCSpec.openrpc`
+/// - **TS Signature**: `openrpc: "1.3.2"`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#OpenRPCSpec
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L31
+pub fn OpenRPCSpec::openrpc(self : OpenRPCSpec) -> String {
+  ffi_get_open_rpc_spec_openrpc(self)
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
 pub type OutDefault
@@ -203,6 +214,28 @@ pub type Transferable
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
 pub type Wrapper
+
+///|
+/// Read the `fork` field of `Wrapper`.
+///
+/// - **Upstream**: `effect/rpc/Rpc.Wrapper.fork`
+/// - **TS Signature**: `fork: boolean`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#Wrapper
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1300
+pub fn Wrapper::fork(self : Wrapper) -> Bool {
+  @ffi.ffi_to_bool(ffi_get_wrapper_fork(self))
+}
+
+///|
+/// Read the `uninterruptible` field of `Wrapper`.
+///
+/// - **Upstream**: `effect/rpc/Rpc.Wrapper.uninterruptible`
+/// - **TS Signature**: `uninterruptible: boolean`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#Wrapper
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1301
+pub fn Wrapper::uninterruptible(self : Wrapper) -> Bool {
+  @ffi.ffi_to_bool(ffi_get_wrapper_uninterruptible(self))
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.

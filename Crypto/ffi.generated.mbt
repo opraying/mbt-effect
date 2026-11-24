@@ -426,3 +426,93 @@ extern "js" fn ffi_signature_to_bytes(key : PrivateKey) -> @ffi.Js = "toBytes"
 ///|
 #module("effect/crypto/WebCrypto")
 extern "js" fn ffi_web_crypto_layer(crypto : CryptoHandle) -> @ffi.Js = "layer"
+
+///|
+extern "js" fn ffi_get_argon2id_tag(self_ : Argon2id) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_argon2id_name(self_ : Argon2id) -> String =
+  #| (self_) => self_.name
+
+///|
+extern "js" fn ffi_get_argon2id_memory(self_ : Argon2id) -> @ffi.Js =
+  #| (self_) => self_.memory
+
+///|
+extern "js" fn ffi_get_argon2id_passes(self_ : Argon2id) -> @ffi.Js =
+  #| (self_) => self_.passes
+
+///|
+extern "js" fn ffi_get_argon2id_parallelism(self_ : Argon2id) -> @ffi.Js =
+  #| (self_) => self_.parallelism
+
+///|
+extern "js" fn ffi_get_hkdf_tag(self_ : Hkdf) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_hkdf_name(self_ : Hkdf) -> String =
+  #| (self_) => self_.name
+
+///|
+extern "js" fn ffi_get_password_hash_salt(self_ : PasswordHash) -> Bytes =
+  #| (self_) => self_.salt
+
+///|
+extern "js" fn ffi_get_password_hash_hash(self_ : PasswordHash) -> Bytes =
+  #| (self_) => self_.hash
+
+///|
+extern "js" fn ffi_get_pbkdf2_tag(self_ : Pbkdf2) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_pbkdf2_name(self_ : Pbkdf2) -> String =
+  #| (self_) => self_.name
+
+///|
+extern "js" fn ffi_get_pbkdf2_iterations(self_ : Pbkdf2) -> @ffi.Js =
+  #| (self_) => self_.iterations
+
+///|
+extern "js" fn ffi_get_rsa_oaep_tag(self_ : RsaOaep) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_rsa_oaep_name(self_ : RsaOaep) -> String =
+  #| (self_) => self_.name
+
+///|
+extern "js" fn ffi_get_rsa_oaep_modulus_length(self_ : RsaOaep) -> @ffi.Js =
+  #| (self_) => self_.modulusLength
+
+///|
+extern "js" fn ffi_get_rsa_pkcs1v15_tag(self_ : RsaPkcs1v15) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_rsa_pkcs1v15_name(self_ : RsaPkcs1v15) -> String =
+  #| (self_) => self_.name
+
+///|
+extern "js" fn ffi_get_rsa_pkcs1v15_modulus_length(
+  self_ : RsaPkcs1v15,
+) -> @ffi.Js =
+  #| (self_) => self_.modulusLength
+
+///|
+extern "js" fn ffi_get_rsa_pss_tag(self_ : RsaPss) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_rsa_pss_name(self_ : RsaPss) -> String =
+  #| (self_) => self_.name
+
+///|
+extern "js" fn ffi_get_rsa_pss_modulus_length(self_ : RsaPss) -> @ffi.Js =
+  #| (self_) => self_.modulusLength
+
+///|
+extern "js" fn ffi_get_rsa_pss_salt_length(self_ : RsaPss) -> @ffi.Js =
+  #| (self_) => self_.saltLength

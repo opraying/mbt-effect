@@ -67,6 +67,22 @@ pub type IterableIterator
 pub type Named
 
 ///|
+/// Read the `_tag` field of `Named`.
+///
+/// - **Extension**: Generated data-record field getter for `effect/DateTime.zoneMakeNamedUnsafe` (`_tag: "Named"`).
+pub fn Named::tag(self : Named) -> String {
+  ffi_get_named_tag(self)
+}
+
+///|
+/// Read the `id` field of `Named`.
+///
+/// - **Extension**: Generated data-record field getter for `effect/DateTime.zoneMakeNamedUnsafe` (`id: string`).
+pub fn Named::id(self : Named) -> String {
+  ffi_get_named_id(self)
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Data`.
 #external
 pub type Ordering
@@ -75,6 +91,70 @@ pub type Ordering
 /// - **Extension**: Generated opaque handle for `Data`.
 #external
 pub type PartsWithWeekday
+
+///|
+/// Read the `millisecond` field of `PartsWithWeekday`.
+///
+/// - **Extension**: Generated data-record field getter for `effect/DateTime.toParts` (`millisecond: number`).
+pub fn PartsWithWeekday::millisecond(self : PartsWithWeekday) -> Int32 {
+  @ffi.ffi_to_int32(ffi_get_parts_with_weekday_millisecond(self))
+}
+
+///|
+/// Read the `second` field of `PartsWithWeekday`.
+///
+/// - **Extension**: Generated data-record field getter for `effect/DateTime.toParts` (`second: number`).
+pub fn PartsWithWeekday::second(self : PartsWithWeekday) -> Int32 {
+  @ffi.ffi_to_int32(ffi_get_parts_with_weekday_second(self))
+}
+
+///|
+/// Read the `minute` field of `PartsWithWeekday`.
+///
+/// - **Extension**: Generated data-record field getter for `effect/DateTime.toParts` (`minute: number`).
+pub fn PartsWithWeekday::minute(self : PartsWithWeekday) -> Int32 {
+  @ffi.ffi_to_int32(ffi_get_parts_with_weekday_minute(self))
+}
+
+///|
+/// Read the `hour` field of `PartsWithWeekday`.
+///
+/// - **Extension**: Generated data-record field getter for `effect/DateTime.toParts` (`hour: number`).
+pub fn PartsWithWeekday::hour(self : PartsWithWeekday) -> Int32 {
+  @ffi.ffi_to_int32(ffi_get_parts_with_weekday_hour(self))
+}
+
+///|
+/// Read the `day` field of `PartsWithWeekday`.
+///
+/// - **Extension**: Generated data-record field getter for `effect/DateTime.toParts` (`day: number`).
+pub fn PartsWithWeekday::day(self : PartsWithWeekday) -> Int32 {
+  @ffi.ffi_to_int32(ffi_get_parts_with_weekday_day(self))
+}
+
+///|
+/// Read the `weekDay` field of `PartsWithWeekday`.
+///
+/// - **Extension**: Generated data-record field getter for `effect/DateTime.toParts` (`weekDay: number`).
+pub fn PartsWithWeekday::week_day(self : PartsWithWeekday) -> Int32 {
+  @ffi.ffi_to_int32(ffi_get_parts_with_weekday_week_day(self))
+}
+
+///|
+/// Read the `month` field of `PartsWithWeekday`.
+///
+/// - **Extension**: Generated data-record field getter for `effect/DateTime.toParts` (`month: number`).
+pub fn PartsWithWeekday::month(self : PartsWithWeekday) -> Int32 {
+  @ffi.ffi_to_int32(ffi_get_parts_with_weekday_month(self))
+}
+
+///|
+/// Read the `year` field of `PartsWithWeekday`.
+///
+/// - **Extension**: Generated data-record field getter for `effect/DateTime.toParts` (`year: number`).
+pub fn PartsWithWeekday::year(self : PartsWithWeekday) -> Int32 {
+  @ffi.ffi_to_int32(ffi_get_parts_with_weekday_year(self))
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Data`.

@@ -64,69 +64,6 @@ pub fn[A, E, R] FailureOrigin::provide(
 }
 
 ///|
-/// Limits how many preliminary results `Toolkit.handle` buffers per tool call.
-///
-/// **Details**
-///
-/// Defaults to `"unbounded"`. Provide it as a positive integer around `handle`,
-/// or around a program that calls it, and `HandlerContext.preliminary` suspends
-/// once that many results are unconsumed. Any other value is a defect.
-///
-/// The bound only applies to the stream returned by `handle`. Consume that
-/// stream while the handler runs; waiting for the handler before reading it
-/// deadlocks once the buffer fills. `LanguageModel` moves results into its own
-/// buffers, so the bound does not limit memory end to end there.
-///
-/// - **Upstream**: `effect/ai/Toolkit.PreliminaryBuffer`
-/// - **TS Signature**: `PreliminaryBuffer: Reference<number | "unbounded">`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#PreliminaryBuffer
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L346
-pub(all) struct PreliminaryBuffer(String)
-
-///|
-pub impl @Effect.UpstreamReference for PreliminaryBuffer with fn reference_id() {
-  "effect/ai/Toolkit/PreliminaryBuffer"
-}
-
-///|
-pub extend PreliminaryBuffer with @Effect.UpstreamReference::{
-  reference_id,
-  to_raw_ref_value,
-  from_raw_ref_value,
-}
-
-///|
-/// Generated upstream default value for `effect/ai/Toolkit.PreliminaryBuffer`.
-///
-/// - **Extension**: Generated `Context.Reference` default literal.
-pub fn PreliminaryBuffer::default_value() -> PreliminaryBuffer {
-  PreliminaryBuffer("unbounded")
-}
-
-///|
-/// Read `PreliminaryBuffer` from the current Effect context (or its upstream default when not overridden).
-///
-/// - **Upstream**: `effect/ai/Toolkit.PreliminaryBuffer`
-/// - **TS Signature**: `PreliminaryBuffer: Reference<number | "unbounded">`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Toolkit#PreliminaryBuffer
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Toolkit.ts#L346
-pub fn[E, R] preliminary_buffer() -> @Effect.Effect[PreliminaryBuffer, E, R] {
-  let _ov : @Effect.Effect[PreliminaryBuffer?, E, R] = @Effect.upstream_reference_override()
-  _ov.map(fn(_v) { _v.unwrap_or(PreliminaryBuffer::default_value()) })
-}
-
-///|
-/// Locally override `effect/ai/Toolkit.PreliminaryBuffer` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] PreliminaryBuffer::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : PreliminaryBuffer,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
-}
-
-///|
 /// Controls whether tool call arguments are recorded on the current span.
 ///
 /// **Details**

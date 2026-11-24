@@ -2006,3 +2006,71 @@ extern "js" fn ffi_url_params_redact_url(
   url : String,
   redacted_names : @ffi.Js,
 ) -> String = "redactUrl"
+
+///|
+extern "js" fn ffi_get_cookie_name(self_ : Cookie) -> String =
+  #| (self_) => self_.name
+
+///|
+extern "js" fn ffi_get_cookie_value(self_ : Cookie) -> String =
+  #| (self_) => self_.value
+
+///|
+extern "js" fn ffi_get_cookie_value_encoded(self_ : Cookie) -> String =
+  #| (self_) => self_.valueEncoded
+
+///|
+extern "js" fn ffi_get_cookies_cookies(self_ : Cookies) -> @ffi.Js =
+  #| (self_) => self_.cookies
+
+///|
+extern "js" fn ffi_get_external_span_tag(self_ : ExternalSpan) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_external_span_span_id(self_ : ExternalSpan) -> String =
+  #| (self_) => self_.spanId
+
+///|
+extern "js" fn ffi_get_external_span_trace_id(self_ : ExternalSpan) -> String =
+  #| (self_) => self_.traceId
+
+///|
+extern "js" fn ffi_get_external_span_sampled(self_ : ExternalSpan) -> @ffi.Js =
+  #| (self_) => self_.sampled
+
+///|
+extern "js" fn ffi_get_external_span_annotations(
+  self_ : ExternalSpan,
+) -> @ffi.Js =
+  #| (self_) => self_.annotations
+
+///|
+extern "js" fn ffi_get_http_server_response_status(
+  self_ : HttpServerResponse,
+) -> @ffi.Js =
+  #| (self_) => self_.status
+
+///|
+extern "js" fn ffi_get_http_server_response_status_text(
+  self_ : HttpServerResponse,
+) -> @ffi.Js =
+  #| (self_) => self_.statusText
+
+///|
+extern "js" fn ffi_get_http_server_response_headers(
+  self_ : HttpServerResponse,
+) -> Headers =
+  #| (self_) => self_.headers
+
+///|
+extern "js" fn ffi_get_http_server_response_cookies(
+  self_ : HttpServerResponse,
+) -> Cookies =
+  #| (self_) => self_.cookies
+
+///|
+extern "js" fn ffi_get_http_server_response_body(
+  self_ : HttpServerResponse,
+) -> HttpBody =
+  #| (self_) => self_.body

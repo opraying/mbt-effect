@@ -184,3 +184,19 @@ extern "js" fn ffi_layer_config(config : @ffi.Js) -> @ffi.Js = "layerConfig"
 ///|
 #module("@effect/sql-d1/D1Client")
 extern "js" fn ffi_layer(config : D1ClientConfig) -> @ffi.Js = "layer"
+
+///|
+extern "js" fn ffi_get_array_helper_tag(self_ : ArrayHelper) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_dequeue_strategy(self_ : Dequeue) -> @ffi.Js =
+  #| (self_) => self_.strategy
+
+///|
+extern "js" fn ffi_get_dequeue_capacity(self_ : Dequeue) -> Double =
+  #| (self_) => self_.capacity
+
+///|
+extern "js" fn ffi_get_dequeue_schedule_running(self_ : Dequeue) -> @ffi.Js =
+  #| (self_) => self_.scheduleRunning

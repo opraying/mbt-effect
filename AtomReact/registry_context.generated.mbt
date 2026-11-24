@@ -38,6 +38,7 @@ pub fn[E, R] registry_context_schedule_task(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/react/src/RegistryContext.ts#L79
 pub fn[E, R] registry_context_registry_provider(
   children? : @Schema.Unknown,
+  schedule_task? : (() -> Unit) -> () -> Unit,
   timeout_resolution? : Double,
   default_idle_ttl? : Double,
 ) -> @Effect.Effect[FunctionComponentElement, E, R] {
@@ -47,6 +48,11 @@ pub fn[E, R] registry_context_registry_provider(
         ffi_opts_registry_context_options(
           match children {
             Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match schedule_task {
+            Some(_cb) =>
+              @ffi.js(fn(_fx : @ffi.Js) -> @ffi.Js { @ffi.js(_cb(_fx.cast())) })
             None => @ffi.ffi_undefined()
           },
           match timeout_resolution {

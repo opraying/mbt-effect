@@ -349,7 +349,7 @@ async test "fork / join" {
 }
 
 ///|
-async test "Duration, ToDuration, provide_one, scoped_1, combinators, and Gen DX" {
+async test "Duration, ToDuration, provide_one, scoped_one, combinators, and Gen DX" {
   // 1. Duration & ToDuration
   let d1 = @Effect.millis(500) + @Effect.seconds(1)
   assert_eq(d1, @Effect.millis(1500))
@@ -365,7 +365,7 @@ async test "Duration, ToDuration, provide_one, scoped_1, combinators, and Gen DX
   })
   assert_eq(sleep_ok |> @Async.wait, 7)
 
-  // 2. provide_one & scoped_1
+  // 2. provide_one & scoped_one
   let read_one : @Effect.Effect[String, AppError, @Effect.Provided[Db]] = @Effect.service(fn(
       p : @Effect.Provided[Db],
     ) {
@@ -383,7 +383,7 @@ async test "Duration, ToDuration, provide_one, scoped_1, combinators, and Gen DX
       10
     },
   )
-  assert_eq(scoped1.scoped_1().run_sync(), 10)
+  assert_eq(scoped1.scoped_one().run_sync(), 10)
   assert_eq(lifecycle, ["in-scope", "scope-closed"])
 
   // 3. for_each, all2, all3, result, option, catch_if, or_else_succeed
@@ -636,7 +636,7 @@ struct MockPartial {
 }
 
 ///|
-async test "Phase 6: Layer::{sync, gen, scoped_gen_1, unwrap, fresh, tap, catch_, launch, mock} & MemoMap" {
+async test "Phase 6: Layer::{sync, gen, scoped_gen_one, unwrap, fresh, tap, catch_, launch, mock} & MemoMap" {
   let mut builds = 0
   let mut tapped_n = 0
   let base_layer : @Effect.Layer[@Effect.Provided[Db], AppError, @Effect.NoEnv] = @Effect.Layer::gen(g => {
@@ -665,7 +665,7 @@ async test "Phase 6: Layer::{sync, gen, scoped_gen_1, unwrap, fresh, tap, catch_
     ignore(child_memo)
     (a.users.get(1).unwrap_or(""), b.users.get(1).unwrap_or(""))
   })
-  assert_eq(first_ctx.scoped_1().run_sync(), ("build-1", "build-1"))
+  assert_eq(first_ctx.scoped_one().run_sync(), ("build-1", "build-1"))
   assert_eq(builds, 1)
   assert_eq(tapped_n, 1)
 
@@ -693,14 +693,14 @@ async test "Phase 6: Layer::{sync, gen, scoped_gen_1, unwrap, fresh, tap, catch_
   assert_eq(got, "fallback")
   assert_true(err_seen)
 
-  // Layer::scoped_gen_1 + Layer::launch + interruption cleanup
+  // Layer::scoped_gen_one + Layer::launch + interruption cleanup
   let mut daemon_started = false
   let mut daemon_cleaned = false
   let daemon_layer : @Effect.Layer[
     @Effect.Provided[Log],
     AppError,
     @Effect.NoEnv,
-  ] = @Effect.Layer::scoped_gen_1(g => {
+  ] = @Effect.Layer::scoped_gen_one(g => {
     daemon_started = true
     @Effect.add_finalizer(@Effect.sync(fn() { daemon_cleaned = true })).bind(g)
     { lines: [], }

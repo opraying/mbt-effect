@@ -19,6 +19,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-solid/RegistryContext#RegistryProvider
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/solid/src/RegistryContext.ts#L63
 pub fn[E, R] registry_context_registry_provider(
+  schedule_task? : (() -> Unit) -> () -> Unit,
   timeout_resolution? : Double,
   default_idle_ttl? : Double,
 ) -> @Effect.Effect[Element?, E, R] {
@@ -27,6 +28,13 @@ pub fn[E, R] registry_context_registry_provider(
       @ffi.ffi_promise(fn() {
         ffi_registry_context_registry_provider_run(
           ffi_opts_registry_context_options(
+            match schedule_task {
+              Some(_cb) =>
+                @ffi.js(fn(_fx : @ffi.Js) -> @ffi.Js {
+                  @ffi.js(_cb(_fx.cast()))
+                })
+              None => @ffi.ffi_undefined()
+            },
             match timeout_resolution {
               Some(_ov) => @ffi.js(_ov)
               None => @ffi.ffi_undefined()

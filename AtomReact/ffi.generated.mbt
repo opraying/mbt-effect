@@ -90,12 +90,14 @@ extern "js" fn ffi_registry_context_schedule_task_run(
 ///|
 extern "js" fn ffi_opts_registry_context_options(
   children : @ffi.Js,
+  schedule_task : @ffi.Js,
   timeout_resolution : @ffi.Js,
   default_idle_ttl : @ffi.Js,
 ) -> @ffi.Js =
-  #| (children, timeoutResolution, defaultIdleTTL) => {
+  #| (children, scheduleTask, timeoutResolution, defaultIdleTTL) => {
   #|   const _o = {};
   #|   if (children !== undefined) _o["children"] = children;
+  #|   if (scheduleTask !== undefined) _o["scheduleTask"] = scheduleTask;
   #|   if (timeoutResolution !== undefined) _o["timeoutResolution"] = timeoutResolution;
   #|   if (defaultIdleTTL !== undefined) _o["defaultIdleTTL"] = defaultIdleTTL;
   #|   return Object.keys(_o).length ? _o : undefined;

@@ -119,8 +119,9 @@ extern "js" fn ffi_opts_node_datagram_socket_options(
   kernel_send_buffer_size : @ffi.Js,
   broadcast : @ffi.Js,
   ttl : @ffi.Js,
+  on_error : @ffi.Js,
 ) -> @ffi.Js =
-  #| (family, reuseAddress, reusePort, ipv6Only, kernelReceiveBufferSize, kernelSendBufferSize, broadcast, ttl) => {
+  #| (family, reuseAddress, reusePort, ipv6Only, kernelReceiveBufferSize, kernelSendBufferSize, broadcast, ttl, onError) => {
   #|   const _o = {};
   #|   if (family !== undefined) _o["family"] = family;
   #|   if (reuseAddress !== undefined) _o["reuseAddress"] = reuseAddress;
@@ -130,12 +131,23 @@ extern "js" fn ffi_opts_node_datagram_socket_options(
   #|   if (kernelSendBufferSize !== undefined) _o["kernelSendBufferSize"] = kernelSendBufferSize;
   #|   if (broadcast !== undefined) _o["broadcast"] = broadcast;
   #|   if (ttl !== undefined) _o["ttl"] = ttl;
+  #|   if (onError !== undefined) _o["onError"] = onError;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
 
 ///|
 #module("@effect/platform-node/NodeDatagramSocket")
 extern "js" fn ffi_datagram_socket_make(options : @ffi.Js) -> @ffi.Js = "make"
+
+///|
+extern "js" fn ffi_opts_node_datagram_socket_options_2(
+  on_error : @ffi.Js,
+) -> @ffi.Js =
+  #| (onError) => {
+  #|   const _o = {};
+  #|   if (onError !== undefined) _o["onError"] = onError;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("@effect/platform-node/NodeDatagramSocket")
@@ -987,3 +999,39 @@ extern "js" fn ffi_undici_get_global_origin() -> @ffi.Js = "getGlobalOrigin"
 ///|
 #module("@effect/platform-node/Undici")
 extern "js" fn ffi_undici_install() -> Unit = "install"
+
+///|
+extern "js" fn ffi_get_cookie_name(self_ : Cookie) -> String =
+  #| (self_) => self_.name
+
+///|
+extern "js" fn ffi_get_cookie_value(self_ : Cookie) -> String =
+  #| (self_) => self_.value
+
+///|
+extern "js" fn ffi_get_cookie_max_age(self_ : Cookie) -> @ffi.Js =
+  #| (self_) => self_.maxAge
+
+///|
+extern "js" fn ffi_get_cookie_domain(self_ : Cookie) -> @ffi.Js =
+  #| (self_) => self_.domain
+
+///|
+extern "js" fn ffi_get_cookie_path(self_ : Cookie) -> @ffi.Js =
+  #| (self_) => self_.path
+
+///|
+extern "js" fn ffi_get_cookie_secure(self_ : Cookie) -> @ffi.Js =
+  #| (self_) => self_.secure
+
+///|
+extern "js" fn ffi_get_cookie_http_only(self_ : Cookie) -> @ffi.Js =
+  #| (self_) => self_.httpOnly
+
+///|
+extern "js" fn ffi_get_cookie_same_site(self_ : Cookie) -> @ffi.Js =
+  #| (self_) => self_.sameSite
+
+///|
+extern "js" fn ffi_get_cookie_unparsed(self_ : Cookie) -> @ffi.Js =
+  #| (self_) => self_.unparsed

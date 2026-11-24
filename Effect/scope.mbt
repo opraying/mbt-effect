@@ -49,10 +49,11 @@ pub impl HasScope for Provided[Scope] with fn scope_cap(self) {
 pub extend Provided with HasScope::{scope_cap}
 
 ///|
-/// Close a `Provided[Scope]` directly without `ScopeOnly`.
+/// Close a `Provided[Scope]` directly without `ScopeOnly` (symmetric with
+/// `Effect::provide_one`).
 ///
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
-pub fn[A, E, R0] Effect::scoped_1(
+pub fn[A, E, R0] Effect::scoped_one(
   self : Effect[A, E, Provided[Scope]],
 ) -> Effect[A, E, R0] {
   @ffi.ffi_scoped(@ffi.js(self)).cast()

@@ -34,8 +34,8 @@ pub fn ndjson_encode_string() -> Channel {
 /// - **TS Signature**: `encode<IE, Done>(): Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | NdjsonError, Done, readonly [unknown, ...unknown[]], IE, Done, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Ndjson#encode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Ndjson.ts#L137
-pub fn ndjson_encode_channel() -> Channel {
-  ffi_ndjson_encode_channel()
+pub fn ndjson_encode_bytes() -> Channel {
+  ffi_ndjson_encode_bytes()
 }
 
 ///|
@@ -100,11 +100,11 @@ pub fn ndjson_decode_string(ignore_empty_lines? : Bool) -> Channel {
 /// - **TS Signature**: `decode<IE, Done>(options?: { readonly ignoreEmptyLines?: boolean | undefined; readonly maxLineBytes?: number | undefined; } | undefined): Channel<readonly [unknown, ...unknown[]], IE | NdjsonError, Done, readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE, Done, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Ndjson#decode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Ndjson.ts#L334
-pub fn ndjson_decode_channel(
+pub fn ndjson_decode_bytes(
   ignore_empty_lines? : Bool,
   max_line_bytes? : Double,
 ) -> Channel {
-  ffi_ndjson_decode_channel(
+  ffi_ndjson_decode_bytes(
     ffi_opts_ndjson_options_2(
       match ignore_empty_lines {
         Some(_ov) => @ffi.js(_ov)

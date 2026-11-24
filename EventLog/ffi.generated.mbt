@@ -737,3 +737,113 @@ extern "js" fn ffi_sql_event_log_server_unencrypted_make_storage(
 extern "js" fn ffi_sql_event_log_server_unencrypted_layer_storage(
   options : @ffi.Js,
 ) -> @ffi.Js = "layerStorage"
+
+///|
+extern "js" fn ffi_get_compaction_config_grace(
+  self_ : CompactionConfig,
+) -> @ffi.Js =
+  #| (self_) => self_.grace
+
+///|
+extern "js" fn ffi_get_compaction_config_lag(
+  self_ : CompactionConfig,
+) -> @ffi.Js =
+  #| (self_) => self_.lag
+
+///|
+extern "js" fn ffi_get_compaction_config_stage_ttl(
+  self_ : CompactionConfig,
+) -> @ffi.Js =
+  #| (self_) => self_.stageTtl
+
+///|
+extern "js" fn ffi_get_compaction_config_threshold_floor(
+  self_ : CompactionConfig,
+) -> Double =
+  #| (self_) => self_.thresholdFloor
+
+///|
+extern "js" fn ffi_get_compaction_config_sweep_interval(
+  self_ : CompactionConfig,
+) -> @ffi.Js =
+  #| (self_) => self_.sweepInterval
+
+///|
+extern "js" fn ffi_get_dequeue_strategy(self_ : Dequeue) -> @ffi.Js =
+  #| (self_) => self_.strategy
+
+///|
+extern "js" fn ffi_get_dequeue_capacity(self_ : Dequeue) -> Double =
+  #| (self_) => self_.capacity
+
+///|
+extern "js" fn ffi_get_dequeue_schedule_running(self_ : Dequeue) -> @ffi.Js =
+  #| (self_) => self_.scheduleRunning
+
+///|
+extern "js" fn ffi_get_encrypted_batch_iv(self_ : EncryptedBatch) -> Bytes =
+  #| (self_) => self_.iv
+
+///|
+extern "js" fn ffi_get_encrypted_batch_encrypted_batch(
+  self_ : EncryptedBatch,
+) -> Bytes =
+  #| (self_) => self_.encryptedBatch
+
+///|
+extern "js" fn ffi_get_encrypted_remote_batch_iv(
+  self_ : EncryptedRemoteBatch,
+) -> Bytes =
+  #| (self_) => self_.iv
+
+///|
+extern "js" fn ffi_get_encrypted_remote_batch_encrypted_batch(
+  self_ : EncryptedRemoteBatch,
+) -> Bytes =
+  #| (self_) => self_.encryptedBatch
+
+///|
+extern "js" fn ffi_get_encrypted_remote_batch_sequence(
+  self_ : EncryptedRemoteBatch,
+) -> Double =
+  #| (self_) => self_.sequence
+
+///|
+extern "js" fn ffi_get_event_log_decode_identity_string_out_public_key(
+  self_ : EventLogDecodeIdentityStringOut,
+) -> String =
+  #| (self_) => self_.publicKey
+
+///|
+extern "js" fn ffi_get_remote_entry_remote_sequence(
+  self_ : RemoteEntry,
+) -> Double =
+  #| (self_) => self_.remoteSequence
+
+///|
+extern "js" fn ffi_get_remote_entry_entry(self_ : RemoteEntry) -> Entry =
+  #| (self_) => self_.entry
+
+///|
+extern "js" fn ffi_get_session_auth_payload_challenge(
+  self_ : SessionAuthPayload,
+) -> Bytes =
+  #| (self_) => self_.challenge
+
+///|
+extern "js" fn ffi_get_session_auth_payload_public_key(
+  self_ : SessionAuthPayload,
+) -> String =
+  #| (self_) => self_.publicKey
+
+///|
+extern "js" fn ffi_get_session_auth_payload_signing_public_key(
+  self_ : SessionAuthPayload,
+) -> Bytes =
+  #| (self_) => self_.signingPublicKey
+
+///|
+extern "js" fn ffi_get_storage_entry_sequences_result_item_sequence(
+  self_ : StorageEntrySequencesResultItem,
+) -> Double =
+  #| (self_) => self_.sequence

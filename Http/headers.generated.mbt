@@ -54,7 +54,7 @@ pub fn headers_from_record_unsafe(input : Map[String, String]) -> Headers {
 pub fn Headers::redact(
   self : Headers,
   key : String,
-) -> Map[String, RedactedSecret] {
+) -> Map[String, HeadersRedactOutVal] {
   @ffi.ffi_record_to_map(ffi_headers_redact(self, key), fn(_mv0) { _mv0.cast() })
 }
 

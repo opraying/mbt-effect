@@ -17,6 +17,7 @@ pub fn[E, R] datagram_socket_make(
   kernel_send_buffer_size? : Double,
   broadcast? : Bool,
   ttl? : Double,
+  on_error? : (@Socket.DatagramSocketError) -> Unit,
 ) -> @Effect.Effect[DatagramSocket, E, R] {
   @Effect.unsafe_from_js(
     ffi_datagram_socket_make(
@@ -53,6 +54,14 @@ pub fn[E, R] datagram_socket_make(
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
         },
+        match on_error {
+          Some(_cb) =>
+            @ffi.js(fn(_fx : @ffi.Js) -> @ffi.Js {
+              _cb(_fx.cast())
+              @ffi.ffi_undefined()
+            })
+          None => @ffi.ffi_undefined()
+        },
       ),
     ),
   )
@@ -66,16 +75,22 @@ pub fn[E, R] datagram_socket_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeDatagramSocket#fromSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeDatagramSocket.ts
 pub fn[E, R] datagram_socket_from_socket(
-  acquire : @Effect.Effect[@Socket.Socket, DatagramSocketError, R],
-  options? : FromSocketOptions,
+  acquire : @Effect.Effect[@Socket.Socket, @Socket.DatagramSocketError, R],
+  on_error? : (@Socket.DatagramSocketError) -> Unit,
 ) -> @Effect.Effect[DatagramSocket, E, R] {
   @Effect.unsafe_from_js(
     ffi_datagram_socket_from_socket(
       @ffi.js(acquire),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_node_datagram_socket_options_2(
+        match on_error {
+          Some(_cb) =>
+            @ffi.js(fn(_fx : @ffi.Js) -> @ffi.Js {
+              _cb(_fx.cast())
+              @ffi.ffi_undefined()
+            })
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -97,6 +112,7 @@ pub fn[E, RIn] datagram_socket_layer(
   kernel_send_buffer_size? : Double,
   broadcast? : Bool,
   ttl? : Double,
+  on_error? : (@Socket.DatagramSocketError) -> Unit,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_datagram_socket_layer(
@@ -131,6 +147,14 @@ pub fn[E, RIn] datagram_socket_layer(
         },
         match ttl {
           Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match on_error {
+          Some(_cb) =>
+            @ffi.js(fn(_fx : @ffi.Js) -> @ffi.Js {
+              _cb(_fx.cast())
+              @ffi.ffi_undefined()
+            })
           None => @ffi.ffi_undefined()
         },
       ),

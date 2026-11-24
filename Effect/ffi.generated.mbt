@@ -1509,6 +1509,26 @@ extern "js" fn ffi_layer_satisfies_error_type() -> LayerSatisfiesErrorTypeOut = 
 extern "js" fn ffi_layer_satisfies_services_type() -> LayerSatisfiesServicesTypeOut = "satisfiesServicesType"
 
 ///|
+extern "js" fn ffi_opts_layer_options(
+  on_end : @ffi.Js,
+  attributes : @ffi.Js,
+  root : @ffi.Js,
+  kind : @ffi.Js,
+  sampled : @ffi.Js,
+  level : @ffi.Js,
+) -> @ffi.Js =
+  #| (onEnd, attributes, root, kind, sampled, level) => {
+  #|   const _o = {};
+  #|   if (onEnd !== undefined) _o["onEnd"] = onEnd;
+  #|   if (attributes !== undefined) _o["attributes"] = attributes;
+  #|   if (root !== undefined) _o["root"] = root;
+  #|   if (kind !== undefined) _o["kind"] = kind;
+  #|   if (sampled !== undefined) _o["sampled"] = sampled;
+  #|   if (level !== undefined) _o["level"] = level;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/Layer")
 extern "js" fn ffi_layer_span(name : String, options : @ffi.Js) -> @ffi.Js = "span"
 
@@ -1574,10 +1594,6 @@ extern "js" fn ffi_layer_ref_service() -> LayerRefServiceOut = "Service"
 ///|
 #module("effect/ManagedRuntime")
 extern "js" fn ffi_managed_runtime_is_managed_runtime(input : @ffi.Js) -> Bool = "isManagedRuntime"
-
-///|
-#module("effect/RcMap")
-extern "js" fn ffi_rc_map_make(options : @ffi.Js) -> @ffi.Js = "make"
 
 ///|
 #module("effect/RcMap")
@@ -1818,3 +1834,43 @@ extern "js" fn ffi_scoped_ref_set(
   self_ : ScopedRef,
   acquire : @ffi.Js,
 ) -> @ffi.Js = "set"
+
+///|
+extern "js" fn ffi_get_done_tag(self_ : Done) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_duration_parts_out_days(
+  self_ : DurationPartsOut,
+) -> @ffi.Js =
+  #| (self_) => self_.days
+
+///|
+extern "js" fn ffi_get_duration_parts_out_hours(
+  self_ : DurationPartsOut,
+) -> @ffi.Js =
+  #| (self_) => self_.hours
+
+///|
+extern "js" fn ffi_get_duration_parts_out_minutes(
+  self_ : DurationPartsOut,
+) -> @ffi.Js =
+  #| (self_) => self_.minutes
+
+///|
+extern "js" fn ffi_get_duration_parts_out_seconds(
+  self_ : DurationPartsOut,
+) -> @ffi.Js =
+  #| (self_) => self_.seconds
+
+///|
+extern "js" fn ffi_get_duration_parts_out_millis(
+  self_ : DurationPartsOut,
+) -> @ffi.Js =
+  #| (self_) => self_.millis
+
+///|
+extern "js" fn ffi_get_duration_parts_out_nanos(
+  self_ : DurationPartsOut,
+) -> @ffi.Js =
+  #| (self_) => self_.nanos

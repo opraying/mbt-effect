@@ -3,19 +3,6 @@
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type AdoptOptions
-
-///|
-/// Construct a `AdoptOptions` handle from a MoonBit `Json` object/value.
-///
-/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
-pub fn AdoptOptions::from_json(json : Json) -> AdoptOptions {
-  @ffi.ffi_json_to_js(json).cast()
-}
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
 pub type ArrayBuffer
 
 ///|
@@ -135,11 +122,6 @@ pub type Channel
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
 pub type DatagramSocket
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type DatagramSocketError
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.

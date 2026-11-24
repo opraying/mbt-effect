@@ -68,6 +68,14 @@ pub type Event
 pub type GeolocationPosition
 
 ///|
+/// Read the `timestamp` field of `GeolocationPosition`.
+///
+/// - **Extension**: Generated data-record field getter for `@effect/platform-browser/Geolocation.Geolocation.getCurrentPosition` (`timestamp: number`).
+pub fn GeolocationPosition::timestamp(self : GeolocationPosition) -> Double {
+  ffi_get_geolocation_position_timestamp(self)
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
 #external
 pub type IDBObjectStore

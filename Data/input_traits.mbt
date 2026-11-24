@@ -136,3 +136,41 @@ pub impl ToDateTimeInput for DateTimeParts with fn to_date_time_input(self) {
 
 ///|
 pub extend DateTimeParts with ToDateTimeInput::{to_date_time_input}
+
+// ---- Utc / Zoned -> DateTime Upcasts --------------------------------------------
+
+///|
+/// Upcast a `Utc` timestamp to `DateTime` (zero-cost identity: in Effect v4
+/// `DateTime = Utc | Zoned`).
+///
+/// - **Extension**: MoonBit zero-cost `DateTime` upcast in `opraying/effect/Data`.
+pub fn Utc::to_date_time(self : Utc) -> DateTime {
+  @ffi.js(self).cast()
+}
+
+///|
+/// Upcast a `Zoned` timestamp to `DateTime` (zero-cost identity: in Effect v4
+/// `DateTime = Utc | Zoned`).
+///
+/// - **Extension**: MoonBit zero-cost `DateTime` upcast in `opraying/effect/Data`.
+pub fn Zoned::to_date_time(self : Zoned) -> DateTime {
+  @ffi.js(self).cast()
+}
+
+///|
+/// Construct a `DateTime` from a `Utc` timestamp (zero-cost identity: in Effect
+/// v4 `DateTime = Utc | Zoned`).
+///
+/// - **Extension**: MoonBit zero-cost `DateTime` upcast in `opraying/effect/Data`.
+pub fn DateTime::from_utc(utc : Utc) -> DateTime {
+  @ffi.js(utc).cast()
+}
+
+///|
+/// Construct a `DateTime` from a `Zoned` timestamp (zero-cost identity: in
+/// Effect v4 `DateTime = Utc | Zoned`).
+///
+/// - **Extension**: MoonBit zero-cost `DateTime` upcast in `opraying/effect/Data`.
+pub fn DateTime::from_zoned(zoned : Zoned) -> DateTime {
+  @ffi.js(zoned).cast()
+}

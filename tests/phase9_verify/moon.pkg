@@ -28,4 +28,6 @@ import {
   "opraying/effect/Socket",
   "opraying/effect/Jose",
   "opraying/effect/Protobuf",
+  "opraying/effect/Persistence",
+  "opraying/effect/Providers",
 } for "test"

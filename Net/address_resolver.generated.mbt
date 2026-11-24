@@ -93,17 +93,32 @@ pub fn[R] AddressResolver::resolve(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/AddressResolver.ts#L156
 pub fn address_resolver_make(
   dns? : AddressResolverDns,
-  options? : MakeOptions,
+  scope_id? : (String) -> @Effect.Effect[
+    Double?,
+    NetAddressError,
+    @Effect.NoEnv,
+  ],
 ) -> AddressResolverMakeOut {
   ffi_address_resolver_make(
     match dns {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_address_resolver_options(
+      match scope_id {
+        Some(_cb) =>
+          @ffi.js(fn(_fx : @ffi.Js) -> @ffi.Js {
+            @ffi.ffi_map(@ffi.js(_cb(_fx.cast())), fn(_ec0) {
+              let _ev0 : Double? = _ec0.cast()
+              match _ev0 {
+                Some(_ov1) => @ffi.ffi_option_some(@ffi.js(_ov1))
+                None => @ffi.ffi_option_none()
+              }
+            })
+          })
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -115,14 +130,29 @@ pub fn address_resolver_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/AddressResolver#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/AddressResolver.ts#L221
 pub fn[E, RIn] address_resolver_layer(
-  options? : MakeOptions,
+  scope_id? : (String) -> @Effect.Effect[
+    Double?,
+    NetAddressError,
+    @Effect.NoEnv,
+  ],
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_address_resolver_layer(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_address_resolver_options(
+        match scope_id {
+          Some(_cb) =>
+            @ffi.js(fn(_fx : @ffi.Js) -> @ffi.Js {
+              @ffi.ffi_map(@ffi.js(_cb(_fx.cast())), fn(_ec0) {
+                let _ev0 : Double? = _ec0.cast()
+                match _ev0 {
+                  Some(_ov1) => @ffi.ffi_option_some(@ffi.js(_ov1))
+                  None => @ffi.ffi_option_none()
+                }
+              })
+            })
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

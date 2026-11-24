@@ -868,8 +868,8 @@ function detectTsReturnChannel(exp) {
   if (exp.returnShape?.kind === "effect") return "effect"
   if (exp.returnShape?.kind === "stream") return "stream"
   if (exp.returnShape?.kind === "sink") return "sink"
-  const rt = (exp.returnType ?? "").trim()
-  if (/^(?:Option\.)?Option</.test(rt) || exp.returnNullable) return "option"
+  const rt = (exp.kind === "property" ? exp.typeStr ?? "" : exp.returnType ?? "").trim()
+  if (/^(?:Option\.)?Option</.test(rt) || exp.returnNullable || (exp.kind === "property" && (exp.optional || exp.nullable))) return "option"
   // Check top-level union for `| undefined` or `| null` (not nested inside object/function types)
   const topUnionParts = (() => {
     const out = []
@@ -1340,6 +1340,155 @@ const undecodedNestedE = []
   }
 }
 
+// Phase 11 Round 2 (Opus F1): Audit every generated getter in `*/types.generated.mbt` for
+// ambiguous handle ownership (multi-declaration handles emitting non-intersection fields or
+// single-owner `- **Upstream**:` tags) and field return-handle declaration mismatches (e.g.
+// `Jwk.PrivateKey.key: Signature.PrivateKey` returning `Jose.PrivateKey`). Must stay 0 in CI.
+const ambiguousGetterOwners = []
+{
+  const extractReturnedLocalHandle = (retText, localExtSet, isContainerA, wrapper) => {
+    let t = (retText ?? "").replace(/\s+/g, " ").replace(/\s*,\s*\]/g, "]").trim()
+    if (isContainerA) {
+      const mC = /^(?:@[A-Za-z0-9_]+\.)?(?:Effect|Stream|Sink|Layer)\[([\s\S]+)\]$/.exec(t)
+      if (!mC) return null
+      t = (splitTopSep(mC[1], ",")[0] ?? "").trim()
+    }
+    if (wrapper === "option") {
+      if (t.endsWith("?")) t = t.slice(0, -1).trim()
+    } else if (wrapper === "array") {
+      const mA = /^Array\[([\s\S]+)\]$/.exec(t)
+      if (mA) t = mA[1].trim()
+    }
+    return localExtSet.has(t) ? t : null
+  }
+  // Only unwrap direct `T` or nullable `T?` (NOT `Array[T]` / `Map[String, T]` where IR `typeDecl*` is the outer container).
+  const unwrapFieldReturnHandle = (retText, localExtSet) => {
+    let t = (retText ?? "").replace(/\s+/g, " ").trim()
+    while (t.endsWith("?")) t = t.slice(0, -1).trim()
+    return localExtSet.has(t) ? t : null
+  }
+  const normTs = (s) => (s ?? "").replace(/\s+/g, " ").trim()
+  for (const p of pkgs) {
+    const typesPath = join(p, "types.generated.mbt")
+    if (!existsSync(typesPath)) continue
+    const typesTxt = readFileSync(typesPath, "utf8")
+    const localExtSet = new Set()
+    for (const m of typesTxt.matchAll(/#external\s*\npub type ([A-Z][A-Za-z0-9_]*)/g)) {
+      localExtSet.add(m[1])
+    }
+    if (localExtSet.size === 0) continue
+
+    // 1) Collect owning `(typeDeclModule, typeDeclName)` declarations per local handle from all generated module fns
+    const handleOwners = new Map() // H -> Map<declKey, Map<tsFieldName, fieldObj>>
+    for (const f of readdirSync(p)) {
+      if (!f.endsWith(".generated.mbt") || f === "types.generated.mbt" || f === "ffi.generated.mbt" || f.endsWith("_ffi.generated.mbt")) {
+        continue
+      }
+      const txt = readFileSync(join(p, f), "utf8")
+      for (const blk of txt.split(/\n\/\/\/\|\n/)) {
+        const upM = /\/\/\/\s*-\s*\*\*Upstream\*\*:\s*`([^`]+)`/.exec(blk)
+        if (!upM) continue
+        const fnM = /^pub\s+(?:async\s+)?fn(?:\[[^\]]*\])?\s+[\w:]+\s*\(([\s\S]*?)\)\s*->\s*([^{]+)/m.exec(blk)
+        if (!fnM) continue
+        const retStr = fnM[2].trim()
+        const resolved = resolveUpstreamTarget(ir, upM[1])
+        const exp = resolved?.exp
+        if (!exp) continue
+        const pairs = [
+          { rfs: exp.returnFields, meta: exp.returnFieldsMeta, isContainerA: false },
+          { rfs: exp.returnShape?.aReturnFields, meta: exp.returnShape?.aReturnFieldsMeta, isContainerA: true },
+        ]
+        for (const { rfs, meta, isContainerA } of pairs) {
+          if (!Array.isArray(rfs) || rfs.length === 0) continue
+          if (!meta?.typeDeclModule || !meta?.typeDeclName) continue
+          const h = extractReturnedLocalHandle(retStr, localExtSet, isContainerA, meta.wrapper ?? "none")
+          if (!h) continue
+          const dKey = `${meta.typeDeclModule}.${meta.typeDeclName}`
+          if (!handleOwners.has(h)) handleOwners.set(h, new Map())
+          const ownerMap = handleOwners.get(h)
+          const fMap = ownerMap.get(dKey) ?? new Map()
+          for (const rf of rfs) fMap.set(rf.name, rf)
+          ownerMap.set(dKey, fMap)
+        }
+      }
+    }
+
+    // 2) Audit every emitted getter in `<p>/types.generated.mbt`
+    for (const blk of typesTxt.split(/\n\/\/\/\|\n/)) {
+      const fnM = /^pub\s+fn\s+([A-Z][A-Za-z0-9_]*)::([a-z0-9_]+)\(\s*self\s*:\s*([A-Z][A-Za-z0-9_]*)\s*,?\s*\)\s*->\s*([^{]+)/m.exec(blk)
+      if (!fnM) continue
+      const [, hName, mName, selfType, retType] = fnM
+      if (hName !== selfType || mName === "from_json" || !localExtSet.has(hName)) continue
+      const upM = /\/\/\/\s*-\s*\*\*Upstream\*\*:\s*`([^`]+)`/.exec(blk)
+      const extFieldM = /\/\/\/\s*Read the `([^`]+)` field of `/.exec(blk)
+      const tsFieldName = extFieldM?.[1] ?? upM?.[1]?.split(".").pop() ?? null
+      const owners = handleOwners.get(hName)
+
+      if (owners && owners.size > 1) {
+        if (upM) {
+          ambiguousGetterOwners.push({
+            pkg: p,
+            getter: `${hName}::${mName}`,
+            reason: `multi-owner handle [${[...owners.keys()].sort().join(", ")}] carries single-owner Upstream ref ${upM[1]}`,
+          })
+        }
+        if (tsFieldName) {
+          let refField = null
+          for (const [dKey, fMap] of owners.entries()) {
+            const fObj = fMap.get(tsFieldName)
+            if (!fObj) {
+              ambiguousGetterOwners.push({
+                pkg: p,
+                getter: `${hName}::${mName}`,
+                reason: `field \`${tsFieldName}\` missing on co-owner \`${dKey}\``,
+              })
+              break
+            }
+            if (!refField) {
+              refField = fObj
+            } else if (
+              normTs(refField.typeStr) !== normTs(fObj.typeStr) ||
+              Boolean(refField.optional) !== Boolean(fObj.optional) ||
+              Boolean(refField.nullable) !== Boolean(fObj.nullable) ||
+              (refField.typeDeclModule ?? null) !== (fObj.typeDeclModule ?? null) ||
+              (refField.typeDeclName ?? null) !== (fObj.typeDeclName ?? null)
+            ) {
+              ambiguousGetterOwners.push({
+                pkg: p,
+                getter: `${hName}::${mName}`,
+                reason: `field \`${tsFieldName}\` differs across owners of \`${hName}\` (\`${refField.typeStr}\` vs \`${fObj.typeStr}\`)`,
+              })
+              break
+            }
+          }
+        }
+      }
+
+      const targetH = unwrapFieldReturnHandle(retType, localExtSet)
+      if (targetH && tsFieldName && owners && handleOwners.has(targetH)) {
+        const targetOwners = handleOwners.get(targetH)
+        for (const [ownerDeclKey, fMap] of owners.entries()) {
+          const fObj = fMap.get(tsFieldName)
+          if (!fObj) continue
+          const fDeclKey = fObj.typeDeclModule && fObj.typeDeclName ? `${fObj.typeDeclModule}.${fObj.typeDeclName}` : null
+          const isSameModuleParentUnion =
+            Boolean(fObj.typeDeclModule) &&
+            fObj.typeDeclName === targetH &&
+            [...targetOwners.keys()].every((dk) => dk.startsWith(`${fObj.typeDeclModule}.`))
+          if (fDeclKey && !targetOwners.has(fDeclKey) && !isSameModuleParentUnion) {
+            ambiguousGetterOwners.push({
+              pkg: p,
+              getter: `${hName}::${mName}`,
+              reason: `field \`${ownerDeclKey}.${tsFieldName}\` has decl \`${fDeclKey}\` but returns handle \`${p}.${targetH}\` owned by [${[...targetOwners.keys()].sort().join(", ")}]`,
+            })
+            break
+          }
+        }
+      }
+    }
+  }
+}
+
 // Aggregate by MoonBit package
 const byPkg = new Map()
 for (const p of pkgs) {
@@ -1374,6 +1523,7 @@ if (jsonMode) {
         lazyImports: lazyImportAudit,
         machineLocalPathLeaks,
         undecodedNestedE,
+        ambiguousGetterOwners,
         modules: {
           total: allModules.length,
           bound: buckets.bound.length,
@@ -1470,6 +1620,7 @@ if (jsonMode) {
       `- **Consume-only generated opaque handles**: **${sigAudit.consumeOnlyOpaqueTypes} types / ${sigAudit.consumeOnlyBlockedSites} param sites** (ratchet: <= ${MAX_CONSUME_ONLY_TYPES} types / <= ${MAX_CONSUME_ONLY_SITES} sites)`,
       `- **Unsound free-\`E\` generated functions**: **${sigAudit.unsoundFreeE.length}** (must stay **0** in CI)`,
       `- **Undecoded nested-\`E\` generated functions**: **${undecodedNestedE.length}** (must stay **0** in CI)`,
+      `- **Ambiguous getter handle owners**: **${ambiguousGetterOwners.length}** (must stay **0** in CI)`,
       `- **Machine-local path leaks (\`*.generated.mbt\`, \`*.mbti\`)**: **${machineLocalPathLeaks.length}** (must stay **0** in CI)`,
       `- **Generated lazy \`import()\` externs**: **${lazyImportAudit.totalGenerated}** (**${lazyImportAudit.peerDepFns}** peer-dep fns <= ${MAX_PEER_LAZY_FN_EXTERNS} + **${lazyImportAudit.constLayers}** constant Layers, **${lazyImportAudit.unjustified.length}** unjustified; **${lazyImportAudit.staticAtEffectFns}** static \`#module("@effect/...")\` fns)`,
       "",
@@ -1483,7 +1634,7 @@ if (jsonMode) {
       `=== Reverse Provenance & Signature Audit (${totalMbtPubFns} MBT pub fns across ${pkgs.length} pkgs) ===`,
       `Provenance: upstream-generated=${provenanceCounts["upstream-generated"]}, upstream-handwritten=${provenanceCounts["upstream-handwritten"]}, extension-handwritten=${provenanceCounts["extension-handwritten"]}, extension-generated=${provenanceCounts["extension-generated"]}, undocumented=${provenanceCounts.undocumented}, stale-upstream=${staleUpstreamRefs.length}`,
       `Signatures: channel-aligned=${sigAudit.channelAligned}/${sigAudit.compared}, mismatches=${sigAudit.channelMismatches.length}, opaque-param-rate=${sigAudit.totalParamsChecked ? ((sigAudit.opaqueParamsOrRet / sigAudit.totalParamsChecked) * 100).toFixed(1) : "0.0"}%`,
-      `Phase 10 Gates: consume-only=${sigAudit.consumeOnlyOpaqueTypes} types / ${sigAudit.consumeOnlyBlockedSites} sites (ratchet <= ${MAX_CONSUME_ONLY_TYPES} / <= ${MAX_CONSUME_ONLY_SITES}), unsound-free-E=${sigAudit.unsoundFreeE.length}, undecoded-nested-E=${undecodedNestedE.length}, machine-local-paths=${machineLocalPathLeaks.length}, lazy-imports=${lazyImportAudit.totalGenerated} (${lazyImportAudit.peerDepFns}/${MAX_PEER_LAZY_FN_EXTERNS} peer-dep fns + ${lazyImportAudit.constLayers} const-layers, ${lazyImportAudit.unjustified.length} unjustified; ${lazyImportAudit.staticAtEffectFns} static @effect/* fns)`,
+      `Phase 10 Gates: consume-only=${sigAudit.consumeOnlyOpaqueTypes} types / ${sigAudit.consumeOnlyBlockedSites} sites (ratchet <= ${MAX_CONSUME_ONLY_TYPES} / <= ${MAX_CONSUME_ONLY_SITES}), unsound-free-E=${sigAudit.unsoundFreeE.length}, undecoded-nested-E=${undecodedNestedE.length}, ambiguous-getter-owner=${ambiguousGetterOwners.length}, machine-local-paths=${machineLocalPathLeaks.length}, lazy-imports=${lazyImportAudit.totalGenerated} (${lazyImportAudit.peerDepFns}/${MAX_PEER_LAZY_FN_EXTERNS} peer-dep fns + ${lazyImportAudit.constLayers} const-layers, ${lazyImportAudit.unjustified.length} unjustified; ${lazyImportAudit.staticAtEffectFns} static @effect/* fns)`,
     ]
     if (sigAudit.channelMismatches.length > 0) {
       outLines.push("\nReturn-channel differences:")
@@ -1605,6 +1756,13 @@ if (undecodedNestedE.length > 0) {
   }
   gateFailed = true
 }
+if (ambiguousGetterOwners.length > 0) {
+  console.error(`\nparity: ${ambiguousGetterOwners.length} ambiguous getter handle owner(s) (must be 0):`)
+  for (const a of ambiguousGetterOwners.slice(0, 30)) {
+    console.error(`  - @${a.pkg}.${a.getter}: ${a.reason}`)
+  }
+  gateFailed = true
+}
 if (machineLocalPathLeaks.length > 0) {
   console.error(`\nparity: ${machineLocalPathLeaks.length} machine-local path leak(s) in *.generated.mbt / *.mbti (must be 0):`)
   for (const leak of machineLocalPathLeaks.slice(0, 30)) {
@@ -1644,7 +1802,7 @@ if (checkMode) {
   if (gateFailed) process.exit(1)
   if (!jsonMode) {
     writeStdout(
-      `parity: ok (0 unclassified of ${allModules.length} effect/* modules, 0 deferred, ${atPkgReports.length}/${atPkgReports.length} @effect/* packages, 0 undocumented, 0 stale refs, 0 unsound-free-E, 0 undecoded-nested-E, 0 machine-local-paths, consume-only ${sigAudit.consumeOnlyOpaqueTypes}/${MAX_CONSUME_ONLY_TYPES} types & ${sigAudit.consumeOnlyBlockedSites}/${MAX_CONSUME_ONLY_SITES} sites, lazy-imports ${lazyImportAudit.peerDepFns}/${MAX_PEER_LAZY_FN_EXTERNS} peer-fns + ${lazyImportAudit.constLayers} const-layers & 0 unjustified, ${totalBoundMembers} bound TS members >= ${MIN_BOUND_RATCHET}, ${totalMbtPubFns} MBT pub fns)`,
+      `parity: ok (0 unclassified of ${allModules.length} effect/* modules, 0 deferred, ${atPkgReports.length}/${atPkgReports.length} @effect/* packages, 0 undocumented, 0 stale refs, 0 unsound-free-E, 0 undecoded-nested-E, 0 ambiguous-getter-owner, 0 machine-local-paths, consume-only ${sigAudit.consumeOnlyOpaqueTypes}/${MAX_CONSUME_ONLY_TYPES} types & ${sigAudit.consumeOnlyBlockedSites}/${MAX_CONSUME_ONLY_SITES} sites, lazy-imports ${lazyImportAudit.peerDepFns}/${MAX_PEER_LAZY_FN_EXTERNS} peer-fns + ${lazyImportAudit.constLayers} const-layers & 0 unjustified, ${totalBoundMembers} bound TS members >= ${MIN_BOUND_RATCHET}, ${totalMbtPubFns} MBT pub fns)`,
     )
   }
 }

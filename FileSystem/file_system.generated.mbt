@@ -943,15 +943,24 @@ pub fn[R] FileSystem::watch(
   self : FileSystem,
   path : String,
   recursive? : Bool,
+  on_ready? : () -> Unit,
 ) -> @Stream.Stream[WatchEvent, PlatformError, R] {
   @Stream.unsafe_from_js(
     @ffi.ffi_stream_map_error(
       ffi_svc_file_system_watch(
         self,
         path,
-        ffi_opts_file_system_options_8(
+        ffi_opts_file_system_options_12(
           match recursive {
             Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match on_ready {
+            Some(_cb) =>
+              @ffi.js(fn() -> @ffi.Js {
+                _cb()
+                @ffi.ffi_undefined()
+              })
             None => @ffi.ffi_undefined()
           },
         ),
@@ -1138,14 +1147,23 @@ pub fn WatchBackend::register(
   path : String,
   stat : FileInfo,
   recursive? : Bool,
+  on_ready? : () -> Unit,
 ) -> @Stream.Stream[WatchEvent, PlatformError, @Effect.NoEnv]? {
   let _jo0 = ffi_svc_watch_backend_register(
     self,
     path,
     stat,
-    ffi_opts_file_system_options_8(
+    ffi_opts_file_system_options_12(
       match recursive {
         Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match on_ready {
+        Some(_cb) =>
+          @ffi.js(fn() -> @ffi.Js {
+            _cb()
+            @ffi.ffi_undefined()
+          })
         None => @ffi.ffi_undefined()
       },
     ),

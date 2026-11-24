@@ -249,6 +249,56 @@ extern "js" fn ffi_svc_pg_client_reactive_mailbox(
 extern "js" fn ffi_pg_client_make(options : PgPoolConfig) -> @ffi.Js = "make"
 
 ///|
+extern "js" fn ffi_opts_pg_client_options_3(
+  url : @ffi.Js,
+  host : @ffi.Js,
+  port : @ffi.Js,
+  path : @ffi.Js,
+  database : @ffi.Js,
+  username : @ffi.Js,
+  connect_timeout : @ffi.Js,
+  keep_alive : @ffi.Js,
+  application_name : @ffi.Js,
+  startup_options : @ffi.Js,
+  span_attributes : @ffi.Js,
+  transform_result_names : @ffi.Js,
+  transform_query_names : @ffi.Js,
+  transform_json : @ffi.Js,
+  multiplex : @ffi.Js,
+  multiplex_concurrency : @ffi.Js,
+  prepare : @ffi.Js,
+  prepared_statement_cache_size : @ffi.Js,
+  max_message_size : @ffi.Js,
+  on_acquire : @ffi.Js,
+  acquire_for_stream : @ffi.Js,
+) -> @ffi.Js =
+  #| (url, host, port, path, database, username, connectTimeout, keepAlive, applicationName, startupOptions, spanAttributes, transformResultNames, transformQueryNames, transformJson, multiplex, multiplexConcurrency, prepare, preparedStatementCacheSize, maxMessageSize, onAcquire, acquireForStream) => {
+  #|   const _o = {};
+  #|   if (url !== undefined) _o["url"] = url;
+  #|   if (host !== undefined) _o["host"] = host;
+  #|   if (port !== undefined) _o["port"] = port;
+  #|   if (path !== undefined) _o["path"] = path;
+  #|   if (database !== undefined) _o["database"] = database;
+  #|   if (username !== undefined) _o["username"] = username;
+  #|   if (connectTimeout !== undefined) _o["connectTimeout"] = connectTimeout;
+  #|   if (keepAlive !== undefined) _o["keepAlive"] = keepAlive;
+  #|   if (applicationName !== undefined) _o["applicationName"] = applicationName;
+  #|   if (startupOptions !== undefined) _o["startupOptions"] = startupOptions;
+  #|   if (spanAttributes !== undefined) _o["spanAttributes"] = spanAttributes;
+  #|   if (transformResultNames !== undefined) _o["transformResultNames"] = transformResultNames;
+  #|   if (transformQueryNames !== undefined) _o["transformQueryNames"] = transformQueryNames;
+  #|   if (transformJson !== undefined) _o["transformJson"] = transformJson;
+  #|   if (multiplex !== undefined) _o["multiplex"] = multiplex;
+  #|   if (multiplexConcurrency !== undefined) _o["multiplexConcurrency"] = multiplexConcurrency;
+  #|   if (prepare !== undefined) _o["prepare"] = prepare;
+  #|   if (preparedStatementCacheSize !== undefined) _o["preparedStatementCacheSize"] = preparedStatementCacheSize;
+  #|   if (maxMessageSize !== undefined) _o["maxMessageSize"] = maxMessageSize;
+  #|   if (onAcquire !== undefined) _o["onAcquire"] = onAcquire;
+  #|   if (acquireForStream !== undefined) _o["acquireForStream"] = acquireForStream;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("@effect/sql-pg/PgClient")
 extern "js" fn ffi_pg_client_make_client(options : @ffi.Js) -> @ffi.Js = "makeClient"
 
@@ -656,3 +706,39 @@ extern "js" fn ffi_pg_types_array(
   element_oid : Int32,
   registry : @ffi.Js,
 ) -> @ffi.Js = "array"
+
+///|
+extern "js" fn ffi_get_array_helper_tag(self_ : ArrayHelper) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_dequeue_strategy(self_ : Dequeue) -> @ffi.Js =
+  #| (self_) => self_.strategy
+
+///|
+extern "js" fn ffi_get_dequeue_capacity(self_ : Dequeue) -> Double =
+  #| (self_) => self_.capacity
+
+///|
+extern "js" fn ffi_get_dequeue_schedule_running(self_ : Dequeue) -> @ffi.Js =
+  #| (self_) => self_.scheduleRunning
+
+///|
+extern "js" fn ffi_get_parameter_oid(self_ : Parameter) -> Double =
+  #| (self_) => self_.oid
+
+///|
+extern "js" fn ffi_get_sql_pg_result_command(self_ : SqlPgResult) -> String =
+  #| (self_) => self_.command
+
+///|
+extern "js" fn ffi_get_sql_pg_result_row_count(self_ : SqlPgResult) -> @ffi.Js =
+  #| (self_) => self_.rowCount
+
+///|
+extern "js" fn ffi_get_sql_pg_result_oid(self_ : SqlPgResult) -> @ffi.Js =
+  #| (self_) => self_.oid
+
+///|
+extern "js" fn ffi_get_sql_pg_result_rows(self_ : SqlPgResult) -> @ffi.Js =
+  #| (self_) => self_.rows

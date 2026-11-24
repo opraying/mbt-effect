@@ -340,3 +340,55 @@ extern "js" fn ffi_statement_span_target(span_attributes : @ffi.Js) -> @ffi.Js =
 ///|
 #module("effect/sql/Statement")
 extern "js" fn ffi_statement_span_name(span_attributes : @ffi.Js) -> String = "spanName"
+
+///|
+extern "js" fn ffi_get_array_helper_tag(self_ : ArrayHelper) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_fragment_segments(self_ : Fragment) -> @ffi.Js =
+  #| (self_) => self_.segments
+
+///|
+extern "js" fn ffi_get_identifier_tag(self_ : Identifier) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_identifier_value(self_ : Identifier) -> String =
+  #| (self_) => self_.value
+
+///|
+extern "js" fn ffi_get_literal_tag(self_ : Literal) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_literal_value(self_ : Literal) -> String =
+  #| (self_) => self_.value
+
+///|
+extern "js" fn ffi_get_parameter_tag(self_ : Parameter) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_sql_model_make_resolvers_result_insert(
+  self_ : SqlModelMakeResolversResult,
+) -> RequestResolver =
+  #| (self_) => self_.insert
+
+///|
+extern "js" fn ffi_get_sql_model_make_resolvers_result_insert_void(
+  self_ : SqlModelMakeResolversResult,
+) -> RequestResolver =
+  #| (self_) => self_.insertVoid
+
+///|
+extern "js" fn ffi_get_sql_model_make_resolvers_result_find_by_id(
+  self_ : SqlModelMakeResolversResult,
+) -> RequestResolver =
+  #| (self_) => self_.findById
+
+///|
+extern "js" fn ffi_get_sql_model_make_resolvers_result_delete_(
+  self_ : SqlModelMakeResolversResult,
+) -> RequestResolver =
+  #| (self_) => self_.delete

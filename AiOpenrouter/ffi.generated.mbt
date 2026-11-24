@@ -122,3 +122,15 @@ extern "js" fn ffi_open_router_workload_identity_make(
 extern "js" fn ffi_open_router_workload_identity_layer(
   options : OpenRouterWorkloadIdentityOptionsHandle,
 ) -> @ffi.Js = "layer"
+
+///|
+extern "js" fn ffi_get_open_router_client_error_request(
+  self_ : OpenRouterClientError,
+) -> @ffi.Js =
+  #| (self_) => self_.request
+
+///|
+extern "js" fn ffi_get_open_router_client_error_response(
+  self_ : OpenRouterClientError,
+) -> @ffi.Js =
+  #| (self_) => self_.response

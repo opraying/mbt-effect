@@ -1,0 +1,22 @@
+// Canonical Effect v4 `ai-docs` combinators showcase in 100% pure MoonBit:
+// zero TypeScript/JavaScript glue, zero FFI declarations, zero network I/O,
+// deterministic output.
+
+import {
+  "moonbitlang/core/encoding/utf8",
+  "opraying/effect/Effect",
+  "opraying/effect/Stream",
+  "opraying/effect/Schedule",
+  "opraying/effect/State",
+  "opraying/effect/Http",
+  "opraying/effect/Cli",
+  "opraying/effect/Data",
+  "opraying/effect/FileSystem",
+  "opraying/effect/PlatformNode",
+  "opraying/effect/Observe",
+  "opraying/effect/Ai",
+}
+
+supported_targets = "js"
+
+pkgtype(kind: "executable")

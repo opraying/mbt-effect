@@ -431,6 +431,7 @@ export const KNOWN_MBT_TYPES = {
   TxSemaphore: { pkg: "State", type: "@State.TxSemaphore" },
   Chunk: { pkg: "State", type: "@State.Chunk" },
   SocketAddress: { pkg: "Net", type: "@Net.SocketAddress" },
+  DatagramSocketError: { pkg: "Socket", type: "@Socket.DatagramSocketError" },
   Headers: { pkg: "Http", type: "@Http.Headers" },
   UrlParams: { pkg: "Http", type: "@Http.UrlParams" },
   Cookies: { pkg: "Http", type: "@Http.Cookies" },
@@ -865,6 +866,60 @@ export const INT32_PARAM_TABLE = new Set([
   "Zip.directory.mode",
   "Zip.file.mode",
   "Zip.fileStream.mode",
+])
+
+// 3c-2. Phase 11 Round 2 (Opus F3): Curated strictly-integer data-record getter fields (`<Pkg>.<Handle>.<tsField>`).
+// Emits `Int32` (or `Int32?`) via `@ffi.ffi_to_int32` instead of `Double`.
+// Non-integral / unbounded / >2 GiB fields (`Dequeue::capacity`, timestamps, byte sizes, unsigned OIDs) stay `Double`.
+export const INT32_RETURN_FIELD_TABLE = new Set([
+  // State.Stats (Pool stats)
+  "State.Stats.idle",
+  "State.Stats.used",
+  "State.Stats.pending",
+  "State.Stats.min",
+  "State.Stats.max",
+  // Effect.DurationPartsOut
+  "Effect.DurationPartsOut.days",
+  "Effect.DurationPartsOut.hours",
+  "Effect.DurationPartsOut.minutes",
+  "Effect.DurationPartsOut.seconds",
+  "Effect.DurationPartsOut.millis",
+  "Effect.DurationPartsOut.nanos",
+  // Data.PartsWithWeekday
+  "Data.PartsWithWeekday.millisecond",
+  "Data.PartsWithWeekday.second",
+  "Data.PartsWithWeekday.minute",
+  "Data.PartsWithWeekday.hour",
+  "Data.PartsWithWeekday.day",
+  "Data.PartsWithWeekday.weekDay",
+  "Data.PartsWithWeekday.month",
+  "Data.PartsWithWeekday.year",
+  // Net & Cluster
+  "Net.HostPort.port",
+  "Net.IpInterface.prefixLength",
+  "Net.IpNetwork.prefixLength",
+  "Cluster.RunnerAddress.port",
+  "Cluster.ShardId.id",
+  "Cluster.Parts.machineId",
+  "Cluster.Parts.sequence",
+  // Http / FileSystem / Sql / Observe / Crypto / Chat
+  "Http.HttpServerResponse.status",
+  "FileSystem.FileInfo.mode",
+  "SqlPg.SqlPgResult.rowCount",
+  "SqlClickhouse.InsertResult.httpStatusCode",
+  "SqlSqliteNode.BackupMetadata.totalPages",
+  "SqlSqliteNode.BackupMetadata.remainingPages",
+  "Observe.Resource.droppedAttributesCount",
+  "Crypto.Argon2id.memory",
+  "Crypto.Argon2id.passes",
+  "Crypto.Argon2id.parallelism",
+  "Crypto.Pbkdf2.iterations",
+  "Crypto.RsaOaep.modulusLength",
+  "Crypto.RsaPkcs1v15.modulusLength",
+  "Crypto.RsaPss.modulusLength",
+  "Crypto.RsaPss.saltLength",
+  "Chat.TextInput.minLength",
+  "Chat.TextInput.maxLength",
 ])
 
 // 3d. Phase 9D (Q3): Curated shared enums keyed by sorted canonical TS union members.
@@ -1504,24 +1559,31 @@ export const SUPPRESSED_UPSTREAM = new Set([
   "@effect/platform-node/NodeSink.pullIntoWritable",
   "@effect/platform-node-shared/NodeSink.pullIntoWritable",
   "@effect/platform-bun/BunSink.pullIntoWritable",
-  // Redundant twins of hand-written overlays (Stage 10B-2)
+  // Redundant twins of hand-written overlays (Stage 10B-2 & Phase 11B.1)
   "effect/Effect.succeed",
   "effect/Effect.scoped",
   "effect/reactivity/AtomRegistry.layer",
   "effect/Semaphore.withPermit",
   "effect/Stream.filterMap",
+  "effect/ai/Toolkit.PreliminaryBuffer",
 ])
 
+// Normalized structured rename registry (Phase 11B.1):
+//   { kind: "fn", name }                    -> package-level free function
+//   { kind: "method", type, name }          -> method `Type::name` (also supports `<spec>.<Svc>.<member>` keys)
 export const RENAMED_UPSTREAM = {
-  "effect/Effect.timeout": "Effect::timeout_or_fail",
-  "effect/Effect.addFinalizer": "add_finalizer_exit",
-  "effect/encoding/Csv.decodeSchema": "csv_decode_schema_channel",
-  "effect/encoding/Csv.encodeSchema": "csv_encode_schema_channel",
-  "effect/encoding/Ndjson.encode": "ndjson_encode_channel",
-  "effect/encoding/Ndjson.decode": "ndjson_decode_channel",
-  "effect/http-api/HttpApiSchema.withHeaders": "schema_with_headers_value",
-  "effect/Schema.make": "from_ast",
-  "effect/Schema.TaggedUnion": "tagged_union_cases",
+  "effect/Effect.timeout": { kind: "method", type: "Effect", name: "timeout_or_fail" },
+  "effect/Effect.addFinalizer": { kind: "fn", name: "add_finalizer_exit" },
+  "effect/encoding/Csv.decodeSchema": { kind: "fn", name: "csv_decode_schema_channel" },
+  "effect/encoding/Csv.encodeSchema": { kind: "fn", name: "csv_encode_schema_channel" },
+  "effect/encoding/Ndjson.encode": { kind: "fn", name: "ndjson_encode_bytes" },
+  "effect/encoding/Ndjson.decode": { kind: "fn", name: "ndjson_decode_bytes" },
+  "effect/http-api/HttpApiSchema.withHeaders": { kind: "fn", name: "schema_with_headers_value" },
+  "effect/Schema.make": { kind: "fn", name: "from_ast" },
+  "effect/Schema.TaggedUnion": { kind: "fn", name: "tagged_union_cases" },
+  // Align KeyValueStore byte methods with hand-written `KeyValueStore::set_bytes`
+  "effect/persistence/KeyValueStore.KeyValueStore.getUint8Array": { kind: "method", type: "KeyValueStore", name: "get_bytes" },
+  "effect/persistence/KeyValueStore.KeyValueStore.modifyUint8Array": { kind: "method", type: "KeyValueStore", name: "modify_bytes" },
 }
 
 // Verify an `- **Upstream**: \`ref\`` string against tsrs IR.

@@ -637,3 +637,311 @@ extern "js" fn ffi_opts_chat_ui_options(
 ///|
 #module("effect/chat/ChatUi")
 extern "js" fn ffi_ui_link_button(options : @ffi.Js) -> ChatUiLinkButtonOut = "linkButton"
+
+///|
+extern "js" fn ffi_get_chat_interaction_defer_out_tag(
+  self_ : ChatInteractionDeferOut,
+) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_chat_interaction_defer_out_visibility(
+  self_ : ChatInteractionDeferOut,
+) -> String =
+  #| (self_) => self_.visibility
+
+///|
+extern "js" fn ffi_get_chat_interaction_respond_out_tag(
+  self_ : ChatInteractionRespondOut,
+) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_chat_interaction_respond_out_markdown(
+  self_ : ChatInteractionRespondOut,
+) -> String =
+  #| (self_) => self_.markdown
+
+///|
+extern "js" fn ffi_get_chat_interaction_respond_out_visibility(
+  self_ : ChatInteractionRespondOut,
+) -> String =
+  #| (self_) => self_.visibility
+
+///|
+extern "js" fn ffi_get_chat_result_stopped(self_ : ChatResult) -> @ffi.Js =
+  #| (self_) => self_.stopped
+
+///|
+extern "js" fn ffi_get_chat_service_fetch_message_result_id(
+  self_ : ChatServiceFetchMessageResult,
+) -> String =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_chat_service_fetch_message_result_text(
+  self_ : ChatServiceFetchMessageResult,
+) -> String =
+  #| (self_) => self_.text
+
+///|
+extern "js" fn ffi_get_chat_service_fetch_message_result_timestamp(
+  self_ : ChatServiceFetchMessageResult,
+) -> @ffi.Js =
+  #| (self_) => self_.timestamp
+
+///|
+extern "js" fn ffi_get_chat_service_history_elem_id(
+  self_ : ChatServiceHistoryElem,
+) -> String =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_chat_service_history_elem_text(
+  self_ : ChatServiceHistoryElem,
+) -> String =
+  #| (self_) => self_.text
+
+///|
+extern "js" fn ffi_get_chat_service_history_elem_timestamp(
+  self_ : ChatServiceHistoryElem,
+) -> @ffi.Js =
+  #| (self_) => self_.timestamp
+
+///|
+extern "js" fn ffi_get_chat_service_opener_result_value_id(
+  self_ : ChatServiceOpenerResultValue,
+) -> String =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_chat_service_opener_result_value_text(
+  self_ : ChatServiceOpenerResultValue,
+) -> String =
+  #| (self_) => self_.text
+
+///|
+extern "js" fn ffi_get_chat_service_opener_result_value_timestamp(
+  self_ : ChatServiceOpenerResultValue,
+) -> @ffi.Js =
+  #| (self_) => self_.timestamp
+
+///|
+extern "js" fn ffi_get_chat_service_start_thread_result_platform(
+  self_ : ChatServiceStartThreadResult,
+) -> String =
+  #| (self_) => self_.platform
+
+///|
+extern "js" fn ffi_get_chat_service_start_thread_result_id(
+  self_ : ChatServiceStartThreadResult,
+) -> String =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_chat_test_command_result_tag(
+  self_ : ChatTestCommandResult,
+) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_chat_test_command_result_id(
+  self_ : ChatTestCommandResult,
+) -> String =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_chat_test_command_result_text(
+  self_ : ChatTestCommandResult,
+) -> String =
+  #| (self_) => self_.text
+
+///|
+extern "js" fn ffi_get_chat_test_command_result_user_id(
+  self_ : ChatTestCommandResult,
+) -> String =
+  #| (self_) => self_.userId
+
+///|
+extern "js" fn ffi_get_chat_test_make_thread_result_platform(
+  self_ : ChatTestMakeThreadResult,
+) -> String =
+  #| (self_) => self_.platform
+
+///|
+extern "js" fn ffi_get_chat_test_make_thread_result_id(
+  self_ : ChatTestMakeThreadResult,
+) -> String =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_chat_test_submit_result_tag(
+  self_ : ChatTestSubmitResult,
+) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_chat_test_submit_result_id(
+  self_ : ChatTestSubmitResult,
+) -> String =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_chat_test_submit_result_metadata(
+  self_ : ChatTestSubmitResult,
+) -> @ffi.Js =
+  #| (self_) => self_.metadata
+
+///|
+extern "js" fn ffi_get_chat_test_submit_result_message_id(
+  self_ : ChatTestSubmitResult,
+) -> @ffi.Js =
+  #| (self_) => self_.messageId
+
+///|
+extern "js" fn ffi_get_chat_test_submit_result_user_id(
+  self_ : ChatTestSubmitResult,
+) -> String =
+  #| (self_) => self_.userId
+
+///|
+extern "js" fn ffi_get_chat_thread_from_string_out_value_platform(
+  self_ : ChatThreadFromStringOutValue,
+) -> String =
+  #| (self_) => self_.platform
+
+///|
+extern "js" fn ffi_get_chat_thread_from_string_out_value_id(
+  self_ : ChatThreadFromStringOutValue,
+) -> String =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_chat_thread_make_out_platform(
+  self_ : ChatThreadMakeOut,
+) -> String =
+  #| (self_) => self_.platform
+
+///|
+extern "js" fn ffi_get_chat_thread_make_out_id(
+  self_ : ChatThreadMakeOut,
+) -> String =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_chat_ui_link_button_out_tag(
+  self_ : ChatUiLinkButtonOut,
+) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_chat_ui_link_button_out_label(
+  self_ : ChatUiLinkButtonOut,
+) -> String =
+  #| (self_) => self_.label
+
+///|
+extern "js" fn ffi_get_chat_ui_link_button_out_url(
+  self_ : ChatUiLinkButtonOut,
+) -> String =
+  #| (self_) => self_.url
+
+///|
+extern "js" fn ffi_get_choice_kind(self_ : Choice) -> String =
+  #| (self_) => self_.kind
+
+///|
+extern "js" fn ffi_get_choice_label(self_ : Choice) -> String =
+  #| (self_) => self_.label
+
+///|
+extern "js" fn ffi_get_choice_placeholder(self_ : Choice) -> @ffi.Js =
+  #| (self_) => self_.placeholder
+
+///|
+extern "js" fn ffi_get_field_errors_tag(self_ : FieldErrors) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_posted_id(self_ : Posted) -> String =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_posted_timestamp(self_ : Posted) -> @ffi.Js =
+  #| (self_) => self_.timestamp
+
+///|
+extern "js" fn ffi_get_select_input_kind(self_ : SelectInput) -> String =
+  #| (self_) => self_.kind
+
+///|
+extern "js" fn ffi_get_select_input_label(self_ : SelectInput) -> String =
+  #| (self_) => self_.label
+
+///|
+extern "js" fn ffi_get_select_input_placeholder(self_ : SelectInput) -> @ffi.Js =
+  #| (self_) => self_.placeholder
+
+///|
+extern "js" fn ffi_get_text_kind(self_ : Text) -> String =
+  #| (self_) => self_.kind
+
+///|
+extern "js" fn ffi_get_text_text(self_ : Text) -> String =
+  #| (self_) => self_.text
+
+///|
+extern "js" fn ffi_get_text_input_kind(self_ : TextInput) -> String =
+  #| (self_) => self_.kind
+
+///|
+extern "js" fn ffi_get_text_input_label(self_ : TextInput) -> String =
+  #| (self_) => self_.label
+
+///|
+extern "js" fn ffi_get_text_input_multiline(self_ : TextInput) -> @ffi.Js =
+  #| (self_) => self_.multiline
+
+///|
+extern "js" fn ffi_get_text_input_placeholder(self_ : TextInput) -> @ffi.Js =
+  #| (self_) => self_.placeholder
+
+///|
+extern "js" fn ffi_get_text_input_min_length(self_ : TextInput) -> @ffi.Js =
+  #| (self_) => self_.minLength
+
+///|
+extern "js" fn ffi_get_text_input_max_length(self_ : TextInput) -> @ffi.Js =
+  #| (self_) => self_.maxLength
+
+///|
+extern "js" fn ffi_get_thread_info_kind(self_ : ThreadInfo) -> String =
+  #| (self_) => self_.kind
+
+///|
+extern "js" fn ffi_get_thread_info_name(self_ : ThreadInfo) -> @ffi.Js =
+  #| (self_) => self_.name
+
+///|
+extern "js" fn ffi_get_thread_info_topic(self_ : ThreadInfo) -> @ffi.Js =
+  #| (self_) => self_.topic
+
+///|
+extern "js" fn ffi_get_thread_info_created_at(self_ : ThreadInfo) -> @ffi.Js =
+  #| (self_) => self_.createdAt
+
+///|
+extern "js" fn ffi_get_user_id(self_ : User) -> String =
+  #| (self_) => self_.id
+
+///|
+extern "js" fn ffi_get_user_name(self_ : User) -> String =
+  #| (self_) => self_.name
+
+///|
+extern "js" fn ffi_get_user_is_bot(self_ : User) -> @ffi.Js =
+  #| (self_) => self_.isBot
+
+///|
+extern "js" fn ffi_get_user_is_self(self_ : User) -> @ffi.Js =
+  #| (self_) => self_.isSelf

@@ -342,10 +342,6 @@ extern "js" fn ffi_pool_is_pool(u : @ffi.Js) -> Bool = "isPool"
 
 ///|
 #module("effect/Pool")
-extern "js" fn ffi_pool_make_with_ttl(options : @ffi.Js) -> @ffi.Js = "makeWithTTL"
-
-///|
-#module("effect/Pool")
 extern "js" fn ffi_pool_make_with_strategy(options : @ffi.Js) -> @ffi.Js = "makeWithStrategy"
 
 ///|
@@ -636,10 +632,6 @@ extern "js" fn ffi_ref_update_some_and_get(
 ///|
 #module("effect/Ref")
 extern "js" fn ffi_ref_get_unsafe(self_ : @ffi.Js) -> @ffi.Js = "getUnsafe"
-
-///|
-#module("effect/ScopedCache")
-extern "js" fn ffi_scoped_cache_make_with(options : @ffi.Js) -> @ffi.Js = "makeWith"
 
 ///|
 #module("effect/ScopedCache")
@@ -2017,3 +2009,47 @@ extern "js" fn ffi_tx_subscription_ref_changes_stream(
 extern "js" fn ffi_tx_subscription_ref_is_tx_subscription_ref(
   u : @ffi.Js,
 ) -> Bool = "isTxSubscriptionRef"
+
+///|
+extern "js" fn ffi_get_dequeue_strategy(self_ : Dequeue) -> @ffi.Js =
+  #| (self_) => self_.strategy
+
+///|
+extern "js" fn ffi_get_dequeue_capacity(self_ : Dequeue) -> Double =
+  #| (self_) => self_.capacity
+
+///|
+extern "js" fn ffi_get_dequeue_schedule_running(self_ : Dequeue) -> @ffi.Js =
+  #| (self_) => self_.scheduleRunning
+
+///|
+extern "js" fn ffi_get_enqueue_strategy(self_ : Enqueue) -> @ffi.Js =
+  #| (self_) => self_.strategy
+
+///|
+extern "js" fn ffi_get_enqueue_capacity(self_ : Enqueue) -> Double =
+  #| (self_) => self_.capacity
+
+///|
+extern "js" fn ffi_get_enqueue_schedule_running(self_ : Enqueue) -> @ffi.Js =
+  #| (self_) => self_.scheduleRunning
+
+///|
+extern "js" fn ffi_get_stats_idle(self_ : Stats) -> @ffi.Js =
+  #| (self_) => self_.idle
+
+///|
+extern "js" fn ffi_get_stats_used(self_ : Stats) -> @ffi.Js =
+  #| (self_) => self_.used
+
+///|
+extern "js" fn ffi_get_stats_pending(self_ : Stats) -> @ffi.Js =
+  #| (self_) => self_.pending
+
+///|
+extern "js" fn ffi_get_stats_min(self_ : Stats) -> @ffi.Js =
+  #| (self_) => self_.min
+
+///|
+extern "js" fn ffi_get_stats_max(self_ : Stats) -> @ffi.Js =
+  #| (self_) => self_.max

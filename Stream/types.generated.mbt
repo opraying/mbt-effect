@@ -119,6 +119,41 @@ pub type Constructor
 pub type Dequeue
 
 ///|
+/// Read the `strategy` field of `Dequeue`.
+///
+/// - **Upstream**: `effect/Queue.Dequeue.strategy`
+/// - **TS Signature**: `strategy: "dropping" | "sliding" | "suspend"`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#Dequeue
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L179
+pub fn Dequeue::strategy(self : Dequeue) -> @Effect.BackpressureStrategy {
+  @Effect.BackpressureStrategy::from_string(
+    ffi_get_dequeue_strategy(self).cast(),
+  ).unwrap_or(@Effect.BackpressureStrategy::Suspend)
+}
+
+///|
+/// Read the `capacity` field of `Dequeue`.
+///
+/// - **Upstream**: `effect/Queue.Dequeue.capacity`
+/// - **TS Signature**: `capacity: number`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#Dequeue
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L181
+pub fn Dequeue::capacity(self : Dequeue) -> Double {
+  ffi_get_dequeue_capacity(self)
+}
+
+///|
+/// Read the `scheduleRunning` field of `Dequeue`.
+///
+/// - **Upstream**: `effect/Queue.Dequeue.scheduleRunning`
+/// - **TS Signature**: `scheduleRunning: boolean`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#Dequeue
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L184
+pub fn Dequeue::schedule_running(self : Dequeue) -> Bool {
+  @ffi.ffi_to_bool(ffi_get_dequeue_schedule_running(self))
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
 pub type Done

@@ -17,7 +17,7 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { join, relative, sep } from "node:path"
 
-const SKIP_DIRS = new Set(["node_modules", "_build", ".git", "_release", ".mooncakes"])
+const SKIP_DIRS = new Set(["node_modules", "_build", ".git", "_release", ".mooncakes", "tests", "examples", "internal", "scripts"])
 
 const argv = process.argv.slice(2)
 const reportOnly = argv.includes("--report")
@@ -29,13 +29,13 @@ function toPosix(p) {
   return p.split(sep).join("/")
 }
 
-function collectGeneratedFiles(dir, acc = []) {
+function collectRefSourceFiles(dir, acc = []) {
   for (const ent of readdirSync(dir, { withFileTypes: true })) {
     if (SKIP_DIRS.has(ent.name)) continue
     const full = join(dir, ent.name)
     if (ent.isDirectory()) {
-      collectGeneratedFiles(full, acc)
-    } else if (ent.name.endsWith(".generated.mbt")) {
+      collectRefSourceFiles(full, acc)
+    } else if (ent.name.endsWith(".mbt") && !ent.name.endsWith("_test.mbt")) {
       acc.push(full)
     }
   }
@@ -50,6 +50,14 @@ function normalizeLiteral(str) {
   if (lm) {
     const v = lm[1] === "None_" ? "None" : lm[1]
     return JSON.stringify(v)
+  }
+  // Phase 11B.1: Normalize enum-typed Ai.PreliminaryBuffer defaults (`Unbounded` | `Bounded(n)`)
+  if (s === "Unbounded" || s === "PreliminaryBuffer::Unbounded") {
+    return JSON.stringify("unbounded")
+  }
+  const pbm = /^(?:PreliminaryBuffer::)?Bounded\((-?\d+)\)$/.exec(s)
+  if (pbm) {
+    return pbm[1]
   }
   // Normalize numeric literals like `1.0` <-> `1`, `0.0` <-> `0`, `-1.0` <-> `-1`
   if (/^-?\d+\.0+$/.test(s)) return s.replace(/\.0+$/, "")
@@ -77,7 +85,7 @@ function isPeerUnavailableError(err) {
   )
 }
 
-const files = collectGeneratedFiles(repoRoot).sort()
+const files = collectRefSourceFiles(repoRoot).sort()
 const modCache = new Map()
 
 let totalRefs = 0
@@ -98,9 +106,13 @@ for (const file of files) {
   while ((m = re.exec(src))) {
     totalRefs++
     const [, ty, id] = m
-    const dm = new RegExp(
+    const dmNewtype = new RegExp(
       `pub fn ${ty}::default_value\\(\\) -> ${ty} \\{\\s*${ty}\\(([\\s\\S]*?)\\)\\s*\\}`,
     ).exec(src)
+    const dmBare = dmNewtype
+      ? null
+      : new RegExp(`pub fn ${ty}::default_value\\(\\) -> ${ty} \\{\\s*([\\s\\S]*?)\\s*\\}`).exec(src)
+    const dm = dmNewtype ?? dmBare
 
     const before = src.slice(0, m.index)
     const um = [...before.matchAll(/\*\*Upstream\*\*: `([^`]+)`/g)].pop()

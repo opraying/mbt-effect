@@ -247,3 +247,19 @@ extern "js" fn ffi_sqlite_migrator_from_record(migrations : @ffi.Js) -> @ffi.Js 
 extern "js" fn ffi_sqlite_migrator_from_file_system(
   directory : String,
 ) -> @ffi.Js = "fromFileSystem"
+
+///|
+extern "js" fn ffi_get_array_helper_tag(self_ : ArrayHelper) -> String =
+  #| (self_) => self_._tag
+
+///|
+extern "js" fn ffi_get_dequeue_strategy(self_ : Dequeue) -> @ffi.Js =
+  #| (self_) => self_.strategy
+
+///|
+extern "js" fn ffi_get_dequeue_capacity(self_ : Dequeue) -> Double =
+  #| (self_) => self_.capacity
+
+///|
+extern "js" fn ffi_get_dequeue_schedule_running(self_ : Dequeue) -> @ffi.Js =
+  #| (self_) => self_.scheduleRunning
