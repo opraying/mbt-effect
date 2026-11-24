@@ -47,9 +47,9 @@ test "generated methods on the in-memory file system" {
       fs.copy_file("/data/notes/2026/a.txt", "/data/notes/c.txt").bind(g)
       fs.rename("/data/notes/2026", "/data/notes/old").bind(g)
       let top = fs.read_directory("/data/notes").bind(g)
-      log.push("top=" + Array::from_fixed_array(top).join(","))
+      log.push("top=" + top.join(","))
       let all = fs.read_directory("/data", recursive=true).bind(g)
-      log.push("all=" + Array::from_fixed_array(all).join(","))
+      log.push("all=" + all.join(","))
       let info = fs.stat("/data/notes/c.txt").bind(g)
       let dir = fs.stat("/data").bind(g)
       log.push("stat=\{info.kind()} \{info.size()} dir=\{dir.is_directory()}")
@@ -58,10 +58,7 @@ test "generated methods on the in-memory file system" {
       log.push("exists=\{moved},\{gone}")
       fs.remove("/data/notes", recursive=true).bind(g)
       fs.remove("/data/nothing", force=true).bind(g)
-      log.push(
-        "after=" +
-        Array::from_fixed_array(fs.read_directory("/data").bind(g)).join(","),
-      )
+      log.push("after=" + fs.read_directory("/data").bind(g).join(","))
       log
     },
   )
@@ -153,7 +150,12 @@ test "generated stream and utimes on the in-memory file system" {
       let fs = @FileSystem.file_system().bind(g)
       fs.utimes("/blob.txt", 1000.0, 2000.0).bind(g)
       let chunks = fs
-        .stream("/blob.txt", offset=1, bytes_to_read=5, chunk_size=2)
+        .stream(
+          "/blob.txt",
+          offset=@FileSystem.ByteSizeInput::from(1),
+          bytes_to_read=@FileSystem.ByteSizeInput::from(5),
+          chunk_size=2,
+        )
         .run_collect()
         .bind(g)
       chunks.map(fn(b) { b.length() })
@@ -187,7 +189,7 @@ extern "js" fn make_strict_fs_spy(
 ) -> @FileSystem.FileSystem =
   #| (okUnit, okEmptyArr, emptyStream, log) => {
   #|   const checkBool = (method, key, opts) => {
-  #|     const v = opts[key];
+  #|     const v = opts?.[key];
   #|     if (v !== undefined && typeof v !== "boolean") {
   #|       throw new TypeError(`${method}: options.${key} expected boolean|undefined, got ${typeof v} (${String(v)})`);
   #|     }
@@ -394,7 +396,7 @@ test "B2 absent optional Bool flags work against real node:fs without ERR_INVALI
       fs.remove(dir_b + "/file.txt").bind(g)
       // Clean up entire temp directory
       fs.remove(root, recursive=true, force=true).bind(g)
-      Array::from_fixed_array(entries)
+      entries
     },
   )
   let exit = run(fs, program)

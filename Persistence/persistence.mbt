@@ -68,6 +68,18 @@ fn decode_kvs_error(e : @ffi.Js) -> @ffi.Js {
 }
 
 ///|
+fn[A, R] lift(effect : @ffi.Js) -> @Effect.Effect[A, KeyValueStoreError, R] {
+  @Effect.unsafe_from_js(@ffi.ffi_map_error(effect, decode_kvs_error))
+}
+
+///|
+fn[R] lift_unit(
+  effect : @ffi.Js,
+) -> @Effect.Effect[Unit, KeyValueStoreError, R] {
+  lift(@ffi.ffi_map(effect, fn(_) { @ffi.js(()) }))
+}
+
+///|
 fn decode_kvs_or_schema_error(e : @ffi.Js) -> @ffi.Js {
   if @ffi.ffi_is_mbt_error(e) {
     return e

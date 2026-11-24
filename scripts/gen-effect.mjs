@@ -165,16 +165,9 @@ export const pascal = (s) => {
   return /^[A-Z]/.test(p) ? p : "T" + p
 }
 
-const GEN_MBT_OWNED_FILES = new Set([
-  "file_system.generated.mbt",
-  "file_system_ffi.generated.mbt",
-  "path.generated.mbt",
-  "path_ffi.generated.mbt",
-  "spawner.generated.mbt",
-  "spawner_ffi.generated.mbt",
-  "kvs.generated.mbt",
-  "kvs_ffi.generated.mbt",
+const EXTERNAL_GENERATED_FILES = new Set([
   "schemas.generated.mbt",
+  "services.generated.mbt",
 ])
 
 export function scanHandWrittenOverlay(pkgDir) {
@@ -193,7 +186,7 @@ export function scanHandWrittenOverlay(pkgDir) {
   }
   for (const f of readdirSync(pkgDir)) {
     if (!f.endsWith(".mbt") || f.endsWith("_test.mbt")) continue
-    if (f.endsWith(".generated.mbt") && !GEN_MBT_OWNED_FILES.has(f)) continue
+    if (f.endsWith(".generated.mbt") && !EXTERNAL_GENERATED_FILES.has(f)) continue
     const src = readFileSync(join(pkgDir, f), "utf8")
     for (const m of src.matchAll(/^pub(?:\(all\))?\s+(?:type|struct|enum|suberror|typealias)\s+(\w+)(\s*\[)?/gm)) {
       types.add(m[1])
@@ -378,11 +371,15 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         continue
       }
       if (exp.kind !== "service") continue
-      let svcName = pascal(exp.name === "Service" ? modShort : exp.name)
-      if (RESERVED_TYPE_NAMES.has(svcName) && !(svcName === pascal(pkgName) && emittedTypes.has(svcName))) {
+      const rawSvcName = pascal(exp.name === "Service" ? modShort : exp.name)
+      const isOwnKnownSvc = Object.hasOwn(KNOWN_MBT_SERVICES, rawSvcName) && KNOWN_MBT_SERVICES[rawSvcName].pkg === pkgName
+      let svcName = rawSvcName
+      if (!isOwnKnownSvc && RESERVED_TYPE_NAMES.has(svcName) && !(svcName === pascal(pkgName) && emittedTypes.has(svcName))) {
         svcName = svcName === pascal(pkgName) ? `${pascal(pkgName)}Service` : `${pascal(pkgName)}${svcName}`
       }
-      if (emittedTypes.has(svcName) || Object.hasOwn(KNOWN_MBT_SERVICES, svcName)) continue
+      const knownSvc = Object.hasOwn(KNOWN_MBT_SERVICES, svcName) ? KNOWN_MBT_SERVICES[svcName] : null
+      const knownSvcMbtName = knownSvc ? knownSvc.type.replace(/^@[^.]+\./, "") : null
+      if (emittedTypes.has(svcName) || (knownSvc && (knownSvc.pkg !== pkgName || emittedTypes.has(knownSvcMbtName)))) continue
       localServices.set(svcName, {
         type: svcName,
         trait: `Has${svcName}`,
@@ -1126,12 +1123,27 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       return { mbt: "String" }
     }
     if (
-      pos === "in" &&
       (s === "Info" || s === "File.Info") &&
-      (pkgName === "FileSystem" || pkgName === "Http") &&
-      (pkgName === "FileSystem" || canDependOn(pkgName, "FileSystem"))
+      (pkgName === "FileSystem" || (pos === "in" && pkgName === "Http" && canDependOn(pkgName, "FileSystem")))
     ) {
+      if (pkgName === "FileSystem") {
+        const oq = ensureOpaque("FileInfo", "", ctx, s, pos)
+        return { mbt: oq.mbt, isOpaqueFallback: false }
+      }
       return { mbt: `${fsPfx}FileInfo` }
+    }
+    if (pkgName === "Path" && ctx?.modSpec === "effect/Path") {
+      if (s === "URL") {
+        const oq = ensureOpaque("FileUrl", "", ctx, s, pos)
+        return { mbt: oq.mbt, isOpaqueFallback: false }
+      }
+      if (s === "Parsed" || s === "Path.Parsed") {
+        const oq = ensureOpaque("ParsedPath", "", ctx, s, pos)
+        return { mbt: oq.mbt, isOpaqueFallback: false }
+      }
+    }
+    if (pkgName === "Process" && (s === "ExitCode" || s === "ChildProcessSpawner.ExitCode")) {
+      return { mbt: "Double" }
     }
     if (pos === "in" && (pkgName === "Crypto" || pkgName === "Jose") && (s === "Algorithm" || s === "Digest.Algorithm")) {
       return { mbt: "String" }
@@ -2234,10 +2246,11 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
   const outermostParamMbtType = (mapped) =>
     mapped?.isArray ? `ArrayView[${mapped.innerMapped.mbt}]` : mapped.mbt
 
-  const buildParams = (params, modShort, expName, ctx, { reservedSelf = false } = {}) => {
+  const buildParams = (params, modShort, expName, ctx, { reservedSelf = false, allowRestArray = false } = {}) => {
     const mbtParams = []
     const ffiParams = []
     const jsArgNames = []
+    const jsCallArgs = []
     const callExprs = []
     const directCallExprs = []
     const directFfiParams = []
@@ -2251,7 +2264,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
 
     for (let idx = 0; idx < (params ?? []).length; idx++) {
       const p = params[idx]
-      if (p.isRest) return undefined
+      if (p.isRest && !(allowRestArray && idx === params.length - 1)) return undefined
       const isSelfDuration =
         idx === 0 &&
         p.name === "self" &&
@@ -2420,6 +2433,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           ffiParams.push(`${pnOpt} : @ffi.Js`)
           directFfiParams.push(`${pnOpt} : @ffi.Js`)
           jsArgNames.push(rawJsName)
+          jsCallArgs.push(rawJsName)
           callExprs.push(packExpr)
           directCallExprs.push(packExpr)
           paramMeta.push({ name: p.name, optional: p.optional, isOptionsExpanded: true })
@@ -2451,6 +2465,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
             : `${modShort}${pascal(p.name)}`
       const mapped = mapType(p.typeStr, "in", fallbackParamHint, paramCtx, pMetaObj)
       if (!mapped) return undefined
+      if (p.isRest && !mapped.isArray) return undefined
 
       // Q5.3: Use `self` for MoonBit first receiver parameter when TS param is `self` (keep `self_` in extern "js")
       const isSelfParam = !reservedSelf && idx === 0 && p.name === "self" && !p.optional
@@ -2613,6 +2628,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         ffiParams.push(`${ffiPn} : @ffi.Js`)
         directFfiParams.push(`${ffiPn} : @ffi.Js`)
         jsArgNames.push(rawJsName)
+        jsCallArgs.push(p.isRest ? `...${rawJsName}` : rawJsName)
         const ex = mapped.isJsSet
           ? `@ffi.ffi_set_from_array(${
               mapped.innerMapped?.needsConversion
@@ -2630,8 +2646,12 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         const directSafe = !mapped.isTypeVar && !mapped.needsConversion && isDirectFfiParamType(mapped.mbt)
         directFfiParams.push(`${ffiPn} : ${directSafe ? mapped.mbt : "@ffi.Js"}`)
         jsArgNames.push(rawJsName)
+        jsCallArgs.push(rawJsName)
         callExprs.push(toJsExpr(pn, mapped))
         directCallExprs.push(directSafe ? pn : toJsExpr(pn, mapped))
+      }
+      if (jsCallArgs.length < jsArgNames.length) {
+        jsCallArgs.push(jsArgNames[jsArgNames.length - 1])
       }
       paramMeta.push({
         name: p.name,
@@ -2642,7 +2662,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         declaringModule: p.typeDeclModule ?? p.declaringModule,
       })
     }
-    return { mbtParams, ffiParams, directFfiParams, jsArgNames, callExprs, directCallExprs, durTparams, paramMeta, extraDocNotes, seenPn }
+    return { mbtParams, ffiParams, directFfiParams, jsArgNames, jsCallArgs, callExprs, directCallExprs, durTparams, paramMeta, extraDocNotes, seenPn }
   }
 
   const collectReqs = (rawUnion, reqParamName) => {
@@ -2911,7 +2931,8 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     "ffi",
     "types",
     "schemas",
-    ...[...GEN_MBT_OWNED_FILES].map((f) => f.replace(/\.generated\.mbt$/, "")),
+    "services",
+    ...[...EXTERNAL_GENERATED_FILES].map((f) => f.replace(/\.generated\.mbt$/, "")),
   ])
   let totalPubDecls = 0
 
@@ -3108,11 +3129,15 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       }
 
       if (exp.kind === "service") {
-        let svcName = pascal(exp.name === "Service" ? modShort : exp.name)
-        if (RESERVED_TYPE_NAMES.has(svcName) && !(svcName === pascal(pkgName) && emittedTypes.has(svcName))) {
+        const rawSvcName = pascal(exp.name === "Service" ? modShort : exp.name)
+        const isOwnKnownSvc = Object.hasOwn(KNOWN_MBT_SERVICES, rawSvcName) && KNOWN_MBT_SERVICES[rawSvcName].pkg === pkgName
+        let svcName = rawSvcName
+        if (!isOwnKnownSvc && RESERVED_TYPE_NAMES.has(svcName) && !(svcName === pascal(pkgName) && emittedTypes.has(svcName))) {
           svcName = svcName === pascal(pkgName) ? `${pascal(pkgName)}Service` : `${pascal(pkgName)}${svcName}`
         }
-        if (emittedTypes.has(svcName) || Object.hasOwn(KNOWN_MBT_SERVICES, svcName)) continue
+        const knownSvc = Object.hasOwn(KNOWN_MBT_SERVICES, svcName) ? KNOWN_MBT_SERVICES[svcName] : null
+        const knownSvcMbtName = knownSvc ? knownSvc.type.replace(/^@[^.]+\./, "") : null
+        if (emittedTypes.has(svcName) || (knownSvc && (knownSvc.pkg !== pkgName || emittedTypes.has(knownSvcMbtName)))) continue
         const key = exp.serviceKey || `${modSpec}/${exp.name}`
         emittedTypes.add(svcName)
         const capName = `${snake(svcName)}_cap`
@@ -3159,54 +3184,65 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         // B7 + Phase 10 WS-1: NEVER emit prototype methods for value services or raw Node.js EventEmitter/Socket/Dispatcher handle wrappers!
         const isRawHostHandleService =
           svcName === "IncomingMessage" || svcName === "NetSocket" || svcName === "Dispatcher"
+        // Phase 10B-1 (WS-4): Service property getters (e.g. `Path.sep`, `KeyValueStore.{clear,size,keys,isEmpty}`)
+        // and rest-array params (`Path.{join,resolve}`) for subsumed `gen-mbt` services.
+        const ALLOW_SERVICE_PROPERTIES = new Set(["Path", "KeyValueStore"])
+        const ALLOW_SERVICE_REST_ARRAY = new Set(["Path"])
         if (!exp.isValueService && !isRawHostHandleService) {
           for (const m of exp.methods ?? []) {
-            if (m.kind !== "method") continue
-            if (m.params?.[0]?.name === "selfOrOptions") continue
+            const isProp = m.kind === "property" && ALLOW_SERVICE_PROPERTIES.has(svcName)
+            if (m.kind !== "method" && !isProp) continue
+            if (!isProp && m.params?.[0]?.name === "selfOrOptions") continue
             const mUpRef = `${upstreamRef}.${m.name}`
             if (handOverlay.upstreamRefs?.has(mUpRef)) continue
             const mName = ident(m.name)
             const methodKey = `${svcName}::${mName}`
             if (usedFnNames.has(methodKey)) continue
-            const retKind = m.returnShape?.kind
+            const mRetShape = isProp ? m.retShape : m.returnShape
+            const mRetType = isProp ? m.typeStr : m.returnType
+            const retKind = mRetShape?.kind
             const hasER = retKind === "effect" || ((retKind === "stream" || retKind === "sink") && (pkgName === "Stream" || canDependOn(pkgName, "Stream")))
             const ffiSnap = snapshotFfiState()
-            const ctx = makeTypeVarCtx(m.typeParams, {
+            const ctx = makeTypeVarCtx(isProp ? [] : m.typeParams, {
               allowOuterE: hasER,
               allowOuterR: hasER,
               allowDurationInput: true,
               modSpec,
-              returnTypeStr: m.returnShape?.a ?? m.returnType ?? "",
-              outerErrStr: hasER ? (m.returnShape?.e ?? "") : "",
-              outerEnvStr: hasER ? (m.returnShape?.r ?? "") : "",
+              returnTypeStr: mRetShape?.a ?? mRetType ?? "",
+              outerErrStr: hasER ? (mRetShape?.e ?? "") : "",
+              outerEnvStr: hasER ? (mRetShape?.r ?? "") : "",
             })
-            const bp = buildParams(m.params, svcName, m.name, ctx, { reservedSelf: true })
+            const bp = buildParams(isProp ? [] : m.params, svcName, m.name, ctx, {
+              reservedSelf: true,
+              allowRestArray: ALLOW_SERVICE_REST_ARRAY.has(svcName),
+            })
             if (!bp || ctx.flags.hasUnusableFallbackER) {
               restoreFfiState(ffiSnap)
               continue
             }
-            const { mbtParams, directFfiParams, jsArgNames, directCallExprs, durTparams, extraDocNotes } = bp
+            const { mbtParams, directFfiParams, jsArgNames, jsCallArgs, directCallExprs, durTparams, extraDocNotes } = bp
             const allMbtParams = [`self : ${svcName}`, ...mbtParams]
             const hasSelfFfiCollision = directFfiParams.some((fp) => fp.startsWith("self_ "))
             const recvFfiName = hasSelfFfiCollision ? "recv_" : "self_"
             const allFfiParams = [`${recvFfiName} : ${svcName}`, ...directFfiParams]
             const allJsArgs = [recvFfiName, ...jsArgNames]
             const allCalls = ["self", ...directCallExprs]
+            const jsMemberExpr = isProp ? `${recvFfiName}.${m.name}` : `${recvFfiName}.${m.name}(${jsCallArgs.join(", ")})`
             const retCtx = INT32_RETURN_INDEX_FNS.has(`${svcName}.${m.name}`)
               ? { ...ctx, forceTuple2IndexInt32: true }
               : ctx
 
             if (retKind === "effect") {
-              const retAMapped = mapType(m.returnShape.a ?? "unknown", "out", `${svcName}${pascal(m.name)}Result`, retCtx, extractReturnShapeAMeta(m.returnShape)) ?? mapUnknown(`${svcName}Result`, retCtx)
+              const retAMapped = mapType(mRetShape.a ?? "unknown", "out", `${svcName}${pascal(m.name)}Result`, retCtx, extractReturnShapeAMeta(mRetShape)) ?? mapUnknown(`${svcName}Result`, retCtx)
               if (ctx.flags.hasUnusableFallbackER) {
                 restoreFfiState(ffiSnap)
                 continue
               }
               const ffiName = allocFfiName(`ffi_svc_${snake(svcName)}_${mName}`)
               usedFnNames.add(methodKey)
-              ffiBlocks.push(`extern "js" fn ${ffiName}(${allFfiParams.join(", ")}) -> @ffi.Js =\n  #| (${allJsArgs.join(", ")}) => ${recvFfiName}.${m.name}(${jsArgNames.join(", ")})`)
-              const errInfo = classifyTsError(m.returnShape.e, ctx, m.returnShape.eResolved)
-              const { reqConstraint, capLines } = collectReqs(m.returnShape.r, "R")
+              ffiBlocks.push(`extern "js" fn ${ffiName}(${allFfiParams.join(", ")}) -> @ffi.Js =\n  #| (${allJsArgs.join(", ")}) => ${jsMemberExpr}`)
+              const errInfo = classifyTsError(mRetShape.e, ctx, mRetShape.eResolved)
+              const { reqConstraint, capLines } = collectReqs(mRetShape.r, "R")
               const effRetSig = `${effPfx}Effect[${retAMapped.mbt}, ${errInfo.mbtErr}, R]`
               const tparams = assembleTparams([...ctx.boundInputTypeVars], durTparams, {
                 includeE: errInfo.mode === "poly",
@@ -3233,16 +3269,16 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
               const errWitness = errorWitnessLinesFor(tparams)
               pubBlocks.push(`${mDoc}\npub fn[${tparams.join(", ")}] ${methodKey}(${allMbtParams.join(", ")}) -> ${effRetSig} {\n${capLines}${errWitness}  ${finalEff}\n}`)
             } else if (retKind === "stream" && (pkgName === "Stream" || canDependOn(pkgName, "Stream"))) {
-              const retAMapped = mapType(m.returnShape.a ?? "unknown", "out", `${svcName}${pascal(m.name)}Elem`, retCtx, extractReturnShapeAMeta(m.returnShape)) ?? mapUnknown(`${svcName}Elem`, retCtx)
+              const retAMapped = mapType(mRetShape.a ?? "unknown", "out", `${svcName}${pascal(m.name)}Elem`, retCtx, extractReturnShapeAMeta(mRetShape)) ?? mapUnknown(`${svcName}Elem`, retCtx)
               if (ctx.flags.hasUnusableFallbackER) {
                 restoreFfiState(ffiSnap)
                 continue
               }
               const ffiName = allocFfiName(`ffi_svc_${snake(svcName)}_${mName}`)
               usedFnNames.add(methodKey)
-              ffiBlocks.push(`extern "js" fn ${ffiName}(${allFfiParams.join(", ")}) -> @ffi.Js =\n  #| (${allJsArgs.join(", ")}) => ${recvFfiName}.${m.name}(${jsArgNames.join(", ")})`)
-              const errInfo = classifyTsError(m.returnShape.e, ctx, m.returnShape.eResolved)
-              const { reqConstraint, capLines } = collectReqs(m.returnShape.r, "R")
+              ffiBlocks.push(`extern "js" fn ${ffiName}(${allFfiParams.join(", ")}) -> @ffi.Js =\n  #| (${allJsArgs.join(", ")}) => ${jsMemberExpr}`)
+              const errInfo = classifyTsError(mRetShape.e, ctx, mRetShape.eResolved)
+              const { reqConstraint, capLines } = collectReqs(mRetShape.r, "R")
               const streamRetSig = `${streamPfx}Stream[${retAMapped.mbt}, ${errInfo.mbtErr}, R]`
               const tparams = assembleTparams([...ctx.boundInputTypeVars], durTparams, {
                 includeE: errInfo.mode === "poly",
@@ -3269,17 +3305,17 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
               const errWitness = errorWitnessLinesFor(tparams)
               pubBlocks.push(`${mDoc}\npub fn[${tparams.join(", ")}] ${methodKey}(${allMbtParams.join(", ")}) -> ${streamRetSig} {\n${capLines}${errWitness}  ${finalStream}\n}`)
             } else if (retKind === "sink" && (pkgName === "Stream" || canDependOn(pkgName, "Stream"))) {
-              const retAMapped = mapType(m.returnShape.a ?? "void", "out", `${svcName}${pascal(m.name)}Done`, retCtx, extractReturnShapeAMeta(m.returnShape)) ?? { mbt: "Unit" }
-              const inMapped = mapType(m.returnShape.in ?? "unknown", "in", `${svcName}${pascal(m.name)}In`, ctx) ?? mapUnknown(`${svcName}In`, ctx)
+              const retAMapped = mapType(mRetShape.a ?? "void", "out", `${svcName}${pascal(m.name)}Done`, retCtx, extractReturnShapeAMeta(mRetShape)) ?? { mbt: "Unit" }
+              const inMapped = mapType(mRetShape.in ?? "unknown", "in", `${svcName}${pascal(m.name)}In`, ctx) ?? mapUnknown(`${svcName}In`, ctx)
               if (ctx.flags.hasUnusableFallbackER) {
                 restoreFfiState(ffiSnap)
                 continue
               }
               const ffiName = allocFfiName(`ffi_svc_${snake(svcName)}_${mName}`)
               usedFnNames.add(methodKey)
-              ffiBlocks.push(`extern "js" fn ${ffiName}(${allFfiParams.join(", ")}) -> @ffi.Js =\n  #| (${allJsArgs.join(", ")}) => ${recvFfiName}.${m.name}(${jsArgNames.join(", ")})`)
-              const errInfo = classifyTsError(m.returnShape.e, ctx, m.returnShape.eResolved)
-              const { reqConstraint, capLines } = collectReqs(m.returnShape.r, "R")
+              ffiBlocks.push(`extern "js" fn ${ffiName}(${allFfiParams.join(", ")}) -> @ffi.Js =\n  #| (${allJsArgs.join(", ")}) => ${jsMemberExpr}`)
+              const errInfo = classifyTsError(mRetShape.e, ctx, mRetShape.eResolved)
+              const { reqConstraint, capLines } = collectReqs(mRetShape.r, "R")
               const sinkRetSig = `${streamPfx}Sink[${retAMapped.mbt}, ${inMapped.mbt}, ${errInfo.mbtErr}, R]`
               const tparams = assembleTparams([...ctx.boundInputTypeVars], durTparams, {
                 includeE: errInfo.mode === "poly",
@@ -3306,14 +3342,14 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
               const errWitness = errorWitnessLinesFor(tparams)
               pubBlocks.push(`${mDoc}\npub fn[${tparams.join(", ")}] ${methodKey}(${allMbtParams.join(", ")}) -> ${sinkRetSig} {\n${capLines}${errWitness}  ${finalSink}\n}`)
             } else {
-              const retMapped = mapType(m.returnType ?? "void", "out", `${svcName}${pascal(m.name)}Out`, retCtx, { nullable: m.returnNullable, typeAliasName: m.returnTypeAliasName, typeAliasModule: m.returnTypeAliasModule, stringLiteralMembers: m.returnStringLiteralMembers }) ?? mapUnknown(`${svcName}Out`, retCtx)
+              const retMapped = mapType(mRetType ?? "void", "out", `${svcName}${pascal(m.name)}Out`, retCtx, { nullable: isProp ? m.nullable : m.returnNullable, typeAliasName: m.returnTypeAliasName, typeAliasModule: m.returnTypeAliasModule, stringLiteralMembers: m.returnStringLiteralMembers }) ?? mapUnknown(`${svcName}Out`, retCtx)
               if (ctx.flags.hasUnusableFallbackER) {
                 restoreFfiState(ffiSnap)
                 continue
               }
               const ffiName = allocFfiName(`ffi_svc_${snake(svcName)}_${mName}`)
               usedFnNames.add(methodKey)
-              ffiBlocks.push(`extern "js" fn ${ffiName}(${allFfiParams.join(", ")}) -> @ffi.Js =\n  #| (${allJsArgs.join(", ")}) => ${recvFfiName}.${m.name}(${jsArgNames.join(", ")})`)
+              ffiBlocks.push(`extern "js" fn ${ffiName}(${allFfiParams.join(", ")}) -> @ffi.Js =\n  #| (${allJsArgs.join(", ")}) => ${jsMemberExpr}`)
               const tparams = assembleTparams([...ctx.boundInputTypeVars], durTparams, { usedText: `${allMbtParams.join(", ")} -> ${retMapped.mbt}` })
               const tp = tparams.length ? `[${tparams.join(", ")}]` : ""
               const bodyCall = fromJsExpr(`${ffiName}(${allCalls.join(", ")})`, retMapped)
@@ -3964,7 +4000,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (!existsSync(pkgName)) continue
     const expectedSet = expectedByPkg[pkgName]
     for (const f of readdirSync(pkgName)) {
-      if (!f.endsWith(".generated.mbt") || GEN_MBT_OWNED_FILES.has(f)) continue
+      if (!f.endsWith(".generated.mbt") || EXTERNAL_GENERATED_FILES.has(f)) continue
       if (!expectedSet.has(f)) {
         const stalePath = join(pkgName, f)
         if (checkMode) {

@@ -1,5 +1,5 @@
 // Single source of truth for MoonBit v0.10.20 (`--target js`) FFI ABI rules.
-// Shared by `scripts/gen-effect.mjs`, `scripts/gen-mbt.mjs`, and `scripts/check-extern-abi.mjs`.
+// Shared by `scripts/gen-effect.mjs` and `scripts/check-extern-abi.mjs`.
 //
 // Verified empirically in debug and `--release` modes on moonc v0.10.20+65efd5b93:
 // - Sentinel-None options (MUST NEVER appear in `extern "js"`):

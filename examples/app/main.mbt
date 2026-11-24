@@ -65,7 +65,7 @@ fn[R : @FileSystem.HasFileSystem] report() -> @Effect.Effect[Unit, AppError, R] 
   @Effect.gen(g => {
     let fs = @FileSystem.file_system().bind(g)
     let names = fs.read_directory("/app").bind_map(g, storage)
-    println("on disk: " + Array::from_fixed_array(names).join(", "))
+    println("on disk: " + names.join(", "))
     println(fs.read_file_string("/app/notes.json").bind_map(g, storage))
   })
 }

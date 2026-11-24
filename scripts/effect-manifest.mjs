@@ -457,6 +457,12 @@ export const ERROR_DECODER_REGISTRY = {
     tsTags: ["PlatformError"],
     fromRawFn: "PlatformError::from_raw",
   },
+  BadArgument: {
+    pkg: "FileSystem",
+    mbtType: "PlatformError",
+    tsTags: ["BadArgument", "PlatformError"],
+    fromRawFn: "PlatformError::from_raw",
+  },
   SqlError: {
     pkg: "Sql",
     mbtType: "SqlError",
@@ -648,6 +654,17 @@ export const INT32_PARAM_TABLE = new Set([
   "Effect.yieldNowWith.priority",
   "Exit.interrupt.fiberId",
   "Fiber.interruptAllAs.fiberId",
+  // FileSystem service methods (subsumed from gen-mbt)
+  "FileSystem.chmod.mode",
+  "FileSystem.chown.gid",
+  "FileSystem.chown.uid",
+  "FileSystem.makeDirectory.mode",
+  "FileSystem.open.mode",
+  "FileSystem.sink.mode",
+  "FileSystem.stream.chunkSize",
+  "FileSystem.truncate.length",
+  "FileSystem.writeFile.mode",
+  "FileSystem.writeFileString.mode",
   "Fiber.interruptAs.fiberId",
   "RequestResolver.batchN.n",
   // Channel / Stream / Sink

@@ -32,7 +32,7 @@ Sibling conventions (flake, one unified script, forced recipes, 0-warning check)
 | `examples/module/` | MoonBit module → `dist/settings.js` + `dist/settings.d.ts` (12 multi-service exports); `consumer.ts` is the only hand-written TypeScript in the repo |
 | `tests/inference/` | `prelude.mbt` + `cases/*.mbt`, each with an `// expect:` header |
 | `tests/schema_derive/`, `tests/infer-env/` | fixtures of `gen-schema` and of the infer-env self-test |
-| `scripts/` | `effect-build.sh`, `ci.sh`, `abi.mjs`, `check-extern-abi.mjs`, `check-ref-defaults.mjs`, `tsrs-ir.mjs`, `gen-effect.mjs`, `effect-manifest.mjs`, `stamp-handwritten-docs.mjs`, `gen-schema.mjs`, `gen-mbt.mjs`, `gen-dts.mjs`, `infer-env.mjs`, `check-inference.mjs`, `check-infer-env.mjs`, `check-bundle.mjs`, `check-parity.mjs` |
+| `scripts/` | `effect-build.sh`, `ci.sh`, `abi.mjs`, `check-extern-abi.mjs`, `check-ref-defaults.mjs`, `tsrs-ir.mjs`, `gen-effect.mjs`, `effect-manifest.mjs`, `stamp-handwritten-docs.mjs`, `gen-schema.mjs`, `gen-service.mjs`, `gen-dts.mjs`, `infer-env.mjs`, `check-inference.mjs`, `check-infer-env.mjs`, `check-bundle.mjs`, `check-parity.mjs` |
 
 ## Invariants
 
@@ -73,7 +73,7 @@ Sibling conventions (flake, one unified script, forced recipes, 0-warning check)
 | R2 | Runtime behaviour | `./scripts/effect-build.sh test` (`test --release` when the JS shape of values matters) |
 | R3 | A change to public signatures | `./scripts/effect-build.sh inference`; a changed outcome means editing the case **and** DESIGN.md |
 | R4 | Missing / superfluous `R` bounds in app code | `./scripts/effect-build.sh infer-env [--prune] [--structs] [path]` |
-| R5 | A `/// @schema` type, `gen-schema.mjs`, `gen-mbt.mjs`, `gen-effect.mjs` or the `effect` version changed | `./scripts/effect-build.sh generated` (CI runs it with `--check`) |
+| R5 | A `/// @schema` / `/// @service` type, `gen-schema.mjs`, `gen-service.mjs`, `gen-effect.mjs` or the `effect` version changed | `./scripts/effect-build.sh generated` (CI runs it with `--check`) |
 | R6 | Anything under `examples/`, or `gen-dts.mjs` | `./scripts/effect-build.sh example`; if the app's output changed on purpose, update `examples/app/expected.txt` from a reviewed run |
 | R7 | Anything that reaches `examples/app` (most library code) | `./scripts/effect-build.sh hermes` |
 | R8 | `scripts/infer-env.mjs` changed | `./scripts/effect-build.sh check-infer-env` (`--update` after reviewing the diff) |

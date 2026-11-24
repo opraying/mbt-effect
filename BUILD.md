@@ -32,9 +32,9 @@ All developer workflows go through `./scripts/effect-build.sh`. Never loop `moon
 | `./scripts/effect-build.sh infer-env [flags] [path...]` | Auto-apply missing (`--structs`) or unused (`--prune`) `Has*` capability bounds from compiler diagnostics. |
 | `./scripts/effect-build.sh check-infer-env [--update]` | Self-test `infer-env` on `tests/infer-env`. |
 | `./scripts/effect-build.sh gen-schema <pkg-dir> [--check]` | Derive `<pkg-dir>/schemas.generated.mbt` from `/// @schema` structs and enums. |
-| `./scripts/effect-build.sh gen-mbt <spec> <out> ...` | Generate MoonBit service bindings (`<stem>.generated.mbt` + `<stem>_ffi.generated.mbt`) from an `effect/*` `.d.ts`, `src/*.ts`, and `.js` module. |
+| `./scripts/effect-build.sh gen-service <pkg-dir> [--check]` | Derive `<pkg-dir>/services.generated.mbt` from `/// @service` and `/// @env` structs. |
 | `./scripts/effect-build.sh inspect <filter...>` | Dump `tsrs`-resolved TypeScript IR (`A`, `E`, `R`, `Layer`, `Context.Service`) for matching `effect/*` / `@effect/*` modules. |
-| `./scripts/effect-build.sh generated [--check]` | Regenerate (or verify up-to-date) all checked-in `*.generated.mbt` files (`gen-mbt` + `gen-effect` + `gen-schema`). |
+| `./scripts/effect-build.sh generated [--check]` | Regenerate (or verify up-to-date) all checked-in `*.generated.mbt` files (`gen-effect` + `gen-schema` + `gen-service`). |
 | `./scripts/effect-build.sh dts <pkg-dir> <out.d.ts>` | Emit a zero-`any` `.d.ts` declaration file for a MoonBit package with `link.js.exports`. |
 | `./scripts/effect-build.sh example` | Build and verify `examples/app` + `examples/workbench` on Node, and `examples/module` (`settings.js` + `settings.d.ts`) under `node` and `tsc`. |
 | `./scripts/effect-build.sh hermes` | Bundle `examples/app` and `examples/workbench` with `rolldown`, run each in a bare 4-global `vm` context, and compile to Hermes bytecode v100 (`.hbc`). |
@@ -50,7 +50,7 @@ All developer workflows go through `./scripts/effect-build.sh`. Never loop `moon
 | **R2** | Runtime tests (debug, or release when JS object shape matters) | `./scripts/effect-build.sh test` / `./scripts/effect-build.sh test --release` |
 | **R3** | Public signature or trait-inference change | `./scripts/effect-build.sh inference` |
 | **R4** | Missing or superfluous `R : Has...` bounds in application code | `./scripts/effect-build.sh infer-env --prune --structs [pkg-dir]` |
-| **R5** | Edited a `/// @schema` type, `gen-schema.mjs`, `gen-mbt.mjs`, or `effect` version | `./scripts/effect-build.sh generated` |
+| **R5** | Edited a `/// @schema` / `/// @service` type, `gen-schema.mjs`, `gen-service.mjs`, `gen-effect.mjs`, or `effect` version | `./scripts/effect-build.sh generated` |
 | **R6** | Edited `examples/*` or `scripts/gen-dts.mjs` | `./scripts/effect-build.sh example` |
 | **R7** | Bundle/host-global or Hermes compatibility check | `HERMES_KIT_DIR=/path/to/hermes-kit ./scripts/effect-build.sh hermes` |
 | **R8** | Auditing or upgrading upstream `effect` npm version | `./scripts/effect-build.sh parity --check` |
@@ -105,23 +105,16 @@ Run `./scripts/effect-build.sh gen-schema <pkg-dir>` (the target `moon.pkg` must
 | `(A, B)` .. `(A, B, C, D)` | `@Schema.tuple2` .. `@Schema.tuple4` | Fixed-length 2..4 element tuple `[EA, ...]` |
 | Other `/// @schema` type `Foo` | `foo_schema()` | Nested struct or `_tag` discriminated union |
 
-### 3.2 Effect Service Binding Generator (`gen-mbt`)
+### 3.2 Effect Ecosystem & Service Binding Generator (`gen-effect`)
 
-`scripts/gen-mbt.mjs` reads an installed `effect/*` module's `.d.ts` AST (via `typescript/unstable/sync`) and its `.js` runtime `Context.Service` key string, then emits formatted MoonBit service bindings:
+`scripts/gen-effect.mjs` reads `tsrs` semantic IR (`_build/tsrs-ir.json`) extracted from `effect@4.x` and all 24 `@effect/*` packages (including core services such as `FileSystem`, `Path`, `ChildProcessSpawner`, and `KeyValueStore`), then emits formatted MoonBit bindings:
 
-```bash
-./scripts/effect-build.sh gen-mbt effect/persistence/KeyValueStore Persistence/kvs.generated.mbt \
-  --service KeyValueStore \
-  --error KeyValueStoreError=decode_kvs_error
-```
-
-What `gen-mbt` generates automatically:
 - `#external pub type <S>` + `pub impl @Effect.ServiceTag for <S>` bound to the exact upstream runtime `key`.
 - `pub(open) trait Has<S> { fn <s_cap>(Self) -> @Effect.Provided[<S>] }`.
 - `pub impl Has<S> for @Effect.Provided[<S>]` so single-service layers and `Effect::provide_one` work directly with **zero** wrapper struct or `.prove(...)` boilerplate.
 - Accessor `pub fn[E, R : Has<S>] <s>() -> @Effect.Effect[<S>, E, R]` and typed methods for `Effect`, `Stream`, `Sink`, `Option`, and synchronous returns (adding `R : @Effect.HasScope` automatically whenever the upstream method requires `Scope`).
 
-Run `./scripts/effect-build.sh generated --check` in CI to ensure all split `gen-mbt` (`<stem>.generated.mbt` + `<stem>_ffi.generated.mbt`), `gen-effect` (`ffi.generated.mbt` + `types.generated.mbt` + source-ordered `<mod>.generated.mbt`), and `schemas.generated.mbt` files match their generators byte-for-byte.
+Run `./scripts/effect-build.sh generated --check` in CI to ensure all `gen-effect` (`ffi.generated.mbt` + `types.generated.mbt` + source-ordered `<mod>.generated.mbt`), `schemas.generated.mbt`, and `services.generated.mbt` files match their generators byte-for-byte.
 
 Hand-written `pub fn` declarations across all 61 packages carry `/// - **Upstream**:` or `/// - **Extension**:` doc records (`node scripts/stamp-handwritten-docs.mjs`); `gen-effect.mjs` respects `- **Upstream**:` records when regenerating and never overwrites hand-written symbols.
 
@@ -219,7 +212,7 @@ Inside `@Effect.gen(g => { ... })`, prefer the postfix `.bind*` family so long c
 ### 4.4 Single-Service `Provided[S]` vs Multi-Service Environments
 
 - **Single service (zero struct, zero proof closure):**
-  Every `gen-mbt` service (and built-in `Scope` / service packages with `impl HasS for @Effect.Provided[S]`) satisfies `R : HasS` directly via `@Effect.Provided[S]`:
+  Every generated service (and built-in `Scope` / service packages with `impl HasS for @Effect.Provided[S]`) satisfies `R : HasS` directly via `@Effect.Provided[S]`:
   ```mbt nocheck
   fn[R : @FileSystem.HasFileSystem] read_cfg() -> @Effect.Effect[String, @FileSystem.PlatformError, R] {
     @FileSystem.file_system().flat_map(fs => fs.read_file_string("/app/config.json"))

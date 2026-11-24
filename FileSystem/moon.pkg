@@ -1,5 +1,5 @@
 // FileSystem: the Effect FileSystem service. file_system.generated.mbt is written by
-// scripts/gen-mbt.mjs from effect/FileSystem; the error type, FileInfo and the in-memory
+// scripts/gen-effect.mjs from effect/FileSystem; the error type, FileInfo and the in-memory
 // implementation are written by hand.
 
 import {

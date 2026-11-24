@@ -66,11 +66,7 @@ async test "Process: Command builder and generated ChildProcessSpawner methods" 
       .run_collect()
       .bind(g)
     let code = s.exit_code(cmd).bind(g)
-    [
-      Array::from_fixed_array(lines).join("|"),
-      streamed.join("|"),
-      code.to_string(),
-    ]
+    [lines.join("|"), streamed.join("|"), code.to_string()]
   })
   assert_eq(run_lines.provide_layer(layer) |> @Async.wait, [
     "hello effect|line2", "hello effect|line2|warn", "0",

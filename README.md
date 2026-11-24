@@ -113,11 +113,11 @@ Generators:
 
 ```bash
 ./scripts/effect-build.sh gen-schema <package-dir>              # /// @schema types -> schemas.generated.mbt
-./scripts/effect-build.sh gen-mbt effect/FileSystem <out.mbt> --service FileSystem ...
+./scripts/effect-build.sh gen-service <package-dir>             # /// @service & /// @env -> services.generated.mbt
 ./scripts/effect-build.sh inspect <filter...>                   # tsrs-resolved TS IR for effect / @effect/*
 ./scripts/effect-build.sh dts <package-dir> <out.d.ts>          # a typed .d.ts for a module used from TypeScript
 ./scripts/effect-build.sh infer-env [--prune] [--structs] [path]
-./scripts/effect-build.sh generated [--check]                   # every checked-in generated file (gen-mbt + gen-effect + gen-schema)
+./scripts/effect-build.sh generated [--check]                   # every checked-in generated file (gen-effect + gen-schema + gen-service)
 ./scripts/effect-build.sh parity [--missing] [filter...]        # compare TypeScript effect/* & @effect/* vs 59 MoonBit packages
 ```
 

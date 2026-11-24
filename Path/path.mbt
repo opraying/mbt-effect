@@ -1,27 +1,3 @@
-///|
-extern "js" fn ffi_err_reason(error : @ffi.Js) -> String =
-  #| (error) => (error && error.reason && typeof error.reason._tag === "string") ? error.reason._tag : (error && error._tag === "BadArgument") ? "BadArgument" : "Unknown"
-
-///|
-extern "js" fn ffi_err_op(error : @ffi.Js) -> String =
-  #| (error) => (error && error.reason && error.reason.module) ? error.reason.module + "." + error.reason.method : (error && error.module) ? error.module + "." + error.method : "Path"
-
-///|
-extern "js" fn ffi_err_msg(error : @ffi.Js) -> String =
-  #| (error) => (error && typeof error.message === "string") ? error.message : String(error)
-
-///|
-fn decode_platform_error(error : @ffi.Js) -> @ffi.Js {
-  @ffi.js(
-    @FileSystem.PlatformError(
-      reason=@FileSystem.Reason::from_name(ffi_err_reason(error)),
-      operation=ffi_err_op(error),
-      path=None,
-      message=ffi_err_msg(error),
-    ),
-  )
-}
-
 // ---- ParsedPath & FileUrl -------------------------------------------------------
 
 ///|

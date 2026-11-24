@@ -19,10 +19,10 @@ extern "js" fn make_strict_spawner_spy(
 ) -> @Process.ChildProcessSpawner =
   #| (okStr, okLines, emptyStream, log) => {
   #|   const check = (method, opts) => {
-  #|     if (!opts || typeof opts !== "object") {
-  #|       throw new TypeError(`${method}: expected options object`);
+  #|     if (opts !== undefined && (opts === null || typeof opts !== "object")) {
+  #|       throw new TypeError(`${method}: expected options object or undefined`);
   #|     }
-  #|     const v = opts.includeStderr;
+  #|     const v = opts?.includeStderr;
   #|     if (v !== undefined && typeof v !== "boolean") {
   #|       throw new TypeError(`${method}: options.includeStderr expected boolean|undefined, got ${typeof v} (${String(v)})`);
   #|     }
@@ -118,10 +118,8 @@ async test "ChildProcessSpawner absent vs explicit include_stderr runtime behavi
     let omitted_str = s.string(cmd).bind(g)
     let false_str = s.string(cmd, include_stderr=false).bind(g)
     let true_str = s.string(cmd, include_stderr=true).bind(g)
-    let omitted_lines = Array::from_fixed_array(s.lines(cmd).bind(g)).join("|")
-    let true_lines = Array::from_fixed_array(
-      s.lines(cmd, include_stderr=true).bind(g),
-    ).join("|")
+    let omitted_lines = s.lines(cmd).bind(g).join("|")
+    let true_lines = s.lines(cmd, include_stderr=true).bind(g).join("|")
     let omitted_stream = s.stream_string(cmd).run_collect().bind(g).join("")
     [
       omitted_str, false_str, true_str, omitted_lines, true_lines, omitted_stream,

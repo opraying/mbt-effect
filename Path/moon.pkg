@@ -1,4 +1,4 @@
-// Path: the Effect Path service. path.generated.mbt is written by scripts/gen-mbt.mjs
+// Path: the Effect Path service. path.generated.mbt is written by scripts/gen-effect.mjs
 // from effect/Path; ParsedPath, FileUrl, format and the synchronous POSIX layer are
 // written by hand.
 

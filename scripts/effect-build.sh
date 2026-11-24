@@ -9,7 +9,6 @@
 #   ./scripts/effect-build.sh infer-env [--prune] [--structs] [--dry-run] [path ...]
 #   ./scripts/effect-build.sh gen-schema <package-dir> [--check]
 #   ./scripts/effect-build.sh gen-service <package-dir> [--check]
-#   ./scripts/effect-build.sh gen-mbt <module-specifier> <out.generated.mbt> --service <Interface> [...]
 #   ./scripts/effect-build.sh generated [--check]
 #   ./scripts/effect-build.sh dts <package-dir> <out.d.ts>
 #   ./scripts/effect-build.sh example
@@ -37,7 +36,6 @@ Commands:
   check-infer-env          Self-test of infer-env on tests/infer-env (--update rewrites expected.mbt).
   gen-schema <pkg> [...]   "/// @schema" structs and enums -> <pkg>/schemas.generated.mbt (MoonBit -> MoonBit).
   gen-service <pkg> [...]  "/// @service" and "/// @env" structs -> <pkg>/services.generated.mbt (MoonBit -> MoonBit).
-  gen-mbt <spec> <out> ... An Effect module (.d.ts + .js) -> MoonBit bindings of one of its services.
   generated [--check]      Regenerate (or verify) every checked-in generated file.
   dts <pkg> <out>          A typed .d.ts for a package with link.js.exports (for TypeScript modules next to it).
   inspect <filter...>      Inspect tsrs-resolved TypeScript types, channels, and exports of Effect/@effect modules.
@@ -110,23 +108,8 @@ case "${cmd}" in
   gen-service)
     node scripts/gen-service.mjs "$@"
     ;;
-  gen-mbt)
-    need_npm
-    node scripts/gen-mbt.mjs "$@"
-    ;;
   generated)
     need_npm
-    node scripts/gen-mbt.mjs effect/FileSystem FileSystem/file_system.generated.mbt \
-      --service FileSystem --error PlatformError=decode_platform_error \
-      --opaque File.Info=FileInfo --opaque WatchEvent=WatchEvent "$@"
-    node scripts/gen-mbt.mjs effect/Path Path/path.generated.mbt \
-      --service Path --error BadArgument:@FileSystem.PlatformError=decode_platform_error \
-      --opaque Path.Parsed=ParsedPath --opaque URL=FileUrl "$@"
-    node scripts/gen-mbt.mjs effect/process/ChildProcessSpawner Process/spawner.generated.mbt \
-      --service ChildProcessSpawner --error PlatformError.PlatformError:@FileSystem.PlatformError=decode_platform_error \
-      --opaque Command=Command --opaque ChildProcessHandle=ChildProcessHandle "$@"
-    node scripts/gen-mbt.mjs effect/persistence/KeyValueStore Persistence/kvs.generated.mbt \
-      --service KeyValueStore --error KeyValueStoreError=decode_kvs_error "$@"
     node scripts/gen-effect.mjs "$@"
     for pkg in tests/schema_derive examples/app examples/workbench examples/module; do
       node scripts/gen-schema.mjs "${pkg}" "$@"

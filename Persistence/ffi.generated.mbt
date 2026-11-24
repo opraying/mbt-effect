@@ -45,6 +45,67 @@ extern "js" fn ffi_circuit_breaker_layer_store_redis_config(
 ) -> @ffi.Js = "layerStoreRedisConfig"
 
 ///|
+extern "js" fn ffi_svc_key_value_store_get(
+  self_ : KeyValueStore,
+  key : String,
+) -> @ffi.Js =
+  #| (self_, key) => self_.get(key)
+
+///|
+extern "js" fn ffi_svc_key_value_store_get_uint8_array(
+  self_ : KeyValueStore,
+  key : String,
+) -> @ffi.Js =
+  #| (self_, key) => self_.getUint8Array(key)
+
+///|
+extern "js" fn ffi_svc_key_value_store_remove(
+  self_ : KeyValueStore,
+  key : String,
+) -> @ffi.Js =
+  #| (self_, key) => self_.remove(key)
+
+///|
+extern "js" fn ffi_svc_key_value_store_clear(self_ : KeyValueStore) -> @ffi.Js =
+  #| (self_) => self_.clear
+
+///|
+extern "js" fn ffi_svc_key_value_store_clear_prefix(
+  self_ : KeyValueStore,
+  prefix : String,
+) -> @ffi.Js =
+  #| (self_, prefix) => self_.clearPrefix(prefix)
+
+///|
+extern "js" fn ffi_svc_key_value_store_size(self_ : KeyValueStore) -> @ffi.Js =
+  #| (self_) => self_.size
+
+///|
+extern "js" fn ffi_svc_key_value_store_keys(self_ : KeyValueStore) -> @ffi.Js =
+  #| (self_) => self_.keys
+
+///|
+extern "js" fn ffi_svc_key_value_store_modify_uint8_array(
+  self_ : KeyValueStore,
+  key : String,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js =
+  #| (self_, key, f) => self_.modifyUint8Array(key, f)
+
+///|
+extern "js" fn ffi_svc_key_value_store_has(
+  self_ : KeyValueStore,
+  key : String,
+) -> @ffi.Js =
+  #| (self_, key) => self_.has(key)
+
+///|
+extern "js" fn ffi_svc_key_value_store_is_empty(
+  self_ : KeyValueStore,
+) -> @ffi.Js =
+  #| (self_) => self_.isEmpty
+
+///|
 #module("effect/persistence/KeyValueStore")
 extern "js" fn ffi_key_value_store_make_string_only(
   options : MakeStringOptions,

@@ -1,5 +1,5 @@
 // Process: Effect child process commands and ChildProcessSpawner service.
-// spawner.generated.mbt is written by scripts/gen-mbt.mjs from
+// child_process_spawner.generated.mbt is written by scripts/gen-effect.mjs from
 // effect/process/ChildProcessSpawner.
 
 import {

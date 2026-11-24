@@ -13,6 +13,21 @@ pub type ByteSizeOptionsHandle
 ///|
 /// - **Extension**: Generated opaque handle for `FileSystem`.
 #external
+pub type DirectoryEntry
+
+///|
+/// - **Extension**: Generated opaque handle for `FileSystem`.
+#external
+pub type File
+
+///|
+/// - **Extension**: Generated opaque handle for `FileSystem`.
+#external
+pub type FileInfo
+
+///|
+/// - **Extension**: Generated opaque handle for `FileSystem`.
+#external
 pub type FileSystemFileSystem
 
 ///|
@@ -37,3 +52,8 @@ pub type PlatformErrorOptions
 pub fn PlatformErrorOptions::from_json(json : Json) -> PlatformErrorOptions {
   @ffi.ffi_json_to_js(json).cast()
 }
+
+///|
+/// - **Extension**: Generated opaque handle for `FileSystem`.
+#external
+pub type WatchEvent

@@ -34,7 +34,7 @@ async test "PlatformNode: fs_path_layer writes, reads, stats, and removes temp f
     let info = fs.stat(file_path).bind(g)
     let entries = fs.read_directory(tmp_dir).bind(g)
     fs.remove(tmp_dir, recursive=true, force=true).bind(g)
-    (exists, content, info.is_file(), Array::from_fixed_array(entries))
+    (exists, content, info.is_file(), entries)
   })
   let (exists, content, is_file, entries) = program.provide_layer(
       @PlatformNode.fs_path_layer(),

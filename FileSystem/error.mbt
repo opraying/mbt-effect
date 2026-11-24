@@ -107,11 +107,11 @@ pub fn PlatformError::message(self : PlatformError) -> String {
 
 ///|
 extern "js" fn ffi_error_reason(error : @ffi.Js) -> String =
-  #| (error) => (error && error.reason && typeof error.reason._tag === "string") ? error.reason._tag : "Unknown"
+  #| (error) => (error && error.reason && typeof error.reason._tag === "string") ? error.reason._tag : (error && error._tag === "BadArgument") ? "BadArgument" : "Unknown"
 
 ///|
 extern "js" fn ffi_error_operation(error : @ffi.Js) -> String =
-  #| (error) => (error && error.reason) ? error.reason.module + "." + error.reason.method : ""
+  #| (error) => (error && error.reason && error.reason.module) ? error.reason.module + "." + error.reason.method : (error && error.module) ? error.module + "." + error.method : ""
 
 ///|
 /// A path, or undefined (a file descriptor is not a path).
@@ -143,17 +143,6 @@ fn decode_platform_error_val(error : @ffi.Js) -> PlatformError {
 /// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/FileSystem`.
 pub fn PlatformError::from_raw(raw : @Effect.RawError) -> PlatformError {
   decode_platform_error_val(@ffi.js(raw))
-}
-
-///|
-/// The JavaScript failure of a FileSystem effect, as the MoonBit suberror.
-/// Used by the generated methods.
-fn decode_platform_error(error : @ffi.Js) -> @ffi.Js {
-  if @ffi.ffi_is_mbt_error(error) {
-    error
-  } else {
-    @ffi.js(decode_platform_error_val(error))
-  }
 }
 
 ///|

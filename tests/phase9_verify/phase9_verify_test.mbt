@@ -213,7 +213,7 @@ async test "Phase 9 B2: real @effect/platform-node NodeFileSystem handles omitte
     fs.remove(dir_b + "/hello.txt").bind(g)
     // Clean up entire temp directory
     fs.remove(root, recursive=true, force=true).bind(g)
-    Array::from_fixed_array(entries)
+    entries
   })
   let fs_layer : @Effect.Layer[
     @Effect.Provided[@FileSystem.FileSystem],

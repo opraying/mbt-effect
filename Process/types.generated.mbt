@@ -3,6 +3,16 @@
 ///|
 /// - **Extension**: Generated opaque handle for `Process`.
 #external
+pub type ChildProcessHandle
+
+///|
+/// - **Extension**: Generated opaque handle for `Process`.
+#external
+pub type Command
+
+///|
+/// - **Extension**: Generated opaque handle for `Process`.
+#external
 pub type CommandLineError
 
 ///|

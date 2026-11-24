@@ -9,7 +9,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 echo "==> 0. npm side (effect, typescript, rolldown)"
 [[ -d node_modules/effect && -x node_modules/.bin/rolldown ]] || ./scripts/effect-build.sh setup
 
-echo "==> 1. generated files are up to date (gen-mbt, gen-schema, gen-service)"
+echo "==> 1. generated files are up to date (gen-effect, gen-schema, gen-service)"
 ./scripts/effect-build.sh generated --check
 
 echo "==> 1b. extern \"js\" ABI lint (scripts/check-extern-abi.mjs)"

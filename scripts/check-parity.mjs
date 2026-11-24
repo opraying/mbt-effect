@@ -477,10 +477,6 @@ for (const dir of mbtScanDirs) {
     for (const m of src.matchAll(/fn\s+service_id\s*\(\s*\)\s*(?:->\s*String\s*)?\{\s*"([^"]+)"/g)) {
       addFfi(m[1], m[1].split("/").pop())
     }
-    const genSpec = /^\/\/ Generated.* by scripts\/gen-mbt\.mjs from (\S+?)(?:\.|\s|$)/.exec(src)?.[1]
-    if (genSpec) {
-      for (const m of src.matchAll(/=>\s*service\.(\w+)/g)) addFfi(genSpec, m[1])
-    }
 
     if (dir === "internal/ffi") continue
     const lines = src.split("\n")
