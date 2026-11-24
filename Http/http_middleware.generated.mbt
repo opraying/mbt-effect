@@ -27,9 +27,9 @@ pub fn[M] middleware_make(middleware : M) -> M {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpMiddleware#withLoggerDisabled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpMiddleware.ts#L147
 pub fn[A, E, R] middleware_with_logger_disabled(
-  self_ : @Effect.Effect[A, E, R],
+  effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A, E, R] {
-  @Effect.unsafe_from_js(ffi_middleware_with_logger_disabled(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_middleware_with_logger_disabled(@ffi.js(effect)))
 }
 
 ///|

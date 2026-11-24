@@ -19,10 +19,10 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Fiber#awaitAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Fiber.ts#L281
 pub fn[A, E, R] fiber_await_all(
-  self_ : ArrayView[A],
+  items : ArrayView[A],
 ) -> Effect[Array[ExitRaw], E, R] {
   unsafe_from_js(
-    @ffi.ffi_map(ffi_fiber_await_all(@ffi.js(FixedArray::from_array(self_))), fn(
+    @ffi.ffi_map(ffi_fiber_await_all(@ffi.js(FixedArray::from_array(items))), fn(
       _ev,
     ) {
       let _ec : Array[ExitRaw] = {
@@ -53,9 +53,9 @@ pub fn[A, E, R] fiber_await_all(
 /// - **Error Decoding**: Decoded into MoonBit `Error` (`UpstreamError` fallback; user `Error` passes through unchanged).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Fiber#joinAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Fiber.ts#L363
-pub fn[A, R] fiber_join_all(self_ : A) -> Effect[With, Error, R] {
+pub fn[A, R] fiber_join_all(value : A) -> Effect[With, Error, R] {
   Effect::decode_error_or_upstream_raw(
-    unsafe_from_js(ffi_fiber_join_all(@ffi.js(self_))),
+    unsafe_from_js(ffi_fiber_join_all(@ffi.js(value))),
     _gen_try_decode_union_none,
   )
 }
@@ -212,7 +212,7 @@ pub fn fiber_get_current() -> EffectFiber? {
 /// - **TS Signature**: `runIn<A, E>(self: Fiber<A, E>, scope: Scope): Fiber<A, E>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Fiber#runIn
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Fiber.ts#L851
-pub fn[A, T] Fiber::run_in(self : Fiber[A, T], scope : Scope) -> Fiber[A, T] {
+pub fn[A, E] Fiber::run_in(self : Fiber[A, E], scope : Scope) -> Fiber[A, E] {
   ffi_fiber_run_in(@ffi.js(self), scope).cast()
 }
 

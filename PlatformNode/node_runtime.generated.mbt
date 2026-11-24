@@ -18,8 +18,8 @@
 /// - **TS Signature**: `runMain<E, A>(effect: Effect<A, E, never>, options?: { readonly disableErrorReporting?: boolean | undefined; readonly teardown?: Teardown | undefined; } | undefined): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeRuntime#runMain
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeRuntime.ts#L41
-pub fn[A, T] runtime_run_main(
-  effect : @Effect.Effect[A, T, @Effect.NoEnv],
+pub fn[A, E] runtime_run_main(
+  effect : @Effect.Effect[A, E, @Effect.NoEnv],
   disable_error_reporting? : Bool,
 ) -> Unit {
   ffi_runtime_run_main(

@@ -66,17 +66,6 @@ pub fn K8sHttpClient::to_json(self : K8sHttpClient) -> @Schema.Unknown {
 }
 
 ///|
-/// - **Upstream**: `effect/cluster/K8sHttpClient.K8sHttpClient.__@NodeInspectSymbol@281474976710837`
-/// - **TS Signature**: `__@NodeInspectSymbol@281474976710837(): unknown`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/K8sHttpClient#K8sHttpClient
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/K8sHttpClient.ts#L32
-pub fn K8sHttpClient::node_inspect_symbol_281474976710837(
-  self : K8sHttpClient,
-) -> @Schema.Unknown {
-  ffi_svc_k8s_http_client_node_inspect_symbol_281474976710837(self).cast()
-}
-
-///|
 /// - **Upstream**: `effect/cluster/K8sHttpClient.K8sHttpClient.preprocess`
 /// - **TS Signature**: `preprocess(request: HttpClientRequest): Effect<HttpClientRequest, HttpClientError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/K8sHttpClient#K8sHttpClient

@@ -2,11 +2,11 @@
 
 ///|
 #module("effect/Cause")
-extern "js" fn ffi_cause_is_cause(self_ : @ffi.Js) -> Bool = "isCause"
+extern "js" fn ffi_cause_is_cause(value : @ffi.Js) -> Bool = "isCause"
 
 ///|
 #module("effect/Cause")
-extern "js" fn ffi_cause_is_reason(self_ : @ffi.Js) -> Bool = "isReason"
+extern "js" fn ffi_cause_is_reason(value : @ffi.Js) -> Bool = "isReason"
 
 ///|
 #module("effect/Cause")
@@ -486,10 +486,6 @@ extern "js" fn ffi_try_promise(options : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "try
 
 ///|
 #module("effect/Effect")
-extern "js" fn ffi_succeed_2(value : @ffi.Js) -> @ffi.Js = "succeed"
-
-///|
-#module("effect/Effect")
 extern "js" fn ffi_succeed_some(value : @ffi.Js) -> @ffi.Js = "succeedSome"
 
 ///|
@@ -628,7 +624,10 @@ extern "js" fn ffi_with_error_reporting(
 
 ///|
 #module("effect/Effect")
-extern "js" fn ffi_timeout_2(self_ : @ffi.Js, duration : @ffi.Js) -> @ffi.Js = "timeout"
+extern "js" fn ffi_effect_timeout_or_fail(
+  self_ : @ffi.Js,
+  duration : @ffi.Js,
+) -> @ffi.Js = "timeout"
 
 ///|
 fn _gen_try_decode_union_none(_raw : RawError) -> Error? {
@@ -755,10 +754,6 @@ extern "js" fn ffi_effect_provide_service_effect(
 
 ///|
 #module("effect/Effect")
-extern "js" fn ffi_scoped_2(self_ : @ffi.Js) -> @ffi.Js = "scoped"
-
-///|
-#module("effect/Effect")
 extern "js" fn ffi_scoped_with(f : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "scopedWith"
 
 ///|
@@ -775,7 +770,9 @@ extern "js" fn ffi_acquire_use_release(
 
 ///|
 #module("effect/Effect")
-extern "js" fn ffi_add_finalizer_2(finalizer : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "addFinalizer"
+extern "js" fn ffi_add_finalizer_exit(
+  finalizer : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "addFinalizer"
 
 ///|
 #module("effect/Effect")

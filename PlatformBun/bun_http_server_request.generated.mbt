@@ -8,7 +8,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpServerRequest#toBunServerRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpServerRequest.ts#L20
 pub fn http_server_request_to_bun_server_request(
-  self_ : @Http.HttpServerRequest,
+  http_server_request : @Http.HttpServerRequest,
 ) -> BunRequest {
-  ffi_http_server_request_to_bun_server_request(@ffi.js(self_))
+  ffi_http_server_request_to_bun_server_request(@ffi.js(http_server_request))
 }

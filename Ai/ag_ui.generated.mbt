@@ -55,9 +55,9 @@ pub fn ag_ui_to_prompt(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/AgUi#fromStreamParts
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/AgUi.ts#L220
 pub fn[E, R] ag_ui_from_stream_parts(
-  self_ : @Stream.Stream[AnyPart, E, R],
+  stream : @Stream.Stream[AnyPart, E, R],
 ) -> @Stream.Stream[AgUiFromStreamPartsElem, E, R] {
-  @Stream.unsafe_from_js(ffi_ag_ui_from_stream_parts(@ffi.js(self_)))
+  @Stream.unsafe_from_js(ffi_ag_ui_from_stream_parts(@ffi.js(stream)))
 }
 
 ///|

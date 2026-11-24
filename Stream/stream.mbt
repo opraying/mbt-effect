@@ -459,9 +459,9 @@ pub fn[A, E, R] Stream::drop_while(
 ///|
 /// Filter and transform elements in one pass (`Stream.filterMap`).
 ///
-/// - **Upstream**: `effect/Result.succeed`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Result#succeed
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Result.ts#L288
+/// - **Upstream**: `effect/Stream.filterMap`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#filterMap
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L6471
 pub fn[A, B, E, R] Stream::filter_map(
   self : Stream[A, E, R],
   f : (A) -> B?,

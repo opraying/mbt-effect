@@ -29,8 +29,8 @@ pub fn csv_decode(options : CsvOptions) -> Channel {
 /// - **TS Signature**: `decodeSchema<S extends Constraint>(schema: S): <IE = never, Done = unknown>(options?: DecodeSchemaOptions | undefined, parseOptions?: ParseOptions | undefined) => Channel<readonly [S["Type"], ...S["Type"][]], IE | CsvError | SchemaError, Done, readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE, Done, S["DecodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Csv#decodeSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Csv.ts#L907
-pub fn[S] csv_decode_schema_2(schema : S) -> CsvDecodeSchemaOut {
-  ffi_csv_decode_schema_2(@ffi.js(schema))
+pub fn[S] csv_decode_schema_channel(schema : S) -> CsvDecodeSchemaOut {
+  ffi_csv_decode_schema_channel(@ffi.js(schema))
 }
 
 ///|
@@ -59,6 +59,6 @@ pub fn csv_encode(options : CsvOptions) -> Channel {
 /// - **TS Signature**: `encodeSchema<S extends Constraint>(schema: S): <IE = never, Done = unknown>(options?: EncodeSchemaOptions<S> | undefined) => Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | SchemaError, Done, readonly [S["Type"], ...S["Type"][]], IE, Done, S["EncodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Csv#encodeSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Csv.ts#L1317
-pub fn[S] csv_encode_schema_2(schema : S) -> CsvEncodeSchemaOut {
-  ffi_csv_encode_schema_2(@ffi.js(schema))
+pub fn[S] csv_encode_schema_channel(schema : S) -> CsvEncodeSchemaOut {
+  ffi_csv_encode_schema_channel(@ffi.js(schema))
 }

@@ -131,13 +131,13 @@ pub fn[E, RIn] amazon_bedrock_language_model_layer(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-amazon-bedrock/AmazonBedrockLanguageModel#withConfigOverride
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/amazon-bedrock/src/AmazonBedrockLanguageModel.ts#L511
 pub fn[A, E, R] amazon_bedrock_language_model_with_config_override(
-  self_ : @Effect.Effect[A, E, R],
+  effect : @Effect.Effect[A, E, R],
   model_id? : String,
   structured_outputs? : Bool,
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     ffi_amazon_bedrock_language_model_with_config_override(
-      @ffi.js(self_),
+      @ffi.js(effect),
       ffi_opts_amazon_bedrock_language_model_overrides(
         match model_id {
           Some(_ov) => @ffi.js(_ov)

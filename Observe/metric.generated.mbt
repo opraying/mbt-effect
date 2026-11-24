@@ -266,9 +266,9 @@ pub fn Metric::register_unsafe(
 /// - **TS Signature**: `mapInput<Input, State, Input2>(self: Metric<Input, State>, f: (input: Input2, context: Context<never>) => Input): Metric<Input2, State>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#mapInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L3407
-pub fn[W, T] Metric::map_input(
+pub fn[T, U] Metric::map_input(
   self : Metric,
-  f : (W, @Effect.Context) -> T,
+  f : (T, @Effect.Context) -> U,
 ) -> Metric {
   ffi_metric_map_input(self, fn(_fx0, _fx1) {
     @ffi.js(f(_fx0.cast(), _fx1.cast()))
@@ -500,9 +500,9 @@ pub fn[E, RIn] metric_disable_runtime_metrics_layer() -> @Effect.Layer[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#enableRuntimeMetrics
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L4357
 pub fn[A, E, R] metric_enable_runtime_metrics(
-  self_ : @Effect.Effect[A, E, R],
+  effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A, E, R] {
-  @Effect.unsafe_from_js(ffi_metric_enable_runtime_metrics(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_metric_enable_runtime_metrics(@ffi.js(effect)))
 }
 
 ///|
@@ -518,7 +518,7 @@ pub fn[A, E, R] metric_enable_runtime_metrics(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#disableRuntimeMetrics
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L4387
 pub fn[A, E, R] metric_disable_runtime_metrics(
-  self_ : @Effect.Effect[A, E, R],
+  effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A, E, R] {
-  @Effect.unsafe_from_js(ffi_metric_disable_runtime_metrics(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_metric_disable_runtime_metrics(@ffi.js(effect)))
 }

@@ -12,21 +12,6 @@ pub fn[A] registry_is_atom_registry(u : A) -> Bool {
 }
 
 ///|
-/// The default layer that provides a fresh `AtomRegistry`.
-///
-/// - **Upstream**: `effect/reactivity/AtomRegistry.layer`
-/// - **TS Signature**: `layer: Layer<AtomRegistry, never, never>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/AtomRegistry#layer
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/AtomRegistry.ts#L200
-pub fn[E, RIn] registry_layer_2() -> @Effect.Layer[
-  @Effect.Provided[Registry],
-  E,
-  RIn,
-] {
-  @Effect.Layer::unsafe_from_promise(ffi_registry_layer_2)
-}
-
-///|
 /// Converts an atom in this registry into a stream.
 ///
 /// **Details**
@@ -109,10 +94,10 @@ pub fn[A, W, E, R] Registry::get_result(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/AtomRegistry#mount
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/AtomRegistry.ts#L406
 pub fn[A, W, E, R : @Effect.HasScope] registry_mount(
-  self_ : Registry,
+  registry : Registry,
   atom : Atom[A, W],
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_registry_mount(self_, @ffi.js(atom)))
+  @Effect.unsafe_from_js(ffi_registry_mount(registry, @ffi.js(atom)))
 }

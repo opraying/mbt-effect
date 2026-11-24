@@ -49,17 +49,6 @@ pub fn[E, R : HasInitialMessage] initial_message() -> @Effect.Effect[
 }
 
 ///|
-/// - **Upstream**: `effect/rpc/RpcWorker.InitialMessage.__@iterator@281474976710661`
-/// - **TS Signature**: `__@iterator@281474976710661(): EffectIterator<Effect<readonly [data: unknown, transfers: readonly Transferable[]], never, never>>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcWorker#InitialMessage
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcWorker.ts#L29
-pub fn InitialMessage::iterator_281474976710661(
-  self : InitialMessage,
-) -> EffectIterator {
-  ffi_svc_initial_message_iterator_281474976710661(self).cast()
-}
-
-///|
 /// - **Upstream**: `effect/rpc/RpcWorker.InitialMessage.toString`
 /// - **TS Signature**: `toString(): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcWorker#InitialMessage
@@ -75,17 +64,6 @@ pub fn InitialMessage::to_string(self : InitialMessage) -> String {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcWorker.ts#L29
 pub fn InitialMessage::to_json(self : InitialMessage) -> @Schema.Unknown {
   ffi_svc_initial_message_to_json(self).cast()
-}
-
-///|
-/// - **Upstream**: `effect/rpc/RpcWorker.InitialMessage.__@NodeInspectSymbol@281474976710837`
-/// - **TS Signature**: `__@NodeInspectSymbol@281474976710837(): unknown`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcWorker#InitialMessage
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcWorker.ts#L29
-pub fn InitialMessage::node_inspect_symbol_281474976710837(
-  self : InitialMessage,
-) -> @Schema.Unknown {
-  ffi_svc_initial_message_node_inspect_symbol_281474976710837(self).cast()
 }
 
 ///|
@@ -128,9 +106,9 @@ pub fn[S, E : Error, R] worker_make_initial_message(
 /// - **TS Signature**: `layerInitialMessage<S extends Constraint, R2>(schema: S, build: Effect<S["Type"], never, R2>): Layer<InitialMessage, never, R2 | S["EncodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcWorker#layerInitialMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcWorker.ts#L98
-pub fn[S, R2, E, RIn] worker_layer_initial_message(
+pub fn[S, R, E, RIn] worker_layer_initial_message(
   schema : S,
-  build : @Effect.Effect[RpcWorkerBuild, @Effect.NoError, R2],
+  build : @Effect.Effect[RpcWorkerBuild, @Effect.NoError, R],
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_worker_layer_initial_message(@ffi.js(schema), @ffi.js(build)),

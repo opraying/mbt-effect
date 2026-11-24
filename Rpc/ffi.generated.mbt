@@ -313,12 +313,6 @@ extern "js" fn ffi_server_layer_protocol_worker_runner() -> @ffi.Js =
   #| () => import("effect/rpc/RpcServer").then((m) => m.layerProtocolWorkerRunner)
 
 ///|
-extern "js" fn ffi_svc_initial_message_iterator_281474976710661(
-  self_ : InitialMessage,
-) -> @ffi.Js =
-  #| (self_) => self_.__@iterator@281474976710661()
-
-///|
 extern "js" fn ffi_svc_initial_message_to_string(
   self_ : InitialMessage,
 ) -> @ffi.Js =
@@ -329,12 +323,6 @@ extern "js" fn ffi_svc_initial_message_to_json(
   self_ : InitialMessage,
 ) -> @ffi.Js =
   #| (self_) => self_.toJSON()
-
-///|
-extern "js" fn ffi_svc_initial_message_node_inspect_symbol_281474976710837(
-  self_ : InitialMessage,
-) -> @ffi.Js =
-  #| (self_) => self_.__@NodeInspectSymbol@281474976710837()
 
 ///|
 extern "js" fn ffi_svc_initial_message_pipe(self_ : InitialMessage) -> @ffi.Js =

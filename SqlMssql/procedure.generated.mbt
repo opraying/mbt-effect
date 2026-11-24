@@ -51,6 +51,6 @@ pub fn procedure_with_rows() -> ProcedureWithRowsOut {
 /// - **TS Signature**: `compile<I extends Record<string, Parameter<any>>, O extends Record<string, Parameter<any>>, A>(self: Procedure<I, O, A>): (input: { readonly [K in keyof I]: I[K] extends Parameter<infer T> ? T : never; }) => ProcedureWithValues<I, O, A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/Procedure#compile
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/Procedure.ts#L216
-pub fn procedure_compile(self_ : Procedure) -> ProcedureCompileOut {
-  ffi_procedure_compile(self_)
+pub fn procedure_compile(procedure : Procedure) -> ProcedureCompileOut {
+  ffi_procedure_compile(procedure)
 }

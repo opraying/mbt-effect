@@ -82,10 +82,10 @@ pub fn tar_file(
 /// - **TS Signature**: `fileStream<E, R>(path: string, size: number, body: Stream<Uint8Array<ArrayBufferLike>, E, R>, options?: EntryOptions | undefined): Entry<E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Tar#fileStream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Tar.ts#L236
-pub fn[T, U] tar_file_stream(
+pub fn[E, R] tar_file_stream(
   path : String,
   size : Double,
-  body : @Stream.Stream[Bytes, T, U],
+  body : @Stream.Stream[Bytes, E, R],
   mode? : Int32,
   uid? : Int32,
   gid? : Int32,

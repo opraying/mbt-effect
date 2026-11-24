@@ -8,9 +8,9 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserWorkerRunner#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserWorkerRunner.ts#L40
 pub fn worker_runner_make(
-  self_ : BrowserWorkerRunnerSelf,
+  browser_worker_runner : BrowserWorkerRunnerSelf,
 ) -> BrowserWorkerRunnerMakeOut {
-  ffi_worker_runner_make(self_)
+  ffi_worker_runner_make(browser_worker_runner)
 }
 
 ///|

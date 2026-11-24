@@ -177,13 +177,13 @@ pub fn[E, R : @Effect.HasScope] console_time(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#withGroup
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L796
 pub fn[A, E, R] console_with_group(
-  self_ : @Effect.Effect[A, E, R],
+  effect : @Effect.Effect[A, E, R],
   label? : String,
   collapsed? : Bool,
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     ffi_console_with_group(
-      @ffi.js(self_),
+      @ffi.js(effect),
       ffi_opts_console_options(
         match label {
           Some(_ov) => @ffi.js(_ov)
@@ -206,12 +206,12 @@ pub fn[A, E, R] console_with_group(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#withTime
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L940
 pub fn[A, E, R] console_with_time(
-  self_ : @Effect.Effect[A, E, R],
+  effect : @Effect.Effect[A, E, R],
   label? : String,
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     ffi_console_with_time(
-      @ffi.js(self_),
+      @ffi.js(effect),
       match label {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()

@@ -173,10 +173,10 @@ extern "js" fn ffi_svc_clickhouse_client_without_transforms(
 
 ///|
 extern "js" fn ffi_svc_clickhouse_client_with_transaction(
-  recv_ : ClickhouseClient,
-  self_ : @ffi.Js,
+  self_ : ClickhouseClient,
+  effect : @ffi.Js,
 ) -> @ffi.Js =
-  #| (recv_, arg_self) => recv_.withTransaction(arg_self)
+  #| (self_, arg_self) => self_.withTransaction(arg_self)
 
 ///|
 fn _gen_try_decode_union_965f2c2a(_raw : @Effect.RawError) -> Error? {

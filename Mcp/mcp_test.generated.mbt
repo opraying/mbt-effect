@@ -19,14 +19,14 @@
 /// - **Error Union**: `RE | IllegalArgumentError` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpTest#makeClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpTest.ts#L153
-pub fn[T, U : Error, W, R : @Effect.HasScope] test_make_client(
-  registrations : @Effect.Layer[T, U, W],
+pub fn[A, E : Error, R2, R : @Effect.HasScope] test_make_client(
+  registrations : @Effect.Layer[A, E, R2],
   options? : McpTestOptionsHandle,
 ) -> @Effect.Effect[Client, Error, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  let _err_u : (U) -> Unit raise = _e => raise _e
-  ignore(_err_u)
+  let _err_e : (E) -> Unit raise = _e => raise _e
+  ignore(_err_e)
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_test_make_client(

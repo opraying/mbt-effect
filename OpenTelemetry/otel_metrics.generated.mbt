@@ -45,7 +45,7 @@ pub fn[E, R] otel_metrics_make_producer(
 /// - **API Docs**: https://effect.website/docs/v4/api/opentelemetry/OtelMetrics#registerProducer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/opentelemetry/src/OtelMetrics.ts#L75
 pub fn[E, R : @Effect.HasScope] otel_metrics_register_producer(
-  self_ : MetricProducer,
+  metric_producer : MetricProducer,
   metric_reader : () -> @Schema.Unknown,
   shutdown_timeout? : @Effect.Duration,
 ) -> @Effect.Effect[Array[@Schema.Unknown], E, R] {
@@ -56,7 +56,7 @@ pub fn[E, R : @Effect.HasScope] otel_metrics_register_producer(
       @ffi.ffi_flat_map(
         @ffi.ffi_promise(fn() {
           ffi_otel_metrics_register_producer_run(
-            @ffi.js(self_),
+            @ffi.js(metric_producer),
             fn() { @ffi.js(metric_reader()) },
             ffi_opts_node_sdk_config(
               match shutdown_timeout {

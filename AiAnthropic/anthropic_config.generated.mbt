@@ -65,11 +65,11 @@ pub fn[E, R : HasAnthropicConfig] anthropic_config() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicConfig#withClientTransform
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicConfig.ts#L78
 pub fn[A, E, R] anthropic_config_with_client_transform(
-  self_ : @Effect.Effect[A, E, R],
+  effect : @Effect.Effect[A, E, R],
   transform : (@Http.HttpClient) -> @Http.HttpClient,
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_anthropic_config_with_client_transform(@ffi.js(self_), fn(_fx) {
+    ffi_anthropic_config_with_client_transform(@ffi.js(effect), fn(_fx) {
       @ffi.js(transform(_fx.cast()))
     }),
   )

@@ -71,8 +71,8 @@ pub fn pg_protocol_encode_bind(
 /// - **TS Signature**: `makeBindEncoder<A, E>(writeParameter: (sink: ValueSink, value: A) => Result<void, E>, textFormat?: ((value: A) => boolean) | undefined): (options: { readonly portal: string; readonly statement: string; readonly parameters: readonly A[]; }) => Result<Uint8Array<ArrayBufferLike>, E | EncodeError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgProtocol#makeBindEncoder
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgProtocol.ts#L908
-pub fn[A, T] pg_protocol_make_bind_encoder(
-  write_parameter : (ValueSink, A) -> Result[Unit, T],
+pub fn[A, E] pg_protocol_make_bind_encoder(
+  write_parameter : (ValueSink, A) -> Result[Unit, E],
   text_format? : (A) -> Bool,
 ) -> PgProtocolMakeBindEncoderOut {
   ffi_pg_protocol_make_bind_encoder(

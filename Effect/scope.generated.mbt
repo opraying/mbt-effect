@@ -62,10 +62,10 @@ pub fn scope_make_unsafe(finalizer_strategy? : String) -> Closeable {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Scope#provide
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Scope.ts#L325
 pub fn[A, E, R] scope_provide(
-  self_ : Effect[A, E, R],
+  effect : Effect[A, E, R],
   value : Scope,
 ) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_scope_provide(@ffi.js(self_), value))
+  unsafe_from_js(ffi_scope_provide(@ffi.js(effect), value))
 }
 
 ///|

@@ -82,14 +82,14 @@ pub fn[E, R] before_each(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/vitest/src/index.ts#L259
 pub fn[E, R] effect(
   name : String,
-  self_ : () -> Unit,
+  f : () -> Unit,
   timeout? : Double,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_effect_run(
         @ffi.js(name),
-        fn() { @ffi.js(self_()) },
+        fn() { @ffi.js(f()) },
         match timeout {
           Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
@@ -108,14 +108,14 @@ pub fn[E, R] effect(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/vitest/src/index.ts#L268
 pub fn[E, R] live(
   name : String,
-  self_ : () -> Unit,
+  f : () -> Unit,
   timeout? : Double,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_live_run(
         @ffi.js(name),
-        fn() { @ffi.js(self_()) },
+        fn() { @ffi.js(f()) },
         match timeout {
           Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
@@ -192,7 +192,7 @@ pub fn[E, R] layer(
 pub fn[T, E, R] prop(
   name : String,
   arbitraries : T,
-  self_ : VitestSelf,
+  vitest : VitestSelf,
   timeout? : Double,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
@@ -200,7 +200,7 @@ pub fn[T, E, R] prop(
       ffi_prop_run(
         @ffi.js(name),
         @ffi.js(arbitraries),
-        @ffi.js(self_),
+        @ffi.js(vitest),
         match timeout {
           Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()

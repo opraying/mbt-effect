@@ -1493,6 +1493,37 @@ export const SEMANTIC_EQUIV = {
   },
 }
 
+// 6. Upstream-keyed suppression & rename registries (Opus Q7 #2/#3, Stage 10B-2).
+// Always keyed by canonical upstream TS ref (`<modSpec>.<export>`), NEVER by generated MoonBit name.
+export const SUPPRESSED_UPSTREAM = new Set([
+  // Cross-package hand-written combinator (`Schedule/combinators.mbt`; `Effect` cannot import `Schedule`)
+  "effect/Effect.retryOrElse",
+  // Pull-style `Done<...>` error-channel exports (cannot be safely widened to a free polymorphic `E`)
+  "effect/Cause.done",
+  "effect/Take.toPull",
+  "@effect/platform-node/NodeSink.pullIntoWritable",
+  "@effect/platform-node-shared/NodeSink.pullIntoWritable",
+  "@effect/platform-bun/BunSink.pullIntoWritable",
+  // Redundant twins of hand-written overlays (Stage 10B-2)
+  "effect/Effect.succeed",
+  "effect/Effect.scoped",
+  "effect/reactivity/AtomRegistry.layer",
+  "effect/Semaphore.withPermit",
+  "effect/Stream.filterMap",
+])
+
+export const RENAMED_UPSTREAM = {
+  "effect/Effect.timeout": "Effect::timeout_or_fail",
+  "effect/Effect.addFinalizer": "add_finalizer_exit",
+  "effect/encoding/Csv.decodeSchema": "csv_decode_schema_channel",
+  "effect/encoding/Csv.encodeSchema": "csv_encode_schema_channel",
+  "effect/encoding/Ndjson.encode": "ndjson_encode_channel",
+  "effect/encoding/Ndjson.decode": "ndjson_decode_channel",
+  "effect/http-api/HttpApiSchema.withHeaders": "schema_with_headers_value",
+  "effect/Schema.make": "from_ast",
+  "effect/Schema.TaggedUnion": "tagged_union_cases",
+}
+
 // Verify an `- **Upstream**: \`ref\`` string against tsrs IR.
 // Supports `<spec>.<export>` and `<spec>.<Interface>.<member>` (including nested `@effect/*` specs).
 export function resolveUpstreamTarget(ir, refStr) {

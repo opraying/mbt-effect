@@ -87,8 +87,8 @@ pub fn[V, R] sqlite_migrator_from_babel_glob(
 /// - **TS Signature**: `fromRecord(migrations: Record<string, Effect<void, unknown, SqlClient>>): Effect<readonly ResolvedMigration[], MigrationError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteMigrator#fromRecord
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteMigrator.ts
-pub fn[V, R] sqlite_migrator_from_record(
-  migrations : Map[String, @Effect.Effect[Unit, V, @Sql.SqlClient]],
+pub fn[E, R] sqlite_migrator_from_record(
+  migrations : Map[String, @Effect.Effect[Unit, E, @Sql.SqlClient]],
 ) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(

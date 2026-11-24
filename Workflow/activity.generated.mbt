@@ -9,14 +9,16 @@
 /// - **Error Union**: `E` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Activity#retry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Activity.ts#L227
-pub fn[A, O, E : Error, R] activity_retry(
-  self_ : @Effect.Effect[A, E, R],
+pub fn[A, E : Error, O, R] activity_retry(
+  effect : @Effect.Effect[A, E, R],
   options : O,
 ) -> @Effect.Effect[A, Error, R] {
   let _err_e : (E) -> Unit raise = _e => raise _e
   ignore(_err_e)
   @Effect.Effect::decode_error_or_upstream_raw(
-    @Effect.unsafe_from_js(ffi_activity_retry(@ffi.js(self_), @ffi.js(options))),
+    @Effect.unsafe_from_js(
+      ffi_activity_retry(@ffi.js(effect), @ffi.js(options)),
+    ),
     _gen_try_decode_union_none,
   )
 }

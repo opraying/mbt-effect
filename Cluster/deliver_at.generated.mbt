@@ -8,8 +8,8 @@
 /// - **TS Signature**: `isDeliverAt(self: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/DeliverAt#isDeliverAt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/DeliverAt.ts#L48
-pub fn[A] deliver_at_is_deliver_at(self_ : A) -> Bool {
-  ffi_deliver_at_is_deliver_at(@ffi.js(self_))
+pub fn[A] deliver_at_is_deliver_at(value : A) -> Bool {
+  ffi_deliver_at_is_deliver_at(@ffi.js(value))
 }
 
 ///|
@@ -20,8 +20,8 @@ pub fn[A] deliver_at_is_deliver_at(self_ : A) -> Bool {
 /// - **TS Signature**: `toMillis(self: unknown): number | null`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/DeliverAt#toMillis
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/DeliverAt.ts#L58
-pub fn[V] deliver_at_to_millis(self_ : V) -> Double? {
-  let _jo0 = ffi_deliver_at_to_millis(@ffi.js(self_))
+pub fn[V] deliver_at_to_millis(value : V) -> Double? {
+  let _jo0 = ffi_deliver_at_to_millis(@ffi.js(value))
   if @ffi.ffi_is_nullish(_jo0) {
     None
   } else {

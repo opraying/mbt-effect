@@ -28,8 +28,8 @@ pub fn[R : HasWorkflowEngine] durable_deferred_race_all(
 /// - **TS Signature**: `tokenFromExecutionId<Success extends Constraint, Error extends Constraint>(self: DurableDeferred<Success, Error>, options: { readonly workflow: Any; readonly executionId: string; }): Token`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableDeferred#tokenFromExecutionId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableDeferred.ts#L602
-pub fn[T] DurableDeferred::token_from_execution_id(
-  self : DurableDeferred[Success, T],
+pub fn[E] DurableDeferred::token_from_execution_id(
+  self : DurableDeferred[Success, E],
   options : DurableDeferredOptionsHandle,
 ) -> Token {
   ffi_durable_deferred_token_from_execution_id(@ffi.js(self), options)
@@ -43,8 +43,8 @@ pub fn[T] DurableDeferred::token_from_execution_id(
 /// - **TS Signature**: `tokenFromPayload<Success extends Constraint, Error extends Constraint, W extends Any>(self: DurableDeferred<Success, Error>, options: { readonly workflow: W; readonly payload: PayloadSchema<W>["~type.make.in"]; }): Effect<Token, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableDeferred#tokenFromPayload
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableDeferred.ts#L655
-pub fn[T, E, R] DurableDeferred::token_from_payload(
-  self : DurableDeferred[Success, T],
+pub fn[E2, E, R] DurableDeferred::token_from_payload(
+  self : DurableDeferred[Success, E2],
   options : DurableDeferredOptionsHandle,
 ) -> @Effect.Effect[Token, E, R] {
   @Effect.unsafe_from_js(
@@ -60,8 +60,8 @@ pub fn[T, E, R] DurableDeferred::token_from_payload(
 /// - **TS Signature**: `done<Success extends Constraint, Error extends Constraint>(self: DurableDeferred<Success, Error>, options: { readonly token: Token; readonly exit: Exit<Success["Type"], Error["Type"]>; }): Effect<void, never, WorkflowEngine | Error["EncodingServices"] | Success["EncodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableDeferred#done
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableDeferred.ts#L719
-pub fn[T, E, R : HasWorkflowEngine] DurableDeferred::done(
-  self : DurableDeferred[Success, T],
+pub fn[E2, E, R : HasWorkflowEngine] DurableDeferred::done(
+  self : DurableDeferred[Success, E2],
   options : DurableDeferredOptionsHandle,
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_workflow_engine : (R) -> @Effect.Provided[WorkflowEngine] = HasWorkflowEngine::workflow_engine_cap
@@ -76,8 +76,8 @@ pub fn[T, E, R : HasWorkflowEngine] DurableDeferred::done(
 /// - **TS Signature**: `fail<Success extends Constraint, Error extends Constraint>(self: DurableDeferred<Success, Error>, options: { readonly token: Token; readonly error: Error["Type"]; }): Effect<void, never, WorkflowEngine | Error["EncodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableDeferred#fail
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableDeferred.ts#L844
-pub fn[T, E, R : HasWorkflowEngine] DurableDeferred::fail(
-  self : DurableDeferred[Success, T],
+pub fn[E2, E, R : HasWorkflowEngine] DurableDeferred::fail(
+  self : DurableDeferred[Success, E2],
   options : DurableDeferredOptionsHandle,
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_workflow_engine : (R) -> @Effect.Provided[WorkflowEngine] = HasWorkflowEngine::workflow_engine_cap
@@ -92,8 +92,8 @@ pub fn[T, E, R : HasWorkflowEngine] DurableDeferred::fail(
 /// - **TS Signature**: `failCause<Success extends Constraint, Error extends Constraint>(self: DurableDeferred<Success, Error>, options: { readonly token: Token; readonly cause: Cause<Error["Type"]>; }): Effect<void, never, WorkflowEngine | Error["EncodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableDeferred#failCause
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableDeferred.ts#L896
-pub fn[T, E, R : HasWorkflowEngine] DurableDeferred::fail_cause(
-  self : DurableDeferred[Success, T],
+pub fn[E2, E, R : HasWorkflowEngine] DurableDeferred::fail_cause(
+  self : DurableDeferred[Success, E2],
   options : DurableDeferredOptionsHandle,
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_workflow_engine : (R) -> @Effect.Provided[WorkflowEngine] = HasWorkflowEngine::workflow_engine_cap

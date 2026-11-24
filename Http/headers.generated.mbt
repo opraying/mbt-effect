@@ -179,8 +179,8 @@ pub fn headers_parse_http_date(
 /// - **TS Signature**: `formatHttpDate(self: DateTime): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#formatHttpDate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L794
-pub fn headers_format_http_date(self_ : @Data.DateTime) -> String {
-  ffi_headers_format_http_date(@ffi.js(self_))
+pub fn headers_format_http_date(date_time : @Data.DateTime) -> String {
+  ffi_headers_format_http_date(@ffi.js(date_time))
 }
 
 ///|

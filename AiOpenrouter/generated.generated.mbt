@@ -23,9 +23,9 @@ pub fn generated_make(
 /// - **TS Signature**: `OpenRouterClientError<Tag extends string, E>(tag: Tag, cause: E, response: HttpClientResponse): OpenRouterClientError<Tag, E>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/Generated#OpenRouterClientError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/Generated.ts#L60639
-pub fn[T] generated_open_router_client_error(
+pub fn[E] generated_open_router_client_error(
   tag : String,
-  cause : T,
+  cause : E,
   response : @Http.HttpClientResponse,
 ) -> OpenRouterClientError {
   ffi_generated_open_router_client_error(tag, @ffi.js(cause), @ffi.js(response))

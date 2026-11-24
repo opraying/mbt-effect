@@ -237,13 +237,13 @@ pub fn SqliteClient::join(
 /// - **TS Signature**: `onDialect<A, B, C, D, E>(options: { readonly sqlite: () => A; readonly pg: () => B; readonly mysql: () => C; readonly mssql: () => D; readonly clickhouse: () => E; }): A | B | C | D | E`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#SqliteClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L69
-pub fn[A, B, C, T, U] SqliteClient::on_dialect(
+pub fn[A, B, C, T, E] SqliteClient::on_dialect(
   self : SqliteClient,
   sqlite~ : () -> A,
   pg~ : () -> B,
   mysql~ : () -> C,
   mssql~ : () -> T,
-  clickhouse~ : () -> U,
+  clickhouse~ : () -> E,
 ) -> SqliteClientOnDialectOut {
   ffi_svc_sqlite_client_on_dialect(
     self,
@@ -262,13 +262,13 @@ pub fn[A, B, C, T, U] SqliteClient::on_dialect(
 /// - **TS Signature**: `onDialectOrElse<A, B, C, D, E, F>(options?: { readonly orElse: () => A; readonly sqlite?: (() => B) | undefined; readonly pg?: (() => C) | undefined; readonly mysql?: (() => D) | undefined; readonly mssql?: (() => E) | undefined; readonly clickhouse?: (() => F) | undefined; }): A | B | C | D | E | F`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-wasm/SqliteClient#SqliteClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L69
-pub fn[A, B, C, T, U, F] SqliteClient::on_dialect_or_else(
+pub fn[A, B, C, T, E, F] SqliteClient::on_dialect_or_else(
   self : SqliteClient,
   or_else~ : () -> A,
   sqlite? : () -> B,
   pg? : () -> C,
   mysql? : () -> T,
-  mssql? : () -> U,
+  mssql? : () -> E,
   clickhouse? : () -> F,
 ) -> SqliteClientOnDialectOrElseOut {
   ffi_svc_sqlite_client_on_dialect_or_else(
@@ -322,13 +322,13 @@ pub fn SqliteClient::without_transforms(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-wasm/src/SqliteClient.ts#L69
 pub fn[A, E : Error, R] SqliteClient::with_transaction(
   self : SqliteClient,
-  self_ : @Effect.Effect[A, E, R],
+  effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A, Error, R] {
   let _err_e : (E) -> Unit raise = _e => raise _e
   ignore(_err_e)
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_sqlite_client_with_transaction(self, @ffi.js(self_)),
+      ffi_svc_sqlite_client_with_transaction(self, @ffi.js(effect)),
     ),
     _gen_try_decode_union_965f2c2a,
   )

@@ -172,22 +172,6 @@ pub fn[R] try_promise(
 }
 
 ///|
-/// Creates an `Effect` that always succeeds with a given value.
-///
-/// **When to use**
-///
-/// Use when an effect should complete successfully with a specific value without any errors
-/// or external dependencies.
-///
-/// - **Upstream**: `effect/Effect.succeed`
-/// - **TS Signature**: `succeed<A>(value: A): Effect<A, never, never>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#succeed
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L1716
-pub fn[A, E, R] succeed_2(value : A) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_succeed_2(@ffi.js(value)))
-}
-
-///|
 /// Returns an effect which succeeds with the value wrapped in a `Some`.
 ///
 /// - **Upstream**: `effect/Effect.succeedSome`
@@ -328,11 +312,11 @@ pub fn[E, R] yield_now_with(priority? : Int32) -> Effect[Unit, E, R] {
 /// - **TS Signature**: `transposeOption<A, E, R>(self: Option<Effect<A, E, R>>): Effect<Option<A>, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#transposeOption
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L2860
-pub fn[A, E, R] transpose_option(self_ : Effect[A, E, R]?) -> Effect[A?, E, R] {
+pub fn[A, E, R] transpose_option(effect : Effect[A, E, R]?) -> Effect[A?, E, R] {
   unsafe_from_js(
     @ffi.ffi_map(
       ffi_transpose_option(
-        match self_ {
+        match effect {
           Some(_ov0) => @ffi.ffi_option_some(@ffi.js(_ov0))
           None => @ffi.ffi_option_none()
         },
@@ -540,10 +524,10 @@ pub fn[A, B, E, R] Effect::tap_cause_if(
 /// - **TS Signature**: `tapCauseFilter<A, E, R, B, E2, R2, EB, X extends Cause<any>>(self: Effect<A, E, R>, filter: Filter<Cause<E>, EB, X>, f: (a: EB, cause: Cause<E>) => Effect<B, E2, R2>): Effect<A, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#tapCauseFilter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L7572
-pub fn[A, T, B, E, R] Effect::tap_cause_filter(
+pub fn[A, E2, B, E, R] Effect::tap_cause_filter(
   self : Effect[A, E, R],
   filter : Filter,
-  f : (T, CauseRaw) -> Effect[B, E, R],
+  f : (E2, CauseRaw) -> Effect[B, E, R],
 ) -> Effect[A, E, R] {
   unsafe_from_js(
     ffi_effect_tap_cause_filter(@ffi.js(self), filter, fn(_fx0, _fx1) {
@@ -681,15 +665,15 @@ pub fn[T] with_error_reporting(
 /// - **Error Union**: `E | TimeoutError` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#timeout
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L9121
-pub fn[A, E : Error, R, D : ToDuration] timeout_2(
-  self_ : Effect[A, E, R],
+pub fn[A, E : Error, R, D : ToDuration] Effect::timeout_or_fail(
+  self : Effect[A, E, R],
   duration : D,
 ) -> Effect[A, Error, R] {
   let _err_e : (E) -> Unit raise = _e => raise _e
   ignore(_err_e)
   Effect::decode_error_or_upstream_raw(
     unsafe_from_js(
-      ffi_timeout_2(@ffi.js(self_), @ffi.js(duration.to_duration())),
+      ffi_effect_timeout_or_fail(@ffi.js(self), @ffi.js(duration.to_duration())),
     ),
     _gen_try_decode_union_none,
   )
@@ -1093,11 +1077,11 @@ pub fn[A, E, R] Effect::update_context(
 /// - **TS Signature**: `updateService<XA, E, R, I, A>(self: Effect<XA, E, R>, service: Key<I, A>, f: (value: A) => NoInfer<A>): Effect<XA, E, I | R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#updateService
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L13381
-pub fn[XA, A, E, R] Effect::update_service(
-  self : Effect[XA, E, R],
+pub fn[A, T, E, R] Effect::update_service(
+  self : Effect[A, E, R],
   service : Key,
-  f : (A) -> A,
-) -> Effect[XA, E, R] {
+  f : (T) -> T,
+) -> Effect[A, E, R] {
   unsafe_from_js(
     ffi_effect_update_service(@ffi.js(self), service, fn(_fx) {
       @ffi.js(f(_fx.cast()))
@@ -1171,26 +1155,6 @@ pub fn[A, S, E, R] Effect::provide_service_effect(
 }
 
 ///|
-/// Runs an effect with a scope that closes when the effect completes.
-///
-/// **When to use**
-///
-/// Use to acquire scoped resources for the duration of a single workflow.
-///
-/// **Details**
-///
-/// Finalizers for resources acquired inside the workflow run as soon as the
-/// workflow completes, whether by success, failure, or interruption.
-///
-/// - **Upstream**: `effect/Effect.scoped`
-/// - **TS Signature**: `scoped<A, E, R>(self: Effect<A, E, R>): Effect<A, E, Exclude<R, Scope>>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#scoped
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L13983
-pub fn[A, E, R] scoped_2(self_ : Effect[A, E, R]) -> Effect[A, E, R] {
-  unsafe_from_js(ffi_scoped_2(@ffi.js(self_)))
-}
-
-///|
 /// Creates a scoped effect by providing access to the scope.
 ///
 /// **When to use**
@@ -1250,11 +1214,11 @@ pub fn[A, E, R : HasScope] acquire_disposable(
 /// - **TS Signature**: `acquireUseRelease<Resource, E, R, A, E2, R2, E3, R3>(acquire: Effect<Resource, E, R>, use: (a: Resource) => Effect<A, E2, R2>, release: (a: Resource, exit: Exit<A, E2>) => Effect<void, E3, R3>): Effect<A, E | E2 | E3, R | R2 | R3>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#acquireUseRelease
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L14237
-pub fn[T, A, E, R] acquire_use_release(
-  acquire : Effect[T, E, R],
-  use_ : (T) -> Effect[A, E, R],
-  release : (T, ExitRaw) -> Effect[Unit, E, R],
-) -> Effect[A, E, R] {
+pub fn[A, B, E, R] acquire_use_release(
+  acquire : Effect[A, E, R],
+  use_ : (A) -> Effect[B, E, R],
+  release : (A, ExitRaw) -> Effect[Unit, E, R],
+) -> Effect[B, E, R] {
   unsafe_from_js(
     ffi_acquire_use_release(
       @ffi.js(acquire),
@@ -1281,13 +1245,13 @@ pub fn[T, A, E, R] acquire_use_release(
 /// - **TS Signature**: `addFinalizer<R>(finalizer: (exit: Exit<unknown, unknown>) => Effect<void, never, R>): Effect<void, never, R | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#addFinalizer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L14291
-pub fn[E, R : HasScope] add_finalizer_2(
+pub fn[E, R : HasScope] add_finalizer_exit(
   finalizer : (ExitRaw) -> Effect[Unit, NoError, R],
 ) -> Effect[Unit, E, R] {
   let _cap_scope : (R) -> Provided[Scope] = HasScope::scope_cap
   ignore(_cap_scope)
   unsafe_from_js(
-    ffi_add_finalizer_2(fn(_fx) { @ffi.js(finalizer(_fx.cast())) }),
+    ffi_add_finalizer_exit(fn(_fx) { @ffi.js(finalizer(_fx.cast())) }),
   )
 }
 
@@ -1351,10 +1315,10 @@ pub fn[A, E, R] Effect::on_error_if(
 /// - **TS Signature**: `onErrorFilter<A, E, R, EB, X, XE, XR>(self: Effect<A, E, R>, filter: Filter<Cause<E>, EB, X>, f: (failure: EB, cause: Cause<E>) => Effect<void, XE, XR>): Effect<A, E | XE, R | XR>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#onErrorFilter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L14641
-pub fn[A, T, E, R] Effect::on_error_filter(
+pub fn[A, E2, E, R] Effect::on_error_filter(
   self : Effect[A, E, R],
   filter : Filter,
-  f : (T, CauseRaw) -> Effect[Unit, E, R],
+  f : (E2, CauseRaw) -> Effect[Unit, E, R],
 ) -> Effect[A, E, R] {
   unsafe_from_js(
     ffi_effect_on_error_filter(@ffi.js(self), filter, fn(_fx0, _fx1) {
@@ -1612,11 +1576,11 @@ pub fn[A, B, E, R] Effect::repeat_or_else(
 /// - **TS Signature**: `replicate<A, E, R>(self: Effect<A, E, R>, n: number): Effect<A, E, R>[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#replicate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L17050
-pub fn[A, T, U] Effect::replicate(
-  self : Effect[A, T, U],
+pub fn[A, E, R] Effect::replicate(
+  self : Effect[A, E, R],
   n : Int32,
-) -> Array[Effect[A, T, U]] {
-  let _ja0 : FixedArray[Effect[A, T, U]] = ffi_effect_replicate(
+) -> Array[Effect[A, E, R]] {
+  let _ja0 : FixedArray[Effect[A, E, R]] = ffi_effect_replicate(
     @ffi.js(self),
     n,
   ).cast()
@@ -1715,9 +1679,9 @@ pub fn[A, E, R] Effect::schedule(
 /// - **TS Signature**: `scheduleFrom<Input, E, R, Output, Error, Env>(self: Effect<Input, E, R>, initial: Input, schedule: Schedule<Output, Input, Error, Env>): Effect<Output, E | Error, Env | R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#scheduleFrom
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L17447
-pub fn[T, E, R] Effect::schedule_from(
-  self : Effect[T, E, R],
-  initial : T,
+pub fn[A, E, R] Effect::schedule_from(
+  self : Effect[A, E, R],
+  initial : A,
   schedule : EffectSchedule,
 ) -> Effect[EffectScheduleFromResult, E, R] {
   unsafe_from_js(
@@ -2053,10 +2017,10 @@ pub fn[A, E, R] Effect::with_parent_span(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#requestUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L18795
 pub fn[A] request_unsafe(
-  self_ : A,
+  value : A,
   options : EffectOptionsHandle,
 ) -> EffectRequestUnsafeOut {
-  ffi_request_unsafe(@ffi.js(self_), options)
+  ffi_request_unsafe(@ffi.js(value), options)
 }
 
 ///|
@@ -2246,8 +2210,8 @@ pub fn run_callback_with(context : Context) -> EffectRunCallbackWithOut {
 /// - **TS Signature**: `runCallback<A, E>(effect: Effect<A, E, never>, options?: (RunOptions & { readonly onExit: (exit: Exit<A, E>) => void; }) | undefined): (interruptor?: number | undefined) => void`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#runCallback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L19481
-pub fn[A, T] run_callback(
-  effect : Effect[A, T, NoEnv],
+pub fn[A, E] run_callback(
+  effect : Effect[A, E, NoEnv],
   options? : EffectOptionsHandle,
 ) -> EffectRunCallbackOut {
   ffi_run_callback(
@@ -2275,8 +2239,8 @@ pub fn[A, T] run_callback(
 /// - **TS Signature**: `runPromise<A, E>(effect: Effect<A, E, never>, options?: RunOptions | undefined): Promise<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#runPromise
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L19524
-pub fn[A, T] run_promise(
-  effect : Effect[A, T, NoEnv],
+pub fn[A, E] run_promise(
+  effect : Effect[A, E, NoEnv],
   scheduler? : Scheduler,
   uninterruptible? : Bool,
 ) -> EffectRunPromiseOut {
@@ -2329,8 +2293,8 @@ pub fn run_promise_with(context : Context) -> EffectRunPromiseWithOut {
 /// - **TS Signature**: `runPromiseExit<A, E>(effect: Effect<A, E, never>, options?: RunOptions | undefined): Promise<Exit<A, E>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#runPromiseExit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L19601
-pub fn[A, T] run_promise_exit(
-  effect : Effect[A, T, NoEnv],
+pub fn[A, E] run_promise_exit(
+  effect : Effect[A, E, NoEnv],
   scheduler? : Scheduler,
   uninterruptible? : Bool,
 ) -> EffectRunPromiseExitOut {
@@ -2681,9 +2645,9 @@ pub fn[E, R : HasTransaction] transaction() -> Effect[Transaction, E, R] {
 /// - **TS Signature**: `effectify<F extends (...args: any[]) => any, E, E2>(fn: F, onError: (error: EffectifyError<F>, args: EffectifyArgs<F>) => E, onSyncError: (error: unknown, args: EffectifyArgs<F>) => E2): Effectify<F, E | E2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#effectify
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L27756
-pub fn[F, T] effectify(
+pub fn[F, E] effectify(
   fn_ : F,
-  on_error : (EffectifyError, EffectifyArgs) -> T,
+  on_error : (EffectifyError, EffectifyArgs) -> E,
   on_sync_error : EffectOnSyncError,
 ) -> Effectify {
   ffi_effectify(

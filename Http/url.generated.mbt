@@ -74,9 +74,9 @@ pub fn url_from_string(
 /// - **TS Signature**: `mutate(self: URL, f: (url: URL) => void): URL`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Url#mutate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Url.ts#L194
-pub fn url_mutate(self_ : String, f : (String) -> Unit) -> String {
+pub fn url_mutate(str : String, f : (String) -> Unit) -> String {
   @ffi.ffi_url_to_string(
-    ffi_url_mutate(@ffi.ffi_url_from_string(self_), fn(_fx) {
+    ffi_url_mutate(@ffi.ffi_url_from_string(str), fn(_fx) {
       f(@ffi.ffi_url_to_string(_fx))
       @ffi.ffi_undefined()
     }),

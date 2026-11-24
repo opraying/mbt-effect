@@ -704,13 +704,13 @@ pub fn Cookies::to_set_cookie_headers(self : Cookies) -> Array[String] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#mergeIntoArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L1088
 pub fn cookies_merge_into_array(
-  self_ : ArrayView[Cookie],
+  items : ArrayView[Cookie],
   url : String,
   cookies : Cookies,
   now : Double,
 ) -> Array[Cookie] {
   let _ja0 : FixedArray[Cookie] = ffi_cookies_merge_into_array(
-    @ffi.js(FixedArray::from_array(self_)),
+    @ffi.js(FixedArray::from_array(items)),
     url,
     cookies,
     now,
@@ -737,12 +737,12 @@ pub fn cookies_merge_into_array(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Cookies#toRequestCookieHeader
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Cookies.ts#L1202
 pub fn cookies_to_request_cookie_header(
-  self_ : ArrayView[Cookie],
+  items : ArrayView[Cookie],
   url : String,
   now : Double,
 ) -> String? {
   let _jo0 = ffi_cookies_to_request_cookie_header(
-    @ffi.js(FixedArray::from_array(self_)),
+    @ffi.js(FixedArray::from_array(items)),
     url,
     now,
   )

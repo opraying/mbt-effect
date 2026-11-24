@@ -162,7 +162,7 @@ pub fn[E, RIn] open_ai_embedding_model_layer(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai-compat/OpenAiEmbeddingModel#withConfigOverride
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai-compat/src/OpenAiEmbeddingModel.ts#L191
 pub fn[A, E, R] open_ai_embedding_model_with_config_override(
-  self_ : @Effect.Effect[A, E, R],
+  effect : @Effect.Effect[A, E, R],
   model? : String,
   encoding_format? : String,
   dimensions? : Int32,
@@ -170,7 +170,7 @@ pub fn[A, E, R] open_ai_embedding_model_with_config_override(
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     ffi_open_ai_embedding_model_with_config_override(
-      @ffi.js(self_),
+      @ffi.js(effect),
       ffi_opts_open_ai_embedding_model_overrides(
         match model {
           Some(_ov) => @ffi.js(_ov)

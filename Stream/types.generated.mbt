@@ -321,11 +321,6 @@ pub type StreamFilterMapEffectElem
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type StreamFilterMapElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
 pub type StreamFinalizer
 
 ///|

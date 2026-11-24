@@ -10,9 +10,9 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpServerRequest#toIncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpServerRequest.ts#L25
 pub fn http_server_request_to_incoming_message(
-  self_ : @Http.HttpServerRequest,
+  http_server_request : @Http.HttpServerRequest,
 ) -> NodeHttpServerRequestToIncomingMessageOut {
-  ffi_http_server_request_to_incoming_message(@ffi.js(self_))
+  ffi_http_server_request_to_incoming_message(@ffi.js(http_server_request))
 }
 
 ///|
@@ -26,7 +26,7 @@ pub fn http_server_request_to_incoming_message(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpServerRequest#toServerResponse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpServerRequest.ts#L38
 pub fn http_server_request_to_server_response(
-  self_ : @Http.HttpServerRequest,
+  http_server_request : @Http.HttpServerRequest,
 ) -> Http2ServerResponse {
-  ffi_http_server_request_to_server_response(@ffi.js(self_))
+  ffi_http_server_request_to_server_response(@ffi.js(http_server_request))
 }

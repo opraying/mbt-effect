@@ -19,7 +19,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpEffect#toHandled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpEffect.ts#L53
 pub fn[E, R] effect_to_handled(
-  self_ : @Effect.Effect[HttpServerResponse, E, R],
+  effect : @Effect.Effect[HttpServerResponse, E, R],
   handle_response : (HttpServerRequest, HttpServerResponse) -> @Effect.Effect[
     @Schema.Unknown,
     @Schema.Unknown,
@@ -29,7 +29,7 @@ pub fn[E, R] effect_to_handled(
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_effect_to_handled(
-      @ffi.js(self_),
+      @ffi.js(effect),
       fn(_fx0, _fx1) { @ffi.js(handle_response(_fx0.cast(), _fx1.cast())) },
       match middleware {
         Some(_pv) => @ffi.js(_pv)
@@ -121,11 +121,11 @@ pub fn effect_append_pre_response_handler_unsafe(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpEffect#withPreResponseHandler
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpEffect.ts#L356
 pub fn[A, E, R] effect_with_pre_response_handler(
-  self_ : @Effect.Effect[A, E, R],
+  effect : @Effect.Effect[A, E, R],
   handler : PreResponseHandler,
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_effect_with_pre_response_handler(@ffi.js(self_), handler),
+    ffi_effect_with_pre_response_handler(@ffi.js(effect), handler),
   )
 }
 
@@ -166,8 +166,8 @@ pub fn effect_to_web_handler_with(
 /// - **TS Signature**: `toWebHandlerLayerWith<E, Provided, LE, R, ReqR>(layer: Layer<Provided, LE, never>, options?: { readonly toHandler: (context: Context<Provided>) => Effect<Effect<HttpServerResponse, E, R>, LE, never>; readonly middleware?: HttpMiddleware | undefined; readonly memoMap?: MemoMap | undefined; }): { readonly dispose: () => Promise<void>; readonly handler: [ReqR] extends [never] ? (request: Request, context?: Context<never> | undefined) => Promise<Response> : (request: Request, context: Context<ReqR>) => Promise<Response>; }`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpEffect#toWebHandlerLayerWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpEffect.ts#L487
-pub fn[U] effect_to_web_handler_layer_with(
-  layer : @Effect.Layer[Provided, U, @Effect.NoEnv],
+pub fn[E] effect_to_web_handler_layer_with(
+  layer : @Effect.Layer[Provided, E, @Effect.NoEnv],
   options? : HttpEffectOptionsHandle,
 ) -> HttpEffectToWebHandlerLayerWithOut {
   ffi_effect_to_web_handler_layer_with(
@@ -196,13 +196,13 @@ pub fn[U] effect_to_web_handler_layer_with(
 /// - **TS Signature**: `toWebHandlerLayer<E, R, Provided, LE, ReqR>(self: Effect<HttpServerResponse, E, R>, layer: Layer<Provided, LE, never>, options?: { readonly middleware?: HttpMiddleware | undefined; readonly memoMap?: MemoMap | undefined; } | undefined): { readonly dispose: () => Promise<void>; readonly handler: [ReqR] extends [never] ? (request: Request, context?: Context<never> | undefined) => Promise<Response> : (request: Request, context: Context<ReqR>) => Promise<Response>; }`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpEffect#toWebHandlerLayer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpEffect.ts#L565
-pub fn[T, U, W] effect_to_web_handler_layer(
-  self_ : @Effect.Effect[HttpServerResponse, T, U],
-  layer : @Effect.Layer[Provided, W, @Effect.NoEnv],
+pub fn[E, R, E2] effect_to_web_handler_layer(
+  effect : @Effect.Effect[HttpServerResponse, E, R],
+  layer : @Effect.Layer[Provided, E2, @Effect.NoEnv],
   memo_map? : @Effect.MemoMap,
 ) -> HttpEffectToWebHandlerLayerOut {
   ffi_effect_to_web_handler_layer(
-    @ffi.js(self_),
+    @ffi.js(effect),
     @ffi.js(layer),
     ffi_opts_http_effect_options(
       match memo_map {

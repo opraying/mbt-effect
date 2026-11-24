@@ -62,12 +62,12 @@ pub fn stream_from_duplex(options? : NodeStreamOptionsHandle) -> Channel {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeStream#pipeThroughDuplex
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeStream.ts
 pub fn[A, E, R] stream_pipe_through_duplex(
-  self_ : @Stream.Stream[A, E, R],
+  stream : @Stream.Stream[A, E, R],
   options? : NodeStreamOptionsHandle,
 ) -> @Stream.Stream[@Schema.Unknown, E, R] {
   @Stream.unsafe_from_js(
     ffi_stream_pipe_through_duplex(
-      @ffi.js(self_),
+      @ffi.js(stream),
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -85,14 +85,14 @@ pub fn[A, E, R] stream_pipe_through_duplex(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeStream#pipeThroughSimple
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeStream.ts
 pub fn[E : Error, R] stream_pipe_through_simple(
-  self_ : @Stream.Stream[String, E, R],
+  stream : @Stream.Stream[String, E, R],
   duplex : () -> Duplex,
 ) -> @Stream.Stream[Bytes, Error, R] {
   let _err_e : (E) -> Unit raise = _e => raise _e
   ignore(_err_e)
   @Stream.unsafe_from_js(
     @ffi.ffi_stream_map_error(
-      ffi_stream_pipe_through_simple(@ffi.js(self_), fn() { @ffi.js(duplex()) }),
+      ffi_stream_pipe_through_simple(@ffi.js(stream), fn() { @ffi.js(duplex()) }),
       _gen_try_decode_union_none_js,
     ),
   )
@@ -118,8 +118,8 @@ pub fn[E, R] stream_to_readable(
 /// - **TS Signature**: `toReadableNever<E>(stream: Stream<string | Uint8Array<ArrayBufferLike>, E, never>): Readable`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeStream#toReadableNever
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeStream.ts
-pub fn[T] stream_to_readable_never(
-  stream : @Stream.Stream[String, T, @Effect.NoEnv],
+pub fn[E] stream_to_readable_never(
+  stream : @Stream.Stream[String, E, @Effect.NoEnv],
 ) -> Readable {
   ffi_stream_to_readable_never(@ffi.js(stream))
 }

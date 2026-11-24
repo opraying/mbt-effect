@@ -141,12 +141,12 @@ pub fn DateTime::order(self : DateTime, that : DateTime) -> Ordering {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#clamp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L619
 pub fn[A, T, U] date_time_clamp(
-  self_ : A,
+  value : A,
   minimum~ : T,
   maximum~ : U,
 ) -> DateTimeClampOut {
   ffi_date_time_clamp(
-    @ffi.js(self_),
+    @ffi.js(value),
     ffi_opts_date_time_options(@ffi.js(minimum), @ffi.js(maximum)),
   )
 }
@@ -521,8 +521,8 @@ pub fn DateTime::distance(
 /// - **TS Signature**: `min<Self extends DateTime, That extends DateTime>(self: Self, that: That): Self | That`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#min
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L1611
-pub fn[T, U] date_time_min(self_ : T, that : U) -> DateTimeMinOut {
-  ffi_date_time_min(@ffi.js(self_), @ffi.js(that))
+pub fn[T, U] date_time_min(value : T, that : U) -> DateTimeMinOut {
+  ffi_date_time_min(@ffi.js(value), @ffi.js(that))
 }
 
 ///|
@@ -532,8 +532,8 @@ pub fn[T, U] date_time_min(self_ : T, that : U) -> DateTimeMinOut {
 /// - **TS Signature**: `max<Self extends DateTime, That extends DateTime>(self: Self, that: That): Self | That`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#max
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L1670
-pub fn[T, U] date_time_max(self_ : T, that : U) -> DateTimeMaxOut {
-  ffi_date_time_max(@ffi.js(self_), @ffi.js(that))
+pub fn[T, U] date_time_max(value : T, that : U) -> DateTimeMaxOut {
+  ffi_date_time_max(@ffi.js(value), @ffi.js(that))
 }
 
 ///|
@@ -837,8 +837,8 @@ pub fn DateTime::get_part(self : DateTime, part : String) -> Double {
 /// - **TS Signature**: `setParts<A extends DateTime>(self: A, parts: Partial<PartsWithWeekday>): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#setParts
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2530
-pub fn[A] date_time_set_parts(self_ : A, parts : DateTimePartsRaw) -> A {
-  ffi_date_time_set_parts(@ffi.js(self_), parts).cast()
+pub fn[A] date_time_set_parts(value : A, parts : DateTimePartsRaw) -> A {
+  ffi_date_time_set_parts(@ffi.js(value), parts).cast()
 }
 
 ///|
@@ -852,8 +852,8 @@ pub fn[A] date_time_set_parts(self_ : A, parts : DateTimePartsRaw) -> A {
 /// - **TS Signature**: `setPartsUtc<A extends DateTime>(self: A, parts: Partial<PartsWithWeekday>): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#setPartsUtc
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2612
-pub fn[A] date_time_set_parts_utc(self_ : A, parts : DateTimePartsRaw) -> A {
-  ffi_date_time_set_parts_utc(@ffi.js(self_), parts).cast()
+pub fn[A] date_time_set_parts_utc(value : A, parts : DateTimePartsRaw) -> A {
+  ffi_date_time_set_parts_utc(@ffi.js(value), parts).cast()
 }
 
 ///|
@@ -932,10 +932,12 @@ pub fn[E, R] DateTime::set_zone_current(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#withCurrentZone
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2745
 pub fn[A, E, R] date_time_with_current_zone(
-  self_ : @Effect.Effect[A, E, R],
+  effect : @Effect.Effect[A, E, R],
   value : TimeZone,
 ) -> @Effect.Effect[A, E, R] {
-  @Effect.unsafe_from_js(ffi_date_time_with_current_zone(@ffi.js(self_), value))
+  @Effect.unsafe_from_js(
+    ffi_date_time_with_current_zone(@ffi.js(effect), value),
+  )
 }
 
 ///|
@@ -1013,12 +1015,12 @@ pub fn[A, E : Error, R] date_time_with_current_zone_named(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#mutate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3019
 pub fn[A] date_time_mutate(
-  self_ : A,
+  value : A,
   f : (Utc) -> Unit,
   disambiguation? : Disambiguation,
 ) -> A {
   ffi_date_time_mutate(
-    @ffi.js(self_),
+    @ffi.js(value),
     fn(_fx) {
       f(@ffi.ffi_utc_from_date(_fx).cast())
       @ffi.ffi_undefined()
@@ -1044,8 +1046,8 @@ pub fn[A] date_time_mutate(
 /// - **TS Signature**: `mutateUtc<A extends DateTime>(self: A, f: (date: Date) => void): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#mutateUtc
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3135
-pub fn[A] date_time_mutate_utc(self_ : A, f : (Utc) -> Unit) -> A {
-  ffi_date_time_mutate_utc(@ffi.js(self_), fn(_fx) {
+pub fn[A] date_time_mutate_utc(value : A, f : (Utc) -> Unit) -> A {
+  ffi_date_time_mutate_utc(@ffi.js(value), fn(_fx) {
     f(@ffi.ffi_utc_from_date(_fx).cast())
     @ffi.ffi_undefined()
   }).cast()
@@ -1059,8 +1061,8 @@ pub fn[A] date_time_mutate_utc(self_ : A, f : (Utc) -> Unit) -> A {
 /// - **TS Signature**: `mapEpochMillis<A extends DateTime>(self: A, f: (millis: number) => number): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#mapEpochMillis
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3216
-pub fn[A] date_time_map_epoch_millis(self_ : A, f : (Double) -> Double) -> A {
-  ffi_date_time_map_epoch_millis(@ffi.js(self_), fn(_fx) {
+pub fn[A] date_time_map_epoch_millis(value : A, f : (Double) -> Double) -> A {
+  ffi_date_time_map_epoch_millis(@ffi.js(value), fn(_fx) {
     @ffi.js(f(_fx.cast()))
   }).cast()
 }
@@ -1144,10 +1146,10 @@ pub fn[A, B] DateTime::match_(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#addDuration
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3568
 pub fn[A, D : @Effect.ToDuration] date_time_add_duration(
-  self_ : A,
+  value : A,
   duration : D,
 ) -> A {
-  ffi_date_time_add_duration(@ffi.js(self_), @ffi.js(duration.to_duration())).cast()
+  ffi_date_time_add_duration(@ffi.js(value), @ffi.js(duration.to_duration())).cast()
 }
 
 ///|
@@ -1158,11 +1160,11 @@ pub fn[A, D : @Effect.ToDuration] date_time_add_duration(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#subtractDuration
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3673
 pub fn[A, D : @Effect.ToDuration] date_time_subtract_duration(
-  self_ : A,
+  value : A,
   duration : D,
 ) -> A {
   ffi_date_time_subtract_duration(
-    @ffi.js(self_),
+    @ffi.js(value),
     @ffi.js(duration.to_duration()),
   ).cast()
 }
@@ -1174,8 +1176,8 @@ pub fn[A, D : @Effect.ToDuration] date_time_subtract_duration(
 /// - **TS Signature**: `subtract<A extends DateTime>(self: A, parts: Partial<PartsForMath>): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#subtract
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3806
-pub fn[A] date_time_subtract(self_ : A, parts : DateTimePartsRaw) -> A {
-  ffi_date_time_subtract(@ffi.js(self_), parts).cast()
+pub fn[A] date_time_subtract(value : A, parts : DateTimePartsRaw) -> A {
+  ffi_date_time_subtract(@ffi.js(value), parts).cast()
 }
 
 ///|
@@ -1191,12 +1193,12 @@ pub fn[A] date_time_subtract(self_ : A, parts : DateTimePartsRaw) -> A {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#startOf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3870
 pub fn[A] date_time_start_of(
-  self_ : A,
+  value : A,
   part : UnitSingular,
   week_starts_on? : Int32,
 ) -> A {
   ffi_date_time_start_of(
-    @ffi.js(self_),
+    @ffi.js(value),
     @ffi.js(part.to_string()),
     ffi_opts_date_time_options_6(
       match week_starts_on {
@@ -1220,12 +1222,12 @@ pub fn[A] date_time_start_of(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#endOf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3951
 pub fn[A] date_time_end_of(
-  self_ : A,
+  value : A,
   part : UnitSingular,
   week_starts_on? : Int32,
 ) -> A {
   ffi_date_time_end_of(
-    @ffi.js(self_),
+    @ffi.js(value),
     @ffi.js(part.to_string()),
     ffi_opts_date_time_options_6(
       match week_starts_on {
@@ -1249,12 +1251,12 @@ pub fn[A] date_time_end_of(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#nearest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L4032
 pub fn[A] date_time_nearest(
-  self_ : A,
+  value : A,
   part : UnitSingular,
   week_starts_on? : Int32,
 ) -> A {
   ffi_date_time_nearest(
-    @ffi.js(self_),
+    @ffi.js(value),
     @ffi.js(part.to_string()),
     ffi_opts_date_time_options_6(
       match week_starts_on {

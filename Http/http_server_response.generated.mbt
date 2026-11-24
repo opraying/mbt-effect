@@ -217,8 +217,8 @@ pub fn[V, R] server_response_json(
 /// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#schemaJson
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L361
-pub fn[A, V] server_response_schema_json(
-  schema : @Schema.Schema[A, V],
+pub fn[A, B] server_response_schema_json(
+  schema : @Schema.Schema[A, B],
   errors? : String,
   on_excess_property? : String,
   disable_checks? : Bool,
@@ -434,8 +434,8 @@ pub fn server_response_form_data(
 /// - **TS Signature**: `stream<E>(body: Stream<Uint8Array<ArrayBufferLike>, E, never>, options?: Options | undefined): HttpServerResponse`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#stream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L497
-pub fn[T] server_response_stream(
-  body : @Stream.Stream[Bytes, T, @Effect.NoEnv],
+pub fn[E] server_response_stream(
+  body : @Stream.Stream[Bytes, E, @Effect.NoEnv],
   status? : Int32,
   status_text? : String,
   headers? : Headers,

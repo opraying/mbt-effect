@@ -279,7 +279,7 @@ pub fn[A, E, R] Deferred::interrupt_with(
 /// - **TS Signature**: `isDoneUnsafe<A, E>(self: Deferred<A, E>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Deferred#isDoneUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L1423
-pub fn[A, T] Deferred::is_done_unsafe(self : Deferred[A, T]) -> Bool {
+pub fn[A, E] Deferred::is_done_unsafe(self : Deferred[A, E]) -> Bool {
   ffi_deferred_is_done_unsafe(@ffi.js(self))
 }
 
@@ -360,9 +360,9 @@ pub fn[A, E, R] Deferred::sync(
 /// - **TS Signature**: `doneUnsafe<A, E>(self: Deferred<A, E>, effect: Effect<A, E, never>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Deferred#doneUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L1697
-pub fn[A, T] Deferred::done_unsafe(
-  self : Deferred[A, T],
-  effect : @Effect.Effect[A, T, @Effect.NoEnv],
+pub fn[A, E] Deferred::done_unsafe(
+  self : Deferred[A, E],
+  effect : @Effect.Effect[A, E, @Effect.NoEnv],
 ) -> Bool {
   ffi_deferred_done_unsafe(@ffi.js(self), @ffi.js(effect))
 }
@@ -386,8 +386,8 @@ pub fn[A, T] Deferred::done_unsafe(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Deferred#into
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L1750
 pub fn[A, E, R] deferred_into(
-  self_ : @Effect.Effect[A, E, R],
+  effect : @Effect.Effect[A, E, R],
   deferred : Deferred[A, E],
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_deferred_into(@ffi.js(self_), @ffi.js(deferred)))
+  @Effect.unsafe_from_js(ffi_deferred_into(@ffi.js(effect), @ffi.js(deferred)))
 }

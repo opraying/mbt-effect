@@ -73,8 +73,8 @@ pub fn[A] is_schedule(u : A) -> Bool {
 /// - **TS Signature**: `toStepWithMetadata<Output, Input, Error, Env>(schedule: Schedule<Output, Input, Error, Env>): Effect<(input: Input) => Pull<Metadata<Output, Input>, Error, Output, Env>, never, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#toStepWithMetadata
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L392
-pub fn[T, U, W, E, R] to_step_with_metadata(
-  schedule : Schedule[T, U, W, R],
+pub fn[Out, In, E2, E, R] to_step_with_metadata(
+  schedule : Schedule[Out, In, E2, R],
 ) -> @Effect.Effect[ScheduleToStepWithMetadataResult, E, R] {
   @Effect.unsafe_from_js(ffi_to_step_with_metadata(@ffi.js(schedule)))
 }
@@ -86,8 +86,8 @@ pub fn[T, U, W, E, R] to_step_with_metadata(
 /// - **TS Signature**: `toStepWithSleep<Output, Input, Error, Env>(schedule: Schedule<Output, Input, Error, Env>): Effect<(input: Input) => Pull<Output, Error, Output, Env>, never, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#toStepWithSleep
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L445
-pub fn[T, U, W, E, R] to_step_with_sleep(
-  schedule : Schedule[T, U, W, R],
+pub fn[Out, In, E2, E, R] to_step_with_sleep(
+  schedule : Schedule[Out, In, E2, R],
 ) -> @Effect.Effect[ScheduleToStepWithSleepResult, E, R] {
   @Effect.unsafe_from_js(ffi_to_step_with_sleep(@ffi.js(schedule)))
 }

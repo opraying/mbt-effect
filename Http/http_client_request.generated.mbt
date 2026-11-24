@@ -460,9 +460,9 @@ pub fn HttpClientRequest::body_form_data_record(
 /// - **TS Signature**: `bodyStream(self: HttpClientRequest, body: Stream<Uint8Array<ArrayBufferLike>, unknown, never>, options?: { readonly contentType?: string | undefined; readonly contentLength?: number | undefined; } | undefined): HttpClientRequest`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#bodyStream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1561
-pub fn[V] HttpClientRequest::body_stream(
+pub fn[E] HttpClientRequest::body_stream(
   self : HttpClientRequest,
-  body : @Stream.Stream[Bytes, V, @Effect.NoEnv],
+  body : @Stream.Stream[Bytes, E, @Effect.NoEnv],
   content_type? : String,
   content_length? : Double,
 ) -> HttpClientRequest {

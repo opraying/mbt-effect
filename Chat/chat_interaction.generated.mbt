@@ -11,7 +11,7 @@
 /// - **TS Signature**: `errors<E extends { readonly [field: string]: string; }>(errors: E): FieldErrors<keyof E & string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatInteraction#errors
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L503
-pub fn[T] interaction_errors(errors : T) -> FieldErrors {
+pub fn[E] interaction_errors(errors : E) -> FieldErrors {
   ffi_interaction_errors(@ffi.js(errors))
 }
 

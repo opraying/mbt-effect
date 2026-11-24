@@ -18,8 +18,8 @@
 /// - **TS Signature**: `middleware<E extends McpErrorBase, R, EX, RX, Global extends boolean>(middleware: Effect<Fn<never, E, R>, EX, RX>, options?: { readonly global?: Global | undefined; } | undefined): Made<Global, { provides: never; error: E; requires: Exclude<R, McpRequestContext>; layerError: EX; layerRequires: Exclude<RX, Scope>; }>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#middleware
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L501
-pub fn[W, A] server_middleware(
-  middleware : @Effect.Effect[Fn, W, A],
+pub fn[E, R] server_middleware(
+  middleware : @Effect.Effect[Fn, E, R],
   global? : Bool,
 ) -> Made {
   ffi_server_middleware(
@@ -51,8 +51,8 @@ pub fn[W, A] server_middleware(
 /// - **TS Signature**: `visibility<E extends McpErrorBase, R, EX, RX, Global extends boolean>(check: Effect<Check<E, R>, EX, RX>, options?: { readonly global?: Global | undefined; } | undefined): Made<Global, { provides: never; error: E; requires: Exclude<R, McpRequestContext>; layerError: EX; layerRequires: Exclude<RX, Scope>; }>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#visibility
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L614
-pub fn[W, A] server_visibility(
-  check : @Effect.Effect[Check, W, A],
+pub fn[E, R] server_visibility(
+  check : @Effect.Effect[Check, E, R],
   global? : Bool,
 ) -> Made {
   ffi_server_visibility(

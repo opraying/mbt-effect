@@ -29,8 +29,8 @@ pub fn[A] variant_schema_is_field(u : A) -> Bool {
 /// - **TS Signature**: `fields<A extends Struct<any>>(self: A): A["~effect/schema/VariantSchema"]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/VariantSchema#fields
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/VariantSchema.ts#L288
-pub fn[A] variant_schema_fields(self_ : A) -> VariantSchemaFieldsOut {
-  ffi_variant_schema_fields(@ffi.js(self_))
+pub fn[A] variant_schema_fields(value : A) -> VariantSchemaFieldsOut {
+  ffi_variant_schema_fields(@ffi.js(value))
 }
 
 ///|

@@ -51,8 +51,8 @@ pub fn address_width(address : IpAddress) -> Int32 {
 /// - **TS Signature**: `familyOf(self: InetAddress | IpAddress): IpFamily`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#familyOf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L601
-pub fn address_family_of(self_ : NetAddressSelf) -> IpFamily {
-  IpFamily::from_string(ffi_address_family_of(self_).cast()).unwrap_or(
+pub fn address_family_of(net_address : NetAddressSelf) -> IpFamily {
+  IpFamily::from_string(ffi_address_family_of(net_address).cast()).unwrap_or(
     IpFamily::IPv4,
   )
 }
@@ -65,8 +65,8 @@ pub fn address_family_of(self_ : NetAddressSelf) -> IpFamily {
 /// - **TS Signature**: `isFamily<A extends InetAddress | IpAddress>(self: A, family: "IPv4"): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isFamily
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L612
-pub fn[A] address_is_family(self_ : A, family : String) -> Bool {
-  ffi_address_is_family(@ffi.js(self_), family)
+pub fn[A] address_is_family(value : A, family : String) -> Bool {
+  ffi_address_is_family(@ffi.js(value), family)
 }
 
 ///|
@@ -620,8 +620,8 @@ pub fn MacAddress::format_mac_address(self : MacAddress) -> String {
 /// - **TS Signature**: `isMacBroadcast<A extends MacAddress>(self: A): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isMacBroadcast
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1332
-pub fn[A] address_is_mac_broadcast(self_ : A) -> Bool {
-  ffi_address_is_mac_broadcast(@ffi.js(self_))
+pub fn[A] address_is_mac_broadcast(value : A) -> Bool {
+  ffi_address_is_mac_broadcast(@ffi.js(value))
 }
 
 ///|
@@ -631,8 +631,8 @@ pub fn[A] address_is_mac_broadcast(self_ : A) -> Bool {
 /// - **TS Signature**: `isMacMulticast<A extends MacAddress>(self: A): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isMacMulticast
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1342
-pub fn[A] address_is_mac_multicast(self_ : A) -> Bool {
-  ffi_address_is_mac_multicast(@ffi.js(self_))
+pub fn[A] address_is_mac_multicast(value : A) -> Bool {
+  ffi_address_is_mac_multicast(@ffi.js(value))
 }
 
 ///|
@@ -642,8 +642,8 @@ pub fn[A] address_is_mac_multicast(self_ : A) -> Bool {
 /// - **TS Signature**: `isMacUnicast<A extends MacAddress>(self: A): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isMacUnicast
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1352
-pub fn[A] address_is_mac_unicast(self_ : A) -> Bool {
-  ffi_address_is_mac_unicast(@ffi.js(self_))
+pub fn[A] address_is_mac_unicast(value : A) -> Bool {
+  ffi_address_is_mac_unicast(@ffi.js(value))
 }
 
 ///|
@@ -653,8 +653,8 @@ pub fn[A] address_is_mac_unicast(self_ : A) -> Bool {
 /// - **TS Signature**: `isMacLocallyAdministered<A extends MacAddress>(self: A): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isMacLocallyAdministered
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1362
-pub fn[A] address_is_mac_locally_administered(self_ : A) -> Bool {
-  ffi_address_is_mac_locally_administered(@ffi.js(self_))
+pub fn[A] address_is_mac_locally_administered(value : A) -> Bool {
+  ffi_address_is_mac_locally_administered(@ffi.js(value))
 }
 
 ///|
@@ -664,8 +664,8 @@ pub fn[A] address_is_mac_locally_administered(self_ : A) -> Bool {
 /// - **TS Signature**: `isMacUniversallyAdministered<A extends MacAddress>(self: A): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isMacUniversallyAdministered
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1373
-pub fn[A] address_is_mac_universally_administered(self_ : A) -> Bool {
-  ffi_address_is_mac_universally_administered(@ffi.js(self_))
+pub fn[A] address_is_mac_universally_administered(value : A) -> Bool {
+  ffi_address_is_mac_universally_administered(@ffi.js(value))
 }
 
 ///|
@@ -700,8 +700,8 @@ pub fn IpAddress::format_ip(self : IpAddress) -> String {
 /// - **TS Signature**: `isUnspecified<A extends IpAddress>(self: A): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isUnspecified
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1457
-pub fn[A] address_is_unspecified(self_ : A) -> Bool {
-  ffi_address_is_unspecified(@ffi.js(self_))
+pub fn[A] address_is_unspecified(value : A) -> Bool {
+  ffi_address_is_unspecified(@ffi.js(value))
 }
 
 ///|
@@ -711,8 +711,8 @@ pub fn[A] address_is_unspecified(self_ : A) -> Bool {
 /// - **TS Signature**: `isLoopback<A extends IpAddress>(self: A): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isLoopback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1470
-pub fn[A] address_is_loopback(self_ : A) -> Bool {
-  ffi_address_is_loopback(@ffi.js(self_))
+pub fn[A] address_is_loopback(value : A) -> Bool {
+  ffi_address_is_loopback(@ffi.js(value))
 }
 
 ///|
@@ -729,8 +729,8 @@ pub fn[A] address_is_loopback(self_ : A) -> Bool {
 /// - **TS Signature**: `isMulticast<A extends MacAddress | IpAddress>(self: A): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isMulticast
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1505
-pub fn[A] address_is_multicast(self_ : A) -> Bool {
-  ffi_address_is_multicast(@ffi.js(self_))
+pub fn[A] address_is_multicast(value : A) -> Bool {
+  ffi_address_is_multicast(@ffi.js(value))
 }
 
 ///|
@@ -747,8 +747,8 @@ pub fn[A] address_is_multicast(self_ : A) -> Bool {
 /// - **TS Signature**: `isBroadcast<A extends Ipv4Address | MacAddress>(self: A): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isBroadcast
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1525
-pub fn[A] address_is_broadcast(self_ : A) -> Bool {
-  ffi_address_is_broadcast(@ffi.js(self_))
+pub fn[A] address_is_broadcast(value : A) -> Bool {
+  ffi_address_is_broadcast(@ffi.js(value))
 }
 
 ///|
@@ -765,8 +765,8 @@ pub fn[A] address_is_broadcast(self_ : A) -> Bool {
 /// - **TS Signature**: `isUnicast<A extends MacAddress | IpAddress>(self: A): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isUnicast
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1542
-pub fn[A] address_is_unicast(self_ : A) -> Bool {
-  ffi_address_is_unicast(@ffi.js(self_))
+pub fn[A] address_is_unicast(value : A) -> Bool {
+  ffi_address_is_unicast(@ffi.js(value))
 }
 
 ///|
@@ -776,8 +776,8 @@ pub fn[A] address_is_unicast(self_ : A) -> Bool {
 /// - **TS Signature**: `isLinkLocal<A extends IpAddress>(self: A): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isLinkLocal
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1554
-pub fn[A] address_is_link_local(self_ : A) -> Bool {
-  ffi_address_is_link_local(@ffi.js(self_))
+pub fn[A] address_is_link_local(value : A) -> Bool {
+  ffi_address_is_link_local(@ffi.js(value))
 }
 
 ///|
@@ -787,8 +787,8 @@ pub fn[A] address_is_link_local(self_ : A) -> Bool {
 /// - **TS Signature**: `isPrivate<A extends Ipv4Address>(self: A): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isPrivate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1566
-pub fn[A] address_is_private(self_ : A) -> Bool {
-  ffi_address_is_private(@ffi.js(self_))
+pub fn[A] address_is_private(value : A) -> Bool {
+  ffi_address_is_private(@ffi.js(value))
 }
 
 ///|
@@ -798,8 +798,8 @@ pub fn[A] address_is_private(self_ : A) -> Bool {
 /// - **TS Signature**: `isUniqueLocal<A extends Ipv6Address>(self: A): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#isUniqueLocal
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1578
-pub fn[A] address_is_unique_local(self_ : A) -> Bool {
-  ffi_address_is_unique_local(@ffi.js(self_))
+pub fn[A] address_is_unique_local(value : A) -> Bool {
+  ffi_address_is_unique_local(@ffi.js(value))
 }
 
 ///|
@@ -1323,11 +1323,11 @@ pub fn IpAddress::format_url_host(self : IpAddress) -> String {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L2211
 #warnings("-result_error_return")
 pub fn address_to_url(
-  self_ : NetAddressSelf,
+  net_address : NetAddressSelf,
   scheme? : String,
 ) -> Result[String, NetAddressError] {
   let _jr0 = ffi_address_to_url(
-    self_,
+    net_address,
     match scheme {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1365,11 +1365,11 @@ pub fn address_to_url(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L2240
 #warnings("-result_error_return")
 pub fn address_format_url(
-  self_ : NetAddressSelf,
+  net_address : NetAddressSelf,
   scheme? : String,
 ) -> Result[String, NetAddressError] {
   let _jr0 = ffi_address_format_url(
-    self_,
+    net_address,
     match scheme {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -1396,11 +1396,11 @@ pub fn address_format_url(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#formatUrlUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L2258
 pub fn address_format_url_unsafe(
-  self_ : NetAddressSelf,
+  net_address : NetAddressSelf,
   scheme? : String,
 ) -> String {
   ffi_address_format_url_unsafe(
-    self_,
+    net_address,
     match scheme {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()

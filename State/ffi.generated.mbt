@@ -591,7 +591,7 @@ extern "js" fn ffi_dequeue_is_full_unsafe(self_ : Dequeue) -> Bool = "isFullUnsa
 
 ///|
 #module("effect/Queue")
-extern "js" fn ffi_queue_into(effect : @ffi.Js, self_ : Enqueue) -> @ffi.Js = "into"
+extern "js" fn ffi_queue_into(effect : @ffi.Js, enqueue : Enqueue) -> @ffi.Js = "into"
 
 ///|
 #module("effect/Queue")
@@ -733,13 +733,6 @@ extern "js" fn ffi_semaphore_resize(
   self_ : Semaphore,
   permits : Int32,
 ) -> @ffi.Js = "resize"
-
-///|
-#module("effect/Semaphore")
-extern "js" fn ffi_semaphore_with_permit(
-  self_ : Semaphore,
-  effect : @ffi.Js,
-) -> @ffi.Js = "withPermit"
 
 ///|
 #module("effect/Semaphore")

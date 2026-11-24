@@ -8,11 +8,6 @@ pub type Constraint
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
-pub type EffectIterator
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
 pub type FromClientEncoded
 
 ///|

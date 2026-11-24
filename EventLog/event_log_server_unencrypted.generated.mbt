@@ -410,9 +410,9 @@ pub fn[E, RIn] server_unencrypted_layer_server() -> @Effect.Layer[
 /// - **TS Signature**: `layer<Groups extends Any, E, R>(_schema: EventLogSchema<Groups>, layer: Layer<ToService<Groups>, E, R>): Layer<never, E, EventLogServerAuthorization | Protocol | Storage | StoreMapping | Exclude<R, EventLogServerUnencrypted | Registry>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServerUnencrypted#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServerUnencrypted.ts#L959
-pub fn[U, E, RIn] server_unencrypted_layer(
+pub fn[R, E, RIn] server_unencrypted_layer(
   schema : EventLogSchema,
-  layer : @Effect.Layer[ToService, E, U],
+  layer : @Effect.Layer[ToService, E, R],
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_server_unencrypted_layer(schema, @ffi.js(layer)),
@@ -427,9 +427,9 @@ pub fn[U, E, RIn] server_unencrypted_layer(
 /// - **TS Signature**: `layerNoRpcServer<Groups extends Any, E, R>(_schema: EventLogSchema<Groups>, layer: Layer<ToService<Groups>, E, R>): Layer<EventLogAuthentication | Handler<"EventLog.Authenticate"> | Handler<"EventLog.Changes"> | Handler<"EventLog.Hello"> | Handler<"EventLog.WriteChunked"> | Handler<"EventLog.WriteSingle">, E, EventLogServerAuthorization | Storage | StoreMapping | Exclude<R, EventLogServerUnencrypted | Registry>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServerUnencrypted#layerNoRpcServer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServerUnencrypted.ts#L985
-pub fn[U, E, RIn] server_unencrypted_layer_no_rpc_server(
+pub fn[R, E, RIn] server_unencrypted_layer_no_rpc_server(
   schema : EventLogSchema,
-  layer : @Effect.Layer[ToService, E, U],
+  layer : @Effect.Layer[ToService, E, R],
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_server_unencrypted_layer_no_rpc_server(schema, @ffi.js(layer)),

@@ -150,17 +150,6 @@ pub fn HttpServerRequest::to_json(self : HttpServerRequest) -> @Schema.Unknown {
 }
 
 ///|
-/// - **Upstream**: `effect/http/HttpServerRequest.HttpServerRequest.__@NodeInspectSymbol@281474976710837`
-/// - **TS Signature**: `__@NodeInspectSymbol@281474976710837(): unknown`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRequest#HttpServerRequest
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRequest.ts#L89
-pub fn HttpServerRequest::node_inspect_symbol_281474976710837(
-  self : HttpServerRequest,
-) -> @Schema.Unknown {
-  ffi_svc_http_server_request_node_inspect_symbol_281474976710837(self).cast()
-}
-
-///|
 /// Service that contains decoded URL query parameters for the current request.
 ///
 /// **When to use**

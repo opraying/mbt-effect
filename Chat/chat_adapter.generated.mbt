@@ -84,8 +84,8 @@ pub fn[R] Registry::get(
 /// - **TS Signature**: `layer<E, R>(adapter: Effect<ChatAdapter, E, R>): Layer<never, E, Registry | Exclude<R, Scope>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatAdapter#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatAdapter.ts#L367
-pub fn[T, E, RIn] adapter_layer(
-  adapter : @Effect.Effect[ChatAdapter, E, T],
+pub fn[R, E, RIn] adapter_layer(
+  adapter : @Effect.Effect[ChatAdapter, E, R],
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(ffi_adapter_layer(@ffi.js(adapter)))
 }

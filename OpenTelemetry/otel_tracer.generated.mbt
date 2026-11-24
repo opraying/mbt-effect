@@ -322,14 +322,14 @@ pub fn[E, RIn] otel_tracer_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
 /// - **API Docs**: https://effect.website/docs/v4/api/opentelemetry/OtelTracer#withSpanContext
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/opentelemetry/src/OtelTracer.ts#L377
 pub fn[A, E, R] otel_tracer_with_span_context(
-  self_ : @Effect.Effect[A, E, R],
+  effect : @Effect.Effect[A, E, R],
   span_context : SpanContext,
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_flat_map(
       @ffi.ffi_promise(fn() {
         ffi_otel_tracer_with_span_context_run(
-          @ffi.js(self_),
+          @ffi.js(effect),
           @ffi.js(span_context),
         )
       }),

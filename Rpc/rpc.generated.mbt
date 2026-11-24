@@ -35,8 +35,8 @@ pub fn custom(f : RpcF) -> RpcCustomOut {
 /// - **TS Signature**: `exitSchema<R extends Any>(self: R): Exit<SuccessExitSchema<R>, ErrorExitSchema<R>, DefectSchema>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#exitSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1213
-pub fn[T] exit_schema(self_ : T) -> @Effect.ExitRaw {
-  ffi_exit_schema(@ffi.js(self_)).cast()
+pub fn[R] exit_schema(value : R) -> @Effect.ExitRaw {
+  ffi_exit_schema(@ffi.js(value)).cast()
 }
 
 ///|

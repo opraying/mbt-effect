@@ -97,9 +97,9 @@ pub fn[E, R : HasScope] fiber_handle_make_runtime_promise() -> Effect[
 /// - **TS Signature**: `setUnsafe<A, E, XE extends E, XA extends A>(self: FiberHandle<A, E>, fiber: Fiber<XA, XE>, options?: { readonly onlyIfMissing?: boolean | undefined; readonly propagateInterruption?: boolean | undefined; } | undefined): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberHandle#setUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberHandle.ts#L316
-pub fn[XA, XE] FiberHandle::set_unsafe(
+pub fn[A, E] FiberHandle::set_unsafe(
   self : FiberHandle,
-  fiber : Fiber[XA, XE],
+  fiber : Fiber[A, E],
   only_if_missing? : Bool,
   propagate_interruption? : Bool,
 ) -> Unit {
@@ -135,9 +135,9 @@ pub fn[XA, XE] FiberHandle::set_unsafe(
 /// - **TS Signature**: `set<A, E, XE extends E, XA extends A>(self: FiberHandle<A, E>, fiber: Fiber<XA, XE>, options?: { readonly onlyIfMissing?: boolean | undefined; readonly propagateInterruption?: boolean | undefined; } | undefined): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberHandle#set
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberHandle.ts#L481
-pub fn[XA, XE, E, R] FiberHandle::set(
+pub fn[A, E2, E, R] FiberHandle::set(
   self : FiberHandle,
-  fiber : Fiber[XA, XE],
+  fiber : Fiber[A, E2],
   only_if_missing? : Bool,
   propagate_interruption? : Bool,
 ) -> Effect[Unit, E, R] {
@@ -214,13 +214,13 @@ pub fn[E, R] FiberHandle::clear(self : FiberHandle) -> Effect[Unit, E, R] {
 /// - **TS Signature**: `run<A, E, R, XE extends E, XA extends A>(self: FiberHandle<A, E>, effect: Effect<XA, XE, R>, options?: { readonly onlyIfMissing?: boolean | undefined; readonly propagateInterruption?: boolean | undefined; readonly startImmediately?: boolean | undefined; } | undefined): Effect<Fiber<XA, XE>, never, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberHandle#run
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberHandle.ts#L763
-pub fn[XA, XE, E, R] FiberHandle::run(
+pub fn[A, E2, E, R] FiberHandle::run(
   self : FiberHandle,
-  effect : Effect[XA, XE, R],
+  effect : Effect[A, E2, R],
   only_if_missing? : Bool,
   propagate_interruption? : Bool,
   start_immediately? : Bool,
-) -> Effect[Fiber[XA, XE], E, R] {
+) -> Effect[Fiber[A, E2], E, R] {
   unsafe_from_js(
     ffi_fiber_handle_run(
       self,

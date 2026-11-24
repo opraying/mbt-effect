@@ -95,11 +95,11 @@ pub fn[E, R : HasCurrentMemoMap] current_memo_map() -> Effect[
 /// - **TS Signature**: `get<RIn, E, ROut>(layer: Layer<ROut, E, RIn>, scope: Scope): Effect<Context<ROut>, E, RIn> | undefined`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#CurrentMemoMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L234
-pub fn[W, U, T] CurrentMemoMap::get(
+pub fn[A, E, R] CurrentMemoMap::get(
   self : CurrentMemoMap,
-  layer : Layer[W, U, T],
+  layer : Layer[A, E, R],
   scope : Scope,
-) -> Effect[Context, U, T]? {
+) -> Effect[Context, E, R]? {
   let _jo0 = ffi_svc_current_memo_map_get(self, @ffi.js(layer), scope)
   if @ffi.ffi_is_nullish(_jo0) {
     None
@@ -113,9 +113,9 @@ pub fn[W, U, T] CurrentMemoMap::get(
 /// - **TS Signature**: `getOrElseMemoize<RIn, E, ROut>(layer: Layer<ROut, E, RIn>, scope: Scope, build: (memoMap: MemoMap, scope: Scope) => Effect<Context<ROut>, E, RIn>): Effect<Context<ROut>, E, RIn>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#CurrentMemoMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L238
-pub fn[U, E, R] CurrentMemoMap::get_or_else_memoize(
+pub fn[A, E, R] CurrentMemoMap::get_or_else_memoize(
   self : CurrentMemoMap,
-  layer : Layer[U, E, R],
+  layer : Layer[A, E, R],
   scope : Scope,
   build : (MemoMap, Scope) -> Effect[Context, E, R],
 ) -> Effect[Context, E, R] {
@@ -136,8 +136,8 @@ pub fn[U, E, R] CurrentMemoMap::get_or_else_memoize(
 /// - **TS Signature**: `build<RIn, E, ROut>(self: Layer<ROut, E, RIn>): Effect<Context<ROut>, E, RIn | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#build
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L820
-pub fn[U, E, R : HasScope] Layer::build(
-  self : Layer[U, E, R],
+pub fn[A, E, R : HasScope] Layer::build(
+  self : Layer[A, E, R],
 ) -> Effect[Context, E, R] {
   let _cap_scope : (R) -> Provided[Scope] = HasScope::scope_cap
   ignore(_cap_scope)
@@ -161,8 +161,8 @@ pub fn[U, E, R : HasScope] Layer::build(
 /// - **TS Signature**: `buildWithScope<RIn, E, ROut>(self: Layer<ROut, E, RIn>, scope: Scope): Effect<Context<ROut>, E, RIn>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#buildWithScope
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L884
-pub fn[U, E, R] Layer::build_with_scope(
-  self : Layer[U, E, R],
+pub fn[A, E, R] Layer::build_with_scope(
+  self : Layer[A, E, R],
   scope : Scope,
 ) -> Effect[Context, E, R] {
   unsafe_from_js(ffi_layer_build_with_scope(@ffi.js(self), scope))
@@ -231,8 +231,8 @@ pub fn[E, RIn] layer_sync_context(
 /// - **TS Signature**: `effectContext<A, E, R>(effect: Effect<Context<A>, E, R>): Layer<A, E, Exclude<R, Scope>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#effectContext
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L1515
-pub fn[T, E, RIn] layer_effect_context(
-  effect : Effect[Context, E, T],
+pub fn[R, E, RIn] layer_effect_context(
+  effect : Effect[Context, E, R],
 ) -> Layer[NoEnv, E, RIn] {
   unsafe_layer_from_js(ffi_layer_effect_context(@ffi.js(effect)))
 }
@@ -255,9 +255,9 @@ pub fn[T, E, RIn] layer_effect_context(
 /// - **TS Signature**: `merge<RIn2, E2, ROut2, RIn, E, ROut>(self: Layer<ROut2, E2, RIn2>, that: Layer<ROut, E, RIn>): Layer<ROut | ROut2, E | E2, RIn | RIn2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#merge
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L1745
-pub fn[U, E2, T, A, W, E, RIn] Layer::layer_merge(
-  self : Layer[U, E2, T],
-  that : Layer[A, E, W],
+pub fn[ROut, E2, R, ROut2, R2, E, RIn] Layer::layer_merge(
+  self : Layer[ROut, E2, R],
+  that : Layer[ROut2, E, R2],
 ) -> Layer[NoEnv, E, RIn] {
   unsafe_layer_from_js(ffi_layer_merge(@ffi.js(self), @ffi.js(that)))
 }
@@ -280,10 +280,10 @@ pub fn[U, E2, T, A, W, E, RIn] Layer::layer_merge(
 /// - **TS Signature**: `updateService<A1, E1, R1, I, A>(layer: Layer<A1, E1, R1>, service: Key<I, A>, f: (a: NoInfer<A>) => A): Layer<A1, E1, I | R1>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#updateService
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L3839
-pub fn[A1, E1, R1, A, E, RIn] layer_update_service(
-  layer : Layer[A1, E1, R1],
+pub fn[A, E2, R, T, E, RIn] layer_update_service(
+  layer : Layer[A, E2, R],
   service : Key,
-  f : (A) -> A,
+  f : (T) -> T,
 ) -> Layer[NoEnv, E, RIn] {
   unsafe_layer_from_js(
     ffi_layer_update_service(@ffi.js(layer), service, fn(_fx) {
@@ -427,8 +427,8 @@ pub fn[E, RIn] layer_parent_span(span : AnySpan) -> Layer[NoEnv, E, RIn] {
 /// - **Allowed `kind`**: `"client"` | `"consumer"` | `"internal"` | `"producer"` | `"server"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#withSpan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L4594
-pub fn[A, T, E, RIn] Layer::layer_with_span(
-  self : Layer[A, E, T],
+pub fn[A, R, E, RIn] Layer::layer_with_span(
+  self : Layer[A, E, R],
   name : String,
   attributes? : Map[String, Json],
   root? : Bool,
@@ -485,8 +485,8 @@ pub fn[A, T, E, RIn] Layer::layer_with_span(
 /// - **TS Signature**: `withParentSpan<A, E, R>(self: Layer<A, E, R>, span: AnySpan, options?: TraceOptions | undefined): Layer<A, E, Exclude<R, ParentSpan>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Layer#withParentSpan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Layer.ts#L4820
-pub fn[A, T, E, RIn] Layer::layer_with_parent_span(
-  self : Layer[A, E, T],
+pub fn[A, R, E, RIn] Layer::layer_with_parent_span(
+  self : Layer[A, E, R],
   span : AnySpan,
   options? : TraceOptions,
 ) -> Layer[NoEnv, E, RIn] {

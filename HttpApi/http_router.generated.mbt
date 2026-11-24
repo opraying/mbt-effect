@@ -645,8 +645,8 @@ pub fn http_router_route(
 /// - **TS Signature**: `prefixPath(self: string, prefix: string): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpRouter#prefixPath
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpRouter.ts#L874
-pub fn http_router_prefix_path(self_ : String, prefix : String) -> String {
-  ffi_http_router_prefix_path(self_, prefix)
+pub fn http_router_prefix_path(str : String, prefix : String) -> String {
+  ffi_http_router_prefix_path(str, prefix)
 }
 
 ///|
@@ -680,8 +680,8 @@ pub fn Route::prefix_route(self : Route, prefix : String) -> Route {
 /// - **TS Signature**: `middleware<E, R, EX, RX, Global extends boolean>(middleware: Effect<(effect: Effect<HttpServerResponse, unhandled, never>) => Effect<HttpServerResponse, E, R> & (unhandled extends E ? unknown : "You must only handle the configured errors"), EX, RX>, options?: { readonly global?: Global | undefined; } | undefined): Global extends true ? Layer<never, EX, HttpRouter | Exclude<RX, Scope> | import("effect/http/HttpRouter").Request.From<"GlobalError", Exclude<E, import("effect/Types").unhandled>> | import("effect/http/HttpRouter").Request.From<"GlobalRequires", Exclude<R, import("effect/http/HttpRouter").GlobalProvided>>> : Middlewar…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpRouter#middleware
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpRouter.ts#L1140
-pub fn[W, A] http_router_middleware(
-  middleware : @Effect.Effect[HttpRouterMiddleware, W, A],
+pub fn[E, R] http_router_middleware(
+  middleware : @Effect.Effect[HttpRouterMiddleware, E, R],
   global? : Bool,
 ) -> HttpRouterMiddlewareOut {
   ffi_http_router_middleware(
@@ -764,8 +764,8 @@ pub fn[E, RIn] http_router_disable_logger() -> @Effect.Layer[
 /// - **TS Signature**: `provideRequest<A2, E2, R2>(layer: Layer<A2, E2, R2>): <A, E, R>(self: Layer<A, E, R>) => Layer<A, E | E2, R2 | Exclude<R, From<"Requires", A2>>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpRouter#provideRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpRouter.ts#L1422
-pub fn[A2, E2, R2] http_router_provide_request(
-  layer : @Effect.Layer[A2, E2, R2],
+pub fn[A, E, R] http_router_provide_request(
+  layer : @Effect.Layer[A, E, R],
 ) -> HttpRouterProvideRequestOut {
   ffi_http_router_provide_request(@ffi.js(layer))
 }
@@ -787,8 +787,8 @@ pub fn[A2, E2, R2] http_router_provide_request(
 /// - **TS Signature**: `serve<A, E, R, HE, HR>(appLayer: Layer<A, E, R>, options?: { readonly routerConfig?: Partial<RouterConfig> | undefined; readonly disableLogger?: boolean | undefined; readonly disableListenLog?: boolean | undefined; readonly middleware?: ((effect: Effect<HttpServerResponse, HttpServerError | import…): Layer<A, Without<E>, HttpServer | Exclude<Exclude<HR, import("effect/http/HttpRouter").GlobalProvided>, import("effect/http/HttpRouter").HttpRouter> | Exclude<import("effect/http/HttpRouter").Request.Without<R>, import("effect/http/HttpRouter").HttpRouter>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpRouter#serve
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpRouter.ts#L1458
-pub fn[A, T, E, RIn] http_router_serve(
-  app_layer : @Effect.Layer[A, E, T],
+pub fn[A, R, E, RIn] http_router_serve(
+  app_layer : @Effect.Layer[A, E, R],
   disable_logger? : Bool,
   disable_listen_log? : Bool,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {

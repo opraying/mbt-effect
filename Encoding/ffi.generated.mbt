@@ -22,7 +22,9 @@ extern "js" fn ffi_csv_decode(options : CsvOptions) -> Channel = "decode"
 
 ///|
 #module("effect/encoding/Csv")
-extern "js" fn ffi_csv_decode_schema_2(schema : @ffi.Js) -> CsvDecodeSchemaOut = "decodeSchema"
+extern "js" fn ffi_csv_decode_schema_channel(
+  schema : @ffi.Js,
+) -> CsvDecodeSchemaOut = "decodeSchema"
 
 ///|
 #module("effect/encoding/Csv")
@@ -30,7 +32,9 @@ extern "js" fn ffi_csv_encode(options : CsvOptions) -> Channel = "encode"
 
 ///|
 #module("effect/encoding/Csv")
-extern "js" fn ffi_csv_encode_schema_2(schema : @ffi.Js) -> CsvEncodeSchemaOut = "encodeSchema"
+extern "js" fn ffi_csv_encode_schema_channel(
+  schema : @ffi.Js,
+) -> CsvEncodeSchemaOut = "encodeSchema"
 
 ///|
 #module("effect/encoding/Hex")
@@ -108,7 +112,7 @@ extern "js" fn ffi_ndjson_encode_string() -> Channel = "encodeString"
 
 ///|
 #module("effect/encoding/Ndjson")
-extern "js" fn ffi_ndjson_encode_2() -> Channel = "encode"
+extern "js" fn ffi_ndjson_encode_channel() -> Channel = "encode"
 
 ///|
 #module("effect/encoding/Ndjson")
@@ -142,7 +146,7 @@ extern "js" fn ffi_opts_ndjson_options_2(
 
 ///|
 #module("effect/encoding/Ndjson")
-extern "js" fn ffi_ndjson_decode_2(options : @ffi.Js) -> Channel = "decode"
+extern "js" fn ffi_ndjson_decode_channel(options : @ffi.Js) -> Channel = "decode"
 
 ///|
 #module("effect/encoding/Ndjson")

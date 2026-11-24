@@ -65,6 +65,8 @@ import {
   INT32_RETURN_INDEX_FNS,
   KNOWN_MBT_SERVICES,
   KNOWN_MBT_TYPES,
+  RENAMED_UPSTREAM,
+  SUPPRESSED_UPSTREAM,
   resolveExpandedEffectPkg,
 } from "./effect-manifest.mjs"
 import { loadTsrsIR } from "./tsrs-ir.mjs"
@@ -486,6 +488,15 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     return undefined
   }
 
+  const CHANNEL_UNKNOWN_POOLS = {
+    err: ["E", "E2", "E3", "E4", "V", "U", "W", "T1", "T2", "T3", "T4", "T5", "T6"],
+    env: ["R", "R2", "R3", "R4", "V", "U", "W", "T1", "T2", "T3", "T4", "T5", "T6"],
+    rout: ["A", "ROut", "ROut2", "V", "U", "W", "T1", "T2", "T3", "T4", "T5", "T6"],
+    out: ["O", "Out", "V", "U", "W", "T1", "T2", "T3", "T4", "T5", "T6"],
+    in: ["I", "In", "V", "U", "W", "T1", "T2", "T3", "T4", "T5", "T6"],
+    val: ["A", "B", "C", "V", "U", "W", "T1", "T2", "T3", "T4", "T5", "T6"],
+  }
+
   const mapUnknown = (fallbackHint, ctx = undefined, pos = "out") => {
     if (
       pos === "in" &&
@@ -495,7 +506,10 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       !ctx?.inOptionalParam &&
       ctx?.taken
     ) {
-      const vVar = ["V", "U", "W", "T1", "T2", "T3", "T4", "T5", "T6"].find((c) => !ctx.taken.has(c))
+      const unknownPool =
+        (ctx?.channelKind && CHANNEL_UNKNOWN_POOLS[ctx.channelKind]) ||
+        ["V", "U", "W", "T1", "T2", "T3", "T4", "T5", "T6"]
+      const vVar = unknownPool.find((c) => !ctx.taken.has(c) && !opaqueTypes.has(c) && !emittedTypes.has(c))
       if (vVar) {
         ctx.taken.add(vVar)
         ctx.boundInputTypeVars.add(vVar)
@@ -781,7 +795,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     const concrete = []
     let hasUnresolved = false
     for (const part of parts) {
-      if (ctx?.activeTypeVars?.has(part) || ERROR_TYPE_VAR_RE.test(part)) {
+      if (ctx?.activeTypeVars?.has(part) || ctx?.candidateTypeVars?.has(part) || ERROR_TYPE_VAR_RE.test(part)) {
         if (!typeVars.includes(part)) typeVars.push(part)
         continue
       }
@@ -792,7 +806,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       const mExcl = /^(?:Exclude|Extract)<([\s\S]+)>$/.exec(part)
       if (mExcl) {
         const firstArg = unwrapOuterType(splitTop(mExcl[1], ",")[0] ?? "")
-        if (ctx?.activeTypeVars?.has(firstArg) || ERROR_TYPE_VAR_RE.test(firstArg)) {
+        if (ctx?.activeTypeVars?.has(firstArg) || ctx?.candidateTypeVars?.has(firstArg) || ERROR_TYPE_VAR_RE.test(firstArg)) {
           if (!typeVars.includes(firstArg)) typeVars.push(firstArg)
           continue
         }
@@ -1187,23 +1201,35 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     if (ctx?.specializedTypeVars?.has(s)) {
       return mapCoreType(ctx.specializedTypeVars.get(s), pos, fallbackHint, ctx)
     }
-    if (ctx?.activeTypeVars?.has(s)) {
-      const mbtVar = ctx.activeTypeVars.get(s)
-      if (
+    if ((s === "E" && ctx?.outerUsesPolyE) || (s === "R" && ctx?.allowOuterR)) {
+      return { mbt: s, isTypeVar: true }
+    }
+    if (ctx?.activeTypeVars?.has(s) || ctx?.candidateTypeVars?.has(s)) {
+      const canBind =
         (pos === "in" && !ctx?.inFn && !ctx?.inOptionField) ||
         (ctx?.allowBindInFnRet && pos === "out") ||
-        (ctx?.allowBindInFnArg && pos === "in")
-      ) {
-        ctx.boundInputTypeVars.add(mbtVar)
-        return { mbt: mbtVar, isTypeVar: true }
+        (ctx?.allowBindInFnArg && pos === "in") ||
+        (s === "E" && Boolean(ctx?.allowOuterE))
+      if (ctx.activeTypeVars.has(s)) {
+        const mbtVar = ctx.activeTypeVars.get(s)
+        if (canBind) {
+          ctx.boundInputTypeVars.add(mbtVar)
+          return { mbt: mbtVar, isTypeVar: true }
+        }
+        if (ctx.boundInputTypeVars.has(mbtVar)) {
+          return { mbt: mbtVar, isTypeVar: true }
+        }
+        return mapUnknown(fallbackHint, ctx)
       }
-      if (ctx.boundInputTypeVars.has(mbtVar)) {
-        return { mbt: mbtVar, isTypeVar: true }
+      if (canBind) {
+        const mbtVar = allocateTypeVar(s, ctx)
+        if (mbtVar) {
+          ctx.activeTypeVars.set(s, mbtVar)
+          ctx.boundInputTypeVars.add(mbtVar)
+          return { mbt: mbtVar, isTypeVar: true }
+        }
       }
       return mapUnknown(fallbackHint, ctx)
-    }
-    if ((s === "E" && ctx?.allowOuterE) || (s === "R" && ctx?.allowOuterR)) {
-      return { mbt: s, isTypeVar: true }
     }
     if (/^[A-Z]\d*$/.test(s)) {
       return mapUnknown(fallbackHint, ctx)
@@ -1661,29 +1687,33 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       if (tr === "any") return undefined
       if (tr === "never") {
         if (kind === "err") return { mbt: `${effPfx}NoError` }
-        if (kind === "env") return { mbt: `${effPfx}NoEnv` }
+        if (kind === "env" || kind === "rout") return { mbt: `${effPfx}NoEnv` }
         return { mbt: "Unit" }
       }
       if (tr === "_") {
-        if (kind === "val") return { mbt: "Unit" }
+        if (kind === "val" || kind === "in" || kind === "out") return { mbt: "Unit" }
         if (kind === "err") return { mbt: `${effPfx}NoError` }
-        if (kind === "env") return { mbt: `${effPfx}NoEnv` }
+        if (kind === "env" || kind === "rout") return { mbt: `${effPfx}NoEnv` }
       }
       // Phase 10: Unify unconstrained callback error/env type vars (`E2`, `EX`, `XE`, `R2`, `RX`, `XR`)
       // into the outer `E` / `R` when the outer return channel cleanly unions them (`E | E2`, `R | R2`).
-      if (kind === "err" && ctx?.allowOuterE && ctx?.outerErrVars?.has(tr)) {
+      if (kind === "err" && ctx?.outerUsesPolyE && ctx?.outerErrVars?.has(tr)) {
         return { mbt: "E", isTypeVar: true }
       }
       if (kind === "env" && ctx?.allowOuterR && ctx?.outerEnvVars?.has(tr)) {
         return { mbt: "R", isTypeVar: true }
       }
-      const argCtx =
-        kind === "err" || kind === "env"
-          ? { ...ctx, allowBindInFnRet: false, allowBindInFnArg: false }
-          : ctx
+      const isErrOrEnv = kind === "err" || kind === "env" || kind === "rout"
+      const argCtx = {
+        ...ctx,
+        channelKind: kind,
+        allowBindInFnRet: isErrOrEnv ? false : ctx?.allowBindInFnRet,
+        allowBindInFnArg: isErrOrEnv ? false : ctx?.allowBindInFnArg,
+      }
       const mapped = mapCoreType(tr, pos, fallbackHint, argCtx)
+      if (argCtx.sawDryOpaque && ctx) ctx.sawDryOpaque = true
       if (mapped?.isFn) return undefined
-      if (mapped?.isSyntheticFallback && (kind === "err" || kind === "env")) {
+      if (mapped?.isSyntheticFallback && isErrOrEnv) {
         if (ctx?.flags) ctx.flags.hasUnusableFallbackER = true
       }
       return mapped
@@ -1714,7 +1744,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     const mLayer = /^(?:Layer\.)?Layer<([\s\S]+)>$/.exec(s)
     if (mLayer && (pkgName === "Effect" || canDependOn(pkgName, "Effect"))) {
       const args = splitTop(mLayer[1], ",")
-      const oM = mapGenericArg(args[0] ?? "never", "env")
+      const oM = mapGenericArg(args[0] ?? "never", "rout")
       const eM = mapGenericArg(args[1] ?? "never", "err")
       const iM = mapGenericArg(args[2] ?? "never", "env")
       if (oM && eM && iM) return { mbt: `${effPfx}Layer[${oM}, ${eM}, ${iM}]` }
@@ -1751,7 +1781,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     if (mSink && (pkgName === "Stream" || canDependOn(pkgName, "Stream"))) {
       const args = splitTop(mSink[1], ",")
       const aM = mapGenericArg(args[0] ?? "void", "val")
-      const inM = mapGenericArg(args[1] ?? "unknown", "val")
+      const inM = mapGenericArg(args[1] ?? "unknown", "in")
       const eM = mapGenericArg(args[3] ?? "never", "err")
       const rM = mapGenericArg(args[4] ?? "never", "env")
       if (aM && inM && eM && rM) return { mbt: `${streamPfx}Sink[${aM}, ${inM}, ${eM}, ${rM}]` }
@@ -1759,8 +1789,8 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     const mSched = /^(?:Schedule\.)?Schedule<([\s\S]+)>$/.exec(s)
     if (mSched && (pkgName === "Schedule" || canDependOn(pkgName, "Schedule"))) {
       const args = splitTop(mSched[1], ",")
-      const oM = mapGenericArg(args[0] ?? "unknown", "val")
-      const iM = mapGenericArg(args[1] ?? "unknown", "val")
+      const oM = mapGenericArg(args[0] ?? "unknown", "out")
+      const iM = mapGenericArg(args[1] ?? "unknown", "in")
       const eM = mapGenericArg(args[2] ?? "never", "err")
       const rM = mapGenericArg(args[3] ?? "never", "env")
       if (oM && iM && eM && rM) return { mbt: `${schedPfx}Schedule[${oM}, ${iM}, ${eM}, ${rM}]` }
@@ -2103,43 +2133,103 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     return false
   }
 
+  const ERR_TP_NAME_RE = /^(?:E\d*|E[A-Z]\d*|[A-Z]E\d*|OutErr\d*|InErr\d*|Err\d*|Error)$/
+  const ENV_TP_NAME_RE = /^(?:R\d*|R[A-Z]\d*|Env\d*|ROut\d*|RIn\d*|SR|RX|ReqR)$/
+  const VAL_ALIAS_RE = /^(?:AX|XA|Z|RA|WS|OutElem\d*|OutDone\d*)$/
+
+  const allocateTypeVar = (tsName, ctx) => {
+    const isFree = (c) => !ctx.taken.has(c) && !opaqueTypes.has(c) && !emittedTypes.has(c)
+    const kind = ctx?.channelKind
+    let pool
+    if (kind === "err") {
+      pool = ["E", "E2", "E3", "E4", "E5"]
+    } else if (kind === "env") {
+      pool = ["R", "R2", "R3", "R4", "RIn", "ROut"]
+    } else if (kind === "rout") {
+      if (tsName === "A" && isFree("A")) pool = ["A"]
+      else if (/^ROut\d*$/.test(tsName) && ctx?.allowOuterRIn) pool = ["ROut", "ROut2", "ROut3", "A", "B"]
+      else pool = ["A", "B", "C", "ROut", "ROut2"]
+    } else if (kind === "out") {
+      pool = tsName === "Output" ? ["Out", "O", "A", "B", "C"] : ["O", "Out", "A", "B", "C"]
+    } else if (kind === "in") {
+      pool = tsName === "Input" || tsName === "In" ? ["In", "I", "B", "C"] : ["I", "In", "B", "C"]
+    } else if (kind === "val") {
+      if (/^[A-C]$/.test(tsName) && isFree(tsName)) pool = [tsName]
+      else if (tsName === "Key") pool = ["K", "A", "B", "C"]
+      else if (tsName === "Value") pool = ["V", "A", "B", "C"]
+      else if (VAL_ALIAS_RE.test(tsName)) pool = ["A", "B", "C", "A2", "T", "U", "W"]
+      else if (/^[A-Z]\d?$/.test(tsName) && tsName !== "E" && tsName !== "R" && isFree(tsName)) pool = [tsName]
+      else pool = ["A", "B", "C", "A2", "T", "U", "W"]
+    } else {
+      if (tsName === "Key") pool = ["K", "T", "U", "W"]
+      else if (tsName === "Value") pool = ["V", "T", "U", "W"]
+      else if (/^[A-Z]\d?$/.test(tsName) && isFree(tsName)) pool = [tsName]
+      else if (ERR_TP_NAME_RE.test(tsName)) pool = ["E", "E2", "E3", "E4"]
+      else if (ENV_TP_NAME_RE.test(tsName)) pool = ["R", "R2", "R3", "RIn", "ROut"]
+      else if (VAL_ALIAS_RE.test(tsName)) pool = ["A", "B", "C", "T", "U", "W"]
+      else pool = ["T", "U", "W", "A", "B", "C", "K", "V", "X", "Y", "Z"]
+    }
+    const fullPool = [...pool, "T", "U", "W", "A", "B", "C", "K", "V", "X", "Y", "Z", "T1", "T2", "T3", "T4", "T5"]
+    const picked = fullPool.find(isFree)
+    if (picked) ctx.taken.add(picked)
+    return picked
+  }
+
+  const deriveSelfParamName = (mapped, avoidSet = null) => {
+    const eff = mapped?.optional && mapped?.baseMapped ? mapped.baseMapped : mapped
+    let base = "value"
+    if (eff?.isDurationInput) base = "duration"
+    else if (eff?.isDateTimeInput) base = "input"
+    else if (eff?.isByteSizeInput) base = "bytes"
+    else if (eff?.isFn) base = "f"
+    else if (eff?.isArray) base = "items"
+    else if (eff?.isRecord) base = "record"
+    else if (eff?.isTuple2) base = "pair"
+    else if (eff?.isTypeVar) base = "value"
+    else if (eff?.mbt) {
+      const short = eff.mbt
+        .replace(/\?$/, "")
+        .replace(/\[[\s\S]*\]$/, "")
+        .replace(/^@[^.]+\./, "")
+      if (short === "String") base = "str"
+      else if (short === "Bytes") base = "bytes"
+      else if (short === "Bool") base = "flag"
+      else if (short === "Int32" || short === "Int64" || short === "Double" || short === "UInt") base = "n"
+      else if (short === "Unknown" || short === "Unit" || !short) base = "value"
+      else if (short.endsWith("Self") && short.length > 4) base = ident(short.slice(0, -4))
+      else base = ident(short)
+    }
+    if (!base || base === "self" || base === "self_") base = "value"
+    if (!avoidSet?.has(base)) return base
+    for (const fb of ["target", "input", "source", "subject", "item"]) {
+      if (!avoidSet.has(fb)) return fb
+    }
+    let i = 1
+    while (avoidSet.has(`${base}${i}`)) i++
+    return `${base}${i}`
+  }
+
   const makeTypeVarCtx = (
     tsTypeParams,
     {
       allowOuterE = false,
       allowOuterR = false,
+      allowOuterRIn = false,
       allowDurationInput = false,
       modSpec = "",
       returnTypeStr = "",
       outerErrStr = "",
+      outerErrResolved = "",
       outerEnvStr = "",
     } = {},
   ) => {
     const activeTypeVars = new Map()
     const specializedTypeVars = new Map()
-    const taken = new Set([
-      ...RESERVED_TYPE_NAMES,
-      ...emittedTypes,
-      ...opaqueTypes.keys(),
-      ...localServices.keys(),
-      ...exportPascalNames,
-      "E",
-      "R",
-      "RIn",
-      "D",
-      "D2",
-      "D3",
-      "DT",
-      "DT2",
-      "BS",
-      "BS2",
-      "Self",
-    ])
     const allTpNames = new Set(
       (tsTypeParams ?? []).map((rawTp) => rawTp.split(/\s+extends\s+/)[0].trim()),
     )
     const unconstrainedTpNames = new Set()
-    const candidates = []
+    const rawCandidates = []
     for (const rawTp of tsTypeParams ?? []) {
       const extIdx = rawTp.indexOf(" extends ")
       const tpName = (extIdx >= 0 ? rawTp.slice(0, extIdx) : rawTp).trim()
@@ -2152,8 +2242,6 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       ) {
         continue
       }
-      if (tpName === "E" && allowOuterE) continue
-      if (tpName === "R" && allowOuterR) continue
 
       // B10 + Phase 10 WS-1.3: Specialize `<T extends Concrete>` to `Concrete` when mappable & non-generic
       if (constraint) {
@@ -2188,29 +2276,46 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           }
         }
       }
-      candidates.push(tpName)
+      rawCandidates.push(tpName)
     }
-    const deferred = []
-    for (const tpName of candidates) {
-      const pref = tpName === "Key" ? "K" : tpName === "Value" ? "V" : pascal(tpName)
-      const isShortPreferred =
-        tpName === "Key" || tpName === "Value" || /^[A-Z]\d?$/.test(tpName) || /^X[A-Z]$/.test(tpName)
-      if (isShortPreferred && !taken.has(pref)) {
-        taken.add(pref)
-        activeTypeVars.set(tpName, pref)
-      } else {
-        deferred.push(tpName)
-      }
+
+    const probeCandidateSet = new Set(rawCandidates)
+    const outerUsesPolyE = Boolean(
+      allowOuterE &&
+        classifyTsError(outerErrStr, { candidateTypeVars: probeCandidateSet }, outerErrResolved || null).mode === "poly",
+    )
+
+    const taken = new Set([
+      ...RESERVED_TYPE_NAMES,
+      ...emittedTypes,
+      ...opaqueTypes.keys(),
+      ...localServices.keys(),
+      ...exportPascalNames,
+      "D",
+      "D2",
+      "D3",
+      "DT",
+      "DT2",
+      "BS",
+      "BS2",
+      "Self",
+    ])
+    if (outerUsesPolyE) taken.add("E")
+    else if (!emittedTypes.has("E") && !localServices.has("E")) taken.delete("E")
+    if (allowOuterR) taken.add("R")
+    else if (!emittedTypes.has("R") && !localServices.has("R")) taken.delete("R")
+    if (allowOuterRIn) taken.add("RIn")
+    else if (!emittedTypes.has("RIn") && !localServices.has("RIn")) taken.delete("RIn")
+
+    const candidateTypeVars = new Set()
+    for (const tpName of rawCandidates) {
+      if (tpName === "E" && outerUsesPolyE) continue
+      if (tpName === "R" && allowOuterR) continue
+      candidateTypeVars.add(tpName)
     }
-    const pool = ["T", "U", "W", "A", "B", "C", "K", "V", "X", "Y", "Z", "T1", "T2", "T3", "T4", "T5"]
-    for (const tpName of deferred) {
-      const cand = pool.find((c) => !taken.has(c))
-      if (!cand) continue
-      taken.add(cand)
-      activeTypeVars.set(tpName, cand)
-    }
+
     const outerErrVars = new Set()
-    if (allowOuterE && outerErrStr) {
+    if (outerUsesPolyE && allowOuterR && outerErrStr) {
       const errParts = splitTop(outerErrStr, "|")
         .map((p) => unwrapOuterType(p.trim()))
         .filter((p) => p && p !== "never")
@@ -2229,11 +2334,14 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     }
     return {
       activeTypeVars,
+      candidateTypeVars,
       specializedTypeVars,
       taken,
       boundInputTypeVars: new Set(),
       allowOuterE,
+      outerUsesPolyE,
       allowOuterR,
+      allowOuterRIn,
       outerErrVars,
       outerEnvVars,
       allowDurationInput,
@@ -2301,6 +2409,8 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           sawDryOpaque: false,
           inOptionField: !isReqBag,
           forceInt32: false,
+          taken: new Set(paramCtx?.taken ?? []),
+          activeTypeVars: new Map(paramCtx?.activeTypeVars ?? []),
           boundInputTypeVars: new Set(paramCtx?.boundInputTypeVars ?? []),
           flags: { hasUnusableFallbackER: false },
         }
@@ -2467,10 +2577,20 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       if (!mapped) return undefined
       if (p.isRest && !mapped.isArray) return undefined
 
-      // Q5.3: Use `self` for MoonBit first receiver parameter when TS param is `self` (keep `self_` in extern "js")
+      // Q5.3 + Stage 10B-2: Use `self` for MoonBit first receiver parameter when TS param is `self`
+      // (keep `self_` in extern "js"); for any non-receiver `self` parameter (idx > 0, service method, or optional),
+      // derive a clean type-based parameter name instead of `self_`.
       const isSelfParam = !reservedSelf && idx === 0 && p.name === "self" && !p.optional
-      let pn = isSelfParam ? "self" : ident(p.name)
-      while (seenPn.has(pn)) pn += "_"
+      let pn
+      if (isSelfParam) {
+        pn = "self"
+      } else if (p.name === "self" || p.name === "self_") {
+        const laterNames = (params ?? []).slice(idx + 1).map((q) => ident(q.name))
+        pn = deriveSelfParamName(mapped, new Set([...seenPn, ...laterNames]))
+      } else {
+        pn = ident(p.name)
+        while (seenPn.has(pn)) pn += "_"
+      }
       seenPn.add(pn)
       const ffiPn = pn === "self" ? "self_" : pn
       const safeRaw = /^[A-Za-z_$][\w$]*$/.test(p.name) ? p.name : ffiPn
@@ -2721,6 +2841,12 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
 
   const pkgPrefix = snake(pkgName)
   const allocFnName = (modSpec, rawName) => {
+    const upstreamRef = `${modSpec}.${rawName}`
+    if (Object.hasOwn(RENAMED_UPSTREAM, upstreamRef) && !RENAMED_UPSTREAM[upstreamRef].includes("::")) {
+      const target = RENAMED_UPSTREAM[upstreamRef]
+      usedFnNames.add(target)
+      return target
+    }
     const modBase = snake(modSpec.split("/").pop() === "index" ? pkgName : modSpec.split("/").pop())
     let shortMod = modBase
     if (shortMod.startsWith(pkgPrefix + "_")) shortMod = shortMod.slice(pkgPrefix.length + 1)
@@ -2816,18 +2942,42 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
   const renameFirstParamFromSelf = (bp, newBaseName, exact = false) => {
     if (!bp || !bp.paramMeta?.[0] || bp.paramMeta[0].pn !== "self") return
     let npn = exact ? newBaseName : ident(newBaseName || "input")
-    if (npn === "self") npn = "self_"
-    while (bp.seenPn?.has(npn)) npn += "_"
+    if (!npn || npn === "self" || npn === "self_") npn = "value"
+    if (bp.seenPn?.has(npn)) {
+      const fb = ["target", "input", "source", "subject", "item"].find((c) => !bp.seenPn.has(c))
+      if (fb) npn = fb
+      else {
+        let i = 1
+        while (bp.seenPn.has(`${npn}${i}`)) i++
+        npn = `${npn}${i}`
+      }
+    }
     bp.seenPn?.add(npn)
     bp.mbtParams[0] = bp.mbtParams[0].replace(/^self\b/, npn)
     bp.callExprs[0] = bp.callExprs[0].replace(/\bself\b/g, npn)
     bp.directCallExprs[0] = bp.directCallExprs[0].replace(/\bself\b/g, npn)
+    if (bp.extraDocNotes?.length) {
+      bp.extraDocNotes = bp.extraDocNotes.map((line) => line.replace("- **Allowed `self`**:", `- **Allowed \`${npn}\`**:`))
+    }
     bp.paramMeta[0].pn = npn
   }
 
-  // Q5.3: Opus's 4-rule `pickPubSymbol`
+  // Q5.3 + Stage 10B-2: Upstream-keyed rename override + Opus's 4-rule `pickPubSymbol`
   const pickPubSymbol = (modSpec, exp, bp, retMapped = null) => {
     const firstP = bp?.paramMeta?.[0]
+    const upstreamRef = `${modSpec}.${exp.name}`
+    if (Object.hasOwn(RENAMED_UPSTREAM, upstreamRef)) {
+      const target = RENAMED_UPSTREAM[upstreamRef]
+      usedFnNames.add(target)
+      if (target.includes("::")) {
+        const ffiBase = `ffi_${snake(target.replace("::", "_"))}`
+        return { pubName: target, ffiName: allocFfiName(ffiBase), isMethod: true }
+      }
+      if (firstP?.pn === "self") {
+        renameFirstParamFromSelf(bp, deriveSelfParamName(firstP.mapped, bp.seenPn), true)
+      }
+      return { pubName: target, ffiName: allocFfiName(`ffi_${target}`), isMethod: false }
+    }
     const modShort = pascal(modSpec.split("/").pop())
     const modTypes = EFFECT_MODULE_MAP[modSpec]?.mbtTypes ?? []
     const primaryType = modTypes[0] ?? modShort
@@ -2896,7 +3046,9 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     }
 
     // Rule 4: Module-prefixed free function (free functions MUST NOT name param `self`, or moonfmt rewrites them into `T::fn` methods)
-    renameFirstParamFromSelf(bp, "self_", true)
+    if (firstP?.pn === "self") {
+      renameFirstParamFromSelf(bp, deriveSelfParamName(firstP.mapped, bp.seenPn), true)
+    }
     const fnName = allocFnName(modSpec, exp.name)
     const ffiName = allocFfiName(`ffi_${fnName}`)
     return { pubName: fnName, ffiName, isMethod: false }
@@ -2968,19 +3120,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
       }
       const upstreamRef = `${modSpec}.${exp.name}`
       if (handOverlay.upstreamRefs?.has(upstreamRef)) continue
-      // Hand-written in `Schedule/combinators.mbt` (since `Effect` cannot depend on `Schedule` in DAG)
-      if (upstreamRef === "effect/Effect.retryOrElse") continue
-      // Phase 10 Round 2 (Should-Fix #1): Suppress pull-style `Done<...>` error-channel exports
-      // (`Done` signals stream/pull completion in TS's E channel and cannot be safely widened to a free polymorphic `E`).
-      if (
-        upstreamRef === "effect/Cause.done" ||
-        upstreamRef === "effect/Take.toPull" ||
-        upstreamRef === "@effect/platform-node/NodeSink.pullIntoWritable" ||
-        upstreamRef === "@effect/platform-node-shared/NodeSink.pullIntoWritable" ||
-        upstreamRef === "@effect/platform-bun/BunSink.pullIntoWritable"
-      ) {
-        continue
-      }
+      if (SUPPRESSED_UPSTREAM.has(upstreamRef)) continue
 
       // B7 + Phase 10 WS-1.4: Handle `Context.Reference` via UpstreamReference + LogLevel enum newtypes + constructor-gated provide
       if (exp.kind === "reference") {
@@ -3190,6 +3330,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         const ALLOW_SERVICE_REST_ARRAY = new Set(["Path"])
         if (!exp.isValueService && !isRawHostHandleService) {
           for (const m of exp.methods ?? []) {
+            if (m.name.startsWith("__@")) continue
             const isProp = m.kind === "property" && ALLOW_SERVICE_PROPERTIES.has(svcName)
             if (m.kind !== "method" && !isProp) continue
             if (!isProp && m.params?.[0]?.name === "selfOrOptions") continue
@@ -3210,6 +3351,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
               modSpec,
               returnTypeStr: mRetShape?.a ?? mRetType ?? "",
               outerErrStr: hasER ? (mRetShape?.e ?? "") : "",
+              outerErrResolved: hasER ? (mRetShape?.eResolved ?? "") : "",
               outerEnvStr: hasER ? (mRetShape?.r ?? "") : "",
             })
             const bp = buildParams(isProp ? [] : m.params, svcName, m.name, ctx, {
@@ -3399,11 +3541,29 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
 
       if (exp.kind === "fn" && exp.returnShape?.kind === "layer") {
         const ffiSnap = snapshotFfiState()
-        const ctx = makeTypeVarCtx(exp.typeParams, { allowOuterE: true, allowDurationInput: true, modSpec })
+        const ctx = makeTypeVarCtx(exp.typeParams, {
+          allowOuterE: true,
+          allowOuterR: false,
+          allowOuterRIn: true,
+          allowDurationInput: true,
+          modSpec,
+          outerErrStr: exp.returnShape.e ?? "",
+          outerErrResolved: exp.returnShape.eResolved ?? "",
+        })
         const bp = buildParams(exp.params, modShort, exp.name, ctx)
         if (!bp || ctx.flags.hasUnusableFallbackER) {
           restoreFfiState(ffiSnap)
           continue
+        }
+        if (bp.paramMeta?.[0]?.pn === "self") {
+          const recvBase = bp.paramMeta[0].mapped?.mbt?.replace(/\[[\s\S]*\]$/, "") ?? ""
+          const isLocalRecv =
+            recvBase &&
+            !recvBase.includes("@") &&
+            (emittedTypes.has(recvBase) || opaqueTypes.has(recvBase) || localServices.has(recvBase))
+          if (!isLocalRecv) {
+            renameFirstParamFromSelf(bp, deriveSelfParamName(bp.paramMeta[0].mapped, bp.seenPn), true)
+          }
         }
         const { mbtParams, ffiParams, directFfiParams, jsArgNames, callExprs, directCallExprs, durTparams, extraDocNotes } = bp
         const fnName = allocFnName(modSpec, exp.name)
@@ -3450,6 +3610,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           modSpec,
           returnTypeStr: exp.returnShape.a ?? "",
           outerErrStr: exp.returnShape.e ?? "",
+          outerErrResolved: exp.returnShape.eResolved ?? "",
           outerEnvStr: exp.returnShape.r ?? "",
         })
         const bp = buildParams(exp.params, modShort, exp.name, ctx)
@@ -3515,6 +3676,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           modSpec,
           returnTypeStr: exp.returnShape.a ?? "",
           outerErrStr: exp.returnShape.e ?? "",
+          outerErrResolved: exp.returnShape.eResolved ?? "",
           outerEnvStr: exp.returnShape.r ?? "",
         })
         const bp = buildParams(exp.params, modShort, exp.name, ctx)
@@ -3581,6 +3743,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           modSpec,
           returnTypeStr: exp.returnShape.a ?? "",
           outerErrStr: exp.returnShape.e ?? "",
+          outerErrResolved: exp.returnShape.eResolved ?? "",
           outerEnvStr: exp.returnShape.r ?? "",
         })
         const bp = buildParams(exp.params, modShort, exp.name, ctx)
@@ -3651,7 +3814,7 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
           const ctx = makeTypeVarCtx([], { modSpec })
           const tv = ["A", "T", "U", "V"].find((c) => !ctx.taken.has(c)) ?? "T1"
           const p0 = exp.params[0]
-          const pn = ident(p0.name)
+          const pn = p0.name === "self" || p0.name === "self_" ? "value" : ident(p0.name)
           const fnName = allocFnName(modSpec, exp.name)
           const ffiName = allocFfiName(`ffi_${fnName}`)
           const expDoc = formatDocLines({

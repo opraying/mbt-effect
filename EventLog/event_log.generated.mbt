@@ -534,9 +534,9 @@ pub fn[E, RIn : HasEventJournal] layer_event_log() -> @Effect.Layer[
 /// - **TS Signature**: `layer<Groups extends Any, E, R>(_schema: EventLogSchema<Groups>, layer: Layer<ToService<Groups>, E, R>): Layer<EventLog | Registry, E, EventJournal | Identity | Exclude<R, EventLog | Registry>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L1648
-pub fn[U, E, RIn : HasEventJournal] layer(
+pub fn[R, E, RIn : HasEventJournal] layer(
   schema : EventLogSchema,
-  layer : @Effect.Layer[ToService, E, U],
+  layer : @Effect.Layer[ToService, E, R],
 ) -> @Effect.Layer[@Effect.Provided[EventLog], E, RIn] {
   let _cap_event_journal : (RIn) -> @Effect.Provided[EventJournal] = HasEventJournal::event_journal_cap
   ignore(_cap_event_journal)

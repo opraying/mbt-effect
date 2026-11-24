@@ -20,8 +20,8 @@ pub fn[A] reply_is_reply(u : A) -> Bool {
 /// - **TS Signature**: `Reply<R extends Any>(rpc: R, codecFor: CodecFor): Codec<Chunk<R> | WithExit<R>, Encoded, ServicesClient<R>, ServicesServer<R>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Reply#Reply
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Reply.ts#L54
-pub fn[T] reply(
-  rpc : T,
+pub fn[R] reply(
+  rpc : R,
   codec_for : CodecFor,
 ) -> @Schema.Schema[@State.Chunk, Encoded] {
   ffi_reply(@ffi.js(rpc), codec_for).cast()
@@ -72,24 +72,25 @@ pub fn[E, R] ReplyWithContext::serialize_or_defect(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Reply#serializeLastReceived
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Reply.ts#L509
 pub fn[R] reply_serialize_last_received(
-  self_ : OutgoingRequest,
+  outgoing_request : OutgoingRequest,
   codec_for : CodecFor,
 ) -> @Effect.Effect[Encoded?, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
-      @ffi.ffi_map(ffi_reply_serialize_last_received(self_, codec_for), fn(
-        _ev,
-      ) {
-        let _ec : Encoded? = {
-          let _jo0 = _ev
-          if @ffi.ffi_option_is_some(_jo0) {
-            Some(@ffi.ffi_option_value(_jo0).cast())
-          } else {
-            None
+      @ffi.ffi_map(
+        ffi_reply_serialize_last_received(outgoing_request, codec_for),
+        fn(_ev) {
+          let _ec : Encoded? = {
+            let _jo0 = _ev
+            if @ffi.ffi_option_is_some(_jo0) {
+              Some(@ffi.ffi_option_value(_jo0).cast())
+            } else {
+              None
+            }
           }
-        }
-        @ffi.js(_ec)
-      }),
+          @ffi.js(_ec)
+        },
+      ),
     ),
   )
 }

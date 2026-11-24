@@ -82,8 +82,8 @@ pub fn Duration::negate(self : Duration) -> Duration {
 /// - **TS Signature**: `toMicros(self: Input): number`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#toMicros
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L867
-pub fn[D : ToDuration] duration_to_micros(self_ : D) -> Double {
-  ffi_duration_to_micros(@ffi.js(self_.to_duration()))
+pub fn[D : ToDuration] duration_to_micros(duration : D) -> Double {
+  ffi_duration_to_micros(@ffi.js(duration.to_duration()))
 }
 
 ///|
@@ -93,8 +93,8 @@ pub fn[D : ToDuration] duration_to_micros(self_ : D) -> Double {
 /// - **TS Signature**: `toWeeks(self: Input): number`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#toWeeks
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L1011
-pub fn[D : ToDuration] duration_to_weeks(self_ : D) -> Double {
-  ffi_duration_to_weeks(@ffi.js(self_.to_duration()))
+pub fn[D : ToDuration] duration_to_weeks(duration : D) -> Double {
+  ffi_duration_to_weeks(@ffi.js(duration.to_duration()))
 }
 
 ///|
@@ -129,8 +129,8 @@ pub fn[D : ToDuration] duration_to_nanos_unsafe(input : D) -> Int64 {
 /// - **TS Signature**: `toNanos(self: Input): Option<bigint>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#toNanos
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L1084
-pub fn[D : ToDuration] duration_to_nanos(self_ : D) -> Int64? {
-  let _jo0 = ffi_duration_to_nanos(@ffi.js(self_.to_duration()))
+pub fn[D : ToDuration] duration_to_nanos(duration : D) -> Int64? {
+  let _jo0 = ffi_duration_to_nanos(@ffi.js(duration.to_duration()))
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {

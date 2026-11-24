@@ -18,8 +18,8 @@ pub fn[A] is_atom(u : A) -> Bool {
 /// - **TS Signature**: `setIdleTTL<A extends Atom<any>>(self: A, duration: Input): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#setIdleTTL
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L229
-pub fn[A, D : @Effect.ToDuration] set_idle_ttl(self_ : A, duration : D) -> A {
-  ffi_set_idle_ttl(@ffi.js(self_), @ffi.js(duration.to_duration())).cast()
+pub fn[A, D : @Effect.ToDuration] set_idle_ttl(value : A, duration : D) -> A {
+  ffi_set_idle_ttl(@ffi.js(value), @ffi.js(duration.to_duration())).cast()
 }
 
 ///|
@@ -29,7 +29,7 @@ pub fn[A, D : @Effect.ToDuration] set_idle_ttl(self_ : A, duration : D) -> A {
 /// - **TS Signature**: `isWritable<R, W>(atom: Atom<R>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#isWritable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L395
-pub fn[T, W2] is_writable(atom : Atom[T, W2]) -> Bool {
+pub fn[A, W] is_writable(atom : Atom[A, W]) -> Bool {
   ffi_is_writable(@ffi.js(atom))
 }
 
@@ -115,11 +115,11 @@ pub fn pull(
 /// - **TS Signature**: `withFallback<R extends Atom<AsyncResult<any, any>>, A2, E2>(self: R, fallback: Atom<AsyncResult<A2, E2>>): [R] extends [Writable<infer _, infer RW>] ? Writable<AsyncResult<A2 | Success<Type<R>>, E2 | Failure<Type<R>>>, RW> : Atom<AsyncResult<A2 | Success<Type<R>>, E2 | Failure<Type<R>>>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#withFallback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L1658
-pub fn[T, A2, E2, W] with_fallback(
-  self_ : T,
-  fallback : Atom[AsyncResult[A2, E2], W],
+pub fn[R, A2, E, W] with_fallback(
+  value : R,
+  fallback : Atom[AsyncResult[A2, E], W],
 ) -> AtomWithFallbackOut {
-  ffi_with_fallback(@ffi.js(self_), @ffi.js(fallback))
+  ffi_with_fallback(@ffi.js(value), @ffi.js(fallback))
 }
 
 ///|
@@ -133,8 +133,8 @@ pub fn[T, A2, E2, W] with_fallback(
 /// - **TS Signature**: `autoDispose<A extends Atom<any>>(self: A): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#autoDispose
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L1767
-pub fn[A] auto_dispose(self_ : A) -> A {
-  ffi_auto_dispose(@ffi.js(self_)).cast()
+pub fn[A] auto_dispose(value : A) -> A {
+  ffi_auto_dispose(@ffi.js(value)).cast()
 }
 
 ///|
@@ -149,8 +149,8 @@ pub fn[A] auto_dispose(self_ : A) -> A {
 /// - **TS Signature**: `setLazy<A extends Atom<any>>(self: A, lazy: boolean): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#setLazy
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L1785
-pub fn[A] set_lazy(self_ : A, lazy_ : Bool) -> A {
-  ffi_set_lazy(@ffi.js(self_), lazy_).cast()
+pub fn[A] set_lazy(value : A, lazy_ : Bool) -> A {
+  ffi_set_lazy(@ffi.js(value), lazy_).cast()
 }
 
 ///|
@@ -170,8 +170,8 @@ pub fn[A] set_lazy(self_ : A, lazy_ : Bool) -> A {
 /// - **TS Signature**: `withEquality<T extends Atom<any>>(self: T, equals: (value: Type<T>, next: Type<T>) => boolean): T`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#withEquality
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L1846
-pub fn[T] with_equality(self_ : T, equals : (Type, Type) -> Bool) -> T {
-  ffi_with_equality(@ffi.js(self_), fn(_fx0, _fx1) {
+pub fn[T] with_equality(value : T, equals : (Type, Type) -> Bool) -> T {
+  ffi_with_equality(@ffi.js(value), fn(_fx0, _fx1) {
     equals(_fx0.cast(), _fx1.cast())
   }).cast()
 }
@@ -216,13 +216,13 @@ pub fn[A, W] Atom::initial_value(
 /// - **TS Signature**: `transform<R extends Atom<any>, B>(self: R, f: (get: AtomContext, atom: R) => B, options?: { readonly initialValueTarget?: Atom<B> | undefined; } | undefined): [R] extends [Writable<infer _, infer RW>] ? Writable<B, RW> : Atom<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#transform
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L2103
-pub fn[T, B] transform(
-  self_ : T,
-  f : (AtomContext, T) -> B,
+pub fn[R, B] transform(
+  value : R,
+  f : (AtomContext, R) -> B,
   initial_value_target? : Atom[B, ReadOnly],
 ) -> AtomTransformOut {
   ffi_transform(
-    @ffi.js(self_),
+    @ffi.js(value),
     fn(_fx0, _fx1) { @ffi.js(f(_fx0.cast(), _fx1.cast())) },
     ffi_opts_atom_options_3(
       match initial_value_target {
@@ -245,8 +245,8 @@ pub fn[T, B] transform(
 /// - **TS Signature**: `mapResult<R extends Atom<AsyncResult<any, any>>, B>(self: R, f: (_: Success<Type<R>>) => B): [R] extends [Writable<infer _, infer RW>] ? Writable<AsyncResult<B, Failure<Type<R>>>, RW> : Atom<AsyncResult<B, Failure<Type<R>>>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#mapResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L2243
-pub fn[T, B] map_result(self_ : T, f : (Success) -> B) -> AtomMapResultOut {
-  ffi_map_result(@ffi.js(self_), fn(_fx) { @ffi.js(f(_fx.cast())) })
+pub fn[R, B] map_result(value : R, f : (Success) -> B) -> AtomMapResultOut {
+  ffi_map_result(@ffi.js(value), fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
 
 ///|
@@ -262,10 +262,10 @@ pub fn[T, B] map_result(self_ : T, f : (Success) -> B) -> AtomMapResultOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#withRefresh
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L2361
 pub fn[A, D : @Effect.ToDuration] with_refresh(
-  self_ : A,
+  value : A,
   duration : D,
 ) -> WithoutSerializable {
-  ffi_with_refresh(@ffi.js(self_), @ffi.js(duration.to_duration()))
+  ffi_with_refresh(@ffi.js(value), @ffi.js(duration.to_duration()))
 }
 
 ///|
@@ -285,9 +285,9 @@ pub fn[A, D : @Effect.ToDuration] with_refresh(
 /// - **TS Signature**: `swr<R extends Atom<AsyncResult<any, any>>>(self: R, options?: { readonly staleTime: Input; readonly revalidateOnMount?: boolean | undefined; readonly revalidateOnFocus?: "always" | boolean | undefined; readonly focusSignal?: Atom<any> | undefined; }): WithoutSerializable<R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#swr
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L2417
-pub fn[T] swr(self_ : T, options? : AtomOptionsHandle) -> WithoutSerializable {
+pub fn[R] swr(value : R, options? : AtomOptionsHandle) -> WithoutSerializable {
   ffi_swr(
-    @ffi.js(self_),
+    @ffi.js(value),
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -309,8 +309,8 @@ pub fn[T] swr(self_ : T, options? : AtomOptionsHandle) -> WithoutSerializable {
 /// - **TS Signature**: `optimisticFn<A, W, XA, XE, OW>(self: Writable<A, Atom<AsyncResult<W, unknown>>>, options: { readonly reducer: (current: NoInfer<A>, update: OW) => NoInfer<W>; readonly fn: AtomResultFn<OW, XA, XE> | ((set: (result: NoInfer<W>) => void) => AtomResultFn<OW, XA, XE>); }): AtomResultFn<OW, XA, XE>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#optimisticFn
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L2659
-pub fn[A, W, V, W2] Atom::optimistic_fn(
-  self : Atom[A, Atom[AsyncResult[W, V], W2]],
+pub fn[A, W, E, W2] Atom::optimistic_fn(
+  self : Atom[A, Atom[AsyncResult[W, E], W2]],
   options : AtomOptionsHandle,
 ) -> AtomResultFn {
   ffi_atom_optimistic_fn(@ffi.js(self), options)
@@ -347,8 +347,8 @@ pub fn[W] make_refresh_on_signal(
 /// - **TS Signature**: `refreshOnWindowFocus<A extends Atom<any>>(self: A): WithoutSerializable<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#refreshOnWindowFocus
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L2823
-pub fn[A] refresh_on_window_focus(self_ : A) -> WithoutSerializable {
-  ffi_refresh_on_window_focus(@ffi.js(self_))
+pub fn[A] refresh_on_window_focus(value : A) -> WithoutSerializable {
+  ffi_refresh_on_window_focus(@ffi.js(value))
 }
 
 ///|
@@ -608,11 +608,11 @@ pub fn AtomHandle::is_serializable(self : AtomHandle) -> Bool {
 /// - **TS Signature**: `serializable<R extends Atom<any>, S extends ConstraintCodec<Type<R>, any, never, never>>(self: R, options: { readonly key: string; readonly schema: S; } & InitialValueOptions): R & Serializable<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#serializable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L3275
-pub fn[T] serializable(
-  self_ : T,
+pub fn[R] serializable(
+  value : R,
   options : AtomOptionsHandle,
 ) -> AtomSerializableOut {
-  ffi_serializable(@ffi.js(self_), options)
+  ffi_serializable(@ffi.js(value), options)
 }
 
 ///|
@@ -622,8 +622,8 @@ pub fn[T] serializable(
 /// - **TS Signature**: `withServerValue<A extends Atom<any>>(self: A, read: (get: <A>(atom: Atom<A>) => A) => Type<A>): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#withServerValue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L3353
-pub fn[A] with_server_value(self_ : A, read : AtomRead) -> A {
-  ffi_with_server_value(@ffi.js(self_), read).cast()
+pub fn[A] with_server_value(value : A, read : AtomRead) -> A {
+  ffi_with_server_value(@ffi.js(value), read).cast()
 }
 
 ///|
@@ -634,8 +634,8 @@ pub fn[A] with_server_value(self_ : A, read : AtomRead) -> A {
 /// - **TS Signature**: `withServerValueInitial<A extends Atom<AsyncResult<any, any>>>(self: A): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#withServerValueInitial
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L3387
-pub fn[A] with_server_value_initial(self_ : A) -> A {
-  ffi_with_server_value_initial(@ffi.js(self_)).cast()
+pub fn[A] with_server_value_initial(value : A) -> A {
+  ffi_with_server_value_initial(@ffi.js(value)).cast()
 }
 
 ///|

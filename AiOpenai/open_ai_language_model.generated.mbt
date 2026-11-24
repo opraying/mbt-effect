@@ -225,7 +225,7 @@ pub fn[E, RIn] open_ai_language_model_layer(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiLanguageModel#withConfigOverride
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiLanguageModel.ts#L830
 pub fn[A, E, R] open_ai_language_model_with_config_override(
-  self_ : @Effect.Effect[A, E, R],
+  effect : @Effect.Effect[A, E, R],
   top_logprobs? : Double,
   temperature? : Double,
   top_p? : Double,
@@ -253,7 +253,7 @@ pub fn[A, E, R] open_ai_language_model_with_config_override(
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     ffi_open_ai_language_model_with_config_override(
-      @ffi.js(self_),
+      @ffi.js(effect),
       ffi_opts_open_ai_language_model_overrides(
         match top_logprobs {
           Some(_ov) => @ffi.js(_ov)

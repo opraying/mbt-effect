@@ -469,7 +469,7 @@ pub fn With::transform_response(
 /// - **TS Signature**: `catchTags<E extends { _tag: string; }, R, Cases extends { [K in Extract<E, { _tag: string; }>["_tag"]]+?: ((error: Extract<E, { _tag: K; }>) => Effect<HttpClientResponse, any, any>) | undefined; } & (unknown extends E ? {} : { [K in Exclude<…>(self: With<E, R>, cases: Cases): With<{ [K in keyof Cases]: Cases[K] extends (...args: any[]) => Effect<any, infer E, any> ? E : never; }[keyof Cases] | Exclude<E, { _tag: keyof Cases; }>, R | { [K in keyof Cases]: Cases[K] extends (...args: any[]) => Effect<any, any, infer R> ? R : never; }[keyof Cases]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#catchTags
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L494
-pub fn[W] With::catch_tags(self : With, cases : W) -> With {
+pub fn[T] With::catch_tags(self : With, cases : T) -> With {
   ffi_with_catch_tags(self, @ffi.js(cases))
 }
 
@@ -673,9 +673,9 @@ pub fn With::tap(
 /// - **TS Signature**: `tapError<E, R, _, E2, R2>(self: With<E, R>, f: (e: NoInfer<E>) => Effect<_, E2, R2>): With<E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#tapError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L2620
-pub fn[T] With::tap_error(
+pub fn[E] With::tap_error(
   self : With,
-  f : (T) -> @Effect.Effect[Unit, @Schema.Unknown, @Schema.Unknown],
+  f : (E) -> @Effect.Effect[Unit, @Schema.Unknown, @Schema.Unknown],
 ) -> With {
   ffi_with_tap_error(self, fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
@@ -921,8 +921,8 @@ pub fn[E, R] span_name_generator_override() -> @Effect.Effect[
 /// - **TS Signature**: `layerMergedContext<E, R>(effect: Effect<HttpClient, E, R>): Layer<HttpClient, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#layerMergedContext
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts#L3085
-pub fn[T, E, RIn] client_layer_merged_context(
-  effect : @Effect.Effect[HttpClient, E, T],
+pub fn[R, E, RIn] client_layer_merged_context(
+  effect : @Effect.Effect[HttpClient, E, R],
 ) -> @Effect.Layer[@Effect.Provided[HttpClient], E, RIn] {
   @Effect.unsafe_layer_from_js(ffi_client_layer_merged_context(@ffi.js(effect)))
 }
@@ -967,9 +967,9 @@ pub fn client_is_transient_response(response : HttpClientResponse) -> Bool {
 /// - **TS Signature**: `catch<E, R, E2, R2>(self: With<E, R>, f: (e: E) => Effect<HttpClientResponse, E2, R2>): With<E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClient#catch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts
-pub fn[T] With::catch_(
+pub fn[E] With::catch_(
   self : With,
-  f : (T) -> @Effect.Effect[
+  f : (E) -> @Effect.Effect[
     HttpClientResponse,
     @Schema.Unknown,
     @Schema.Unknown,

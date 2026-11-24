@@ -69,9 +69,9 @@ pub fn zip_file(
 /// - **Allowed `method_`**: `"Deflate"` | `"Store"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Zip#fileStream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Zip.ts#L302
-pub fn[T, U] zip_file_stream(
+pub fn[E, R] zip_file_stream(
   path : String,
-  body : @Stream.Stream[Bytes, T, U],
+  body : @Stream.Stream[Bytes, E, R],
   mtime? : Double,
   mode? : Int32,
   method_? : String,

@@ -240,10 +240,6 @@ extern "js" fn ffi_ref_collection(items : @ffi.Js) -> Collection = "collection"
 extern "js" fn ffi_registry_is_atom_registry(u : @ffi.Js) -> Bool = "isAtomRegistry"
 
 ///|
-extern "js" fn ffi_registry_layer_2() -> @ffi.Js =
-  #| () => import("effect/reactivity/AtomRegistry").then((m) => m.layer)
-
-///|
 #module("effect/reactivity/AtomRegistry")
 extern "js" fn ffi_registry_to_stream(
   self_ : Registry,

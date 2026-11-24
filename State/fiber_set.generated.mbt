@@ -80,9 +80,9 @@ pub fn[E, R : @Effect.HasScope] fiber_set_make_runtime_promise() -> @Effect.Effe
 /// - **TS Signature**: `addUnsafe<A, E, XE extends E, XA extends A>(self: FiberSet<A, E>, fiber: Fiber<XA, XE>, options?: { readonly propagateInterruption?: boolean | undefined; } | undefined): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberSet#addUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberSet.ts#L318
-pub fn[A, T, XA, XE] FiberSet::add_unsafe(
-  self : FiberSet[A, T],
-  fiber : @Effect.Fiber[XA, XE],
+pub fn[A, E, B, E2] FiberSet::add_unsafe(
+  self : FiberSet[A, E],
+  fiber : @Effect.Fiber[B, E2],
   propagate_interruption? : Bool,
 ) -> Unit {
   ffi_fiber_set_add_unsafe(
@@ -109,9 +109,9 @@ pub fn[A, T, XA, XE] FiberSet::add_unsafe(
 /// - **TS Signature**: `add<A, E, XE extends E, XA extends A>(self: FiberSet<A, E>, fiber: Fiber<XA, XE>, options?: { readonly propagateInterruption?: boolean | undefined; } | undefined): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberSet#add
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberSet.ts#L474
-pub fn[A, XA, XE, E, R] FiberSet::add(
+pub fn[A, B, E2, E, R] FiberSet::add(
   self : FiberSet[A, E],
-  fiber : @Effect.Fiber[XA, XE],
+  fiber : @Effect.Fiber[B, E2],
   propagate_interruption? : Bool,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
@@ -139,7 +139,7 @@ pub fn[A, XA, XE, E, R] FiberSet::add(
 /// - **TS Signature**: `runtime<A, E>(self: FiberSet<A, E>): <R = never>() => Effect<<XE extends E, XA extends A>(effect: Effect<XA, XE, R>, options?: (RunOptions & { readonly propagateInterruption?: boolean | undefined; }) | undefined) => Fiber<XA, XE>, never, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberSet#runtime
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberSet.ts#L839
-pub fn[A, T] FiberSet::runtime(self : FiberSet[A, T]) -> FiberSetRuntimeOut {
+pub fn[A, E] FiberSet::runtime(self : FiberSet[A, E]) -> FiberSetRuntimeOut {
   ffi_fiber_set_runtime(@ffi.js(self))
 }
 
@@ -161,8 +161,8 @@ pub fn[A, T] FiberSet::runtime(self : FiberSet[A, T]) -> FiberSetRuntimeOut {
 /// - **TS Signature**: `runtimePromise<A, E>(self: FiberSet<A, E>): <R = never>() => Effect<<XE extends E, XA extends A>(effect: Effect<XA, XE, R>, options?: (RunOptions & { readonly propagateInterruption?: boolean | undefined; }) | undefined) => Promise<XA>, never, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FiberSet#runtimePromise
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FiberSet.ts#L911
-pub fn[A, T] FiberSet::runtime_promise(
-  self : FiberSet[A, T],
+pub fn[A, E] FiberSet::runtime_promise(
+  self : FiberSet[A, E],
 ) -> FiberSetRuntimePromiseOut {
   ffi_fiber_set_runtime_promise(@ffi.js(self))
 }

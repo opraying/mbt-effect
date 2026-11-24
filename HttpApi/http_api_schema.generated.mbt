@@ -209,8 +209,8 @@ pub fn[S, H] schema_with_headers(schema : S, headers : H) -> WithHeaders {
 /// - **TS Signature**: `withHeaders<A, H>(options: { readonly body: A; readonly headers: H; }): withHeaders<A, H>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSchema#withHeaders
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSchema.ts#L1015
-pub fn[A, H] schema_with_headers_2(body~ : A, headers~ : H) -> WithHeaders {
-  ffi_schema_with_headers_2(
+pub fn[A, H] schema_with_headers_value(body~ : A, headers~ : H) -> WithHeaders {
+  ffi_schema_with_headers_value(
     ffi_opts_http_api_schema_options_3(@ffi.js(body), @ffi.js(headers)),
   )
 }

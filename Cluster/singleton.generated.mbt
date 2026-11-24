@@ -18,9 +18,9 @@
 /// - **TS Signature**: `make<E, R>(name: string, run: Effect<void, E, R>, options?: { readonly shardGroup?: string | undefined; } | undefined): Layer<never, never, Sharding | Exclude<R, Scope>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Singleton#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Singleton.ts#L48
-pub fn[T, E, RIn : HasSharding] singleton_make(
+pub fn[R, E, RIn : HasSharding] singleton_make(
   name : String,
-  run : @Effect.Effect[Unit, E, T],
+  run : @Effect.Effect[Unit, E, R],
   shard_group? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_sharding : (RIn) -> @Effect.Provided[Sharding] = HasSharding::sharding_cap

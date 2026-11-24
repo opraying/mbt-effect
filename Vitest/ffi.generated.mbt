@@ -21,7 +21,7 @@ extern "js" fn ffi_before_each_run(
 ///|
 extern "js" fn ffi_effect_run(
   name : @ffi.Js,
-  self_ : () -> @ffi.Js,
+  f : () -> @ffi.Js,
   timeout : @ffi.Js,
 ) -> @ffi.Js =
   #| (name, arg_self, timeout) => import("@effect/vitest").then((m) => m.effect(name, arg_self, timeout))
@@ -29,7 +29,7 @@ extern "js" fn ffi_effect_run(
 ///|
 extern "js" fn ffi_live_run(
   name : @ffi.Js,
-  self_ : () -> @ffi.Js,
+  f : () -> @ffi.Js,
   timeout : @ffi.Js,
 ) -> @ffi.Js =
   #| (name, arg_self, timeout) => import("@effect/vitest").then((m) => m.live(name, arg_self, timeout))
@@ -60,7 +60,7 @@ extern "js" fn ffi_layer_run(layer : @ffi.Js, options : @ffi.Js) -> @ffi.Js =
 extern "js" fn ffi_prop_run(
   name : @ffi.Js,
   arbitraries : @ffi.Js,
-  self_ : @ffi.Js,
+  vitest : @ffi.Js,
   timeout : @ffi.Js,
 ) -> @ffi.Js =
   #| (name, arbitraries, arg_self, timeout) => import("@effect/vitest").then((m) => m.prop(name, arbitraries, arg_self, timeout))

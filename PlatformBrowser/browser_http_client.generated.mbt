@@ -69,9 +69,9 @@ pub fn[A, E, R] CurrentXHRResponseType::provide(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserHttpClient#withXHRArrayBuffer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserHttpClient.ts#L115
 pub fn[A, E, R] http_client_with_xhr_array_buffer(
-  self_ : @Effect.Effect[A, E, R],
+  effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A, E, R] {
-  @Effect.unsafe_from_js(ffi_http_client_with_xhr_array_buffer(@ffi.js(self_)))
+  @Effect.unsafe_from_js(ffi_http_client_with_xhr_array_buffer(@ffi.js(effect)))
 }
 
 ///|

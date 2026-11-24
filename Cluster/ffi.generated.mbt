@@ -19,12 +19,6 @@ extern "js" fn ffi_svc_current_scheduled_time_to_json(
   #| (self_) => self_.toJSON()
 
 ///|
-extern "js" fn ffi_svc_current_scheduled_time_node_inspect_symbol_281474976710837(
-  self_ : CurrentScheduledTime,
-) -> @ffi.Js =
-  #| (self_) => self_.__@NodeInspectSymbol@281474976710837()
-
-///|
 #module("effect/cluster/ClusterCron")
 extern "js" fn ffi_cron_make(options : @ffi.Js) -> @ffi.Js = "make"
 
@@ -46,7 +40,7 @@ extern "js" fn ffi_workflow_engine_layer() -> @ffi.Js =
 
 ///|
 #module("effect/cluster/DeliverAt")
-extern "js" fn ffi_deliver_at_is_deliver_at(self_ : @ffi.Js) -> Bool = "isDeliverAt"
+extern "js" fn ffi_deliver_at_is_deliver_at(value : @ffi.Js) -> Bool = "isDeliverAt"
 
 ///|
 #module("effect/cluster/DeliverAt")
@@ -73,12 +67,6 @@ extern "js" fn ffi_svc_current_runner_address_to_string(
   #| (self_) => self_.toString()
 
 ///|
-extern "js" fn ffi_svc_current_runner_address_node_inspect_symbol_281474976710837(
-  self_ : CurrentRunnerAddress,
-) -> @ffi.Js =
-  #| (self_) => self_.__@NodeInspectSymbol@281474976710837()
-
-///|
 #module("effect/cluster/Entity")
 extern "js" fn ffi_entity_keep_alive(enabled : Bool) -> @ffi.Js = "keepAlive"
 
@@ -96,10 +84,10 @@ extern "js" fn ffi_svc_keep_alive_latch_close_unsafe(
 
 ///|
 extern "js" fn ffi_svc_keep_alive_latch_when_open(
-  recv_ : KeepAliveLatch,
-  self_ : @ffi.Js,
+  self_ : KeepAliveLatch,
+  effect : @ffi.Js,
 ) -> @ffi.Js =
-  #| (recv_, arg_self) => recv_.whenOpen(arg_self)
+  #| (self_, arg_self) => self_.whenOpen(arg_self)
 
 ///|
 extern "js" fn ffi_svc_keep_alive_latch_is_open(
@@ -260,12 +248,6 @@ extern "js" fn ffi_svc_k8s_http_client_to_json(
   self_ : K8sHttpClient,
 ) -> @ffi.Js =
   #| (self_) => self_.toJSON()
-
-///|
-extern "js" fn ffi_svc_k8s_http_client_node_inspect_symbol_281474976710837(
-  self_ : K8sHttpClient,
-) -> @ffi.Js =
-  #| (self_) => self_.__@NodeInspectSymbol@281474976710837()
 
 ///|
 extern "js" fn ffi_svc_k8s_http_client_preprocess(

@@ -296,13 +296,13 @@ pub fn PgClient::join(
 /// - **TS Signature**: `onDialect<A, B, C, D, E>(options: { readonly sqlite: () => A; readonly pg: () => B; readonly mysql: () => C; readonly mssql: () => D; readonly clickhouse: () => E; }): A | B | C | D | E`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgClient#PgClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L58
-pub fn[A, B, C, T, U] PgClient::on_dialect(
+pub fn[A, B, C, T, E] PgClient::on_dialect(
   self : PgClient,
   sqlite~ : () -> A,
   pg~ : () -> B,
   mysql~ : () -> C,
   mssql~ : () -> T,
-  clickhouse~ : () -> U,
+  clickhouse~ : () -> E,
 ) -> PgClientOnDialectOut {
   ffi_svc_pg_client_on_dialect(
     self,
@@ -321,13 +321,13 @@ pub fn[A, B, C, T, U] PgClient::on_dialect(
 /// - **TS Signature**: `onDialectOrElse<A, B, C, D, E, F>(options?: { readonly orElse: () => A; readonly sqlite?: (() => B) | undefined; readonly pg?: (() => C) | undefined; readonly mysql?: (() => D) | undefined; readonly mssql?: (() => E) | undefined; readonly clickhouse?: (() => F) | undefined; }): A | B | C | D | E | F`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgClient#PgClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L58
-pub fn[A, B, C, T, U, F] PgClient::on_dialect_or_else(
+pub fn[A, B, C, T, E, F] PgClient::on_dialect_or_else(
   self : PgClient,
   or_else~ : () -> A,
   sqlite? : () -> B,
   pg? : () -> C,
   mysql? : () -> T,
-  mssql? : () -> U,
+  mssql? : () -> E,
   clickhouse? : () -> F,
 ) -> PgClientOnDialectOrElseOut {
   ffi_svc_pg_client_on_dialect_or_else(
@@ -368,13 +368,13 @@ pub fn[A, B, C, T, U, F] PgClient::on_dialect_or_else(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L58
 pub fn[A, E : Error, R] PgClient::with_transaction(
   self : PgClient,
-  self_ : @Effect.Effect[A, E, R],
+  effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A, Error, R] {
   let _err_e : (E) -> Unit raise = _e => raise _e
   ignore(_err_e)
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_pg_client_with_transaction(self, @ffi.js(self_)),
+      ffi_svc_pg_client_with_transaction(self, @ffi.js(effect)),
     ),
     _gen_try_decode_union_965f2c2a,
   )
@@ -488,8 +488,8 @@ pub fn[R : @Effect.HasScope] pg_client_make_client(
 /// - **TS Signature**: `layerFrom<E, R>(acquire: Effect<PgClient & SqlClient, E, R>): Layer<PgClient | SqlClient, E, Exclude<R, Reactivity | Scope>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgClient#layerFrom
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgClient.ts#L460
-pub fn[T, E, RIn] pg_client_layer_from(
-  acquire : @Effect.Effect[PgClientAcquire, E, T],
+pub fn[R, E, RIn] pg_client_layer_from(
+  acquire : @Effect.Effect[PgClientAcquire, E, R],
 ) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], E, RIn] {
   @Effect.unsafe_layer_from_js(ffi_pg_client_layer_from(@ffi.js(acquire)))
 }

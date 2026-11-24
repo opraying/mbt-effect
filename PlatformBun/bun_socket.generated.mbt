@@ -175,8 +175,8 @@ pub fn[E, R] socket_make_net(
 /// - **TS Signature**: `fromDuplex<RO>(open: Effect<Duplex, SocketError, RO>, options?: { readonly openTimeout?: Input | undefined; readonly chunkSize?: number | undefined; readonly tlsServer?: boolean | undefined; readonly disableReconnects?: boolean | undefined; } | undefined): Effect<Socket, never, Exclude<RO, Scope>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#fromDuplex
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn[T, E, R] socket_from_duplex(
-  open_ : @Effect.Effect[Duplex, @Socket.SocketError, T],
+pub fn[R2, E, R] socket_from_duplex(
+  open_ : @Effect.Effect[Duplex, @Socket.SocketError, R2],
   open_timeout? : @Effect.Duration,
   chunk_size? : Int32,
   tls_server? : Bool,

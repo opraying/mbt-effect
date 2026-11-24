@@ -164,19 +164,6 @@ pub fn CurrentRunnerAddress::to_string(self : CurrentRunnerAddress) -> String {
 }
 
 ///|
-/// Formats the runner address for Node.js inspection.
-///
-/// - **Upstream**: `effect/cluster/Entity.CurrentRunnerAddress.__@NodeInspectSymbol@281474976710837`
-/// - **TS Signature**: `__@NodeInspectSymbol@281474976710837(): string`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Entity#CurrentRunnerAddress
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Entity.ts#L557
-pub fn CurrentRunnerAddress::node_inspect_symbol_281474976710837(
-  self : CurrentRunnerAddress,
-) -> String {
-  ffi_svc_current_runner_address_node_inspect_symbol_281474976710837(self).cast()
-}
-
-///|
 /// Enables or disables keep-alive for the current entity.
 ///
 /// **Details**
@@ -279,10 +266,10 @@ pub fn KeepAliveLatch::close_unsafe(self : KeepAliveLatch) -> Bool {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Entity.ts#L865
 pub fn[A, E, R] KeepAliveLatch::when_open(
   self : KeepAliveLatch,
-  self_ : @Effect.Effect[A, E, R],
+  effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_keep_alive_latch_when_open(self, @ffi.js(self_)),
+    ffi_svc_keep_alive_latch_when_open(self, @ffi.js(effect)),
   )
 }
 

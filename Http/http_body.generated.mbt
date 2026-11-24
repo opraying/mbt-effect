@@ -250,8 +250,8 @@ pub fn body_form_data_record(entries : FormDataInput) -> HttpBody {
 /// - **TS Signature**: `stream(body: Stream<Uint8Array<ArrayBufferLike>, unknown, never>, contentType?: string | undefined, contentLength?: number | undefined): Stream`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#stream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L546
-pub fn[V] body_stream(
-  body : @Stream.Stream[Bytes, V, @Effect.NoEnv],
+pub fn[E] body_stream(
+  body : @Stream.Stream[Bytes, E, @Effect.NoEnv],
   content_type? : String,
   content_length? : Double,
 ) -> HttpBody {

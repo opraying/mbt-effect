@@ -19,10 +19,10 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Pull#catchDone
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pull.ts#L165
 pub fn[A, E, R] pull_catch_done(
-  self_ : @Effect.Effect[A, E, R],
+  effect : @Effect.Effect[A, E, R],
   f : PullF,
 ) -> @Effect.Effect[PullCatchDoneResult, E, R] {
-  @Effect.unsafe_from_js(ffi_pull_catch_done(@ffi.js(self_), f))
+  @Effect.unsafe_from_js(ffi_pull_catch_done(@ffi.js(effect), f))
 }
 
 ///|
@@ -201,11 +201,11 @@ pub fn[E, R] pull_done_exit_from_cause(
 /// - **TS Signature**: `matchEffect<A, E, L, R, AS, ES, RS, AF, EF, RF, AH, EH, RH>(self: Pull<A, E, L, R>, options: { readonly onSuccess: (value: A) => Effect<AS, ES, RS>; readonly onFailure: (failure: Cause<E>) => Effect<AF, EF, RF>; readonly onDone: (leftover: L) => Effect<AH, EH, RH>; }): Effect<AF | AH | AS, EF | EH | ES, R | RF | RH | RS>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Pull#matchEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pull.ts#L438
-pub fn[A, T, B, L, V, E, R] Pull::match_effect(
+pub fn[A, B, C, L, A2, E, R] Pull::match_effect(
   self : Pull,
-  on_success~ : (A) -> @Effect.Effect[T, E, R],
-  on_failure~ : (@Effect.CauseRaw) -> @Effect.Effect[B, E, R],
-  on_done~ : (L) -> @Effect.Effect[V, E, R],
+  on_success~ : (A) -> @Effect.Effect[B, E, R],
+  on_failure~ : (@Effect.CauseRaw) -> @Effect.Effect[C, E, R],
+  on_done~ : (L) -> @Effect.Effect[A2, E, R],
 ) -> @Effect.Effect[PullMatchEffectResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_pull_match_effect(

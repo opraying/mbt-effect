@@ -285,7 +285,7 @@ extern "js" fn ffi_opts_http_api_schema_options_3(
 
 ///|
 #module("effect/http-api/HttpApiSchema")
-extern "js" fn ffi_schema_with_headers_2(options : @ffi.Js) -> WithHeaders = "withHeaders"
+extern "js" fn ffi_schema_with_headers_value(options : @ffi.Js) -> WithHeaders = "withHeaders"
 
 ///|
 #module("effect/http-api/HttpApiSchema")

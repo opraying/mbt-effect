@@ -1582,10 +1582,6 @@ extern "js" fn ffi_race(left : @ffi.Js, right : @ffi.Js) -> @ffi.Js = "race"
 
 ///|
 #module("effect/Stream")
-extern "js" fn ffi_filter_map(self_ : @ffi.Js, filter : Filter) -> @ffi.Js = "filterMap"
-
-///|
-#module("effect/Stream")
 extern "js" fn ffi_stream_filter_effect(
   self_ : @ffi.Js,
   predicate : (@ffi.Js, @ffi.Js) -> @ffi.Js,

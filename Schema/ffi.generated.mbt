@@ -207,7 +207,7 @@ extern "js" fn ffi_encode_sync(
 
 ///|
 #module("effect/Schema")
-extern "js" fn ffi_make_2(ast : SchemaAst, options : @ffi.Js) -> Unknown = "make"
+extern "js" fn ffi_from_ast(ast : SchemaAst, options : @ffi.Js) -> Unknown = "make"
 
 ///|
 #module("effect/Schema")
@@ -484,7 +484,7 @@ extern "js" fn ffi_to_tagged_union(tag : @ffi.Js) -> SchemaToTaggedUnionOut = "t
 
 ///|
 #module("effect/Schema")
-extern "js" fn ffi_tagged_union_2(cases_by_tag : CasesByTag) -> TaggedUnion = "TaggedUnion"
+extern "js" fn ffi_tagged_union_cases(cases_by_tag : CasesByTag) -> TaggedUnion = "TaggedUnion"
 
 ///|
 #module("effect/Schema")

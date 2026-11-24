@@ -410,8 +410,8 @@ pub fn[E, R : HasWebSocketConstructor] make_web_socket(
 /// - **TS Signature**: `fromWebSocket<RO, WS extends WebSocketLike>(acquire: Effect<WS, SocketError, RO>, options?: { readonly openTimeout?: Input | undefined; readonly highWaterMark?: number | undefined; readonly disableReconnects?: boolean | undefined; } | undefined): Effect<Socket, never, Exclude<RO, Scope>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#fromWebSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L983
-pub fn[U, T, E, R] from_web_socket(
-  acquire : @Effect.Effect[U, SocketError, T],
+pub fn[A, R2, E, R] from_web_socket(
+  acquire : @Effect.Effect[A, SocketError, R2],
   open_timeout? : @Effect.Duration,
   high_water_mark? : Double,
   disable_reconnects? : Bool,

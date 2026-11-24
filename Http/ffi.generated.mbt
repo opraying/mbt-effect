@@ -1231,12 +1231,6 @@ extern "js" fn ffi_svc_http_server_request_to_json(
   #| (self_) => self_.toJSON()
 
 ///|
-extern "js" fn ffi_svc_http_server_request_node_inspect_symbol_281474976710837(
-  self_ : HttpServerRequest,
-) -> @ffi.Js =
-  #| (self_) => self_.__@NodeInspectSymbol@281474976710837()
-
-///|
 #module("effect/http/HttpServerRequest")
 extern "js" fn ffi_server_request_search_params_from_url(
   url : @ffi.Js,

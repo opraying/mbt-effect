@@ -45,7 +45,7 @@ pub fn[E, R] Security::security_decode(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiBuilder#securitySetCookie
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiBuilder.ts#L635
 pub fn[E, R] builder_security_set_cookie(
-  self_ : ApiKey,
+  api_key : ApiKey,
   value : @Providers.Redacted[String],
   domain? : String,
   expires? : @Data.Utc,
@@ -60,7 +60,7 @@ pub fn[E, R] builder_security_set_cookie(
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_builder_security_set_cookie(
-      self_,
+      api_key,
       @ffi.js(value),
       ffi_opts_http_api_builder_options(
         match domain {

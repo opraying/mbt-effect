@@ -306,11 +306,11 @@ pub fn[S] schema_binary_decode(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/SchemaBinary#duplex
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/SchemaBinary.ts#L846
 pub fn schema_binary_duplex(
-  self_ : Channel,
+  channel : Channel,
   options? : SchemaBinaryOptionsHandle,
 ) -> Channel {
   ffi_schema_binary_duplex(
-    self_,
+    channel,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()

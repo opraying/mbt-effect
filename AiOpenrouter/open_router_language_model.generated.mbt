@@ -109,12 +109,12 @@ pub fn[E, RIn] open_router_language_model_layer(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/OpenRouterLanguageModel#withConfigOverride
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/OpenRouterLanguageModel.ts#L685
 pub fn[A, E, R] open_router_language_model_with_config_override(
-  self_ : @Effect.Effect[A, E, R],
+  effect : @Effect.Effect[A, E, R],
   overrides? : OpenRouterLanguageModelOverrides,
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     ffi_open_router_language_model_with_config_override(
-      @ffi.js(self_),
+      @ffi.js(effect),
       match overrides {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()

@@ -602,11 +602,11 @@ pub fn Dequeue::is_full_unsafe(self : Dequeue) -> Bool {
 /// - **TS Signature**: `into<AX, E, EX extends E, RX, A>(effect: Effect<AX, EX, RX>, self: Enqueue<A, E | Done<void>>): Effect<boolean, never, RX>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#into
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L2420
-pub fn[T, U, E, R] queue_into(
-  effect : @Effect.Effect[T, U, R],
-  self_ : Enqueue,
+pub fn[A, E2, E, R] queue_into(
+  effect : @Effect.Effect[A, E2, R],
+  enqueue : Enqueue,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_queue_into(@ffi.js(effect), self_))
+  @Effect.unsafe_from_js(ffi_queue_into(@ffi.js(effect), enqueue))
 }
 
 ///|

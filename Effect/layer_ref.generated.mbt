@@ -18,8 +18,8 @@
 /// - **TS Signature**: `make<I, E, R, X, Preload extends boolean, SE, SR>(layer: Layer<I, E, R>, options?: { readonly idleTimeToLive?: Input | undefined; readonly preload?: Preload | undefined; readonly invalidationSchedule?: Schedule<X, unknown, SE, SR> | undefined; } | undefined): Effect<LayerRef<I, E>, [Preload] extends [true] ? E : never, R | SR | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/LayerRef#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/LayerRef.ts#L136
-pub fn[I, E, R : HasScope] layer_ref_make(
-  layer : Layer[I, E, R],
+pub fn[A, E, R : HasScope] layer_ref_make(
+  layer : Layer[A, E, R],
   idle_time_to_live? : Duration,
 ) -> Effect[LayerRef, E, R] {
   let _cap_scope : (R) -> Provided[Scope] = HasScope::scope_cap

@@ -84,17 +84,6 @@ pub fn CurrentScheduledTime::to_json(
 }
 
 ///|
-/// - **Upstream**: `effect/cluster/ClusterCron.CurrentScheduledTime.__@NodeInspectSymbol@281474976710837`
-/// - **TS Signature**: `__@NodeInspectSymbol@281474976710837(): unknown`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterCron#CurrentScheduledTime
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterCron.ts#L49
-pub fn CurrentScheduledTime::node_inspect_symbol_281474976710837(
-  self : CurrentScheduledTime,
-) -> @Schema.Unknown {
-  ffi_svc_current_scheduled_time_node_inspect_symbol_281474976710837(self).cast()
-}
-
-///|
 /// Service tag and entity annotation for the effective schedule of a cron job.
 ///
 /// **When to use**

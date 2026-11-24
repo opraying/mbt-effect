@@ -200,9 +200,9 @@ pub fn multipart_make_channel(headers : Map[String, String]) -> Channel {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#collectUint8Array
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L722
 pub fn[E, R] multipart_collect_uint8_array(
-  self_ : Channel,
+  channel : Channel,
 ) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(ffi_multipart_collect_uint8_array(self_))
+  @Effect.unsafe_from_js(ffi_multipart_collect_uint8_array(channel))
 }
 
 ///|

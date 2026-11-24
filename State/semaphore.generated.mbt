@@ -43,26 +43,6 @@ pub fn[E, R] Semaphore::resize(
 }
 
 ///|
-/// Runs an effect with a single permit and releases the permit when the effect
-/// completes.
-///
-/// **When to use**
-///
-/// Use to guard an effect with exactly one semaphore permit while automatically
-/// releasing that permit when the effect exits.
-///
-/// - **Upstream**: `effect/Semaphore.withPermit`
-/// - **TS Signature**: `withPermit<A, E, R>(self: Semaphore, effect: Effect<A, E, R>): Effect<A, E, R>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Semaphore#withPermit
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Semaphore.ts#L603
-pub fn[A, E, R] semaphore_with_permit(
-  self_ : Semaphore,
-  effect : @Effect.Effect[A, E, R],
-) -> @Effect.Effect[A, E, R] {
-  @Effect.unsafe_from_js(ffi_semaphore_with_permit(self_, @ffi.js(effect)))
-}
-
-///|
 /// Runs an effect only if the specified number of permits are immediately
 /// available.
 ///

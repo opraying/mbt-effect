@@ -58,10 +58,10 @@ pub fn security_api_key(key~ : String, in_? : String) -> ApiKey {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSecurity#annotateMerge
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSecurity.ts#L232
 pub fn[A] security_annotate_merge(
-  self_ : A,
+  value : A,
   annotations : @Effect.Context,
 ) -> A {
-  ffi_security_annotate_merge(@ffi.js(self_), @ffi.js(annotations)).cast()
+  ffi_security_annotate_merge(@ffi.js(value), @ffi.js(annotations)).cast()
 }
 
 ///|
@@ -71,6 +71,6 @@ pub fn[A] security_annotate_merge(
 /// - **TS Signature**: `annotate<A extends HttpApiSecurity, I, S>(self: A, service: Key<I, S>, value: S): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSecurity#annotate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSecurity.ts#L265
-pub fn[A, S] security_annotate(self_ : A, service : Key, value : S) -> A {
-  ffi_security_annotate(@ffi.js(self_), service, @ffi.js(value)).cast()
+pub fn[A, S] security_annotate(target : A, service : Key, value : S) -> A {
+  ffi_security_annotate(@ffi.js(target), service, @ffi.js(value)).cast()
 }

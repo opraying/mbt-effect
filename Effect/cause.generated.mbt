@@ -7,8 +7,8 @@
 /// - **TS Signature**: `isCause(self: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#isCause
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L100
-pub fn[A] cause_is_cause(self_ : A) -> Bool {
-  ffi_cause_is_cause(@ffi.js(self_))
+pub fn[A] cause_is_cause(value : A) -> Bool {
+  ffi_cause_is_cause(@ffi.js(value))
 }
 
 ///|
@@ -18,8 +18,8 @@ pub fn[A] cause_is_cause(self_ : A) -> Bool {
 /// - **TS Signature**: `isReason(self: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#isReason
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L119
-pub fn[A] cause_is_reason(self_ : A) -> Bool {
-  ffi_cause_is_reason(@ffi.js(self_))
+pub fn[A] cause_is_reason(value : A) -> Bool {
+  ffi_cause_is_reason(@ffi.js(value))
 }
 
 ///|
@@ -104,7 +104,7 @@ pub fn cause_from_reasons(reasons : ArrayView[Reason]) -> CauseRaw {
 /// - **TS Signature**: `fail<E>(error: E): Cause<E>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#fail
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L500
-pub fn[T] cause_fail(error : T) -> CauseRaw {
+pub fn[E] cause_fail(error : E) -> CauseRaw {
   ffi_cause_fail(@ffi.js(error))
 }
 
@@ -153,7 +153,7 @@ pub fn cause_interrupt(fiber_id? : Int32) -> CauseRaw {
 /// - **TS Signature**: `makeFailReason<E>(error: E): Fail<E>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#makeFailReason
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L571
-pub fn[T] cause_make_fail_reason(error : T) -> Fail {
+pub fn[E] cause_make_fail_reason(error : E) -> Fail {
   ffi_cause_make_fail_reason(@ffi.js(error))
 }
 
