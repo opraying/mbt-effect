@@ -10,13 +10,16 @@ echo "==> 0. npm side (effect, typescript, rolldown)"
 [[ -d node_modules/effect && -x node_modules/.bin/rolldown ]] || ./scripts/effect-build.sh setup
 
 echo "==> 1. generated files are up to date (gen-effect, gen-schema, gen-service)"
-./scripts/effect-build.sh generated --check
+./scripts/effect-build.sh generate --check
 
 echo "==> 1b. extern \"js\" ABI lint (scripts/check-extern-abi.mjs)"
 ./scripts/effect-build.sh extern-abi
 
 echo "==> 1c. UpstreamReference default drift check (scripts/check-ref-defaults.mjs)"
 ./scripts/effect-build.sh ref-defaults
+
+echo "==> 1d. tree integrity (scripts/check-tree.sh)"
+./scripts/check-tree.sh
 
 echo "==> 2. whole-module 0-warning check (one moon process)"
 ./scripts/effect-build.sh check
@@ -33,7 +36,7 @@ echo "==> 5. type-inference matrix"
 echo "==> 6. infer-env self-test"
 ./scripts/effect-build.sh check-infer-env
 
-echo "==> 7. examples: a pure MoonBit app on Node; a MoonBit module used from TypeScript"
+echo "==> 7. examples: pure MoonBit apps on Node; MoonBit module used from TypeScript"
 ./scripts/effect-build.sh example
 
 echo "==> 8. no TypeScript or JavaScript is generated into the repository"

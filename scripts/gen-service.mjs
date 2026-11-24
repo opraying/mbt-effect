@@ -540,6 +540,11 @@ if (check) {
   if (current !== text) fail(outFile + " is out of date (run without --check)")
   console.log("gen-service: " + outFile + " is up to date")
 } else {
-  writeFileSync(outFile, text)
-  console.log("gen-service: " + outFile + " (" + summaryParts.join("; ") + ")")
+  const current = existsSync(outFile) ? readFileSync(outFile, "utf8") : undefined
+  if (current !== text) {
+    writeFileSync(outFile, text)
+    console.log("gen-service: " + outFile + " (" + summaryParts.join("; ") + ")")
+  } else {
+    console.log("gen-service: " + outFile + " unchanged (" + summaryParts.join("; ") + ")")
+  }
 }

@@ -220,6 +220,11 @@ if (check) {
   if (current !== text) fail(outFile + " is out of date (run without --check)")
   console.log("gen-schema: " + outFile + " is up to date")
 } else {
-  writeFileSync(outFile, text)
-  console.log("gen-schema: " + outFile + " (" + decls.length + " schema(s): " + decls.map((d) => d.name).join(", ") + ")")
+  const current = existsSync(outFile) ? readFileSync(outFile, "utf8") : undefined
+  if (current !== text) {
+    writeFileSync(outFile, text)
+    console.log("gen-schema: " + outFile + " (" + decls.length + " schema(s): " + decls.map((d) => d.name).join(", ") + ")")
+  } else {
+    console.log("gen-schema: " + outFile + " unchanged (" + decls.length + " schema(s): " + decls.map((d) => d.name).join(", ") + ")")
+  }
 }

@@ -2,8 +2,9 @@
 #
 # In this directory `.moonignore` replaces `.gitignore` (they are not merged).
 # Checked-in `*.generated.mbt` bindings must ship; examples, test suites,
-# generator scripts, and node_modules must not.
+# generator scripts, host/dev configs, lockfiles, and node_modules must not.
 
+/_build/
 /_cache/
 /_release/
 /target/
@@ -12,6 +13,13 @@
 **/pkg.generated.mbti
 /node_modules/
 /scratchpad/**
+/.direnv/
+/.mooncakes/
+/.zed/
+/.envrc
+/.DS_Store
+**/.DS_Store
+/.worktrees/
 
 !**/*.generated.mbt
 
@@ -20,4 +28,7 @@
 /scripts/
 /package.json
 /package-lock.json
+/bun.lock
 /tsconfig.json
+/flake.nix
+/flake.lock

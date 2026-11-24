@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
-# Unified check, test, generator, example and Hermes CLI for mbt-effect.
+# Unified generate, check, test, build, run, example, hermes, publish-check, and pack CLI for mbt-effect.
 #
 # Usage:
 #   ./scripts/effect-build.sh setup
-#   ./scripts/effect-build.sh check
+#   ./scripts/effect-build.sh generate [Pkg ...] [--with-deps] [-j N|--jobs N] [--force] [--check]
+#   ./scripts/effect-build.sh check [Pkg ...]
 #   ./scripts/effect-build.sh test [moon test args...]
-#   ./scripts/effect-build.sh inference [case ...]
-#   ./scripts/effect-build.sh infer-env [--prune] [--structs] [--dry-run] [path ...]
-#   ./scripts/effect-build.sh gen-schema <package-dir> [--check]
-#   ./scripts/effect-build.sh gen-service <package-dir> [--check]
-#   ./scripts/effect-build.sh generated [--check]
-#   ./scripts/effect-build.sh dts <package-dir> <out.d.ts>
+#   ./scripts/effect-build.sh build <path> [args...]
+#   ./scripts/effect-build.sh run <path> [-- args...]
+#   ./scripts/effect-build.sh pack [--generate] [--check] [-j N]
+#   ./scripts/effect-build.sh publish-check
 #   ./scripts/effect-build.sh example
 #   ./scripts/effect-build.sh hermes
 set -euo pipefail
@@ -19,33 +18,42 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 cd "${REPO_ROOT}"
 
+TARGET="${MOON_TARGET:-js}"
+
 usage() {
   cat <<'EOF'
 Usage:
   ./scripts/effect-build.sh <command> [args...]
 
-Commands:
+Core commands:
+  generate [Pkg ...] [--with-deps] [-j N|--jobs N] [--force] [--check]
+                           Run gen-effect, gen-schema, and gen-service (all or named packages).
+  check [Pkg ...]          Run ONE `moon check --deny-warn --target js` (whole module or named Pkg ...).
+  test [args...]           Run `moon test --target js` (on Node, against the effect package).
+  build <path> [args...]   Run `moon build <path> --target js`.
+  run <path> [-- args...]  Run `moon run <path> --target js`.
+  pack [--generate] [--check] [-j N]
+                           Stage consumer SDK tarball under _release/.
+
+Effect & quality commands:
   setup                    Install the npm side (effect, typescript, rolldown) into node_modules/.
-  check                    Run ONE `moon check --deny-warn --target js` on the whole module.
+  generated [--check]      Alias for `generate [--check]`.
   extern-abi [args...]     Lint all non-test `extern "js"` signatures against MoonBit JS ABI rules.
   ref-defaults [args...]   Verify generated `UpstreamReference` defaults against live `effect` runtime values.
-  test [args...]           Run `moon test --target js` (on Node, against the effect package).
   inference [case ...]     Run the type-inference matrix (tests/inference/cases), all cases in parallel.
   infer-env [flags] [path] Write missing `fn[R : Has...]` bounds from compiler diagnostics.
                            --prune removes unused bounds, --structs extends environment structs.
   check-infer-env          Self-test of infer-env on tests/infer-env (--update rewrites expected.mbt).
   gen-schema <pkg> [...]   "/// @schema" structs and enums -> <pkg>/schemas.generated.mbt (MoonBit -> MoonBit).
   gen-service <pkg> [...]  "/// @service" and "/// @env" structs -> <pkg>/services.generated.mbt (MoonBit -> MoonBit).
-  generated [--check]      Regenerate (or verify) every checked-in generated file.
   dts <pkg> <out>          A typed .d.ts for a package with link.js.exports (for TypeScript modules next to it).
   inspect <filter...>      Inspect tsrs-resolved TypeScript types, channels, and exports of Effect/@effect modules.
-  example                  examples/app and examples/workbench on Node (output compared), examples/module
-                           as .js + .d.ts used by a TypeScript consumer (run, then type-checked with tsc).
+  example                  Run examples/{app,workbench,combinators} on Node (output compared), and examples/module
+                           as .js + .d.ts consumed & type-checked by TypeScript (tsc).
   hermes                   examples/app and examples/workbench -> IIFE (rolldown) -> bare-context run ->
                            Hermes bytecode (hermesc from $HERMESC, $HERMES_KIT_DIR/bin, or PATH).
   parity [args...]         Compare upstream TypeScript effect/* exports against MoonBit packages.
-  publish-check            Verify .moonignore archive contents and 0-warning check.
-  pack [--check]           Stage consumer SDK tarball under _release/.
+  publish-check            Verify tree, extern ABI, generated freshness, 0-warning check, and .moonignore archive.
 EOF
 }
 
@@ -56,14 +64,21 @@ need_npm() {
   fi
 }
 
+strip_pkg_prefix() {
+  local p="$1"
+  p="${p#opraying/effect/}"
+  p="${p#effect/}"
+  printf '%s\n' "${p}"
+}
+
 # hermesc: $HERMESC, then $HERMES_KIT_DIR/bin/hermesc, then PATH. Prints nothing if there is none.
 find_hermesc() {
   local candidate="${HERMESC:-}"
-  if [[ -z "${candidate}" ]]; then
-    candidate="${HERMES_KIT_DIR:+${HERMES_KIT_DIR}/bin/hermesc}"
+  if [[ -z "${candidate}" && -n "${HERMES_KIT_DIR:-}" ]]; then
+    candidate="${HERMES_KIT_DIR}/bin/hermesc"
   fi
-  if [[ -z "${candidate}" ]]; then
-    candidate="$(command -v hermesc || true)"
+  if [[ -z "${candidate}" ]] && command -v hermesc >/dev/null 2>&1; then
+    candidate="$(command -v hermesc)"
   fi
   if [[ -n "${candidate}" && -x "${candidate}" ]]; then
     printf '%s\n' "${candidate}"
@@ -73,14 +88,144 @@ find_hermesc() {
   fi
 }
 
+SCHEMA_PKGS=(tests/schema_derive examples/app examples/workbench examples/module)
+SERVICE_PKGS=(tests/service_derive examples/app examples/workbench examples/combinators)
+
+run_generate() {
+  need_npm
+  local check_flag=()
+  local pkgs=()
+  local do_force=0
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --check)
+        check_flag=(--check)
+        shift
+        ;;
+      --with-deps)
+        # Accepted for cross-platform CLI parity; gen-effect resolves package graph in one pass.
+        shift
+        ;;
+      --force)
+        do_force=1
+        shift
+        ;;
+      -j|--jobs)
+        if [[ $# -lt 2 || ! "$2" =~ ^[1-9][0-9]*$ ]]; then
+          echo "error: $1 requires a positive integer" >&2
+          exit 1
+        fi
+        # Accepted for cross-platform CLI parity; gen-effect runs in a single fast Node process.
+        shift 2
+        ;;
+      -j*)
+        local jval="${1#-j}"
+        if [[ ! "${jval}" =~ ^[1-9][0-9]*$ ]]; then
+          echo "error: -j requires a positive integer" >&2
+          exit 1
+        fi
+        shift
+        ;;
+      --jobs=*)
+        local jval="${1#--jobs=}"
+        if [[ ! "${jval}" =~ ^[1-9][0-9]*$ ]]; then
+          echo "error: --jobs requires a positive integer" >&2
+          exit 1
+        fi
+        shift
+        ;;
+      -h|--help)
+        usage
+        exit 0
+        ;;
+      --*)
+        echo "error: unknown flag for generate: $1" >&2
+        exit 1
+        ;;
+      *)
+        pkgs+=("$(strip_pkg_prefix "$1")")
+        shift
+        ;;
+    esac
+  done
+
+  if [[ "${do_force}" -eq 1 && ${#check_flag[@]} -eq 0 ]]; then
+    node scripts/tsrs-ir.mjs
+  fi
+
+  if [[ ${#pkgs[@]} -eq 0 ]]; then
+    node scripts/gen-effect.mjs ${check_flag[@]+"${check_flag[@]}"}
+    local pkg
+    for pkg in "${SCHEMA_PKGS[@]}"; do
+      node scripts/gen-schema.mjs "${pkg}" ${check_flag[@]+"${check_flag[@]}"}
+    done
+    for pkg in "${SERVICE_PKGS[@]}"; do
+      node scripts/gen-service.mjs "${pkg}" ${check_flag[@]+"${check_flag[@]}"}
+    done
+  else
+    local effect_pkg_args=()
+    local schema_targets=()
+    local service_targets=()
+    local p sp matched
+    for p in "${pkgs[@]}"; do
+      matched=0
+      for sp in "${SCHEMA_PKGS[@]}"; do
+        if [[ "${p}" == "${sp}" ]]; then
+          schema_targets+=("${p}")
+          matched=1
+        fi
+      done
+      for sp in "${SERVICE_PKGS[@]}"; do
+        if [[ "${p}" == "${sp}" ]]; then
+          service_targets+=("${p}")
+          matched=1
+        fi
+      done
+      if [[ "${matched}" -eq 0 ]]; then
+        effect_pkg_args+=(--pkg "${p}")
+      fi
+    done
+    if [[ ${#effect_pkg_args[@]} -gt 0 ]]; then
+      node scripts/gen-effect.mjs "${effect_pkg_args[@]}" ${check_flag[@]+"${check_flag[@]}"}
+    fi
+    for p in ${schema_targets[@]+"${schema_targets[@]}"}; do
+      node scripts/gen-schema.mjs "${p}" ${check_flag[@]+"${check_flag[@]}"}
+    done
+    for p in ${service_targets[@]+"${service_targets[@]}"}; do
+      node scripts/gen-service.mjs "${p}" ${check_flag[@]+"${check_flag[@]}"}
+    done
+  fi
+}
+
 cmd="${1:-}"
 [[ $# -gt 0 ]] && shift
 case "${cmd}" in
   setup)
-    bun install --ignore-scripts --legacy-peer-deps --no-audit --no-fund
+    if command -v bun >/dev/null 2>&1; then
+      bun install --frozen-lockfile --ignore-scripts
+    elif command -v npm >/dev/null 2>&1; then
+      npm install --ignore-scripts --legacy-peer-deps --no-audit --no-fund
+    else
+      echo "error: neither bun nor npm is on PATH" >&2
+      exit 1
+    fi
+    ;;
+  generate|generated)
+    run_generate "$@"
     ;;
   check)
-    moon check --deny-warn --target js
+    PKGS=()
+    for a in "$@"; do
+      case "$a" in
+        -h|--help) usage; exit 0 ;;
+        *) PKGS+=("$(strip_pkg_prefix "$a")") ;;
+      esac
+    done
+    if [[ ${#PKGS[@]} -eq 0 ]]; then
+      moon check --deny-warn --target "${TARGET}"
+    else
+      moon check --deny-warn --target "${TARGET}" "${PKGS[@]}"
+    fi
     ;;
   extern-abi)
     node scripts/check-extern-abi.mjs "$@"
@@ -91,7 +236,29 @@ case "${cmd}" in
     ;;
   test)
     need_npm
-    moon test --target js "$@"
+    moon test --target "${TARGET}" "$@"
+    ;;
+  build)
+    if [[ $# -eq 0 ]]; then
+      echo "error: build requires <path>" >&2
+      exit 1
+    fi
+    if [[ "$1" == "-h" || "$1" == "--help" ]]; then
+      usage
+      exit 0
+    fi
+    moon build "$@" --target "${TARGET}"
+    ;;
+  run)
+    if [[ $# -eq 0 ]]; then
+      echo "error: run requires <path>" >&2
+      exit 1
+    fi
+    if [[ "$1" == "-h" || "$1" == "--help" ]]; then
+      usage
+      exit 0
+    fi
+    moon run "$@" --target "${TARGET}"
     ;;
   inference)
     node scripts/check-inference.mjs "$@"
@@ -108,18 +275,8 @@ case "${cmd}" in
   gen-service)
     node scripts/gen-service.mjs "$@"
     ;;
-  generated)
-    need_npm
-    node scripts/gen-effect.mjs "$@"
-    for pkg in tests/schema_derive examples/app examples/workbench examples/module; do
-      node scripts/gen-schema.mjs "${pkg}" "$@"
-    done
-    for pkg in tests/service_derive examples/app examples/workbench examples/combinators; do
-      node scripts/gen-service.mjs "${pkg}" "$@"
-    done
-    ;;
   dts)
-    moon info --target js >/dev/null
+    moon info --target "${TARGET}" >/dev/null
     node scripts/gen-dts.mjs "$@"
     ;;
   inspect)
@@ -132,7 +289,7 @@ case "${cmd}" in
     ;;
   example)
     need_npm
-    moon build examples/app examples/workbench examples/combinators examples/module --target js --release
+    moon build examples/app examples/workbench examples/combinators examples/module --target "${TARGET}" --release
     out="_build/js/release/build/examples"
     # Pure MoonBit applications: their output on Node is the expected one.
     node "${out}/app/app.js" | diff -u examples/app/expected.txt -
@@ -142,7 +299,7 @@ case "${cmd}" in
     node "${out}/combinators/combinators.js" | diff -u examples/combinators/expected.txt -
     echo "example: examples/combinators prints examples/combinators/expected.txt"
     # A MoonBit module among TypeScript modules: .js + .d.ts, nothing else.
-    moon info --target js >/dev/null
+    moon info --target "${TARGET}" >/dev/null
     mkdir -p examples/module/dist
     cp "${out}/module/module.js" examples/module/dist/settings.js
     node scripts/gen-dts.mjs examples/module examples/module/dist/settings.d.ts
@@ -152,7 +309,7 @@ case "${cmd}" in
     ;;
   hermes)
     need_npm
-    moon build examples/app examples/workbench --target js --release
+    moon build examples/app examples/workbench --target "${TARGET}" --release
     for app_name in app workbench; do
       mkdir -p "examples/${app_name}/dist"
       bundle="examples/${app_name}/dist/${app_name}.bundle.js"
@@ -185,10 +342,12 @@ case "${cmd}" in
     done
     ;;
   publish-check)
-    "$0" generated --check
+    ./scripts/check-tree.sh
+    "$0" extern-abi
+    "$0" generate --check
     "$0" check
     list="$(moon package --list --target-dir _build/publish-check 2>&1)"
-    if grep -E '^(examples|tests|node_modules|scripts)/|pkg\.generated\.mbti$' <<<"${list}" >&2; then
+    if grep -E '^(examples|tests|node_modules|scripts|\.zed|\.direnv|\.mooncakes|_build|_cache|_release|scratchpad)/|(^|/)pkg\.generated\.mbti$|(^|/)\.DS_Store$|^(bun\.lock|package\.json|package-lock\.json|tsconfig\.json|flake\.nix|flake\.lock|\.envrc)$' <<<"${list}" >&2; then
       echo "error: archive would ship excluded files (see .moonignore)" >&2
       exit 1
     fi
