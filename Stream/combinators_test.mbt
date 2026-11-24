@@ -143,7 +143,7 @@ async test "WS-2 Stream: switch_map, flat_map_with, map_effect_with, from_iterat
 
   // from_iterator_succeed is lazy (works on an infinite iterator with take)
   let mut produced = 0
-  let lazy_iter = Iter::new(fn() {
+  let lazy_iter = Iter(fn() {
     produced += 1
     Some(produced)
   })

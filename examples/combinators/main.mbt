@@ -218,7 +218,7 @@ fn stage_stream_combinators() -> @Effect.Effect[Unit, Error, @Effect.NoEnv] {
       .from_infallible()
       .bind(g)
     let mut seq = 0
-    let lazy_iter = Iter::new(fn() {
+    let lazy_iter = Iter(fn() {
       seq += 1
       Some(seq)
     })
