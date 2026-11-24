@@ -15,6 +15,15 @@ extern "js" fn ffi_svc_open_ai_client_create_response_stream(
   #| (self_, options) => self_.createResponseStream(options)
 
 ///|
+fn _gen_decode_err_ai_error(e : @ffi.Js) -> @ffi.Js {
+  if @ffi.ffi_is_mbt_error(e) {
+    e
+  } else {
+    @ffi.js(@Ai.AiError::from_raw(e.cast()))
+  }
+}
+
+///|
 extern "js" fn ffi_svc_open_ai_client_create_embedding(
   self_ : OpenAiClient,
   options : CreateEmbeddingRequest,

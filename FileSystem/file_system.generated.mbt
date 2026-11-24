@@ -1151,7 +1151,14 @@ pub fn WatchBackend::register(
     ),
   )
   if @ffi.ffi_option_is_some(_jo0) {
-    Some(@ffi.ffi_option_value(_jo0).cast())
+    Some(
+      @Stream.unsafe_from_js(
+        @ffi.ffi_stream_map_error(
+          @ffi.ffi_option_value(_jo0),
+          _gen_decode_err_platform_error,
+        ),
+      ),
+    )
   } else {
     None
   }

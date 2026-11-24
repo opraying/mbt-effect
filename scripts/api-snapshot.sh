@@ -3,13 +3,21 @@
 # (`<Pkg>/pkg.generated.mbti`, written by `moon check` / `moon info`) against
 # a saved baseline.
 #
-#   scripts/api-snapshot.sh save [DIR]
-#   scripts/api-snapshot.sh diff [DIR]
+#   scripts/api-snapshot.sh save <DIR>   (or set API_BASELINE_DIR)
+#   scripts/api-snapshot.sh diff <DIR>   (or set API_BASELINE_DIR)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-default_dir="${API_BASELINE_DIR:-$(cd ../.. && pwd)/mbt-platforms/api-baselines/effect/0.1.0}"
+VERSION="$(sed -n 's/^version *= *"\([^"]*\)".*/\1/p' moon.mod | head -1)"
 cmd="${1:-}"
-dir="${2:-$default_dir}"
+dir="${2:-${API_BASELINE_DIR:-}}"
+if [[ "$cmd" != "save" && "$cmd" != "diff" ]]; then
+  echo "usage: $0 save|diff <DIR>  (or set API_BASELINE_DIR; module version ${VERSION})" >&2
+  exit 2
+fi
+if [[ -z "$dir" ]]; then
+  echo "error: baseline directory required — pass <DIR> or set API_BASELINE_DIR (module version ${VERSION})" >&2
+  exit 2
+fi
 
 pkgs() {
   for f in */pkg.generated.mbti; do

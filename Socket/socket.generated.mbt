@@ -53,16 +53,18 @@ pub fn[R : @Effect.HasScope] Socket::reader_bytes(
   @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(
       @ffi.ffi_map(ffi_socket_reader_bytes(self), fn(_ev) {
-        let _ec : @Effect.Effect[Array[Bytes], SocketError, @Effect.NoEnv] = @ffi.ffi_map(
-          _ev,
-          fn(_ec0) {
-            let _ev0 : Array[Bytes] = {
-              let _ja1 : FixedArray[Bytes] = _ec0.cast()
-              Array::from_fixed_array(_ja1)
-            }
-            @ffi.js(_ev0)
-          },
-        ).cast()
+        let _ec : @Effect.Effect[Array[Bytes], SocketError, @Effect.NoEnv] = @Effect.Effect::decode_error_raw(
+          @Effect.unsafe_from_js(
+            @ffi.ffi_map(_ev, fn(_ec0) {
+              let _ev0 : Array[Bytes] = {
+                let _ja1 : FixedArray[Bytes] = _ec0.cast()
+                Array::from_fixed_array(_ja1)
+              }
+              @ffi.js(_ev0)
+            }),
+          ),
+          SocketError::from_raw,
+        )
         @ffi.js(_ec)
       }),
     ),
@@ -109,16 +111,18 @@ pub fn[R : @Effect.HasScope] Socket::reader_string(
           },
         ),
         fn(_ev) {
-          let _ec : @Effect.Effect[Array[String], SocketError, @Effect.NoEnv] = @ffi.ffi_map(
-            _ev,
-            fn(_ec0) {
-              let _ev0 : Array[String] = {
-                let _ja1 : FixedArray[String] = _ec0.cast()
-                Array::from_fixed_array(_ja1)
-              }
-              @ffi.js(_ev0)
-            },
-          ).cast()
+          let _ec : @Effect.Effect[Array[String], SocketError, @Effect.NoEnv] = @Effect.Effect::decode_error_raw(
+            @Effect.unsafe_from_js(
+              @ffi.ffi_map(_ev, fn(_ec0) {
+                let _ev0 : Array[String] = {
+                  let _ja1 : FixedArray[String] = _ec0.cast()
+                  Array::from_fixed_array(_ja1)
+                }
+                @ffi.js(_ev0)
+              }),
+            ),
+            SocketError::from_raw,
+          )
           @ffi.js(_ec)
         },
       ),

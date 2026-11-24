@@ -1724,20 +1724,28 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     if (mEff && (pkgName === "Effect" || canDependOn(pkgName, "Effect"))) {
       const args = splitTop(mEff[1], ",")
       const aMapped = mapGenericArgMapped(args[0] ?? "void", "val")
-      const eM = mapGenericArg(args[1] ?? "never", "err")
+      const eMapped = mapGenericArgMapped(args[1] ?? "never", "err")
       const rM = mapGenericArg(args[2] ?? "never", "env")
-      if (aMapped && eM && rM) {
+      if (aMapped && eMapped && rM) {
         const aNeedsConv = Boolean(
           aMapped.needsConversion ||
             aMapped.mbt === "Int64" ||
             aMapped.mbt === "UInt" ||
             aMapped.mbt === "UInt32",
         )
+        const eNeedsDecode = Boolean(
+          pos === "out" &&
+            !ctx?.inFn &&
+            (eMapped.isDomainError || eMapped.mbt === "Error" || eMapped.mbt === `${effPfx}UpstreamError`),
+        )
         return {
-          mbt: `${effPfx}Effect[${aMapped.mbt}, ${eM}, ${rM}]`,
+          mbt: `${effPfx}Effect[${aMapped.mbt}, ${eMapped.mbt}, ${rM}]`,
           isEffectContainer: true,
           aMapped,
-          needsConversion: aNeedsConv,
+          eMapped,
+          aNeedsConv,
+          eNeedsDecode,
+          needsConversion: aNeedsConv || eNeedsDecode,
         }
       }
     }
@@ -1745,9 +1753,22 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     if (mLayer && (pkgName === "Effect" || canDependOn(pkgName, "Effect"))) {
       const args = splitTop(mLayer[1], ",")
       const oM = mapGenericArg(args[0] ?? "never", "rout")
-      const eM = mapGenericArg(args[1] ?? "never", "err")
+      const eMapped = mapGenericArgMapped(args[1] ?? "never", "err")
       const iM = mapGenericArg(args[2] ?? "never", "env")
-      if (oM && eM && iM) return { mbt: `${effPfx}Layer[${oM}, ${eM}, ${iM}]` }
+      if (oM && eMapped && iM) {
+        const eNeedsDecode = Boolean(
+          pos === "out" &&
+            !ctx?.inFn &&
+            (eMapped.isDomainError || eMapped.mbt === "Error" || eMapped.mbt === `${effPfx}UpstreamError`),
+        )
+        return {
+          mbt: `${effPfx}Layer[${oM}, ${eMapped.mbt}, ${iM}]`,
+          isLayerContainer: true,
+          eMapped,
+          eNeedsDecode,
+          needsConversion: eNeedsDecode,
+        }
+      }
     }
     const mFiber = /^(?:Fiber\.)?Fiber<([\s\S]+)>$/.exec(s)
     if (mFiber && (pkgName === "Effect" || canDependOn(pkgName, "Effect"))) {
@@ -1760,31 +1781,62 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
     if (mStream && (pkgName === "Stream" || canDependOn(pkgName, "Stream"))) {
       const args = splitTop(mStream[1], ",")
       const aMapped = mapGenericArgMapped(args[0] ?? "unknown", "val")
-      const eM = mapGenericArg(args[1] ?? "never", "err")
+      const eMapped = mapGenericArgMapped(args[1] ?? "never", "err")
       const rM = mapGenericArg(args[2] ?? "never", "env")
-      if (aMapped && eM && rM) {
+      if (aMapped && eMapped && rM) {
         const aNeedsConv = Boolean(
           aMapped.needsConversion ||
             aMapped.mbt === "Int64" ||
             aMapped.mbt === "UInt" ||
             aMapped.mbt === "UInt32",
         )
+        const eNeedsDecode = Boolean(
+          pos === "out" &&
+            !ctx?.inFn &&
+            (eMapped.isDomainError || eMapped.mbt === "Error" || eMapped.mbt === `${effPfx}UpstreamError`),
+        )
         return {
-          mbt: `${streamPfx}Stream[${aMapped.mbt}, ${eM}, ${rM}]`,
+          mbt: `${streamPfx}Stream[${aMapped.mbt}, ${eMapped.mbt}, ${rM}]`,
           isStreamContainer: true,
           aMapped,
-          needsConversion: aNeedsConv,
+          eMapped,
+          aNeedsConv,
+          eNeedsDecode,
+          needsConversion: aNeedsConv || eNeedsDecode,
         }
       }
     }
     const mSink = /^(?:Sink\.)?Sink<([\s\S]+)>$/.exec(s)
     if (mSink && (pkgName === "Stream" || canDependOn(pkgName, "Stream"))) {
       const args = splitTop(mSink[1], ",")
-      const aM = mapGenericArg(args[0] ?? "void", "val")
+      const aMapped = mapGenericArgMapped(args[0] ?? "void", "val")
       const inM = mapGenericArg(args[1] ?? "unknown", "in")
-      const eM = mapGenericArg(args[3] ?? "never", "err")
+      const eMapped = mapGenericArgMapped(args[3] ?? "never", "err")
       const rM = mapGenericArg(args[4] ?? "never", "env")
-      if (aM && inM && eM && rM) return { mbt: `${streamPfx}Sink[${aM}, ${inM}, ${eM}, ${rM}]` }
+      if (aMapped && inM && eMapped && rM) {
+        const aNeedsConv = Boolean(
+          pos === "out" &&
+            !ctx?.inFn &&
+            (aMapped.needsConversion ||
+              aMapped.mbt === "Int64" ||
+              aMapped.mbt === "UInt" ||
+              aMapped.mbt === "UInt32"),
+        )
+        const eNeedsDecode = Boolean(
+          pos === "out" &&
+            !ctx?.inFn &&
+            (eMapped.isDomainError || eMapped.mbt === "Error" || eMapped.mbt === `${effPfx}UpstreamError`),
+        )
+        return {
+          mbt: `${streamPfx}Sink[${aMapped.mbt}, ${inM}, ${eMapped.mbt}, ${rM}]`,
+          isSinkContainer: true,
+          aMapped,
+          eMapped,
+          aNeedsConv,
+          eNeedsDecode,
+          needsConversion: aNeedsConv || eNeedsDecode,
+        }
+      }
     }
     const mSched = /^(?:Schedule\.)?Schedule<([\s\S]+)>$/.exec(s)
     if (mSched && (pkgName === "Schedule" || canDependOn(pkgName, "Schedule"))) {
@@ -2006,10 +2058,10 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         wrapJs: true,
       })
     }
-    if (mapped.isEffectContainer && mapped.aMapped && mapped.needsConversion && mapped.aMapped.mbt !== "Int32") {
+    if (mapped.isEffectContainer && mapped.aMapped && mapped.aNeedsConv && mapped.aMapped.mbt !== "Int32") {
       return `@ffi.ffi_map(@ffi.js(${mbtExpr}), fn(_ec${depth}) { let _ev${depth} : ${mapped.aMapped.mbt} = _ec${depth}.cast(); ${toJsExpr(`_ev${depth}`, mapped.aMapped, depth + 1)} })`
     }
-    if (mapped.isStreamContainer && mapped.aMapped && mapped.needsConversion && mapped.aMapped.mbt !== "Int32") {
+    if (mapped.isStreamContainer && mapped.aMapped && mapped.aNeedsConv && mapped.aMapped.mbt !== "Int32") {
       return `@ffi.ffi_stream_map(@ffi.js(${mbtExpr}), fn(_sc${depth}) { let _sv${depth} : ${mapped.aMapped.mbt} = _sc${depth}.cast(); ${toJsExpr(`_sv${depth}`, mapped.aMapped, depth + 1)} })`
     }
     return `@ffi.js(${mbtExpr})`
@@ -2087,11 +2139,63 @@ export function generatePackageCode({ pkgName, moduleSpecs, ir, handOverlay, isA
         arrVar: `_ja${depth}`,
       })
     }
-    if (mapped.isEffectContainer && mapped.aMapped && mapped.needsConversion) {
-      return `@ffi.ffi_map(${jsExpr}, fn(_ec${depth}) { let _ev${depth} : ${mapped.aMapped.mbt} = ${fromJsExpr(`_ec${depth}`, mapped.aMapped, depth + 1)}; @ffi.js(_ev${depth}) }).cast()`
+    // Opus F1: Decode nested Effect/Stream/Sink/Layer error channels (plus A-channel conversions) in return positions
+    if (mapped.isEffectContainer && (mapped.aNeedsConv || mapped.eNeedsDecode)) {
+      const effJs =
+        mapped.aNeedsConv && mapped.aMapped
+          ? `@ffi.ffi_map(${jsExpr}, fn(_ec${depth}) { let _ev${depth} : ${mapped.aMapped.mbt} = ${fromJsExpr(`_ec${depth}`, mapped.aMapped, depth + 1)}; @ffi.js(_ev${depth}) })`
+          : jsExpr
+      if (mapped.eNeedsDecode) {
+        const baseEff = `${effPfx}unsafe_from_js(${effJs})`
+        if (mapped.eMapped?.isDomainError) {
+          return `${effPfx}Effect::decode_error_raw(${baseEff}, ${mapped.eMapped.errorPfx}${mapped.eMapped.errorEntry.fromRawFn})`
+        }
+        if (mapped.eMapped?.mbt === `${effPfx}UpstreamError`) {
+          return `${effPfx}Effect::decode_upstream(${baseEff})`
+        }
+        return `${effPfx}Effect::decode_error_or_upstream_raw(${baseEff}, ${ensureUnionRawTryDecoder([])})`
+      }
+      return `(${effJs}).cast()`
     }
-    if (mapped.isStreamContainer && mapped.aMapped && mapped.needsConversion) {
-      return `@ffi.ffi_stream_map(${jsExpr}, fn(_sc${depth}) { let _sv${depth} : ${mapped.aMapped.mbt} = ${fromJsExpr(`_sc${depth}`, mapped.aMapped, depth + 1)}; @ffi.js(_sv${depth}) }).cast()`
+    if (mapped.isStreamContainer && (mapped.aNeedsConv || mapped.eNeedsDecode)) {
+      const stJs =
+        mapped.aNeedsConv && mapped.aMapped
+          ? `@ffi.ffi_stream_map(${jsExpr}, fn(_sc${depth}) { let _sv${depth} : ${mapped.aMapped.mbt} = ${fromJsExpr(`_sc${depth}`, mapped.aMapped, depth + 1)}; @ffi.js(_sv${depth}) })`
+          : jsExpr
+      if (mapped.eNeedsDecode) {
+        const dec = mapped.eMapped?.isDomainError
+          ? ensureDomainErrJsDecoder(mapped.eMapped.errorEntry)
+          : mapped.eMapped?.mbt === `${effPfx}UpstreamError`
+            ? ensureUpstreamJsDecoder()
+            : ensureUnionJsDecoder([])
+        return `${streamPfx}unsafe_from_js(@ffi.ffi_stream_map_error(${stJs}, ${dec}))`
+      }
+      return `(${stJs}).cast()`
+    }
+    if (mapped.isSinkContainer && (mapped.aNeedsConv || mapped.eNeedsDecode)) {
+      const skJs =
+        mapped.aNeedsConv && mapped.aMapped
+          ? `@ffi.ffi_sink_map(${jsExpr}, fn(_kc${depth}) { let _kv${depth} : ${mapped.aMapped.mbt} = ${fromJsExpr(`_kc${depth}`, mapped.aMapped, depth + 1)}; @ffi.js(_kv${depth}) })`
+          : jsExpr
+      if (mapped.eNeedsDecode) {
+        const dec = mapped.eMapped?.isDomainError
+          ? ensureDomainErrJsDecoder(mapped.eMapped.errorEntry)
+          : mapped.eMapped?.mbt === `${effPfx}UpstreamError`
+            ? ensureUpstreamJsDecoder()
+            : ensureUnionJsDecoder([])
+        return `${streamPfx}unsafe_sink_from_js(@ffi.ffi_sink_map_error(${skJs}, ${dec}))`
+      }
+      return `(${skJs}).cast()`
+    }
+    if (mapped.isLayerContainer && mapped.eNeedsDecode) {
+      const baseLayer = `${effPfx}unsafe_layer_from_js(${jsExpr})`
+      if (mapped.eMapped?.isDomainError) {
+        return `${effPfx}Layer::decode_error_raw(${baseLayer}, ${mapped.eMapped.errorPfx}${mapped.eMapped.errorEntry.fromRawFn})`
+      }
+      if (mapped.eMapped?.mbt === `${effPfx}UpstreamError`) {
+        return `${effPfx}Layer::decode_upstream(${baseLayer})`
+      }
+      return `${effPfx}Layer::decode_error_or_upstream_raw(${baseLayer}, ${ensureUnionRawTryDecoder([])})`
     }
     return `(${jsExpr}).cast()`
   }

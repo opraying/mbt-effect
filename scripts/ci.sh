@@ -54,10 +54,12 @@ echo "==> 10. .moonignore packaging check"
 echo "==> 11. TypeScript <-> MoonBit API parity & module classification gate"
 ./scripts/effect-build.sh parity --check
 
-echo "==> 12. public API snapshot diff (when baseline exists)"
-default_baseline="${API_BASELINE_DIR:-$(cd ../.. && pwd)/mbt-platforms/api-baselines/effect/0.1.0}"
-if [[ -d "${default_baseline}" ]]; then
-  ./scripts/api-snapshot.sh diff "${default_baseline}"
+echo "==> 12. public API snapshot diff (when API_BASELINE_DIR is set)"
+VERSION="$(sed -n 's/^version *= *"\([^"]*\)".*/\1/p' moon.mod | head -1)"
+if [[ -n "${API_BASELINE_DIR:-}" ]]; then
+  ./scripts/api-snapshot.sh diff "${API_BASELINE_DIR}"
+else
+  echo "api-snapshot: API_BASELINE_DIR not set (module version ${VERSION}); skipping step 12"
 fi
 
 echo "ci: ok"

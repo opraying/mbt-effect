@@ -106,7 +106,12 @@ pub fn[R] OpenAiClient::create_response_stream(
             let _jt0 = _ev
             (
               @ffi.ffi_tuple_at(_jt0, 0).cast(),
-              @ffi.ffi_tuple_at(_jt0, 1).cast(),
+              @Stream.unsafe_from_js(
+                @ffi.ffi_stream_map_error(
+                  @ffi.ffi_tuple_at(_jt0, 1),
+                  _gen_decode_err_ai_error,
+                ),
+              ),
             )
           }
           @ffi.js(_ec)

@@ -1427,3 +1427,125 @@ test "Phase 10 Round 2 (M1 + M2): enum UpstreamReference generic APIs and HttpBo
   )
   assert_true(@Http.body_is_http_body(json_body))
 }
+
+///|
+#module("effect/Option")
+extern "js" fn opt_some_js(v : @ffi.Js) -> @ffi.Js = "some"
+
+///|
+#module("effect/Stream")
+extern "js" fn stream_fail_js(err : @ffi.Js) -> @ffi.Js = "fail"
+
+///|
+extern "js" fn make_failing_watch_backend(
+  some_fn : (@ffi.Js) -> @ffi.Js,
+  stream_fail_fn : (@ffi.Js) -> @ffi.Js,
+) -> @FileSystem.WatchBackend =
+  #| (someFn, streamFailFn) => ({
+  #|   register(_path, _stat, _opts) {
+  #|     const rawErr = {
+  #|       _tag: "PlatformError",
+  #|       reason: {
+  #|         _tag: "NotFound",
+  #|         module: "FileSystem",
+  #|         method: "watch",
+  #|         pathOrDescriptor: "/watch/missing",
+  #|         description: "watch path missing",
+  #|       },
+  #|       message: "watch path missing",
+  #|     };
+  #|     return someFn(streamFailFn(rawErr));
+  #|   },
+  #| })
+
+///|
+extern "js" fn make_failing_reader_socket(
+  succeed_fn : (@ffi.Js) -> @ffi.Js,
+  fail_fn : (@ffi.Js) -> @ffi.Js,
+  raw_err : @ffi.Js,
+) -> @Socket.Socket =
+  #| (succeedFn, failFn, rawErr) => ({
+  #|   reader: succeedFn({ pull: failFn(rawErr) }),
+  #| })
+
+///|
+test "Phase 10C (Opus F1): nested typed error channels decode WatchBackend::register and Socket::reader_{bytes,string}" {
+  // 1) FileSystem.WatchBackend::register -> Option[Stream[WatchEvent, PlatformError, NoEnv]]
+  let fs = @FileSystem.memory(files={ "/a.txt": "hi" })
+  let fs_layer = @FileSystem.layer(fs)
+  let stat_prog : @Effect.Effect[
+    @FileSystem.FileInfo,
+    @FileSystem.PlatformError,
+    @Effect.Provided[@FileSystem.FileSystem],
+  ] = @Effect.gen(g => {
+    let f = @FileSystem.file_system().bind(g)
+    f.stat("/a.txt").bind(g)
+  })
+  let info = stat_prog.provide_layer(fs_layer).run_sync()
+  let backend = make_failing_watch_backend(opt_some_js, stream_fail_js)
+  guard backend.register("/a.txt", info) is Some(watch_stream) else {
+    abort("expected Some(watch_stream) from WatchBackend::register")
+  }
+  match watch_stream.run_collect().run_sync_exit() {
+    Failure(
+      Fail(
+        PlatformError(
+          reason=NotFound,
+          operation="FileSystem.watch",
+          path=Some("/watch/missing"),
+          message="watch path missing"
+        )
+      )
+    ) => ()
+    _ =>
+      abort(
+        "expected decoded PlatformError(NotFound) from nested WatchBackend stream",
+      )
+  }
+
+  // 2) Socket::reader_bytes -> Effect[Effect[Array[Bytes], SocketError, NoEnv], SocketError, R : HasScope]
+  let close_sock = make_failing_reader_socket(
+    @ffi.ffi_succeed,
+    @ffi.ffi_fail,
+    make_socket_close_err(1008, "policy"),
+  )
+  let bytes_pull_prog : @Effect.Effect[
+    @Effect.Effect[Array[Bytes], @Socket.SocketError, @Effect.NoEnv],
+    @Socket.SocketError,
+    @Effect.ScopeOnly,
+  ] = close_sock.reader_bytes()
+  let bytes_pull = @Effect.scoped(bytes_pull_prog).run_sync()
+  match bytes_pull.run_sync_exit() {
+    Failure(Fail(err)) => {
+      assert_eq(
+        err.reason(),
+        @Socket.SocketErrorReason::Close(code=1008, close_reason=Some("policy")),
+      )
+      assert_eq(err.message(), "closed")
+    }
+    _ => abort("expected decoded SocketError(Close) from Socket::reader_bytes")
+  }
+
+  // 3) Socket::reader_string -> Effect[Effect[Array[String], SocketError, NoEnv], SocketError, R : HasScope]
+  let timeout_sock = make_failing_reader_socket(
+    @ffi.ffi_succeed,
+    @ffi.ffi_fail,
+    make_socket_timeout_err(),
+  )
+  let str_pull_prog : @Effect.Effect[
+    @Effect.Effect[Array[String], @Socket.SocketError, @Effect.NoEnv],
+    @Socket.SocketError,
+    @Effect.ScopeOnly,
+  ] = timeout_sock.reader_string()
+  let str_pull = @Effect.scoped(str_pull_prog).run_sync()
+  match str_pull.run_sync_exit() {
+    Failure(Fail(err)) => {
+      assert_eq(err.reason(), @Socket.SocketErrorReason::OpenTimeout)
+      assert_eq(err.message(), "timed out")
+    }
+    _ =>
+      abort(
+        "expected decoded SocketError(OpenTimeout) from Socket::reader_string",
+      )
+  }
+}

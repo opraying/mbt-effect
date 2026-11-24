@@ -118,11 +118,11 @@ Generators:
 ./scripts/effect-build.sh dts <package-dir> <out.d.ts>          # a typed .d.ts for a module used from TypeScript
 ./scripts/effect-build.sh infer-env [--prune] [--structs] [path]
 ./scripts/effect-build.sh generated [--check]                   # every checked-in generated file (gen-effect + gen-schema + gen-service)
-./scripts/effect-build.sh parity [--missing] [filter...]        # compare TypeScript effect/* & @effect/* vs 59 MoonBit packages
+./scripts/effect-build.sh parity [--missing] [filter...]        # compare TypeScript effect/* & @effect/* vs 61 MoonBit packages
 ```
 
 No TypeScript and no JavaScript is generated into the repository; `examples/module/consumer.ts` is the one hand-written TypeScript file, and CI checks that.
 
 ## Status
 
-Experimental, not published. The gate is green on moonc v0.10.20 with `effect` 4.1.5: runtime tests in debug and release, the inference matrix, both examples, and `examples/app` bundled into one IIFE (about 240 kB minified) that runs with `console`, `setTimeout`, `TextEncoder` and `TextDecoder` only and compiles to Hermes bytecode version 100. The bytecode is validated, not executed. Design notes and limits are kept outside this repository by the maintainers; `AGENTS.md` has the invariants.
+`v0.2.0` — 61 public packages covering all 26 `effect@4.1.5` domains and all 24 official `@effect/*@4.1.5` packages via a single semantic generator (`scripts/gen-effect.mjs` + `scripts/tsrs-ir.mjs`), ABI-linted (`scripts/check-extern-abi.mjs`) with zero warnings on `moonc v0.10.20`. The gate passes 240 runtime tests in debug and `--release`, 95 type-inference cases, `infer-env`, all examples (`app`, `workbench`, `module` + TypeScript `tsc`), and bundles `examples/app` and `examples/workbench` into neutral IIFEs that run in a bare host (`console`, `setTimeout`, `TextEncoder`, `TextDecoder`) and compile to Hermes bytecode version 100 (validated, not executed). Design notes and limits are kept outside this repository by the maintainers; `AGENTS.md` has the invariants.

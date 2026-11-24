@@ -1222,6 +1222,124 @@ const machineLocalPathLeaks = []
   walkGeneratedAndMbti(".")
 }
 
+// Opus F1: Audit every generated `pub fn` whose return type nests an Effect/Stream/Sink/Layer
+// carrying a concrete MoonBit `suberror` (or `Error` / `UpstreamError`) inside an outer return wrapper
+// (`Effect`, `Option`, tuple, `Result`, `Array`, `Map`, etc.), and assert its body decodes every
+// nested typed error channel (0 `undecoded-nested-E` in CI).
+const undecodedNestedE = []
+{
+  const suberrorTypes = new Set(["Effect.UpstreamError"])
+  for (const p of pkgs) {
+    const mbtiPath = join(p, "pkg.generated.mbti")
+    if (!existsSync(mbtiPath)) continue
+    const txt = readFileSync(mbtiPath, "utf8")
+    for (const m of txt.matchAll(/^pub(?:\([^)]*\))?\s+suberror\s+([A-Za-z0-9_]+)/gm)) {
+      if (!(p === "Effect" && m[1] === "NoError")) {
+        suberrorTypes.add(`${p}.${m[1]}`)
+      }
+    }
+  }
+  const extractBalanced = (s, startIdx, open = "[", close = "]") => {
+    let d = 0
+    for (let i = startIdx; i < s.length; i++) {
+      const ch = s[i]
+      if (ch === open) d++
+      else if (ch === close) {
+        d--
+        if (d === 0) return { inner: s.slice(startIdx + 1, i), end: i }
+      }
+    }
+    return null
+  }
+  const isConcreteSuberror = (errArg, curPkg, tps) => {
+    if (!errArg) return false
+    const e = errArg.trim()
+    if (!e || tps.includes(e)) return false
+    if (e === "Error") return true
+    const mQual = /^@([A-Za-z0-9_]+)\.([A-Za-z0-9_]+)$/.exec(e)
+    if (mQual) return suberrorTypes.has(`${mQual[1]}.${mQual[2]}`)
+    if (/^[A-Z][A-Za-z0-9_]*$/.test(e)) return suberrorTypes.has(`${curPkg}.${e}`)
+    return false
+  }
+  const collectNestedContainers = (typeStr, curPkg, tps, depth = 0) => {
+    const found = []
+    const trimmed = typeStr.trim()
+    const re = /(?:@[A-Za-z0-9_]+\.)?(Effect|Stream|Sink|Layer)\[/g
+    let m
+    while ((m = re.exec(trimmed)) !== null) {
+      const kind = m[1]
+      const bPos = m.index + m[0].length - 1
+      const bal = extractBalanced(trimmed, bPos, "[", "]")
+      if (!bal) continue
+      const args = splitTopSep(bal.inner, ",")
+      const errArg = kind === "Sink" ? args[2] : args[1]
+      const isOuter = depth === 0 && m.index === 0 && bal.end === trimmed.length - 1
+      found.push({
+        kind,
+        errArg: errArg?.trim() ?? "",
+        isOuter,
+        isConcrete: isConcreteSuberror(errArg, curPkg, tps),
+      })
+      if (args[0]) {
+        found.push(...collectNestedContainers(args[0], curPkg, tps, depth + 1))
+      }
+      re.lastIndex = bal.end + 1
+    }
+    return found
+  }
+  const countMatches = (str, re) => (str.match(re) ?? []).length
+  for (const p of pkgs) {
+    if (!existsSync(p)) continue
+    for (const f of readdirSync(p)) {
+      if (!f.endsWith(".generated.mbt") || f === "ffi.generated.mbt" || f.endsWith("_ffi.generated.mbt")) continue
+      const txt = readFileSync(join(p, f), "utf8")
+      const hdrRe = /^pub fn(?:\[([^\]]+)\])?\s+([A-Za-z0-9_:]+)\(/gm
+      let m
+      while ((m = hdrRe.exec(txt)) !== null) {
+        const tps = m[1] ? splitTopSep(m[1], ",").map((s) => s.split(":")[0].trim()) : []
+        const fnName = m[2]
+        const pBal = extractBalanced(txt, m.index + m[0].length - 1, "(", ")")
+        if (!pBal) continue
+        const afterParen = txt.slice(pBal.end + 1)
+        const retM = /^\s*->\s*([^{]+)\{/.exec(afterParen)
+        if (!retM) continue
+        const retType = retM[1].replace(/\s+/g, " ").trim()
+        const containers = collectNestedContainers(retType, p, tps, 0)
+        const nestedConcrete = containers.filter((c) => !c.isOuter && c.isConcrete)
+        if (nestedConcrete.length === 0) continue
+        const bodyStart = pBal.end + 1 + retM[0].length - 1
+        const bBal = extractBalanced(txt, bodyStart, "{", "}")
+        const body = bBal?.inner ?? ""
+        const need = { Effect: 0, Stream: 0, Sink: 0, Layer: 0 }
+        for (const c of containers) {
+          if (c.isConcrete) need[c.kind]++
+        }
+        const have = {
+          Effect: countMatches(body, /Effect::decode_(?:error_raw|error_or_upstream_raw|upstream)\b/g),
+          Stream: countMatches(body, /\bffi_stream_map_error\b/g),
+          Sink: countMatches(body, /\bffi_sink_map_error\b/g),
+          Layer: countMatches(body, /Layer::decode_(?:error_raw|error_or_upstream_raw|upstream)\b/g),
+        }
+        const missing = []
+        for (const k of ["Effect", "Stream", "Sink", "Layer"]) {
+          if (need[k] > 0 && nestedConcrete.some((c) => c.kind === k) && have[k] < need[k]) {
+            missing.push(`${k} (need ${need[k]}, have ${have[k]})`)
+          }
+        }
+        if (missing.length > 0) {
+          undecodedNestedE.push({
+            pkg: p,
+            file: f,
+            fnName,
+            nested: nestedConcrete.map((c) => `${c.kind}[..., ${c.errArg}, ...]`).join(", "),
+            missing: missing.join("; "),
+          })
+        }
+      }
+    }
+  }
+}
+
 // Aggregate by MoonBit package
 const byPkg = new Map()
 for (const p of pkgs) {
@@ -1255,6 +1373,7 @@ if (jsonMode) {
         signatures: sigAudit,
         lazyImports: lazyImportAudit,
         machineLocalPathLeaks,
+        undecodedNestedE,
         modules: {
           total: allModules.length,
           bound: buckets.bound.length,
@@ -1350,6 +1469,7 @@ if (jsonMode) {
       `- **Generated opaque-handle parameter rate**: **${sigAudit.opaqueParamsOrRet} / ${sigAudit.totalParamsChecked}** (${sigAudit.totalParamsChecked ? ((sigAudit.opaqueParamsOrRet / sigAudit.totalParamsChecked) * 100).toFixed(1) : "0.0"}%)`,
       `- **Consume-only generated opaque handles**: **${sigAudit.consumeOnlyOpaqueTypes} types / ${sigAudit.consumeOnlyBlockedSites} param sites** (ratchet: <= ${MAX_CONSUME_ONLY_TYPES} types / <= ${MAX_CONSUME_ONLY_SITES} sites)`,
       `- **Unsound free-\`E\` generated functions**: **${sigAudit.unsoundFreeE.length}** (must stay **0** in CI)`,
+      `- **Undecoded nested-\`E\` generated functions**: **${undecodedNestedE.length}** (must stay **0** in CI)`,
       `- **Machine-local path leaks (\`*.generated.mbt\`, \`*.mbti\`)**: **${machineLocalPathLeaks.length}** (must stay **0** in CI)`,
       `- **Generated lazy \`import()\` externs**: **${lazyImportAudit.totalGenerated}** (**${lazyImportAudit.peerDepFns}** peer-dep fns <= ${MAX_PEER_LAZY_FN_EXTERNS} + **${lazyImportAudit.constLayers}** constant Layers, **${lazyImportAudit.unjustified.length}** unjustified; **${lazyImportAudit.staticAtEffectFns}** static \`#module("@effect/...")\` fns)`,
       "",
@@ -1363,7 +1483,7 @@ if (jsonMode) {
       `=== Reverse Provenance & Signature Audit (${totalMbtPubFns} MBT pub fns across ${pkgs.length} pkgs) ===`,
       `Provenance: upstream-generated=${provenanceCounts["upstream-generated"]}, upstream-handwritten=${provenanceCounts["upstream-handwritten"]}, extension-handwritten=${provenanceCounts["extension-handwritten"]}, extension-generated=${provenanceCounts["extension-generated"]}, undocumented=${provenanceCounts.undocumented}, stale-upstream=${staleUpstreamRefs.length}`,
       `Signatures: channel-aligned=${sigAudit.channelAligned}/${sigAudit.compared}, mismatches=${sigAudit.channelMismatches.length}, opaque-param-rate=${sigAudit.totalParamsChecked ? ((sigAudit.opaqueParamsOrRet / sigAudit.totalParamsChecked) * 100).toFixed(1) : "0.0"}%`,
-      `Phase 10 Gates: consume-only=${sigAudit.consumeOnlyOpaqueTypes} types / ${sigAudit.consumeOnlyBlockedSites} sites (ratchet <= ${MAX_CONSUME_ONLY_TYPES} / <= ${MAX_CONSUME_ONLY_SITES}), unsound-free-E=${sigAudit.unsoundFreeE.length}, machine-local-paths=${machineLocalPathLeaks.length}, lazy-imports=${lazyImportAudit.totalGenerated} (${lazyImportAudit.peerDepFns}/${MAX_PEER_LAZY_FN_EXTERNS} peer-dep fns + ${lazyImportAudit.constLayers} const-layers, ${lazyImportAudit.unjustified.length} unjustified; ${lazyImportAudit.staticAtEffectFns} static @effect/* fns)`,
+      `Phase 10 Gates: consume-only=${sigAudit.consumeOnlyOpaqueTypes} types / ${sigAudit.consumeOnlyBlockedSites} sites (ratchet <= ${MAX_CONSUME_ONLY_TYPES} / <= ${MAX_CONSUME_ONLY_SITES}), unsound-free-E=${sigAudit.unsoundFreeE.length}, undecoded-nested-E=${undecodedNestedE.length}, machine-local-paths=${machineLocalPathLeaks.length}, lazy-imports=${lazyImportAudit.totalGenerated} (${lazyImportAudit.peerDepFns}/${MAX_PEER_LAZY_FN_EXTERNS} peer-dep fns + ${lazyImportAudit.constLayers} const-layers, ${lazyImportAudit.unjustified.length} unjustified; ${lazyImportAudit.staticAtEffectFns} static @effect/* fns)`,
     ]
     if (sigAudit.channelMismatches.length > 0) {
       outLines.push("\nReturn-channel differences:")
@@ -1478,6 +1598,13 @@ if (sigAudit.unsoundFreeE.length > 0) {
   }
   gateFailed = true
 }
+if (undecodedNestedE.length > 0) {
+  console.error(`\nparity: ${undecodedNestedE.length} generated function(s) have undecoded nested typed E channel(s) (must be 0):`)
+  for (const u of undecodedNestedE.slice(0, 30)) {
+    console.error(`  - @${u.pkg}.${u.fnName} (${u.pkg}/${u.file}): ${u.nested} [${u.missing}]`)
+  }
+  gateFailed = true
+}
 if (machineLocalPathLeaks.length > 0) {
   console.error(`\nparity: ${machineLocalPathLeaks.length} machine-local path leak(s) in *.generated.mbt / *.mbti (must be 0):`)
   for (const leak of machineLocalPathLeaks.slice(0, 30)) {
@@ -1517,7 +1644,7 @@ if (checkMode) {
   if (gateFailed) process.exit(1)
   if (!jsonMode) {
     writeStdout(
-      `parity: ok (0 unclassified of ${allModules.length} effect/* modules, 0 deferred, ${atPkgReports.length}/${atPkgReports.length} @effect/* packages, 0 undocumented, 0 stale refs, 0 unsound-free-E, 0 machine-local-paths, consume-only ${sigAudit.consumeOnlyOpaqueTypes}/${MAX_CONSUME_ONLY_TYPES} types & ${sigAudit.consumeOnlyBlockedSites}/${MAX_CONSUME_ONLY_SITES} sites, lazy-imports ${lazyImportAudit.peerDepFns}/${MAX_PEER_LAZY_FN_EXTERNS} peer-fns + ${lazyImportAudit.constLayers} const-layers & 0 unjustified, ${totalBoundMembers} bound TS members >= ${MIN_BOUND_RATCHET}, ${totalMbtPubFns} MBT pub fns)`,
+      `parity: ok (0 unclassified of ${allModules.length} effect/* modules, 0 deferred, ${atPkgReports.length}/${atPkgReports.length} @effect/* packages, 0 undocumented, 0 stale refs, 0 unsound-free-E, 0 undecoded-nested-E, 0 machine-local-paths, consume-only ${sigAudit.consumeOnlyOpaqueTypes}/${MAX_CONSUME_ONLY_TYPES} types & ${sigAudit.consumeOnlyBlockedSites}/${MAX_CONSUME_ONLY_SITES} sites, lazy-imports ${lazyImportAudit.peerDepFns}/${MAX_PEER_LAZY_FN_EXTERNS} peer-fns + ${lazyImportAudit.constLayers} const-layers & 0 unjustified, ${totalBoundMembers} bound TS members >= ${MIN_BOUND_RATCHET}, ${totalMbtPubFns} MBT pub fns)`,
     )
   }
 }

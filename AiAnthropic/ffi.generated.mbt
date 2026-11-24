@@ -22,6 +22,15 @@ extern "js" fn ffi_svc_anthropic_client_create_message_stream(
   #| (self_, options) => self_.createMessageStream(options)
 
 ///|
+fn _gen_decode_err_ai_error(e : @ffi.Js) -> @ffi.Js {
+  if @ffi.ffi_is_mbt_error(e) {
+    e
+  } else {
+    @ffi.js(@Ai.AiError::from_raw(e.cast()))
+  }
+}
+
+///|
 #module("@effect/ai-anthropic/AnthropicClient")
 extern "js" fn ffi_anthropic_client_make(
   options : AnthropicClientOptions,
