@@ -783,6 +783,218 @@ pub fn[T, A, B, C, D, E, F, G, H, I, J, K, L] struct12(
 }
 
 ///|
+/// A record of 14 fields: `make` builds the MoonBit value, each field reads it back.
+///
+/// - **Upstream**: `effect/Schema.Struct`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Struct
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L3364
+pub fn[T, A, B, C, D, E, F, G, H, I, J, K, L, M, N] struct14(
+  make : (A, B, C, D, E, F, G, H, I, J, K, L, M, N) -> T,
+  a : Field[T, A],
+  b : Field[T, B],
+  c : Field[T, C],
+  d : Field[T, D],
+  e : Field[T, E],
+  f : Field[T, F],
+  g : Field[T, G],
+  h : Field[T, H],
+  i : Field[T, I],
+  j : Field[T, J],
+  k : Field[T, K],
+  l : Field[T, L],
+  m : Field[T, M],
+  n : Field[T, N],
+) -> Schema[T, Wire] {
+  make_schema(
+    record(
+      [
+        a.name,
+        b.name,
+        c.name,
+        d.name,
+        e.name,
+        f.name,
+        g.name,
+        h.name,
+        i.name,
+        j.name,
+        k.name,
+        l.name,
+        m.name,
+        n.name,
+      ],
+      [
+        a.schema,
+        b.schema,
+        c.schema,
+        d.schema,
+        e.schema,
+        f.schema,
+        g.schema,
+        h.schema,
+        i.schema,
+        j.schema,
+        k.schema,
+        l.schema,
+        m.schema,
+        n.schema,
+      ],
+      fn(_) { true },
+      fn(o) {
+        @ffi.js(
+          make(
+            (a.read)(ffi_field(o, a.name)),
+            (b.read)(ffi_field(o, b.name)),
+            (c.read)(ffi_field(o, c.name)),
+            (d.read)(ffi_field(o, d.name)),
+            (e.read)(ffi_field(o, e.name)),
+            (f.read)(ffi_field(o, f.name)),
+            (g.read)(ffi_field(o, g.name)),
+            (h.read)(ffi_field(o, h.name)),
+            (i.read)(ffi_field(o, i.name)),
+            (j.read)(ffi_field(o, j.name)),
+            (k.read)(ffi_field(o, k.name)),
+            (l.read)(ffi_field(o, l.name)),
+            (m.read)(ffi_field(o, m.name)),
+            (n.read)(ffi_field(o, n.name)),
+          ),
+        )
+      },
+      fn(t) {
+        let t : T = t.cast()
+        [
+          (a.write)(t),
+          (b.write)(t),
+          (c.write)(t),
+          (d.write)(t),
+          (e.write)(t),
+          (f.write)(t),
+          (g.write)(t),
+          (h.write)(t),
+          (i.write)(t),
+          (j.write)(t),
+          (k.write)(t),
+          (l.write)(t),
+          (m.write)(t),
+          (n.write)(t),
+        ]
+      },
+    ),
+  )
+}
+
+///|
+/// A record of 16 fields: `make` builds the MoonBit value, each field reads it back.
+///
+/// - **Upstream**: `effect/Schema.Struct`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Struct
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L3364
+pub fn[T, A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P] struct16(
+  make : (A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P) -> T,
+  a : Field[T, A],
+  b : Field[T, B],
+  c : Field[T, C],
+  d : Field[T, D],
+  e : Field[T, E],
+  f : Field[T, F],
+  g : Field[T, G],
+  h : Field[T, H],
+  i : Field[T, I],
+  j : Field[T, J],
+  k : Field[T, K],
+  l : Field[T, L],
+  m : Field[T, M],
+  n : Field[T, N],
+  o_ : Field[T, O],
+  p : Field[T, P],
+) -> Schema[T, Wire] {
+  make_schema(
+    record(
+      [
+        a.name,
+        b.name,
+        c.name,
+        d.name,
+        e.name,
+        f.name,
+        g.name,
+        h.name,
+        i.name,
+        j.name,
+        k.name,
+        l.name,
+        m.name,
+        n.name,
+        o_.name,
+        p.name,
+      ],
+      [
+        a.schema,
+        b.schema,
+        c.schema,
+        d.schema,
+        e.schema,
+        f.schema,
+        g.schema,
+        h.schema,
+        i.schema,
+        j.schema,
+        k.schema,
+        l.schema,
+        m.schema,
+        n.schema,
+        o_.schema,
+        p.schema,
+      ],
+      fn(_) { true },
+      fn(obj) {
+        @ffi.js(
+          make(
+            (a.read)(ffi_field(obj, a.name)),
+            (b.read)(ffi_field(obj, b.name)),
+            (c.read)(ffi_field(obj, c.name)),
+            (d.read)(ffi_field(obj, d.name)),
+            (e.read)(ffi_field(obj, e.name)),
+            (f.read)(ffi_field(obj, f.name)),
+            (g.read)(ffi_field(obj, g.name)),
+            (h.read)(ffi_field(obj, h.name)),
+            (i.read)(ffi_field(obj, i.name)),
+            (j.read)(ffi_field(obj, j.name)),
+            (k.read)(ffi_field(obj, k.name)),
+            (l.read)(ffi_field(obj, l.name)),
+            (m.read)(ffi_field(obj, m.name)),
+            (n.read)(ffi_field(obj, n.name)),
+            (o_.read)(ffi_field(obj, o_.name)),
+            (p.read)(ffi_field(obj, p.name)),
+          ),
+        )
+      },
+      fn(t) {
+        let t : T = t.cast()
+        [
+          (a.write)(t),
+          (b.write)(t),
+          (c.write)(t),
+          (d.write)(t),
+          (e.write)(t),
+          (f.write)(t),
+          (g.write)(t),
+          (h.write)(t),
+          (i.write)(t),
+          (j.write)(t),
+          (k.write)(t),
+          (l.write)(t),
+          (m.write)(t),
+          (n.write)(t),
+          (o_.write)(t),
+          (p.write)(t),
+        ]
+      },
+    ),
+  )
+}
+
+///|
 /// A constructor with 1 payload field. `project` returns the payload if the value was built by this constructor.
 ///
 /// - **Upstream**: `effect/Schema.Literal`

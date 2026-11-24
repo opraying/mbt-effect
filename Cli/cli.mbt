@@ -451,6 +451,182 @@ pub fn[A, B, C, D, F, E, R] Command::make5(
 }
 
 ///|
+/// - **Upstream**: `effect/cli/Command.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L650
+pub fn[A, B, C, D, F, G, E, R] Command::make6(
+  name : String,
+  p0 : Param[A],
+  p1 : Param[B],
+  p2 : Param[C],
+  p3 : Param[D],
+  p4 : Param[F],
+  p5 : Param[G],
+  handler : (A, B, C, D, F, G) -> @Effect.Effect[Unit, E, R],
+) -> Command[E, R] {
+  let cfg = ffi_cli_config_obj(
+    ["p0", "p1", "p2", "p3", "p4", "p5"],
+    [p0.raw, p1.raw, p2.raw, p3.raw, p4.raw, p5.raw],
+  )
+  ffi_cmd_make(name, cfg, fn(parsed) {
+    let a = (p0.decode)(@ffi.ffi_get(parsed, "p0"))
+    let b = (p1.decode)(@ffi.ffi_get(parsed, "p1"))
+    let c = (p2.decode)(@ffi.ffi_get(parsed, "p2"))
+    let d = (p3.decode)(@ffi.ffi_get(parsed, "p3"))
+    let f = (p4.decode)(@ffi.ffi_get(parsed, "p4"))
+    let g = (p5.decode)(@ffi.ffi_get(parsed, "p5"))
+    @ffi.js(handler(a, b, c, d, f, g))
+  }).cast()
+}
+
+///|
+/// - **Upstream**: `effect/cli/Command.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L650
+pub fn[A, B, C, D, F, G, H, E, R] Command::make7(
+  name : String,
+  p0 : Param[A],
+  p1 : Param[B],
+  p2 : Param[C],
+  p3 : Param[D],
+  p4 : Param[F],
+  p5 : Param[G],
+  p6 : Param[H],
+  handler : (A, B, C, D, F, G, H) -> @Effect.Effect[Unit, E, R],
+) -> Command[E, R] {
+  let cfg = ffi_cli_config_obj(
+    ["p0", "p1", "p2", "p3", "p4", "p5", "p6"],
+    [p0.raw, p1.raw, p2.raw, p3.raw, p4.raw, p5.raw, p6.raw],
+  )
+  ffi_cmd_make(name, cfg, fn(parsed) {
+    let a = (p0.decode)(@ffi.ffi_get(parsed, "p0"))
+    let b = (p1.decode)(@ffi.ffi_get(parsed, "p1"))
+    let c = (p2.decode)(@ffi.ffi_get(parsed, "p2"))
+    let d = (p3.decode)(@ffi.ffi_get(parsed, "p3"))
+    let f = (p4.decode)(@ffi.ffi_get(parsed, "p4"))
+    let g = (p5.decode)(@ffi.ffi_get(parsed, "p5"))
+    let h = (p6.decode)(@ffi.ffi_get(parsed, "p6"))
+    @ffi.js(handler(a, b, c, d, f, g, h))
+  }).cast()
+}
+
+///|
+/// - **Upstream**: `effect/cli/Command.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L650
+pub fn[A, B, C, D, F, G, H, I, E, R] Command::make8(
+  name : String,
+  p0 : Param[A],
+  p1 : Param[B],
+  p2 : Param[C],
+  p3 : Param[D],
+  p4 : Param[F],
+  p5 : Param[G],
+  p6 : Param[H],
+  p7 : Param[I],
+  handler : (A, B, C, D, F, G, H, I) -> @Effect.Effect[Unit, E, R],
+) -> Command[E, R] {
+  let cfg = ffi_cli_config_obj(
+    ["p0", "p1", "p2", "p3", "p4", "p5", "p6", "p7"],
+    [p0.raw, p1.raw, p2.raw, p3.raw, p4.raw, p5.raw, p6.raw, p7.raw],
+  )
+  ffi_cmd_make(name, cfg, fn(parsed) {
+    let a = (p0.decode)(@ffi.ffi_get(parsed, "p0"))
+    let b = (p1.decode)(@ffi.ffi_get(parsed, "p1"))
+    let c = (p2.decode)(@ffi.ffi_get(parsed, "p2"))
+    let d = (p3.decode)(@ffi.ffi_get(parsed, "p3"))
+    let f = (p4.decode)(@ffi.ffi_get(parsed, "p4"))
+    let g = (p5.decode)(@ffi.ffi_get(parsed, "p5"))
+    let h = (p6.decode)(@ffi.ffi_get(parsed, "p6"))
+    let i = (p7.decode)(@ffi.ffi_get(parsed, "p7"))
+    @ffi.js(handler(a, b, c, d, f, g, h, i))
+  }).cast()
+}
+
+///|
+/// - **Upstream**: `effect/cli/Command.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L650
+pub fn[A, B, C, D, F, G, H, I, J, E, R] Command::make9(
+  name : String,
+  p0 : Param[A],
+  p1 : Param[B],
+  p2 : Param[C],
+  p3 : Param[D],
+  p4 : Param[F],
+  p5 : Param[G],
+  p6 : Param[H],
+  p7 : Param[I],
+  p8 : Param[J],
+  handler : (A, B, C, D, F, G, H, I, J) -> @Effect.Effect[Unit, E, R],
+) -> Command[E, R] {
+  let cfg = ffi_cli_config_obj(
+    ["p0", "p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"],
+    [p0.raw, p1.raw, p2.raw, p3.raw, p4.raw, p5.raw, p6.raw, p7.raw, p8.raw],
+  )
+  ffi_cmd_make(name, cfg, fn(parsed) {
+    let a = (p0.decode)(@ffi.ffi_get(parsed, "p0"))
+    let b = (p1.decode)(@ffi.ffi_get(parsed, "p1"))
+    let c = (p2.decode)(@ffi.ffi_get(parsed, "p2"))
+    let d = (p3.decode)(@ffi.ffi_get(parsed, "p3"))
+    let f = (p4.decode)(@ffi.ffi_get(parsed, "p4"))
+    let g = (p5.decode)(@ffi.ffi_get(parsed, "p5"))
+    let h = (p6.decode)(@ffi.ffi_get(parsed, "p6"))
+    let i = (p7.decode)(@ffi.ffi_get(parsed, "p7"))
+    let j = (p8.decode)(@ffi.ffi_get(parsed, "p8"))
+    @ffi.js(handler(a, b, c, d, f, g, h, i, j))
+  }).cast()
+}
+
+///|
+/// - **Upstream**: `effect/cli/Command.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L650
+pub fn[A, B, C, D, F, G, H, I, J, K, E, R] Command::make10(
+  name : String,
+  p0 : Param[A],
+  p1 : Param[B],
+  p2 : Param[C],
+  p3 : Param[D],
+  p4 : Param[F],
+  p5 : Param[G],
+  p6 : Param[H],
+  p7 : Param[I],
+  p8 : Param[J],
+  p9 : Param[K],
+  handler : (A, B, C, D, F, G, H, I, J, K) -> @Effect.Effect[Unit, E, R],
+) -> Command[E, R] {
+  let cfg = ffi_cli_config_obj(
+    ["p0", "p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9"],
+    [
+      p0.raw,
+      p1.raw,
+      p2.raw,
+      p3.raw,
+      p4.raw,
+      p5.raw,
+      p6.raw,
+      p7.raw,
+      p8.raw,
+      p9.raw,
+    ],
+  )
+  ffi_cmd_make(name, cfg, fn(parsed) {
+    let a = (p0.decode)(@ffi.ffi_get(parsed, "p0"))
+    let b = (p1.decode)(@ffi.ffi_get(parsed, "p1"))
+    let c = (p2.decode)(@ffi.ffi_get(parsed, "p2"))
+    let d = (p3.decode)(@ffi.ffi_get(parsed, "p3"))
+    let f = (p4.decode)(@ffi.ffi_get(parsed, "p4"))
+    let g = (p5.decode)(@ffi.ffi_get(parsed, "p5"))
+    let h = (p6.decode)(@ffi.ffi_get(parsed, "p6"))
+    let i = (p7.decode)(@ffi.ffi_get(parsed, "p7"))
+    let j = (p8.decode)(@ffi.ffi_get(parsed, "p8"))
+    let k = (p9.decode)(@ffi.ffi_get(parsed, "p9"))
+    @ffi.js(handler(a, b, c, d, f, g, h, i, j, k))
+  }).cast()
+}
+
+///|
 /// - **Upstream**: `effect/cli/Command.withDescription`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#withDescription
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L2230

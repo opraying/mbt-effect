@@ -110,4 +110,28 @@ async test "Cli Flag::choice, Argument::choice, Flag::with_schema, and Command::
   .provide_layer(@Providers.Stdio::test_layer(args=["greet", "--name", "holt"]))
   |> @Async.wait
   assert_eq(argv_seen, ["holt"])
+
+  // Verify Command::make10 for high-arity CLI commands
+  let ten_seen : Array[String] = []
+  let cmd10 : @Cli.Command[@Effect.NoError, @Effect.NoEnv] = @Cli.Command::make10(
+    "wide",
+    @Cli.Flag::string("a").with_default("1").param(),
+    @Cli.Flag::string("b").with_default("2").param(),
+    @Cli.Flag::string("c").with_default("3").param(),
+    @Cli.Flag::string("d").with_default("4").param(),
+    @Cli.Flag::string("e").with_default("5").param(),
+    @Cli.Flag::string("f").with_default("6").param(),
+    @Cli.Flag::string("g").with_default("7").param(),
+    @Cli.Flag::string("h").with_default("8").param(),
+    @Cli.Flag::string("i").with_default("9").param(),
+    @Cli.Flag::bool("j").with_default(false).param(),
+    fn(a, b, c, d, e, f, g, h, i, j) {
+      @Effect.sync(fn() {
+        ten_seen.push("\{a}\{b}\{c}\{d}\{e}\{f}\{g}\{h}\{i}:\{j}")
+      })
+    },
+  )
+  cmd10.run_with_args(version="0.1.0", ["--a", "x", "--i", "z", "--j"])
+  |> @Async.wait
+  assert_eq(ten_seen, ["x2345678z:true"])
 }
