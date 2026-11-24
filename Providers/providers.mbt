@@ -127,6 +127,85 @@ pub fn[E, R : HasTerminal] terminal() -> @Effect.Effect[Terminal, E, R] {
 }
 
 ///|
+fn decode_terminal_error(error : @ffi.Js) -> @ffi.Js {
+  @ffi.js(
+    @FileSystem.PlatformError(
+      reason=@FileSystem.Reason::Unknown,
+      operation="Terminal.display",
+      path=None,
+      message=ffi_term_err_msg(error),
+    ),
+  )
+}
+
+///|
+/// Write `text` to the terminal's standard output (`Terminal.display`).
+///
+/// - **Upstream**: `effect/Terminal.Terminal.display`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Terminal#Terminal
+pub fn[R] Terminal::display(
+  self : Terminal,
+  text : String,
+) -> @Effect.Effect[Unit, @FileSystem.PlatformError, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(
+      @ffi.ffi_map_error(
+        ffi_terminal_display(@ffi.js(self), text),
+        decode_terminal_error,
+      ),
+      fn(_) { @ffi.js(()) },
+    ),
+  )
+}
+
+///|
+/// Read the current terminal column count (`Terminal.columns`).
+///
+/// - **Upstream**: `effect/Terminal.Terminal.columns`
+pub fn[E, R] Terminal::columns(
+  self : Terminal,
+) -> @Effect.Effect[Int32, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_terminal_columns(@ffi.js(self)), fn(v) {
+      let n : Double = v.cast()
+      @ffi.js(n.to_int())
+    }),
+  )
+}
+
+///|
+/// Read the current terminal row count (`Terminal.rows`).
+///
+/// - **Upstream**: `effect/Terminal.Terminal.rows`
+pub fn[E, R] Terminal::rows(self : Terminal) -> @Effect.Effect[Int32, E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_terminal_rows(@ffi.js(self)), fn(v) {
+      let n : Double = v.cast()
+      @ffi.js(n.to_int())
+    }),
+  )
+}
+
+///|
+/// Deterministic in-memory `Terminal` layer capturing displayed text (ideal for CLI tests).
+///
+/// - **Extension**: MoonBit idiomatic test layer helper in `opraying/effect/Providers`.
+pub fn[E, RIn] Terminal::make_layer(
+  display~ : (String) -> Unit,
+  columns? : Int32 = 80,
+  rows? : Int32 = 24,
+) -> @Effect.Layer[@Effect.Provided[Terminal], E, RIn] {
+  let term : Terminal = ffi_terminal_make_mock(
+    display,
+    columns,
+    rows,
+    @ffi.ffi_succeed,
+    @ffi.ffi_sync,
+  ).cast()
+  @Effect.Layer::succeed(term)
+}
+
+///|
 /// Capability bundle matching `NodeServices` and `BunServices`:
 /// `FileSystem | Path | ChildProcessSpawner | Stdio | Terminal`.
 pub(all) struct PlatformServices {

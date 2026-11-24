@@ -26,4 +26,29 @@ test "Providers: Redacted secrets, Stdio test layer, and PlatformServices bundle
     StdioEnv::{ stdio, }
   })
   assert_eq(read_args.provide_layer(layer).run_sync(), ["--port", "8080"])
+
+  // Verify Terminal::display / columns / rows via Terminal::make_layer
+  let displayed : Array[String] = []
+  let term_eff : @Effect.Effect[
+    (Int32, Int32),
+    @FileSystem.PlatformError,
+    @Effect.Provided[@Providers.Terminal],
+  ] = @Effect.gen(g => {
+    let t = @Providers.terminal().bind(g)
+    t.display("hello holt\n").bind(g)
+    let cols = t.columns().bind(g)
+    let rows = t.rows().bind(g)
+    (cols, rows)
+  })
+  let dims = term_eff
+    .provide_layer(
+      @Providers.Terminal::make_layer(
+        display=fn(s) { displayed.push(s) },
+        columns=120,
+        rows=40,
+      ),
+    )
+    .run_sync()
+  assert_eq(dims, (120, 40))
+  assert_eq(displayed, ["hello holt\n"])
 }

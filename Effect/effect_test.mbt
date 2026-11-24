@@ -750,3 +750,21 @@ test "Effect: Phase 8 generated Duration methods and nanosecond constructors" {
   let us = @Effect.Duration::micros(2500L)
   assert_eq(@Effect.duration_to_nanos_unsafe(us), 2_500_000L)
 }
+
+///|
+async test "Effect: typed Effect::fork_scoped interrupts background fiber on Scope exit" {
+  let mut started = false
+  let mut interrupted = false
+  let scoped_prog : @Effect.Effect[Unit, @Effect.NoError, @Effect.ScopeOnly] = @Effect.gen(g => {
+    let bg : @Effect.Effect[Unit, @Effect.NoError, @Effect.ScopeOnly] = @Effect.sync(fn() {
+      started = true
+    })
+    .flat_map(fn(_) { @Effect.sleep(@Effect.Duration::seconds(30)) })
+    .on_interrupt(@Effect.sync(fn() { interrupted = true }))
+    ignore(bg.fork_scoped().bind(g))
+    @Effect.sleep(@Effect.Duration::millis(20)).bind(g)
+  })
+  scoped_prog.scoped() |> @Async.wait
+  assert_true(started)
+  assert_true(interrupted)
+}

@@ -155,3 +155,18 @@ pub fn[A, E, R] Effect::scoped_with_env(
 ) -> Effect[A, E, R] {
   self.scoped_some(fn(inner, scope) { WithScope::{ inner, scope } })
 }
+
+///|
+/// Fork `self` into a fiber attached to the enclosing `Scope` (`Effect.forkScoped`).
+/// When the enclosing `Scope` closes (on completion, failure, or interruption), the
+/// forked fiber is automatically interrupted — guaranteeing zero leaked background fibers.
+///
+/// - **Upstream**: `effect/Effect.forkScoped`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Effect#forkScoped
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Effect.ts#L19111
+pub fn[A, E, E2, R : HasScope] Effect::fork_scoped(
+  self : Effect[A, E, R],
+) -> Effect[Fiber[A, E], E2, R] {
+  let _cap : (R) -> Provided[Scope] = HasScope::scope_cap
+  @ffi.ffi_fork_scoped(@ffi.js(self)).cast()
+}

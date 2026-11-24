@@ -130,6 +130,10 @@ pub extern "js" fn ffi_provide_service(eff : Js, key : Js, value : Js) -> Js = "
 pub extern "js" fn ffi_fork_child(eff : Js) -> Js = "forkChild"
 
 ///|
+#module("effect/Effect")
+pub extern "js" fn ffi_fork_scoped(eff : Js) -> Js = "forkScoped"
+
+///|
 #module("effect/Fiber")
 pub extern "js" fn ffi_fiber_join(fiber : Js) -> Js = "join"
 
