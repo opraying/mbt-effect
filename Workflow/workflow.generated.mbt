@@ -19,7 +19,7 @@ pub fn[A] is_result(u : A) -> Bool {
 /// - **TS Signature**: `Result<Success extends Constraint, Error extends Constraint>(options: { readonly success: Success; readonly error: Error; }): Union<readonly [CompleteSchema<Success, Error>, typeof Suspended]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Workflow#Result
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Workflow.ts#L517
-pub fn result(options : WorkflowOptions) -> Union {
+pub fn result(options : WorkflowOptionsHandle) -> Union {
   ffi_result(options)
 }
 
@@ -96,8 +96,10 @@ pub fn[A, E, R] provide_scope(
 /// - **TS Signature**: `addFinalizer<R>(f: (exit: Exit<unknown, unknown>) => Effect<void, never, R>): Effect<void, never, R | WorkflowInstance>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Workflow#addFinalizer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Workflow.ts#L931
-pub fn[E, R] add_finalizer(f : WorkflowF) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_add_finalizer(f))
+pub fn[E, R] add_finalizer(
+  f : (@Effect.ExitRaw) -> @Effect.Effect[Unit, @Effect.NoError, R],
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(ffi_add_finalizer(fn(_fx) { @ffi.js(f(_fx.cast())) }))
 }
 
 ///|
@@ -120,11 +122,19 @@ pub fn[E, R] add_finalizer(f : WorkflowF) -> @Effect.Effect[Unit, E, R] {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Workflow.ts#L968
 pub fn[A, E, R : @Effect.HasScope] with_compensation(
   effect : @Effect.Effect[A, E, R],
-  compensation : WorkflowCompensation,
+  compensation : (A, @Effect.CauseRaw) -> @Effect.Effect[
+    Unit,
+    @Effect.NoError,
+    R,
+  ],
 ) -> @Effect.Effect[A, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_with_compensation(@ffi.js(effect), compensation))
+  @Effect.unsafe_from_js(
+    ffi_with_compensation(@ffi.js(effect), fn(_fx0, _fx1) {
+      @ffi.js(compensation(_fx0.cast(), _fx1.cast()))
+    }),
+  )
 }
 
 ///|
@@ -167,7 +177,11 @@ pub impl @Effect.UpstreamReference for CaptureDefects with fn reference_id() {
 }
 
 ///|
-pub extend CaptureDefects with @Effect.UpstreamReference::{reference_id}
+pub extend CaptureDefects with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/workflow/Workflow.CaptureDefects`.
@@ -219,7 +233,11 @@ pub impl @Effect.UpstreamReference for SuspendOnFailure with fn reference_id() {
 }
 
 ///|
-pub extend SuspendOnFailure with @Effect.UpstreamReference::{reference_id}
+pub extend SuspendOnFailure with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/workflow/Workflow.SuspendOnFailure`.

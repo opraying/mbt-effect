@@ -3,12 +3,12 @@
 ///|
 /// - **Extension**: Generated opaque handle for `GraphQL`.
 #external
-pub type GraphQLClientOptions
+pub type GraphQLAny
 
 ///|
 /// - **Extension**: Generated opaque handle for `GraphQL`.
 #external
-pub type GraphQLMiddlewareF
+pub type GraphQLClientOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `GraphQL`.
@@ -36,6 +36,14 @@ pub type GraphQLProtocolMakeWebSocketResult
 pub type GraphQLProtocolOptions
 
 ///|
+/// Construct a `GraphQLProtocolOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn GraphQLProtocolOptions::from_json(json : Json) -> GraphQLProtocolOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `GraphQL`.
 #external
 pub type GraphQLRequest
@@ -43,7 +51,7 @@ pub type GraphQLRequest
 ///|
 /// - **Extension**: Generated opaque handle for `GraphQL`.
 #external
-pub type GraphQLResolverOptions
+pub type GraphQLResolverOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `GraphQL`.

@@ -16,7 +16,7 @@ extern "js" fn ffi_node_sdk_layer_tracer_provider_load(
   #| (processor, config) => import("@effect/opentelemetry/NodeSdk").then((m) => m.layerTracerProvider(processor, config))
 
 ///|
-extern "js" fn ffi_node_sdk_layer_load(evaluate : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_node_sdk_layer_load(evaluate : () -> @ffi.Js) -> @ffi.Js =
   #| (evaluate) => import("@effect/opentelemetry/NodeSdk").then((m) => m.layer(evaluate))
 
 ///|
@@ -84,6 +84,22 @@ extern "js" fn ffi_otel_metrics_layer_load(
   #| (evaluate, options) => import("@effect/opentelemetry/OtelMetrics").then((m) => m.layer(evaluate, options))
 
 ///|
+extern "js" fn ffi_opts_otel_tracer_options(
+  trace_id : @ffi.Js,
+  span_id : @ffi.Js,
+  trace_flags : @ffi.Js,
+  trace_state : @ffi.Js,
+) -> @ffi.Js =
+  #| (traceId, spanId, traceFlags, traceState) => {
+  #|   const _o = {};
+  #|   if (traceId !== undefined) _o["traceId"] = traceId;
+  #|   if (spanId !== undefined) _o["spanId"] = spanId;
+  #|   if (traceFlags !== undefined) _o["traceFlags"] = traceFlags;
+  #|   if (traceState !== undefined) _o["traceState"] = traceState;
+  #|   return _o;
+  #| }
+
+///|
 extern "js" fn ffi_otel_tracer_make_external_span_run(
   options : @ffi.Js,
 ) -> @ffi.Js =
@@ -121,6 +137,20 @@ extern "js" fn ffi_otel_tracer_with_span_context_run(
   #| (arg_self, spanContext) => import("@effect/opentelemetry/OtelTracer").then((m) => m.withSpanContext(arg_self, spanContext))
 
 ///|
+extern "js" fn ffi_opts_resource_config(
+  service_name : @ffi.Js,
+  service_version : @ffi.Js,
+  attributes : @ffi.Js,
+) -> @ffi.Js =
+  #| (serviceName, serviceVersion, attributes) => {
+  #|   const _o = {};
+  #|   if (serviceName !== undefined) _o["serviceName"] = serviceName;
+  #|   if (serviceVersion !== undefined) _o["serviceVersion"] = serviceVersion;
+  #|   if (attributes !== undefined) _o["attributes"] = attributes;
+  #|   return _o;
+  #| }
+
+///|
 extern "js" fn ffi_resource_layer_load(config : @ffi.Js) -> @ffi.Js =
   #| (config) => import("@effect/opentelemetry/Resource").then((m) => m.layer(config))
 
@@ -148,5 +178,5 @@ extern "js" fn ffi_web_sdk_layer_tracer_provider_load(
   #| (processor, config) => import("@effect/opentelemetry/WebSdk").then((m) => m.layerTracerProvider(processor, config))
 
 ///|
-extern "js" fn ffi_web_sdk_layer_load(evaluate : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_web_sdk_layer_load(evaluate : () -> @ffi.Js) -> @ffi.Js =
   #| (evaluate) => import("@effect/opentelemetry/WebSdk").then((m) => m.layer(evaluate))

@@ -31,8 +31,8 @@ pub fn[A] error_is_sql_error_reason(u : A) -> Bool {
 /// - **Error Union**: `AuthenticationError | AuthorizationError | ConnectionError | ConstraintError | DeadlockError | LockTimeoutError | SerializationError | SqlSyntaxError | StatementTimeoutError | UniqueViolation | UnknownError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlError#classifySqliteError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlError.ts#L557
-pub fn[R] error_classify_sqlite_error(
-  cause : @Schema.Unknown,
+pub fn[V, R] error_classify_sqlite_error(
+  cause : V,
   message? : String,
   operation? : String,
 ) -> @Effect.Effect[Unit, Error, R] {

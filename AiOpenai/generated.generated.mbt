@@ -5,20 +5,16 @@
 /// - **TS Signature**: `make<E, R>(httpClient: With<E, R>, options?: { readonly transformClient?: ((client: With<E, R>) => Effect<With<E, R>, never, never>) | undefined; } | undefined): OpenAiClient<E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/Generated#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/Generated.ts#L58337
-pub fn[E, R] generated_make(
-  http_client : With,
-  options? : GeneratedOptions,
-) -> @Effect.Effect[OpenAiClient, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_generated_make_run(
-        @ffi.js(http_client),
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+pub fn generated_make(
+  http_client : @Http.HttpClient,
+  options? : GeneratedOptionsHandle,
+) -> OpenAiClient {
+  ffi_generated_make(
+    @ffi.js(http_client),
+    match options {
+      Some(_pv) => @ffi.js(_pv)
+      None => @ffi.ffi_undefined()
+    },
   )
 }
 
@@ -27,18 +23,10 @@ pub fn[E, R] generated_make(
 /// - **TS Signature**: `OpenAiClientError<Tag extends string, E>(tag: Tag, cause: E, response: HttpClientResponse): OpenAiClientError<Tag, E>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/Generated#OpenAiClientError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/Generated.ts#L77499
-pub fn[E, R] generated_open_ai_client_error(
+pub fn[T] generated_open_ai_client_error(
   tag : String,
-  cause : E,
-  response : HttpClientResponse,
-) -> @Effect.Effect[OpenAiClientError, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_generated_open_ai_client_error_run(
-        @ffi.js(tag),
-        @ffi.js(cause),
-        @ffi.js(response),
-      )
-    }),
-  )
+  cause : T,
+  response : @Http.HttpClientResponse,
+) -> OpenAiClientError {
+  ffi_generated_open_ai_client_error(tag, @ffi.js(cause), @ffi.js(response))
 }

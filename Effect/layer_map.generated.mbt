@@ -5,22 +5,26 @@
 ///
 /// - **Upstream**: `effect/LayerMap.make`
 /// - **TS Signature**: `make<K, L extends Layer<any, any, any>, PreloadKeys extends Iterable<K> | undefined>(lookup: (key: K) => L, options?: { readonly idleTimeToLive?: IdleTimeToLiveInput<K> | undefined; readonly preloadKeys?: PreloadKeys | undefined; } | undefined): Effect<LayerMap<K, Success<L>, Error<L>>, PreloadKeys extends undefined ? never : Error<L>, Scope | Services<L>>`
+/// - **Error Decoding**: Decoded into MoonBit `Error` (`UpstreamError` fallback; user `Error` passes through unchanged).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/LayerMap#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/LayerMap.ts#L160
-pub fn[E, R : HasScope] layer_map_make(
-  lookup : LayerMapLookup,
+pub fn[K, L, R : HasScope] layer_map_make(
+  lookup : (K) -> L,
   options? : LayerMapOptions,
-) -> Effect[LayerMap, E, R] {
+) -> Effect[LayerMap, Error, R] {
   let _cap_scope : (R) -> Provided[Scope] = HasScope::scope_cap
   ignore(_cap_scope)
-  unsafe_from_js(
-    ffi_layer_map_make(
-      lookup,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  Effect::decode_error_or_upstream_raw(
+    unsafe_from_js(
+      ffi_layer_map_make(
+        fn(_fx) { @ffi.js(lookup(_fx.cast())) },
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_none,
   )
 }
 
@@ -37,22 +41,26 @@ pub fn[E, R : HasScope] layer_map_make(
 ///
 /// - **Upstream**: `effect/LayerMap.fromRecord`
 /// - **TS Signature**: `fromRecord<Layers extends Record<PropertyKey, Layer<any, any, any>>, Preload extends boolean>(layers: Layers, options?: { readonly idleTimeToLive?: IdleTimeToLiveInput<keyof Layers> | undefined; readonly preload?: Preload | undefined; } | undefined): Effect<LayerMap<keyof Layers, Success<Layers[keyof Layers]>, Error<Layers[keyof Layers]>>, Preload extends true ? Error<Layers[keyof Layers]> : never, Scope | (Layers[keyof Layers] extends Layer<infer _A, infer _E, infer _R> ? _R : never)>`
+/// - **Error Decoding**: Decoded into MoonBit `Error` (`UpstreamError` fallback; user `Error` passes through unchanged).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/LayerMap#fromRecord
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/LayerMap.ts#L270
-pub fn[T, E, R : HasScope] layer_map_from_record(
+pub fn[T, R : HasScope] layer_map_from_record(
   layers : T,
   options? : LayerMapOptions,
-) -> Effect[LayerMap, E, R] {
+) -> Effect[LayerMap, Error, R] {
   let _cap_scope : (R) -> Provided[Scope] = HasScope::scope_cap
   ignore(_cap_scope)
-  unsafe_from_js(
-    ffi_layer_map_from_record(
-      @ffi.js(layers),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  Effect::decode_error_or_upstream_raw(
+    unsafe_from_js(
+      ffi_layer_map_from_record(
+        @ffi.js(layers),
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_none,
   )
 }
 

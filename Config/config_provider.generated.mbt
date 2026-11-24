@@ -38,9 +38,11 @@ pub fn provider_make_value(value : String) -> Node {
 /// - **TS Signature**: `makeRecord(keys: ReadonlySet<string>, value?: string | undefined): Node`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ConfigProvider#makeRecord
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ConfigProvider.ts#L143
-pub fn provider_make_record(keys : ReadonlySet, value? : String) -> Node {
+pub fn provider_make_record(keys : ArrayView[String], value? : String) -> Node {
   ffi_provider_make_record(
-    keys,
+    @ffi.ffi_set_from_array(
+      FixedArray::makei(keys.length(), fn(_ai0) { @ffi.js(keys[_ai0]) }),
+    ),
     match value {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -123,9 +125,20 @@ pub fn provider_make(get? : ConfigProviderGet) -> ConfigProvider {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ConfigProvider.ts#L632
 pub fn ConfigProvider::map_input(
   self : ConfigProvider,
-  f : ConfigProviderF,
+  f : (Array[String]) -> Array[String],
 ) -> ConfigProvider {
-  ffi_config_provider_map_input(self, f)
+  ffi_config_provider_map_input(self, fn(_fx) {
+    @ffi.js(
+      FixedArray::from_array(
+        f(
+          {
+            let _ja0 : FixedArray[String] = _fx.cast()
+            Array::from_fixed_array(_ja0)
+          },
+        ),
+      ),
+    )
+  })
 }
 
 ///|

@@ -18,6 +18,6 @@
 /// - **TS Signature**: `make(id: string): string & Brand<"~effect/cluster/EntityId">`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/EntityId#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/EntityId.ts#L54
-pub fn entity_id_make(id : String) -> EntityIdMakeOut {
+pub fn entity_id_make(id : String) -> String {
   ffi_entity_id_make(id)
 }

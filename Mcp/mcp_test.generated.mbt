@@ -21,7 +21,7 @@
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpTest.ts#L153
 pub fn[T, U : Error, W, R : @Effect.HasScope] test_make_client(
   registrations : @Effect.Layer[T, U, W],
-  options? : McpTestOptions,
+  options? : McpTestOptionsHandle,
 ) -> @Effect.Effect[Client, Error, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)

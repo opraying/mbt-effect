@@ -19,19 +19,14 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpServer#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpServer.ts#L188
 pub fn[R : @Effect.HasScope] http_server_make(
-  evaluate : LazyArg,
-  options : Options,
+  evaluate : () -> Http2SecureServer,
+  options : NodeHttpServerOptions,
 ) -> @Effect.Effect[NodeHttpServerMakeResult, @Effect.UpstreamError, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
-      @ffi.ffi_flat_map(
-        @ffi.ffi_promise(fn() {
-          ffi_http_server_make_run(@ffi.js(evaluate), @ffi.js(options))
-        }),
-        fn(eff) { eff },
-      ),
+      ffi_http_server_make(fn() { @ffi.js(evaluate()) }, options),
     ),
   )
 }
@@ -54,21 +49,16 @@ pub fn[R : @Effect.HasScope] http_server_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpServer#makeHandler
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpServer.ts#L347
 pub fn[E, R] http_server_make_handler(
-  http_effect : @Effect.Effect[HttpServerResponse, E, R],
-  options? : NodeHttpServerOptions,
+  http_effect : @Effect.Effect[@Http.HttpServerResponse, E, R],
+  options? : NodeHttpServerOptionsHandle,
 ) -> @Effect.Effect[NodeHttpServerMakeHandlerResult, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_http_server_make_handler_run(
-          @ffi.js(http_effect),
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
+    ffi_http_server_make_handler(
+      @ffi.js(http_effect),
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }
@@ -93,22 +83,17 @@ pub fn[E, R] http_server_make_handler(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpServer.ts#L424
 pub fn[E, R] http_server_make_upgrade_handler(
   lazy_wss : @Effect.Effect[WebSocketServer, @Effect.NoError, @Effect.NoEnv],
-  http_effect : @Effect.Effect[HttpServerResponse, E, R],
-  options? : NodeHttpServerOptions,
+  http_effect : @Effect.Effect[@Http.HttpServerResponse, E, R],
+  options? : NodeHttpServerOptionsHandle,
 ) -> @Effect.Effect[NodeHttpServerMakeUpgradeHandlerResult, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_http_server_make_upgrade_handler_run(
-          @ffi.js(lazy_wss),
-          @ffi.js(http_effect),
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
+    ffi_http_server_make_upgrade_handler(
+      @ffi.js(lazy_wss),
+      @ffi.js(http_effect),
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }
@@ -123,13 +108,13 @@ pub fn[E, R] http_server_make_upgrade_handler(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpServer#layerServer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpServer.ts#L864
 pub fn[RIn] http_server_layer_server(
-  evaluate : LazyArg,
-  options : Options,
+  evaluate : () -> Http2SecureServer,
+  options : NodeHttpServerOptions,
 ) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn] {
   @Effect.Layer::decode_upstream(
-    @Effect.Layer::unsafe_from_promise(fn() {
-      ffi_http_server_layer_server_load(@ffi.js(evaluate), @ffi.js(options))
-    }),
+    @Effect.unsafe_layer_from_js(
+      ffi_http_server_layer_server(fn() { @ffi.js(evaluate()) }, options),
+    ),
   )
 }
 
@@ -162,13 +147,13 @@ pub fn[E, RIn] http_server_layer_http_services() -> @Effect.Layer[
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpServer#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpServer.ts#L897
 pub fn[RIn] http_server_layer(
-  evaluate : LazyArg,
-  options : Options,
+  evaluate : () -> Http2SecureServer,
+  options : NodeHttpServerOptions,
 ) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn] {
   @Effect.Layer::decode_upstream(
-    @Effect.Layer::unsafe_from_promise(fn() {
-      ffi_http_server_layer_load(@ffi.js(evaluate), @ffi.js(options))
-    }),
+    @Effect.unsafe_layer_from_js(
+      ffi_http_server_layer(fn() { @ffi.js(evaluate()) }, options),
+    ),
   )
 }
 
@@ -183,19 +168,19 @@ pub fn[RIn] http_server_layer(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpServer#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpServer.ts#L918
 pub fn[RIn] http_server_layer_config(
-  evaluate : LazyArg,
-  options? : NodeHttpServerOptions,
+  evaluate : () -> Http2SecureServer,
+  options? : NodeHttpServerOptionsHandle,
 ) -> @Effect.Layer[@Effect.NoEnv, Error, RIn] {
   @Effect.Layer::decode_error_or_upstream_raw(
-    @Effect.Layer::unsafe_from_promise(fn() {
-      ffi_http_server_layer_config_load(
-        @ffi.js(evaluate),
+    @Effect.unsafe_layer_from_js(
+      ffi_http_server_layer_config(
+        fn() { @ffi.js(evaluate()) },
         match options {
           Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
-      )
-    }),
+      ),
+    ),
     _gen_try_decode_union_26e8bd39,
   )
 }

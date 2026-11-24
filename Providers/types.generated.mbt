@@ -8,7 +8,7 @@ pub type Equivalence
 ///|
 /// - **Extension**: Generated opaque handle for `Providers`.
 #external
-pub type StdioOptions
+pub type StdioOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Providers`.

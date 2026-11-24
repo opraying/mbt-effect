@@ -18,11 +18,18 @@ pub fn[E, R] tx_hash_map_empty() -> @Effect.Effect[TxHashMap, E, R] {
 /// - **TS Signature**: `fromIterable<K, V>(entries: Iterable<readonly [K, V]>): Effect<TxHashMap<K, V>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#fromIterable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L343
-pub fn[E, R] tx_hash_map_from_iterable(
-  entries : ArrayView[TxHashMapEntriesItem],
+pub fn[K, V, E, R] tx_hash_map_from_iterable(
+  entries : ArrayView[(K, V)],
 ) -> @Effect.Effect[TxHashMap, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_hash_map_from_iterable(@ffi.js(FixedArray::from_array(entries))),
+    ffi_tx_hash_map_from_iterable(
+      @ffi.js(
+        FixedArray::makei(entries.length(), fn(_ai0) {
+          let _tp1 = entries[_ai0]
+          @ffi.ffi_pair(@ffi.js(_tp1.0), @ffi.js(_tp1.1))
+        }),
+      ),
+    ),
   )
 }
 
@@ -172,23 +179,28 @@ pub fn[E, R] TxHashMap::is_non_empty(
 /// - **TS Signature**: `modify<K, V>(self: TxHashMap<K, V>, key: K, f: (value: V) => V): Effect<Option<V>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#modify
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L1001
-pub fn[K, E, R] TxHashMap::modify(
+pub fn[K, V, E, R] TxHashMap::modify(
   self : TxHashMap,
   key : K,
-  f : TxHashMapF,
-) -> @Effect.Effect[TxHashMapModifyResultValue?, E, R] {
+  f : (V) -> V,
+) -> @Effect.Effect[V?, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_tx_hash_map_modify(self, @ffi.js(key), f), fn(_ev) {
-      let _ec : TxHashMapModifyResultValue? = {
-        let _jo0 = _ev
-        if @ffi.ffi_option_is_some(_jo0) {
-          Some(@ffi.ffi_option_value(_jo0).cast())
-        } else {
-          None
+    @ffi.ffi_map(
+      ffi_tx_hash_map_modify(self, @ffi.js(key), fn(_fx) {
+        @ffi.js(f(_fx.cast()))
+      }),
+      fn(_ev) {
+        let _ec : V? = {
+          let _jo0 = _ev
+          if @ffi.ffi_option_is_some(_jo0) {
+            Some(@ffi.ffi_option_value(_jo0).cast())
+          } else {
+            None
+          }
         }
-      }
-      @ffi.js(_ec)
-    }),
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -205,10 +217,10 @@ pub fn[K, E, R] TxHashMap::modify(
 /// - **TS Signature**: `modifyAt<K, V>(self: TxHashMap<K, V>, key: K, f: (value: Option<V>) => Option<V>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#modifyAt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L1166
-pub fn[K, E, R] TxHashMap::modify_at(
+pub fn[K, V, E, R] TxHashMap::modify_at(
   self : TxHashMap,
   key : K,
-  f : (TxHashMapFArgValue?) -> TxHashMapFRetValue?,
+  f : (V?) -> V?,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_tx_hash_map_modify_at(self, @ffi.js(key), fn(_fx) {
@@ -281,8 +293,16 @@ pub fn[E, R] TxHashMap::values(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L1390
 pub fn[E, R] TxHashMap::entries(
   self : TxHashMap,
-) -> @Effect.Effect[TxHashMapEntriesResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_entries(self))
+) -> @Effect.Effect[Array[TxHashMapEntriesResultItem], E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_tx_hash_map_entries(self), fn(_ev) {
+      let _ec : Array[TxHashMapEntriesResultItem] = {
+        let _ja0 : FixedArray[TxHashMapEntriesResultItem] = _ev.cast()
+        Array::from_fixed_array(_ja0)
+      }
+      @ffi.js(_ec)
+    }),
+  )
 }
 
 ///|
@@ -351,12 +371,20 @@ pub fn[K1, E, R] TxHashMap::remove_many(
 /// - **TS Signature**: `setMany<K1 extends K, K, V1 extends V, V>(self: TxHashMap<K, V>, entries: Iterable<readonly [K1, V1]>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#setMany
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L1803
-pub fn[E, R] TxHashMap::set_many(
+pub fn[K1, V1, E, R] TxHashMap::set_many(
   self : TxHashMap,
-  entries : ArrayView[TxHashMapEntriesItem],
+  entries : ArrayView[(K1, V1)],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
-    ffi_tx_hash_map_set_many(self, @ffi.js(FixedArray::from_array(entries))),
+    ffi_tx_hash_map_set_many(
+      self,
+      @ffi.js(
+        FixedArray::makei(entries.length(), fn(_ai0) {
+          let _tp1 = entries[_ai0]
+          @ffi.ffi_pair(@ffi.js(_tp1.0), @ffi.js(_tp1.1))
+        }),
+      ),
+    ),
   )
 }
 
@@ -437,11 +465,15 @@ pub fn[K1, E, R] TxHashMap::has_hash(
 /// - **TS Signature**: `map<K, V, A>(self: TxHashMap<K, V>, f: (value: V, key: K) => A): Effect<TxHashMap<K, A>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#map
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L2346
-pub fn[E, R] TxHashMap::map(
+pub fn[V, K, A, E, R] TxHashMap::map(
   self : TxHashMap,
-  f : TxHashMapF,
+  f : (V, K) -> A,
 ) -> @Effect.Effect[TxHashMap, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_map(self, f))
+  @Effect.unsafe_from_js(
+    ffi_tx_hash_map_map(self, fn(_fx0, _fx1) {
+      @ffi.js(f(_fx0.cast(), _fx1.cast()))
+    }),
+  )
 }
 
 ///|
@@ -456,11 +488,15 @@ pub fn[E, R] TxHashMap::map(
 /// - **TS Signature**: `filter<K, V, B extends V>(self: TxHashMap<K, V>, predicate: (value: V, key: K) => value is B): Effect<TxHashMap<K, B>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#filter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L2510
-pub fn[E, R] TxHashMap::filter(
+pub fn[V, K, E, R] TxHashMap::filter(
   self : TxHashMap,
-  predicate : TxHashMapPredicate,
+  predicate : (V, K) -> Bool,
 ) -> @Effect.Effect[TxHashMap, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_filter(self, predicate))
+  @Effect.unsafe_from_js(
+    ffi_tx_hash_map_filter(self, fn(_fx0, _fx1) {
+      predicate(_fx0.cast(), _fx1.cast())
+    }),
+  )
 }
 
 ///|
@@ -492,11 +528,18 @@ pub fn[A, E, R] TxHashMap::reduce(
 /// - **TS Signature**: `filterMap<K, V, A, X>(self: TxHashMap<K, V>, f: (input: V, key: K) => Result<A, X>): Effect<TxHashMap<K, A>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#filterMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L2949
-pub fn[E, R] TxHashMap::filter_map(
+pub fn[V, K, A, X, E, R] TxHashMap::filter_map(
   self : TxHashMap,
-  f : TxHashMapF,
+  f : (V, K) -> Result[A, X],
 ) -> @Effect.Effect[TxHashMap, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_filter_map(self, f))
+  @Effect.unsafe_from_js(
+    ffi_tx_hash_map_filter_map(self, fn(_fx0, _fx1) {
+      match f(_fx0.cast(), _fx1.cast()) {
+        Ok(_rv0) => @ffi.ffi_result_succeed(@ffi.js(_rv0))
+        Err(_re0) => @ffi.ffi_result_fail(@ffi.js(_re0))
+      }
+    }),
+  )
 }
 
 ///|
@@ -506,11 +549,15 @@ pub fn[E, R] TxHashMap::filter_map(
 /// - **TS Signature**: `hasBy<K, V>(self: TxHashMap<K, V>, predicate: (value: V, key: K) => boolean): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#hasBy
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L3127
-pub fn[E, R] TxHashMap::has_by(
+pub fn[V, K, E, R] TxHashMap::has_by(
   self : TxHashMap,
-  predicate : TxHashMapPredicate,
+  predicate : (V, K) -> Bool,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_has_by(self, predicate))
+  @Effect.unsafe_from_js(
+    ffi_tx_hash_map_has_by(self, fn(_fx0, _fx1) {
+      predicate(_fx0.cast(), _fx1.cast())
+    }),
+  )
 }
 
 ///|
@@ -521,22 +568,35 @@ pub fn[E, R] TxHashMap::has_by(
 /// - **TS Signature**: `findFirst<K, V>(self: TxHashMap<K, V>, predicate: (value: V, key: K) => boolean): Effect<Option<[K, V]>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#findFirst
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L3260
-pub fn[E, R] TxHashMap::find_first(
+pub fn[V, K, E, R] TxHashMap::find_first(
   self : TxHashMap,
-  predicate : TxHashMapPredicate,
-) -> @Effect.Effect[TxHashMapFindFirstResultValue?, E, R] {
+  predicate : (V, K) -> Bool,
+) -> @Effect.Effect[(K, V)?, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_tx_hash_map_find_first(self, predicate), fn(_ev) {
-      let _ec : TxHashMapFindFirstResultValue? = {
-        let _jo0 = _ev
-        if @ffi.ffi_option_is_some(_jo0) {
-          Some(@ffi.ffi_option_value(_jo0).cast())
-        } else {
-          None
+    @ffi.ffi_map(
+      ffi_tx_hash_map_find_first(self, fn(_fx0, _fx1) {
+        predicate(_fx0.cast(), _fx1.cast())
+      }),
+      fn(_ev) {
+        let _ec : (K, V)? = {
+          let _jo0 = _ev
+          if @ffi.ffi_option_is_some(_jo0) {
+            Some(
+              {
+                let _jt1 = @ffi.ffi_option_value(_jo0)
+                (
+                  @ffi.ffi_tuple_at(_jt1, 0).cast(),
+                  @ffi.ffi_tuple_at(_jt1, 1).cast(),
+                )
+              },
+            )
+          } else {
+            None
+          }
         }
-      }
-      @ffi.js(_ec)
-    }),
+        @ffi.js(_ec)
+      },
+    ),
   )
 }
 
@@ -547,11 +607,15 @@ pub fn[E, R] TxHashMap::find_first(
 /// - **TS Signature**: `some<K, V>(self: TxHashMap<K, V>, predicate: (value: V, key: K) => boolean): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#some
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L3389
-pub fn[E, R] TxHashMap::some(
+pub fn[V, K, E, R] TxHashMap::some(
   self : TxHashMap,
-  predicate : TxHashMapPredicate,
+  predicate : (V, K) -> Bool,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_some(self, predicate))
+  @Effect.unsafe_from_js(
+    ffi_tx_hash_map_some(self, fn(_fx0, _fx1) {
+      predicate(_fx0.cast(), _fx1.cast())
+    }),
+  )
 }
 
 ///|
@@ -561,11 +625,15 @@ pub fn[E, R] TxHashMap::some(
 /// - **TS Signature**: `every<K, V>(self: TxHashMap<K, V>, predicate: (value: V, key: K) => boolean): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#every
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L3523
-pub fn[E, R] TxHashMap::every(
+pub fn[V, K, E, R] TxHashMap::every(
   self : TxHashMap,
-  predicate : TxHashMapPredicate,
+  predicate : (V, K) -> Bool,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_every(self, predicate))
+  @Effect.unsafe_from_js(
+    ffi_tx_hash_map_every(self, fn(_fx0, _fx1) {
+      predicate(_fx0.cast(), _fx1.cast())
+    }),
+  )
 }
 
 ///|
@@ -576,11 +644,15 @@ pub fn[E, R] TxHashMap::every(
 /// - **TS Signature**: `forEach<K, V, R, E>(self: TxHashMap<K, V>, f: (value: V, key: K) => Effect<void, E, R>): Effect<void, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#forEach
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L3650
-pub fn[E, R] TxHashMap::for_each(
+pub fn[V, K, E, R] TxHashMap::for_each(
   self : TxHashMap,
-  f : TxHashMapF,
+  f : (V, K) -> @Effect.Effect[Unit, E, R],
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_for_each(self, f))
+  @Effect.unsafe_from_js(
+    ffi_tx_hash_map_for_each(self, fn(_fx0, _fx1) {
+      @ffi.js(f(_fx0.cast(), _fx1.cast()))
+    }),
+  )
 }
 
 ///|
@@ -595,11 +667,15 @@ pub fn[E, R] TxHashMap::for_each(
 /// - **TS Signature**: `flatMap<K, V, A>(self: TxHashMap<K, V>, f: (value: V, key: K) => Effect<TxHashMap<K, A>, never, never>): Effect<TxHashMap<K, A>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashMap#flatMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L3785
-pub fn[E, R] TxHashMap::flat_map(
+pub fn[V, K, E, R] TxHashMap::flat_map(
   self : TxHashMap,
-  f : TxHashMapF,
+  f : (V, K) -> @Effect.Effect[TxHashMap, @Effect.NoError, @Effect.NoEnv],
 ) -> @Effect.Effect[TxHashMap, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_flat_map(self, f))
+  @Effect.unsafe_from_js(
+    ffi_tx_hash_map_flat_map(self, fn(_fx0, _fx1) {
+      @ffi.js(f(_fx0.cast(), _fx1.cast()))
+    }),
+  )
 }
 
 ///|
@@ -630,8 +706,16 @@ pub fn[E, R] TxHashMap::compact(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashMap.ts#L4001
 pub fn[E, R] TxHashMap::to_entries(
   self : TxHashMap,
-) -> @Effect.Effect[TxHashMapToEntriesResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_map_to_entries(self))
+) -> @Effect.Effect[Array[TxHashMapToEntriesResultItem], E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_tx_hash_map_to_entries(self), fn(_ev) {
+      let _ec : Array[TxHashMapToEntriesResultItem] = {
+        let _ja0 : FixedArray[TxHashMapToEntriesResultItem] = _ev.cast()
+        Array::from_fixed_array(_ja0)
+      }
+      @ffi.js(_ec)
+    }),
+  )
 }
 
 ///|

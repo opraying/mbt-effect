@@ -17,6 +17,8 @@
 /// - **TS Signature**: `make(options: { readonly shardId: ShardId; readonly entityType: string & Brand<"~effect/cluster/EntityType">; readonly entityId: string & Brand<"~effect/cluster/EntityId">; }): EntityAddress`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/EntityAddress#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/EntityAddress.ts#L96
-pub fn entity_address_make(options : EntityAddressOptions) -> EntityAddress {
+pub fn entity_address_make(
+  options : EntityAddressOptionsHandle,
+) -> EntityAddress {
   ffi_entity_address_make(options)
 }

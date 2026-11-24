@@ -185,8 +185,8 @@ pub fn[E, R] queue_dropping(
 /// - **TS Signature**: `offerUnsafe<A, E>(self: Enqueue<A, E>, message: NoInfer<A>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#offerUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L831
-pub fn Enqueue::offer_unsafe(self : Enqueue, message : NoInfer) -> Bool {
-  ffi_enqueue_offer_unsafe(self, message)
+pub fn[A] Enqueue::offer_unsafe(self : Enqueue, message : A) -> Bool {
+  ffi_enqueue_offer_unsafe(self, @ffi.js(message))
 }
 
 ///|
@@ -242,9 +242,9 @@ pub fn[E, R] Enqueue::fail(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L1180
 pub fn[E, R] Enqueue::fail_cause(
   self : Enqueue,
-  cause : Cause,
+  cause : @Effect.CauseRaw,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_enqueue_fail_cause(self, cause))
+  @Effect.unsafe_from_js(ffi_enqueue_fail_cause(self, @ffi.js(cause)))
 }
 
 ///|
@@ -264,8 +264,11 @@ pub fn[E, R] Enqueue::fail_cause(
 /// - **TS Signature**: `failCauseUnsafe<A, E>(self: Enqueue<A, E>, cause: Cause<E>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#failCauseUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L1282
-pub fn Enqueue::fail_cause_unsafe(self : Enqueue, cause : Cause) -> Bool {
-  ffi_enqueue_fail_cause_unsafe(self, cause)
+pub fn Enqueue::fail_cause_unsafe(
+  self : Enqueue,
+  cause : @Effect.CauseRaw,
+) -> Bool {
+  ffi_enqueue_fail_cause_unsafe(self, @ffi.js(cause))
 }
 
 ///|
@@ -599,8 +602,8 @@ pub fn Dequeue::is_full_unsafe(self : Dequeue) -> Bool {
 /// - **TS Signature**: `into<AX, E, EX extends E, RX, A>(effect: Effect<AX, EX, RX>, self: Enqueue<A, E | Done<void>>): Effect<boolean, never, RX>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Queue#into
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Queue.ts#L2420
-pub fn[T, U, W, E, R] queue_into(
-  effect : @Effect.Effect[T, U, W],
+pub fn[T, U, E, R] queue_into(
+  effect : @Effect.Effect[T, U, R],
   self_ : Enqueue,
 ) -> @Effect.Effect[Bool, E, R] {
   @Effect.unsafe_from_js(ffi_queue_into(@ffi.js(effect), self_))

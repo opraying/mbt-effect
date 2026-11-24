@@ -174,7 +174,7 @@ pub fn[E, R : HasEventLogServerAuthorization] event_log_server_authorization() -
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServerUnencrypted.ts#L336
 pub fn[R] EventLogServerAuthorization::authorize_write(
   self : EventLogServerAuthorization,
-  options : EventLogServerAuthorizationOptions,
+  options : EventLogServerAuthorizationOptionsHandle,
 ) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
@@ -206,16 +206,20 @@ pub fn[R] EventLogServerAuthorization::authorize_read(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServerUnencrypted.ts#L336
 pub fn[R] EventLogServerAuthorization::authorize_identity(
   self : EventLogServerAuthorization,
-  options? : EventLogServerAuthorizationOptions,
+  public_key~ : String,
+  signing_public_key? : Bytes,
 ) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
       ffi_svc_event_log_server_authorization_authorize_identity(
         self,
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_event_log_server_authorization_options(
+          @ffi.js(public_key),
+          match signing_public_key {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
   )
@@ -337,7 +341,7 @@ pub fn[E, RIn] server_unencrypted_layer_store_mapping_static(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServerUnencrypted#compactBacklog
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServerUnencrypted.ts#L630
 pub fn[E, R] server_unencrypted_compact_backlog(
-  options : EventLogServerUnencryptedOptions,
+  options : EventLogServerUnencryptedOptionsHandle,
 ) -> @Effect.Effect[Array[RemoteEntry], E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(ffi_server_unencrypted_compact_backlog(options), fn(_ev) {

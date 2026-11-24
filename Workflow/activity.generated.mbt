@@ -6,13 +6,19 @@
 ///
 /// - **Upstream**: `effect/workflow/Activity.retry`
 /// - **TS Signature**: `retry<A, E, R, O extends NoExcessProperties<Omit<Options<E>, "schedule">, O>>(self: Effect<A, E, R>, options: O): Effect<A, (O extends { schedule: Schedule<infer _O, infer _I, infer _E1, infer _R>; } ? E : O extends { times: number; } ? E : O extends { until: Refinement<E, infer E2 extends E>; } ? E2 : O extends { while: Refinement<E, infer E2 extends E>; } ? Exclude<E, E2> : E) | (O extends { schedule: Schedule<infer _O, infer _I, infer E, infer _R>; } ? E : never) | (O extends { while: (...args: any[]) => Effect<infer _A, infer E, infer _R>; } ? E : never) | (O extends { until: (...args: any[]) => Effect<infer _A, infer E, infer _R>; } ? E : never), R | (O extends { schedule: Schedule<infer _O, infer _I, infer _E1, infer R>; } ? R : never) | (O extends { while: (...args: any[]) => Effect<infer _A, infer _E, infer R>; } ? R : never) | (O extends { until: (...args: any[]) => Effect<infer _A, infer _E, infer R>; } ? R : never)>`
+/// - **Error Union**: `E` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Activity#retry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Activity.ts#L227
-pub fn[A, O, E, R] activity_retry(
+pub fn[A, O, E : Error, R] activity_retry(
   self_ : @Effect.Effect[A, E, R],
   options : O,
-) -> @Effect.Effect[A, E, R] {
-  @Effect.unsafe_from_js(ffi_activity_retry(@ffi.js(self_), @ffi.js(options)))
+) -> @Effect.Effect[A, Error, R] {
+  let _err_e : (E) -> Unit raise = _e => raise _e
+  ignore(_err_e)
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(ffi_activity_retry(@ffi.js(self_), @ffi.js(options))),
+    _gen_try_decode_union_none,
+  )
 }
 
 ///|
@@ -31,7 +37,11 @@ pub impl @Effect.UpstreamReference for CurrentAttempt with fn reference_id() {
 }
 
 ///|
-pub extend CurrentAttempt with @Effect.UpstreamReference::{reference_id}
+pub extend CurrentAttempt with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/workflow/Activity.CurrentAttempt`.
@@ -95,13 +105,17 @@ pub fn[E, R] activity_idempotency_key(
 ///
 /// - **Upstream**: `effect/workflow/Activity.raceAll`
 /// - **TS Signature**: `raceAll<Activities extends readonly [Any, ...Any[]]>(name: string, activities: Activities): Effect<Activities[number] extends Activity<infer _A extends Constraint, infer _E extends Constraint, infer _R> ? _A["Type"] : never, Activities[number] extends Activity<infer _A extends Constraint, infer _E extends Constraint, infer _R> ? _E["Type"] : never, WorkflowEngine | WorkflowInstance | (Activities[number] extends Activity<infer Success extends Constraint, infer Error extends Constraint, infer R> ? R | Error["DecodingServices"] | Success["DecodingServices"] : never)>`
+/// - **Error Decoding**: Decoded into MoonBit `Error` (`UpstreamError` fallback; user `Error` passes through unchanged).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/Activity#raceAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/Activity.ts#L302
-pub fn[E, R : HasWorkflowEngine] activity_race_all(
+pub fn[R : HasWorkflowEngine] activity_race_all(
   name : String,
   activities : Activities,
-) -> @Effect.Effect[ActivityRaceAllResult, E, R] {
+) -> @Effect.Effect[ActivityRaceAllResult, Error, R] {
   let _cap_workflow_engine : (R) -> @Effect.Provided[WorkflowEngine] = HasWorkflowEngine::workflow_engine_cap
   ignore(_cap_workflow_engine)
-  @Effect.unsafe_from_js(ffi_activity_race_all(name, activities))
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(ffi_activity_race_all(name, activities)),
+    _gen_try_decode_union_none,
+  )
 }

@@ -103,12 +103,8 @@ pub fn[R] Clipboard::write_blob(
 /// - **TS Signature**: `make(impl: Omit<Clipboard, "clear" | "writeBlob" | "~@effect/platform-browser/Clipboard">): Clipboard`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/Clipboard#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/Clipboard.ts#L94
-pub fn[E, R] clipboard_make(
-  impl_ : ClipboardImpl,
-) -> @Effect.Effect[Clipboard, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_clipboard_make_run(@ffi.js(impl_)) }),
-  )
+pub fn clipboard_make(impl_ : ClipboardImpl) -> Clipboard {
+  ffi_clipboard_make(impl_)
 }
 
 ///|

@@ -13,11 +13,6 @@ pub type AuthError
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
-pub type Codec
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
 pub type CodecError
 
 ///|
@@ -44,11 +39,6 @@ pub type EncodeError
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
 pub type FieldReader
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type Fragment
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
@@ -83,11 +73,6 @@ pub type Parser
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
-pub type PgAuthOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
 pub type PgAuthScramContinueOutOk
 
 ///|
@@ -103,11 +88,6 @@ pub type PgClientAcquire
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
-pub type PgClientClausesItem
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
 pub type PgClientConfig
 
 ///|
@@ -118,22 +98,12 @@ pub type PgClientJoinOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
-pub type PgClientKeys
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
 pub type PgClientMakeClientResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
 pub type PgClientMakeResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgClientOmitItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
@@ -151,49 +121,17 @@ pub type PgClientOnDialectOut
 pub type PgClientOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgClientTransform
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgClientValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgClientValuesItem
+/// Construct a `PgClientOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn PgClientOptions::from_json(json : Json) -> PgClientOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
 pub type PgClientWithoutTransformsOut
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgConnectionQueryValuesResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgMigratorMakeOut
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgMigratorMigrationsVal
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgMigratorRunResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgMigratorT0
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
@@ -211,14 +149,17 @@ pub type PgProtocolMakeBindEncoderOut
 pub type PgProtocolOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type PgProtocolTextFormat
+/// Construct a `PgProtocolOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn PgProtocolOptions::from_json(json : Json) -> PgProtocolOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
-pub type PgProtocolWriteParameter
+pub type PgProtocolOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
@@ -248,16 +189,6 @@ pub type Registry
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
-pub type ResolvedMigration
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
-pub type Row
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlPg`.
-#external
 pub type ScramFinal
 
 ///|
@@ -266,9 +197,25 @@ pub type ScramFinal
 pub type ScramFirst
 
 ///|
+/// Construct a `ScramFirst` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn ScramFirst::from_json(json : Json) -> ScramFirst {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
 pub type SqlPgConfig
+
+///|
+/// Construct a `SqlPgConfig` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn SqlPgConfig::from_json(json : Json) -> SqlPgConfig {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.
@@ -279,6 +226,14 @@ pub type SqlPgResult
 /// - **Extension**: Generated opaque handle for `SqlPg`.
 #external
 pub type StartupParameters
+
+///|
+/// Construct a `StartupParameters` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn StartupParameters::from_json(json : Json) -> StartupParameters {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlPg`.

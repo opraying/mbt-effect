@@ -30,7 +30,7 @@ pub fn[A] aead_is_key(u : A) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Aead#layerWebCryptoWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Aead.ts#L370
 pub fn[E, RIn : HasSecureRandom] aead_layer_web_crypto_with(
-  options? : AeadOptions,
+  options? : AeadOptionsHandle,
 ) -> @Effect.Layer[@Effect.Provided[Aead], E, RIn] {
   let _cap_secure_random : (RIn) -> @Effect.Provided[SecureRandom] = HasSecureRandom::secure_random_cap
   ignore(_cap_secure_random)

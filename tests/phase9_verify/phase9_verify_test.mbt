@@ -50,7 +50,7 @@ extern "js" fn check_bigint_filter_ok(
 ///|
 extern "js" fn make_node_readable_opts(
   chunks : FixedArray[String],
-) -> @PlatformNode.NodeStreamOptions =
+) -> @PlatformNode.NodeStreamOptionsHandle =
   #| (chunks) => {
   #|   const { Readable } = process.getBuiltinModule("node:stream");
   #|   return { evaluate: () => Readable.from(chunks) };
@@ -59,7 +59,7 @@ extern "js" fn make_node_readable_opts(
 ///|
 extern "js" fn make_node_writable_opts(
   log : @ffi.Js,
-) -> @PlatformNode.NodeSinkOptions =
+) -> @PlatformNode.NodeSinkOptionsHandle =
   #| (log) => {
   #|   const { Writable } = process.getBuiltinModule("node:stream");
   #|   return {
@@ -426,7 +426,7 @@ test "Phase 9 B5+B9+Q3: Cookies::make_cookie with Utc expires, SameSite::Strict,
 test "Phase 9 B6: DateTime::make_zoned with Disambiguation enum and ByteSize::from_string" {
   let utc = @Data.Utc::from_epoch_millis(1735689600000.0)
   let zoned_opt = @Data.date_time_make_zoned(
-    @ffi.js(utc).cast(),
+    utc,
     adjust_for_time_zone=false,
     disambiguation=@Data.Disambiguation::Compatible,
   )
@@ -570,7 +570,7 @@ test "Phase 9 Must-Fix #1: payload and payload-less MoonBit suberrors pass throu
   ).decode_upstream()
   let twice = once.decode_upstream()
   match twice.run_sync_exit() {
-    Failure(Fail(UpstreamError(tag~, reason~, message~))) => {
+    Failure(Fail(UpstreamError(tag~, reason~, message~, ..))) => {
       assert_eq(tag, "CookiesError")
       assert_eq(reason, Some("InvalidValue"))
       assert_eq(message, "bad")
@@ -847,11 +847,11 @@ test "Phase 9 B7+Q5.1: 5 Upstream Context.References + raw Context map interop +
       let matched = js_context_has_key_val(
         ctx, "effect/References/CurrentLogLevel", "Warn",
       )
-      (lvl.0, matched)
+      (lvl.0.to_string(), matched)
     })
     let (over_cur_lvl, seen_in_effect_ctx) = @Effect.CurrentLogLevel::provide(
       read_in_override,
-      @Effect.CurrentLogLevel("Warn"),
+      @Effect.CurrentLogLevel(@Effect.LogLevel::Warn),
     ).bind(g)
 
     // Additional references: MinimumLogLevel, TracerEnabled, TracerTimingEnabled, SafeIntegers
@@ -891,10 +891,10 @@ test "Phase 9 B7+Q5.1: 5 Upstream Context.References + raw Context map interop +
     let undef_is_none = undef_override_eff.bind(g) is None
 
     (
-      def_cur_lvl.0,
+      def_cur_lvl.0.to_string(),
       over_cur_lvl,
       seen_in_effect_ctx,
-      def_min_lvl.0,
+      def_min_lvl.0.to_string(),
       def_tracer.0,
       over_tracer.0,
       def_timing.0,
@@ -1069,4 +1069,361 @@ test "Phase 9 ai-docs #4: Sql Row::opt_bool & Row::bool normalize 0/1 and string
     Some(false) => ()
     _ => abort("expected canonical Some(false) for SQL 0")
   }
+}
+
+// ---- 17. Phase 10 Wave 1 Runtime Verification (WS-1 + WS-3) --------------------
+
+///|
+extern "js" fn make_spoof_tag_err() -> @ffi.Js =
+  #| () => ({ $tag: 7, message: "spoof-js-obj" })
+
+///|
+extern "js" fn make_plain_tagged_no_msg() -> @ffi.Js =
+  #| () => ({ _tag: "PlainTag", code: 42 })
+
+///|
+extern "js" fn make_nested_cause_err() -> @ffi.Js =
+  #| () => ({
+  #|   _tag: "ApiErr",
+  #|   status: 503,
+  #|   cause: { _tag: "RootCause", message: "root-boom" },
+  #|   message: "outer-fail",
+  #| })
+
+///|
+extern "js" fn make_socket_close_err(
+  code : Int32,
+  close_reason : String,
+) -> @ffi.Js =
+  #| (code, closeReason) => ({
+  #|   _tag: "SocketError",
+  #|   reason: { _tag: "SocketCloseError", code, closeReason },
+  #|   message: "closed",
+  #| })
+
+///|
+extern "js" fn make_socket_timeout_err() -> @ffi.Js =
+  #| () => ({
+  #|   _tag: "SocketError",
+  #|   reason: { _tag: "SocketOpenError", kind: "Timeout" },
+  #|   message: "timed out",
+  #| })
+
+///|
+extern "js" fn js_get_prop_str(obj : @ffi.Js, key : String) -> String =
+  #| (obj, key) => String(obj[key])
+
+///|
+test "Phase 10 WS-3: prototype $tag spoof, JSON error message fallback, UpstreamError.raw, SocketErrorReason, JoseError" {
+  // WS-3.5: plain JS `{ $tag: 7, message: "spoof-js-obj" }` MUST NOT bypass decoder!
+  let spoof_eff : @Effect.Effect[Unit, Error, @Effect.NoEnv] = @Effect.unsafe_from_js(
+    @ffi.ffi_fail(make_spoof_tag_err()),
+  ).decode_error_or_upstream_raw(fn(_) { None })
+  let spoof_caught = try {
+    spoof_eff.run_sync()
+    "ok"
+  } catch {
+    @Effect.UpstreamError(tag~, message~, ..) => "\{tag}|\{message}"
+    _ => "leaked-raw"
+  }
+  assert_eq(spoof_caught, "UpstreamError|spoof-js-obj")
+
+  // WS-3.6: plain tagged object without .message uses JSON.stringify instead of "[object Object]"
+  let plain_eff : @Effect.Effect[Unit, @Effect.UpstreamError, @Effect.NoEnv] = @Effect.unsafe_from_js(
+    @ffi.ffi_fail(make_plain_tagged_no_msg()),
+  ).decode_upstream()
+  match plain_eff.run_sync_exit() {
+    Failure(Fail(UpstreamError(tag~, message~, ..))) => {
+      assert_eq(tag, "PlainTag")
+      assert_true(message.contains("\"code\":42"))
+    }
+    _ => abort("expected decoded UpstreamError with JSON message")
+  }
+
+  // WS-3.2: UpstreamError.raw + RawError::{get, cause} + JsError::from_raw
+  let nested_eff : @Effect.Effect[Unit, @Effect.UpstreamError, @Effect.NoEnv] = @Effect.unsafe_from_js(
+    @ffi.ffi_fail(make_nested_cause_err()),
+  ).decode_upstream()
+  match nested_eff.run_sync_exit() {
+    Failure(Fail(UpstreamError(tag~, message~, raw~, ..))) => {
+      assert_eq(tag, "ApiErr")
+      assert_eq(message, "outer-fail")
+      assert_eq(raw.get("status"), Some(Json::number(503.0)))
+      assert_eq(raw.get("missing"), None)
+      match raw.cause() {
+        Some(c) => {
+          assert_eq(c.tag(), "RootCause")
+          assert_eq(c.message(), "root-boom")
+        }
+        None => abort("expected Some(cause) on RawError")
+      }
+      assert_eq(@Interop.JsError::from_raw(raw).message(), "outer-fail")
+    }
+    _ => abort("expected UpstreamError with raw")
+  }
+
+  // WS-3.3: structured SocketErrorReason::Close & OpenTimeout
+  let sock_close = @Socket.SocketError::from_raw(
+    make_socket_close_err(1008, "policy").cast(),
+  )
+  assert_eq(
+    sock_close.reason(),
+    @Socket.SocketErrorReason::Close(code=1008, close_reason=Some("policy")),
+  )
+  let sock_to = @Socket.SocketError::from_raw(make_socket_timeout_err().cast())
+  assert_eq(sock_to.reason(), @Socket.SocketErrorReason::OpenTimeout)
+
+  // WS-3.4: JoseError keeps tag="JoseError" and nested reason=Some("InvalidToken")
+  let jose_err = @Jose.JoseError::from_raw(
+    make_raw_js_err("JoseError", "InvalidToken", "expired").cast(),
+  )
+  assert_eq(jose_err.tag(), "JoseError")
+  assert_eq(jose_err.reason(), Some("InvalidToken"))
+  assert_eq(jose_err.message(), "expired")
+}
+
+///|
+test "Phase 10 WS-1: ToDateTimeInput, ToByteSize, from_json, and practical UpstreamReference constructors" {
+  // WS-1.3: ToDateTimeInput works directly with DateTimeParts, Double, String, Utc (zero @ffi!)
+  let parts = @Data.DateTimeParts::new(year=2025, month=1, day=1)
+  guard @Data.date_time_make_zoned(parts) is Some(z_parts) else {
+    abort("expected Some(Zoned) from DateTimeParts")
+  }
+  assert_eq(z_parts.to_epoch_millis(), 1735689600000.0)
+  guard @Data.date_time_make_zoned("2025-01-01T00:00:00.000Z") is Some(z_str) else {
+    abort("expected Some(Zoned) from String")
+  }
+  assert_eq(z_str.to_epoch_millis(), 1735689600000.0)
+  guard @Data.date_time_make_zoned(1735689600000.0) is Some(z_num) else {
+    abort("expected Some(Zoned) from Double")
+  }
+  assert_eq(z_num.to_epoch_millis(), 1735689600000.0)
+
+  // WS-1.3: ToByteSize works directly with Int64, Int32, Double, String
+  guard @FileSystem.byte_size_from_input(2048L) is Some(bs_i64) else {
+    abort("expected Some(ByteSize) from Int64")
+  }
+  guard @FileSystem.byte_size_from_input(2048) is Some(bs_i32) else {
+    abort("expected Some(ByteSize) from Int32")
+  }
+  guard @FileSystem.byte_size_from_input("2 KiB") is Some(bs_str) else {
+    abort("expected Some(ByteSize) from String")
+  }
+  assert_eq(bs_i64.to_number(), Some(2048.0))
+  assert_eq(bs_i32.to_number(), Some(2048.0))
+  assert_eq(bs_str.to_number(), Some(2048.0))
+
+  // WS-1.2: plain-object from_json constructor (OpenAiClientGeneratedOptions)
+  let req_opts = @AiOpenai.OpenAiClientGeneratedOptions::from_json(
+    Json::object({ "model": Json::string("gpt-5") }),
+  )
+  assert_eq(js_get_prop_str(@ffi.js(req_opts), "model"), "gpt-5")
+
+  // WS-1.4: enum-typed CurrentLogLevel::layer + practical constructors for opaque references
+  let ann = @Effect.CurrentLogAnnotations::from_map({
+    "env": Json::string("prod"),
+  })
+  let spans = @Effect.CurrentLogSpans::from_pairs([("req", 100.0)])
+  let sched = @Effect.Scheduler::make_sync()
+  let redacted = @Http.CurrentRedactedNames::from_strings(["authorization"])
+  let ref_prog : @Effect.Effect[
+    (String, Bool, Bool, Bool, Bool),
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @Effect.gen(g => {
+    let lvl = @Effect.current_log_level()
+      .provide_layer(
+        @Effect.CurrentLogLevel::layer(
+          @Effect.CurrentLogLevel(@Effect.LogLevel::Error),
+        ),
+      )
+      .bind(g)
+    let has_ann = @Effect.CurrentLogAnnotations::provide(
+        @Effect.current_log_annotations_override(),
+        ann,
+      ).bind(g)
+      is Some(_)
+    let has_spans = @Effect.CurrentLogSpans::provide(
+        @Effect.current_log_spans_override(),
+        spans,
+      ).bind(g)
+      is Some(_)
+    let has_sched = @Effect.Scheduler::provide(
+        @Effect.scheduler_override(),
+        sched,
+      ).bind(g)
+      is Some(_)
+    let has_redacted = @Http.CurrentRedactedNames::provide(
+        @Http.current_redacted_names_override(),
+        redacted,
+      ).bind(g)
+      is Some(_)
+    (lvl.0.to_string(), has_ann, has_spans, has_sched, has_redacted)
+  })
+  assert_eq(ref_prog.run_sync(), ("Error", true, true, true, true))
+}
+
+///|
+extern "js" fn js_typeof_and_val(v : @ffi.Js) -> String =
+  #| (v) => typeof v + ":" + String(v)
+
+///|
+fn read_raw_ctx_ref(
+  ref_id : String,
+) -> @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] {
+  let key = @ffi.ffi_service_key_cached(ref_id)
+  @ffi.ffi_map(@ffi.ffi_effect_context(), fn(ctx) {
+    let opt = @ffi.ffi_context_get_option(ctx, key)
+    let out = if @ffi.ffi_option_is_some(opt) {
+      js_typeof_and_val(@ffi.ffi_option_value(opt))
+    } else {
+      "absent"
+    }
+    @ffi.js(out)
+  }).cast()
+}
+
+///|
+test "Phase 10 Round 2 (M1 + M2): enum UpstreamReference generic APIs and HttpBody constructors" {
+  // M1 (T7 + T7b): Verify ALL 4 Opus paths (`X::provide`, `provide_upstream_reference`,
+  // `Layer::upstream_reference`, `upstream_reference_override`) on generated enum-backed
+  // `@Effect.MinimumLogLevel` and `@Observe.MinimumTraceLevel`, AND assert the raw JS value
+  // stored inside Effect's `Context` is a JS string (e.g. `"string:Warn"`), NEVER enum int `3`!
+  let raw_min_log = read_raw_ctx_ref(@Effect.MinimumLogLevel::reference_id())
+  let raw_min_trace = read_raw_ctx_ref(
+    @Observe.MinimumTraceLevel::reference_id(),
+  )
+  let prog : @Effect.Effect[
+    (
+      String,
+      @Effect.LogLevel?,
+      String,
+      @Effect.LogLevel?,
+      String,
+      @Effect.LogLevel,
+      @Effect.LogLevel?,
+      String,
+      @Effect.LogLevel,
+      @Effect.LogLevel?,
+      String,
+      @Effect.LogLevel?,
+      String,
+      @Effect.LogLevel,
+    ),
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @Effect.gen(g => {
+    let min_ov : @Effect.Effect[
+      @Effect.MinimumLogLevel?,
+      @Effect.NoError,
+      @Effect.NoEnv,
+    ] = @Effect.upstream_reference_override()
+    let trace_ov : @Effect.Effect[
+      @Observe.MinimumTraceLevel?,
+      @Effect.NoError,
+      @Effect.NoEnv,
+    ] = @Effect.upstream_reference_override()
+    let before_raw = raw_min_log.bind(g)
+    let before = min_ov.bind(g).map(fn(x) { x.0 })
+    // Path 1: typed `MinimumLogLevel::provide` -> raw JS `"string:Warn"` + T7b `upstream_reference_override`
+    let typed_provide_raw = @Effect.MinimumLogLevel::provide(
+      raw_min_log,
+      @Effect.MinimumLogLevel(@Effect.LogLevel::Warn),
+    ).bind(g)
+    let typed_provide_ov = @Effect.MinimumLogLevel::provide(
+        min_ov,
+        @Effect.MinimumLogLevel(@Effect.LogLevel::Warn),
+      )
+      .bind(g)
+      .map(fn(x) { x.0 })
+    // Path 2: generic `eff.provide_upstream_reference` -> raw JS `"string:Warn"` + reader + override
+    let generic_provide_raw = raw_min_log
+      .provide_upstream_reference(
+        @Effect.MinimumLogLevel(@Effect.LogLevel::Warn),
+      )
+      .bind(g)
+    let via_provide = @Effect.minimum_log_level()
+      .provide_upstream_reference(
+        @Effect.MinimumLogLevel(@Effect.LogLevel::Warn),
+      )
+      .bind(g)
+    let via_provide_ov = min_ov
+      .provide_upstream_reference(
+        @Effect.MinimumLogLevel(@Effect.LogLevel::Warn),
+      )
+      .bind(g)
+      .map(fn(x) { x.0 })
+    // Path 3: generic `Layer::upstream_reference` -> raw JS `"string:Error"` + reader + override
+    let layer_ref = @Effect.Layer::upstream_reference(
+      @Effect.MinimumLogLevel(@Effect.LogLevel::Error),
+    )
+    let generic_layer_raw = raw_min_log.provide_layer(layer_ref).bind(g)
+    let via_layer = @Effect.minimum_log_level().provide_layer(layer_ref).bind(g)
+    let via_layer_ov = min_ov
+      .provide_layer(layer_ref)
+      .bind(g)
+      .map(fn(x) { x.0 })
+    // Cross-package `@Observe.MinimumTraceLevel`: generic provide + Layer + raw JS string check
+    let trace_provide_raw = raw_min_trace
+      .provide_upstream_reference(
+        @Observe.MinimumTraceLevel(@Effect.LogLevel::Debug),
+      )
+      .bind(g)
+    let trace_via_provide_ov = trace_ov
+      .provide_upstream_reference(
+        @Observe.MinimumTraceLevel(@Effect.LogLevel::Debug),
+      )
+      .bind(g)
+      .map(fn(x) { x.0 })
+    let trace_layer = @Effect.Layer::upstream_reference(
+      @Observe.MinimumTraceLevel(@Effect.LogLevel::Trace),
+    )
+    let trace_layer_raw = raw_min_trace.provide_layer(trace_layer).bind(g)
+    let trace_via_layer = @Observe.minimum_trace_level()
+      .provide_layer(trace_layer)
+      .bind(g)
+    (
+      before_raw,
+      before,
+      typed_provide_raw,
+      typed_provide_ov,
+      generic_provide_raw,
+      via_provide.0,
+      via_provide_ov,
+      generic_layer_raw,
+      via_layer.0,
+      via_layer_ov,
+      trace_provide_raw,
+      trace_via_provide_ov,
+      trace_layer_raw,
+      trace_via_layer.0,
+    )
+  })
+  assert_eq(
+    prog.run_sync(),
+    (
+      "absent",
+      None,
+      "string:Warn",
+      Some(@Effect.LogLevel::Warn),
+      "string:Warn",
+      @Effect.LogLevel::Warn,
+      Some(@Effect.LogLevel::Warn),
+      "string:Error",
+      @Effect.LogLevel::Error,
+      Some(@Effect.LogLevel::Error),
+      "string:Debug",
+      Some(@Effect.LogLevel::Debug),
+      "string:Trace",
+      @Effect.LogLevel::Trace,
+    ),
+  )
+
+  // M2: HttpBody constructors return real `HttpBody` handles (no bogus Bytes or HttpBody::from_json)
+  let txt_body : @Http.HttpBody = @Http.body_text("hello world")
+  assert_true(@Http.body_is_http_body(txt_body))
+  let json_body : @Http.HttpBody = @Http.body_json_unsafe(
+    Json::object({ "ok": Json::boolean(true) }),
+  )
+  assert_true(@Http.body_is_http_body(json_body))
 }

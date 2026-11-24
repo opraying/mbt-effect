@@ -11,7 +11,7 @@
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcClient.ts#L219
 pub fn[E, R : @Effect.HasScope] client_make_no_serialization(
   group : RpcGroup,
-  options? : RpcClientOptions,
+  options? : RpcClientOptionsHandle,
 ) -> @Effect.Effect[RpcClientMakeNoSerializationResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
@@ -48,7 +48,11 @@ pub impl @Effect.UpstreamReference for CurrentHeaders with fn reference_id() {
 }
 
 ///|
-pub extend CurrentHeaders with @Effect.UpstreamReference::{reference_id}
+pub extend CurrentHeaders with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `CurrentHeaders` from the current Effect context (`None` when Effect's default applies).
@@ -62,17 +66,6 @@ pub fn[E, R] current_headers_override() -> @Effect.Effect[CurrentHeaders?, E, R]
 }
 
 ///|
-/// Locally override `effect/rpc/RpcClient.CurrentHeaders` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] CurrentHeaders::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : CurrentHeaders,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
-}
-
-///|
 /// Runs an effect with additional RPC client headers, merging them with the
 /// current `CurrentHeaders` value for outgoing requests.
 ///
@@ -82,9 +75,11 @@ pub fn[A, E, R] CurrentHeaders::provide(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcClient.ts#L897
 pub fn[A, E, R] client_with_headers(
   effect : @Effect.Effect[A, E, R],
-  headers : Input,
+  headers : @Http.Headers,
 ) -> @Effect.Effect[A, E, R] {
-  @Effect.unsafe_from_js(ffi_client_with_headers(@ffi.js(effect), headers))
+  @Effect.unsafe_from_js(
+    ffi_client_with_headers(@ffi.js(effect), @ffi.js(headers)),
+  )
 }
 
 ///|
@@ -147,9 +142,15 @@ pub fn[E, R : HasProtocol] protocol() -> @Effect.Effect[Protocol, E, R] {
 pub fn[E, R] Protocol::run(
   self : Protocol,
   client_id : Double,
-  f : ProtocolF,
+  f : (FromServerEncoded) -> @Effect.Effect[
+    Unit,
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ],
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_protocol_run(self, client_id, f))
+  @Effect.unsafe_from_js(
+    ffi_svc_protocol_run(self, client_id, fn(_fx) { @ffi.js(f(_fx.cast())) }),
+  )
 }
 
 ///|
@@ -186,7 +187,10 @@ pub fn[R] Protocol::send(
 /// - **TS Signature**: `codecFor<S extends Top>(schema: S): Codec<S["Type"], unknown, S["DecodingServices"], S["EncodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcClient#Protocol
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcClient.ts#L945
-pub fn[S] Protocol::codec_for(self : Protocol, schema : S) -> Codec {
+pub fn[S] Protocol::codec_for(
+  self : Protocol,
+  schema : S,
+) -> @Schema.Schema[ProtocolCodecForOut, @Schema.Unknown] {
   ffi_svc_protocol_codec_for(self, @ffi.js(schema)).cast()
 }
 
@@ -207,7 +211,7 @@ pub fn[S] Protocol::codec_for(self : Protocol, schema : S) -> Codec {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcClient.ts#L987
 pub fn[E, R] client_make_protocol_http(
   client : @Http.HttpClient,
-  options? : RpcClientOptions,
+  options? : RpcClientOptionsHandle,
 ) -> @Effect.Effect[RpcClientMakeProtocolHttpResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_client_make_protocol_http(
@@ -236,7 +240,8 @@ pub fn[E, R] client_make_protocol_http(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcClient#makeProtocolSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcClient.ts#L1246
 pub fn[E, R : @Effect.HasScope + @Socket.HasSocket] client_make_protocol_socket(
-  options? : RpcClientOptions,
+  retry_transient_errors? : Bool,
+  on_ping_timeout? : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv],
 ) -> @Effect.Effect[RpcClientMakeProtocolSocketResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
@@ -244,10 +249,16 @@ pub fn[E, R : @Effect.HasScope + @Socket.HasSocket] client_make_protocol_socket(
   ignore(_cap_socket)
   @Effect.unsafe_from_js(
     ffi_client_make_protocol_socket(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_rpc_client_options(
+        match retry_transient_errors {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match on_ping_timeout {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -268,16 +279,23 @@ pub fn[E, R : @Effect.HasScope + @Socket.HasSocket] client_make_protocol_socket(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcClient#layerProtocolSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcClient.ts#L1488
 pub fn[E, RIn : @Socket.HasSocket] client_layer_protocol_socket(
-  options? : RpcClientOptions,
+  retry_transient_errors? : Bool,
+  on_ping_timeout? : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv],
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_socket : (RIn) -> @Effect.Provided[@Socket.Socket] = @Socket.HasSocket::socket_cap
   ignore(_cap_socket)
   @Effect.unsafe_layer_from_js(
     ffi_client_layer_protocol_socket(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_rpc_client_options(
+        match retry_transient_errors {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match on_ping_timeout {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -299,7 +317,7 @@ pub fn[R : @Effect.HasScope] client_make_protocol_worker(
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
       ffi_client_make_protocol_worker(
-        ffi_opts_rpc_client_options(
+        ffi_opts_rpc_client_options_2(
           match concurrency {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
@@ -329,7 +347,7 @@ pub fn[RIn] client_layer_protocol_worker(
   @Effect.Layer::decode_upstream(
     @Effect.unsafe_layer_from_js(
       ffi_client_layer_protocol_worker(
-        ffi_opts_rpc_client_options(
+        ffi_opts_rpc_client_options_2(
           match concurrency {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()

@@ -54,13 +54,9 @@ fn[R] second_session(
 }
 
 ///|
+/// @env
 struct Host {
   fs : @Effect.Provided[@FileSystem.FileSystem]
-}
-
-///|
-impl @FileSystem.HasFileSystem for Host with fn file_system_cap(self) {
-  self.fs
 }
 
 ///|

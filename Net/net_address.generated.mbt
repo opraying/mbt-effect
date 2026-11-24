@@ -166,9 +166,11 @@ pub fn address_ipv6_from_bytes_unsafe(bytes : Bytes) -> Ipv6Address {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L915
 #warnings("-result_error_return")
 pub fn address_ipv4_from_octets(
-  octets : NetAddressOctets,
+  octets : ArrayView[Double],
 ) -> Result[Ipv4Address, NetAddressError] {
-  let _jr0 = ffi_address_ipv4_from_octets(octets)
+  let _jr0 = ffi_address_ipv4_from_octets(
+    @ffi.js(FixedArray::from_array(octets)),
+  )
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
@@ -190,9 +192,11 @@ pub fn address_ipv4_from_octets(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L931
 #warnings("-result_error_return")
 pub fn address_ipv6_from_segments(
-  segments : NetAddressSegments,
+  segments : ArrayView[Double],
 ) -> Result[Ipv6Address, NetAddressError] {
-  let _jr0 = ffi_address_ipv6_from_segments(segments)
+  let _jr0 = ffi_address_ipv6_from_segments(
+    @ffi.js(FixedArray::from_array(segments)),
+  )
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
@@ -214,9 +218,11 @@ pub fn address_ipv6_from_segments(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L952
 #warnings("-result_error_return")
 pub fn address_mac_address_from_octets(
-  octets : NetAddressOctets,
+  octets : ArrayView[Double],
 ) -> Result[MacAddress, NetAddressError] {
-  let _jr0 = ffi_address_mac_address_from_octets(octets)
+  let _jr0 = ffi_address_mac_address_from_octets(
+    @ffi.js(FixedArray::from_array(octets)),
+  )
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
@@ -275,7 +281,7 @@ pub fn address_mac_address_from_string_unsafe(input : String) -> MacAddress {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L993
 #warnings("-result_error_return")
 pub fn address_mac_address_from_input(
-  input : MacAddressInput,
+  input : String,
 ) -> Result[MacAddress, NetAddressError] {
   let _jr0 = ffi_address_mac_address_from_input(input)
   if @ffi.ffi_result_is_ok(_jr0) {
@@ -297,9 +303,7 @@ pub fn address_mac_address_from_input(
 /// - **TS Signature**: `macAddressFromInputUnsafe(input: MacAddressInput): MacAddress`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#macAddressFromInputUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1007
-pub fn address_mac_address_from_input_unsafe(
-  input : MacAddressInput,
-) -> MacAddress {
+pub fn address_mac_address_from_input_unsafe(input : String) -> MacAddress {
   ffi_address_mac_address_from_input_unsafe(input)
 }
 
@@ -405,7 +409,7 @@ pub fn address_ip_from_string_unsafe(input : String) -> IpAddress {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1159
 #warnings("-result_error_return")
 pub fn address_ip_from_input(
-  input : IpAddressInput,
+  input : String,
 ) -> Result[IpAddress, NetAddressError] {
   let _jr0 = ffi_address_ip_from_input(input)
   if @ffi.ffi_result_is_ok(_jr0) {
@@ -427,7 +431,7 @@ pub fn address_ip_from_input(
 /// - **TS Signature**: `ipFromInputUnsafe(input: IpAddressInput): IpAddress`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#ipFromInputUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1176
-pub fn address_ip_from_input_unsafe(input : IpAddressInput) -> IpAddress {
+pub fn address_ip_from_input_unsafe(input : String) -> IpAddress {
   ffi_address_ip_from_input_unsafe(input)
 }
 
@@ -442,7 +446,7 @@ pub fn address_ip_from_input_unsafe(input : IpAddressInput) -> IpAddress {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1187
 #warnings("-result_error_return")
 pub fn address_ipv4_from_input(
-  input : Ipv4AddressInput,
+  input : String,
 ) -> Result[Ipv4Address, NetAddressError] {
   let _jr0 = ffi_address_ipv4_from_input(input)
   if @ffi.ffi_result_is_ok(_jr0) {
@@ -468,7 +472,7 @@ pub fn address_ipv4_from_input(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1204
 #warnings("-result_error_return")
 pub fn address_ipv6_from_input(
-  input : Ipv6AddressInput,
+  input : String,
 ) -> Result[Ipv6Address, NetAddressError] {
   let _jr0 = ffi_address_ipv6_from_input(input)
   if @ffi.ffi_result_is_ok(_jr0) {
@@ -532,7 +536,7 @@ pub fn address_scoped_ipv6_literal_from_string(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1264
 #warnings("-result_error_return")
 pub fn address_scoped_ipv6_literal_from_input(
-  input : ScopedIpv6LiteralInput,
+  input : String,
 ) -> Result[ScopedIpv6Literal, NetAddressError] {
   let _jr0 = ffi_address_scoped_ipv6_literal_from_input(input)
   if @ffi.ffi_result_is_ok(_jr0) {
@@ -673,7 +677,7 @@ pub fn[A] address_is_mac_universally_administered(self_ : A) -> Bool {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L1384
 pub fn IpAddress::match_(
   self : IpAddress,
-  options : NetAddressOptions,
+  options : NetAddressOptionsHandle,
 ) -> NetAddressMatchOut {
   ffi_ip_address_match_(self, options)
 }
@@ -1169,7 +1173,7 @@ pub fn address_inet_address_from_string_unsafe(input : String) -> InetAddress {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L2064
 #warnings("-result_error_return")
 pub fn address_inet_address_from_input(
-  input : InetAddressInput,
+  input : String,
 ) -> Result[InetAddress, NetAddressError] {
   let _jr0 = ffi_address_inet_address_from_input(input)
   if @ffi.ffi_result_is_ok(_jr0) {
@@ -1191,9 +1195,7 @@ pub fn address_inet_address_from_input(
 /// - **TS Signature**: `inetAddressFromInputUnsafe(input: InetAddressInput): InetAddress`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#inetAddressFromInputUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L2086
-pub fn address_inet_address_from_input_unsafe(
-  input : InetAddressInput,
-) -> InetAddress {
+pub fn address_inet_address_from_input_unsafe(input : String) -> InetAddress {
   ffi_address_inet_address_from_input_unsafe(input)
 }
 
@@ -1459,7 +1461,7 @@ pub fn UnixPathAddress::format_unix_path(self : UnixPathAddress) -> String {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L2329
 #warnings("-result_error_return")
 pub fn address_socket_address_from_input(
-  input : Input,
+  input : String,
 ) -> Result[SocketAddress, NetAddressError] {
   let _jr0 = ffi_address_socket_address_from_input(input)
   if @ffi.ffi_result_is_ok(_jr0) {
@@ -1482,7 +1484,9 @@ pub fn address_socket_address_from_input(
 /// - **TS Signature**: `socketAddressFromInputUnsafe(input: Input): SocketAddress`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/NetAddress#socketAddressFromInputUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/NetAddress.ts#L2349
-pub fn address_socket_address_from_input_unsafe(input : Input) -> SocketAddress {
+pub fn address_socket_address_from_input_unsafe(
+  input : String,
+) -> SocketAddress {
   ffi_address_socket_address_from_input_unsafe(input)
 }
 

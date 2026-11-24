@@ -101,7 +101,7 @@ pub fn[E, R : HasWatchBackend] watch_backend() -> @Effect.Effect[
 pub fn WatchBackend::register(
   self : WatchBackend,
   path : String,
-  stat : Info,
+  stat : FileInfo,
   recursive? : Bool,
 ) -> @Stream.Stream[WatchEvent, PlatformError, @Effect.NoEnv]? {
   let _jo0 = ffi_svc_watch_backend_register(

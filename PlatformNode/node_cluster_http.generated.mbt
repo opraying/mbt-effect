@@ -14,14 +14,14 @@ pub fn[RIn] cluster_http_layer(
   options? : NodeClusterHttpOptions,
 ) -> @Effect.Layer[@Effect.Provided[@Cluster.Sharding], Error, RIn] {
   @Effect.Layer::decode_error_or_upstream_raw(
-    @Effect.Layer::unsafe_from_promise(fn() {
-      ffi_cluster_http_layer_load(
+    @Effect.unsafe_layer_from_js(
+      ffi_cluster_http_layer(
         match options {
           Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
-      )
-    }),
+      ),
+    ),
     _gen_try_decode_union_26e8bd39,
   )
 }

@@ -78,6 +78,8 @@ pub fn[E, RIn : @Http.HasHttpClient] otlp_proxy_layer(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/OtlpProxy#layerFromConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/OtlpProxy.ts#L180
 pub fn[E, RIn : @Http.HasHttpClient] otlp_proxy_layer_from_config(
+  headers? : @Http.Headers,
+  max_body_size? : @FileSystem.ByteSizeInput,
   timeout? : @Effect.Duration,
   prefix? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
@@ -86,6 +88,14 @@ pub fn[E, RIn : @Http.HasHttpClient] otlp_proxy_layer_from_config(
   @Effect.unsafe_layer_from_js(
     ffi_otlp_proxy_layer_from_config(
       ffi_opts_otlp_proxy_options(
+        match headers {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match max_body_size {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
         match timeout {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()

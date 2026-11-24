@@ -46,16 +46,23 @@ pub fn[E, RIn : @Http.HasHttpClient] otlp_layer(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/Otlp#layerFromConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/Otlp.ts#L115
 pub fn[E, RIn : @Http.HasHttpClient] otlp_layer_from_config(
-  options? : OtlpOptions,
+  logger_exclude_log_spans? : Bool,
+  logger_merge_with_existing? : Bool,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   @Effect.unsafe_layer_from_js(
     ffi_otlp_layer_from_config(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_otlp_options(
+        match logger_exclude_log_spans {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match logger_merge_with_existing {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

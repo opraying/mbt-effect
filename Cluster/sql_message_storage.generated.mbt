@@ -109,7 +109,7 @@ pub fn[E, R : @Sql.HasSqlClient] sql_message_storage_make(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/SqlMessageStorage.ts#L1040
 pub fn[R] sql_message_storage_migrations(
   prefix? : String,
-) -> @Effect.Effect[Array[ResolvedMigration], @Effect.UpstreamError, R] {
+) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
       @ffi.ffi_map(
@@ -122,8 +122,8 @@ pub fn[R] sql_message_storage_migrations(
           ),
         ),
         fn(_ev) {
-          let _ec : Array[ResolvedMigration] = {
-            let _ja0 : FixedArray[ResolvedMigration] = _ev.cast()
+          let _ec : Array[@Sql.ResolvedMigration] = {
+            let _ja0 : FixedArray[@Sql.ResolvedMigration] = _ev.cast()
             Array::from_fixed_array(_ja0)
           }
           @ffi.js(_ec)

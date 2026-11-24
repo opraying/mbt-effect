@@ -308,8 +308,8 @@ pub fn[E, R : HasErrors] errors() -> @Effect.Effect[Errors, E, R] {
 /// - **TS Signature**: `annotations(options: Pick<OpenRPCMethod, "deprecated" | "description" | "errors" | "examples" | "externalDocs" | "summary" | "tags">): Context<never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/OpenRpc#annotations
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/OpenRpc.ts#L339
-pub fn open_rpc_annotations(options : OpenRpcOptions) -> Context {
-  ffi_open_rpc_annotations(options)
+pub fn open_rpc_annotations(options : OpenRpcOptions) -> @Effect.Context {
+  ffi_open_rpc_annotations(options).cast()
 }
 
 ///|

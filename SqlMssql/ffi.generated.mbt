@@ -57,7 +57,7 @@ extern "js" fn ffi_svc_mssql_client_in_(
 ///|
 extern "js" fn ffi_svc_mssql_client_insert(
   self_ : MssqlClient,
-  value : MssqlClientValue,
+  value : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, value) => self_.insert(value)
 
@@ -72,7 +72,7 @@ extern "js" fn ffi_svc_mssql_client_update(
 ///|
 extern "js" fn ffi_svc_mssql_client_update_values(
   self_ : MssqlClient,
-  value : MssqlClientValue,
+  value : @ffi.Js,
   alias_ : String,
 ) -> @ffi.Js =
   #| (self_, value, arg_alias) => self_.updateValues(value, arg_alias)
@@ -108,11 +108,49 @@ extern "js" fn ffi_svc_mssql_client_join(
   #| (self_, literal, addParens, fallback) => self_.join(literal, addParens, fallback)
 
 ///|
+extern "js" fn ffi_opts_mssql_client_options_2(
+  sqlite : () -> @ffi.Js,
+  pg : () -> @ffi.Js,
+  mysql : () -> @ffi.Js,
+  mssql : () -> @ffi.Js,
+  clickhouse : () -> @ffi.Js,
+) -> @ffi.Js =
+  #| (sqlite, pg, mysql, mssql, clickhouse) => {
+  #|   const _o = {};
+  #|   if (sqlite !== undefined) _o["sqlite"] = sqlite;
+  #|   if (pg !== undefined) _o["pg"] = pg;
+  #|   if (mysql !== undefined) _o["mysql"] = mysql;
+  #|   if (mssql !== undefined) _o["mssql"] = mssql;
+  #|   if (clickhouse !== undefined) _o["clickhouse"] = clickhouse;
+  #|   return _o;
+  #| }
+
+///|
 extern "js" fn ffi_svc_mssql_client_on_dialect(
   self_ : MssqlClient,
-  options : MssqlClientOptions,
+  options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, options) => self_.onDialect(options)
+
+///|
+extern "js" fn ffi_opts_mssql_client_options_3(
+  or_else : () -> @ffi.Js,
+  sqlite : @ffi.Js,
+  pg : @ffi.Js,
+  mysql : @ffi.Js,
+  mssql : @ffi.Js,
+  clickhouse : @ffi.Js,
+) -> @ffi.Js =
+  #| (orElse, sqlite, pg, mysql, mssql, clickhouse) => {
+  #|   const _o = {};
+  #|   if (orElse !== undefined) _o["orElse"] = orElse;
+  #|   if (sqlite !== undefined) _o["sqlite"] = sqlite;
+  #|   if (pg !== undefined) _o["pg"] = pg;
+  #|   if (mysql !== undefined) _o["mysql"] = mysql;
+  #|   if (mssql !== undefined) _o["mssql"] = mssql;
+  #|   if (clickhouse !== undefined) _o["clickhouse"] = clickhouse;
+  #|   return _o;
+  #| }
 
 ///|
 extern "js" fn ffi_svc_mssql_client_on_dialect_or_else(
@@ -155,7 +193,7 @@ extern "js" fn ffi_svc_mssql_client_after_commit(
 ///|
 extern "js" fn ffi_svc_mssql_client_reactive(
   self_ : MssqlClient,
-  keys : MssqlClientKeys,
+  keys : @ffi.Js,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactive(keys, effect)
@@ -163,18 +201,18 @@ extern "js" fn ffi_svc_mssql_client_reactive(
 ///|
 extern "js" fn ffi_svc_mssql_client_reactive_mailbox(
   self_ : MssqlClient,
-  keys : MssqlClientKeys,
+  keys : @ffi.Js,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactiveMailbox(keys, effect)
 
 ///|
-extern "js" fn ffi_mssql_client_make_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/sql-mssql/MssqlClient").then((m) => m.make(options))
+#module("@effect/sql-mssql/MssqlClient")
+extern "js" fn ffi_mssql_client_make(options : MssqlClientConfig) -> @ffi.Js = "make"
 
 ///|
-extern "js" fn ffi_mssql_client_layer_config_load(config : @ffi.Js) -> @ffi.Js =
-  #| (config) => import("@effect/sql-mssql/MssqlClient").then((m) => m.layerConfig(config))
+#module("@effect/sql-mssql/MssqlClient")
+extern "js" fn ffi_mssql_client_layer_config(config : @ffi.Js) -> @ffi.Js = "layerConfig"
 
 ///|
 fn _gen_try_decode_union_1fa1cd19(_raw : @Effect.RawError) -> Error? {
@@ -192,75 +230,61 @@ fn _gen_try_decode_union_1fa1cd19(_raw : @Effect.RawError) -> Error? {
 }
 
 ///|
-extern "js" fn ffi_mssql_client_layer_load(config : @ffi.Js) -> @ffi.Js =
-  #| (config) => import("@effect/sql-mssql/MssqlClient").then((m) => m.layer(config))
+#module("@effect/sql-mssql/MssqlClient")
+extern "js" fn ffi_mssql_client_layer(config : MssqlClientConfig) -> @ffi.Js = "layer"
 
 ///|
-extern "js" fn ffi_mssql_client_make_compiler_run(
-  transform : @ffi.Js,
-) -> @ffi.Js =
-  #| (transform) => import("@effect/sql-mssql/MssqlClient").then((m) => m.makeCompiler(transform))
+#module("@effect/sql-mssql/MssqlClient")
+extern "js" fn ffi_mssql_client_make_compiler(transform : @ffi.Js) -> Compiler = "makeCompiler"
 
 ///|
-extern "js" fn ffi_mssql_migrator_run_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/sql-mssql/MssqlMigrator").then((m) => m.run(options))
+#module("@effect/sql-mssql/MssqlMigrator")
+extern "js" fn ffi_mssql_migrator_run(options : MigratorOptions) -> @ffi.Js = "run"
 
 ///|
-extern "js" fn ffi_mssql_migrator_layer_load(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/sql-mssql/MssqlMigrator").then((m) => m.layer(options))
+#module("@effect/sql-mssql/MssqlMigrator")
+extern "js" fn ffi_mssql_migrator_layer(options : MigratorOptions) -> @ffi.Js = "layer"
 
 ///|
-extern "js" fn ffi_mssql_migrator_make_run(p_0 : @ffi.Js) -> @ffi.Js =
-  #| (__0) => import("@effect/sql-mssql/MssqlMigrator").then((m) => m.make(__0))
-
-///|
-extern "js" fn ffi_mssql_migrator_from_glob_run(
+#module("@effect/sql-mssql/MssqlMigrator")
+extern "js" fn ffi_mssql_migrator_from_babel_glob(
   migrations : @ffi.Js,
-) -> @ffi.Js =
-  #| (migrations) => import("@effect/sql-mssql/MssqlMigrator").then((m) => m.fromGlob(migrations))
+) -> @ffi.Js = "fromBabelGlob"
 
 ///|
-extern "js" fn ffi_mssql_migrator_from_babel_glob_run(
-  migrations : @ffi.Js,
-) -> @ffi.Js =
-  #| (migrations) => import("@effect/sql-mssql/MssqlMigrator").then((m) => m.fromBabelGlob(migrations))
+#module("@effect/sql-mssql/MssqlMigrator")
+extern "js" fn ffi_mssql_migrator_from_record(migrations : @ffi.Js) -> @ffi.Js = "fromRecord"
 
 ///|
-extern "js" fn ffi_mssql_migrator_from_record_run(
-  migrations : @ffi.Js,
-) -> @ffi.Js =
-  #| (migrations) => import("@effect/sql-mssql/MssqlMigrator").then((m) => m.fromRecord(migrations))
+#module("@effect/sql-mssql/MssqlMigrator")
+extern "js" fn ffi_mssql_migrator_from_file_system(
+  directory : String,
+) -> @ffi.Js = "fromFileSystem"
 
 ///|
-extern "js" fn ffi_mssql_migrator_from_file_system_run(
-  directory : @ffi.Js,
-) -> @ffi.Js =
-  #| (directory) => import("@effect/sql-mssql/MssqlMigrator").then((m) => m.fromFileSystem(directory))
-
-///|
-extern "js" fn ffi_parameter_make_run(
-  name : @ffi.Js,
-  type_ : @ffi.Js,
+#module("@effect/sql-mssql/Parameter")
+extern "js" fn ffi_parameter_make(
+  name : String,
+  type_ : DataType,
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (name, arg_type, options) => import("@effect/sql-mssql/Parameter").then((m) => m.make(name, arg_type, options))
+) -> Parameter = "make"
 
 ///|
-extern "js" fn ffi_procedure_make_run(name : @ffi.Js) -> @ffi.Js =
-  #| (name) => import("@effect/sql-mssql/Procedure").then((m) => m.make(name))
+#module("@effect/sql-mssql/Procedure")
+extern "js" fn ffi_procedure_make(name : String) -> Procedure = "make"
 
 ///|
-extern "js" fn ffi_procedure_param_run() -> @ffi.Js =
-  #| () => import("@effect/sql-mssql/Procedure").then((m) => m.param())
+#module("@effect/sql-mssql/Procedure")
+extern "js" fn ffi_procedure_param() -> ProcedureParamOut = "param"
 
 ///|
-extern "js" fn ffi_procedure_output_param_run() -> @ffi.Js =
-  #| () => import("@effect/sql-mssql/Procedure").then((m) => m.outputParam())
+#module("@effect/sql-mssql/Procedure")
+extern "js" fn ffi_procedure_output_param() -> ProcedureOutputParamOut = "outputParam"
 
 ///|
-extern "js" fn ffi_procedure_with_rows_run() -> @ffi.Js =
-  #| () => import("@effect/sql-mssql/Procedure").then((m) => m.withRows())
+#module("@effect/sql-mssql/Procedure")
+extern "js" fn ffi_procedure_with_rows() -> ProcedureWithRowsOut = "withRows"
 
 ///|
-extern "js" fn ffi_procedure_compile_run(self_ : @ffi.Js) -> @ffi.Js =
-  #| (arg_self) => import("@effect/sql-mssql/Procedure").then((m) => m.compile(arg_self))
+#module("@effect/sql-mssql/Procedure")
+extern "js" fn ffi_procedure_compile(self_ : Procedure) -> ProcedureCompileOut = "compile"

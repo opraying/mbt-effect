@@ -83,7 +83,7 @@ pub fn[A] cron_is_cron_parse_error(u : A) -> Bool {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cron.ts#L686
 pub fn cron_parse_unsafe(
   cron : String,
-  tz? : CronTz,
+  tz? : String,
   on_dst_overlap? : DstOverlapPolicy,
 ) -> Cron {
   ffi_cron_parse_unsafe(
@@ -119,12 +119,12 @@ pub fn cron_parse_unsafe(
 /// - **TS Signature**: `prev(cron: Cron, now?: Input | undefined): Date`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cron#prev
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cron.ts#L898
-pub fn cron_prev(cron : Cron, now? : Input) -> Utc {
+pub fn cron_prev(cron : Cron, now? : DateTimeInput) -> Utc {
   @ffi.ffi_utc_from_date(
     ffi_cron_prev(
       cron,
       match now {
-        Some(_pv) => @ffi.js(_pv)
+        Some(_v) => @ffi.js(_v)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -148,11 +148,11 @@ pub fn cron_prev(cron : Cron, now? : Input) -> Utc {
 /// - **TS Signature**: `sequence(cron: Cron, now?: Input | undefined): IterableIterator<Date>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cron#sequence
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cron.ts#L1213
-pub fn cron_sequence(cron : Cron, now? : Input) -> IterableIterator {
+pub fn cron_sequence(cron : Cron, now? : DateTimeInput) -> IterableIterator {
   ffi_cron_sequence(
     cron,
     match now {
-      Some(_pv) => @ffi.js(_pv)
+      Some(_v) => @ffi.js(_v)
       None => @ffi.ffi_undefined()
     },
   )

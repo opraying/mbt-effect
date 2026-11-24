@@ -29,6 +29,8 @@ pub impl @Effect.UpstreamReference for CurrentMetricAttributes with fn reference
 ///|
 pub extend CurrentMetricAttributes with @Effect.UpstreamReference::{
   reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
 }
 
 ///|
@@ -47,17 +49,6 @@ pub fn[E, R] current_metric_attributes_override() -> @Effect.Effect[
 }
 
 ///|
-/// Locally override `effect/Metric.CurrentMetricAttributes` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] CurrentMetricAttributes::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : CurrentMetricAttributes,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
-}
-
-///|
 /// The registry used to store metric metadata and hooks.
 ///
 /// - **Upstream**: `effect/Metric.MetricRegistry`
@@ -73,7 +64,11 @@ pub impl @Effect.UpstreamReference for MetricRegistry with fn reference_id() {
 }
 
 ///|
-pub extend MetricRegistry with @Effect.UpstreamReference::{reference_id}
+pub extend MetricRegistry with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `MetricRegistry` from the current Effect context (`None` when Effect's default applies).
@@ -84,17 +79,6 @@ pub extend MetricRegistry with @Effect.UpstreamReference::{reference_id}
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L1636
 pub fn[E, R] metric_registry_override() -> @Effect.Effect[MetricRegistry?, E, R] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `effect/Metric.MetricRegistry` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] MetricRegistry::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : MetricRegistry,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -131,7 +115,7 @@ pub fn[A] metric_is_metric(u : A) -> Bool {
 /// - **TS Signature**: `summary(name: string, options?: { readonly description?: string | undefined; readonly attributes?: Attributes | undefined; readonly maxAge: Input; readonly maxSize: number; readonly quantiles: readonly number[]; }): Summary<number>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#summary
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L2749
-pub fn metric_summary(name : String, options? : MetricOptions) -> Summary {
+pub fn metric_summary(name : String, options? : MetricOptionsHandle) -> Summary {
   ffi_metric_summary(
     name,
     match options {
@@ -161,7 +145,7 @@ pub fn metric_summary(name : String, options? : MetricOptions) -> Summary {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L2802
 pub fn metric_summary_with_timestamp(
   name : String,
-  options? : MetricOptions,
+  options? : MetricOptionsHandle,
 ) -> Summary {
   ffi_metric_summary_with_timestamp(
     name,
@@ -243,8 +227,8 @@ pub fn[E, R] Metric::remove(self : Metric) -> @Effect.Effect[Unit, E, R] {
 /// - **TS Signature**: `removeUnsafe<Input, State>(self: Metric<Input, State>, context: Context<never>): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#removeUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L3312
-pub fn Metric::remove_unsafe(self : Metric, context : Context) -> Unit {
-  ffi_metric_remove_unsafe(self, context)
+pub fn Metric::remove_unsafe(self : Metric, context : @Effect.Context) -> Unit {
+  ffi_metric_remove_unsafe(self, @ffi.js(context))
 }
 
 ///|
@@ -267,10 +251,10 @@ pub fn Metric::remove_unsafe(self : Metric, context : Context) -> Unit {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L3367
 pub fn Metric::register_unsafe(
   self : Metric,
-  context : Context,
+  context : @Effect.Context,
   hooks : Hooks,
 ) -> Registration {
-  ffi_metric_register_unsafe(self, context, hooks)
+  ffi_metric_register_unsafe(self, @ffi.js(context), hooks)
 }
 
 ///|
@@ -282,8 +266,13 @@ pub fn Metric::register_unsafe(
 /// - **TS Signature**: `mapInput<Input, State, Input2>(self: Metric<Input, State>, f: (input: Input2, context: Context<never>) => Input): Metric<Input2, State>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#mapInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L3407
-pub fn Metric::map_input(self : Metric, f : MetricF) -> Metric {
-  ffi_metric_map_input(self, f)
+pub fn[W, T] Metric::map_input(
+  self : Metric,
+  f : (W, @Effect.Context) -> T,
+) -> Metric {
+  ffi_metric_map_input(self, fn(_fx0, _fx1) {
+    @ffi.js(f(_fx0.cast(), _fx1.cast()))
+  })
 }
 
 ///|
@@ -337,8 +326,8 @@ pub fn Metric::with_attributes(
 /// - **TS Signature**: `snapshotUnsafe(context: Context<never>): readonly Snapshot[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#snapshotUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L3973
-pub fn metric_snapshot_unsafe(context : Context) -> Array[Snapshot] {
-  let _ja0 : FixedArray[Snapshot] = ffi_metric_snapshot_unsafe(context).cast()
+pub fn metric_snapshot_unsafe(context : @Effect.Context) -> Array[Snapshot] {
+  let _ja0 : FixedArray[Snapshot] = ffi_metric_snapshot_unsafe(@ffi.js(context)).cast()
   Array::from_fixed_array(_ja0)
 }
 
@@ -379,8 +368,14 @@ pub fn metric_boundaries_from_iterable(
 /// - **TS Signature**: `linearBoundaries(options: { readonly start: number; readonly width: number; readonly count: number; }): readonly number[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#linearBoundaries
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L4089
-pub fn metric_linear_boundaries(options : MetricOptions) -> Array[Double] {
-  let _ja0 : FixedArray[Double] = ffi_metric_linear_boundaries(options).cast()
+pub fn metric_linear_boundaries(
+  start~ : Double,
+  width~ : Double,
+  count~ : Double,
+) -> Array[Double] {
+  let _ja0 : FixedArray[Double] = ffi_metric_linear_boundaries(
+    ffi_opts_metric_options_2(@ffi.js(start), @ffi.js(width), @ffi.js(count)),
+  ).cast()
   Array::from_fixed_array(_ja0)
 }
 
@@ -396,8 +391,14 @@ pub fn metric_linear_boundaries(options : MetricOptions) -> Array[Double] {
 /// - **TS Signature**: `exponentialBoundaries(options: { readonly start: number; readonly factor: number; readonly count: number; }): readonly number[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Metric#exponentialBoundaries
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Metric.ts#L4116
-pub fn metric_exponential_boundaries(options : MetricOptions) -> Array[Double] {
-  let _ja0 : FixedArray[Double] = ffi_metric_exponential_boundaries(options).cast()
+pub fn metric_exponential_boundaries(
+  start~ : Double,
+  factor~ : Double,
+  count~ : Double,
+) -> Array[Double] {
+  let _ja0 : FixedArray[Double] = ffi_metric_exponential_boundaries(
+    ffi_opts_metric_options_3(@ffi.js(start), @ffi.js(factor), @ffi.js(count)),
+  ).cast()
   Array::from_fixed_array(_ja0)
 }
 
@@ -428,7 +429,11 @@ pub impl @Effect.UpstreamReference for FiberRuntimeMetrics with fn reference_id(
 }
 
 ///|
-pub extend FiberRuntimeMetrics with @Effect.UpstreamReference::{reference_id}
+pub extend FiberRuntimeMetrics with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `FiberRuntimeMetrics` from the current Effect context (`None` when Effect's default applies).
@@ -443,17 +448,6 @@ pub fn[E, R] fiber_runtime_metrics_override() -> @Effect.Effect[
   R,
 ] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `effect/Metric.FiberRuntimeMetrics` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] FiberRuntimeMetrics::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : FiberRuntimeMetrics,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|

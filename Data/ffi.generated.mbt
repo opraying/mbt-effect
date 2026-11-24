@@ -82,10 +82,22 @@ extern "js" fn ffi_date_time_order(
 ) -> Ordering = "Order"
 
 ///|
+extern "js" fn ffi_opts_date_time_options(
+  minimum : @ffi.Js,
+  maximum : @ffi.Js,
+) -> @ffi.Js =
+  #| (minimum, maximum) => {
+  #|   const _o = {};
+  #|   if (minimum !== undefined) _o["minimum"] = minimum;
+  #|   if (maximum !== undefined) _o["maximum"] = maximum;
+  #|   return _o;
+  #| }
+
+///|
 #module("effect/DateTime")
 extern "js" fn ffi_date_time_clamp(
   self_ : @ffi.Js,
-  options : DateTimeOptions,
+  options : @ffi.Js,
 ) -> DateTimeClampOut = "clamp"
 
 ///|
@@ -97,12 +109,14 @@ extern "js" fn ffi_date_time_from_date_unsafe(date : @ffi.Js) -> Utc = "fromDate
 extern "js" fn ffi_date_time_from_epoch_seconds(seconds : Double) -> Utc = "fromEpochSeconds"
 
 ///|
-extern "js" fn ffi_opts_date_time_options(
+extern "js" fn ffi_opts_date_time_options_2(
+  time_zone : @ffi.Js,
   adjust_for_time_zone : @ffi.Js,
   disambiguation : @ffi.Js,
 ) -> @ffi.Js =
-  #| (adjustForTimeZone, disambiguation) => {
+  #| (timeZone, adjustForTimeZone, disambiguation) => {
   #|   const _o = {};
+  #|   if (timeZone !== undefined) _o["timeZone"] = timeZone;
   #|   if (adjustForTimeZone !== undefined) _o["adjustForTimeZone"] = adjustForTimeZone;
   #|   if (disambiguation !== undefined) _o["disambiguation"] = disambiguation;
   #|   return Object.keys(_o).length ? _o : undefined;
@@ -111,14 +125,14 @@ extern "js" fn ffi_opts_date_time_options(
 ///|
 #module("effect/DateTime")
 extern "js" fn ffi_date_time_make_zoned_unsafe(
-  input : Input,
+  input : @ffi.Js,
   options : @ffi.Js,
 ) -> Zoned = "makeZonedUnsafe"
 
 ///|
 #module("effect/DateTime")
 extern "js" fn ffi_date_time_make_zoned(
-  input : Input,
+  input : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "makeZoned"
 
@@ -129,6 +143,18 @@ extern "js" fn ffi_date_time_make_zoned_from_string(input : String) -> @ffi.Js =
 ///|
 #module("effect/DateTime")
 extern "js" fn ffi_date_time_now_unsafe() -> Utc = "nowUnsafe"
+
+///|
+extern "js" fn ffi_opts_date_time_options_3(
+  adjust_for_time_zone : @ffi.Js,
+  disambiguation : @ffi.Js,
+) -> @ffi.Js =
+  #| (adjustForTimeZone, disambiguation) => {
+  #|   const _o = {};
+  #|   if (adjustForTimeZone !== undefined) _o["adjustForTimeZone"] = adjustForTimeZone;
+  #|   if (disambiguation !== undefined) _o["disambiguation"] = disambiguation;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/DateTime")
@@ -177,7 +203,7 @@ extern "js" fn ffi_date_time_set_zone_named_unsafe(
 extern "js" fn ffi_date_time_distance(
   self_ : DateTime,
   other : DateTime,
-) -> Duration = "distance"
+) -> @ffi.Js = "distance"
 
 ///|
 #module("effect/DateTime")
@@ -225,7 +251,7 @@ extern "js" fn ffi_date_time_is_less_than_or_equal_to(
 #module("effect/DateTime")
 extern "js" fn ffi_date_time_between(
   self_ : DateTime,
-  options : DateTimeOptions,
+  options : @ffi.Js,
 ) -> Bool = "between"
 
 ///|
@@ -294,14 +320,14 @@ extern "js" fn ffi_date_time_get_part(
 #module("effect/DateTime")
 extern "js" fn ffi_date_time_set_parts(
   self_ : @ffi.Js,
-  parts : DateTimeParts,
+  parts : DateTimePartsRaw,
 ) -> @ffi.Js = "setParts"
 
 ///|
 #module("effect/DateTime")
 extern "js" fn ffi_date_time_set_parts_utc(
   self_ : @ffi.Js,
-  parts : DateTimeParts,
+  parts : DateTimePartsRaw,
 ) -> @ffi.Js = "setPartsUtc"
 
 ///|
@@ -341,7 +367,7 @@ fn _gen_try_decode_union_none(_raw : @Effect.RawError) -> Error? {
 }
 
 ///|
-extern "js" fn ffi_opts_date_time_options_2(
+extern "js" fn ffi_opts_date_time_options_4(
   disambiguation : @ffi.Js,
 ) -> @ffi.Js =
   #| (disambiguation) => {
@@ -387,10 +413,22 @@ extern "js" fn ffi_date_time_with_date_utc(
 ) -> @ffi.Js = "withDateUtc"
 
 ///|
+extern "js" fn ffi_opts_date_time_options_5(
+  on_utc : (@ffi.Js) -> @ffi.Js,
+  on_zoned : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js =
+  #| (onUtc, onZoned) => {
+  #|   const _o = {};
+  #|   if (onUtc !== undefined) _o["onUtc"] = onUtc;
+  #|   if (onZoned !== undefined) _o["onZoned"] = onZoned;
+  #|   return _o;
+  #| }
+
+///|
 #module("effect/DateTime")
 extern "js" fn ffi_date_time_match_(
   self_ : DateTime,
-  options : DateTimeOptions,
+  options : @ffi.Js,
 ) -> DateTimeMatchOut = "match"
 
 ///|
@@ -411,11 +449,11 @@ extern "js" fn ffi_date_time_subtract_duration(
 #module("effect/DateTime")
 extern "js" fn ffi_date_time_subtract(
   self_ : @ffi.Js,
-  parts : DateTimeParts,
+  parts : DateTimePartsRaw,
 ) -> @ffi.Js = "subtract"
 
 ///|
-extern "js" fn ffi_opts_date_time_options_3(
+extern "js" fn ffi_opts_date_time_options_6(
   week_starts_on : @ffi.Js,
 ) -> @ffi.Js =
   #| (weekStartsOn) => {
@@ -449,6 +487,56 @@ extern "js" fn ffi_date_time_nearest(
 ) -> @ffi.Js = "nearest"
 
 ///|
+extern "js" fn ffi_opts_date_time_options_7(
+  locale_matcher : @ffi.Js,
+  weekday : @ffi.Js,
+  era : @ffi.Js,
+  year : @ffi.Js,
+  month : @ffi.Js,
+  day : @ffi.Js,
+  hour : @ffi.Js,
+  minute : @ffi.Js,
+  second : @ffi.Js,
+  time_zone_name : @ffi.Js,
+  format_matcher : @ffi.Js,
+  hour12 : @ffi.Js,
+  time_zone : @ffi.Js,
+  calendar : @ffi.Js,
+  day_period : @ffi.Js,
+  numbering_system : @ffi.Js,
+  date_style : @ffi.Js,
+  time_style : @ffi.Js,
+  hour_cycle : @ffi.Js,
+  fractional_second_digits : @ffi.Js,
+  locale : @ffi.Js,
+) -> @ffi.Js =
+  #| (localeMatcher, weekday, era, year, month, day, hour, minute, second, timeZoneName, formatMatcher, hour12, timeZone, calendar, dayPeriod, numberingSystem, dateStyle, timeStyle, hourCycle, fractionalSecondDigits, locale) => {
+  #|   const _o = {};
+  #|   if (localeMatcher !== undefined) _o["localeMatcher"] = localeMatcher;
+  #|   if (weekday !== undefined) _o["weekday"] = weekday;
+  #|   if (era !== undefined) _o["era"] = era;
+  #|   if (year !== undefined) _o["year"] = year;
+  #|   if (month !== undefined) _o["month"] = month;
+  #|   if (day !== undefined) _o["day"] = day;
+  #|   if (hour !== undefined) _o["hour"] = hour;
+  #|   if (minute !== undefined) _o["minute"] = minute;
+  #|   if (second !== undefined) _o["second"] = second;
+  #|   if (timeZoneName !== undefined) _o["timeZoneName"] = timeZoneName;
+  #|   if (formatMatcher !== undefined) _o["formatMatcher"] = formatMatcher;
+  #|   if (hour12 !== undefined) _o["hour12"] = hour12;
+  #|   if (timeZone !== undefined) _o["timeZone"] = timeZone;
+  #|   if (calendar !== undefined) _o["calendar"] = calendar;
+  #|   if (dayPeriod !== undefined) _o["dayPeriod"] = dayPeriod;
+  #|   if (numberingSystem !== undefined) _o["numberingSystem"] = numberingSystem;
+  #|   if (dateStyle !== undefined) _o["dateStyle"] = dateStyle;
+  #|   if (timeStyle !== undefined) _o["timeStyle"] = timeStyle;
+  #|   if (hourCycle !== undefined) _o["hourCycle"] = hourCycle;
+  #|   if (fractionalSecondDigits !== undefined) _o["fractionalSecondDigits"] = fractionalSecondDigits;
+  #|   if (locale !== undefined) _o["locale"] = locale;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/DateTime")
 extern "js" fn ffi_date_time_format(
   self_ : DateTime,
@@ -478,7 +566,7 @@ extern "js" fn ffi_date_time_format_intl(
 
 ///|
 #module("effect/DateTime")
-extern "js" fn ffi_date_time_layer_current_zone(resource : NoInfer) -> @ffi.Js = "layerCurrentZone"
+extern "js" fn ffi_date_time_layer_current_zone(resource : TimeZone) -> @ffi.Js = "layerCurrentZone"
 
 ///|
 #module("effect/DateTime")
@@ -514,11 +602,11 @@ extern "js" fn ffi_sem_ver_parse_unsafe(input : String) -> SemVer = "parseUnsafe
 
 ///|
 #module("effect/SemVer")
-extern "js" fn ffi_sem_ver_from_input(input : Input) -> @ffi.Js = "fromInput"
+extern "js" fn ffi_sem_ver_from_input(input : String) -> @ffi.Js = "fromInput"
 
 ///|
 #module("effect/SemVer")
-extern "js" fn ffi_sem_ver_from_input_unsafe(input : Input) -> SemVer = "fromInputUnsafe"
+extern "js" fn ffi_sem_ver_from_input_unsafe(input : String) -> SemVer = "fromInputUnsafe"
 
 ///|
 #module("effect/SemVer")
@@ -563,10 +651,7 @@ extern "js" fn ffi_sem_ver_is_greater_than_or_equal_to(
 
 ///|
 #module("effect/SemVer")
-extern "js" fn ffi_sem_ver_between(
-  self_ : SemVer,
-  options : SemVerOptions,
-) -> Bool = "between"
+extern "js" fn ffi_sem_ver_between(self_ : SemVer, options : @ffi.Js) -> Bool = "between"
 
 ///|
 #module("effect/SemVer")
@@ -578,10 +663,7 @@ extern "js" fn ffi_sem_ver_max(self_ : SemVer, that : SemVer) -> SemVer = "max"
 
 ///|
 #module("effect/SemVer")
-extern "js" fn ffi_sem_ver_clamp(
-  self_ : SemVer,
-  options : SemVerOptions,
-) -> SemVer = "clamp"
+extern "js" fn ffi_sem_ver_clamp(self_ : SemVer, options : @ffi.Js) -> SemVer = "clamp"
 
 ///|
 #module("effect/SemVer")
@@ -651,51 +733,49 @@ extern "js" fn ffi_sem_ver_range_parse_unsafe(input : String) -> SemVerRange = "
 
 ///|
 #module("effect/SemVerRange")
-extern "js" fn ffi_sem_ver_range_from_input(input : Input) -> @ffi.Js = "fromInput"
+extern "js" fn ffi_sem_ver_range_from_input(input : String) -> @ffi.Js = "fromInput"
 
 ///|
 #module("effect/SemVerRange")
 extern "js" fn ffi_sem_ver_range_from_input_unsafe(
-  input : Input,
+  input : String,
 ) -> SemVerRange = "fromInputUnsafe"
 
 ///|
 #module("effect/SemVerRange")
-extern "js" fn ffi_sem_ver_range_exact(version : Input) -> SemVerRange = "exact"
+extern "js" fn ffi_sem_ver_range_exact(version : String) -> SemVerRange = "exact"
 
 ///|
 #module("effect/SemVerRange")
-extern "js" fn ffi_sem_ver_range_greater_than(version : Input) -> SemVerRange = "greaterThan"
+extern "js" fn ffi_sem_ver_range_greater_than(version : String) -> SemVerRange = "greaterThan"
 
 ///|
 #module("effect/SemVerRange")
 extern "js" fn ffi_sem_ver_range_greater_than_or_equal_to(
-  version : Input,
+  version : String,
 ) -> SemVerRange = "greaterThanOrEqualTo"
 
 ///|
 #module("effect/SemVerRange")
-extern "js" fn ffi_sem_ver_range_less_than(version : Input) -> SemVerRange = "lessThan"
+extern "js" fn ffi_sem_ver_range_less_than(version : String) -> SemVerRange = "lessThan"
 
 ///|
 #module("effect/SemVerRange")
 extern "js" fn ffi_sem_ver_range_less_than_or_equal_to(
-  version : Input,
+  version : String,
 ) -> SemVerRange = "lessThanOrEqualTo"
 
 ///|
 #module("effect/SemVerRange")
-extern "js" fn ffi_sem_ver_range_caret(version : Input) -> SemVerRange = "caret"
+extern "js" fn ffi_sem_ver_range_caret(version : String) -> SemVerRange = "caret"
 
 ///|
 #module("effect/SemVerRange")
-extern "js" fn ffi_sem_ver_range_tilde(version : Input) -> SemVerRange = "tilde"
+extern "js" fn ffi_sem_ver_range_tilde(version : String) -> SemVerRange = "tilde"
 
 ///|
 #module("effect/SemVerRange")
-extern "js" fn ffi_sem_ver_range_between(
-  options : SemVerRangeOptions,
-) -> SemVerRange = "between"
+extern "js" fn ffi_sem_ver_range_between(options : @ffi.Js) -> SemVerRange = "between"
 
 ///|
 extern "js" fn ffi_opts_sem_ver_range_options(

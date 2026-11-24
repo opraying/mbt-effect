@@ -7,25 +7,19 @@
 /// - **TS Signature**: `md5Password(options: { readonly user: string; readonly password: string; readonly salt: Uint8Array<ArrayBufferLike>; }): Result<string, AuthError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgAuth#md5Password
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgAuth.ts#L114
-pub fn[E, R] pg_auth_md5_password(
-  options : PgAuthOptions,
-) -> @Effect.Effect[Result[String, AuthError], E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_map(
-      @ffi.ffi_promise(fn() { ffi_pg_auth_md5_password_run(@ffi.js(options)) }),
-      fn(_ev) {
-        let _ec : Result[String, AuthError] = {
-          let _jr0 = _ev
-          if @ffi.ffi_result_is_ok(_jr0) {
-            Ok(@ffi.ffi_result_ok(_jr0).cast())
-          } else {
-            Err(@ffi.ffi_result_err(_jr0).cast())
-          }
-        }
-        @ffi.js(_ec)
-      },
-    ),
+pub fn pg_auth_md5_password(
+  user~ : String,
+  password~ : String,
+  salt~ : Bytes,
+) -> Result[String, AuthError] {
+  let _jr0 = ffi_pg_auth_md5_password(
+    ffi_opts_pg_auth_options(@ffi.js(user), @ffi.js(password), @ffi.js(salt)),
   )
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -35,25 +29,18 @@ pub fn[E, R] pg_auth_md5_password(
 /// - **TS Signature**: `scramInit(options: { readonly password: string; readonly nonce: string; }): Result<{ readonly state: ScramFirst; readonly response: Uint8Array<ArrayBufferLike>; }, AuthError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgAuth#scramInit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgAuth.ts#L224
-pub fn[E, R] pg_auth_scram_init(
-  options : PgAuthOptions,
-) -> @Effect.Effect[Result[PgAuthScramInitOutOk, AuthError], E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_map(
-      @ffi.ffi_promise(fn() { ffi_pg_auth_scram_init_run(@ffi.js(options)) }),
-      fn(_ev) {
-        let _ec : Result[PgAuthScramInitOutOk, AuthError] = {
-          let _jr0 = _ev
-          if @ffi.ffi_result_is_ok(_jr0) {
-            Ok(@ffi.ffi_result_ok(_jr0).cast())
-          } else {
-            Err(@ffi.ffi_result_err(_jr0).cast())
-          }
-        }
-        @ffi.js(_ec)
-      },
-    ),
+pub fn pg_auth_scram_init(
+  password~ : String,
+  nonce~ : String,
+) -> Result[PgAuthScramInitOutOk, AuthError] {
+  let _jr0 = ffi_pg_auth_scram_init(
+    ffi_opts_pg_auth_options_2(@ffi.js(password), @ffi.js(nonce)),
   )
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -63,28 +50,16 @@ pub fn[E, R] pg_auth_scram_init(
 /// - **TS Signature**: `scramContinue(state: ScramFirst, challenge: Uint8Array<ArrayBufferLike>): Result<{ readonly state: ScramFinal; readonly response: Uint8Array<ArrayBufferLike>; }, AuthError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgAuth#scramContinue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgAuth.ts#L292
-pub fn[E, R] pg_auth_scram_continue(
+pub fn pg_auth_scram_continue(
   state : ScramFirst,
   challenge : Bytes,
-) -> @Effect.Effect[Result[PgAuthScramContinueOutOk, AuthError], E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_map(
-      @ffi.ffi_promise(fn() {
-        ffi_pg_auth_scram_continue_run(@ffi.js(state), @ffi.js(challenge))
-      }),
-      fn(_ev) {
-        let _ec : Result[PgAuthScramContinueOutOk, AuthError] = {
-          let _jr0 = _ev
-          if @ffi.ffi_result_is_ok(_jr0) {
-            Ok(@ffi.ffi_result_ok(_jr0).cast())
-          } else {
-            Err(@ffi.ffi_result_err(_jr0).cast())
-          }
-        }
-        @ffi.js(_ec)
-      },
-    ),
-  )
+) -> Result[PgAuthScramContinueOutOk, AuthError] {
+  let _jr0 = ffi_pg_auth_scram_continue(state, challenge)
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -94,26 +69,14 @@ pub fn[E, R] pg_auth_scram_continue(
 /// - **TS Signature**: `scramFinish(state: ScramFinal, challenge: Uint8Array<ArrayBufferLike>): Result<void, AuthError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgAuth#scramFinish
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgAuth.ts#L325
-pub fn[E, R] pg_auth_scram_finish(
+pub fn pg_auth_scram_finish(
   state : ScramFinal,
   challenge : Bytes,
-) -> @Effect.Effect[Result[Unit, AuthError], E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_map(
-      @ffi.ffi_promise(fn() {
-        ffi_pg_auth_scram_finish_run(@ffi.js(state), @ffi.js(challenge))
-      }),
-      fn(_ev) {
-        let _ec : Result[Unit, AuthError] = {
-          let _jr0 = _ev
-          if @ffi.ffi_result_is_ok(_jr0) {
-            Ok(ignore(@ffi.ffi_result_ok(_jr0)))
-          } else {
-            Err(@ffi.ffi_result_err(_jr0).cast())
-          }
-        }
-        @ffi.js(_ec)
-      },
-    ),
-  )
+) -> Result[Unit, AuthError] {
+  let _jr0 = ffi_pg_auth_scram_finish(state, challenge)
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(ignore(@ffi.ffi_result_ok(_jr0)))
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }

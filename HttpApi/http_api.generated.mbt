@@ -23,7 +23,10 @@ pub fn[A] is_http_api(u : A) -> Bool {
 /// - **TS Signature**: `reflect<Id extends string, Groups extends Constraint>(self: HttpApi<Id, Groups>, options?: { readonly predicate?: Predicate<{ readonly endpoint: Top; readonly group: Top; }> | undefined; readonly onGroup: (options: { readonly group: Top; readonly mergedAnnotations: Context<never>; }) => void; readonly onEndpoint: (options: { rea…): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApi#reflect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApi.ts#L255
-pub fn HttpApi::reflect(self : HttpApi, options? : HttpApiOptions) -> Unit {
+pub fn HttpApi::reflect(
+  self : HttpApi,
+  options? : HttpApiOptionsHandle,
+) -> Unit {
   ffi_http_api_reflect(
     self,
     match options {

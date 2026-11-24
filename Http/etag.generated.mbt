@@ -61,9 +61,9 @@ pub fn[E, R : HasGenerator] generator() -> @Effect.Effect[Generator, E, R] {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Etag.ts#L83
 pub fn[E, R] Generator::from_file_info(
   self : Generator,
-  info : Info,
+  info : @FileSystem.FileInfo,
 ) -> @Effect.Effect[Etag, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_generator_from_file_info(self, info))
+  @Effect.unsafe_from_js(ffi_svc_generator_from_file_info(self, @ffi.js(info)))
 }
 
 ///|

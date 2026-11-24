@@ -19,11 +19,9 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpClient#layerOptions
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpClient.ts#L90
 pub fn[E, RIn] http_client_layer_options(
-  options : Options,
+  options : BunHttpClientOptionsHandle,
 ) -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_http_client_layer_options_load(@ffi.js(options))
-  })
+  @Effect.unsafe_layer_from_js(ffi_http_client_layer_options(options))
 }
 
 ///|
@@ -42,7 +40,11 @@ pub impl @Effect.UpstreamReference for Fetch with fn reference_id() {
 }
 
 ///|
-pub extend Fetch with @Effect.UpstreamReference::{reference_id}
+pub extend Fetch with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `Fetch` from the current Effect context (`None` when Effect's default applies).
@@ -53,17 +55,6 @@ pub extend Fetch with @Effect.UpstreamReference::{reference_id}
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpClient.ts
 pub fn[E, R] fetch_override() -> @Effect.Effect[Fetch?, E, R] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `@effect/platform-bun/BunHttpClient.Fetch` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] Fetch::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : Fetch,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -81,7 +72,11 @@ pub impl @Effect.UpstreamReference for StreamBodyFallback with fn reference_id()
 }
 
 ///|
-pub extend StreamBodyFallback with @Effect.UpstreamReference::{reference_id}
+pub extend StreamBodyFallback with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `@effect/platform-bun/BunHttpClient.StreamBodyFallback`.

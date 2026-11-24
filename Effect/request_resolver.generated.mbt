@@ -35,7 +35,7 @@ pub fn[A] request_resolver_is_request_resolver(u : A) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#makeWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L192
 pub fn request_resolver_make_with(
-  options? : RequestResolverOptions,
+  options? : RequestResolverOptionsHandle,
 ) -> RequestResolver {
   ffi_request_resolver_make_with(
     match options {
@@ -43,30 +43,6 @@ pub fn request_resolver_make_with(
       None => @ffi.ffi_undefined()
     },
   )
-}
-
-///|
-/// Constructs a request resolver with the specified method to run requests.
-///
-/// **Details**
-///
-/// `runAll` runs with the context of the caller that created the batch, including
-/// when `collectWhile` ends collection early (for example with `batchN`).
-///
-/// **Gotchas**
-///
-/// Different caller contexts do not split batches. Use `entry.context` for
-/// per-entry services, or `makeGrouped` to separate requests by the services
-/// that affect the backend operation, such as tenant or authorization settings.
-///
-/// - **Upstream**: `effect/RequestResolver.make`
-/// - **TS Signature**: `make<A extends Any>(runAll: (entries: [Entry<A>, ...Entry<A>[]], key: unknown) => Effect<void, Error<A>, never>): RequestResolver<A>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#make
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L256
-pub fn request_resolver_make(
-  run_all : RequestResolverRunAll,
-) -> RequestResolver {
-  ffi_request_resolver_make(run_all)
 }
 
 ///|
@@ -88,55 +64,9 @@ pub fn request_resolver_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#makeGrouped
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L323
 pub fn request_resolver_make_grouped(
-  options : RequestResolverOptions,
+  options : RequestResolverOptionsHandle,
 ) -> RequestResolver {
   ffi_request_resolver_make_grouped(options)
-}
-
-///|
-/// Constructs a request resolver from a pure function.
-///
-/// - **Upstream**: `effect/RequestResolver.fromFunction`
-/// - **TS Signature**: `fromFunction<A extends Any>(f: (entry: Entry<A>) => Success<A>): RequestResolver<A>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#fromFunction
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L372
-pub fn request_resolver_from_function(f : RequestResolverF) -> RequestResolver {
-  ffi_request_resolver_from_function(f)
-}
-
-///|
-/// Constructs a request resolver from a pure function that takes a list of requests
-/// and returns a list of results of the same size. Each item in the result
-/// list must correspond to the item at the same index in the request list.
-///
-/// - **Upstream**: `effect/RequestResolver.fromFunctionBatched`
-/// - **TS Signature**: `fromFunctionBatched<A extends Any>(f: (entries: [Entry<A>, ...Entry<A>[]]) => Iterable<Success<A>>): RequestResolver<A>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#fromFunctionBatched
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L418
-pub fn request_resolver_from_function_batched(
-  f : RequestResolverF,
-) -> RequestResolver {
-  ffi_request_resolver_from_function_batched(f)
-}
-
-///|
-/// Constructs a request resolver from an effectual function.
-///
-/// **Details**
-///
-/// Each entry's effect runs with its own caller context. Services provided around
-/// `runAll` are not visible to it; provide them inside `f` instead. Entries with
-/// different caller contexts can still share a batch.
-///
-/// With `withSpan`, spans created inside `f` are children of the caller's span,
-/// not the resolver span. The resolver span still links to each caller's span.
-///
-/// - **Upstream**: `effect/RequestResolver.fromEffect`
-/// - **TS Signature**: `fromEffect<A extends Any>(f: (entry: Entry<A>) => Effect<Success<A>, Error<A>, never>): RequestResolver<A>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#fromEffect
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L474
-pub fn request_resolver_from_effect(f : RequestResolverF) -> RequestResolver {
-  ffi_request_resolver_from_effect(f)
 }
 
 ///|
@@ -168,34 +98,16 @@ pub fn RequestResolver::set_delay_effect(
 }
 
 ///|
-/// Sets the batch delay window for this request resolver to the specified duration.
-///
-/// - **Upstream**: `effect/RequestResolver.setDelay`
-/// - **TS Signature**: `setDelay<A extends Any>(self: RequestResolver<A>, duration: Input): RequestResolver<A>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#setDelay
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L752
-pub fn[D : ToDuration] RequestResolver::set_delay(
-  self : RequestResolver,
-  duration : D,
-) -> RequestResolver {
-  ffi_request_resolver_set_delay(self, @ffi.js(duration.to_duration()))
-}
-
-///|
 /// Wraps request resolver execution between `before` and `after` effects.
 ///
 /// - **Upstream**: `effect/RequestResolver.around`
 /// - **TS Signature**: `around<A extends Any, A2, X>(self: RequestResolver<A>, before: (entries: [Entry<NoInfer<A>>, ...Entry<NoInfer<A>>[]]) => Effect<A2, Error<A>, never>, after: (entries: [Entry<NoInfer<A>>, ...Entry<NoInfer<A>>[]], a: A2) => Effect<X, Error<A>, never>): RequestResolver<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#around
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L876
-pub fn RequestResolver::around(
+pub fn[A2, X] RequestResolver::around(
   self : RequestResolver,
-  before : (Array[Entry]) -> Effect[
-    RequestResolverBeforeRet,
-    EffectError,
-    NoEnv,
-  ],
-  after : RequestResolverAfter,
+  before : (Array[Entry]) -> Effect[A2, EffectError, NoEnv],
+  after : (Array[Entry], A2) -> Effect[X, EffectError, NoEnv],
 ) -> RequestResolver {
   ffi_request_resolver_around(
     self,
@@ -209,30 +121,18 @@ pub fn RequestResolver::around(
         ),
       )
     },
-    after,
+    fn(_fx0, _fx1) {
+      @ffi.js(
+        after(
+          {
+            let _ja0 : FixedArray[Entry] = _fx0.cast()
+            Array::from_fixed_array(_ja0)
+          },
+          _fx1.cast(),
+        ),
+      )
+    },
   )
-}
-
-///|
-/// Returns a request resolver that collects at most `n` requests into each
-/// batch.
-///
-/// **Details**
-///
-/// When more than `n` requests are waiting for the same resolver and batch key,
-/// the current batch is run and additional requests are collected into later
-/// batches. Finite fractional values of `n` are rounded down. `NaN` and
-/// non-positive values are treated as `1` so that every batch remains non-empty.
-///
-/// - **Upstream**: `effect/RequestResolver.batchN`
-/// - **TS Signature**: `batchN<A extends Any>(self: RequestResolver<A>, n: number): RequestResolver<A>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#batchN
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L1072
-pub fn RequestResolver::batch_n(
-  self : RequestResolver,
-  n : Int32,
-) -> RequestResolver {
-  ffi_request_resolver_batch_n(self, n)
 }
 
 ///|
@@ -243,11 +143,11 @@ pub fn RequestResolver::batch_n(
 /// - **TS Signature**: `grouped<A extends Any, K>(self: RequestResolver<A>, f: (entry: Entry<A>) => K): RequestResolver<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#grouped
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L1252
-pub fn RequestResolver::grouped(
+pub fn[K] RequestResolver::grouped(
   self : RequestResolver,
-  f : RequestResolverF,
+  f : (Entry) -> K,
 ) -> RequestResolver {
-  ffi_request_resolver_grouped(self, f)
+  ffi_request_resolver_grouped(self, fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
 
 ///|
@@ -268,29 +168,6 @@ pub fn RequestResolver::race(
   that : RequestResolver,
 ) -> RequestResolver {
   ffi_request_resolver_race(self, that)
-}
-
-///|
-/// Adds a tracing span to the request resolver, which will also add any span
-/// links from the request's.
-///
-/// - **Upstream**: `effect/RequestResolver.withSpan`
-/// - **TS Signature**: `withSpan<A extends Any>(self: RequestResolver<A>, name: string, options?: SpanOptions | ((entries: [Entry<A>, ...Entry<A>[]]) => SpanOptions) | undefined): RequestResolver<A>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#withSpan
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L1591
-pub fn RequestResolver::with_span(
-  self : RequestResolver,
-  name : String,
-  options? : RequestResolverOptions,
-) -> RequestResolver {
-  ffi_request_resolver_with_span(
-    self,
-    name,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  )
 }
 
 ///|
@@ -317,39 +194,6 @@ pub fn[E, R] RequestResolver::as_cache(
 ) -> Effect[Cache, E, R] {
   unsafe_from_js(
     ffi_request_resolver_as_cache(
-      self,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
-}
-
-///|
-/// Adds a bounded in-memory cache to a request resolver.
-///
-/// **When to use**
-///
-/// Use to reuse completed results for repeated equal request values while still
-/// passing a `RequestResolver` to `Effect.request`.
-///
-/// **Details**
-///
-/// Running the returned effect creates the cache and returns a wrapped resolver.
-/// The cache stores completed success or failure results by request equality up
-/// to `capacity`. The `strategy` option controls eviction order and defaults to
-///
-/// - **Upstream**: `effect/RequestResolver.withCache`
-/// - **TS Signature**: `withCache<A extends Any>(self: RequestResolver<A>, options?: { readonly capacity: number; readonly strategy?: "fifo" | "lru" | undefined; }): Effect<RequestResolver<A>, never, never>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/RequestResolver#withCache
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RequestResolver.ts#L1899
-pub fn[E, R] RequestResolver::with_cache(
-  self : RequestResolver,
-  options? : RequestResolverOptions,
-) -> Effect[RequestResolver, E, R] {
-  unsafe_from_js(
-    ffi_request_resolver_with_cache(
       self,
       match options {
         Some(_pv) => @ffi.js(_pv)

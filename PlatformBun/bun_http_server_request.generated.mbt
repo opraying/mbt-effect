@@ -7,12 +7,8 @@
 /// - **TS Signature**: `toBunServerRequest<T extends string>(self: HttpServerRequest): Bun.BunRequest<T>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpServerRequest#toBunServerRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpServerRequest.ts#L20
-pub fn[E, R] http_server_request_to_bun_server_request(
-  self_ : HttpServerRequest,
-) -> @Effect.Effect[BunRequest, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_http_server_request_to_bun_server_request_run(@ffi.js(self_))
-    }),
-  )
+pub fn http_server_request_to_bun_server_request(
+  self_ : @Http.HttpServerRequest,
+) -> BunRequest {
+  ffi_http_server_request_to_bun_server_request(@ffi.js(self_))
 }

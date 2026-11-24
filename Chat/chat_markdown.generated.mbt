@@ -19,14 +19,15 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatMarkdown#post
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatMarkdown.ts#L1290
 pub fn[R] markdown_post(
-  thread : ChatMarkdownThread,
+  platform~ : String,
+  id~ : String,
   markdown : String,
   options? : ChatMarkdownOptions,
 ) -> @Effect.Effect[ChatResult, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
       ffi_markdown_post(
-        thread,
+        ffi_opts_chat_service_thread(@ffi.js(platform), @ffi.js(id)),
         markdown,
         match options {
           Some(_pv) => @ffi.js(_pv)
@@ -56,7 +57,8 @@ pub fn[R] markdown_post(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatMarkdown#stream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatMarkdown.ts#L1382
 pub fn[E, R] markdown_stream(
-  thread : ChatMarkdownThread,
+  platform~ : String,
+  id~ : String,
   deltas : @Stream.Stream[String, E, R],
   max_parts? : Double,
   min_write_interval? : @Effect.Duration,
@@ -65,7 +67,7 @@ pub fn[E, R] markdown_stream(
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
       ffi_markdown_stream(
-        thread,
+        ffi_opts_chat_service_thread(@ffi.js(platform), @ffi.js(id)),
         @ffi.js(deltas),
         ffi_opts_chat_markdown_options(
           match max_parts {

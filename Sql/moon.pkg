@@ -9,6 +9,7 @@ import {
   "opraying/effect/Schema",
   "opraying/effect/FileSystem",
   "opraying/effect/Path",
+  "opraying/effect/State",
 }
 
 supported_targets = "js"

@@ -16,7 +16,7 @@
 pub fn otlp_resource_make(
   service_name? : String,
   service_version? : String,
-  attributes? : Map[String, @Schema.Unknown],
+  attributes? : Map[String, Json],
 ) -> Resource {
   ffi_otlp_resource_make(
     ffi_opts_otlp_resource_options(
@@ -29,7 +29,8 @@ pub fn otlp_resource_make(
         None => @ffi.ffi_undefined()
       },
       match attributes {
-        Some(_ov) => @ffi.ffi_map_to_record(_ov, fn(_mv0) { @ffi.js(_mv0) })
+        Some(_ov) =>
+          @ffi.ffi_map_to_record(_ov, fn(_mv0) { @ffi.ffi_json_to_js(_mv0) })
         None => @ffi.ffi_undefined()
       },
     ),
@@ -56,7 +57,7 @@ pub fn otlp_resource_make(
 pub fn[E, R] otlp_resource_from_config(
   service_name? : String,
   service_version? : String,
-  attributes? : Map[String, @Schema.Unknown],
+  attributes? : Map[String, Json],
 ) -> @Effect.Effect[Resource, E, R] {
   @Effect.unsafe_from_js(
     ffi_otlp_resource_from_config(
@@ -70,7 +71,8 @@ pub fn[E, R] otlp_resource_from_config(
           None => @ffi.ffi_undefined()
         },
         match attributes {
-          Some(_ov) => @ffi.ffi_map_to_record(_ov, fn(_mv0) { @ffi.js(_mv0) })
+          Some(_ov) =>
+            @ffi.ffi_map_to_record(_ov, fn(_mv0) { @ffi.ffi_json_to_js(_mv0) })
           None => @ffi.ffi_undefined()
         },
       ),
@@ -106,10 +108,15 @@ pub fn otlp_resource_service_name_unsafe(resource : Resource) -> String {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/OtlpResource#entriesToAttributes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/OtlpResource.ts#L170
 pub fn otlp_resource_entries_to_attributes(
-  entries : ArrayView[OtlpResourceEntriesItem],
+  entries : ArrayView[(String, Json)],
 ) -> Array[KeyValue] {
   let _ja0 : FixedArray[KeyValue] = ffi_otlp_resource_entries_to_attributes(
-    @ffi.js(FixedArray::from_array(entries)),
+    @ffi.js(
+      FixedArray::makei(entries.length(), fn(_ai0) {
+        let _tp1 = entries[_ai0]
+        @ffi.ffi_pair(@ffi.js(_tp1.0), @ffi.ffi_json_to_js(_tp1.1))
+      }),
+    ),
   ).cast()
   Array::from_fixed_array(_ja0)
 }
@@ -128,8 +135,6 @@ pub fn otlp_resource_entries_to_attributes(
 /// - **TS Signature**: `unknownToAttributeValue(value: unknown): AnyValue`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/OtlpResource#unknownToAttributeValue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/OtlpResource.ts#L198
-pub fn otlp_resource_unknown_to_attribute_value(
-  value : @Schema.Unknown,
-) -> AnyValue {
+pub fn[V] otlp_resource_unknown_to_attribute_value(value : V) -> AnyValue {
   ffi_otlp_resource_unknown_to_attribute_value(@ffi.js(value))
 }

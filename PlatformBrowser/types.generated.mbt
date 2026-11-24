@@ -25,7 +25,7 @@ pub type BrowserStreamFromEventListenerWindowElem
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
 #external
-pub type BrowserStreamOptions
+pub type BrowserStreamOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
@@ -80,11 +80,6 @@ pub type IDBTransaction
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
 #external
-pub type IndexedDbDatabaseInit
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBrowser`.
-#external
 pub type IndexedDbImpl
 
 ///|
@@ -105,7 +100,7 @@ pub type IndexedDbTable
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
 #external
-pub type IndexedDbTableOptions
+pub type IndexedDbTableOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
@@ -115,7 +110,7 @@ pub type IndexedDbTransactionListener
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.
 #external
-pub type IndexedDbTransactionOptions
+pub type IndexedDbTransactionOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBrowser`.

@@ -53,7 +53,10 @@ extern "js" fn ffi_logger_is_logger(u : @ffi.Js) -> Bool = "isLogger"
 
 ///|
 #module("effect/Logger")
-extern "js" fn ffi_logger_map(self_ : Logger, f : LoggerF) -> Logger = "map"
+extern "js" fn ffi_logger_map(
+  self_ : Logger,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> Logger = "map"
 
 ///|
 #module("effect/Logger")
@@ -71,12 +74,28 @@ extern "js" fn ffi_logger_with_leveled_console(self_ : Logger) -> Logger = "with
 #module("effect/Logger")
 extern "js" fn ffi_logger_batched(
   self_ : Logger,
-  options : LoggerOptions,
+  options : LoggerOptionsHandle,
 ) -> @ffi.Js = "batched"
+
+///|
+extern "js" fn ffi_opts_logger_options(mode : @ffi.Js) -> @ffi.Js =
+  #| (mode) => {
+  #|   const _o = {};
+  #|   if (mode !== undefined) _o["mode"] = mode;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Logger")
 extern "js" fn ffi_logger_console_pretty(options : @ffi.Js) -> Logger = "consolePretty"
+
+///|
+extern "js" fn ffi_opts_logger_options_2(colors : @ffi.Js) -> @ffi.Js =
+  #| (colors) => {
+  #|   const _o = {};
+  #|   if (colors !== undefined) _o["colors"] = colors;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Logger")
@@ -87,7 +106,7 @@ extern "js" fn ffi_logger_console_pretty_browser(options : @ffi.Js) -> Logger = 
 extern "js" fn ffi_logger_console_pretty_tty(options : @ffi.Js) -> Logger = "consolePrettyTty"
 
 ///|
-extern "js" fn ffi_opts_logger_options(
+extern "js" fn ffi_opts_logger_options_3(
   flag : @ffi.Js,
   mode : @ffi.Js,
   batch_window : @ffi.Js,
@@ -147,20 +166,23 @@ extern "js" fn ffi_metric_remove(self_ : Metric) -> @ffi.Js = "remove"
 #module("effect/Metric")
 extern "js" fn ffi_metric_remove_unsafe(
   self_ : Metric,
-  context : Context,
+  context : @ffi.Js,
 ) -> Unit = "removeUnsafe"
 
 ///|
 #module("effect/Metric")
 extern "js" fn ffi_metric_register_unsafe(
   self_ : Metric,
-  context : Context,
+  context : @ffi.Js,
   hooks : Hooks,
 ) -> Registration = "registerUnsafe"
 
 ///|
 #module("effect/Metric")
-extern "js" fn ffi_metric_map_input(self_ : Metric, f : MetricF) -> Metric = "mapInput"
+extern "js" fn ffi_metric_map_input(
+  self_ : Metric,
+  f : (@ffi.Js, @ffi.Js) -> @ffi.Js,
+) -> Metric = "mapInput"
 
 ///|
 #module("effect/Metric")
@@ -178,7 +200,7 @@ extern "js" fn ffi_metric_with_attributes(
 
 ///|
 #module("effect/Metric")
-extern "js" fn ffi_metric_snapshot_unsafe(context : Context) -> @ffi.Js = "snapshotUnsafe"
+extern "js" fn ffi_metric_snapshot_unsafe(context : @ffi.Js) -> @ffi.Js = "snapshotUnsafe"
 
 ///|
 #module("effect/Metric")
@@ -187,14 +209,40 @@ extern "js" fn ffi_metric_boundaries_from_iterable(
 ) -> @ffi.Js = "boundariesFromIterable"
 
 ///|
-#module("effect/Metric")
-extern "js" fn ffi_metric_linear_boundaries(options : MetricOptions) -> @ffi.Js = "linearBoundaries"
+extern "js" fn ffi_opts_metric_options_2(
+  start : @ffi.Js,
+  width : @ffi.Js,
+  count : @ffi.Js,
+) -> @ffi.Js =
+  #| (start, width, count) => {
+  #|   const _o = {};
+  #|   if (start !== undefined) _o["start"] = start;
+  #|   if (width !== undefined) _o["width"] = width;
+  #|   if (count !== undefined) _o["count"] = count;
+  #|   return _o;
+  #| }
 
 ///|
 #module("effect/Metric")
-extern "js" fn ffi_metric_exponential_boundaries(
-  options : MetricOptions,
-) -> @ffi.Js = "exponentialBoundaries"
+extern "js" fn ffi_metric_linear_boundaries(options : @ffi.Js) -> @ffi.Js = "linearBoundaries"
+
+///|
+extern "js" fn ffi_opts_metric_options_3(
+  start : @ffi.Js,
+  factor : @ffi.Js,
+  count : @ffi.Js,
+) -> @ffi.Js =
+  #| (start, factor, count) => {
+  #|   const _o = {};
+  #|   if (start !== undefined) _o["start"] = start;
+  #|   if (factor !== undefined) _o["factor"] = factor;
+  #|   if (count !== undefined) _o["count"] = count;
+  #|   return _o;
+  #| }
+
+///|
+#module("effect/Metric")
+extern "js" fn ffi_metric_exponential_boundaries(options : @ffi.Js) -> @ffi.Js = "exponentialBoundaries"
 
 ///|
 extern "js" fn ffi_metric_enable_runtime_metrics_layer() -> @ffi.Js =
@@ -213,12 +261,40 @@ extern "js" fn ffi_metric_enable_runtime_metrics(self_ : @ffi.Js) -> @ffi.Js = "
 extern "js" fn ffi_metric_disable_runtime_metrics(self_ : @ffi.Js) -> @ffi.Js = "disableRuntimeMetrics"
 
 ///|
+extern "js" fn ffi_opts_tracer_options(
+  span_id : @ffi.Js,
+  trace_id : @ffi.Js,
+  sampled : @ffi.Js,
+  annotations : @ffi.Js,
+) -> @ffi.Js =
+  #| (spanId, traceId, sampled, annotations) => {
+  #|   const _o = {};
+  #|   if (spanId !== undefined) _o["spanId"] = spanId;
+  #|   if (traceId !== undefined) _o["traceId"] = traceId;
+  #|   if (sampled !== undefined) _o["sampled"] = sampled;
+  #|   if (annotations !== undefined) _o["annotations"] = annotations;
+  #|   return _o;
+  #| }
+
+///|
 #module("effect/Tracer")
 extern "js" fn ffi_tracer_external_span(options : @ffi.Js) -> ExternalSpan = "externalSpan"
 
 ///|
 #module("effect/observability/Otlp")
 extern "js" fn ffi_otlp_layer(options : @ffi.Js) -> @ffi.Js = "layer"
+
+///|
+extern "js" fn ffi_opts_otlp_options(
+  logger_exclude_log_spans : @ffi.Js,
+  logger_merge_with_existing : @ffi.Js,
+) -> @ffi.Js =
+  #| (loggerExcludeLogSpans, loggerMergeWithExisting) => {
+  #|   const _o = {};
+  #|   if (loggerExcludeLogSpans !== undefined) _o["loggerExcludeLogSpans"] = loggerExcludeLogSpans;
+  #|   if (loggerMergeWithExisting !== undefined) _o["loggerMergeWithExisting"] = loggerMergeWithExisting;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/observability/Otlp")
@@ -253,11 +329,13 @@ extern "js" fn ffi_otlp_logger_layer(options : @ffi.Js) -> @ffi.Js = "layer"
 
 ///|
 extern "js" fn ffi_opts_otlp_logger_options(
+  headers : @ffi.Js,
   exclude_log_spans : @ffi.Js,
   merge_with_existing : @ffi.Js,
 ) -> @ffi.Js =
-  #| (excludeLogSpans, mergeWithExisting) => {
+  #| (headers, excludeLogSpans, mergeWithExisting) => {
   #|   const _o = {};
+  #|   if (headers !== undefined) _o["headers"] = headers;
   #|   if (excludeLogSpans !== undefined) _o["excludeLogSpans"] = excludeLogSpans;
   #|   if (mergeWithExisting !== undefined) _o["mergeWithExisting"] = mergeWithExisting;
   #|   return Object.keys(_o).length ? _o : undefined;
@@ -276,6 +354,14 @@ extern "js" fn ffi_otlp_metrics_make(options : @ffi.Js) -> @ffi.Js = "make"
 extern "js" fn ffi_otlp_metrics_layer(options : @ffi.Js) -> @ffi.Js = "layer"
 
 ///|
+extern "js" fn ffi_opts_otlp_metrics_options(headers : @ffi.Js) -> @ffi.Js =
+  #| (headers) => {
+  #|   const _o = {};
+  #|   if (headers !== undefined) _o["headers"] = headers;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/observability/OtlpMetrics")
 extern "js" fn ffi_otlp_metrics_layer_from_config(options : @ffi.Js) -> @ffi.Js = "layerFromConfig"
 
@@ -289,11 +375,15 @@ extern "js" fn ffi_otlp_proxy_layer(options : @ffi.Js) -> @ffi.Js = "layer"
 
 ///|
 extern "js" fn ffi_opts_otlp_proxy_options(
+  headers : @ffi.Js,
+  max_body_size : @ffi.Js,
   timeout : @ffi.Js,
   prefix : @ffi.Js,
 ) -> @ffi.Js =
-  #| (timeout, prefix) => {
+  #| (headers, maxBodySize, timeout, prefix) => {
   #|   const _o = {};
+  #|   if (headers !== undefined) _o["headers"] = headers;
+  #|   if (maxBodySize !== undefined) _o["maxBodySize"] = maxBodySize;
   #|   if (timeout !== undefined) _o["timeout"] = timeout;
   #|   if (prefix !== undefined) _o["prefix"] = prefix;
   #|   return Object.keys(_o).length ? _o : undefined;
@@ -395,7 +485,7 @@ extern "js" fn ffi_opts_prometheus_metrics_options(prefix : @ffi.Js) -> @ffi.Js 
 ///|
 #module("effect/observability/PrometheusMetrics")
 extern "js" fn ffi_prometheus_metrics_format_unsafe(
-  context : Context,
+  context : @ffi.Js,
   options : @ffi.Js,
 ) -> String = "formatUnsafe"
 

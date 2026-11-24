@@ -8,37 +8,12 @@ pub type AtomAtomRef
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
+pub type AtomContext
+
+///|
+/// - **Extension**: Generated opaque handle for `Atom`.
+#external
 pub type AtomCreate
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type AtomEquals
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type AtomF
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type AtomFn
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type AtomGetResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type AtomGetResultResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type AtomGetServerValueOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
@@ -53,12 +28,7 @@ pub type AtomHttpApiServiceOut
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
-pub type AtomInitialValueOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type AtomKeys
+pub type AtomKvsOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
@@ -73,32 +43,12 @@ pub type AtomMapResultOut
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
-pub type AtomModifyResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type AtomOptions
+pub type AtomOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
 pub type AtomRead
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type AtomRegistryGetResultResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type AtomRegistryToStreamElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type AtomRegistryToStreamResultElem
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
@@ -113,17 +63,17 @@ pub type AtomRpcServiceOut
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
+pub type AtomSearchParamOut
+
+///|
+/// - **Extension**: Generated opaque handle for `Atom`.
+#external
 pub type AtomSerializableOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
-pub type AtomToStreamElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type AtomToStreamResultElem
+pub type AtomSubscriptionRefOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
@@ -168,7 +118,7 @@ pub type FnContext
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
-pub type ReactivityKeys
+pub type PullResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
@@ -183,14 +133,14 @@ pub type SharedRuntimeFactory
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
+pub type Success
+
+///|
+/// - **Extension**: Generated opaque handle for `Atom`.
+#external
 pub type Type
 
 ///|
 /// - **Extension**: Generated opaque handle for `Atom`.
 #external
 pub type WithoutSerializable
-
-///|
-/// - **Extension**: Generated opaque handle for `Atom`.
-#external
-pub type Writable

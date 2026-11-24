@@ -8,7 +8,7 @@
 /// - **TS Signature**: `make<Payload extends Fields | Top, Success extends Top, Error extends Top>(options?: { readonly name: string; readonly payload: Payload; readonly idempotencyKey: (payload: Payload extends Fields ? View<Payload, "Type", TypeOptionalKeys<Payload>, TypeMutableKeys<Payload>> : Payload["Type"]) => string; readonly success?: Suc…): DurableQueue<Payload extends Fields ? Struct<Payload> : Payload, Success, Error>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableQueue#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableQueue.ts#L130
-pub fn durable_queue_make(options? : DurableQueueOptions) -> DurableQueue {
+pub fn durable_queue_make(options? : DurableQueueOptionsHandle) -> DurableQueue {
   ffi_durable_queue_make(
     match options {
       Some(_pv) => @ffi.js(_pv)
@@ -22,24 +22,28 @@ pub fn durable_queue_make(options? : DurableQueueOptions) -> DurableQueue {
 ///
 /// - **Upstream**: `effect/workflow/DurableQueue.process`
 /// - **TS Signature**: `process<Payload extends Top, Success extends Top, Error extends Top>(self: DurableQueue<Payload, Success, Error>, payload: Payload["~type.make.in"], options?: { readonly retrySchedule?: Schedule<any, PersistedQueueError, never, never> | undefined; } | undefined): Effect<Success["Type"], Error["Type"], PersistedQueueFactory | WorkflowEngine | WorkflowInstance | Error["DecodingServices"] | Payload["DecodingServices"] | Payload["EncodingServices"] | Success["DecodingServices"]>`
+/// - **Error Decoding**: Decoded into MoonBit `Error` (`UpstreamError` fallback; user `Error` passes through unchanged).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableQueue#process
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableQueue.ts#L192
-pub fn[E, R : HasWorkflowEngine] DurableQueue::process(
+pub fn[R : HasWorkflowEngine] DurableQueue::process(
   self : DurableQueue,
   payload : DurableQueuePayload,
-  options? : DurableQueueOptions,
-) -> @Effect.Effect[DurableQueueProcessResult, E, R] {
+  options? : DurableQueueOptionsHandle,
+) -> @Effect.Effect[DurableQueueProcessResult, Error, R] {
   let _cap_workflow_engine : (R) -> @Effect.Provided[WorkflowEngine] = HasWorkflowEngine::workflow_engine_cap
   ignore(_cap_workflow_engine)
-  @Effect.unsafe_from_js(
-    ffi_durable_queue_process(
-      self,
-      payload,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_durable_queue_process(
+        self,
+        payload,
+        match options {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
+    _gen_try_decode_union_none,
   )
 }
 

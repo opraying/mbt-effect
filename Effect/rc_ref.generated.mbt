@@ -19,7 +19,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RcRef#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RcRef.ts#L161
 pub fn[E, R : HasScope] rc_ref_make(
-  options? : RcRefOptions,
+  options? : RcRefOptionsHandle,
 ) -> Effect[RcRef, E, R] {
   let _cap_scope : (R) -> Provided[Scope] = HasScope::scope_cap
   ignore(_cap_scope)

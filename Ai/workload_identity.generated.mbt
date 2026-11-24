@@ -19,7 +19,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/WorkloadIdentity#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/WorkloadIdentity.ts#L150
 pub fn[E, R : @Http.HasHttpClient] workload_identity_make(
-  options? : WorkloadIdentityOptions,
+  options? : WorkloadIdentityOptionsHandle,
 ) -> @Effect.Effect[WorkloadIdentityMakeResult, E, R] {
   let _cap_http_client : (R) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)

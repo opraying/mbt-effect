@@ -35,8 +35,8 @@ pub fn custom(f : RpcF) -> RpcCustomOut {
 /// - **TS Signature**: `exitSchema<R extends Any>(self: R): Exit<SuccessExitSchema<R>, ErrorExitSchema<R>, DefectSchema>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#exitSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1213
-pub fn[T] exit_schema(self_ : T) -> Exit {
-  ffi_exit_schema(@ffi.js(self_))
+pub fn[T] exit_schema(self_ : T) -> @Effect.ExitRaw {
+  ffi_exit_schema(@ffi.js(self_)).cast()
 }
 
 ///|
@@ -64,7 +64,11 @@ pub impl @Effect.UpstreamReference for ParseOptions with fn reference_id() {
 }
 
 ///|
-pub extend ParseOptions with @Effect.UpstreamReference::{reference_id}
+pub extend ParseOptions with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `ParseOptions` from the current Effect context (`None` when Effect's default applies).
@@ -75,17 +79,6 @@ pub extend ParseOptions with @Effect.UpstreamReference::{reference_id}
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1257
 pub fn[E, R] parse_options_override() -> @Effect.Effect[ParseOptions?, E, R] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `effect/rpc/Rpc.ParseOptions` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] ParseOptions::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : ParseOptions,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -111,7 +104,11 @@ pub impl @Effect.UpstreamReference for TracingEnabled with fn reference_id() {
 }
 
 ///|
-pub extend TracingEnabled with @Effect.UpstreamReference::{reference_id}
+pub extend TracingEnabled with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/rpc/Rpc.TracingEnabled`.
@@ -202,10 +199,7 @@ pub fn unwrap(value : WrapperOr) -> @Schema.Unknown {
 /// - **TS Signature**: `wrapMap<A extends object, B extends object>(self: WrapperOr<A>, f: (value: A) => B): WrapperOr<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/Rpc#wrapMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/Rpc.ts#L1372
-pub fn WrapperOr::wrap_map(
-  self : WrapperOr,
-  f : (@Schema.Unknown) -> @Schema.Unknown,
-) -> WrapperOr {
+pub fn[A, B] WrapperOr::wrap_map(self : WrapperOr, f : (A) -> B) -> WrapperOr {
   ffi_wrapper_or_wrap_map(self, fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
 

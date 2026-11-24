@@ -72,12 +72,12 @@ pub fn[E, R] ScopedRef::get(
 /// - **TS Signature**: `make<A>(evaluate: LazyArg<A>): Effect<ScopedRef<A>, never, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ScopedRef#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ScopedRef.ts#L160
-pub fn[E, R : HasScope] scoped_ref_make(
-  evaluate : LazyArg,
+pub fn[A, E, R : HasScope] scoped_ref_make(
+  evaluate : () -> A,
 ) -> Effect[ScopedRef, E, R] {
   let _cap_scope : (R) -> Provided[Scope] = HasScope::scope_cap
   ignore(_cap_scope)
-  unsafe_from_js(ffi_scoped_ref_make(evaluate))
+  unsafe_from_js(ffi_scoped_ref_make(fn() { @ffi.js(evaluate()) }))
 }
 
 ///|

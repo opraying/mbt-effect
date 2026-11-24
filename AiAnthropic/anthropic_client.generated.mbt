@@ -106,14 +106,36 @@ pub fn[R] AnthropicClient::create_message(
 pub fn[R] AnthropicClient::create_message_stream(
   self : AnthropicClient,
   options? : AnthropicClientOptions,
-) -> @Effect.Effect[AnthropicClientCreateMessageStreamResult, @Ai.AiError, R] {
+) -> @Effect.Effect[
+  (
+    @Http.HttpClientResponse,
+    @Stream.Stream[MessageStreamEvent, @Ai.AiError, @Effect.NoEnv],
+  ),
+  @Ai.AiError,
+  R,
+] {
   @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_anthropic_client_create_message_stream(
-        self,
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
+      @ffi.ffi_map(
+        ffi_svc_anthropic_client_create_message_stream(
+          self,
+          match options {
+            Some(_pv) => @ffi.js(_pv)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+        fn(_ev) {
+          let _ec : (
+            @Http.HttpClientResponse,
+            @Stream.Stream[MessageStreamEvent, @Ai.AiError, @Effect.NoEnv],
+          ) = {
+            let _jt0 = _ev
+            (
+              @ffi.ffi_tuple_at(_jt0, 0).cast(),
+              @ffi.ffi_tuple_at(_jt0, 1).cast(),
+            )
+          }
+          @ffi.js(_ec)
         },
       ),
     ),
@@ -140,16 +162,11 @@ pub fn[R] AnthropicClient::create_message_stream(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicClient#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicClient.ts#L228
 pub fn[E, R : @Http.HasHttpClient] anthropic_client_make(
-  options : Options,
+  options : AnthropicClientOptions,
 ) -> @Effect.Effect[Service, E, R] {
   let _cap_http_client : (R) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() { ffi_anthropic_client_make_run(@ffi.js(options)) }),
-      fn(eff) { eff },
-    ),
-  )
+  @Effect.unsafe_from_js(ffi_anthropic_client_make(options))
 }
 
 ///|
@@ -165,13 +182,11 @@ pub fn[E, R : @Http.HasHttpClient] anthropic_client_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicClient#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicClient.ts#L413
 pub fn[E, RIn : @Http.HasHttpClient] anthropic_client_layer(
-  options : Options,
+  options : AnthropicClientOptions,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_anthropic_client_layer_load(@ffi.js(options))
-  })
+  @Effect.unsafe_layer_from_js(ffi_anthropic_client_layer(options))
 }
 
 ///|
@@ -189,19 +204,31 @@ pub fn[E, RIn : @Http.HasHttpClient] anthropic_client_layer(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicClient#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicClient.ts#L433
 pub fn[RIn : @Http.HasHttpClient] anthropic_client_layer_config(
-  options? : AnthropicClientOptions,
+  api_key? : AiAnthropicConfig,
+  api_url? : AiAnthropicConfig,
+  api_version? : AiAnthropicConfig,
 ) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   @Effect.Layer::decode_error_raw(
-    @Effect.Layer::unsafe_from_promise(fn() {
-      ffi_anthropic_client_layer_config_load(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+    @Effect.unsafe_layer_from_js(
+      ffi_anthropic_client_layer_config(
+        ffi_opts_anthropic_client_options(
+          match api_key {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match api_url {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match api_version {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+      ),
+    ),
     @Config.ConfigError::from_raw,
   )
 }

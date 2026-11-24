@@ -98,17 +98,25 @@ extern "js" fn ffi_jwk_export_public(key : PublicKey) -> @ffi.Js = "exportPublic
 extern "js" fn ffi_jwk_export_private(key : PrivateKey) -> @ffi.Js = "exportPrivate"
 
 ///|
+extern "js" fn ffi_opts_jwk_options_2(format : @ffi.Js) -> @ffi.Js =
+  #| (format) => {
+  #|   const _o = {};
+  #|   if (format !== undefined) _o["format"] = format;
+  #|   return _o;
+  #| }
+
+///|
 #module("effect/jose/Jwk")
 extern "js" fn ffi_jwk_export_spki(
   key : PublicKey,
-  options : JwkOptions,
+  options : @ffi.Js,
 ) -> @ffi.Js = "exportSpki"
 
 ///|
 #module("effect/jose/Jwk")
 extern "js" fn ffi_jwk_export_pkcs8(
   key : PrivateKey,
-  options : JwkOptions,
+  options : @ffi.Js,
 ) -> @ffi.Js = "exportPkcs8"
 
 ///|

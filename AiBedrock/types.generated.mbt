@@ -16,6 +16,16 @@ pub type AmazonBedrockClientConverseStreamElem
 pub type AmazonBedrockClientOptions
 
 ///|
+/// Construct a `AmazonBedrockClientOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn AmazonBedrockClientOptions::from_json(
+  json : Json,
+) -> AmazonBedrockClientOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `AiBedrock`.
 #external
 pub type AmazonBedrockClientRequest
@@ -26,14 +36,29 @@ pub type AmazonBedrockClientRequest
 pub type AmazonBedrockLanguageModelArgs0
 
 ///|
+/// Construct a `AmazonBedrockLanguageModelArgs0` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn AmazonBedrockLanguageModelArgs0::from_json(
+  json : Json,
+) -> AmazonBedrockLanguageModelArgs0 {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `AiBedrock`.
 #external
 pub type AmazonBedrockLanguageModelOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `AiBedrock`.
-#external
-pub type Options
+/// Construct a `AmazonBedrockLanguageModelOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn AmazonBedrockLanguageModelOptions::from_json(
+  json : Json,
+) -> AmazonBedrockLanguageModelOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiBedrock`.

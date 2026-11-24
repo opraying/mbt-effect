@@ -30,7 +30,7 @@ pub fn[A] mac_is_key(u : A) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Mac#layerWebCryptoWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Mac.ts#L211
 pub fn[E, RIn : HasSecureRandom] mac_layer_web_crypto_with(
-  options? : MacOptions,
+  options? : MacOptionsHandle,
 ) -> @Effect.Layer[@Effect.Provided[Mac], E, RIn] {
   let _cap_secure_random : (RIn) -> @Effect.Provided[SecureRandom] = HasSecureRandom::secure_random_cap
   ignore(_cap_secure_random)

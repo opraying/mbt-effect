@@ -8,7 +8,7 @@
 /// - **TS Signature**: `make(options: { readonly name: string; readonly duration: Input; }): DurableClock`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workflow/DurableClock#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/DurableClock.ts#L45
-pub fn durable_clock_make(options : DurableClockOptions) -> DurableClock {
+pub fn durable_clock_make(options : DurableClockOptionsHandle) -> DurableClock {
   ffi_durable_clock_make(options)
 }
 
@@ -35,7 +35,11 @@ pub impl @Effect.UpstreamReference for InMemoryThreshold with fn reference_id() 
 }
 
 ///|
-pub extend InMemoryThreshold with @Effect.UpstreamReference::{reference_id}
+pub extend InMemoryThreshold with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `InMemoryThreshold` from the current Effect context (`None` when Effect's default applies).
@@ -50,15 +54,4 @@ pub fn[E, R] in_memory_threshold_override() -> @Effect.Effect[
   R,
 ] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `effect/workflow/DurableClock.InMemoryThreshold` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] InMemoryThreshold::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : InMemoryThreshold,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }

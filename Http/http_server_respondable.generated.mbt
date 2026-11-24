@@ -42,8 +42,8 @@ pub fn[E, R] Respondable::to_response(
 /// - **TS Signature**: `toResponseOrElse(u: unknown, orElse: HttpServerResponse): Effect<HttpServerResponse, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRespondable#toResponseOrElse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRespondable.ts#L89
-pub fn[E, R] server_respondable_to_response_or_else(
-  u : @Schema.Unknown,
+pub fn[V, E, R] server_respondable_to_response_or_else(
+  u : V,
   or_else : HttpServerResponse,
 ) -> @Effect.Effect[HttpServerResponse, E, R] {
   @Effect.unsafe_from_js(
@@ -63,8 +63,8 @@ pub fn[E, R] server_respondable_to_response_or_else(
 /// - **TS Signature**: `toResponseOrElseDefect(u: unknown, orElse: HttpServerResponse): Effect<HttpServerResponse, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerRespondable#toResponseOrElseDefect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerRespondable.ts#L115
-pub fn[E, R] server_respondable_to_response_or_else_defect(
-  u : @Schema.Unknown,
+pub fn[V, E, R] server_respondable_to_response_or_else_defect(
+  u : V,
   or_else : HttpServerResponse,
 ) -> @Effect.Effect[HttpServerResponse, E, R] {
   @Effect.unsafe_from_js(

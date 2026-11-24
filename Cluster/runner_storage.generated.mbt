@@ -59,7 +59,7 @@ pub fn[R] RunnerStorage::register(
   self : RunnerStorage,
   runner : Runner,
   healthy : Bool,
-) -> @Effect.Effect[RunnerStorageRegisterResult, @Effect.UpstreamError, R] {
+) -> @Effect.Effect[Double, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
       ffi_svc_runner_storage_register(self, runner, healthy),

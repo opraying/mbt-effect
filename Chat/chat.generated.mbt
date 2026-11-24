@@ -65,14 +65,15 @@ pub fn[E, R : HasChatService] chat_service() -> @Effect.Effect[
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L58
 pub fn[R] ChatService::post(
   self : ChatService,
-  thread : ChatServiceThread,
+  platform~ : String,
+  id~ : String,
   content? : ChatServiceContent,
 ) -> @Effect.Effect[Posted, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
       ffi_svc_chat_service_post(
         self,
-        thread,
+        ffi_opts_chat_service_thread(@ffi.js(platform), @ffi.js(id)),
         match content {
           Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
@@ -89,7 +90,8 @@ pub fn[R] ChatService::post(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L58
 pub fn[R] ChatService::edit(
   self : ChatService,
-  thread : ChatServiceThread,
+  platform~ : String,
+  id~ : String,
   message_id : String,
   content? : ChatServiceContent,
 ) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
@@ -97,7 +99,7 @@ pub fn[R] ChatService::edit(
     @Effect.unsafe_from_js(
       ffi_svc_chat_service_edit(
         self,
-        thread,
+        ffi_opts_chat_service_thread(@ffi.js(platform), @ffi.js(id)),
         message_id,
         match content {
           Some(_pv) => @ffi.js(_pv)
@@ -115,12 +117,17 @@ pub fn[R] ChatService::edit(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L58
 pub fn[R] ChatService::delete_(
   self : ChatService,
-  thread : ChatServiceThread,
+  platform~ : String,
+  id~ : String,
   message_id : String,
 ) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
-      ffi_svc_chat_service_delete_(self, thread, message_id),
+      ffi_svc_chat_service_delete_(
+        self,
+        ffi_opts_chat_service_thread(@ffi.js(platform), @ffi.js(id)),
+        message_id,
+      ),
     ),
   )
 }
@@ -132,12 +139,17 @@ pub fn[R] ChatService::delete_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L58
 pub fn[R] ChatService::fetch_message(
   self : ChatService,
-  thread : ChatServiceThread,
+  platform~ : String,
+  id~ : String,
   message_id : String,
 ) -> @Effect.Effect[ChatServiceFetchMessageResult, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
-      ffi_svc_chat_service_fetch_message(self, thread, message_id),
+      ffi_svc_chat_service_fetch_message(
+        self,
+        ffi_opts_chat_service_thread(@ffi.js(platform), @ffi.js(id)),
+        message_id,
+      ),
     ),
   )
 }
@@ -149,18 +161,23 @@ pub fn[R] ChatService::fetch_message(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L58
 pub fn[R] ChatService::history(
   self : ChatService,
-  thread : ChatServiceThread,
-  options? : ChatServiceOptions,
+  platform~ : String,
+  id~ : String,
+  direction~ : String,
+  from? : String,
 ) -> @Stream.Stream[ChatServiceHistoryElem, @Effect.UpstreamError, R] {
   @Stream.unsafe_from_js(
     @ffi.ffi_stream_map_error(
       ffi_svc_chat_service_history(
         self,
-        thread,
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_chat_service_thread(@ffi.js(platform), @ffi.js(id)),
+        ffi_opts_chat_service_options(
+          @ffi.js(direction),
+          match from {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
       _gen_decode_upstream_err,
     ),
@@ -174,20 +191,21 @@ pub fn[R] ChatService::history(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L58
 pub fn[R] ChatService::download(
   self : ChatService,
-  thread : ChatServiceThread,
+  platform~ : String,
+  id~ : String,
   attachment? : ChatServiceAttachment,
-  options : ChatServiceOptions,
+  max_bytes~ : Double,
 ) -> @Stream.Stream[Bytes, @Effect.UpstreamError, R] {
   @Stream.unsafe_from_js(
     @ffi.ffi_stream_map_error(
       ffi_svc_chat_service_download(
         self,
-        thread,
+        ffi_opts_chat_service_thread(@ffi.js(platform), @ffi.js(id)),
         match attachment {
           Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
-        options,
+        ffi_opts_chat_service_options_2(@ffi.js(max_bytes)),
       ),
       _gen_decode_upstream_err,
     ),
@@ -201,7 +219,8 @@ pub fn[R] ChatService::download(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L58
 pub fn[R] ChatService::start_thread(
   self : ChatService,
-  thread : ChatServiceThread,
+  platform~ : String,
+  id~ : String,
   message_id : String,
   name? : String,
 ) -> @Effect.Effect[ChatServiceStartThreadResult, @Effect.UpstreamError, R] {
@@ -209,9 +228,9 @@ pub fn[R] ChatService::start_thread(
     @Effect.unsafe_from_js(
       ffi_svc_chat_service_start_thread(
         self,
-        thread,
+        ffi_opts_chat_service_thread(@ffi.js(platform), @ffi.js(id)),
         message_id,
-        ffi_opts_chat_service_options(
+        ffi_opts_chat_service_options_3(
           match name {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
@@ -229,10 +248,16 @@ pub fn[R] ChatService::start_thread(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L58
 pub fn[R] ChatService::get_thread(
   self : ChatService,
-  thread : ChatServiceThread,
+  platform~ : String,
+  id~ : String,
 ) -> @Effect.Effect[ThreadInfo, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
-    @Effect.unsafe_from_js(ffi_svc_chat_service_get_thread(self, thread)),
+    @Effect.unsafe_from_js(
+      ffi_svc_chat_service_get_thread(
+        self,
+        ffi_opts_chat_service_thread(@ffi.js(platform), @ffi.js(id)),
+      ),
+    ),
   )
 }
 
@@ -243,21 +268,28 @@ pub fn[R] ChatService::get_thread(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/Chat.ts#L58
 pub fn[R] ChatService::opener(
   self : ChatService,
-  thread : ChatServiceThread,
+  platform~ : String,
+  id~ : String,
 ) -> @Effect.Effect[ChatServiceOpenerResultValue?, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
-      @ffi.ffi_map(ffi_svc_chat_service_opener(self, thread), fn(_ev) {
-        let _ec : ChatServiceOpenerResultValue? = {
-          let _jo0 = _ev
-          if @ffi.ffi_option_is_some(_jo0) {
-            Some(@ffi.ffi_option_value(_jo0).cast())
-          } else {
-            None
+      @ffi.ffi_map(
+        ffi_svc_chat_service_opener(
+          self,
+          ffi_opts_chat_service_thread(@ffi.js(platform), @ffi.js(id)),
+        ),
+        fn(_ev) {
+          let _ec : ChatServiceOpenerResultValue? = {
+            let _jo0 = _ev
+            if @ffi.ffi_option_is_some(_jo0) {
+              Some(@ffi.ffi_option_value(_jo0).cast())
+            } else {
+              None
+            }
           }
-        }
-        @ffi.js(_ec)
-      }),
+          @ffi.js(_ec)
+        },
+      ),
     ),
   )
 }

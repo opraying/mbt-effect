@@ -28,14 +28,10 @@ pub fn[A] is_config(u : A) -> Bool {
 /// - **TS Signature**: `mapEffect<A, B>(self: Config<A>, f: (a: A) => Effect<B, ConfigError, never>): Effect<B, ConfigError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Config#mapEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Config.ts#L501
-pub fn[R] ConfigHandle::map_effect(
+pub fn[A, B, R] ConfigHandle::map_effect(
   self : ConfigHandle,
-  f : (@Schema.Unknown) -> @Effect.Effect[
-    @Schema.Unknown,
-    ConfigError,
-    @Effect.NoEnv,
-  ],
-) -> @Effect.Effect[@Schema.Unknown, ConfigError, R] {
+  f : (A) -> @Effect.Effect[B, ConfigError, @Effect.NoEnv],
+) -> @Effect.Effect[B, ConfigError, R] {
   @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(
       ffi_config_handle_map_effect(self, fn(_fx) { @ffi.js(f(_fx.cast())) }),
@@ -175,7 +171,9 @@ pub fn[K, V, R] record(
 /// - **TS Signature**: `ByteSize(name?: string | undefined): Effect<ByteSize, ConfigError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Config#ByteSize
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Config.ts#L1789
-pub fn[R] byte_size(name? : String) -> @Effect.Effect[ByteSize, ConfigError, R] {
+pub fn[R] byte_size(
+  name? : String,
+) -> @Effect.Effect[@FileSystem.ByteSize, ConfigError, R] {
   @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(
       ffi_byte_size(

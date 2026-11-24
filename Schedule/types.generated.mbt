@@ -28,11 +28,6 @@ pub type ScheduleSetInputTypeOut
 ///|
 /// - **Extension**: Generated opaque handle for `Schedule`.
 #external
-pub type ScheduleToStepResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Schedule`.
-#external
 pub type ScheduleToStepWithMetadataResult
 
 ///|

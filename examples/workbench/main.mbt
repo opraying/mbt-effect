@@ -9,57 +9,35 @@ let manifest_toml : String =
   #|
 
 ///|
+/// @service id="holt/WorkspaceCatalog"
+struct WorkspaceCatalog {
+  seed_tasks : () -> @Effect.Effect[
+    Array[TaskItem],
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ]
+}
+
+///|
+/// @env
 struct FsPathEnv {
   fs : @Effect.Provided[@FileSystem.FileSystem]
   path : @Effect.Provided[@Path.Path]
 }
 
 ///|
-impl @FileSystem.HasFileSystem for FsPathEnv with fn file_system_cap(self) {
-  self.fs
-}
-
-///|
-impl @Path.HasPath for FsPathEnv with fn path_cap(self) {
-  self.path
-}
-
-///|
+/// @env
 struct RpcSessionEnv {
   handlers : @Effect.Provided[@Rpc.RpcHandlers]
   scope : @Effect.Provided[@Effect.Scope]
 }
 
 ///|
-impl @Rpc.HasRpcHandlers for RpcSessionEnv with fn rpc_handlers_cap(self) {
-  self.handlers
-}
-
-///|
-impl @Effect.HasScope for RpcSessionEnv with fn scope_cap(self) {
-  self.scope
-}
-
-///|
+/// @env
 struct AiEnv {
   lm : @Effect.Provided[@Ai.LanguageModel]
   emb : @Effect.Provided[@Ai.EmbeddingModel]
   tools : @Effect.Provided[@Ai.ToolHandlers]
-}
-
-///|
-impl @Ai.HasLanguageModel for AiEnv with fn language_model_cap(self) {
-  self.lm
-}
-
-///|
-impl @Ai.HasEmbeddingModel for AiEnv with fn embedding_model_cap(self) {
-  self.emb
-}
-
-///|
-impl @Ai.HasToolHandlers for AiEnv with fn tool_handlers_cap(self) {
-  self.tools
 }
 
 ///|
@@ -783,13 +761,25 @@ fn main {
     },
   ]
 
+  let catalog_layer : @Effect.Layer[
+    @Effect.Provided[WorkspaceCatalog],
+    Error,
+    @Effect.NoEnv,
+  ] = WorkspaceCatalog::layer_succeed(WorkspaceCatalog::{
+    seed_tasks: fn() { @Effect.succeed(seed_tasks) },
+  })
+
   let program : @Effect.Effect[Unit, Error, @Effect.NoEnv] = @Effect.gen(g => {
     println("holt workbench: boot")
+    let catalog_tasks = WorkspaceCatalog::seed_tasks_()
+      .from_infallible()
+      .provide_layer(catalog_layer)
+      .bind(g)
     let (manifest, cursor) = stage_config_and_manifest()
       .provide_layer(fs_path_layer.widen())
       .bind(g)
-    stage_persistence(fs_path_layer, seed_tasks).bind(g)
-    let open_tasks = stage_sql(seed_tasks).bind(g)
+    stage_persistence(fs_path_layer, catalog_tasks).bind(g)
+    let open_tasks = stage_sql(catalog_tasks).bind(g)
     stage_state_and_rpc(open_tasks).bind(g)
     let tool_hits = stage_ai_and_mcp(open_tasks).bind(g)
     stage_atoms(open_tasks).bind(g)

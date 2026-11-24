@@ -10,7 +10,7 @@
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workflow/WorkflowProxyServer.ts#L32
 pub fn[E, RIn : HasWorkflowEngine] proxy_server_layer_http_api(
   api : WorkflowHttpApi,
-  identifier : Identifier,
+  identifier : String,
   workflows : Workflows,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_workflow_engine : (RIn) -> @Effect.Provided[WorkflowEngine] = HasWorkflowEngine::workflow_engine_cap

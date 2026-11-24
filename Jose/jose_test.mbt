@@ -64,8 +64,9 @@ async test "Jose: invalid token fails with decoded JoseError" {
   ] = prog.provide_layer(layer).exit()
   let exit = exit_eff |> @Async.wait
   match exit {
-    Failure(Fail(JoseError(tag~, message~))) => {
-      assert_true(tag.length() > 0)
+    Failure(Fail(JoseError(tag~, reason~, message~))) => {
+      assert_eq(tag, "JoseError")
+      assert_true(reason is Some(_))
       assert_true(message.length() > 0)
     }
     _ => abort("expected Failure(Fail(JoseError))")

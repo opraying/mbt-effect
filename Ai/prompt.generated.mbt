@@ -15,7 +15,7 @@ pub fn[A] prompt_is_part(u : A) -> Bool {
 /// Creates a new content part of the specified type.
 ///
 /// - **Upstream**: `effect/ai/Prompt.makePart`
-/// - **TS Signature**: `makePart<Type extends "file" | "reasoning" | "text" | "tool-approval-request" | "tool-approval-response" | "tool-call" | "tool-result">(type: Type, params?: Omit<Extract<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/ai/Prompt").FilePart, { type: Type; }> | Extract<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/ai/Prompt").ReasoningPart, { type…): Extract<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/ai/Prompt").FilePart, { type: Type; }> | Extract<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/ai/Prompt").ReasoningPart, { type: Type; }> | Extract<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effe…`
+/// - **TS Signature**: `makePart<Type extends "file" | "reasoning" | "text" | "tool-approval-request" | "tool-approval-response" | "tool-call" | "tool-result">(type: Type, params?: Omit<Extract<import("effect/ai/Prompt").FilePart, { type: Type; }> | Extract<import("effect/ai/Prompt").ReasoningPart, { type: Type; }> | Extract<import("effect/ai/Prompt").TextPart, { type: Type; }> | Extract<import("effect/ai/Prompt").To…): Extract<import("effect/ai/Prompt").FilePart, { type: Type; }> | Extract<import("effect/ai/Prompt").ReasoningPart, { type: Type; }> | Extract<import("effect/ai/Prompt").TextPart, { type: Type; }> | Extract<import("effect/ai/Prompt").ToolApprovalRequestPart, { type: Type; }> | Extract<import("effect/ai/Prompt").ToolAppr…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#makePart
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L184
 pub fn prompt_make_part(
@@ -142,7 +142,7 @@ pub fn[A] prompt_is_message(u : A) -> Bool {
 /// Creates a new message with the specified role.
 ///
 /// - **Upstream**: `effect/ai/Prompt.makeMessage`
-/// - **TS Signature**: `makeMessage<Role extends "assistant" | "system" | "tool" | "user">(role: Role, params?: Omit<Extract<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/ai/Prompt").AssistantMessage, { role: Role; }> | Extract<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/ai/Prompt").SystemMessage…): Extract<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/ai/Prompt").AssistantMessage, { role: Role; }> | Extract<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/ai/Prompt").SystemMessage, { role: Role; }> | Extract<import("/Users/kee/Workspace/github/mbt-effect/node_modu…`
+/// - **TS Signature**: `makeMessage<Role extends "assistant" | "system" | "tool" | "user">(role: Role, params?: Omit<Extract<import("effect/ai/Prompt").AssistantMessage, { role: Role; }> | Extract<import("effect/ai/Prompt").SystemMessage, { role: Role; }> | Extract<import("effect/ai/Prompt").ToolMessage, { role: Role; }> | Extract<import("effect/ai/…): Extract<import("effect/ai/Prompt").AssistantMessage, { role: Role; }> | Extract<import("effect/ai/Prompt").SystemMessage, { role: Role; }> | Extract<import("effect/ai/Prompt").ToolMessage, { role: Role; }> | Extract<import("effect/ai/Prompt").UserMessage, { role: Role; }>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Prompt#makeMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Prompt.ts#L1245
 pub fn prompt_make_message(

@@ -23,9 +23,9 @@ pub fn[E, RIn] socket_layer_web_socket(
   protocols? : ArrayView[String],
   high_water_mark? : Double,
 ) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_socket_layer_web_socket_load(
-      @ffi.js(url),
+  @Effect.unsafe_layer_from_js(
+    ffi_socket_layer_web_socket(
+      url,
       ffi_opts_browser_socket_options(
         match open_timeout {
           Some(_ov) => @ffi.js(_ov)
@@ -40,8 +40,8 @@ pub fn[E, RIn] socket_layer_web_socket(
           None => @ffi.ffi_undefined()
         },
       ),
-    )
-  })
+    ),
+  )
 }
 
 ///|

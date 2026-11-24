@@ -27,7 +27,7 @@ test "UpstreamError: Effect::decode_upstream decodes tag, reason, message" {
     ignore(eff.run_sync())
     "ok"
   } catch {
-    @Effect.UpstreamError(tag~, reason~, message~) =>
+    @Effect.UpstreamError(tag~, reason~, message~, ..) =>
       "\{tag}|\{reason.unwrap_or("")}|\{message}"
     _ => "other"
   }
@@ -226,7 +226,7 @@ test "Error decoders are idempotent on payload and payload-less MoonBit suberror
   ).decode_upstream()
   let twice = once.decode_upstream()
   match twice.run_sync_exit() {
-    Failure(Fail(@Effect.UpstreamError(tag~, reason~, message~))) => {
+    Failure(Fail(@Effect.UpstreamError(tag~, reason~, message~, ..))) => {
       assert_eq(tag, "CookiesError")
       assert_eq(reason, Some("InvalidCookieName"))
       assert_eq(message, "bad cookie")
@@ -285,4 +285,233 @@ test "Error decoders are idempotent on payload and payload-less MoonBit suberror
     _ => "other"
   }
   assert_eq(r3, "SubReason:from-js")
+}
+
+///|
+extern "js" fn make_rich_js_err() -> RawJsErr =
+  #| () => ({ _tag: "RichError", status: 418, meta: { ok: true }, cause: { _tag: "RootCause", message: "root boom" }, message: "teapot" })
+
+///|
+extern "js" fn make_plain_dollar_tag_js() -> RawJsErr =
+  #| () => ({ $tag: 7, message: "spoofed" })
+
+///|
+extern "js" fn make_plain_tagged_no_msg() -> RawJsErr =
+  #| () => ({ _tag: "NotFound", id: 3 })
+
+///|
+extern "js" fn scheduler_mode_of(s : @Effect.Scheduler) -> String =
+  #| (s) => s.executionMode
+
+///|
+test "Phase 10 WS-3: UpstreamError.raw, RawError::get/cause, B9 prototype guard, plain-object JSON message" {
+  // 1. UpstreamError.raw + RawError::get + RawError::cause
+  let rich_raw : @Effect.Effect[Int32, RawJsErr, @Effect.NoEnv] = @Effect.fail(
+    make_rich_js_err(),
+  )
+  let rich_eff : @Effect.Effect[Int32, @Effect.UpstreamError, @Effect.NoEnv] = @Effect.unsafe_from_js(
+    rich_raw,
+  ).decode_upstream()
+  match rich_eff.run_sync_exit() {
+    Failure(Fail(err)) => {
+      assert_eq(err.tag(), "RichError")
+      assert_eq(err.message(), "teapot")
+      assert_eq(err.raw().get("status"), Some(Json::number(418.0)))
+      assert_eq(err.raw().get("missing"), None)
+      match err.raw().cause() {
+        Some(c) => {
+          assert_eq(c.tag(), "RootCause")
+          assert_eq(c.message(), "root boom")
+        }
+        None => abort("expected nested cause")
+      }
+    }
+    _ => abort("expected UpstreamError")
+  }
+
+  // 2. B9 prototype guard: plain JS { $tag: 7, message: "spoofed" } must NOT be mistaken for MoonBit error
+  let spoof_raw : @Effect.Effect[Int32, RawJsErr, @Effect.NoEnv] = @Effect.fail(
+    make_plain_dollar_tag_js(),
+  )
+  let spoof_eff : @Effect.Effect[Int32, Error, @Effect.NoEnv] = @Effect.unsafe_from_js(
+    spoof_raw,
+  ).decode_error_or_upstream_raw(fn(_) { None })
+  let r_spoof = try {
+    ignore(spoof_eff.run_sync())
+    "ok"
+  } catch {
+    @Effect.UpstreamError(tag~, message~, ..) => "\{tag}:\{message}"
+    _ => "raw-leaked"
+  }
+  assert_eq(r_spoof, "UpstreamError:spoofed")
+
+  // 3. WS-3.6: plain tagged object without .message falls back to JSON.stringify
+  let plain_raw : @Effect.Effect[Int32, RawJsErr, @Effect.NoEnv] = @Effect.fail(
+    make_plain_tagged_no_msg(),
+  )
+  let plain_eff : @Effect.Effect[Int32, @Effect.UpstreamError, @Effect.NoEnv] = @Effect.unsafe_from_js(
+    plain_raw,
+  ).decode_upstream()
+  match plain_eff.run_sync_exit() {
+    Failure(Fail(e)) => {
+      assert_eq(e.tag(), "NotFound")
+      assert_eq(e.message(), "{\"_tag\":\"NotFound\",\"id\":3}")
+    }
+    _ => abort("expected UpstreamError for plain tagged object")
+  }
+}
+
+///|
+test "Phase 10 WS-1.4: Reference constructors (Annotations, LogSpans, Scheduler)" {
+  let ann = @Effect.CurrentLogAnnotations::from_map({
+    "req": Json::string("r-1"),
+    "n": Json::number(2.0),
+  })
+  let span_ann = @Effect.TracerSpanAnnotations::from_map({
+    "svc": Json::string("api"),
+  })
+  let spans = @Effect.CurrentLogSpans::from_pairs([("db", 100.0)])
+  let sync_sched = @Effect.Scheduler::make_sync()
+  let async_sched = @Effect.Scheduler::make_async()
+  assert_eq(scheduler_mode_of(sync_sched), "sync")
+  assert_eq(scheduler_mode_of(async_sched), "async")
+
+  let prog : @Effect.Effect[
+    (Bool, Bool, Bool, String),
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @Effect.gen(g => {
+    let a = @Effect.current_log_annotations_override()
+      .provide_upstream_reference(ann)
+      .bind(g)
+    let sa = @Effect.tracer_span_annotations_override()
+      .provide_upstream_reference(span_ann)
+      .bind(g)
+    let sp = @Effect.current_log_spans_override()
+      .provide_upstream_reference(spans)
+      .bind(g)
+    let sc = @Effect.scheduler_override()
+      .provide_upstream_reference(sync_sched)
+      .bind(g)
+    let mode = match sc {
+      Some(s) => scheduler_mode_of(s)
+      None => "none"
+    }
+    (a is Some(_), sa is Some(_), sp is Some(_), mode)
+  })
+  assert_eq(prog.run_sync(), (true, true, true, "sync"))
+}
+
+///|
+struct TestEnumLogLevel(@Effect.LogLevel)
+
+///|
+impl @Effect.UpstreamReference for TestEnumLogLevel with fn reference_id() {
+  "effect/References/MinimumLogLevel"
+}
+
+///|
+impl @Effect.UpstreamReference for TestEnumLogLevel with fn to_raw_ref_value(
+  self,
+) {
+  @Effect.RawRefValue::from_string(self.0.to_string())
+}
+
+///|
+impl @Effect.UpstreamReference for TestEnumLogLevel with fn from_raw_ref_value(
+  raw,
+) {
+  match raw.to_string() {
+    Some(s) =>
+      match @Effect.LogLevel::from_string(s) {
+        Some(lvl) => Some(TestEnumLogLevel(lvl))
+        None => None
+      }
+    None => None
+  }
+}
+
+///|
+test "M1: enum-backed UpstreamReference marshals as JS string through generic APIs" {
+  let read_ov : @Effect.Effect[
+    @Effect.LogLevel?,
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @Effect.upstream_reference_override().map(fn(opt : TestEnumLogLevel?) {
+    match opt {
+      Some(v) => Some(v.0)
+      None => None
+    }
+  })
+  let read_get : @Effect.Effect[
+    @Effect.LogLevel,
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @Effect.upstream_reference_get(TestEnumLogLevel(@Effect.LogLevel::Info)).map(fn(
+      v,
+    ) {
+      v.0
+    },
+  )
+  // Also read the raw stored JS value as a String? via TestMinLogLevel (plain String newtype)
+  // to prove Effect's Context stores the string "Warn"/"Error", NOT MoonBit enum integer 3!
+  let read_raw_str : @Effect.Effect[String?, @Effect.NoError, @Effect.NoEnv] = @Effect.upstream_reference_override().map(fn(
+      opt : TestMinLogLevel?,
+    ) {
+      match opt {
+        Some(v) => Some(v.0)
+        None => None
+      }
+    },
+  )
+  let prog : @Effect.Effect[
+    (
+      @Effect.LogLevel?,
+      @Effect.LogLevel,
+      String?,
+      @Effect.LogLevel?,
+      String?,
+      @Effect.LogLevel?,
+    ),
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @Effect.gen(g => {
+    let before_ov = read_ov.bind(g)
+    let before_get = read_get.bind(g)
+    let via_provide_raw = read_raw_str
+      .provide_upstream_reference(TestEnumLogLevel(@Effect.LogLevel::Warn))
+      .bind(g)
+    let via_provide_typed = read_ov
+      .provide_upstream_reference(TestEnumLogLevel(@Effect.LogLevel::Warn))
+      .bind(g)
+    let via_layer_raw = read_raw_str
+      .provide_layer(
+        @Effect.Layer::upstream_reference(
+          TestEnumLogLevel(@Effect.LogLevel::Error),
+        ),
+      )
+      .bind(g)
+    let via_string_then_enum = read_ov
+      .provide_upstream_reference(TestMinLogLevel("Debug"))
+      .bind(g)
+    (
+      before_ov,
+      before_get,
+      via_provide_raw,
+      via_provide_typed,
+      via_layer_raw,
+      via_string_then_enum,
+    )
+  })
+  assert_eq(
+    prog.run_sync(),
+    (
+      None,
+      @Effect.LogLevel::Info,
+      Some("Warn"),
+      Some(@Effect.LogLevel::Warn),
+      Some("Error"),
+      Some(@Effect.LogLevel::Debug),
+    ),
+  )
 }

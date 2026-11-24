@@ -7,38 +7,34 @@
 /// - **TS Signature**: `make<A>(name: string, type: DataType, options?: ParameterOptions | undefined): Parameter<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/Parameter#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/Parameter.ts#L59
-pub fn[E, R] parameter_make(
+pub fn parameter_make(
   name : String,
   type_ : DataType,
   output? : Bool,
   length? : Double,
   precision? : Double,
   scale? : Double,
-) -> @Effect.Effect[Parameter, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_parameter_make_run(
-        @ffi.js(name),
-        @ffi.js(type_),
-        ffi_opts_mssql_client_options(
-          match output {
-            Some(_ov) => @ffi.js(_ov)
-            None => @ffi.ffi_undefined()
-          },
-          match length {
-            Some(_ov) => @ffi.js(_ov)
-            None => @ffi.ffi_undefined()
-          },
-          match precision {
-            Some(_ov) => @ffi.js(_ov)
-            None => @ffi.ffi_undefined()
-          },
-          match scale {
-            Some(_ov) => @ffi.js(_ov)
-            None => @ffi.ffi_undefined()
-          },
-        ),
-      )
-    }),
+) -> Parameter {
+  ffi_parameter_make(
+    name,
+    type_,
+    ffi_opts_mssql_client_options(
+      match output {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match length {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match precision {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match scale {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }

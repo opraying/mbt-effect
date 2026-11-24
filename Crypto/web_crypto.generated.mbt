@@ -17,7 +17,11 @@ pub impl @Effect.UpstreamReference for WebCrypto with fn reference_id() {
 }
 
 ///|
-pub extend WebCrypto with @Effect.UpstreamReference::{reference_id}
+pub extend WebCrypto with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `WebCrypto` from the current Effect context (`None` when Effect's default applies).
@@ -28,17 +32,6 @@ pub extend WebCrypto with @Effect.UpstreamReference::{reference_id}
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/WebCrypto.ts#L37
 pub fn[E, R] web_crypto_override() -> @Effect.Effect[WebCrypto?, E, R] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `effect/crypto/WebCrypto.WebCrypto` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] WebCrypto::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : WebCrypto,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|

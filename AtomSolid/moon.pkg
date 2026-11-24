@@ -2,8 +2,8 @@
 
 import {
   "opraying/effect/Effect",
-  "opraying/effect/Schema",
   "opraying/effect/internal/ffi",
+  "opraying/effect/Atom",
 }
 
 supported_targets = "js"

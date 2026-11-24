@@ -17,13 +17,13 @@
 /// - **TS Signature**: `makeWith<Key, A, E, R, ServiceMode extends "construction" | "lookup">(lookup: (key: Key) => Effect<A, E, R>, options?: { readonly capacity: number; readonly timeToLive?: ((exit: Exit<A, E>, key: Key) => Input) | undefined; readonly requireServicesAt?: ServiceMode | undefined; }): Effect<Cache<Key, A, E, "lookup" extends ServiceMode ? R : never>, never, "lookup" extends ServiceMode ? never : R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cache#makeWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cache.ts#L198
-pub fn[E, R] cache_make_with(
-  lookup : CacheLookup,
+pub fn[K, A, E, R] cache_make_with(
+  lookup : (K) -> @Effect.Effect[A, E, R],
   options? : CacheOptions,
-) -> @Effect.Effect[Cache[CacheMakeWithResult, CacheMakeWithResult, E], E, R] {
+) -> @Effect.Effect[Cache[K, A, E], E, R] {
   @Effect.unsafe_from_js(
     ffi_cache_make_with(
-      lookup,
+      fn(_fx) { @ffi.js(lookup(_fx.cast())) },
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()

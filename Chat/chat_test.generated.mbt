@@ -126,16 +126,17 @@ pub fn[E, R] ChatTest::submit(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L1358
 pub fn[E, R] ChatTest::command(
   self : ChatTest,
-  thread : ChatTestThread,
-  id : String,
+  platform~ : String,
+  id~ : String,
+  id_ : String,
   text? : String,
   user_id? : String,
 ) -> @Effect.Effect[ChatTestCommandResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_chat_test_command(
       self,
-      thread,
-      id,
+      ffi_opts_chat_service_thread(@ffi.js(platform), @ffi.js(id)),
+      id_,
       ffi_opts_chat_test_options_3(
         match text {
           Some(_ov) => @ffi.js(_ov)
@@ -178,13 +179,14 @@ pub fn[E, R] ChatTest::make_thread(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L168
 pub fn[E, R] ChatTest::user_posts(
   self : ChatTest,
-  thread : ChatTestThread,
+  platform~ : String,
+  id~ : String,
   message? : ChatTestMessage,
 ) -> @Effect.Effect[ChatTestUserPostsResult, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_chat_test_user_posts(
       self,
-      thread,
+      ffi_opts_chat_service_thread(@ffi.js(platform), @ffi.js(id)),
       match message {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -222,9 +224,15 @@ pub fn[R] ChatTest::deliver(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L168
 pub fn[E, R] ChatTest::messages(
   self : ChatTest,
-  thread : ChatTestThread,
+  platform~ : String,
+  id~ : String,
 ) -> @Effect.Effect[ChatTestMessagesResult, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_chat_test_messages(self, thread))
+  @Effect.unsafe_from_js(
+    ffi_svc_chat_test_messages(
+      self,
+      ffi_opts_chat_service_thread(@ffi.js(platform), @ffi.js(id)),
+    ),
+  )
 }
 
 ///|
@@ -343,14 +351,31 @@ pub fn[E, R] ChatTest::interact(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatTest#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L1024
 pub fn[E, RIn] test_layer(
-  options? : ChatTestOptions,
+  platform? : String,
+  self_id? : String,
+  capabilities? : ArrayView[String],
+  interaction_deadline? : @Effect.Duration,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_test_layer(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_chat_test_options_6(
+        match platform {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match self_id {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match capabilities {
+          Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
+          None => @ffi.ffi_undefined()
+        },
+        match interaction_deadline {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -401,7 +426,7 @@ pub fn test_same_message(a? : ChatTestA, b? : ChatTestB) -> Bool {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L1224
 pub fn[R] test_check_message(
   message? : ChatTestMessage,
-  options : ChatTestOptions,
+  options : ChatTestOptionsHandle,
 ) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
@@ -435,7 +460,7 @@ pub fn[R] test_check_message(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L1246
 pub fn[R] test_check_event(
   event? : ChatTestEvent,
-  options : ChatTestOptions,
+  options : ChatTestOptionsHandle,
 ) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
@@ -470,7 +495,7 @@ pub fn[R] test_check_event(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L1307
 pub fn[R] test_check_interaction(
   interaction? : ChatTestInteraction,
-  options : ChatTestOptions,
+  platform~ : String,
 ) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
@@ -479,7 +504,7 @@ pub fn[R] test_check_interaction(
           Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
-        options,
+        ffi_opts_chat_test_options_7(@ffi.js(platform)),
       ),
     ),
   )
@@ -503,7 +528,9 @@ pub fn[R] test_check_interaction(
 /// - **TS Signature**: `conformance(options?: { readonly platform: string; readonly thread: { readonly platform: string; readonly id: string; }; readonly userPosts: (thread: { readonly platform: string; readonly id: string; }, text: string) => Effect<{ readonly _tag: "MessageCreated";…): Readonly<Record<string, Effect<void, ConformanceFailure, Chat | Registry>>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatTest#conformance
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatTest.ts#L1812
-pub fn test_conformance(options? : ChatTestOptions) -> ChatTestConformanceOut {
+pub fn test_conformance(
+  options? : ChatTestOptionsHandle,
+) -> ChatTestConformanceOut {
   ffi_test_conformance(
     match options {
       Some(_pv) => @ffi.js(_pv)

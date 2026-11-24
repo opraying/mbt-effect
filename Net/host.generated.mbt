@@ -88,7 +88,7 @@ pub fn host_domain_name_from_string_unsafe(input : String) -> DomainName {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Host.ts#L230
 #warnings("-result_error_return")
 pub fn host_domain_name_from_input(
-  input : DomainNameInput,
+  input : String,
 ) -> Result[DomainName, NetAddressError] {
   let _jr0 = ffi_host_domain_name_from_input(input)
   if @ffi.ffi_result_is_ok(_jr0) {
@@ -110,9 +110,7 @@ pub fn host_domain_name_from_input(
 /// - **TS Signature**: `domainNameFromInputUnsafe(input: DomainNameInput): DomainName`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Host#domainNameFromInputUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Host.ts#L240
-pub fn host_domain_name_from_input_unsafe(
-  input : DomainNameInput,
-) -> DomainName {
+pub fn host_domain_name_from_input_unsafe(input : String) -> DomainName {
   ffi_host_domain_name_from_input_unsafe(input)
 }
 
@@ -159,7 +157,7 @@ pub fn host_from_string_unsafe(input : String) -> Host {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Host#hostFromInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Host.ts#L289
 #warnings("-result_error_return")
-pub fn host_from_input(input : HostInput) -> Result[Host, NetAddressError] {
+pub fn host_from_input(input : String) -> Result[Host, NetAddressError] {
   let _jr0 = ffi_host_from_input(input)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
@@ -180,7 +178,7 @@ pub fn host_from_input(input : HostInput) -> Result[Host, NetAddressError] {
 /// - **TS Signature**: `hostFromInputUnsafe(input: HostInput): Host`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Host#hostFromInputUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Host.ts#L299
-pub fn host_from_input_unsafe(input : HostInput) -> Host {
+pub fn host_from_input_unsafe(input : String) -> Host {
   ffi_host_from_input_unsafe(input)
 }
 
@@ -320,7 +318,7 @@ pub fn host_port_from_string_unsafe(input : String) -> HostPort {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Host.ts#L460
 #warnings("-result_error_return")
 pub fn host_port_from_input(
-  input : HostPortInput,
+  input : String,
 ) -> Result[HostPort, NetAddressError] {
   let _jr0 = ffi_host_port_from_input(input)
   if @ffi.ffi_result_is_ok(_jr0) {
@@ -342,7 +340,7 @@ pub fn host_port_from_input(
 /// - **TS Signature**: `hostPortFromInputUnsafe(input: HostPortInput): HostPort`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Host#hostPortFromInputUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Host.ts#L477
-pub fn host_port_from_input_unsafe(input : HostPortInput) -> HostPort {
+pub fn host_port_from_input_unsafe(input : String) -> HostPort {
   ffi_host_port_from_input_unsafe(input)
 }
 

@@ -7,12 +7,10 @@
 /// - **TS Signature**: `make(self: MessagePort | Window): { readonly start: <O = unknown, I = unknown>() => Effect<WorkerRunner<O, I>, WorkerError, never>; }`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserWorkerRunner#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserWorkerRunner.ts#L40
-pub fn[E, R] worker_runner_make(
+pub fn worker_runner_make(
   self_ : BrowserWorkerRunnerSelf,
-) -> @Effect.Effect[BrowserWorkerRunnerMakeOut, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_worker_runner_make_run(@ffi.js(self_)) }),
-  )
+) -> BrowserWorkerRunnerMakeOut {
+  ffi_worker_runner_make(self_)
 }
 
 ///|
@@ -46,7 +44,5 @@ pub fn[E, RIn] worker_runner_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
 pub fn[E, RIn] worker_runner_layer_message_port(
   port : BrowserWorkerRunnerPort,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_worker_runner_layer_message_port_load(@ffi.js(port))
-  })
+  @Effect.unsafe_layer_from_js(ffi_worker_runner_layer_message_port(port))
 }

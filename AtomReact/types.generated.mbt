@@ -3,16 +3,6 @@
 ///|
 /// - **Extension**: Generated opaque handle for `AtomReact`.
 #external
-pub type AtomReactAtom
-
-///|
-/// - **Extension**: Generated opaque handle for `AtomReact`.
-#external
-pub type AtomRef
-
-///|
-/// - **Extension**: Generated opaque handle for `AtomReact`.
-#external
 pub type FunctionComponentElement
 
 ///|
@@ -23,12 +13,17 @@ pub type HooksInitialValuesItem
 ///|
 /// - **Extension**: Generated opaque handle for `AtomReact`.
 #external
-pub type HooksOptions
+pub type HooksOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `AtomReact`.
 #external
 pub type HooksUseAtomOut
+
+///|
+/// - **Extension**: Generated opaque handle for `AtomReact`.
+#external
+pub type HooksUseAtomRefPropOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `AtomReact`.
@@ -53,16 +48,6 @@ pub type HooksUseAtomSuspenseOut
 ///|
 /// - **Extension**: Generated opaque handle for `AtomReact`.
 #external
-pub type ReadonlyRef
-
-///|
-/// - **Extension**: Generated opaque handle for `AtomReact`.
-#external
-pub type RegistryContextOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `AtomReact`.
-#external
 pub type RegistryContextScheduleTaskOut
 
 ///|
@@ -74,8 +59,3 @@ pub type ScopedAtom
 /// - **Extension**: Generated opaque handle for `AtomReact`.
 #external
 pub type ScopedAtomF
-
-///|
-/// - **Extension**: Generated opaque handle for `AtomReact`.
-#external
-pub type Writable

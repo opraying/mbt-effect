@@ -40,8 +40,10 @@ pub fn[E, R : @Effect.HasScope] test_clock_make(
 /// - **TS Signature**: `testClockWith<A, E, R>(f: (testClock: TestClock) => Effect<A, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/testing/TestClock#testClockWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/testing/TestClock.ts#L608
-pub fn[E, R] test_clock_with(
-  f : TestClockF,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
-  @Effect.unsafe_from_js(ffi_test_clock_with(f))
+pub fn[A, E, R] test_clock_with(
+  f : (TestClock) -> @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_test_clock_with(fn(_fx) { @ffi.js(f(_fx.cast())) }),
+  )
 }

@@ -112,7 +112,7 @@ pub fn[R] adapter_check_message_length(
   descriptor : Descriptor,
   op : String,
   markdown : String,
-  actions? : ChatAdapterActions,
+  actions? : ArrayView[ChatAdapterActionsItem],
 ) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
@@ -121,7 +121,7 @@ pub fn[R] adapter_check_message_length(
         op,
         markdown,
         match actions {
-          Some(_pv) => @ffi.js(_pv)
+          Some(_pv) => @ffi.js(FixedArray::from_array(_pv))
           None => @ffi.ffi_undefined()
         },
       ),

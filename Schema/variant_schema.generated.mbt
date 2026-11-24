@@ -48,7 +48,7 @@ pub fn[A] variant_schema_fields(self_ : A) -> VariantSchemaFieldsOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/VariantSchema#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/VariantSchema.ts#L436
 pub fn variant_schema_make(
-  options : VariantSchemaOptions,
+  options : VariantSchemaOptionsHandle,
 ) -> VariantSchemaMakeOut {
   ffi_variant_schema_make(options)
 }
@@ -74,7 +74,7 @@ pub fn[A] variant_schema_override_(value : A) -> VariantSchemaOverrideOut {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/VariantSchema.ts#L636
 pub fn[S] variant_schema_overrideable(
   schema : S,
-  options : VariantSchemaOptions,
+  options : VariantSchemaOptionsHandle,
 ) -> Overrideable {
   ffi_variant_schema_overrideable(@ffi.js(schema), options)
 }

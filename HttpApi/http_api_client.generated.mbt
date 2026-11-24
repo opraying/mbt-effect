@@ -30,7 +30,7 @@ pub fn[A] client_is_upgraded(u : A) -> Bool {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiClient.ts#L654
 pub fn[E, R] client_make_with(
   api : HttpApi,
-  options? : HttpApiClientOptions,
+  options? : HttpApiClientOptionsHandle,
 ) -> @Effect.Effect[Simplify, E, R] {
   @Effect.unsafe_from_js(
     ffi_client_make_with(
@@ -53,7 +53,7 @@ pub fn[E, R] client_make_with(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiClient.ts#L693
 pub fn[E, R] client_group(
   api : HttpApi,
-  options? : HttpApiClientOptions,
+  options? : HttpApiClientOptionsHandle,
 ) -> @Effect.Effect[GroupByEndpoint, E, R] {
   @Effect.unsafe_from_js(
     ffi_client_group(
@@ -76,7 +76,7 @@ pub fn[E, R] client_group(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiClient.ts#L744
 pub fn[E, R] client_endpoint(
   api : HttpApi,
-  options? : HttpApiClientOptions,
+  options? : HttpApiClientOptionsHandle,
 ) -> @Effect.Effect[Method, E, R] {
   @Effect.unsafe_from_js(
     ffi_client_endpoint(
@@ -108,9 +108,13 @@ pub fn[E, R] client_endpoint(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiClient.ts#L857
 pub fn client_decode_response(
   api : HttpApi,
-  options : HttpApiClientOptions,
+  group~ : String,
+  endpoint~ : String,
 ) -> DecodeResponse {
-  ffi_client_decode_response(api, options)
+  ffi_client_decode_response(
+    api,
+    ffi_opts_http_api_client_options(@ffi.js(group), @ffi.js(endpoint)),
+  )
 }
 
 ///|
@@ -123,7 +127,7 @@ pub fn client_decode_response(
 pub fn[T] client_url_builder(api : T, base_url? : String) -> UrlBuilder {
   ffi_client_url_builder(
     @ffi.js(api),
-    ffi_opts_http_api_client_options(
+    ffi_opts_http_api_client_options_2(
       match base_url {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()

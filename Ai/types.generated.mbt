@@ -18,11 +18,6 @@ pub type AgUiInput
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
-pub type AgUiRun
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
 pub type AgUiServerAgentHandlerResult
 
 ///|
@@ -33,7 +28,7 @@ pub type AgUiServerHandlerOut
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
-pub type AgUiServerOptions
+pub type AgUiServerOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
@@ -53,16 +48,6 @@ pub type AnyPart
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
-pub type ChatOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type ConstraintCodec
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
 pub type Dynamic
 
 ///|
@@ -74,6 +59,16 @@ pub type FilePart
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
 pub type GenAITelemetryAttributeOptions
+
+///|
+/// Construct a `GenAITelemetryAttributeOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn GenAITelemetryAttributeOptions::from_json(
+  json : Json,
+) -> GenAITelemetryAttributeOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
@@ -101,6 +96,14 @@ pub type LanguageModelDefaultCodecTransformerOut
 pub type MakeOptions
 
 ///|
+/// Construct a `MakeOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn MakeOptions::from_json(json : Json) -> MakeOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
 pub type Message
@@ -109,11 +112,6 @@ pub type Message
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
 pub type MessageConstructorParams
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type Options
 
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
@@ -153,11 +151,6 @@ pub type Provides
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
-pub type RawInput
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
 pub type ReasoningPart
 
 ///|
@@ -173,17 +166,7 @@ pub type Service
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
-pub type Span
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
 pub type TelemetryAddSpanAttributesOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Ai`.
-#external
-pub type TokenizerOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
@@ -213,7 +196,7 @@ pub type ToolModelOutputPart
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
-pub type ToolOptions
+pub type ToolOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
@@ -238,4 +221,4 @@ pub type WorkloadIdentityMakeResult
 ///|
 /// - **Extension**: Generated opaque handle for `Ai`.
 #external
-pub type WorkloadIdentityOptions
+pub type WorkloadIdentityOptionsHandle

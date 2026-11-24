@@ -24,7 +24,5 @@ pub fn[E, RIn] worker_layer_platform() -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
 pub fn[E, RIn] worker_layer(
   spawn : NodeWorkerSpawn,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_worker_layer_load(@ffi.js(spawn))
-  })
+  @Effect.unsafe_layer_from_js(ffi_worker_layer(spawn))
 }

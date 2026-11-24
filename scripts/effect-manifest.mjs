@@ -402,6 +402,53 @@ export const DRIVER_PROVIDED_SERVICES = {
   SqliteClient: "SqlClient",
 }
 
+// Phase 10 WS-1: Non-service hand-written & generated `#external` types exported by lower-layer packages
+// so higher-layer packages reference the real MoonBit type instead of duplicating opaque handles.
+export const KNOWN_MBT_TYPES = {
+  Duration: { pkg: "Effect", type: "@Effect.Duration" },
+  ExecutionPlan: { pkg: "Effect", type: "@Effect.ExecutionPlan" },
+  Span: { pkg: "Effect", type: "@Effect.Span" },
+  MemoMap: { pkg: "Effect", type: "@Effect.MemoMap" },
+  Context: { pkg: "Effect", type: "@Effect.Context" },
+  Cause: { pkg: "Effect", type: "@Effect.CauseRaw", excludePkgs: ["Effect", "Schema"] },
+  Exit: { pkg: "Effect", type: "@Effect.ExitRaw", excludePkgs: ["Effect", "Schema"] },
+  ExternalSpan: { pkg: "Observe", type: "@Observe.ExternalSpan" },
+  ByteSize: { pkg: "FileSystem", type: "@FileSystem.ByteSize" },
+  DateTime: { pkg: "Data", type: "@Data.DateTime" },
+  Utc: { pkg: "Data", type: "@Data.Utc" },
+  Zoned: { pkg: "Data", type: "@Data.Zoned" },
+  TimeZone: { pkg: "Data", type: "@Data.TimeZone" },
+  Cron: { pkg: "Data", type: "@Data.Cron" },
+  SemVer: { pkg: "Data", type: "@Data.SemVer" },
+  SemVerRange: { pkg: "Data", type: "@Data.SemVerRange" },
+  JsonPatch: { pkg: "Data", type: "@Data.JsonPatch" },
+  Latch: { pkg: "State", type: "@State.Latch" },
+  Semaphore: { pkg: "State", type: "@State.Semaphore" },
+  TxQueue: { pkg: "State", type: "@State.TxQueue" },
+  TxDeferred: { pkg: "State", type: "@State.TxDeferred" },
+  TxHashMap: { pkg: "State", type: "@State.TxHashMap" },
+  TxHashSet: { pkg: "State", type: "@State.TxHashSet" },
+  TxSemaphore: { pkg: "State", type: "@State.TxSemaphore" },
+  Chunk: { pkg: "State", type: "@State.Chunk" },
+  SocketAddress: { pkg: "Net", type: "@Net.SocketAddress" },
+  Headers: { pkg: "Http", type: "@Http.Headers" },
+  UrlParams: { pkg: "Http", type: "@Http.UrlParams" },
+  Cookies: { pkg: "Http", type: "@Http.Cookies" },
+  HttpClientRequest: { pkg: "Http", type: "@Http.HttpClientRequest" },
+  HttpClientResponse: { pkg: "Http", type: "@Http.HttpClientResponse" },
+  HttpBody: { pkg: "Http", type: "@Http.HttpBody" },
+  HttpServerRequest: { pkg: "Http", type: "@Http.HttpServerRequest" },
+  HttpServerResponse: { pkg: "Http", type: "@Http.HttpServerResponse" },
+  Row: { pkg: "Sql", type: "@Sql.Row" },
+  Fragment: { pkg: "Sql", type: "@Sql.Fragment" },
+  ResolvedMigration: { pkg: "Sql", type: "@Sql.ResolvedMigration" },
+  HttpApi: { pkg: "HttpApi", type: "@HttpApi.HttpApi" },
+  Prompt: { pkg: "Ai", type: "@Ai.Prompt", excludePkgs: ["Cli"] },
+  Toolkit: { pkg: "Ai", type: "@Ai.Toolkit" },
+  JsonSchema: { pkg: "Ai", type: "@Ai.JsonSchema" },
+  Command: { pkg: "Process", type: "@Process.Command", excludePkgs: ["Cli"] },
+}
+
 // 3b. Phase 9C (Q4 + Round 2 #1/#5): Registry mapping concrete TS error names -> MoonBit suberror + full-fidelity `from_raw` decoder
 export const ERROR_DECODER_REGISTRY = {
   PlatformError: {

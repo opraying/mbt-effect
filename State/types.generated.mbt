@@ -8,32 +8,20 @@ pub type Atomic
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
 #external
-pub type CacheLookup
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type CacheMakeWithResult
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
 pub type CacheOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type Cause
+/// Construct a `CacheOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn CacheOptions::from_json(json : Json) -> CacheOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
 #external
 pub type Chunk
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type DeferredDefect
 
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
@@ -44,11 +32,6 @@ pub type Dequeue
 /// - **Extension**: Generated opaque handle for `State`.
 #external
 pub type Enqueue
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type Exit
 
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
@@ -113,22 +96,12 @@ pub type LazyArg
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
 #external
-pub type NoInfer
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
 pub type Order
 
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
 #external
 pub type PartitionedSemaphore
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type PartitionedSemaphoreOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
@@ -143,17 +116,7 @@ pub type PoolMakeWithTTLResult
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
 #external
-pub type PoolOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type Predicate
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type PubSubCapacity
+pub type PoolOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
@@ -163,22 +126,7 @@ pub type PubSubMakeResult
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
 #external
-pub type PubSubOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type PubSubTakeAllResultItem
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type PubSubTakeBetweenResultItem
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type PubSubTakeUpToResultItem
+pub type PubSubOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
@@ -228,21 +176,6 @@ pub type QueueTakeNResultItem
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
 #external
-pub type Refinement
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type RefModifySomeResult
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type RefPf
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
 pub type ScopedCache
 
 ///|
@@ -273,7 +206,7 @@ pub type ScopedCacheKeysResultItem
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
 #external
-pub type ScopedCacheOptions
+pub type ScopedCacheOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
@@ -293,57 +226,7 @@ pub type StateStream
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
 #external
-pub type StateSubscription
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
 pub type Stats
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type SubscriptionRefModify
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type SubscriptionRefModifyEffectResult
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type SubscriptionRefModifyRet
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type SubscriptionRefModifySomeEffectResult
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type SubscriptionRefModifySomeResult
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type SynchronizedRefModifySomeEffectResult
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type SynchronizedRefModifySomeResult
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type SynchronizedRefPf
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type SynchronizedRefPfRet
 
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
@@ -354,11 +237,6 @@ pub type TxChunk
 /// - **Extension**: Generated opaque handle for `State`.
 #external
 pub type TxChunkF
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type TxChunkRefinement
 
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
@@ -378,47 +256,17 @@ pub type TxDeferredPollResultValueOk
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
 #external
-pub type TxDequeue
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type TxEnqueue
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
 pub type TxHashMap
 
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
 #external
-pub type TxHashMapEntriesItem
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type TxHashMapEntriesResult
+pub type TxHashMapEntriesResultItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
 #external
 pub type TxHashMapF
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type TxHashMapFArgValue
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type TxHashMapFindFirstResultValue
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type TxHashMapFRetValue
 
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
@@ -438,17 +286,7 @@ pub type TxHashMapKeysResultItem
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
 #external
-pub type TxHashMapModifyResultValue
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type TxHashMapPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type TxHashMapToEntriesResult
+pub type TxHashMapToEntriesResultItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
@@ -464,11 +302,6 @@ pub type TxHashMapValuesResultItem
 /// - **Extension**: Generated opaque handle for `State`.
 #external
 pub type TxHashSet
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type TxHashSetF
 
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
@@ -583,24 +416,4 @@ pub type TxSubscriptionRef
 ///|
 /// - **Extension**: Generated opaque handle for `State`.
 #external
-pub type TxSubscriptionRefF
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type TxSubscriptionRefGetAndUpdateResult
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
 pub type TxSubscriptionRefGetResult
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type TxSubscriptionRefModifyResult
-
-///|
-/// - **Extension**: Generated opaque handle for `State`.
-#external
-pub type TxSubscriptionRefUpdateAndGetResult

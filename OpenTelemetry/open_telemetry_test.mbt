@@ -33,10 +33,13 @@ test "OpenTelemetry: typed Layer and Effect construction is lazy" {
     @Effect.NoEnv,
   ] = @OpenTelemetry.otel_metrics_make_producer()
   let _ext_span : @Effect.Effect[
-    @OpenTelemetry.ExternalSpan,
+    @Observe.ExternalSpan,
     @Effect.NoError,
     @Effect.NoEnv,
-  ] = @OpenTelemetry.otel_tracer_make_external_span()
+  ] = @OpenTelemetry.otel_tracer_make_external_span(
+    trace_id="0123456789abcdef0123456789abcdef",
+    span_id="0123456789abcdef",
+  )
 
   let ok : @Effect.Effect[String, @Effect.NoError, @Effect.NoEnv] = @Effect.succeed(
     "ok",

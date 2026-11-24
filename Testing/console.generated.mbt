@@ -16,7 +16,11 @@ pub impl @Effect.UpstreamReference for Console with fn reference_id() {
 }
 
 ///|
-pub extend Console with @Effect.UpstreamReference::{reference_id}
+pub extend Console with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `Console` from the current Effect context (`None` when Effect's default applies).
@@ -30,26 +34,15 @@ pub fn[E, R] console_override() -> @Effect.Effect[Console?, E, R] {
 }
 
 ///|
-/// Locally override `effect/Console.Console` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] Console::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : Console,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
-}
-
-///|
 /// Creates an Effect that provides access to the current console service and lets you perform operations with it within an Effect context.
 ///
 /// - **Upstream**: `effect/Console.consoleWith`
 /// - **TS Signature**: `consoleWith<A, E, R>(f: (console: Console) => Effect<A, E, R>): Effect<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#consoleWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L116
-pub fn[E, R] console_with(
-  f : (Console) -> @Effect.Effect[@Schema.Unknown, E, R],
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+pub fn[A, E, R] console_with(
+  f : (Console) -> @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(ffi_console_with(fn(_fx) { @ffi.js(f(_fx.cast())) }))
 }
 
@@ -96,9 +89,9 @@ pub fn[E, R] console_count_reset(label? : String) -> @Effect.Effect[Unit, E, R] 
 /// - **TS Signature**: `dir(item: any, options: any): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#dir
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L342
-pub fn[E, R] console_dir(
-  item : @Schema.Unknown,
-  options : @Schema.Unknown,
+pub fn[V, U, E, R] console_dir(
+  item : V,
+  options : U,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(ffi_console_dir(@ffi.js(item), @ffi.js(options)))
 }
@@ -139,8 +132,8 @@ pub fn[E, R : @Effect.HasScope] console_group(
 /// - **TS Signature**: `table(tabularData: any, properties?: readonly string[] | undefined): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Console#table
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Console.ts#L590
-pub fn[E, R] console_table(
-  tabular_data : @Schema.Unknown,
+pub fn[V, E, R] console_table(
+  tabular_data : V,
   properties? : ArrayView[String],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(

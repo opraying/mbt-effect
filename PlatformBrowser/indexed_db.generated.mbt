@@ -50,12 +50,8 @@ pub fn[E, R : HasIndexedDb] indexed_db() -> @Effect.Effect[IndexedDb, E, R] {
 /// - **TS Signature**: `make(impl: Omit<IndexedDb, "~@effect/platform-browser/IndexedDb">): IndexedDb`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/IndexedDb#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/IndexedDb.ts#L97
-pub fn[E, R] indexed_db_make(
-  impl_ : IndexedDbImpl,
-) -> @Effect.Effect[IndexedDb, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_indexed_db_make_run(@ffi.js(impl_)) }),
-  )
+pub fn indexed_db_make(impl_ : IndexedDbImpl) -> IndexedDb {
+  ffi_indexed_db_make(impl_)
 }
 
 ///|

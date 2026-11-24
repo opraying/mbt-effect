@@ -109,7 +109,7 @@ pub fn[E, RIn] otlp_exporter_layer_flusher() -> @Effect.Layer[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/OtlpExporter#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/OtlpExporter.ts#L172
 pub fn[E, R : @Http.HasHttpClient + @Effect.HasScope] otlp_exporter_make(
-  options? : OtlpExporterOptions,
+  options? : OtlpExporterOptionsHandle,
 ) -> @Effect.Effect[OtlpExporterMakeResult, E, R] {
   let _cap_http_client : (R) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)

@@ -13,7 +13,7 @@ pub type ChatAdapter
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
-pub type ChatAdapterActions
+pub type ChatAdapterActionsItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
@@ -46,6 +46,14 @@ pub type ChatHandlerHandle
 pub type ChatInteractionCommand
 
 ///|
+/// Construct a `ChatInteractionCommand` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn ChatInteractionCommand::from_json(json : Json) -> ChatInteractionCommand {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
 pub type ChatInteractionDecodeValueOutValue
@@ -61,6 +69,14 @@ pub type ChatInteractionDeferOut
 pub type ChatInteractionEvent
 
 ///|
+/// Construct a `ChatInteractionEvent` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn ChatInteractionEvent::from_json(json : Json) -> ChatInteractionEvent {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
 pub type ChatInteractionHandleResult
@@ -69,6 +85,19 @@ pub type ChatInteractionHandleResult
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
 pub type ChatInteractionOptions
+
+///|
+/// Construct a `ChatInteractionOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn ChatInteractionOptions::from_json(json : Json) -> ChatInteractionOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
+/// - **Extension**: Generated opaque handle for `Chat`.
+#external
+pub type ChatInteractionOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
@@ -86,9 +115,12 @@ pub type ChatInteractionValue
 pub type ChatMarkdownOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type ChatMarkdownThread
+/// Construct a `ChatMarkdownOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn ChatMarkdownOptions::from_json(json : Json) -> ChatMarkdownOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
@@ -106,14 +138,38 @@ pub type ChatResult
 pub type ChatServiceAttachment
 
 ///|
+/// Construct a `ChatServiceAttachment` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn ChatServiceAttachment::from_json(json : Json) -> ChatServiceAttachment {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
 pub type ChatServiceContent
 
 ///|
+/// Construct a `ChatServiceContent` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn ChatServiceContent::from_json(json : Json) -> ChatServiceContent {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
 pub type ChatServiceDeferred
+
+///|
+/// Construct a `ChatServiceDeferred` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn ChatServiceDeferred::from_json(json : Json) -> ChatServiceDeferred {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
@@ -136,14 +192,17 @@ pub type ChatServiceOpenerResultValue
 pub type ChatServiceOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type ChatServiceStartThreadResult
+/// Construct a `ChatServiceOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn ChatServiceOptions::from_json(json : Json) -> ChatServiceOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
-pub type ChatServiceThread
+pub type ChatServiceStartThreadResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
@@ -181,9 +240,25 @@ pub type ChatTestEvent
 pub type ChatTestFrom
 
 ///|
+/// Construct a `ChatTestFrom` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn ChatTestFrom::from_json(json : Json) -> ChatTestFrom {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
 pub type ChatTestInteraction
+
+///|
+/// Construct a `ChatTestInteraction` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn ChatTestInteraction::from_json(json : Json) -> ChatTestInteraction {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
@@ -211,19 +286,22 @@ pub type ChatTestMessagesResult
 pub type ChatTestOpened
 
 ///|
+/// Construct a `ChatTestOpened` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn ChatTestOpened::from_json(json : Json) -> ChatTestOpened {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
-pub type ChatTestOptions
+pub type ChatTestOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
 pub type ChatTestSubmitResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type ChatTestThread
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
@@ -234,6 +312,14 @@ pub type ChatTestUserPostsResult
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
 pub type ChatTestValues
+
+///|
+/// Construct a `ChatTestValues` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn ChatTestValues::from_json(json : Json) -> ChatTestValues {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
@@ -248,27 +334,20 @@ pub type ChatThreadMakeOut
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
-pub type ChatThreadSelf
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
 pub type ChatThreadThat
 
 ///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type ChatThreadThread
+/// Construct a `ChatThreadThat` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn ChatThreadThat::from_json(json : Json) -> ChatThreadThat {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
 pub type ChatUiLinkButtonOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type ChatUiOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
@@ -279,11 +358,6 @@ pub type Choice
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
 pub type ClickReply
-
-///|
-/// - **Extension**: Generated opaque handle for `Chat`.
-#external
-pub type Command
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.
@@ -304,6 +378,14 @@ pub type FieldErrors
 /// - **Extension**: Generated opaque handle for `Chat`.
 #external
 pub type HandlerEvent
+
+///|
+/// Construct a `HandlerEvent` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn HandlerEvent::from_json(json : Json) -> HandlerEvent {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Chat`.

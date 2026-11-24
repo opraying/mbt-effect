@@ -88,11 +88,22 @@ pub fn[A, E, R] Ref::set_and_get(
 /// - **TS Signature**: `modifySome<A, B>(self: Ref<A>, pf: (a: A) => readonly [B, Option<A>]): Effect<B, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Ref#modifySome
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Ref.ts#L978
-pub fn[A, E, R] Ref::modify_some(
+pub fn[A, B, E, R] Ref::modify_some(
   self : Ref[A],
-  pf : RefPf,
-) -> @Effect.Effect[RefModifySomeResult, E, R] {
-  @Effect.unsafe_from_js(ffi_ref_modify_some(@ffi.js(self), pf))
+  pf : (A) -> (B, A?),
+) -> @Effect.Effect[B, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_ref_modify_some(@ffi.js(self), fn(_fx) {
+      let _tp0 = pf(_fx.cast())
+      @ffi.ffi_pair(
+        @ffi.js(_tp0.0),
+        match _tp0.1 {
+          Some(_ov1) => @ffi.ffi_option_some(@ffi.js(_ov1))
+          None => @ffi.ffi_option_none()
+        },
+      )
+    }),
+  )
 }
 
 ///|

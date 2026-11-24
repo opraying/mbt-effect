@@ -16,12 +16,25 @@ import { tmpdir } from "node:os"
 import { dirname, join, relative, resolve, sep } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
-const IR_SCHEMA_VERSION = 5
+const IR_SCHEMA_VERSION = 7
 const CACHE_PATH = "_build/tsrs-ir.json"
-const OPTION_FIELDS_CAP = 12
+const OPTION_FIELDS_CAP = 32
+
+// M3: Sanitize machine-local absolute `import("<abs>/node_modules/<spec>")` paths emitted by
+// TypeScript/tsrs `typeToString(..., NoTruncation)` into portable package specifiers.
+function sanitizeTypeStr(str) {
+  if (!str) return str
+  return str.replace(/import\((["'])([^"']*?\/node_modules\/)([^"']+)\1\)/g, (_m, q, _prefix, rest) => {
+    const spec = rest
+      .replace(/^((?:@[^/]+\/)?[^/]+)\/(?:dist|src)\//, "$1/")
+      .replace(/(?:\.d)?\.[cm]?[jt]sx?$/, "")
+      .replace(/\/index$/, "")
+    return `import(${q}${spec}${q})`
+  })
+}
 
 function typeToStr(checker, Sync, ty) {
-  return checker.typeToString(ty, undefined, Sync.TypeFormatFlags?.NoTruncation ?? 1)
+  return sanitizeTypeStr(checker.typeToString(ty, undefined, Sync.TypeFormatFlags?.NoTruncation ?? 1))
 }
 
 const pkgMetaCache = new Map()
@@ -32,18 +45,76 @@ function readPackageMeta(pkgName, repoRoot) {
   const pkgJsonPath = join(repoRoot, "node_modules", pkgName, "package.json")
   let version = "4.1.5"
   let repoDirectory = pkgName === "effect" ? "packages/effect" : undefined
+  let peerDeps = []
+  let optionalPeerDeps = []
+  let dependencies = []
   if (existsSync(pkgJsonPath)) {
     try {
       const pj = JSON.parse(readFileSync(pkgJsonPath, "utf8"))
       if (pj.version) version = pj.version
       if (pj.repository?.directory) repoDirectory = pj.repository.directory
+      if (pkgName !== "effect") {
+        peerDeps = Object.keys(pj.peerDependencies ?? {})
+          .filter((d) => d !== "effect")
+          .sort()
+        optionalPeerDeps = peerDeps.filter((d) => Boolean(pj.peerDependenciesMeta?.[d]?.optional))
+        dependencies = Object.keys(pj.dependencies ?? {})
+          .filter((d) => d !== "effect")
+          .sort()
+      }
     } catch {
       // ignore malformed package.json
     }
   }
-  const meta = { pkgName, version, repoDirectory }
+  const meta = { pkgName, version, repoDirectory, peerDeps, optionalPeerDeps, dependencies }
   pkgMetaCache.set(key, meta)
   return meta
+}
+
+function pkgRootOfImportSpec(spec) {
+  if (!spec || spec.startsWith(".") || spec.startsWith("/") || spec.startsWith("node:")) return undefined
+  if (spec.startsWith("bun:")) return spec
+  if (spec.startsWith("@")) {
+    const parts = spec.split("/")
+    return parts.length >= 2 ? `${parts[0]}/${parts[1]}` : spec
+  }
+  return spec.split("/")[0]
+}
+
+const staticImportSpecCache = new Map()
+
+function scanStaticImportSpecifiers(jsPath) {
+  const abs = resolve(jsPath)
+  if (staticImportSpecCache.has(abs)) return staticImportSpecCache.get(abs)
+  if (!existsSync(abs)) {
+    staticImportSpecCache.set(abs, [])
+    return []
+  }
+  const src = readFileSync(abs, "utf8")
+  const specs = new Set()
+  for (const m of src.matchAll(/\b(?:import|export)\s+(?:[^"';]*?\bfrom\s+)?["']([^"']+)["']/g)) {
+    specs.add(m[1])
+  }
+  const out = [...specs]
+  staticImportSpecCache.set(abs, out)
+  return out
+}
+
+function collectTransitiveExternalImports(entryJsPath, selfPkgName, visited = new Set()) {
+  const abs = resolve(entryJsPath)
+  if (visited.has(abs) || !existsSync(abs)) return new Set()
+  visited.add(abs)
+  const ext = new Set()
+  for (const sp of scanStaticImportSpecifiers(abs)) {
+    if (sp.startsWith(".")) {
+      const target = resolve(dirname(abs), sp.endsWith(".js") ? sp : `${sp}.js`)
+      for (const x of collectTransitiveExternalImports(target, selfPkgName, visited)) ext.add(x)
+    } else {
+      const root = pkgRootOfImportSpec(sp)
+      if (root && root !== "effect" && root !== selfPkgName) ext.add(root)
+    }
+  }
+  return ext
 }
 
 export function resolveUpstreamMeta(pkgName, spec, repoRoot = process.cwd()) {
@@ -556,7 +627,13 @@ function extractStringLiteralMembers(checker, Sync, ty) {
 
 function inspectTypeMeta(checker, Sync, ty, repoRoot) {
   if (!ty) {
-    return { nullable: false, isDurationInput: false, isDuration: false }
+    return {
+      nullable: false,
+      isDurationInput: false,
+      isDuration: false,
+      isDateTimeInput: false,
+      isByteSizeInput: false,
+    }
   }
   const nullable = isTypeNullable(Sync, ty)
   const nn = checker.getNonNullableType?.(ty) ?? ty
@@ -584,6 +661,8 @@ function inspectTypeMeta(checker, Sync, ty, repoRoot) {
       ((aliasName === "Duration" && aliasMod === "effect/Duration") ||
         (valSymName === "Duration" && valSymMod === "effect/Duration")),
   )
+  const isDateTimeInput = Boolean(aliasName === "Input" && aliasMod === "effect/DateTime")
+  const isByteSizeInput = Boolean(aliasName === "Input" && aliasMod === "effect/ByteSize")
 
   const stringLiteralMembers = extractStringLiteralMembers(checker, Sync, nn)
 
@@ -591,6 +670,8 @@ function inspectTypeMeta(checker, Sync, ty, repoRoot) {
     nullable,
     isDurationInput,
     isDuration,
+    isDateTimeInput,
+    isByteSizeInput,
   }
   if (aliasName) meta.typeAliasName = aliasName
   if (aliasMod) meta.typeAliasModule = aliasMod
@@ -713,7 +794,100 @@ function isValueServiceType(checker, Sync, svcType) {
   return false
 }
 
-function classifyTypeShape(checker, Sync, ty, serviceKeys, srcDocs, repoRoot) {
+function hasConditionalOrIndexed(Sync, ty, depth = 0) {
+  if (!ty || depth > 4) return false
+  const flags = ty.flags ?? 0
+  if (
+    ty.isConditionalType?.() ||
+    ty.isIndexedAccessType?.() ||
+    (flags & (Sync.TypeFlags.Conditional | Sync.TypeFlags.IndexedAccess)) !== 0
+  ) {
+    return true
+  }
+  if (ty.isUnionType?.()) {
+    return ty.getTypes().some((u) => hasConditionalOrIndexed(Sync, u, depth + 1))
+  }
+  return false
+}
+
+function collectResolvedErrorMembers(checker, Sync, ty, sigTypeParamNames, depth = 0, out = new Set()) {
+  if (!ty) return out
+  if (depth > 6) {
+    out.add("unknown")
+    return out
+  }
+  const flags = ty.flags ?? 0
+  if ((flags & Sync.TypeFlags.Never) !== 0) return out
+
+  if (ty.isUnionType?.()) {
+    for (const u of ty.getTypes()) {
+      collectResolvedErrorMembers(checker, Sync, u, sigTypeParamNames, depth + 1, out)
+    }
+    return out
+  }
+
+  if (ty.isConditionalType?.() || (flags & Sync.TypeFlags.Conditional) !== 0) {
+    const beforeSize = out.size
+    const trueTy = ty.getTrueType?.() ?? ty.trueType
+    const falseTy = ty.getFalseType?.() ?? ty.falseType
+    if (trueTy) collectResolvedErrorMembers(checker, Sync, trueTy, sigTypeParamNames, depth + 1, out)
+    if (falseTy) collectResolvedErrorMembers(checker, Sync, falseTy, sigTypeParamNames, depth + 1, out)
+    if (out.size === beforeSize) {
+      const baseC = checker.getBaseConstraintOfType?.(ty)
+      if (baseC && !(baseC.flags & Sync.TypeFlags.Never)) {
+        collectResolvedErrorMembers(checker, Sync, baseC, sigTypeParamNames, depth + 1, out)
+      }
+    }
+    return out
+  }
+
+  if (ty.isIndexedAccessType?.() || (flags & Sync.TypeFlags.IndexedAccess) !== 0) {
+    const baseC = checker.getBaseConstraintOfType?.(ty)
+    if (
+      baseC &&
+      !(baseC.flags & Sync.TypeFlags.Never) &&
+      !baseC.isIndexedAccessType?.() &&
+      !(baseC.flags & Sync.TypeFlags.IndexedAccess)
+    ) {
+      collectResolvedErrorMembers(checker, Sync, baseC, sigTypeParamNames, depth + 1, out)
+    } else {
+      out.add("unknown")
+    }
+    return out
+  }
+
+  if (ty.isTypeParameter?.() || (flags & Sync.TypeFlags.TypeParameter) !== 0) {
+    const tpName = typeToStr(checker, Sync, ty).trim()
+    if (sigTypeParamNames?.has(tpName)) {
+      out.add(tpName)
+    } else {
+      // Type parameter introduced by `infer` inside a conditional helper (not an enclosing signature type param).
+      const c = checker.getConstraintOfTypeParameter?.(ty) ?? checker.getBaseConstraintOfType?.(ty)
+      if (c && !(c.flags & (Sync.TypeFlags.Any | Sync.TypeFlags.Unknown | Sync.TypeFlags.Never))) {
+        collectResolvedErrorMembers(checker, Sync, c, sigTypeParamNames, depth + 1, out)
+      } else {
+        out.add("unknown")
+      }
+    }
+    return out
+  }
+
+  const s = typeToStr(checker, Sync, ty).trim()
+  if (s && s !== "never") out.add(s)
+  return out
+}
+
+function resolveErrorChannelMeta(checker, Sync, eTy, sigTypeParamNames) {
+  if (!eTy || !hasConditionalOrIndexed(Sync, eTy)) return undefined
+  const members = [...collectResolvedErrorMembers(checker, Sync, eTy, sigTypeParamNames)]
+  const eResolved = members.length > 0 ? members.join(" | ") : "never"
+  return {
+    eHasConditionalOrIndexed: true,
+    eResolved,
+  }
+}
+
+function classifyTypeShape(checker, Sync, ty, serviceKeys, srcDocs, repoRoot, sigTypeParamNames = undefined) {
   const tStr = typeToStr(checker, Sync, ty)
 
   // B7: Check `~effect/Context/Reference` BEFORE `~effect/Context/Service` (Reference extends Service & Effect).
@@ -755,31 +929,36 @@ function classifyTypeShape(checker, Sync, ty, serviceKeys, srcDocs, repoRoot) {
     const variance = checker.getPropertyOfType(ty, "~effect/Effect")
     const vt = variance ? checker.getTypeOfSymbol(variance) : undefined
     const args = extractTypeArgsFallback(tStr, "Effect")
-    const channels = vt ? readEffectChannels(checker, Sync, vt, repoRoot) : undefined
+    const channels = vt ? readEffectChannels(checker, Sync, vt, repoRoot, sigTypeParamNames) : undefined
     return { kind: "effect", typeStr: tStr, ...(channels ?? args ?? {}) }
   }
   if (checker.getPropertyOfType(ty, "~effect/Stream")) {
     const variance = checker.getPropertyOfType(ty, "~effect/Stream")
     const vt = variance ? checker.getTypeOfSymbol(variance) : undefined
-    return { kind: "stream", typeStr: tStr, ...(vt ? readEffectChannels(checker, Sync, vt, repoRoot) : extractTypeArgsFallback(tStr, "Stream")) }
+    return { kind: "stream", typeStr: tStr, ...(vt ? readEffectChannels(checker, Sync, vt, repoRoot, sigTypeParamNames) : extractTypeArgsFallback(tStr, "Stream")) }
   }
   if (checker.getPropertyOfType(ty, "~effect/Sink")) {
+    const variance = checker.getPropertyOfType(ty, "~effect/Sink")
+    const vt = variance ? checker.getTypeOfSymbol(variance) : undefined
     const mSink = /^Sink<([\s\S]+)>$/.exec(tStr)
     const sArgs = mSink ? splitGenericArgs(mSink[1]) : []
+    const eTy = vt ? covariantPropType(checker, Sync, vt, "_E") : undefined
+    const errRes = resolveErrorChannelMeta(checker, Sync, eTy, sigTypeParamNames)
     return {
       kind: "sink",
       typeStr: tStr,
       a: sArgs[0] ?? "unknown",
       in: sArgs[1] ?? "unknown",
       l: sArgs[2] ?? "never",
-      e: sArgs[3] ?? "never",
+      e: (eTy ? typeToStr(checker, Sync, eTy) : undefined) ?? sArgs[3] ?? "never",
       r: sArgs[4] ?? "never",
+      ...(errRes ?? {}),
     }
   }
   if (checker.getPropertyOfType(ty, "~effect/Layer")) {
     const variance = checker.getPropertyOfType(ty, "~effect/Layer")
     const vt = variance ? checker.getTypeOfSymbol(variance) : undefined
-    const channels = vt ? readLayerChannels(checker, Sync, vt) : extractLayerArgsFallback(tStr)
+    const channels = vt ? readLayerChannels(checker, Sync, vt, sigTypeParamNames) : extractLayerArgsFallback(tStr)
     return { kind: "layer", typeStr: tStr, ...channels }
   }
   if (checker.getPropertyOfType(ty, "~effect/Schedule")) {
@@ -828,17 +1007,20 @@ function contravariantProp(checker, Sync, ty, propName) {
   return typeToStr(checker, Sync, checker.getTypeOfSymbol(params[0]))
 }
 
-function readEffectChannels(checker, Sync, vt, repoRoot) {
+function readEffectChannels(checker, Sync, vt, repoRoot, sigTypeParamNames = undefined) {
   const aTy = covariantPropType(checker, Sync, vt, "_A")
+  const eTy = covariantPropType(checker, Sync, vt, "_E")
   const a = aTy ? typeToStr(checker, Sync, aTy) : undefined
-  const e = covariantProp(checker, Sync, vt, "_E")
+  const e = eTy ? typeToStr(checker, Sync, eTy) : undefined
   const r = covariantProp(checker, Sync, vt, "_R")
   if (a === undefined && e === undefined && r === undefined) return undefined
   const aMeta = aTy ? inspectTypeMeta(checker, Sync, aTy, repoRoot) : undefined
+  const errRes = resolveErrorChannelMeta(checker, Sync, eTy, sigTypeParamNames)
   return {
     a: a ?? "unknown",
     e: e ?? "never",
     r: r ?? "never",
+    ...(errRes ?? {}),
     ...(aMeta?.nullable ? { aNullable: true } : {}),
     ...(aMeta?.typeAliasName ? { aTypeAliasName: aMeta.typeAliasName } : {}),
     ...(aMeta?.typeAliasModule ? { aTypeAliasModule: aMeta.typeAliasModule } : {}),
@@ -848,11 +1030,13 @@ function readEffectChannels(checker, Sync, vt, repoRoot) {
   }
 }
 
-function readLayerChannels(checker, Sync, vt) {
+function readLayerChannels(checker, Sync, vt, sigTypeParamNames = undefined) {
   const rOut = contravariantProp(checker, Sync, vt, "_ROut")
-  const e = covariantProp(checker, Sync, vt, "_E")
+  const eTy = covariantPropType(checker, Sync, vt, "_E")
+  const e = eTy ? typeToStr(checker, Sync, eTy) : undefined
   const rIn = covariantProp(checker, Sync, vt, "_RIn")
-  return { rOut: rOut ?? "never", e: e ?? "never", rIn: rIn ?? "never" }
+  const errRes = resolveErrorChannelMeta(checker, Sync, eTy, sigTypeParamNames)
+  return { rOut: rOut ?? "never", e: e ?? "never", rIn: rIn ?? "never", ...(errRes ?? {}) }
 }
 
 function splitGenericArgs(inner) {
@@ -1033,7 +1217,7 @@ function unwrapOuterParens(s) {
   return out
 }
 
-function serializeOptionFields(checker, Sync, optType, repoRoot) {
+function serializeOptionFields(checker, Sync, optType, repoRoot, jsonMemo = undefined) {
   // B9: allow `nonUndef.length >= 1` when stripping `undefined` / `null` (don't reject union option bags).
   const nonUndef = splitUnionTop(typeToStr(checker, Sync, optType)).filter((x) => x !== "undefined" && x !== "null")
   if (nonUndef.length === 0) return { optionFields: undefined, skippedLargeOptions: undefined }
@@ -1096,19 +1280,389 @@ function serializeOptionFields(checker, Sync, optType, repoRoot) {
     const ptStr = typeToStr(checker, Sync, pt)
     if (ptStr.includes("=>")) continue
     const meta = inspectTypeMeta(checker, Sync, pt, repoRoot)
+    const nnPt = checker.getNonNullableType?.(pt) ?? pt
+    const jsonCheck = isJsonObjectType(checker, Sync, nnPt, 0, new Set(), jsonMemo)
     fields.push({
       name: pr.name,
       optional: true,
       typeStr: ptStr,
       ...meta,
+      isJsonObject: jsonCheck.ok,
+      ...(!jsonCheck.ok && jsonCheck.reason ? { jsonRejectReason: jsonCheck.reason } : {}),
     })
   }
   return { optionFields: fields.length > 0 ? fields : undefined, skippedLargeOptions: undefined }
 }
 
-function serializeSignature(checker, Sync, sig, repoRoot) {
+const NON_JSON_BUILTINS = new Set([
+  "Uint8Array",
+  "Int8Array",
+  "Uint16Array",
+  "Int16Array",
+  "Uint32Array",
+  "Int32Array",
+  "Float32Array",
+  "Float64Array",
+  "BigInt64Array",
+  "BigUint64Array",
+  "Uint8ClampedArray",
+  "ArrayBuffer",
+  "SharedArrayBuffer",
+  "DataView",
+  "Buffer",
+  "FormData",
+  "Blob",
+  "File",
+  "Headers",
+  "Request",
+  "Response",
+  "ReadableStream",
+  "WritableStream",
+  "TransformStream",
+  "Stream",
+  "Date",
+  "RegExp",
+  "Map",
+  "ReadonlyMap",
+  "WeakMap",
+  "Set",
+  "ReadonlySet",
+  "WeakSet",
+  "Promise",
+  "PromiseLike",
+  "URL",
+  "URLSearchParams",
+  "Error",
+  "Function",
+  "Symbol",
+  "AbortSignal",
+  "AbortController",
+  "EventTarget",
+  "WebSocket",
+  "CryptoKey",
+  "CryptoKeyPair",
+  "SubtleCrypto",
+  "Crypto",
+  "MessagePort",
+  "MessageChannel",
+  "BroadcastChannel",
+  "Worker",
+  "SharedWorker",
+  "TextEncoder",
+  "TextDecoder",
+  "Object",
+])
+
+const PROTO_REJECT_PROPS = new Set([
+  "pipe",
+  "then",
+  "toString",
+  "valueOf",
+  "hasOwnProperty",
+  "charCodeAt",
+  "toFixed",
+  "toReversed",
+])
+
+function isUnionIncludingUndefined(Sync, ty) {
+  if (!ty) return false
+  if ((ty.flags & Sync.TypeFlags.Undefined) !== 0) return true
+  if (ty.isUnionType?.()) {
+    return ty.getTypes().some((u) => (u.flags & Sync.TypeFlags.Undefined) !== 0)
+  }
+  return false
+}
+
+// M2: Recursive TypeChecker-backed predicate verifying whether `ty` is a JSON-constructible plain object.
+// Uses atomic TypeFlags only (never composite `*Like` or `Boolean` flags that include the `Union` bit).
+function isJsonValueType(checker, Sync, ty, depth = 0, seen = new Set(), looseUnion = false) {
+  if (!ty) return { ok: false, reason: "missing-type" }
+  if (depth > 10) return { ok: true }
+  const id = ty.id
+  if (id !== undefined && seen.has(id)) return { ok: true }
+  const flags = ty.flags ?? 0
+
+  if (ty.isUnionType?.()) {
+    const members = ty.getTypes().filter((u) => (u.flags & (Sync.TypeFlags.Undefined | Sync.TypeFlags.Never)) === 0)
+    if (members.length === 0) return { ok: false, reason: "empty-union" }
+    if (looseUnion) {
+      for (const u of members) {
+        if (isJsonValueType(checker, Sync, u, depth + 1, seen, true).ok) return { ok: true }
+      }
+      return { ok: false, reason: "union-no-json-member" }
+    }
+    for (const u of members) {
+      const r = isJsonValueType(checker, Sync, u, depth + 1, seen, false)
+      if (!r.ok) return r
+    }
+    return { ok: true }
+  }
+
+  const JSON_ATOMIC_PRIMS =
+    Sync.TypeFlags.String |
+    Sync.TypeFlags.Number |
+    Sync.TypeFlags.StringLiteral |
+    Sync.TypeFlags.NumberLiteral |
+    Sync.TypeFlags.BooleanLiteral |
+    Sync.TypeFlags.Null |
+    Sync.TypeFlags.Undefined |
+    Sync.TypeFlags.Never |
+    Sync.TypeFlags.TemplateLiteral |
+    Sync.TypeFlags.StringMapping |
+    Sync.TypeFlags.EnumLiteral
+  if ((flags & JSON_ATOMIC_PRIMS) !== 0) return { ok: true }
+
+  const NON_JSON_ATOMIC_PRIMS =
+    Sync.TypeFlags.Any |
+    Sync.TypeFlags.Unknown |
+    Sync.TypeFlags.Void |
+    Sync.TypeFlags.BigInt |
+    Sync.TypeFlags.BigIntLiteral |
+    Sync.TypeFlags.ESSymbol |
+    Sync.TypeFlags.UniqueESSymbol |
+    Sync.TypeFlags.NonPrimitive
+  if ((flags & NON_JSON_ATOMIC_PRIMS) !== 0) {
+    return { ok: false, reason: `non-json-prim:${typeToStr(checker, Sync, ty).slice(0, 40)}` }
+  }
+
+  if (ty.isTypeParameter?.() || (flags & Sync.TypeFlags.TypeParameter) !== 0) {
+    return { ok: false, reason: `type-param:${typeToStr(checker, Sync, ty).slice(0, 40)}` }
+  }
+  if (
+    ty.isConditionalType?.() ||
+    ty.isIndexedAccessType?.() ||
+    (flags & (Sync.TypeFlags.Conditional | Sync.TypeFlags.IndexedAccess | Sync.TypeFlags.Index)) !== 0
+  ) {
+    return { ok: false, reason: `complex-type:${typeToStr(checker, Sync, ty).slice(0, 40)}` }
+  }
+
+  if (ty.isIntersectionType?.() || (flags & Sync.TypeFlags.Intersection) !== 0) {
+    const members = ty.getTypes?.() ?? []
+    const JSON_PRIM_BRAND_BITS =
+      Sync.TypeFlags.String |
+      Sync.TypeFlags.Number |
+      Sync.TypeFlags.StringLiteral |
+      Sync.TypeFlags.NumberLiteral |
+      Sync.TypeFlags.BooleanLiteral
+    const hasPrim = members.some((m) => !m.isUnionType?.() && (m.flags & JSON_PRIM_BRAND_BITS) !== 0)
+    if (hasPrim) {
+      const nonPrim = members.filter((m) => m.isUnionType?.() || (m.flags & JSON_PRIM_BRAND_BITS) === 0)
+      const allEmptyOrBrand = nonPrim.every((m) =>
+        checker.getPropertiesOfType(m).every((p) => p.name.startsWith("~") || p.name.startsWith("__@")),
+      )
+      if (allEmptyOrBrand) return { ok: true }
+    }
+    return isJsonObjectType(checker, Sync, ty, depth + 1, seen)
+  }
+
+  const valSym = ty.getSymbol?.() ?? ty.symbol
+  if (
+    checker.isArrayType?.(ty) ||
+    checker.isTupleType?.(ty) ||
+    ty.isTupleType?.() ||
+    valSym?.name === "JsonArray" ||
+    valSym?.name === "MutableJsonArray"
+  ) {
+    const nextSeen = new Set(seen)
+    if (id !== undefined) nextSeen.add(id)
+    if (checker.isTupleType?.(ty) || ty.isTupleType?.()) {
+      const targs = checker.getTypeArguments?.(ty) ?? []
+      for (const a of targs) {
+        const r = isJsonValueType(checker, Sync, a, depth + 1, nextSeen, false)
+        if (!r.ok) return r
+      }
+      return { ok: true }
+    }
+    const elemTy = ty.getNumberIndexType?.() ?? checker.getTypeArguments?.(ty)?.[0]
+    if (!elemTy) return { ok: false, reason: "unknown-array-elem" }
+    return isJsonValueType(checker, Sync, elemTy, depth + 1, nextSeen, false)
+  }
+
+  return isJsonObjectType(checker, Sync, ty, depth + 1, seen)
+}
+
+const jsonObjMemoByChecker = new WeakMap()
+
+function isJsonObjectType(checker, Sync, ty, depth = 0, seen = new Set(), memo = undefined) {
+  if (!ty) return { ok: false, reason: "missing-type" }
+  if (depth > 10) return { ok: true }
+  const id = ty.id
+  if (id !== undefined && seen.has(id)) return { ok: true }
+  let cache = memo
+  if (!cache && depth === 0) {
+    cache = jsonObjMemoByChecker.get(checker)
+    if (!cache) {
+      cache = new Map()
+      jsonObjMemoByChecker.set(checker, cache)
+    }
+  }
+  if (depth === 0 && id !== undefined && cache?.has(id)) return cache.get(id)
+
+  const finish = (res) => {
+    if (depth === 0 && id !== undefined && cache) cache.set(id, res)
+    return res
+  }
+
+  const flags = ty.flags ?? 0
+  if (ty.isUnionType?.()) {
+    const members = ty
+      .getTypes()
+      .filter((u) => (u.flags & (Sync.TypeFlags.Undefined | Sync.TypeFlags.Null | Sync.TypeFlags.Never)) === 0)
+    if (members.length === 0) return finish({ ok: false, reason: "empty-union" })
+    for (const u of members) {
+      const r = isJsonObjectType(checker, Sync, u, depth + 1, seen)
+      if (!r.ok) return finish(r)
+    }
+    return finish({ ok: true })
+  }
+
+  const ALL_ATOMIC_NON_OBJ =
+    Sync.TypeFlags.Any |
+    Sync.TypeFlags.Unknown |
+    Sync.TypeFlags.Void |
+    Sync.TypeFlags.Null |
+    Sync.TypeFlags.Undefined |
+    Sync.TypeFlags.Never |
+    Sync.TypeFlags.NonPrimitive |
+    Sync.TypeFlags.String |
+    Sync.TypeFlags.Number |
+    Sync.TypeFlags.BigInt |
+    Sync.TypeFlags.StringLiteral |
+    Sync.TypeFlags.NumberLiteral |
+    Sync.TypeFlags.BigIntLiteral |
+    Sync.TypeFlags.BooleanLiteral |
+    Sync.TypeFlags.ESSymbol |
+    Sync.TypeFlags.UniqueESSymbol |
+    Sync.TypeFlags.TemplateLiteral |
+    Sync.TypeFlags.StringMapping |
+    Sync.TypeFlags.EnumLiteral
+  if ((flags & ALL_ATOMIC_NON_OBJ) !== 0) {
+    return finish({ ok: false, reason: `not-object:${typeToStr(checker, Sync, ty).slice(0, 40)}` })
+  }
+
+  if (ty.isTypeParameter?.() || (flags & Sync.TypeFlags.TypeParameter) !== 0) {
+    return finish({ ok: false, reason: `type-param:${typeToStr(checker, Sync, ty).slice(0, 40)}` })
+  }
+  if (
+    ty.isConditionalType?.() ||
+    ty.isIndexedAccessType?.() ||
+    (flags & (Sync.TypeFlags.Conditional | Sync.TypeFlags.IndexedAccess | Sync.TypeFlags.Index)) !== 0
+  ) {
+    return finish({ ok: false, reason: `complex-type:${typeToStr(checker, Sync, ty).slice(0, 40)}` })
+  }
+
+  if (ty.isIntersectionType?.() || (flags & Sync.TypeFlags.Intersection) !== 0) {
+    const members = ty.getTypes?.() ?? []
+    for (const m of members) {
+      if (m.isTypeParameter?.() || (m.flags & Sync.TypeFlags.TypeParameter) !== 0) {
+        return finish({ ok: false, reason: `intersection-type-param:${typeToStr(checker, Sync, m).slice(0, 40)}` })
+      }
+      if (
+        m.isConditionalType?.() ||
+        m.isIndexedAccessType?.() ||
+        (m.flags & (Sync.TypeFlags.Conditional | Sync.TypeFlags.IndexedAccess)) !== 0
+      ) {
+        return finish({ ok: false, reason: "intersection-complex" })
+      }
+    }
+  }
+
+  const valSym = ty.getSymbol?.() ?? ty.symbol
+  if (
+    checker.isArrayType?.(ty) ||
+    checker.isTupleType?.(ty) ||
+    ty.isTupleType?.() ||
+    valSym?.name === "JsonArray" ||
+    valSym?.name === "MutableJsonArray"
+  ) {
+    return finish({ ok: false, reason: "is-array-not-object" })
+  }
+  if (checker.getSignaturesOfType(ty, Sync.SignatureKind.Call).length > 0) {
+    return finish({ ok: false, reason: "has-call-sig" })
+  }
+  if (checker.getSignaturesOfType(ty, Sync.SignatureKind.Construct).length > 0) {
+    return finish({ ok: false, reason: "has-construct-sig" })
+  }
+
+  const sym = ty.getSymbol?.() ?? ty.symbol
+  const alias = ty.getAliasSymbol?.() ?? ty.aliasSymbol
+  if (sym && NON_JSON_BUILTINS.has(sym.name)) return finish({ ok: false, reason: `builtin:${sym.name}` })
+  if (alias && NON_JSON_BUILTINS.has(alias.name)) return finish({ ok: false, reason: `builtin-alias:${alias.name}` })
+  if (sym && (sym.flags & Sync.SymbolFlags.Class) !== 0) return finish({ ok: false, reason: `class:${sym.name}` })
+
+  const props = checker.getPropertiesOfType(ty)
+  for (const p of props) {
+    if (p.name.startsWith("~") || p.name.includes("TypeId") || p.name.startsWith("__@")) {
+      return finish({ ok: false, reason: `brand-prop:${p.name}` })
+    }
+    if ((p.flags & (Sync.SymbolFlags.Method | Sync.SymbolFlags.GetAccessor | Sync.SymbolFlags.SetAccessor)) !== 0) {
+      return finish({ ok: false, reason: `method-prop:${p.name}` })
+    }
+    if (PROTO_REJECT_PROPS.has(p.name)) {
+      return finish({ ok: false, reason: `runtime-prop:${p.name}` })
+    }
+  }
+
+  const strIdx = ty.getStringIndexType?.()
+  const numIdx = ty.getNumberIndexType?.()
+
+  // Only inspect mapped template when NOT already instantiated to concrete properties/index signatures.
+  if (props.length === 0 && !strIdx && !numIdx) {
+    if (ty.isMappedType?.()) {
+      const tmpl = ty.getTemplateType?.() ?? ty.templateType
+      if (tmpl) {
+        const r = isJsonValueType(checker, Sync, tmpl, depth + 1, new Set(seen), false)
+        if (!r.ok) return finish({ ok: false, reason: `mapped-template(${r.reason})` })
+      }
+    }
+    return finish({ ok: false, reason: "empty-object-shape" })
+  }
+
+  const nextSeen = new Set(seen)
+  if (id !== undefined) nextSeen.add(id)
+
+  if (strIdx) {
+    const r = isJsonValueType(checker, Sync, strIdx, depth + 1, nextSeen, false)
+    if (!r.ok) return finish({ ok: false, reason: `str-index(${r.reason})` })
+  }
+  if (numIdx) {
+    const r = isJsonValueType(checker, Sync, numIdx, depth + 1, nextSeen, false)
+    if (!r.ok) return finish({ ok: false, reason: `num-index(${r.reason})` })
+  }
+
+  let jsonAdmissibleProps = strIdx || numIdx ? 1 : 0
+  for (const p of props) {
+    const pt = checker.getTypeOfSymbol(p)
+    let isOpt = Boolean(p.flags & Sync.SymbolFlags.Optional)
+    let effPt = pt
+    // Handle properties typed as an optional-constrained type param (e.g. OpenAI `config: Config`
+    // where `Config extends OperationConfig | undefined`): treat as optional if constraint includes `undefined`.
+    if (!isOpt && (pt.isTypeParameter?.() || (pt.flags & Sync.TypeFlags.TypeParameter) !== 0)) {
+      const c = checker.getConstraintOfTypeParameter?.(pt) ?? checker.getBaseConstraintOfType?.(pt)
+      if (c && isUnionIncludingUndefined(Sync, c)) {
+        isOpt = true
+        effPt = c
+      }
+    }
+    if (!isOpt) {
+      const r = isJsonValueType(checker, Sync, effPt, depth + 1, nextSeen, false)
+      if (!r.ok) return finish({ ok: false, reason: `req-prop:${p.name}(${r.reason})` })
+      jsonAdmissibleProps++
+    } else {
+      if (isJsonValueType(checker, Sync, effPt, depth + 1, nextSeen, true).ok) {
+        jsonAdmissibleProps++
+      }
+    }
+  }
+  if (jsonAdmissibleProps === 0) return finish({ ok: false, reason: "no-json-props" })
+  return finish({ ok: true })
+}
+
+function serializeSignature(checker, Sync, sig, repoRoot, jsonMemo = undefined) {
+  const sigTypeParamNames = new Set()
   const tparams = (sig.getTypeParameters() ?? []).map((tp) => {
     const name = typeToStr(checker, Sync, tp)
+    sigTypeParamNames.add(name.trim())
     const c = checker.getConstraintOfTypeParameter(tp)
     return c ? `${name} extends ${typeToStr(checker, Sync, c)}` : name
   })
@@ -1119,10 +1673,12 @@ function serializeSignature(checker, Sync, sig, repoRoot) {
     const optional = Boolean(p.flags & Sync.SymbolFlags.Optional) || /\|\s*undefined\b/.test(ptStr)
     const isRest = Boolean(hasRest && idx === sig.getParameters().length - 1)
     const meta = inspectTypeMeta(checker, Sync, pt, repoRoot)
+    const nnPt = checker.getNonNullableType?.(pt) ?? pt
+    const jsonCheck = isJsonObjectType(checker, Sync, nnPt, 0, new Set(), jsonMemo)
     let optionFields
     let skippedLargeOptions
-    if (optional && !isRest && !ptStr.includes("=>")) {
-      const res = serializeOptionFields(checker, Sync, pt, repoRoot)
+    if (optional && !isRest) {
+      const res = serializeOptionFields(checker, Sync, pt, repoRoot, jsonMemo)
       optionFields = res.optionFields
       skippedLargeOptions = res.skippedLargeOptions
     }
@@ -1132,12 +1688,14 @@ function serializeSignature(checker, Sync, sig, repoRoot) {
       isRest,
       typeStr: ptStr,
       ...meta,
+      isJsonObject: jsonCheck.ok,
+      ...(!jsonCheck.ok && jsonCheck.reason ? { jsonRejectReason: jsonCheck.reason } : {}),
       ...(optionFields ? { optionFields } : {}),
       ...(skippedLargeOptions ? { skippedLargeOptions } : {}),
     }
   })
   const retTy = checker.getReturnTypeOfSignature(sig)
-  const retShape = classifyTypeShape(checker, Sync, retTy, {}, undefined, repoRoot)
+  const retShape = classifyTypeShape(checker, Sync, retTy, {}, undefined, repoRoot, sigTypeParamNames)
   const retMeta = inspectTypeMeta(checker, Sync, retTy, repoRoot)
   return {
     typeParams: tparams,
@@ -1374,6 +1932,21 @@ export async function loadTsrsIR(opts = {}) {
         }
       }
 
+      const pkgMeta = readPackageMeta(mod.pkgName, repoRoot)
+      const importedExternalDeps =
+        mod.pkgName === "effect"
+          ? []
+          : [...collectTransitiveExternalImports(mod.jsPath, mod.pkgName)].sort()
+      const importedPeerDeps =
+        mod.pkgName === "effect"
+          ? []
+          : importedExternalDeps.filter(
+              (dep) =>
+                pkgMeta.peerDeps.includes(dep) ||
+                dep.startsWith("bun:") ||
+                !pkgMeta.dependencies.includes(dep),
+            )
+
       outModules[mod.spec] = {
         pkgName: mod.pkgName,
         spec: mod.spec,
@@ -1385,6 +1958,10 @@ export async function loadTsrsIR(opts = {}) {
         jsRel: mod.jsPath.replace(repoRoot + "/", ""),
         apiBaseUrl: upMeta.apiBaseUrl,
         sourceBaseUrl: upMeta.sourceBaseUrl,
+        peerDeps: pkgMeta.peerDeps,
+        optionalPeerDeps: pkgMeta.optionalPeerDeps,
+        importedPeerDeps,
+        importedExternalDeps,
         runtimeExports: [...jsMeta.runtimeExports].sort(),
         serviceKeys: jsMeta.serviceKeys,
         exports: exportsList,
@@ -1403,8 +1980,14 @@ export async function loadTsrsIR(opts = {}) {
     moduleCount: Object.keys(outModules).length,
     modules: outModules,
   }
+  const serialized = JSON.stringify(ir, null, 2)
+  // M3 self-check: guarantee ZERO machine-local absolute paths ever leak into serialized IR.
+  if (serialized.includes(repoRoot) || /\/(?:Users|home)\//.test(serialized)) {
+    const m = serialized.match(/(?:\/(?:Users|home)\/[^\s"\\]+)/)
+    throw new Error(`tsrs-ir: machine-local path leaked into serialized IR: ${m?.[0] ?? repoRoot}`)
+  }
   mkdirSync(dirname(cacheFile), { recursive: true })
-  writeFileSync(cacheFile, JSON.stringify(ir, null, 2))
+  writeFileSync(cacheFile, serialized)
   return ir
 }
 

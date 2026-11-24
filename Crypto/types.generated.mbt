@@ -3,12 +3,7 @@
 ///|
 /// - **Extension**: Generated opaque handle for `Crypto`.
 #external
-pub type AeadOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Crypto`.
-#external
-pub type Algorithm
+pub type AeadOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Crypto`.
@@ -33,11 +28,6 @@ pub type Hkdf
 ///|
 /// - **Extension**: Generated opaque handle for `Crypto`.
 #external
-pub type KdfOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Crypto`.
-#external
 pub type Key
 
 ///|
@@ -48,22 +38,12 @@ pub type KeyPair
 ///|
 /// - **Extension**: Generated opaque handle for `Crypto`.
 #external
-pub type KeyWrapOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Crypto`.
-#external
-pub type MacOptions
+pub type MacOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Crypto`.
 #external
 pub type PasswordHash
-
-///|
-/// - **Extension**: Generated opaque handle for `Crypto`.
-#external
-pub type PasswordOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Crypto`.
@@ -104,11 +84,6 @@ pub type SecretKey
 /// - **Extension**: Generated opaque handle for `Crypto`.
 #external
 pub type SecureRandomMakeOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Crypto`.
-#external
-pub type SignatureOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Crypto`.

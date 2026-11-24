@@ -59,9 +59,9 @@ pub fn[E, RIn] open_router_decision_model_model(
   session_id? : String,
   user? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_open_router_decision_model_model_load(
-      @ffi.js(model),
+  @Effect.unsafe_layer_from_js(
+    ffi_open_router_decision_model_model(
+      model,
       ffi_opts_open_router_decision_model_config(
         match session_id {
           Some(_ov) => @ffi.js(_ov)
@@ -72,8 +72,8 @@ pub fn[E, RIn] open_router_decision_model_model(
           None => @ffi.ffi_undefined()
         },
       ),
-    )
-  })
+    ),
+  )
 }
 
 ///|
@@ -92,16 +92,11 @@ pub fn[E, R] open_router_decision_model_make(
   options? : OpenRouterDecisionModelOptions,
 ) -> @Effect.Effect[DecisionModel, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_open_router_decision_model_make_run(
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
+    ffi_open_router_decision_model_make(
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }
@@ -116,12 +111,12 @@ pub fn[E, R] open_router_decision_model_make(
 pub fn[E, RIn] open_router_decision_model_layer(
   options? : OpenRouterDecisionModelOptions,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_open_router_decision_model_layer_load(
+  @Effect.unsafe_layer_from_js(
+    ffi_open_router_decision_model_layer(
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
-    )
-  })
+    ),
+  )
 }

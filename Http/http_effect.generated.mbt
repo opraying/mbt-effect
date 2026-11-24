@@ -15,18 +15,22 @@
 /// interrupt, which server adapters send on client disconnect and shutdown,
 ///
 /// - **Upstream**: `effect/http/HttpEffect.toHandled`
-/// - **TS Signature**: `toHandled<E, R, EH, RH>(self: Effect<HttpServerResponse, E, R>, handleResponse: (request: HttpServerRequest, response: HttpServerResponse) => Effect<unknown, EH, RH>, middleware?: HttpMiddleware | undefined): Effect<void, never, HttpServerRequest | Exclude<R, import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/Scope").Scope> | Exclude<RH, import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/Scope").Scope>>`
+/// - **TS Signature**: `toHandled<E, R, EH, RH>(self: Effect<HttpServerResponse, E, R>, handleResponse: (request: HttpServerRequest, response: HttpServerResponse) => Effect<unknown, EH, RH>, middleware?: HttpMiddleware | undefined): Effect<void, never, HttpServerRequest | Exclude<R, import("effect/Scope").Scope> | Exclude<RH, import("effect/Scope").Scope>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpEffect#toHandled
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpEffect.ts#L53
 pub fn[E, R] effect_to_handled(
   self_ : @Effect.Effect[HttpServerResponse, E, R],
-  handle_response : HttpEffectHandleResponse,
+  handle_response : (HttpServerRequest, HttpServerResponse) -> @Effect.Effect[
+    @Schema.Unknown,
+    @Schema.Unknown,
+    @Schema.Unknown,
+  ],
   middleware? : HttpMiddleware,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_effect_to_handled(
       @ffi.js(self_),
-      handle_response,
+      fn(_fx0, _fx1) { @ffi.js(handle_response(_fx0.cast(), _fx1.cast())) },
       match middleware {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -103,10 +107,10 @@ pub fn[E, R] effect_append_pre_response_handler(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpEffect#appendPreResponseHandlerUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpEffect.ts#L344
 pub fn effect_append_pre_response_handler_unsafe(
-  context : Context,
+  context : @Effect.Context,
   handler : PreResponseHandler,
 ) -> Unit {
-  ffi_effect_append_pre_response_handler_unsafe(context, handler)
+  ffi_effect_append_pre_response_handler_unsafe(@ffi.js(context), handler)
 }
 
 ///|
@@ -139,9 +143,9 @@ pub fn[A, E, R] effect_with_pre_response_handler(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpEffect#toWebHandlerWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpEffect.ts#L397
 pub fn effect_to_web_handler_with(
-  context : Context,
+  context : @Effect.Context,
 ) -> HttpEffectToWebHandlerWithOut {
-  ffi_effect_to_web_handler_with(context)
+  ffi_effect_to_web_handler_with(@ffi.js(context))
 }
 
 ///|
@@ -164,7 +168,7 @@ pub fn effect_to_web_handler_with(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpEffect.ts#L487
 pub fn[U] effect_to_web_handler_layer_with(
   layer : @Effect.Layer[Provided, U, @Effect.NoEnv],
-  options? : HttpEffectOptions,
+  options? : HttpEffectOptionsHandle,
 ) -> HttpEffectToWebHandlerLayerWithOut {
   ffi_effect_to_web_handler_layer_with(
     @ffi.js(layer),
@@ -195,15 +199,17 @@ pub fn[U] effect_to_web_handler_layer_with(
 pub fn[T, U, W] effect_to_web_handler_layer(
   self_ : @Effect.Effect[HttpServerResponse, T, U],
   layer : @Effect.Layer[Provided, W, @Effect.NoEnv],
-  options? : HttpEffectOptions,
+  memo_map? : @Effect.MemoMap,
 ) -> HttpEffectToWebHandlerLayerOut {
   ffi_effect_to_web_handler_layer(
     @ffi.js(self_),
     @ffi.js(layer),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_http_effect_options(
+      match memo_map {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 

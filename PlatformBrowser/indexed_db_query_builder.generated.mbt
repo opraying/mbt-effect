@@ -94,7 +94,7 @@ pub fn[K] IndexedDbTransaction::add_event_listener(
   self : IndexedDbTransaction,
   type_ : K,
   listener : IndexedDbTransactionListener,
-  options? : IndexedDbTransactionOptions,
+  options? : IndexedDbTransactionOptionsHandle,
 ) -> Unit {
   ignore(
     ffi_svc_indexed_db_transaction_add_event_listener(
@@ -120,7 +120,7 @@ pub fn[K] IndexedDbTransaction::remove_event_listener(
   self : IndexedDbTransaction,
   type_ : K,
   listener : IndexedDbTransactionListener,
-  options? : IndexedDbTransactionOptions,
+  options? : IndexedDbTransactionOptionsHandle,
 ) -> Unit {
   ignore(
     ffi_svc_indexed_db_transaction_remove_event_listener(
@@ -156,17 +156,13 @@ pub fn IndexedDbTransaction::dispatch_event(
 /// - **TS Signature**: `make<Source extends AnyWithProps>(__0?: { readonly database: MutableRef<IDBDatabase>; readonly IDBKeyRange: { new (): IDBKeyRange; prototype: IDBKeyRange; bound(lower: any, upper: any, lowerOpen?: boolean | undefined, upperOpen?: boolean | undefined): IDBKeyRange; lowerBound(low…): IndexedDbQueryBuilder<Source>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/IndexedDbQueryBuilder#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/IndexedDbQueryBuilder.ts#L2058
-pub fn[E, R] indexed_db_query_builder_make(
+pub fn indexed_db_query_builder_make(
   p_0? : IndexedDbQueryBuilderT0,
-) -> @Effect.Effect[IndexedDbQueryBuilder, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_indexed_db_query_builder_make_run(
-        match p_0 {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+) -> IndexedDbQueryBuilder {
+  ffi_indexed_db_query_builder_make(
+    match p_0 {
+      Some(_pv) => @ffi.js(_pv)
+      None => @ffi.ffi_undefined()
+    },
   )
 }

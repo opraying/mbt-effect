@@ -114,17 +114,22 @@ pub fn[R] RateLimiterStore::adaptive_feedback(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/RateLimiter.ts#L649
 pub fn[R] RateLimiterStore::fixed_window(
   self : RateLimiterStore,
-  options? : RateLimiterStoreOptions,
+  key~ : String,
+  tokens~ : Double,
+  refill_rate~ : @Effect.Duration,
+  limit~ : Double,
 ) -> @Effect.Effect[(Double, Double), RateLimiterError, R] {
   @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(
       @ffi.ffi_map(
         ffi_svc_rate_limiter_store_fixed_window(
           self,
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
+          ffi_opts_rate_limiter_store_options(
+            @ffi.js(key),
+            @ffi.js(tokens),
+            @ffi.js(refill_rate),
+            @ffi.js(limit),
+          ),
         ),
         fn(_ev) {
           let _ec : (Double, Double) = {
@@ -151,19 +156,36 @@ pub fn[R] RateLimiterStore::fixed_window(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/RateLimiter.ts#L649
 pub fn[R] RateLimiterStore::token_bucket(
   self : RateLimiterStore,
-  options : RateLimiterStoreOptions,
+  key~ : String,
+  tokens~ : Double,
+  limit~ : Double,
+  refill_rate~ : @Effect.Duration,
+  allow_overflow~ : Bool,
 ) -> @Effect.Effect[(Double, Double), RateLimiterError, R] {
   @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(
-      @ffi.ffi_map(ffi_svc_rate_limiter_store_token_bucket(self, options), fn(
-        _ev,
-      ) {
-        let _ec : (Double, Double) = {
-          let _jt0 = _ev
-          (@ffi.ffi_tuple_at(_jt0, 0).cast(), @ffi.ffi_tuple_at(_jt0, 1).cast())
-        }
-        @ffi.js(_ec)
-      }),
+      @ffi.ffi_map(
+        ffi_svc_rate_limiter_store_token_bucket(
+          self,
+          ffi_opts_rate_limiter_store_options_2(
+            @ffi.js(key),
+            @ffi.js(tokens),
+            @ffi.js(limit),
+            @ffi.js(refill_rate),
+            @ffi.js(allow_overflow),
+          ),
+        ),
+        fn(_ev) {
+          let _ec : (Double, Double) = {
+            let _jt0 = _ev
+            (
+              @ffi.ffi_tuple_at(_jt0, 0).cast(),
+              @ffi.ffi_tuple_at(_jt0, 1).cast(),
+            )
+          }
+          @ffi.js(_ec)
+        },
+      ),
     ),
     RateLimiterError::from_raw,
   )
@@ -230,7 +252,7 @@ pub fn[E, RIn] rate_limiter_layer_store_redis(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/RateLimiter#layerStoreRedisConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/RateLimiter.ts#L1497
 pub fn[RIn] rate_limiter_layer_store_redis_config(
-  options? : RateLimiterOptions,
+  options? : RateLimiterOptionsHandle,
 ) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn] {
   @Effect.Layer::decode_error_raw(
     @Effect.unsafe_layer_from_js(

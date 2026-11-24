@@ -69,8 +69,8 @@ pub fn[S] incoming_message_schema_body_json(
 /// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpIncomingMessage#schemaBodyUrlParams
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpIncomingMessage.ts#L104
-pub fn incoming_message_schema_body_url_params(
-  schema : ConstraintCodec,
+pub fn[A, I] incoming_message_schema_body_url_params(
+  schema : @Schema.Schema[A, I],
   errors? : String,
   on_excess_property? : String,
   disable_checks? : Bool,
@@ -78,7 +78,7 @@ pub fn incoming_message_schema_body_url_params(
   report_input? : Bool,
 ) -> HttpIncomingMessageSchemaBodyUrlParamsOut {
   ffi_incoming_message_schema_body_url_params(
-    schema,
+    @ffi.js(schema),
     ffi_opts_http_body_options_2(
       match errors {
         Some(_ov) => @ffi.js(_ov)
@@ -118,8 +118,8 @@ pub fn incoming_message_schema_body_url_params(
 /// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpIncomingMessage#schemaHeaders
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpIncomingMessage.ts#L127
-pub fn incoming_message_schema_headers(
-  schema : ConstraintCodec,
+pub fn[A, I] incoming_message_schema_headers(
+  schema : @Schema.Schema[A, I],
   errors? : String,
   on_excess_property? : String,
   disable_checks? : Bool,
@@ -127,7 +127,7 @@ pub fn incoming_message_schema_headers(
   report_input? : Bool,
 ) -> HttpIncomingMessageSchemaHeadersOut {
   ffi_incoming_message_schema_headers(
-    schema,
+    @ffi.js(schema),
     ffi_opts_http_body_options_2(
       match errors {
         Some(_ov) => @ffi.js(_ov)
@@ -174,7 +174,11 @@ pub impl @Effect.UpstreamReference for MaxBodySize with fn reference_id() {
 }
 
 ///|
-pub extend MaxBodySize with @Effect.UpstreamReference::{reference_id}
+pub extend MaxBodySize with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `MaxBodySize` from the current Effect context (`None` when Effect's default applies).
@@ -185,17 +189,6 @@ pub extend MaxBodySize with @Effect.UpstreamReference::{reference_id}
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpIncomingMessage.ts#L142
 pub fn[E, R] max_body_size_override() -> @Effect.Effect[MaxBodySize?, E, R] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `effect/http/HttpIncomingMessage.MaxBodySize` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] MaxBodySize::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : MaxBodySize,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|

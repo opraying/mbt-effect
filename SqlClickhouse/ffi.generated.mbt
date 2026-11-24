@@ -63,7 +63,7 @@ extern "js" fn ffi_svc_clickhouse_client_in_(
 ///|
 extern "js" fn ffi_svc_clickhouse_client_insert(
   self_ : ClickhouseClient,
-  value : ClickhouseClientValue,
+  value : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, value) => self_.insert(value)
 
@@ -78,7 +78,7 @@ extern "js" fn ffi_svc_clickhouse_client_update(
 ///|
 extern "js" fn ffi_svc_clickhouse_client_update_values(
   self_ : ClickhouseClient,
-  value : ClickhouseClientValue,
+  value : @ffi.Js,
   alias_ : String,
 ) -> @ffi.Js =
   #| (self_, value, arg_alias) => self_.updateValues(value, arg_alias)
@@ -114,11 +114,49 @@ extern "js" fn ffi_svc_clickhouse_client_join(
   #| (self_, literal, addParens, fallback) => self_.join(literal, addParens, fallback)
 
 ///|
+extern "js" fn ffi_opts_clickhouse_client_options(
+  sqlite : () -> @ffi.Js,
+  pg : () -> @ffi.Js,
+  mysql : () -> @ffi.Js,
+  mssql : () -> @ffi.Js,
+  clickhouse : () -> @ffi.Js,
+) -> @ffi.Js =
+  #| (sqlite, pg, mysql, mssql, clickhouse) => {
+  #|   const _o = {};
+  #|   if (sqlite !== undefined) _o["sqlite"] = sqlite;
+  #|   if (pg !== undefined) _o["pg"] = pg;
+  #|   if (mysql !== undefined) _o["mysql"] = mysql;
+  #|   if (mssql !== undefined) _o["mssql"] = mssql;
+  #|   if (clickhouse !== undefined) _o["clickhouse"] = clickhouse;
+  #|   return _o;
+  #| }
+
+///|
 extern "js" fn ffi_svc_clickhouse_client_on_dialect(
   self_ : ClickhouseClient,
-  options : ClickhouseClientOptions,
+  options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, options) => self_.onDialect(options)
+
+///|
+extern "js" fn ffi_opts_clickhouse_client_options_2(
+  or_else : () -> @ffi.Js,
+  sqlite : @ffi.Js,
+  pg : @ffi.Js,
+  mysql : @ffi.Js,
+  mssql : @ffi.Js,
+  clickhouse : @ffi.Js,
+) -> @ffi.Js =
+  #| (orElse, sqlite, pg, mysql, mssql, clickhouse) => {
+  #|   const _o = {};
+  #|   if (orElse !== undefined) _o["orElse"] = orElse;
+  #|   if (sqlite !== undefined) _o["sqlite"] = sqlite;
+  #|   if (pg !== undefined) _o["pg"] = pg;
+  #|   if (mysql !== undefined) _o["mysql"] = mysql;
+  #|   if (mssql !== undefined) _o["mssql"] = mssql;
+  #|   if (clickhouse !== undefined) _o["clickhouse"] = clickhouse;
+  #|   return _o;
+  #| }
 
 ///|
 extern "js" fn ffi_svc_clickhouse_client_on_dialect_or_else(
@@ -161,7 +199,7 @@ extern "js" fn ffi_svc_clickhouse_client_after_commit(
 ///|
 extern "js" fn ffi_svc_clickhouse_client_reactive(
   self_ : ClickhouseClient,
-  keys : ClickhouseClientKeys,
+  keys : @ffi.Js,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactive(keys, effect)
@@ -169,7 +207,7 @@ extern "js" fn ffi_svc_clickhouse_client_reactive(
 ///|
 extern "js" fn ffi_svc_clickhouse_client_reactive_mailbox(
   self_ : ClickhouseClient,
-  keys : ClickhouseClientKeys,
+  keys : @ffi.Js,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactiveMailbox(keys, effect)
@@ -216,16 +254,6 @@ extern "js" fn ffi_clickhouse_migrator_run_run(p_0 : @ffi.Js) -> @ffi.Js =
 ///|
 extern "js" fn ffi_clickhouse_migrator_layer_load(options : @ffi.Js) -> @ffi.Js =
   #| (options) => import("@effect/sql-clickhouse/ClickhouseMigrator").then((m) => m.layer(options))
-
-///|
-extern "js" fn ffi_clickhouse_migrator_make_run(p_0 : @ffi.Js) -> @ffi.Js =
-  #| (__0) => import("@effect/sql-clickhouse/ClickhouseMigrator").then((m) => m.make(__0))
-
-///|
-extern "js" fn ffi_clickhouse_migrator_from_glob_run(
-  migrations : @ffi.Js,
-) -> @ffi.Js =
-  #| (migrations) => import("@effect/sql-clickhouse/ClickhouseMigrator").then((m) => m.fromGlob(migrations))
 
 ///|
 extern "js" fn ffi_clickhouse_migrator_from_babel_glob_run(

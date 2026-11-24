@@ -3,7 +3,7 @@
 ///|
 extern "js" fn ffi_svc_d1_client_batch(
   self_ : D1Client,
-  statements : Statements,
+  statements : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, statements) => self_.batch(statements)
 
@@ -32,7 +32,7 @@ extern "js" fn ffi_svc_d1_client_in_(
 ///|
 extern "js" fn ffi_svc_d1_client_insert(
   self_ : D1Client,
-  value : D1ClientValue,
+  value : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, value) => self_.insert(value)
 
@@ -75,11 +75,49 @@ extern "js" fn ffi_svc_d1_client_join(
   #| (self_, literal, addParens, fallback) => self_.join(literal, addParens, fallback)
 
 ///|
+extern "js" fn ffi_opts_d1_client_options(
+  sqlite : () -> @ffi.Js,
+  pg : () -> @ffi.Js,
+  mysql : () -> @ffi.Js,
+  mssql : () -> @ffi.Js,
+  clickhouse : () -> @ffi.Js,
+) -> @ffi.Js =
+  #| (sqlite, pg, mysql, mssql, clickhouse) => {
+  #|   const _o = {};
+  #|   if (sqlite !== undefined) _o["sqlite"] = sqlite;
+  #|   if (pg !== undefined) _o["pg"] = pg;
+  #|   if (mysql !== undefined) _o["mysql"] = mysql;
+  #|   if (mssql !== undefined) _o["mssql"] = mssql;
+  #|   if (clickhouse !== undefined) _o["clickhouse"] = clickhouse;
+  #|   return _o;
+  #| }
+
+///|
 extern "js" fn ffi_svc_d1_client_on_dialect(
   self_ : D1Client,
-  options : D1ClientOptions,
+  options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, options) => self_.onDialect(options)
+
+///|
+extern "js" fn ffi_opts_d1_client_options_2(
+  or_else : () -> @ffi.Js,
+  sqlite : @ffi.Js,
+  pg : @ffi.Js,
+  mysql : @ffi.Js,
+  mssql : @ffi.Js,
+  clickhouse : @ffi.Js,
+) -> @ffi.Js =
+  #| (orElse, sqlite, pg, mysql, mssql, clickhouse) => {
+  #|   const _o = {};
+  #|   if (orElse !== undefined) _o["orElse"] = orElse;
+  #|   if (sqlite !== undefined) _o["sqlite"] = sqlite;
+  #|   if (pg !== undefined) _o["pg"] = pg;
+  #|   if (mysql !== undefined) _o["mysql"] = mysql;
+  #|   if (mssql !== undefined) _o["mssql"] = mssql;
+  #|   if (clickhouse !== undefined) _o["clickhouse"] = clickhouse;
+  #|   return _o;
+  #| }
 
 ///|
 extern "js" fn ffi_svc_d1_client_on_dialect_or_else(
@@ -122,7 +160,7 @@ extern "js" fn ffi_svc_d1_client_after_commit(
 ///|
 extern "js" fn ffi_svc_d1_client_reactive(
   self_ : D1Client,
-  keys : D1ClientKeys,
+  keys : @ffi.Js,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactive(keys, effect)
@@ -130,19 +168,19 @@ extern "js" fn ffi_svc_d1_client_reactive(
 ///|
 extern "js" fn ffi_svc_d1_client_reactive_mailbox(
   self_ : D1Client,
-  keys : D1ClientKeys,
+  keys : @ffi.Js,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactiveMailbox(keys, effect)
 
 ///|
-extern "js" fn ffi_make_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/sql-d1/D1Client").then((m) => m.make(options))
+#module("@effect/sql-d1/D1Client")
+extern "js" fn ffi_make(options : D1ClientConfig) -> @ffi.Js = "make"
 
 ///|
-extern "js" fn ffi_layer_config_load(config : @ffi.Js) -> @ffi.Js =
-  #| (config) => import("@effect/sql-d1/D1Client").then((m) => m.layerConfig(config))
+#module("@effect/sql-d1/D1Client")
+extern "js" fn ffi_layer_config(config : @ffi.Js) -> @ffi.Js = "layerConfig"
 
 ///|
-extern "js" fn ffi_layer_load(config : @ffi.Js) -> @ffi.Js =
-  #| (config) => import("@effect/sql-d1/D1Client").then((m) => m.layer(config))
+#module("@effect/sql-d1/D1Client")
+extern "js" fn ffi_layer(config : D1ClientConfig) -> @ffi.Js = "layer"

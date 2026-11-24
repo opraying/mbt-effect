@@ -6,7 +6,7 @@ extern "js" fn ffi_shared_memory_is_available() -> Bool = "isAvailable"
 
 ///|
 #module("effect/workers/SharedMemory")
-extern "js" fn ffi_shared_memory_is_shared(view_ : ArrayBufferView) -> Bool = "isShared"
+extern "js" fn ffi_shared_memory_is_shared(view_ : Bytes) -> Bool = "isShared"
 
 ///|
 #module("effect/workers/SharedMemory")
@@ -51,7 +51,9 @@ extern "js" fn ffi_transferable_add_all(tranferables : @ffi.Js) -> @ffi.Js = "ad
 
 ///|
 #module("effect/workers/Transferable")
-extern "js" fn ffi_transferable_getter_add_all(f : TransferableF) -> Getter = "getterAddAll"
+extern "js" fn ffi_transferable_getter_add_all(
+  f : (@ffi.Js) -> @ffi.Js,
+) -> Getter = "getterAddAll"
 
 ///|
 #module("effect/workers/Transferable")

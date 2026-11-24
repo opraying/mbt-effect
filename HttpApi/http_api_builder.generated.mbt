@@ -15,8 +15,8 @@
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiBuilder.ts#L194
 pub fn builder_handler(
   api : HttpApi,
-  group_identifier : GroupIdentifier,
-  endpoint_identifier : EndpointIdentifier,
+  group_identifier : String,
+  endpoint_identifier : String,
   f : HandlerWithIdentifier,
 ) -> HandlerWithIdentifier {
   ffi_builder_handler(api, group_identifier, endpoint_identifier, f)

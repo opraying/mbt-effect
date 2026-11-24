@@ -8,6 +8,7 @@
 #   ./scripts/effect-build.sh inference [case ...]
 #   ./scripts/effect-build.sh infer-env [--prune] [--structs] [--dry-run] [path ...]
 #   ./scripts/effect-build.sh gen-schema <package-dir> [--check]
+#   ./scripts/effect-build.sh gen-service <package-dir> [--check]
 #   ./scripts/effect-build.sh gen-mbt <module-specifier> <out.generated.mbt> --service <Interface> [...]
 #   ./scripts/effect-build.sh generated [--check]
 #   ./scripts/effect-build.sh dts <package-dir> <out.d.ts>
@@ -35,6 +36,7 @@ Commands:
                            --prune removes unused bounds, --structs extends environment structs.
   check-infer-env          Self-test of infer-env on tests/infer-env (--update rewrites expected.mbt).
   gen-schema <pkg> [...]   "/// @schema" structs and enums -> <pkg>/schemas.generated.mbt (MoonBit -> MoonBit).
+  gen-service <pkg> [...]  "/// @service" and "/// @env" structs -> <pkg>/services.generated.mbt (MoonBit -> MoonBit).
   gen-mbt <spec> <out> ... An Effect module (.d.ts + .js) -> MoonBit bindings of one of its services.
   generated [--check]      Regenerate (or verify) every checked-in generated file.
   dts <pkg> <out>          A typed .d.ts for a package with link.js.exports (for TypeScript modules next to it).
@@ -105,6 +107,9 @@ case "${cmd}" in
   gen-schema)
     node scripts/gen-schema.mjs "$@"
     ;;
+  gen-service)
+    node scripts/gen-service.mjs "$@"
+    ;;
   gen-mbt)
     need_npm
     node scripts/gen-mbt.mjs "$@"
@@ -125,6 +130,9 @@ case "${cmd}" in
     node scripts/gen-effect.mjs "$@"
     for pkg in tests/schema_derive examples/app examples/workbench examples/module; do
       node scripts/gen-schema.mjs "${pkg}" "$@"
+    done
+    for pkg in tests/service_derive examples/app examples/workbench; do
+      node scripts/gen-service.mjs "${pkg}" "$@"
     done
     ;;
   dts)

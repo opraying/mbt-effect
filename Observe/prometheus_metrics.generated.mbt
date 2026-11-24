@@ -13,11 +13,11 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/observability/PrometheusMetrics#formatUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/observability/PrometheusMetrics.ts#L129
 pub fn prometheus_metrics_format_unsafe(
-  context : Context,
+  context : @Effect.Context,
   prefix? : String,
 ) -> String {
   ffi_prometheus_metrics_format_unsafe(
-    context,
+    @ffi.js(context),
     ffi_opts_prometheus_metrics_options(
       match prefix {
         Some(_ov) => @ffi.js(_ov)

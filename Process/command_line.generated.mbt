@@ -19,7 +19,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/process/CommandLine#quote
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/CommandLine.ts#L161
 pub fn command_line_quote(
-  word : Word,
+  word : String,
   format? : Format,
 ) -> Result[String, CommandLineError] {
   let _jr0 = ffi_command_line_quote(
@@ -56,7 +56,7 @@ pub fn command_line_quote(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/process/CommandLine#join
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/CommandLine.ts#L223
 pub fn command_line_join(
-  words : ArrayView[Word],
+  words : ArrayView[String],
   format? : Format,
 ) -> Result[String, CommandLineError] {
   let _jr0 = ffi_command_line_join(
@@ -94,7 +94,7 @@ pub fn command_line_join(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/process/CommandLine#display
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/process/CommandLine.ts#L296
 pub fn command_line_display(
-  words : ArrayView[Word],
+  words : ArrayView[String],
   format? : Format,
 ) -> String {
   ffi_command_line_display(

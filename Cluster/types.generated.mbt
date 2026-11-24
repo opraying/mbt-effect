@@ -3,27 +3,12 @@
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
-pub type ClusterCronOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type ClusterHttpApi
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type Codec
+pub type ClusterCronOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
 pub type CodecFor
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type Context
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
@@ -38,12 +23,7 @@ pub type EntityAddress
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
-pub type EntityAddressOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type EntityIdMakeOut
+pub type EntityAddressOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
@@ -58,12 +38,7 @@ pub type EntityResource
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
-pub type EntityResourceOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type EntityTypeMakeOut
+pub type EntityResourceOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
@@ -73,12 +48,7 @@ pub type Envelope
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
-pub type EnvelopeOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type GeneratorMachineId
+pub type EnvelopeOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
@@ -88,22 +58,15 @@ pub type HttpApiGroup
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
-pub type HttpClientRequest
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type HttpClientResponse
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
 pub type HttpRunnerOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type Identifier
+/// Construct a `HttpRunnerOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn HttpRunnerOptions::from_json(json : Json) -> HttpRunnerOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
@@ -123,17 +86,12 @@ pub type IncomingRequest
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
-pub type MachineIdMakeOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
 pub type MessageEncoded
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
-pub type MessageRetentionOptions
+pub type MessageRetentionOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
@@ -153,7 +111,7 @@ pub type MessageStorageMakeResult
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
-pub type MessageStorageOptions
+pub type MessageStorageOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
@@ -191,6 +149,14 @@ pub type Parts
 pub type Pod
 
 ///|
+/// Construct a `Pod` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn Pod::from_json(json : Json) -> Pod {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
 pub type Reply
@@ -208,7 +174,7 @@ pub type Request
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
-pub type ResolvedMigration
+pub type RpcClientProtocolCodecForOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
@@ -248,17 +214,12 @@ pub type RunnersMakeResult
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
-pub type RunnersOptions
+pub type RunnersOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
 pub type RunnerStorageMakeEncodedOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type RunnerStorageRegisterResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
@@ -278,17 +239,7 @@ pub type ShardIdFromStringEncodedOut
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
-pub type ShardIdShardId
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
 pub type ShardingConfigConfig
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type ShardingConfigOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
@@ -323,16 +274,6 @@ pub type SnowflakeInput
 ///|
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
-pub type SnowflakeMachineIdOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type SnowflakeOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
 pub type SqlMessageStorageMakeResult
 
 ///|
@@ -344,8 +285,3 @@ pub type SqlRunnerStorageMakeResult
 /// - **Extension**: Generated opaque handle for `Cluster`.
 #external
 pub type Unify
-
-///|
-/// - **Extension**: Generated opaque handle for `Cluster`.
-#external
-pub type Utc

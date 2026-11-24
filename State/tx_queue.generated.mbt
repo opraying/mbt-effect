@@ -110,11 +110,11 @@ pub fn[E, R] tx_queue_sliding(
 /// - **TS Signature**: `offer<A, E>(self: TxEnqueue<A, E>, value: A): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#offer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L556
-pub fn[A, E, R] TxEnqueue::offer(
-  self : TxEnqueue,
+pub fn[A, E, R] TxQueue::offer(
+  self : TxQueue,
   value : A,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_enqueue_offer(self, @ffi.js(value)))
+  @Effect.unsafe_from_js(ffi_tx_queue_offer(self, @ffi.js(value)))
 }
 
 ///|
@@ -129,13 +129,13 @@ pub fn[A, E, R] TxEnqueue::offer(
 /// - **TS Signature**: `offerAll<A, E>(self: TxEnqueue<A, E>, values: Iterable<A>): Effect<A[], never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#offerAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L685
-pub fn[A, E, R] TxEnqueue::offer_all(
-  self : TxEnqueue,
+pub fn[A, E, R] TxQueue::offer_all(
+  self : TxQueue,
   values : ArrayView[A],
 ) -> @Effect.Effect[Array[A], E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(
-      ffi_tx_enqueue_offer_all(self, @ffi.js(FixedArray::from_array(values))),
+      ffi_tx_queue_offer_all(self, @ffi.js(FixedArray::from_array(values))),
       fn(_ev) {
         let _ec : Array[A] = {
           let _ja0 : FixedArray[A] = _ev.cast()
@@ -159,10 +159,10 @@ pub fn[A, E, R] TxEnqueue::offer_all(
 /// - **TS Signature**: `take<A, E>(self: TxDequeue<A, E>): Effect<A, E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#take
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L795
-pub fn[E, R] TxDequeue::take(
-  self : TxDequeue,
+pub fn[E, R] TxQueue::take(
+  self : TxQueue,
 ) -> @Effect.Effect[TxQueueTakeResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_dequeue_take(self))
+  @Effect.unsafe_from_js(ffi_tx_queue_take(self))
 }
 
 ///|
@@ -172,11 +172,11 @@ pub fn[E, R] TxDequeue::take(
 /// - **TS Signature**: `poll<A, E>(self: TxDequeue<A, E>): Effect<Option<A>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#poll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L852
-pub fn[E, R] TxDequeue::poll(
-  self : TxDequeue,
+pub fn[E, R] TxQueue::poll(
+  self : TxQueue,
 ) -> @Effect.Effect[TxQueuePollResultValue?, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_tx_dequeue_poll(self), fn(_ev) {
+    @ffi.ffi_map(ffi_tx_queue_poll(self), fn(_ev) {
       let _ec : TxQueuePollResultValue? = {
         let _jo0 = _ev
         if @ffi.ffi_option_is_some(_jo0) {
@@ -201,11 +201,11 @@ pub fn[E, R] TxDequeue::poll(
 /// - **TS Signature**: `takeAll<A, E>(self: TxDequeue<A, E>): Effect<[A, ...A[]], E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#takeAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L912
-pub fn[E, R] TxDequeue::take_all(
-  self : TxDequeue,
+pub fn[E, R] TxQueue::take_all(
+  self : TxQueue,
 ) -> @Effect.Effect[Array[TxQueueTakeAllResultItem], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_tx_dequeue_take_all(self), fn(_ev) {
+    @ffi.ffi_map(ffi_tx_queue_take_all(self), fn(_ev) {
       let _ec : Array[TxQueueTakeAllResultItem] = {
         let _ja0 : FixedArray[TxQueueTakeAllResultItem] = _ev.cast()
         Array::from_fixed_array(_ja0)
@@ -226,12 +226,12 @@ pub fn[E, R] TxDequeue::take_all(
 /// - **TS Signature**: `takeN<A, E>(self: TxDequeue<A, E>, n: number): Effect<A[], E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#takeN
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L971
-pub fn[E, R] TxDequeue::take_n(
-  self : TxDequeue,
+pub fn[E, R] TxQueue::take_n(
+  self : TxQueue,
   n : Int32,
 ) -> @Effect.Effect[Array[TxQueueTakeNResultItem], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_tx_dequeue_take_n(self, n), fn(_ev) {
+    @ffi.ffi_map(ffi_tx_queue_take_n(self, n), fn(_ev) {
       let _ec : Array[TxQueueTakeNResultItem] = {
         let _ja0 : FixedArray[TxQueueTakeNResultItem] = _ev.cast()
         Array::from_fixed_array(_ja0)
@@ -253,13 +253,13 @@ pub fn[E, R] TxDequeue::take_n(
 /// - **TS Signature**: `takeBetween<A, E>(self: TxDequeue<A, E>, min: number, max: number): Effect<A[], E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#takeBetween
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1129
-pub fn[E, R] TxDequeue::take_between(
-  self : TxDequeue,
+pub fn[E, R] TxQueue::take_between(
+  self : TxQueue,
   min : Int32,
   max : Int32,
 ) -> @Effect.Effect[Array[TxQueueTakeBetweenResultItem], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_tx_dequeue_take_between(self, min, max), fn(_ev) {
+    @ffi.ffi_map(ffi_tx_queue_take_between(self, min, max), fn(_ev) {
       let _ec : Array[TxQueueTakeBetweenResultItem] = {
         let _ja0 : FixedArray[TxQueueTakeBetweenResultItem] = _ev.cast()
         Array::from_fixed_array(_ja0)
@@ -280,10 +280,10 @@ pub fn[E, R] TxDequeue::take_between(
 /// - **TS Signature**: `peek<A, E>(self: TxDequeue<A, E>): Effect<A, E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#peek
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1299
-pub fn[E, R] TxDequeue::peek(
-  self : TxDequeue,
+pub fn[E, R] TxQueue::peek(
+  self : TxQueue,
 ) -> @Effect.Effect[TxQueuePeekResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_dequeue_peek(self))
+  @Effect.unsafe_from_js(ffi_tx_queue_peek(self))
 }
 
 ///|
@@ -349,10 +349,8 @@ pub fn[E, R] TxQueueState::is_full(
 /// - **TS Signature**: `interrupt<A, E>(self: TxEnqueue<A, E>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#interrupt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1450
-pub fn[E, R] TxEnqueue::interrupt(
-  self : TxEnqueue,
-) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_enqueue_interrupt(self))
+pub fn[E, R] TxQueue::interrupt(self : TxQueue) -> @Effect.Effect[Bool, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_queue_interrupt(self))
 }
 
 ///|
@@ -366,11 +364,11 @@ pub fn[E, R] TxEnqueue::interrupt(
 /// - **TS Signature**: `fail<A, E>(self: TxEnqueue<A, E>, error: E): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#fail
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1479
-pub fn[E, R] TxEnqueue::fail(
-  self : TxEnqueue,
+pub fn[E, R] TxQueue::fail(
+  self : TxQueue,
   error : E,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_enqueue_fail(self, @ffi.js(error)))
+  @Effect.unsafe_from_js(ffi_tx_queue_fail(self, @ffi.js(error)))
 }
 
 ///|
@@ -384,11 +382,11 @@ pub fn[E, R] TxEnqueue::fail(
 /// - **TS Signature**: `failCause<A, E>(self: TxEnqueue<A, E>, cause: Cause<E>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#failCause
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1580
-pub fn[E, R] TxEnqueue::fail_cause(
-  self : TxEnqueue,
-  cause : Cause,
+pub fn[E, R] TxQueue::fail_cause(
+  self : TxQueue,
+  cause : @Effect.CauseRaw,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_enqueue_fail_cause(self, cause))
+  @Effect.unsafe_from_js(ffi_tx_queue_fail_cause(self, @ffi.js(cause)))
 }
 
 ///|
@@ -402,8 +400,8 @@ pub fn[E, R] TxEnqueue::fail_cause(
 /// - **TS Signature**: `end<A, E>(self: TxEnqueue<A, E | Done<void>>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#end
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1693
-pub fn[E, R] TxEnqueue::end(self : TxEnqueue) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_enqueue_end(self))
+pub fn[E, R] TxQueue::end(self : TxQueue) -> @Effect.Effect[Bool, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_queue_end(self))
 }
 
 ///|
@@ -417,19 +415,17 @@ pub fn[E, R] TxEnqueue::end(self : TxEnqueue) -> @Effect.Effect[Bool, E, R] {
 /// - **TS Signature**: `clear<A, E>(self: TxEnqueue<A, E>): Effect<A[], ExcludeDone<E>, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#clear
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1727
-pub fn[R] TxEnqueue::clear(
-  self : TxEnqueue,
-) -> @Effect.Effect[Array[TxQueueClearResultItem], @Effect.UpstreamError, R] {
-  @Effect.Effect::decode_upstream(
-    @Effect.unsafe_from_js(
-      @ffi.ffi_map(ffi_tx_enqueue_clear(self), fn(_ev) {
-        let _ec : Array[TxQueueClearResultItem] = {
-          let _ja0 : FixedArray[TxQueueClearResultItem] = _ev.cast()
-          Array::from_fixed_array(_ja0)
-        }
-        @ffi.js(_ec)
-      }),
-    ),
+pub fn[E, R] TxQueue::clear(
+  self : TxQueue,
+) -> @Effect.Effect[Array[TxQueueClearResultItem], E, R] {
+  @Effect.unsafe_from_js(
+    @ffi.ffi_map(ffi_tx_queue_clear(self), fn(_ev) {
+      let _ec : Array[TxQueueClearResultItem] = {
+        let _ja0 : FixedArray[TxQueueClearResultItem] = _ev.cast()
+        Array::from_fixed_array(_ja0)
+      }
+      @ffi.js(_ec)
+    }),
   )
 }
 
@@ -444,10 +440,8 @@ pub fn[R] TxEnqueue::clear(
 /// - **TS Signature**: `shutdown<A, E>(self: TxEnqueue<A, E>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxQueue#shutdown
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxQueue.ts#L1778
-pub fn[E, R] TxEnqueue::shutdown(
-  self : TxEnqueue,
-) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_enqueue_shutdown(self))
+pub fn[E, R] TxQueue::shutdown(self : TxQueue) -> @Effect.Effect[Bool, E, R] {
+  @Effect.unsafe_from_js(ffi_tx_queue_shutdown(self))
 }
 
 ///|

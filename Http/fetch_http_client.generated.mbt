@@ -20,7 +20,11 @@ pub impl @Effect.UpstreamReference for Fetch with fn reference_id() {
 }
 
 ///|
-pub extend Fetch with @Effect.UpstreamReference::{reference_id}
+pub extend Fetch with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `Fetch` from the current Effect context (`None` when Effect's default applies).
@@ -31,17 +35,6 @@ pub extend Fetch with @Effect.UpstreamReference::{reference_id}
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/FetchHttpClient.ts#L35
 pub fn[E, R] fetch_override() -> @Effect.Effect[Fetch?, E, R] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `effect/http/FetchHttpClient.Fetch` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] Fetch::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : Fetch,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -70,7 +63,11 @@ pub impl @Effect.UpstreamReference for StreamBodyFallback with fn reference_id()
 }
 
 ///|
-pub extend StreamBodyFallback with @Effect.UpstreamReference::{reference_id}
+pub extend StreamBodyFallback with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/http/FetchHttpClient.StreamBodyFallback`.

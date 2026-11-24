@@ -59,7 +59,9 @@ pub fn[E, RIn] key_value_store_layer_sql(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/KeyValueStore#layerStorage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/KeyValueStore.ts#L1019
 pub fn[E, RIn] key_value_store_layer_storage(
-  evaluate : LazyArg,
+  evaluate : () -> Storage,
 ) -> @Effect.Layer[@Effect.Provided[KeyValueStore], E, RIn] {
-  @Effect.unsafe_layer_from_js(ffi_key_value_store_layer_storage(evaluate))
+  @Effect.unsafe_layer_from_js(
+    ffi_key_value_store_layer_storage(fn() { @ffi.js(evaluate()) }),
+  )
 }

@@ -12,8 +12,8 @@
 /// - **TS Signature**: `toHeaders(span: Span): Headers`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpTraceContext#toHeaders
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpTraceContext.ts#L44
-pub fn trace_context_to_headers(span : Span) -> Headers {
-  ffi_trace_context_to_headers(span)
+pub fn trace_context_to_headers(span : @Effect.Span) -> Headers {
+  ffi_trace_context_to_headers(@ffi.js(span))
 }
 
 ///|

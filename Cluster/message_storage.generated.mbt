@@ -119,7 +119,7 @@ pub fn[R] MessageStorage::save_reply(
 pub fn[R] MessageStorage::clear_replies(
   self : MessageStorage,
   request_id : Snowflake,
-  options? : MessageStorageOptions,
+  options? : MessageStorageOptionsHandle,
 ) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
@@ -208,7 +208,7 @@ pub fn[R] MessageStorage::replies_for_unfiltered(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
 pub fn[R] MessageStorage::request_id_for_primary_key(
   self : MessageStorage,
-  options : MessageStorageOptions,
+  options : MessageStorageOptionsHandle,
 ) -> @Effect.Effect[Snowflake?, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
@@ -471,11 +471,20 @@ pub fn[R] MessageStorage::clear_address(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts#L55
 pub fn[R] MessageStorage::delete_processed(
   self : MessageStorage,
-  options : MessageStorageOptions,
+  entity_type~ : String,
+  completed_before~ : Double,
+  limit~ : Double,
 ) -> @Effect.Effect[Double, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
-      ffi_svc_message_storage_delete_processed(self, options),
+      ffi_svc_message_storage_delete_processed(
+        self,
+        ffi_opts_message_storage_options_3(
+          @ffi.js(entity_type),
+          @ffi.js(completed_before),
+          @ffi.js(limit),
+        ),
+      ),
     ),
   )
 }
@@ -555,7 +564,11 @@ pub impl @Effect.UpstreamReference for MemoryTransaction with fn reference_id() 
 }
 
 ///|
-pub extend MemoryTransaction with @Effect.UpstreamReference::{reference_id}
+pub extend MemoryTransaction with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/cluster/MessageStorage.MemoryTransaction`.

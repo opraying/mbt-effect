@@ -22,9 +22,21 @@ extern "js" fn ffi_ag_ui_to_prompt(
 extern "js" fn ffi_ag_ui_from_stream_parts(self_ : @ffi.Js) -> @ffi.Js = "fromStreamParts"
 
 ///|
+extern "js" fn ffi_opts_ag_ui_run(
+  thread_id : @ffi.Js,
+  run_id : @ffi.Js,
+) -> @ffi.Js =
+  #| (threadId, runId) => {
+  #|   const _o = {};
+  #|   if (threadId !== undefined) _o["threadId"] = threadId;
+  #|   if (runId !== undefined) _o["runId"] = runId;
+  #|   return _o;
+  #| }
+
+///|
 #module("effect/ai/AgUi")
 extern "js" fn ffi_ag_ui_with_run_lifecycle(
-  run : AgUiRun,
+  run : @ffi.Js,
 ) -> AgUiWithRunLifecycleOut = "withRunLifecycle"
 
 ///|
@@ -41,12 +53,26 @@ extern "js" fn ffi_ag_ui_server_handler(run : @ffi.Js) -> AgUiServerHandlerOut =
 ///|
 #module("effect/ai/AgUiServer")
 extern "js" fn ffi_ag_ui_server_layer_http(
-  options : AgUiServerOptions,
+  options : AgUiServerOptionsHandle,
 ) -> @ffi.Js = "layerHttp"
 
 ///|
 #module("effect/ai/AgUiServer")
 extern "js" fn ffi_ag_ui_server_agent_handler(agent : Agent) -> @ffi.Js = "agentHandler"
+
+///|
+extern "js" fn ffi_opts_ag_ui_server_options(
+  toolkit : @ffi.Js,
+  system : @ffi.Js,
+  max_steps : @ffi.Js,
+) -> @ffi.Js =
+  #| (toolkit, system, maxSteps) => {
+  #|   const _o = {};
+  #|   if (toolkit !== undefined) _o["toolkit"] = toolkit;
+  #|   if (system !== undefined) _o["system"] = system;
+  #|   if (maxSteps !== undefined) _o["maxSteps"] = maxSteps;
+  #|   return _o;
+  #| }
 
 ///|
 #module("effect/ai/AgUiServer")
@@ -99,12 +125,20 @@ fn _gen_try_decode_union_86aa20c5(_raw : @Effect.RawError) -> Error? {
 }
 
 ///|
-#module("effect/ai/Chat")
-extern "js" fn ffi_chat_make_persisted(options : ChatOptions) -> @ffi.Js = "makePersisted"
+extern "js" fn ffi_opts_chat_options(store_id : @ffi.Js) -> @ffi.Js =
+  #| (storeId) => {
+  #|   const _o = {};
+  #|   if (storeId !== undefined) _o["storeId"] = storeId;
+  #|   return _o;
+  #| }
 
 ///|
 #module("effect/ai/Chat")
-extern "js" fn ffi_chat_layer_persisted(options : ChatOptions) -> @ffi.Js = "layerPersisted"
+extern "js" fn ffi_chat_make_persisted(options : @ffi.Js) -> @ffi.Js = "makePersisted"
+
+///|
+#module("effect/ai/Chat")
+extern "js" fn ffi_chat_layer_persisted(options : @ffi.Js) -> @ffi.Js = "layerPersisted"
 
 ///|
 extern "js" fn ffi_svc_id_generator_generate_id(self_ : IdGenerator) -> @ffi.Js =
@@ -121,7 +155,7 @@ extern "js" fn ffi_id_generator_layer(options : MakeOptions) -> @ffi.Js = "layer
 ///|
 #module("effect/ai/LanguageModel")
 extern "js" fn ffi_language_model_default_codec_transformer(
-  schema : ConstraintCodec,
+  schema : @ffi.Js,
 ) -> LanguageModelDefaultCodecTransformerOut = "defaultCodecTransformer"
 
 ///|
@@ -234,28 +268,38 @@ extern "js" fn ffi_telemetry_add_span_attributes(
 ///|
 #module("effect/ai/Telemetry")
 extern "js" fn ffi_telemetry_add_gen_ai_annotations(
-  span : Span,
+  span : @ffi.Js,
   options : GenAITelemetryAttributeOptions,
 ) -> Unit = "addGenAIAnnotations"
 
 ///|
 extern "js" fn ffi_svc_tokenizer_tokenize(
   self_ : Tokenizer,
-  input : RawInput,
+  input : Prompt,
 ) -> @ffi.Js =
   #| (self_, input) => self_.tokenize(input)
 
 ///|
 extern "js" fn ffi_svc_tokenizer_truncate(
   self_ : Tokenizer,
-  input : RawInput,
+  input : Prompt,
   tokens : Double,
 ) -> @ffi.Js =
   #| (self_, input, tokens) => self_.truncate(input, tokens)
 
 ///|
+extern "js" fn ffi_opts_tokenizer_options(
+  tokenize : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js =
+  #| (tokenize) => {
+  #|   const _o = {};
+  #|   if (tokenize !== undefined) _o["tokenize"] = tokenize;
+  #|   return _o;
+  #| }
+
+///|
 #module("effect/ai/Tokenizer")
-extern "js" fn ffi_tokenizer_make(options : TokenizerOptions) -> Service = "make"
+extern "js" fn ffi_tokenizer_make(options : @ffi.Js) -> Service = "make"
 
 ///|
 #module("effect/ai/Tool")
@@ -275,7 +319,10 @@ extern "js" fn ffi_tool_is_client_executed(tool : @ffi.Js) -> Bool = "isClientEx
 
 ///|
 #module("effect/ai/Tool")
-extern "js" fn ffi_tool_dynamic(name : String, options : Options) -> Dynamic = "dynamic"
+extern "js" fn ffi_tool_dynamic(
+  name : String,
+  options : ToolOptionsHandle,
+) -> Dynamic = "dynamic"
 
 ///|
 #module("effect/ai/Tool")

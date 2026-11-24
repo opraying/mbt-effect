@@ -105,9 +105,33 @@ extern "js" fn ffi_server_layer_http_request_scoped(
 ///|
 #module("effect/ai/McpServer")
 extern "js" fn ffi_server_register_toolkit(
-  toolkit : Toolkit,
+  toolkit : @ffi.Js,
   options : ToolkitOptions,
 ) -> @ffi.Js = "registerToolkit"
+
+///|
+extern "js" fn ffi_opts_mcp_server_options_2(
+  uri : @ffi.Js,
+  name : @ffi.Js,
+  description : @ffi.Js,
+  mime_type : @ffi.Js,
+  audience : @ffi.Js,
+  priority : @ffi.Js,
+  content : @ffi.Js,
+  annotations : @ffi.Js,
+) -> @ffi.Js =
+  #| (uri, name, description, mimeType, audience, priority, content, annotations) => {
+  #|   const _o = {};
+  #|   if (uri !== undefined) _o["uri"] = uri;
+  #|   if (name !== undefined) _o["name"] = name;
+  #|   if (description !== undefined) _o["description"] = description;
+  #|   if (mimeType !== undefined) _o["mimeType"] = mimeType;
+  #|   if (audience !== undefined) _o["audience"] = audience;
+  #|   if (priority !== undefined) _o["priority"] = priority;
+  #|   if (content !== undefined) _o["content"] = content;
+  #|   if (annotations !== undefined) _o["annotations"] = annotations;
+  #|   return _o;
+  #| }
 
 ///|
 #module("effect/ai/McpServer")
@@ -130,8 +154,20 @@ extern "js" fn ffi_server_register_prompt(options : @ffi.Js) -> @ffi.Js = "regis
 extern "js" fn ffi_server_prompt(options : @ffi.Js) -> @ffi.Js = "prompt"
 
 ///|
+extern "js" fn ffi_opts_mcp_server_options_3(
+  message : @ffi.Js,
+  schema : @ffi.Js,
+) -> @ffi.Js =
+  #| (message, schema) => {
+  #|   const _o = {};
+  #|   if (message !== undefined) _o["message"] = message;
+  #|   if (schema !== undefined) _o["schema"] = schema;
+  #|   return _o;
+  #| }
+
+///|
 #module("effect/ai/McpServer")
-extern "js" fn ffi_server_elicit(options : McpServerOptions) -> @ffi.Js = "elicit"
+extern "js" fn ffi_server_elicit(options : @ffi.Js) -> @ffi.Js = "elicit"
 
 ///|
 #module("effect/ai/McpServer")

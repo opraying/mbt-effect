@@ -251,11 +251,13 @@ pub fn[E, R] TxPriorityQueue::take_up_to(
 /// - **TS Signature**: `removeIf<A>(self: TxPriorityQueue<A>, predicate: Predicate<A>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPriorityQueue#removeIf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPriorityQueue.ts#L673
-pub fn[E, R] TxPriorityQueue::remove_if(
+pub fn[A, E, R] TxPriorityQueue::remove_if(
   self : TxPriorityQueue,
-  predicate : Predicate,
+  predicate : (A) -> Bool,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_priority_queue_remove_if(self, predicate))
+  @Effect.unsafe_from_js(
+    ffi_tx_priority_queue_remove_if(self, fn(_fx) { predicate(_fx.cast()) }),
+  )
 }
 
 ///|
@@ -265,11 +267,13 @@ pub fn[E, R] TxPriorityQueue::remove_if(
 /// - **TS Signature**: `retainIf<A>(self: TxPriorityQueue<A>, predicate: Predicate<A>): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxPriorityQueue#retainIf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxPriorityQueue.ts#L745
-pub fn[E, R] TxPriorityQueue::retain_if(
+pub fn[A, E, R] TxPriorityQueue::retain_if(
   self : TxPriorityQueue,
-  predicate : Predicate,
+  predicate : (A) -> Bool,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_priority_queue_retain_if(self, predicate))
+  @Effect.unsafe_from_js(
+    ffi_tx_priority_queue_retain_if(self, fn(_fx) { predicate(_fx.cast()) }),
+  )
 }
 
 ///|

@@ -19,7 +19,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ScopedCache#makeWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ScopedCache.ts#L150
 pub fn[E, R : @Effect.HasScope] scoped_cache_make_with(
-  options? : ScopedCacheOptions,
+  options? : ScopedCacheOptionsHandle,
 ) -> @Effect.Effect[ScopedCache, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
@@ -52,7 +52,7 @@ pub fn[E, R : @Effect.HasScope] scoped_cache_make_with(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ScopedCache#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ScopedCache.ts#L220
 pub fn[E, R : @Effect.HasScope] scoped_cache_make(
-  options? : ScopedCacheOptions,
+  options? : ScopedCacheOptionsHandle,
 ) -> @Effect.Effect[ScopedCache, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
@@ -261,13 +261,15 @@ pub fn[K, E, R] ScopedCache::invalidate(
 /// - **TS Signature**: `invalidateWhen<Key, A, E, R>(self: ScopedCache<Key, A, E, R>, key: Key, f: Predicate<A>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ScopedCache#invalidateWhen
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ScopedCache.ts#L929
-pub fn[K, E, R] ScopedCache::invalidate_when(
+pub fn[K, A, E, R] ScopedCache::invalidate_when(
   self : ScopedCache,
   key : K,
-  f : Predicate,
+  f : (A) -> Bool,
 ) -> @Effect.Effect[Bool, E, R] {
   @Effect.unsafe_from_js(
-    ffi_scoped_cache_invalidate_when(self, @ffi.js(key), f),
+    ffi_scoped_cache_invalidate_when(self, @ffi.js(key), fn(_fx) {
+      f(_fx.cast())
+    }),
   )
 }
 

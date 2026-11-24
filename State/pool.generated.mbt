@@ -39,7 +39,7 @@ pub fn[A] pool_is_pool(u : A) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Pool#makeWithTTL
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pool.ts#L335
 pub fn[E, R : @Effect.HasScope] pool_make_with_ttl(
-  options? : PoolOptions,
+  options? : PoolOptionsHandle,
 ) -> @Effect.Effect[Pool[PoolMakeWithTTLResult, E], E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
@@ -71,7 +71,7 @@ pub fn[E, R : @Effect.HasScope] pool_make_with_ttl(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Pool#makeWithStrategy
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pool.ts#L372
 pub fn[E, R : @Effect.HasScope] pool_make_with_strategy(
-  options? : PoolOptions,
+  options? : PoolOptionsHandle,
 ) -> @Effect.Effect[Pool[PoolMakeWithStrategyResult, E], E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
@@ -82,6 +82,27 @@ pub fn[E, R : @Effect.HasScope] pool_make_with_strategy(
         None => @ffi.ffi_undefined()
       },
     ),
+  )
+}
+
+///|
+/// Borrows an item while an effect runs and returns it when the effect exits.
+///
+/// **When to use**
+///
+/// Use when an item is needed by one effect. Unlike `Effect.scoped` with
+/// {@link get}, this avoids allocating a scope and registering a finalizer.
+///
+/// - **Upstream**: `effect/Pool.use`
+/// - **TS Signature**: `use<A, E, B, E2, R2>(self: Pool<A, E>, f: (item: A) => Effect<B, E2, R2>): Effect<B, E | E2, R2>`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Pool#use
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Pool.ts#L528
+pub fn[A, B, E, R] Pool::use_(
+  self : Pool[A, E],
+  f : (A) -> @Effect.Effect[B, E, R],
+) -> @Effect.Effect[B, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_pool_use_(@ffi.js(self), fn(_fx) { @ffi.js(f(_fx.cast())) }),
   )
 }
 

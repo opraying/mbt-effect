@@ -8,6 +8,11 @@ pub type Action
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
+pub type ArgumentRaw
+
+///|
+/// - **Extension**: Generated opaque handle for `Cli`.
+#external
 pub type AutoCompleteOptions
 
 ///|
@@ -23,27 +28,7 @@ pub type CliAny
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
-pub type CliArgument
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type CliCommand
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type CliConfigOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type CliFlag
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type CommandConfig
+pub type CliConfigOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
@@ -76,19 +61,12 @@ pub type CommandLayer
 pub type ConfirmOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type ConstraintCodec
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type ConstraintDecoder
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type Context
+/// Construct a `ConfirmOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn ConfirmOptions::from_json(json : Json) -> ConfirmOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
@@ -99,6 +77,14 @@ pub type ContextInput
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
 pub type DateOptions
+
+///|
+/// Construct a `DateOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn DateOptions::from_json(json : Json) -> DateOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
@@ -113,7 +99,12 @@ pub type FallbackPrompt
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
-pub type GlobalFlagOptions
+pub type FlagRaw
+
+///|
+/// - **Extension**: Generated opaque handle for `Cli`.
+#external
+pub type GlobalFlagOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
@@ -136,6 +127,14 @@ pub type Handlers
 pub type IntOptions
 
 ///|
+/// Construct a `IntOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn IntOptions::from_json(json : Json) -> IntOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
 pub type Key
@@ -143,12 +142,15 @@ pub type Key
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
-pub type LazyArg
+pub type ListOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type ListOptions
+/// Construct a `ListOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn ListOptions::from_json(json : Json) -> ListOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
@@ -158,17 +160,15 @@ pub type Literals
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
-pub type NoInfer
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
 pub type NumberOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
-pub type Output2
+/// Construct a `NumberOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn NumberOptions::from_json(json : Json) -> NumberOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
@@ -183,17 +183,12 @@ pub type PromptAllResult
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
-pub type PromptF
-
-///|
-/// - **Extension**: Generated opaque handle for `Cli`.
-#external
 pub type PromptInitialState
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
-pub type PromptOptions
+pub type PromptOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Cli`.
@@ -221,9 +216,25 @@ pub type Simplify
 pub type TextOptions
 
 ///|
+/// Construct a `TextOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn TextOptions::from_json(json : Json) -> TextOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Cli`.
 #external
 pub type ToggleOptions
+
+///|
+/// Construct a `ToggleOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn ToggleOptions::from_json(json : Json) -> ToggleOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// String-literal union `Shell` from `effect/cli/Completions`.

@@ -51,14 +51,14 @@ pub fn[E, RIn] key_value_store_layer_session_storage() -> @Effect.Layer[
 pub fn[E, RIn] key_value_store_layer_indexed_db(
   database? : String,
 ) -> @Effect.Layer[@Effect.Provided[@Persistence.KeyValueStore], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_key_value_store_layer_indexed_db_load(
+  @Effect.unsafe_layer_from_js(
+    ffi_key_value_store_layer_indexed_db(
       ffi_opts_browser_key_value_store_options(
         match database {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
         },
       ),
-    )
-  })
+    ),
+  )
 }

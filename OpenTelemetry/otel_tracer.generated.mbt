@@ -192,15 +192,26 @@ pub fn[E, R : HasOtelTraceState] otel_trace_state() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/opentelemetry/OtelTracer#makeExternalSpan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/opentelemetry/src/OtelTracer.ts#L135
 pub fn[E, R] otel_tracer_make_external_span(
-  options? : OtelTracerOptions,
-) -> @Effect.Effect[ExternalSpan, E, R] {
+  trace_id~ : String,
+  span_id~ : String,
+  trace_flags? : Double,
+  trace_state? : @Schema.Unknown,
+) -> @Effect.Effect[@Observe.ExternalSpan, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_otel_tracer_make_external_span_run(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_otel_tracer_options(
+          @ffi.js(trace_id),
+          @ffi.js(span_id),
+          match trace_flags {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match trace_state {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )

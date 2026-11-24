@@ -21,7 +21,7 @@ pub fn[A] client_request_is_http_client_request(u : A) -> Bool {
 pub fn client_request_make_with(
   method_ : String,
   url : String,
-  url_params : Input,
+  url_params : UrlParams,
   hash : String?,
   headers : Headers,
   body : HttpBody,
@@ -59,14 +59,24 @@ pub fn[M] client_request_make(method_ : M) -> HttpClientRequestMakeOut {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L202
 pub fn client_request_query(
   url : String,
+  url_params? : UrlParams,
   hash? : String,
+  headers? : Headers,
   accept? : String,
   accept_json? : Bool,
 ) -> HttpClientRequest {
   ffi_client_request_query(
     url,
     ffi_opts_http_client_options(
+      match url_params {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match hash {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
@@ -91,14 +101,24 @@ pub fn client_request_query(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L272
 pub fn client_request_trace(
   url : String,
+  url_params? : UrlParams,
   hash? : String,
+  headers? : Headers,
   accept? : String,
   accept_json? : Bool,
 ) -> HttpClientRequest {
   ffi_client_request_trace(
     url,
     ffi_opts_http_client_options(
+      match url_params {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match hash {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
@@ -123,7 +143,7 @@ pub fn client_request_trace(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L281
 pub fn HttpClientRequest::modify(
   self : HttpClientRequest,
-  options : Options,
+  options : HttpClientRequestOptions,
 ) -> HttpClientRequest {
   ffi_http_client_request_modify(self, options)
 }
@@ -267,7 +287,7 @@ pub fn HttpClientRequest::append_url_param(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1031
 pub fn HttpClientRequest::append_url_params(
   self : HttpClientRequest,
-  input : Input,
+  input : UrlParams,
 ) -> HttpClientRequest {
   ffi_http_client_request_append_url_params(self, input)
 }
@@ -357,9 +377,9 @@ pub fn[E, R] HttpClientRequest::compress_body(
 /// - **TS Signature**: `bodyJson(self: HttpClientRequest, body: unknown): Effect<HttpClientRequest, HttpBodyError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#bodyJson
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1360
-pub fn[R] HttpClientRequest::body_json(
+pub fn[V, R] HttpClientRequest::body_json(
   self : HttpClientRequest,
-  body : @Schema.Unknown,
+  body : V,
 ) -> @Effect.Effect[HttpClientRequest, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
@@ -384,9 +404,9 @@ pub fn[R] HttpClientRequest::body_json(
 /// - **TS Signature**: `bodyJsonUnsafe(self: HttpClientRequest, body: unknown): HttpClientRequest`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#bodyJsonUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1399
-pub fn HttpClientRequest::body_json_unsafe(
+pub fn[V] HttpClientRequest::body_json_unsafe(
   self : HttpClientRequest,
-  body : @Schema.Unknown,
+  body : V,
 ) -> HttpClientRequest {
   ffi_http_client_request_body_json_unsafe(self, @ffi.js(body))
 }
@@ -400,7 +420,7 @@ pub fn HttpClientRequest::body_json_unsafe(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1475
 pub fn HttpClientRequest::body_url_params(
   self : HttpClientRequest,
-  input : Input,
+  input : UrlParams,
 ) -> HttpClientRequest {
   ffi_http_client_request_body_url_params(self, input)
 }
@@ -440,9 +460,9 @@ pub fn HttpClientRequest::body_form_data_record(
 /// - **TS Signature**: `bodyStream(self: HttpClientRequest, body: Stream<Uint8Array<ArrayBufferLike>, unknown, never>, options?: { readonly contentType?: string | undefined; readonly contentLength?: number | undefined; } | undefined): HttpClientRequest`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientRequest#bodyStream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1561
-pub fn HttpClientRequest::body_stream(
+pub fn[V] HttpClientRequest::body_stream(
   self : HttpClientRequest,
-  body : @Stream.Stream[Bytes, @Schema.Unknown, @Effect.NoEnv],
+  body : @Stream.Stream[Bytes, V, @Effect.NoEnv],
   content_type? : String,
   content_length? : Double,
 ) -> HttpClientRequest {
@@ -479,7 +499,9 @@ pub fn HttpClientRequest::body_stream(
 pub fn[R : @FileSystem.HasFileSystem] HttpClientRequest::body_file(
   self : HttpClientRequest,
   path : String,
+  bytes_to_read? : @FileSystem.ByteSizeInput,
   chunk_size? : Int32,
+  offset? : @FileSystem.ByteSizeInput,
   content_type? : String,
 ) -> @Effect.Effect[HttpClientRequest, @FileSystem.PlatformError, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
@@ -490,7 +512,15 @@ pub fn[R : @FileSystem.HasFileSystem] HttpClientRequest::body_file(
         self,
         path,
         ffi_opts_http_body_options_3(
+          match bytes_to_read {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
           match chunk_size {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match offset {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
           },
@@ -541,14 +571,16 @@ pub fn client_request_from_web(request : Request) -> HttpClientRequest {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1726
 pub fn HttpClientRequest::to_web_result(
   self : HttpClientRequest,
-  options? : HttpClientRequestOptions,
+  context? : @Effect.Context,
 ) -> Result[Request, UrlError] {
   let _jr0 = ffi_http_client_request_to_web_result(
     self,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_http_client_request_options_2(
+      match context {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
@@ -566,7 +598,7 @@ pub fn HttpClientRequest::to_web_result(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientRequest.ts#L1784
 pub fn[R] HttpClientRequest::to_web(
   self : HttpClientRequest,
-  options? : HttpClientRequestOptions,
+  options? : HttpClientRequestOptionsHandle,
 ) -> @Effect.Effect[Request, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(

@@ -40,8 +40,10 @@ pub fn shard_id_make(group : String, id : Int32) -> ShardId {
 /// - **TS Signature**: `toString(shardId: { readonly group: string; readonly id: number; }): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ShardId#toString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ShardId.ts#L137
-pub fn shard_id_to_string(shard_id : ShardIdShardId) -> String {
-  ffi_shard_id_to_string(shard_id)
+pub fn shard_id_to_string(group~ : String, id~ : Double) -> String {
+  ffi_shard_id_to_string(
+    ffi_opts_shard_id_shard_id(@ffi.js(group), @ffi.js(id)),
+  )
 }
 
 ///|

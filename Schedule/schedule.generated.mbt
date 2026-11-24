@@ -23,7 +23,11 @@ pub impl @Effect.UpstreamReference for CurrentMetadata with fn reference_id() {
 }
 
 ///|
-pub extend CurrentMetadata with @Effect.UpstreamReference::{reference_id}
+pub extend CurrentMetadata with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `CurrentMetadata` from the current Effect context (`None` when Effect's default applies).
@@ -41,17 +45,6 @@ pub fn[E, R] current_metadata_override() -> @Effect.Effect[
 }
 
 ///|
-/// Locally override `effect/Schedule.CurrentMetadata` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] CurrentMetadata::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : CurrentMetadata,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
-}
-
-///|
 /// Type guard that checks if a value is a Schedule.
 ///
 /// - **Upstream**: `effect/Schedule.isSchedule`
@@ -60,19 +53,6 @@ pub fn[A, E, R] CurrentMetadata::provide(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L228
 pub fn[A] is_schedule(u : A) -> Bool {
   ffi_is_schedule(@ffi.js(u))
-}
-
-///|
-/// Extracts the step function from a Schedule.
-///
-/// - **Upstream**: `effect/Schedule.toStep`
-/// - **TS Signature**: `toStep<Output, Input, Error, Env>(schedule: Schedule<Output, Input, Error, Env>): Effect<(now: number, input: Input) => Pull<[Output, Duration], Error, Output, Env>, never, Env>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#toStep
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L358
-pub fn[T, U, W, A, E, R] to_step(
-  schedule : Schedule[T, U, W, A],
-) -> @Effect.Effect[ScheduleToStepResult, E, R] {
-  @Effect.unsafe_from_js(ffi_to_step(@ffi.js(schedule)))
 }
 
 ///|
@@ -93,8 +73,8 @@ pub fn[T, U, W, A, E, R] to_step(
 /// - **TS Signature**: `toStepWithMetadata<Output, Input, Error, Env>(schedule: Schedule<Output, Input, Error, Env>): Effect<(input: Input) => Pull<Metadata<Output, Input>, Error, Output, Env>, never, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#toStepWithMetadata
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L392
-pub fn[T, U, W, A, E, R] to_step_with_metadata(
-  schedule : Schedule[T, U, W, A],
+pub fn[T, U, W, E, R] to_step_with_metadata(
+  schedule : Schedule[T, U, W, R],
 ) -> @Effect.Effect[ScheduleToStepWithMetadataResult, E, R] {
   @Effect.unsafe_from_js(ffi_to_step_with_metadata(@ffi.js(schedule)))
 }
@@ -106,8 +86,8 @@ pub fn[T, U, W, A, E, R] to_step_with_metadata(
 /// - **TS Signature**: `toStepWithSleep<Output, Input, Error, Env>(schedule: Schedule<Output, Input, Error, Env>): Effect<(input: Input) => Pull<Output, Error, Output, Env>, never, Env>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schedule#toStepWithSleep
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L445
-pub fn[T, U, W, A, E, R] to_step_with_sleep(
-  schedule : Schedule[T, U, W, A],
+pub fn[T, U, W, E, R] to_step_with_sleep(
+  schedule : Schedule[T, U, W, R],
 ) -> @Effect.Effect[ScheduleToStepWithSleepResult, E, R] {
   @Effect.unsafe_from_js(ffi_to_step_with_sleep(@ffi.js(schedule)))
 }
@@ -130,7 +110,12 @@ pub fn[T, U, W, A, E, R] to_step_with_sleep(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L926
 pub fn[D : @Effect.ToDuration] duration(
   duration_input : D,
-) -> Schedule[Duration, ScheduleDurationOut, @Effect.NoError, @Effect.NoEnv] {
+) -> Schedule[
+  @Effect.Duration,
+  ScheduleDurationOut,
+  @Effect.NoError,
+  @Effect.NoEnv,
+] {
   ffi_duration(@ffi.js(duration_input.to_duration())).cast()
 }
 
@@ -148,7 +133,12 @@ pub fn[D : @Effect.ToDuration] duration(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L957
 pub fn[D : @Effect.ToDuration] during(
   duration : D,
-) -> Schedule[Duration, ScheduleDuringOut, @Effect.NoError, @Effect.NoEnv] {
+) -> Schedule[
+  @Effect.Duration,
+  ScheduleDuringOut,
+  @Effect.NoError,
+  @Effect.NoEnv,
+] {
   ffi_during(@ffi.js(duration.to_duration())).cast()
 }
 
@@ -163,7 +153,12 @@ pub fn[D : @Effect.ToDuration] during(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schedule.ts#L1092
 pub fn[D : @Effect.ToDuration] fibonacci(
   one : D,
-) -> Schedule[Duration, ScheduleFibonacciOut, @Effect.NoError, @Effect.NoEnv] {
+) -> Schedule[
+  @Effect.Duration,
+  ScheduleFibonacciOut,
+  @Effect.NoError,
+  @Effect.NoEnv,
+] {
   ffi_fibonacci(@ffi.js(one.to_duration())).cast()
 }
 

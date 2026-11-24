@@ -33,7 +33,11 @@ pub impl @Effect.UpstreamReference for CurrentLoggers with fn reference_id() {
 }
 
 ///|
-pub extend CurrentLoggers with @Effect.UpstreamReference::{reference_id}
+pub extend CurrentLoggers with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `CurrentLoggers` from the current Effect context (`None` when Effect's default applies).
@@ -83,7 +87,11 @@ pub impl @Effect.UpstreamReference for LogToStderr with fn reference_id() {
 }
 
 ///|
-pub extend LogToStderr with @Effect.UpstreamReference::{reference_id}
+pub extend LogToStderr with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/Logger.LogToStderr`.
@@ -128,8 +136,8 @@ pub fn[A, E, R] LogToStderr::provide(
 /// - **TS Signature**: `map<Message, Output, Output2>(self: Logger<Message, Output>, f: (output: Output) => Output2): Logger<Message, Output2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#map
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L227
-pub fn Logger::map(self : Logger, f : LoggerF) -> Logger {
-  ffi_logger_map(self, f)
+pub fn[T, U] Logger::map(self : Logger, f : (T) -> U) -> Logger {
+  ffi_logger_map(self, fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
 
 ///|
@@ -202,7 +210,7 @@ pub fn Logger::with_leveled_console(self : Logger) -> Logger {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L782
 pub fn[E, R : @Effect.HasScope] Logger::batched(
   self : Logger,
-  options : LoggerOptions,
+  options : LoggerOptionsHandle,
 ) -> @Effect.Effect[Logger, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
@@ -225,12 +233,14 @@ pub fn[E, R : @Effect.HasScope] Logger::batched(
 /// - **TS Signature**: `consolePretty(options?: { readonly colors?: "auto" | boolean | undefined; readonly formatDate?: ((date: Date) => string) | undefined; readonly mode?: "auto" | "browser" | "tty" | undefined; } | undefined): Logger<unknown, void>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#consolePretty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L962
-pub fn logger_console_pretty(options? : LoggerOptions) -> Logger {
+pub fn logger_console_pretty(mode? : String) -> Logger {
   ffi_logger_console_pretty(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_logger_options(
+      match mode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -248,12 +258,14 @@ pub fn logger_console_pretty(options? : LoggerOptions) -> Logger {
 /// - **TS Signature**: `consolePrettyBrowser(options?: { readonly colors?: boolean | undefined; readonly formatDate?: ((date: Date) => string) | undefined; } | undefined): Logger<unknown, void>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#consolePrettyBrowser
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L1000
-pub fn logger_console_pretty_browser(options? : LoggerOptions) -> Logger {
+pub fn logger_console_pretty_browser(colors? : Bool) -> Logger {
   ffi_logger_console_pretty_browser(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_logger_options_2(
+      match colors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -271,12 +283,14 @@ pub fn logger_console_pretty_browser(options? : LoggerOptions) -> Logger {
 /// - **TS Signature**: `consolePrettyTty(options?: { readonly colors?: boolean | undefined; readonly formatDate?: ((date: Date) => string) | undefined; } | undefined): Logger<unknown, void>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Logger#consolePrettyTty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Logger.ts#L1053
-pub fn logger_console_pretty_tty(options? : LoggerOptions) -> Logger {
+pub fn logger_console_pretty_tty(colors? : Bool) -> Logger {
   ffi_logger_console_pretty_tty(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_logger_options_2(
+      match colors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -310,7 +324,7 @@ pub fn[R : @FileSystem.HasFileSystem + @Effect.HasScope] Logger::to_file(
       ffi_logger_to_file(
         self,
         path,
-        ffi_opts_logger_options(
+        ffi_opts_logger_options_3(
           match flag {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()

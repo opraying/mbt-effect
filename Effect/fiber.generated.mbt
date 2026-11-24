@@ -20,13 +20,13 @@
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Fiber.ts#L281
 pub fn[A, E, R] fiber_await_all(
   self_ : ArrayView[A],
-) -> Effect[Array[EffectExit], E, R] {
+) -> Effect[Array[ExitRaw], E, R] {
   unsafe_from_js(
     @ffi.ffi_map(ffi_fiber_await_all(@ffi.js(FixedArray::from_array(self_))), fn(
       _ev,
     ) {
-      let _ec : Array[EffectExit] = {
-        let _ja0 : FixedArray[EffectExit] = _ev.cast()
+      let _ec : Array[ExitRaw] = {
+        let _ja0 : FixedArray[ExitRaw] = _ev.cast()
         Array::from_fixed_array(_ja0)
       }
       @ffi.js(_ec)
@@ -50,10 +50,14 @@ pub fn[A, E, R] fiber_await_all(
 ///
 /// - **Upstream**: `effect/Fiber.joinAll`
 /// - **TS Signature**: `joinAll<A extends Iterable<Fiber<any, any>>>(self: A): Effect<With<A, A extends Iterable<Fiber<infer _A, infer _E>> ? _A : never>, A extends Iterable<Fiber<infer _A, infer _E>> ? _E : never, never>`
+/// - **Error Decoding**: Decoded into MoonBit `Error` (`UpstreamError` fallback; user `Error` passes through unchanged).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Fiber#joinAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Fiber.ts#L363
-pub fn[A, E, R] fiber_join_all(self_ : A) -> Effect[With, E, R] {
-  unsafe_from_js(ffi_fiber_join_all(@ffi.js(self_)))
+pub fn[A, R] fiber_join_all(self_ : A) -> Effect[With, Error, R] {
+  Effect::decode_error_or_upstream_raw(
+    unsafe_from_js(ffi_fiber_join_all(@ffi.js(self_))),
+    _gen_try_decode_union_none,
+  )
 }
 
 ///|
@@ -219,6 +223,6 @@ pub fn[A, T] Fiber::run_in(self : Fiber[A, T], scope : Scope) -> Fiber[A, T] {
 /// - **TS Signature**: `await<A, E>(self: Fiber<A, E>): Effect<Exit<A, E>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Fiber#await
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Fiber.ts
-pub fn[A, E, R] Fiber::await_(self : Fiber[A, E]) -> Effect[EffectExit, E, R] {
+pub fn[A, E, R] Fiber::await_(self : Fiber[A, E]) -> Effect[ExitRaw, E, R] {
   unsafe_from_js(ffi_fiber_await_(@ffi.js(self)))
 }

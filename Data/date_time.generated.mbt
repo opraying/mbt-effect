@@ -140,11 +140,15 @@ pub fn DateTime::order(self : DateTime, that : DateTime) -> Ordering {
 /// - **TS Signature**: `clamp<A extends DateTime, Min extends DateTime, Max extends DateTime>(self: A, options: { readonly minimum: Min; readonly maximum: Max; }): A | Max | Min`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#clamp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L619
-pub fn[A] date_time_clamp(
+pub fn[A, T, U] date_time_clamp(
   self_ : A,
-  options : DateTimeOptions,
+  minimum~ : T,
+  maximum~ : U,
 ) -> DateTimeClampOut {
-  ffi_date_time_clamp(@ffi.js(self_), options)
+  ffi_date_time_clamp(
+    @ffi.js(self_),
+    ffi_opts_date_time_options(@ffi.js(minimum), @ffi.js(maximum)),
+  )
 }
 
 ///|
@@ -191,14 +195,19 @@ pub fn date_time_from_epoch_seconds(seconds : Double) -> Utc {
 /// - **TS Signature**: `makeZonedUnsafe(input: Input, options?: { readonly timeZone?: string | number | TimeZone | undefined; readonly adjustForTimeZone?: boolean | undefined; readonly disambiguation?: Disambiguation | undefined; } | undefined): Zoned`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#makeZonedUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L790
-pub fn date_time_make_zoned_unsafe(
-  input : Input,
+pub fn[DT : ToDateTimeInput] date_time_make_zoned_unsafe(
+  input : DT,
+  time_zone? : String,
   adjust_for_time_zone? : Bool,
   disambiguation? : Disambiguation,
 ) -> Zoned {
   ffi_date_time_make_zoned_unsafe(
-    input,
-    ffi_opts_date_time_options(
+    @ffi.js(input.to_date_time_input()),
+    ffi_opts_date_time_options_2(
+      match time_zone {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match adjust_for_time_zone {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -229,14 +238,19 @@ pub fn date_time_make_zoned_unsafe(
 /// - **TS Signature**: `makeZoned(input: Input, options?: { readonly timeZone?: string | number | TimeZone | undefined; readonly adjustForTimeZone?: boolean | undefined; readonly disambiguation?: Disambiguation | undefined; } | undefined): Option<Zoned>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#makeZoned
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L833
-pub fn date_time_make_zoned(
-  input : Input,
+pub fn[DT : ToDateTimeInput] date_time_make_zoned(
+  input : DT,
+  time_zone? : String,
   adjust_for_time_zone? : Bool,
   disambiguation? : Disambiguation,
 ) -> Zoned? {
   let _jo0 = ffi_date_time_make_zoned(
-    input,
-    ffi_opts_date_time_options(
+    @ffi.js(input.to_date_time_input()),
+    ffi_opts_date_time_options_2(
+      match time_zone {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
       match adjust_for_time_zone {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -318,7 +332,7 @@ pub fn DateTime::set_zone_offset(
   ffi_date_time_set_zone_offset(
     self,
     offset,
-    ffi_opts_date_time_options(
+    ffi_opts_date_time_options_3(
       match adjust_for_time_zone {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -431,7 +445,7 @@ pub fn DateTime::set_zone_named(
   let _jo0 = ffi_date_time_set_zone_named(
     self,
     zone_id,
-    ffi_opts_date_time_options(
+    ffi_opts_date_time_options_3(
       match adjust_for_time_zone {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -466,7 +480,7 @@ pub fn DateTime::set_zone_named_unsafe(
   ffi_date_time_set_zone_named_unsafe(
     self,
     zone_id,
-    ffi_opts_date_time_options(
+    ffi_opts_date_time_options_3(
       match adjust_for_time_zone {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -493,8 +507,11 @@ pub fn DateTime::set_zone_named_unsafe(
 /// - **TS Signature**: `distance(self: DateTime, other: DateTime): Duration`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#distance
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L1530
-pub fn DateTime::distance(self : DateTime, other : DateTime) -> Duration {
-  ffi_date_time_distance(self, other)
+pub fn DateTime::distance(
+  self : DateTime,
+  other : DateTime,
+) -> @Effect.Duration {
+  ffi_date_time_distance(self, other).cast()
 }
 
 ///|
@@ -576,8 +593,15 @@ pub fn DateTime::is_less_than_or_equal_to(
 /// - **TS Signature**: `between(self: DateTime, options: { minimum: DateTime; maximum: DateTime; }): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#between
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L1990
-pub fn DateTime::between(self : DateTime, options : DateTimeOptions) -> Bool {
-  ffi_date_time_between(self, options)
+pub fn DateTime::between(
+  self : DateTime,
+  minimum~ : DateTime,
+  maximum~ : DateTime,
+) -> Bool {
+  ffi_date_time_between(
+    self,
+    ffi_opts_date_time_options(@ffi.js(minimum), @ffi.js(maximum)),
+  )
 }
 
 ///|
@@ -781,7 +805,6 @@ pub fn DateTime::to_parts_utc(self : DateTime) -> PartsWithWeekday {
 ///
 /// - **Upstream**: `effect/DateTime.getPartUtc`
 /// - **TS Signature**: `getPartUtc(self: DateTime, part: keyof PartsWithWeekday): number`
-/// - **Allowed `part`**: `"day"` | `"hour"` | `"millisecond"` | `"minute"` | `"month"` | `"second"` | `"weekDay"` | `"year"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#getPartUtc
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2388
 pub fn DateTime::get_part_utc(self : DateTime, part : String) -> Double {
@@ -797,7 +820,6 @@ pub fn DateTime::get_part_utc(self : DateTime, part : String) -> Double {
 ///
 /// - **Upstream**: `effect/DateTime.getPart`
 /// - **TS Signature**: `getPart(self: DateTime, part: keyof PartsWithWeekday): number`
-/// - **Allowed `part`**: `"day"` | `"hour"` | `"millisecond"` | `"minute"` | `"month"` | `"second"` | `"weekDay"` | `"year"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#getPart
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2455
 pub fn DateTime::get_part(self : DateTime, part : String) -> Double {
@@ -815,7 +837,7 @@ pub fn DateTime::get_part(self : DateTime, part : String) -> Double {
 /// - **TS Signature**: `setParts<A extends DateTime>(self: A, parts: Partial<PartsWithWeekday>): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#setParts
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2530
-pub fn[A] date_time_set_parts(self_ : A, parts : DateTimeParts) -> A {
+pub fn[A] date_time_set_parts(self_ : A, parts : DateTimePartsRaw) -> A {
   ffi_date_time_set_parts(@ffi.js(self_), parts).cast()
 }
 
@@ -830,7 +852,7 @@ pub fn[A] date_time_set_parts(self_ : A, parts : DateTimeParts) -> A {
 /// - **TS Signature**: `setPartsUtc<A extends DateTime>(self: A, parts: Partial<PartsWithWeekday>): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#setPartsUtc
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L2612
-pub fn[A] date_time_set_parts_utc(self_ : A, parts : DateTimeParts) -> A {
+pub fn[A] date_time_set_parts_utc(self_ : A, parts : DateTimePartsRaw) -> A {
   ffi_date_time_set_parts_utc(@ffi.js(self_), parts).cast()
 }
 
@@ -1001,7 +1023,7 @@ pub fn[A] date_time_mutate(
       f(@ffi.ffi_utc_from_date(_fx).cast())
       @ffi.ffi_undefined()
     },
-    ffi_opts_date_time_options_2(
+    ffi_opts_date_time_options_4(
       match disambiguation {
         Some(_ov) => @ffi.js(_ov.to_string())
         None => @ffi.ffi_undefined()
@@ -1057,10 +1079,7 @@ pub fn[A] date_time_map_epoch_millis(self_ : A, f : (Double) -> Double) -> A {
 /// - **TS Signature**: `withDate<A>(self: DateTime, f: (date: Date) => A): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#withDate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3286
-pub fn DateTime::with_date(
-  self : DateTime,
-  f : (Utc) -> @Schema.Unknown,
-) -> @Schema.Unknown {
+pub fn[A] DateTime::with_date(self : DateTime, f : (Utc) -> A) -> A {
   ffi_date_time_with_date(self, fn(_fx) {
     @ffi.js(f(@ffi.ffi_utc_from_date(_fx).cast()))
   }).cast()
@@ -1079,10 +1098,7 @@ pub fn DateTime::with_date(
 /// - **TS Signature**: `withDateUtc<A>(self: DateTime, f: (date: Date) => A): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#withDateUtc
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3365
-pub fn DateTime::with_date_utc(
-  self : DateTime,
-  f : (Utc) -> @Schema.Unknown,
-) -> @Schema.Unknown {
+pub fn[A] DateTime::with_date_utc(self : DateTime, f : (Utc) -> A) -> A {
   ffi_date_time_with_date_utc(self, fn(_fx) {
     @ffi.js(f(@ffi.ffi_utc_from_date(_fx).cast()))
   }).cast()
@@ -1095,11 +1111,19 @@ pub fn DateTime::with_date_utc(
 /// - **TS Signature**: `match<A, B>(self: DateTime, options: { readonly onUtc: (_: Utc) => A; readonly onZoned: (_: Zoned) => B; }): A | B`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#match
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3449
-pub fn DateTime::match_(
+pub fn[A, B] DateTime::match_(
   self : DateTime,
-  options : DateTimeOptions,
+  on_utc~ : (Utc) -> A,
+  on_zoned~ : (Zoned) -> B,
 ) -> DateTimeMatchOut {
-  ffi_date_time_match_(self, options)
+  ffi_date_time_match_(
+    self,
+    ffi_opts_date_time_options_5(fn(_fx) { @ffi.js(on_utc(_fx.cast())) }, fn(
+      _fx,
+    ) {
+      @ffi.js(on_zoned(_fx.cast()))
+    }),
+  )
 }
 
 ///|
@@ -1150,7 +1174,7 @@ pub fn[A, D : @Effect.ToDuration] date_time_subtract_duration(
 /// - **TS Signature**: `subtract<A extends DateTime>(self: A, parts: Partial<PartsForMath>): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#subtract
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L3806
-pub fn[A] date_time_subtract(self_ : A, parts : DateTimeParts) -> A {
+pub fn[A] date_time_subtract(self_ : A, parts : DateTimePartsRaw) -> A {
   ffi_date_time_subtract(@ffi.js(self_), parts).cast()
 }
 
@@ -1174,7 +1198,7 @@ pub fn[A] date_time_start_of(
   ffi_date_time_start_of(
     @ffi.js(self_),
     @ffi.js(part.to_string()),
-    ffi_opts_date_time_options_3(
+    ffi_opts_date_time_options_6(
       match week_starts_on {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -1203,7 +1227,7 @@ pub fn[A] date_time_end_of(
   ffi_date_time_end_of(
     @ffi.js(self_),
     @ffi.js(part.to_string()),
-    ffi_opts_date_time_options_3(
+    ffi_opts_date_time_options_6(
       match week_starts_on {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -1232,7 +1256,7 @@ pub fn[A] date_time_nearest(
   ffi_date_time_nearest(
     @ffi.js(self_),
     @ffi.js(part.to_string()),
-    ffi_opts_date_time_options_3(
+    ffi_opts_date_time_options_6(
       match week_starts_on {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -1255,15 +1279,135 @@ pub fn[A] date_time_nearest(
 ///
 /// - **Upstream**: `effect/DateTime.format`
 /// - **TS Signature**: `format(self: DateTime, options?: (DateTimeFormatOptions & { readonly locale?: string | undefined; }) | undefined): string`
+/// - **Allowed `locale_matcher`**: `"best fit"` | `"lookup"`
+/// - **Allowed `weekday`**: `"long"` | `"narrow"` | `"short"`
+/// - **Allowed `era`**: `"long"` | `"narrow"` | `"short"`
+/// - **Allowed `year`**: `"2-digit"` | `"numeric"`
+/// - **Allowed `month`**: `"2-digit"` | `"long"` | `"narrow"` | `"numeric"` | `"short"`
+/// - **Allowed `day`**: `"2-digit"` | `"numeric"`
+/// - **Allowed `hour`**: `"2-digit"` | `"numeric"`
+/// - **Allowed `minute`**: `"2-digit"` | `"numeric"`
+/// - **Allowed `second`**: `"2-digit"` | `"numeric"`
+/// - **Allowed `time_zone_name`**: `"long"` | `"longGeneric"` | `"longOffset"` | `"short"` | `"shortGeneric"` | `"shortOffset"`
+/// - **Allowed `format_matcher`**: `"basic"` | `"best fit"`
+/// - **Allowed `day_period`**: `"long"` | `"narrow"` | `"short"`
+/// - **Allowed `date_style`**: `"full"` | `"long"` | `"medium"` | `"short"`
+/// - **Allowed `time_style`**: `"full"` | `"long"` | `"medium"` | `"short"`
+/// - **Allowed `hour_cycle`**: `"h11"` | `"h12"` | `"h23"` | `"h24"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#format
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L4126
-pub fn DateTime::format(self : DateTime, options? : DateTimeOptions) -> String {
+pub fn DateTime::format(
+  self : DateTime,
+  locale_matcher? : String,
+  weekday? : String,
+  era? : String,
+  year? : String,
+  month? : String,
+  day? : String,
+  hour? : String,
+  minute? : String,
+  second? : String,
+  time_zone_name? : String,
+  format_matcher? : String,
+  hour12? : Bool,
+  time_zone? : String,
+  calendar? : String,
+  day_period? : String,
+  numbering_system? : String,
+  date_style? : String,
+  time_style? : String,
+  hour_cycle? : String,
+  fractional_second_digits? : Int32,
+  locale? : String,
+) -> String {
   ffi_date_time_format(
     self,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_date_time_options_7(
+      match locale_matcher {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match weekday {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match era {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match year {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match month {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match day {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match hour {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match minute {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match second {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match time_zone_name {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format_matcher {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match hour12 {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match time_zone {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match calendar {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match day_period {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match numbering_system {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match date_style {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match time_style {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match hour_cycle {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match fractional_second_digits {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match locale {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -1273,18 +1417,135 @@ pub fn DateTime::format(self : DateTime, options? : DateTimeOptions) -> String {
 ///
 /// - **Upstream**: `effect/DateTime.formatLocal`
 /// - **TS Signature**: `formatLocal(self: DateTime, options?: (DateTimeFormatOptions & { readonly locale?: string | undefined; }) | undefined): string`
+/// - **Allowed `locale_matcher`**: `"best fit"` | `"lookup"`
+/// - **Allowed `weekday`**: `"long"` | `"narrow"` | `"short"`
+/// - **Allowed `era`**: `"long"` | `"narrow"` | `"short"`
+/// - **Allowed `year`**: `"2-digit"` | `"numeric"`
+/// - **Allowed `month`**: `"2-digit"` | `"long"` | `"narrow"` | `"numeric"` | `"short"`
+/// - **Allowed `day`**: `"2-digit"` | `"numeric"`
+/// - **Allowed `hour`**: `"2-digit"` | `"numeric"`
+/// - **Allowed `minute`**: `"2-digit"` | `"numeric"`
+/// - **Allowed `second`**: `"2-digit"` | `"numeric"`
+/// - **Allowed `time_zone_name`**: `"long"` | `"longGeneric"` | `"longOffset"` | `"short"` | `"shortGeneric"` | `"shortOffset"`
+/// - **Allowed `format_matcher`**: `"basic"` | `"best fit"`
+/// - **Allowed `day_period`**: `"long"` | `"narrow"` | `"short"`
+/// - **Allowed `date_style`**: `"full"` | `"long"` | `"medium"` | `"short"`
+/// - **Allowed `time_style`**: `"full"` | `"long"` | `"medium"` | `"short"`
+/// - **Allowed `hour_cycle`**: `"h11"` | `"h12"` | `"h23"` | `"h24"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#formatLocal
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L4241
 pub fn DateTime::format_local(
   self : DateTime,
-  options? : DateTimeOptions,
+  locale_matcher? : String,
+  weekday? : String,
+  era? : String,
+  year? : String,
+  month? : String,
+  day? : String,
+  hour? : String,
+  minute? : String,
+  second? : String,
+  time_zone_name? : String,
+  format_matcher? : String,
+  hour12? : Bool,
+  time_zone? : String,
+  calendar? : String,
+  day_period? : String,
+  numbering_system? : String,
+  date_style? : String,
+  time_style? : String,
+  hour_cycle? : String,
+  fractional_second_digits? : Int32,
+  locale? : String,
 ) -> String {
   ffi_date_time_format_local(
     self,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_date_time_options_7(
+      match locale_matcher {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match weekday {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match era {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match year {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match month {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match day {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match hour {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match minute {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match second {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match time_zone_name {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format_matcher {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match hour12 {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match time_zone {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match calendar {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match day_period {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match numbering_system {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match date_style {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match time_style {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match hour_cycle {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match fractional_second_digits {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match locale {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -1297,18 +1558,135 @@ pub fn DateTime::format_local(
 ///
 /// - **Upstream**: `effect/DateTime.formatUtc`
 /// - **TS Signature**: `formatUtc(self: DateTime, options?: (DateTimeFormatOptions & { readonly locale?: string | undefined; }) | undefined): string`
+/// - **Allowed `locale_matcher`**: `"best fit"` | `"lookup"`
+/// - **Allowed `weekday`**: `"long"` | `"narrow"` | `"short"`
+/// - **Allowed `era`**: `"long"` | `"narrow"` | `"short"`
+/// - **Allowed `year`**: `"2-digit"` | `"numeric"`
+/// - **Allowed `month`**: `"2-digit"` | `"long"` | `"narrow"` | `"numeric"` | `"short"`
+/// - **Allowed `day`**: `"2-digit"` | `"numeric"`
+/// - **Allowed `hour`**: `"2-digit"` | `"numeric"`
+/// - **Allowed `minute`**: `"2-digit"` | `"numeric"`
+/// - **Allowed `second`**: `"2-digit"` | `"numeric"`
+/// - **Allowed `time_zone_name`**: `"long"` | `"longGeneric"` | `"longOffset"` | `"short"` | `"shortGeneric"` | `"shortOffset"`
+/// - **Allowed `format_matcher`**: `"basic"` | `"best fit"`
+/// - **Allowed `day_period`**: `"long"` | `"narrow"` | `"short"`
+/// - **Allowed `date_style`**: `"full"` | `"long"` | `"medium"` | `"short"`
+/// - **Allowed `time_style`**: `"full"` | `"long"` | `"medium"` | `"short"`
+/// - **Allowed `hour_cycle`**: `"h11"` | `"h12"` | `"h23"` | `"h24"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#formatUtc
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L4340
 pub fn DateTime::format_utc(
   self : DateTime,
-  options? : DateTimeOptions,
+  locale_matcher? : String,
+  weekday? : String,
+  era? : String,
+  year? : String,
+  month? : String,
+  day? : String,
+  hour? : String,
+  minute? : String,
+  second? : String,
+  time_zone_name? : String,
+  format_matcher? : String,
+  hour12? : Bool,
+  time_zone? : String,
+  calendar? : String,
+  day_period? : String,
+  numbering_system? : String,
+  date_style? : String,
+  time_style? : String,
+  hour_cycle? : String,
+  fractional_second_digits? : Int32,
+  locale? : String,
 ) -> String {
   ffi_date_time_format_utc(
     self,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_date_time_options_7(
+      match locale_matcher {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match weekday {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match era {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match year {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match month {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match day {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match hour {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match minute {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match second {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match time_zone_name {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format_matcher {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match hour12 {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match time_zone {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match calendar {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match day_period {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match numbering_system {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match date_style {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match time_style {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match hour_cycle {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match fractional_second_digits {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match locale {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -1348,7 +1726,7 @@ pub fn DateTime::format_intl(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/DateTime#layerCurrentZone
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/DateTime.ts#L4714
 pub fn[E, RIn] date_time_layer_current_zone(
-  resource : NoInfer,
+  resource : TimeZone,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(ffi_date_time_layer_current_zone(resource))
 }

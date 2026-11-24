@@ -22,7 +22,11 @@ pub impl UpstreamReference for CurrentLogAnnotations with fn reference_id() {
 }
 
 ///|
-pub extend CurrentLogAnnotations with UpstreamReference::{reference_id}
+pub extend CurrentLogAnnotations with UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `CurrentLogAnnotations` from the current Effect context (`None` when Effect's default applies).
@@ -67,7 +71,7 @@ pub fn[A, E, R] CurrentLogAnnotations::provide(
 /// - **TS Signature**: `CurrentLogLevel: Reference<Severity>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/References#CurrentLogLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/References.ts#L234
-pub(all) struct CurrentLogLevel(String)
+pub(all) struct CurrentLogLevel(LogLevel)
 
 ///|
 pub impl UpstreamReference for CurrentLogLevel with fn reference_id() {
@@ -75,14 +79,31 @@ pub impl UpstreamReference for CurrentLogLevel with fn reference_id() {
 }
 
 ///|
-pub extend CurrentLogLevel with UpstreamReference::{reference_id}
+pub impl UpstreamReference for CurrentLogLevel with fn to_raw_ref_value(self) {
+  RawRefValue::from_string(self.0.to_string())
+}
+
+///|
+pub impl UpstreamReference for CurrentLogLevel with fn from_raw_ref_value(raw) {
+  raw
+  .to_string()
+  .bind(LogLevel::from_string)
+  .map(fn(lvl) { CurrentLogLevel(lvl) })
+}
+
+///|
+pub extend CurrentLogLevel with UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/References.CurrentLogLevel`.
 ///
 /// - **Extension**: Generated `Context.Reference` default literal.
 pub fn CurrentLogLevel::default_value() -> CurrentLogLevel {
-  CurrentLogLevel("Info")
+  CurrentLogLevel(LogLevel::Info)
 }
 
 ///|
@@ -109,6 +130,16 @@ pub fn[A, E, R] CurrentLogLevel::provide(
 }
 
 ///|
+/// Build a `Layer` overriding `effect/References.CurrentLogLevel` (marshaling `LogLevel` to Effect's JS string representation).
+///
+/// - **Extension**: Generated `UpstreamReference` layer helper.
+pub fn[E, RIn] CurrentLogLevel::layer(
+  value : CurrentLogLevel,
+) -> Layer[NoEnv, E, RIn] {
+  Layer::upstream_reference(value)
+}
+
+///|
 /// Context reference for managing log spans that track the duration and hierarchy of operations.
 /// Each span represents a labeled time period for performance analysis and debugging.
 ///
@@ -130,7 +161,11 @@ pub impl UpstreamReference for CurrentLogSpans with fn reference_id() {
 }
 
 ///|
-pub extend CurrentLogSpans with UpstreamReference::{reference_id}
+pub extend CurrentLogSpans with UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `CurrentLogSpans` from the current Effect context (`None` when Effect's default applies).
@@ -181,7 +216,11 @@ pub impl UpstreamReference for CurrentStackFrame with fn reference_id() {
 }
 
 ///|
-pub extend CurrentStackFrame with UpstreamReference::{reference_id}
+pub extend CurrentStackFrame with UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `CurrentStackFrame` from the current Effect context (`None` when Effect's default applies).
@@ -192,17 +231,6 @@ pub extend CurrentStackFrame with UpstreamReference::{reference_id}
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/References.ts#L324
 pub fn[E, R] current_stack_frame_override() -> Effect[CurrentStackFrame?, E, R] {
   upstream_reference_override()
-}
-
-///|
-/// Locally override `effect/References.CurrentStackFrame` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] CurrentStackFrame::provide(
-  eff : Effect[A, E, R],
-  value : CurrentStackFrame,
-) -> Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -217,7 +245,7 @@ pub fn[A, E, R] CurrentStackFrame::provide(
 /// - **TS Signature**: `MinimumLogLevel: Reference<LogLevel>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/References#MinimumLogLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/References.ts#L361
-pub(all) struct MinimumLogLevel(String)
+pub(all) struct MinimumLogLevel(LogLevel)
 
 ///|
 pub impl UpstreamReference for MinimumLogLevel with fn reference_id() {
@@ -225,14 +253,31 @@ pub impl UpstreamReference for MinimumLogLevel with fn reference_id() {
 }
 
 ///|
-pub extend MinimumLogLevel with UpstreamReference::{reference_id}
+pub impl UpstreamReference for MinimumLogLevel with fn to_raw_ref_value(self) {
+  RawRefValue::from_string(self.0.to_string())
+}
+
+///|
+pub impl UpstreamReference for MinimumLogLevel with fn from_raw_ref_value(raw) {
+  raw
+  .to_string()
+  .bind(LogLevel::from_string)
+  .map(fn(lvl) { MinimumLogLevel(lvl) })
+}
+
+///|
+pub extend MinimumLogLevel with UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/References.MinimumLogLevel`.
 ///
 /// - **Extension**: Generated `Context.Reference` default literal.
 pub fn MinimumLogLevel::default_value() -> MinimumLogLevel {
-  MinimumLogLevel("Info")
+  MinimumLogLevel(LogLevel::Info)
 }
 
 ///|
@@ -259,6 +304,16 @@ pub fn[A, E, R] MinimumLogLevel::provide(
 }
 
 ///|
+/// Build a `Layer` overriding `effect/References.MinimumLogLevel` (marshaling `LogLevel` to Effect's JS string representation).
+///
+/// - **Extension**: Generated `UpstreamReference` layer helper.
+pub fn[E, RIn] MinimumLogLevel::layer(
+  value : MinimumLogLevel,
+) -> Layer[NoEnv, E, RIn] {
+  Layer::upstream_reference(value)
+}
+
+///|
 /// Context reference for controlling whether tracing is enabled globally. When set to false,
 /// spans will not be registered with the tracer and tracing overhead is minimized.
 ///
@@ -278,7 +333,11 @@ pub impl UpstreamReference for TracerEnabled with fn reference_id() {
 }
 
 ///|
-pub extend TracerEnabled with UpstreamReference::{reference_id}
+pub extend TracerEnabled with UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/References.TracerEnabled`.
@@ -332,7 +391,11 @@ pub impl UpstreamReference for TracerSpanAnnotations with fn reference_id() {
 }
 
 ///|
-pub extend TracerSpanAnnotations with UpstreamReference::{reference_id}
+pub extend TracerSpanAnnotations with UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `TracerSpanAnnotations` from the current Effect context (`None` when Effect's default applies).
@@ -381,7 +444,11 @@ pub impl UpstreamReference for TracerSpanLinks with fn reference_id() {
 }
 
 ///|
-pub extend TracerSpanLinks with UpstreamReference::{reference_id}
+pub extend TracerSpanLinks with UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `TracerSpanLinks` from the current Effect context (`None` when Effect's default applies).
@@ -392,17 +459,6 @@ pub extend TracerSpanLinks with UpstreamReference::{reference_id}
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/References.ts#L519
 pub fn[E, R] tracer_span_links_override() -> Effect[TracerSpanLinks?, E, R] {
   upstream_reference_override()
-}
-
-///|
-/// Locally override `effect/References.TracerSpanLinks` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] TracerSpanLinks::provide(
-  eff : Effect[A, E, R],
-  value : TracerSpanLinks,
-) -> Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -426,7 +482,11 @@ pub impl UpstreamReference for TracerTimingEnabled with fn reference_id() {
 }
 
 ///|
-pub extend TracerTimingEnabled with UpstreamReference::{reference_id}
+pub extend TracerTimingEnabled with UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/References.TracerTimingEnabled`.
@@ -477,7 +537,7 @@ pub fn[A, E, R] TracerTimingEnabled::provide(
 /// - **TS Signature**: `UnhandledLogLevel: Reference<Severity | undefined>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/References#UnhandledLogLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/References.ts#L591
-pub(all) struct UnhandledLogLevel(String)
+pub(all) struct UnhandledLogLevel(LogLevel)
 
 ///|
 pub impl UpstreamReference for UnhandledLogLevel with fn reference_id() {
@@ -485,14 +545,31 @@ pub impl UpstreamReference for UnhandledLogLevel with fn reference_id() {
 }
 
 ///|
-pub extend UnhandledLogLevel with UpstreamReference::{reference_id}
+pub impl UpstreamReference for UnhandledLogLevel with fn to_raw_ref_value(self) {
+  RawRefValue::from_string(self.0.to_string())
+}
+
+///|
+pub impl UpstreamReference for UnhandledLogLevel with fn from_raw_ref_value(raw) {
+  raw
+  .to_string()
+  .bind(LogLevel::from_string)
+  .map(fn(lvl) { UnhandledLogLevel(lvl) })
+}
+
+///|
+pub extend UnhandledLogLevel with UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/References.UnhandledLogLevel`.
 ///
 /// - **Extension**: Generated `Context.Reference` default literal.
 pub fn UnhandledLogLevel::default_value() -> UnhandledLogLevel {
-  UnhandledLogLevel("Error")
+  UnhandledLogLevel(LogLevel::Error)
 }
 
 ///|
@@ -516,6 +593,16 @@ pub fn[A, E, R] UnhandledLogLevel::provide(
   value : UnhandledLogLevel,
 ) -> Effect[A, E, R] {
   eff.provide_upstream_reference(value)
+}
+
+///|
+/// Build a `Layer` overriding `effect/References.UnhandledLogLevel` (marshaling `LogLevel` to Effect's JS string representation).
+///
+/// - **Extension**: Generated `UpstreamReference` layer helper.
+pub fn[E, RIn] UnhandledLogLevel::layer(
+  value : UnhandledLogLevel,
+) -> Layer[NoEnv, E, RIn] {
+  Layer::upstream_reference(value)
 }
 
 ///|
@@ -545,7 +632,11 @@ pub impl UpstreamReference for CurrentLoggers with fn reference_id() {
 }
 
 ///|
-pub extend CurrentLoggers with UpstreamReference::{reference_id}
+pub extend CurrentLoggers with UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `CurrentLoggers` from the current Effect context (`None` when Effect's default applies).
@@ -556,17 +647,6 @@ pub extend CurrentLoggers with UpstreamReference::{reference_id}
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/References.ts#L637
 pub fn[E, R] current_loggers_override() -> Effect[CurrentLoggers?, E, R] {
   upstream_reference_override()
-}
-
-///|
-/// Locally override `effect/References.CurrentLoggers` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] CurrentLoggers::provide(
-  eff : Effect[A, E, R],
-  value : CurrentLoggers,
-) -> Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -594,7 +674,11 @@ pub impl UpstreamReference for LogToStderr with fn reference_id() {
 }
 
 ///|
-pub extend LogToStderr with UpstreamReference::{reference_id}
+pub extend LogToStderr with UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/References.LogToStderr`.
@@ -634,7 +718,7 @@ pub fn[A, E, R] LogToStderr::provide(
 /// - **TS Signature**: `CurrentTraceLevel: Reference<LogLevel>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/References#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/References.ts
-pub(all) struct CurrentTraceLevel(String)
+pub(all) struct CurrentTraceLevel(LogLevel)
 
 ///|
 pub impl UpstreamReference for CurrentTraceLevel with fn reference_id() {
@@ -642,14 +726,31 @@ pub impl UpstreamReference for CurrentTraceLevel with fn reference_id() {
 }
 
 ///|
-pub extend CurrentTraceLevel with UpstreamReference::{reference_id}
+pub impl UpstreamReference for CurrentTraceLevel with fn to_raw_ref_value(self) {
+  RawRefValue::from_string(self.0.to_string())
+}
+
+///|
+pub impl UpstreamReference for CurrentTraceLevel with fn from_raw_ref_value(raw) {
+  raw
+  .to_string()
+  .bind(LogLevel::from_string)
+  .map(fn(lvl) { CurrentTraceLevel(lvl) })
+}
+
+///|
+pub extend CurrentTraceLevel with UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/References.CurrentTraceLevel`.
 ///
 /// - **Extension**: Generated `Context.Reference` default literal.
 pub fn CurrentTraceLevel::default_value() -> CurrentTraceLevel {
-  CurrentTraceLevel("Info")
+  CurrentTraceLevel(LogLevel::Info)
 }
 
 ///|
@@ -676,6 +777,16 @@ pub fn[A, E, R] CurrentTraceLevel::provide(
 }
 
 ///|
+/// Build a `Layer` overriding `effect/References.CurrentTraceLevel` (marshaling `LogLevel` to Effect's JS string representation).
+///
+/// - **Extension**: Generated `UpstreamReference` layer helper.
+pub fn[E, RIn] CurrentTraceLevel::layer(
+  value : CurrentTraceLevel,
+) -> Layer[NoEnv, E, RIn] {
+  Layer::upstream_reference(value)
+}
+
+///|
 /// Context reference for disabling trace propagation in the current context.
 ///
 /// - **Upstream**: `effect/References.DisablePropagation`
@@ -690,7 +801,11 @@ pub impl UpstreamReference for DisablePropagation with fn reference_id() {
 }
 
 ///|
-pub extend DisablePropagation with UpstreamReference::{reference_id}
+pub extend DisablePropagation with UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/References.DisablePropagation`.
@@ -738,7 +853,11 @@ pub impl UpstreamReference for MaxOpsBeforeYield with fn reference_id() {
 }
 
 ///|
-pub extend MaxOpsBeforeYield with UpstreamReference::{reference_id}
+pub extend MaxOpsBeforeYield with UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/References.MaxOpsBeforeYield`.
@@ -778,7 +897,7 @@ pub fn[A, E, R] MaxOpsBeforeYield::provide(
 /// - **TS Signature**: `MinimumTraceLevel: Reference<LogLevel>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/References#MinimumTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/References.ts
-pub(all) struct MinimumTraceLevel(String)
+pub(all) struct MinimumTraceLevel(LogLevel)
 
 ///|
 pub impl UpstreamReference for MinimumTraceLevel with fn reference_id() {
@@ -786,14 +905,31 @@ pub impl UpstreamReference for MinimumTraceLevel with fn reference_id() {
 }
 
 ///|
-pub extend MinimumTraceLevel with UpstreamReference::{reference_id}
+pub impl UpstreamReference for MinimumTraceLevel with fn to_raw_ref_value(self) {
+  RawRefValue::from_string(self.0.to_string())
+}
+
+///|
+pub impl UpstreamReference for MinimumTraceLevel with fn from_raw_ref_value(raw) {
+  raw
+  .to_string()
+  .bind(LogLevel::from_string)
+  .map(fn(lvl) { MinimumTraceLevel(lvl) })
+}
+
+///|
+pub extend MinimumTraceLevel with UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/References.MinimumTraceLevel`.
 ///
 /// - **Extension**: Generated `Context.Reference` default literal.
 pub fn MinimumTraceLevel::default_value() -> MinimumTraceLevel {
-  MinimumTraceLevel("All")
+  MinimumTraceLevel(LogLevel::All)
 }
 
 ///|
@@ -820,6 +956,16 @@ pub fn[A, E, R] MinimumTraceLevel::provide(
 }
 
 ///|
+/// Build a `Layer` overriding `effect/References.MinimumTraceLevel` (marshaling `LogLevel` to Effect's JS string representation).
+///
+/// - **Extension**: Generated `UpstreamReference` layer helper.
+pub fn[E, RIn] MinimumTraceLevel::layer(
+  value : MinimumTraceLevel,
+) -> Layer[NoEnv, E, RIn] {
+  Layer::upstream_reference(value)
+}
+
+///|
 /// Context reference for whether the runtime bypasses scheduler yield checks.
 ///
 /// - **Upstream**: `effect/References.PreventSchedulerYield`
@@ -834,7 +980,11 @@ pub impl UpstreamReference for PreventSchedulerYield with fn reference_id() {
 }
 
 ///|
-pub extend PreventSchedulerYield with UpstreamReference::{reference_id}
+pub extend PreventSchedulerYield with UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/References.PreventSchedulerYield`.
@@ -883,7 +1033,11 @@ pub impl UpstreamReference for Tracer with fn reference_id() {
 }
 
 ///|
-pub extend Tracer with UpstreamReference::{reference_id}
+pub extend Tracer with UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `Tracer` from the current Effect context (`None` when Effect's default applies).
@@ -894,17 +1048,6 @@ pub extend Tracer with UpstreamReference::{reference_id}
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/References.ts
 pub fn[E, R] tracer_override() -> Effect[Tracer?, E, R] {
   upstream_reference_override()
-}
-
-///|
-/// Locally override `effect/References.Tracer` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] Tracer::provide(
-  eff : Effect[A, E, R],
-  value : Tracer,
-) -> Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -923,7 +1066,11 @@ pub impl UpstreamReference for Scheduler with fn reference_id() {
 }
 
 ///|
-pub extend Scheduler with UpstreamReference::{reference_id}
+pub extend Scheduler with UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `Scheduler` from the current Effect context (`None` when Effect's default applies).

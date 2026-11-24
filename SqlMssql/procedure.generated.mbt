@@ -7,10 +7,8 @@
 /// - **TS Signature**: `make(name: string): Procedure<{}, {}, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/Procedure#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/Procedure.ts#L134
-pub fn[E, R] procedure_make(name : String) -> @Effect.Effect[Procedure, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_procedure_make_run(@ffi.js(name)) }),
-  )
+pub fn procedure_make(name : String) -> Procedure {
+  ffi_procedure_make(name)
 }
 
 ///|
@@ -20,8 +18,8 @@ pub fn[E, R] procedure_make(name : String) -> @Effect.Effect[Procedure, E, R] {
 /// - **TS Signature**: `param<A>(): <N extends string, T extends DataType>(name: N, type: T, options?: ParameterOptions | undefined) => <I extends Record<string, Parameter.Parameter<any>>, O extends Record<string, Parameter.Parameter<any>>>(self: Procedure<I, O, never>) => Procedure<{ [K in keyof (I & { [K in N]: Parameter<A>; })]: (I & { [K in N]: Para…`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/Procedure#param
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/Procedure.ts#L149
-pub fn[E, R] procedure_param() -> @Effect.Effect[ProcedureParamOut, E, R] {
-  @Effect.unsafe_from_js(@ffi.ffi_promise(fn() { ffi_procedure_param_run() }))
+pub fn procedure_param() -> ProcedureParamOut {
+  ffi_procedure_param()
 }
 
 ///|
@@ -31,14 +29,8 @@ pub fn[E, R] procedure_param() -> @Effect.Effect[ProcedureParamOut, E, R] {
 /// - **TS Signature**: `outputParam<A>(): <N extends string, T extends DataType>(name: N, type: T, options?: ParameterOptions | undefined) => <I extends Record<string, Parameter.Parameter<any>>, O extends Record<string, Parameter.Parameter<any>>>(self: Procedure<I, O, never>) => Procedure<I, { [K in keyof (O & { [K in N]: Parameter<A>; })]: (O & { [K in N]: P…`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/Procedure#outputParam
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/Procedure.ts#L175
-pub fn[E, R] procedure_output_param() -> @Effect.Effect[
-  ProcedureOutputParamOut,
-  E,
-  R,
-] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_procedure_output_param_run() }),
-  )
+pub fn procedure_output_param() -> ProcedureOutputParamOut {
+  ffi_procedure_output_param()
 }
 
 ///|
@@ -48,10 +40,8 @@ pub fn[E, R] procedure_output_param() -> @Effect.Effect[
 /// - **TS Signature**: `withRows<A extends object>(): <I extends Record<string, Parameter.Parameter<any>>, O extends Record<string, Parameter.Parameter<any>>>(self: Procedure<I, O, never>) => Procedure<I, O, A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/Procedure#withRows
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/Procedure.ts#L201
-pub fn[E, R] procedure_with_rows() -> @Effect.Effect[ProcedureWithRowsOut, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_procedure_with_rows_run() }),
-  )
+pub fn procedure_with_rows() -> ProcedureWithRowsOut {
+  ffi_procedure_with_rows()
 }
 
 ///|
@@ -61,10 +51,6 @@ pub fn[E, R] procedure_with_rows() -> @Effect.Effect[ProcedureWithRowsOut, E, R]
 /// - **TS Signature**: `compile<I extends Record<string, Parameter<any>>, O extends Record<string, Parameter<any>>, A>(self: Procedure<I, O, A>): (input: { readonly [K in keyof I]: I[K] extends Parameter<infer T> ? T : never; }) => ProcedureWithValues<I, O, A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-mssql/Procedure#compile
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/mssql/src/Procedure.ts#L216
-pub fn[E, R] procedure_compile(
-  self_ : Procedure,
-) -> @Effect.Effect[ProcedureCompileOut, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_procedure_compile_run(@ffi.js(self_)) }),
-  )
+pub fn procedure_compile(self_ : Procedure) -> ProcedureCompileOut {
+  ffi_procedure_compile(self_)
 }

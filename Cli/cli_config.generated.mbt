@@ -22,7 +22,11 @@ pub impl @Effect.UpstreamReference for CliConfig with fn reference_id() {
 }
 
 ///|
-pub extend CliConfig with @Effect.UpstreamReference::{reference_id}
+pub extend CliConfig with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `CliConfig` from the current Effect context (`None` when Effect's default applies).
@@ -33,17 +37,6 @@ pub extend CliConfig with @Effect.UpstreamReference::{reference_id}
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/CliConfig.ts#L24
 pub fn[E, R] cli_config_override() -> @Effect.Effect[CliConfig?, E, R] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `effect/cli/CliConfig.CliConfig` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] CliConfig::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : CliConfig,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -58,7 +51,7 @@ pub fn[A, E, R] CliConfig::provide(
 /// - **TS Signature**: `make(options?: Partial<Service> | undefined): Service`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/CliConfig#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/CliConfig.ts#L73
-pub fn config_make(options? : CliConfigOptions) -> Service {
+pub fn config_make(options? : CliConfigOptionsHandle) -> Service {
   ffi_config_make(
     match options {
       Some(_pv) => @ffi.js(_pv)

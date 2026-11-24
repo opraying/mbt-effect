@@ -155,29 +155,25 @@ pub fn[R] geolocation_watch_position(
 ) -> @Stream.Stream[GeolocationPosition, @Effect.UpstreamError, R] {
   @Stream.unsafe_from_js(
     @ffi.ffi_stream_map_error(
-      @ffi.ffi_stream_unwrap(
-        @ffi.ffi_promise(fn() {
-          ffi_geolocation_watch_position_run(
-            ffi_opts_geolocation_options_2(
-              match enable_high_accuracy {
-                Some(_ov) => @ffi.js(_ov)
-                None => @ffi.ffi_undefined()
-              },
-              match maximum_age {
-                Some(_ov) => @ffi.js(_ov)
-                None => @ffi.ffi_undefined()
-              },
-              match timeout {
-                Some(_ov) => @ffi.js(_ov)
-                None => @ffi.ffi_undefined()
-              },
-              match buffer_size {
-                Some(_ov) => @ffi.js(_ov)
-                None => @ffi.ffi_undefined()
-              },
-            ),
-          )
-        }),
+      ffi_geolocation_watch_position(
+        ffi_opts_geolocation_options_2(
+          match enable_high_accuracy {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match maximum_age {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match timeout {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match buffer_size {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
       _gen_decode_upstream_err,
     ),

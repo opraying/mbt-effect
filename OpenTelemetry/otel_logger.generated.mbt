@@ -114,8 +114,8 @@ pub fn[E, RIn] otel_logger_layer(
 /// - **TS Signature**: `layerLoggerProvider(processor: any, config?: (Omit<Otel.LoggerProviderConfig, "resource"> & { readonly shutdownTimeout?: Input | undefined; }) | undefined): Layer<OtelLoggerProvider, never, Resource>`
 /// - **API Docs**: https://effect.website/docs/v4/api/opentelemetry/OtelLogger#layerLoggerProvider
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/opentelemetry/src/OtelLogger.ts#L191
-pub fn[E, RIn] otel_logger_layer_logger_provider(
-  processor : @Schema.Unknown,
+pub fn[V, E, RIn] otel_logger_layer_logger_provider(
+  processor : V,
   shutdown_timeout? : @Effect.Duration,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {

@@ -17,16 +17,9 @@
 /// - **TS Signature**: `addGenAIAnnotations(span: Span, options: AnthropicTelemetryAttributeOptions): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicTelemetry#addGenAIAnnotations
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicTelemetry.ts#L108
-pub fn[E, R] anthropic_telemetry_add_gen_ai_annotations(
-  span : Span,
+pub fn anthropic_telemetry_add_gen_ai_annotations(
+  span : @Effect.Span,
   options : AnthropicTelemetryAttributeOptions,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_anthropic_telemetry_add_gen_ai_annotations_run(
-        @ffi.js(span),
-        @ffi.js(options),
-      )
-    }),
-  )
+) -> Unit {
+  ffi_anthropic_telemetry_add_gen_ai_annotations(@ffi.js(span), options)
 }

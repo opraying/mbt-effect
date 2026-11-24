@@ -216,14 +216,60 @@ pub fn[A, E, R, S : ReferenceTag] provide_reference(
 }
 
 ///|
+/// Opaque handle to the raw JavaScript value stored inside an Effect `Context`
+/// for an `UpstreamReference`. Never leaks `@ffi.Js` into public signatures.
+#external
+pub type RawRefValue
+
+///|
+extern "js" fn ffi_raw_ref_to_string(v : @ffi.Js) -> String? =
+  #| (v) => typeof v === "string" ? v : undefined
+
+///|
+/// Convert a MoonBit `String` to a `RawRefValue` (used by enum-backed
+/// `UpstreamReference`s such as `MinimumLogLevel`).
+///
+/// - **Extension**: MoonBit upstream `Context.Reference` ABI codec in `opraying/effect/Effect`.
+pub fn RawRefValue::from_string(value : String) -> RawRefValue {
+  @ffi.js(value).cast()
+}
+
+///|
+/// Decode a `RawRefValue` as a `String` when the stored JS value is a string,
+/// otherwise `None`.
+///
+/// - **Extension**: MoonBit upstream `Context.Reference` ABI codec in `opraying/effect/Effect`.
+pub fn RawRefValue::to_string(self : RawRefValue) -> String? {
+  ffi_raw_ref_to_string(@ffi.js(self))
+}
+
+///|
 /// A type that names an upstream Effect `Context.Reference` whose default value
 /// is owned by TypeScript/Effect rather than MoonBit.
 ///
 /// Overrides use the plain `Context.Service` key for `reference_id()`, which
 /// interoperates directly with Effect's own `Context.Reference` key by string
 /// id without duplicating or diverging from Effect's default value.
+///
+/// Types whose MoonBit JS ABI differs from Effect's JS representation (such as
+/// enum-backed newtypes over `LogLevel`) override `to_raw_ref_value` and
+/// `from_raw_ref_value` so `provide_upstream_reference`,
+/// `Layer::upstream_reference`, `upstream_reference_override`, and
+/// `upstream_reference_get` marshal cleanly.
 pub(open) trait UpstreamReference {
   fn reference_id() -> String
+  fn to_raw_ref_value(Self) -> RawRefValue = _
+  fn from_raw_ref_value(RawRefValue) -> Self? = _
+}
+
+///|
+impl UpstreamReference with to_raw_ref_value(self) {
+  @ffi.js(self).cast()
+}
+
+///|
+impl UpstreamReference with from_raw_ref_value(raw) {
+  Some(@ffi.js(raw).cast())
 }
 
 ///|
@@ -245,13 +291,25 @@ pub fn[S : UpstreamReference, E, R] upstream_reference_override() -> Effect[
       if @ffi.ffi_is_nullish(val) {
         None
       } else {
-        Some(val.cast())
+        S::from_raw_ref_value(val.cast())
       }
     } else {
       None
     }
     @ffi.js(res)
   }).cast()
+}
+
+///|
+/// Read an upstream `Context.Reference` from the current fiber context,
+/// falling back to `default_value` when no override is installed.
+///
+/// - **Extension**: MoonBit upstream `Context.Reference` reader in `opraying/effect/Effect`.
+pub fn[S : UpstreamReference, E, R] upstream_reference_get(
+  default_value : S,
+) -> Effect[S, E, R] {
+  let ov : Effect[S?, E, R] = upstream_reference_override()
+  ov.map(fn(v) { v.unwrap_or(default_value) })
 }
 
 ///|
@@ -266,7 +324,7 @@ pub fn[S : UpstreamReference, A, E, R] Effect::provide_upstream_reference(
   @ffi.ffi_provide_service(
     @ffi.js(self),
     @ffi.ffi_service_key_cached(S::reference_id()),
-    @ffi.js(value),
+    @ffi.js(value.to_raw_ref_value()),
   ).cast()
 }
 
@@ -291,6 +349,6 @@ pub fn[S : UpstreamReference, E, RIn] Layer::upstream_reference(
 ) -> Layer[NoEnv, E, RIn] {
   @ffi.ffi_layer_succeed(
     @ffi.ffi_service_key_cached(S::reference_id()),
-    @ffi.js(value),
+    @ffi.js(value.to_raw_ref_value()),
   ).cast()
 }

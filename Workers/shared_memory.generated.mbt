@@ -23,7 +23,7 @@ pub fn shared_memory_is_available() -> Bool {
 /// - **TS Signature**: `isShared(view: ArrayBufferView<ArrayBufferLike>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workers/SharedMemory#isShared
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workers/SharedMemory.ts#L168
-pub fn shared_memory_is_shared(view_ : ArrayBufferView) -> Bool {
+pub fn shared_memory_is_shared(view_ : Bytes) -> Bool {
   ffi_shared_memory_is_shared(view_)
 }
 

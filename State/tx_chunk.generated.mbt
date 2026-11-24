@@ -112,9 +112,11 @@ pub fn[E, R] TxChunk::modify(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxChunk.ts#L404
 pub fn[E, R] TxChunk::update(
   self : TxChunk,
-  f : TxChunkF,
+  f : (Chunk) -> Chunk,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_chunk_update(self, f))
+  @Effect.unsafe_from_js(
+    ffi_tx_chunk_update(self, fn(_fx) { @ffi.js(f(_fx.cast())) }),
+  )
 }
 
 ///|
@@ -291,11 +293,13 @@ pub fn[E, R] TxChunk::slice(
 /// - **TS Signature**: `map<A>(self: TxChunk<A>, f: (a: A) => A): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxChunk#map
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxChunk.ts#L1211
-pub fn[E, R] TxChunk::map(
+pub fn[A, E, R] TxChunk::map(
   self : TxChunk,
-  f : TxChunkF,
+  f : (A) -> A,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_chunk_map(self, f))
+  @Effect.unsafe_from_js(
+    ffi_tx_chunk_map(self, fn(_fx) { @ffi.js(f(_fx.cast())) }),
+  )
 }
 
 ///|
@@ -310,11 +314,13 @@ pub fn[E, R] TxChunk::map(
 /// - **TS Signature**: `filter<A, B extends A>(self: TxChunk<A>, refinement: (a: A) => a is B): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxChunk#filter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxChunk.ts#L1311
-pub fn[E, R] TxChunk::filter(
+pub fn[A, E, R] TxChunk::filter(
   self : TxChunk,
-  refinement : TxChunkRefinement,
+  refinement : (A) -> Bool,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_chunk_filter(self, refinement))
+  @Effect.unsafe_from_js(
+    ffi_tx_chunk_filter(self, fn(_fx) { refinement(_fx.cast()) }),
+  )
 }
 
 ///|

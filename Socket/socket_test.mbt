@@ -20,9 +20,9 @@ async test "Socket duplex reader & writer exchange frames cleanly" {
         received.push(f)
       }
     }
-    // Next pull after ReadableStream closes fails with SocketCloseError -> SocketError
+    // Next pull after ReadableStream closes fails with SocketCloseError -> SocketError(Close)
     let closed = match reader.pull_strings().exit().bind(g) {
-      Failure(Fail(SocketError(reason~, ..))) => reason.length() > 0
+      Failure(Fail(SocketError(reason=Close(code~, ..), ..))) => code == 1000
       _ => false
     }
     (received, closed)

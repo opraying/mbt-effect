@@ -28,7 +28,11 @@ pub impl @Effect.UpstreamReference for CurrentTransformer with fn reference_id()
 }
 
 ///|
-pub extend CurrentTransformer with @Effect.UpstreamReference::{reference_id}
+pub extend CurrentTransformer with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `CurrentTransformer` from the current Effect context (`None` when Effect's default applies).
@@ -43,17 +47,6 @@ pub fn[E, R] current_transformer_override() -> @Effect.Effect[
   R,
 ] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `effect/sql/Statement.CurrentTransformer` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] CurrentTransformer::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : CurrentTransformer,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -79,7 +72,11 @@ pub impl @Effect.UpstreamReference for SpanPropagationEnabled with fn reference_
 }
 
 ///|
-pub extend SpanPropagationEnabled with @Effect.UpstreamReference::{reference_id}
+pub extend SpanPropagationEnabled with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/sql/Statement.SpanPropagationEnabled`.
@@ -178,7 +175,7 @@ pub fn statement_identifier(value : String) -> Identifier {
 /// - **TS Signature**: `parameter(value: unknown): Parameter`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#parameter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L287
-pub fn statement_parameter(value : @Schema.Unknown) -> Parameter {
+pub fn[V] statement_parameter(value : V) -> Parameter {
   ffi_statement_parameter(@ffi.js(value))
 }
 
@@ -189,9 +186,7 @@ pub fn statement_parameter(value : @Schema.Unknown) -> Parameter {
 /// - **TS Signature**: `arrayHelper(value: readonly unknown[]): ArrayHelper`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#arrayHelper
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L314
-pub fn statement_array_helper(
-  value : ArrayView[@Schema.Unknown],
-) -> ArrayHelper {
+pub fn[V] statement_array_helper(value : ArrayView[V]) -> ArrayHelper {
   ffi_statement_array_helper(@ffi.js(FixedArray::from_array(value)))
 }
 
@@ -203,9 +198,17 @@ pub fn statement_array_helper(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#recordInsertHelper
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L358
 pub fn statement_record_insert_helper(
-  value : StatementValue,
+  value : ArrayView[Map[String, Json]],
 ) -> RecordInsertHelper {
-  ffi_statement_record_insert_helper(value)
+  ffi_statement_record_insert_helper(
+    @ffi.js(
+      FixedArray::makei(value.length(), fn(_ai0) {
+        @ffi.ffi_map_to_record(value[_ai0], fn(_mv1) {
+          @ffi.ffi_json_to_js(_mv1)
+        })
+      }),
+    ),
+  )
 }
 
 ///|
@@ -217,10 +220,19 @@ pub fn statement_record_insert_helper(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#recordUpdateHelper
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L399
 pub fn statement_record_update_helper(
-  value : StatementValue,
+  value : ArrayView[Map[String, Json]],
   alias_ : String,
 ) -> RecordUpdateHelper {
-  ffi_statement_record_update_helper(value, alias_)
+  ffi_statement_record_update_helper(
+    @ffi.js(
+      FixedArray::makei(value.length(), fn(_ai0) {
+        @ffi.ffi_map_to_record(value[_ai0], fn(_mv1) {
+          @ffi.ffi_json_to_js(_mv1)
+        })
+      }),
+    ),
+    alias_,
+  )
 }
 
 ///|
@@ -232,11 +244,11 @@ pub fn statement_record_update_helper(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#recordUpdateHelperSingle
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L442
 pub fn statement_record_update_helper_single(
-  value : Map[String, @Schema.Unknown],
+  value : Map[String, Json],
   omit : ArrayView[String],
 ) -> RecordUpdateHelperSingle {
   ffi_statement_record_update_helper_single(
-    @ffi.ffi_map_to_record(value, fn(_mv0) { @ffi.js(_mv0) }),
+    @ffi.ffi_map_to_record(value, fn(_mv0) { @ffi.ffi_json_to_js(_mv0) }),
     @ffi.js(FixedArray::from_array(omit)),
   )
 }
@@ -264,14 +276,19 @@ pub fn statement_custom(kind : StatementKind) -> StatementCustomOut {
 pub fn statement_make(
   acquirer : Acquirer,
   compiler : Compiler,
-  span_attributes : StatementSpanAttributes,
+  span_attributes : ArrayView[(String, Json)],
   transform_rows? : StatementTransformRows,
   borrower? : Borrower,
 ) -> Constructor {
   ffi_statement_make(
     acquirer,
     compiler,
-    span_attributes,
+    @ffi.js(
+      FixedArray::makei(span_attributes.length(), fn(_ai0) {
+        let _tp1 = span_attributes[_ai0]
+        @ffi.ffi_pair(@ffi.js(_tp1.0), @ffi.ffi_json_to_js(_tp1.1))
+      }),
+    ),
     match transform_rows {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -292,12 +309,12 @@ pub fn statement_make(
 /// - **TS Signature**: `statement<A>(acquirer: Acquirer, compiler: Compiler, strings: TemplateStringsArray, args: any[], spanAttributes: readonly (readonly [string, unknown])[], transformRows?: (<A_1 extends object>(row: readonly A_1[]) => readonly A_1[]) | undefined, borrower?: Borrower | undefined): Effect<readonly A[], SqlError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#statement
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L719
-pub fn[R] statement(
+pub fn[V, R] statement(
   acquirer : Acquirer,
   compiler : Compiler,
-  strings : TemplateStringsArray,
-  args : ArrayView[@Schema.Unknown],
-  span_attributes : StatementSpanAttributes,
+  strings : ArrayView[String],
+  args : ArrayView[V],
+  span_attributes : ArrayView[(String, Json)],
   transform_rows? : StatementTransformRows,
   borrower? : Borrower,
 ) -> @Effect.Effect[Array[@Schema.Unknown], SqlError, R] {
@@ -307,9 +324,14 @@ pub fn[R] statement(
         ffi_statement(
           acquirer,
           compiler,
-          strings,
+          @ffi.js(FixedArray::from_array(strings)),
           @ffi.js(FixedArray::from_array(args)),
-          span_attributes,
+          @ffi.js(
+            FixedArray::makei(span_attributes.length(), fn(_ai0) {
+              let _tp1 = span_attributes[_ai0]
+              @ffi.ffi_pair(@ffi.js(_tp1.0), @ffi.ffi_json_to_js(_tp1.1))
+            }),
+          ),
           match transform_rows {
             Some(_pv) => @ffi.js(_pv)
             None => @ffi.ffi_undefined()
@@ -367,7 +389,7 @@ pub fn statement_join(
 /// - **TS Signature**: `and(clauses: readonly (string | Fragment)[]): Fragment`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#and
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L801
-pub fn statement_and_(clauses : ArrayView[StatementClausesItem]) -> Fragment {
+pub fn statement_and_(clauses : ArrayView[Fragment]) -> Fragment {
   ffi_statement_and_(@ffi.js(FixedArray::from_array(clauses)))
 }
 
@@ -379,7 +401,7 @@ pub fn statement_and_(clauses : ArrayView[StatementClausesItem]) -> Fragment {
 /// - **TS Signature**: `or(clauses: readonly (string | Fragment)[]): Fragment`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#or
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L811
-pub fn statement_or_(clauses : ArrayView[StatementClausesItem]) -> Fragment {
+pub fn statement_or_(clauses : ArrayView[Fragment]) -> Fragment {
   ffi_statement_or_(@ffi.js(FixedArray::from_array(clauses)))
 }
 
@@ -391,7 +413,7 @@ pub fn statement_or_(clauses : ArrayView[StatementClausesItem]) -> Fragment {
 /// - **TS Signature**: `csv(values: readonly (string | Fragment)[]): Fragment`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#csv
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L821
-pub fn statement_csv(values : ArrayView[StatementValuesItem]) -> Fragment {
+pub fn statement_csv(values : ArrayView[Fragment]) -> Fragment {
   ffi_statement_csv(@ffi.js(FixedArray::from_array(values)))
 }
 
@@ -427,7 +449,7 @@ pub fn statement_default_escape(c : String) -> StatementDefaultEscapeOut {
 /// - **TS Signature**: `primitiveKind(value: unknown): PrimitiveKind`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#primitiveKind
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L1251
-pub fn statement_primitive_kind(value : @Schema.Unknown) -> PrimitiveKind {
+pub fn[V] statement_primitive_kind(value : V) -> PrimitiveKind {
   PrimitiveKind::from_string(
     ffi_statement_primitive_kind(@ffi.js(value)).cast(),
   ).unwrap_or(PrimitiveKind::Date)
@@ -464,9 +486,16 @@ pub fn statement_default_transforms(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#spanTarget
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L1370
 pub fn statement_span_target(
-  span_attributes : StatementSpanAttributes,
+  span_attributes : ArrayView[(String, Json)],
 ) -> String? {
-  let _jo0 = ffi_statement_span_target(span_attributes)
+  let _jo0 = ffi_statement_span_target(
+    @ffi.js(
+      FixedArray::makei(span_attributes.length(), fn(_ai0) {
+        let _tp1 = span_attributes[_ai0]
+        @ffi.ffi_pair(@ffi.js(_tp1.0), @ffi.ffi_json_to_js(_tp1.1))
+      }),
+    ),
+  )
   if @ffi.ffi_is_nullish(_jo0) {
     None
   } else {
@@ -483,6 +512,15 @@ pub fn statement_span_target(
 /// - **TS Signature**: `spanName(spanAttributes: readonly (readonly [string, unknown])[]): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/Statement#spanName
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/Statement.ts#L1392
-pub fn statement_span_name(span_attributes : StatementSpanAttributes) -> String {
-  ffi_statement_span_name(span_attributes)
+pub fn statement_span_name(
+  span_attributes : ArrayView[(String, Json)],
+) -> String {
+  ffi_statement_span_name(
+    @ffi.js(
+      FixedArray::makei(span_attributes.length(), fn(_ai0) {
+        let _tp1 = span_attributes[_ai0]
+        @ffi.ffi_pair(@ffi.js(_tp1.0), @ffi.ffi_json_to_js(_tp1.1))
+      }),
+    ),
+  )
 }

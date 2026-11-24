@@ -17,8 +17,8 @@
 /// - **TS Signature**: `http(options: { readonly scheme: string; }): Http`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSecurity#http
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSecurity.ts#L138
-pub fn security_http(options : HttpApiSecurityOptions) -> HttpApiHttp {
-  ffi_security_http(options)
+pub fn security_http(scheme~ : String) -> HttpApiHttp {
+  ffi_security_http(ffi_opts_http_api_security_options(@ffi.js(scheme)))
 }
 
 ///|
@@ -38,12 +38,15 @@ pub fn security_http(options : HttpApiSecurityOptions) -> HttpApiHttp {
 /// - **TS Signature**: `apiKey(options?: { readonly key: string; readonly in?: "cookie" | "header" | "query" | undefined; }): ApiKey`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSecurity#apiKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSecurity.ts#L191
-pub fn security_api_key(options? : HttpApiSecurityOptions) -> ApiKey {
+pub fn security_api_key(key~ : String, in_? : String) -> ApiKey {
   ffi_security_api_key(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_http_api_security_options_2(
+      @ffi.js(key),
+      match in_ {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -54,8 +57,11 @@ pub fn security_api_key(options? : HttpApiSecurityOptions) -> ApiKey {
 /// - **TS Signature**: `annotateMerge<A extends HttpApiSecurity, I>(self: A, annotations: Context<I>): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSecurity#annotateMerge
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSecurity.ts#L232
-pub fn[A] security_annotate_merge(self_ : A, annotations : Context) -> A {
-  ffi_security_annotate_merge(@ffi.js(self_), annotations).cast()
+pub fn[A] security_annotate_merge(
+  self_ : A,
+  annotations : @Effect.Context,
+) -> A {
+  ffi_security_annotate_merge(@ffi.js(self_), @ffi.js(annotations)).cast()
 }
 
 ///|

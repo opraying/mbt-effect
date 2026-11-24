@@ -55,14 +55,72 @@ pub impl HasWebSocketConstructor for @Effect.Provided[WebSocketConstructor] with
 }
 
 ///|
-/// Decoded `effect/socket/Socket.SocketError`.
+/// Structured reason why a `Socket` operation failed
+/// (`effect/socket/Socket.SocketErrorReason`).
 ///
-/// `reason` is the nested `reason._tag` when present (e.g. `"SocketReadError"`,
-/// `"SocketWriteError"`, `"SocketOpenError"`, `"SocketUpgradeError"`,
-/// `"SocketCloseError"`), otherwise `"SocketError"`.
+/// Mirrors all five upstream reason classes in `effect@4.1.5`
+/// (`packages/effect/src/socket/Socket.ts#L382-L505`):
+/// - `SocketReadError` -> `Read`
+/// - `SocketWriteError` -> `Write`
+/// - `SocketOpenError` (`kind: "Unknown" | "Timeout"`) -> `Open` / `OpenTimeout`
+/// - `SocketUpgradeError` -> `Upgrade`
+/// - `SocketCloseError` (`code`, `closeReason?`) -> `Close(code~, close_reason~)`
+/// plus `Unknown(String)` for forward-compatible total decoding.
+#derive(Eq, Debug)
+pub(all) enum SocketErrorReason {
+  Read
+  Write
+  Open
+  OpenTimeout
+  Upgrade
+  Close(code~ : Int32, close_reason~ : String?)
+  Unknown(String)
+}
+
+///|
+pub extend SocketErrorReason with Eq::{equal, not_equal}
+
+///|
+pub extend SocketErrorReason with Debug::{to_repr}
+
+///|
+pub impl Show for SocketErrorReason with fn output(self, logger) {
+  let s = match self {
+    Read => "SocketReadError"
+    Write => "SocketWriteError"
+    Open => "SocketOpenError"
+    OpenTimeout => "SocketOpenError(Timeout)"
+    Upgrade => "SocketUpgradeError"
+    Close(code~, close_reason~) =>
+      match close_reason {
+        Some(r) => "SocketCloseError(\{code}: \{r})"
+        None => "SocketCloseError(\{code})"
+      }
+    Unknown(tag) => tag
+  }
+  logger.write_string(s)
+}
+
+///|
+pub extend SocketErrorReason with Show::{to_string, output}
+
+///|
+extern "js" fn ffi_socket_open_is_timeout(reason : @ffi.Js) -> Bool =
+  #| (r) => r !== null && typeof r === "object" && r.kind === "Timeout"
+
+///|
+extern "js" fn ffi_socket_close_code(reason : @ffi.Js) -> @ffi.Js =
+  #| (r) => (r !== null && typeof r === "object" && typeof r.code === "number") ? r.code : 0
+
+///|
+extern "js" fn ffi_socket_close_reason(reason : @ffi.Js) -> String? =
+  #| (r) => (r !== null && typeof r === "object" && typeof r.closeReason === "string") ? r.closeReason : undefined
+
+///|
+/// Decoded `effect/socket/Socket.SocketError`.
 #derive(Eq, Debug)
 pub(all) suberror SocketError {
-  SocketError(reason~ : String, message~ : String)
+  SocketError(reason~ : SocketErrorReason, message~ : String)
 }
 
 ///|
@@ -77,7 +135,7 @@ pub impl Show for SocketError with fn output(self, logger) {
   if message.length() > 0 {
     logger.write_string("\{reason}: \{message}")
   } else {
-    logger.write_string(reason)
+    logger.write_string(reason.to_string())
   }
 }
 
@@ -86,7 +144,7 @@ pub extend SocketError with Show::{to_string, output}
 
 ///|
 /// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
-pub fn SocketError::reason(self : SocketError) -> String {
+pub fn SocketError::reason(self : SocketError) -> SocketErrorReason {
   let SocketError(reason~, ..) = self
   reason
 }
@@ -107,9 +165,14 @@ pub fn SocketError::from_upstream(
   reason : String?,
   message : String,
 ) -> SocketError {
-  let r = match reason {
-    Some(r) => r
-    None => tag
+  let r : SocketErrorReason = match reason {
+    Some("SocketReadError") => Read
+    Some("SocketWriteError") => Write
+    Some("SocketOpenError") => Open
+    Some("SocketUpgradeError") => Upgrade
+    Some("SocketCloseError") => Close(code=0, close_reason=None)
+    Some(other) => Unknown(other)
+    None => Unknown(tag)
   }
   SocketError(reason=r, message~)
 }
@@ -119,12 +182,27 @@ fn decode_socket_error_val(e : @ffi.Js) -> SocketError {
   if @ffi.ffi_is_mbt_error(e) {
     return e.cast()
   }
-  let reason = match @ffi.ffi_reason_tag(e) {
-    Some(r) => r
+  let raw_reason = @ffi.ffi_reason_value(e)
+  let reason : SocketErrorReason = match @ffi.ffi_reason_tag(e) {
+    Some("SocketReadError") => Read
+    Some("SocketWriteError") => Write
+    Some("SocketOpenError") =>
+      if ffi_socket_open_is_timeout(raw_reason) {
+        OpenTimeout
+      } else {
+        Open
+      }
+    Some("SocketUpgradeError") => Upgrade
+    Some("SocketCloseError") =>
+      Close(
+        code=@ffi.ffi_to_int32(ffi_socket_close_code(raw_reason)),
+        close_reason=ffi_socket_close_reason(raw_reason),
+      )
+    Some(other) => Unknown(other)
     None =>
       match @ffi.ffi_error_tag(e) {
-        Some(t) => t
-        None => "SocketError"
+        Some(t) => Unknown(t)
+        None => Unknown("SocketError")
       }
   }
   SocketError(reason~, message=@ffi.ffi_error_message(e))
@@ -132,7 +210,8 @@ fn decode_socket_error_val(e : @ffi.Js) -> SocketError {
 
 ///|
 /// Full-fidelity decoder from a raw upstream `SocketError` into MoonBit
-/// `SocketError`.
+/// `SocketError` (preserving `SocketErrorReason`, including `OpenTimeout` and
+/// `Close(code~, close_reason~)`).
 ///
 /// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Socket`.
 pub fn SocketError::from_raw(raw : @Effect.RawError) -> SocketError {

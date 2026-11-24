@@ -61,10 +61,12 @@ pub fn[E, R : HasD1Client] d1_client() -> @Effect.Effect[D1Client, E, R] {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/d1/src/D1Client.ts#L83
 pub fn[R] D1Client::batch(
   self : D1Client,
-  statements : Statements,
+  statements : ArrayView[@Sql.Fragment],
 ) -> @Effect.Effect[D1ClientBatchResult, @Sql.SqlError, R] {
   @Effect.Effect::decode_error_raw(
-    @Effect.unsafe_from_js(ffi_svc_d1_client_batch(self, statements)),
+    @Effect.unsafe_from_js(
+      ffi_svc_d1_client_batch(self, @ffi.js(FixedArray::from_array(statements))),
+    ),
     @Sql.SqlError::from_raw,
   )
 }
@@ -110,7 +112,7 @@ pub fn[R] D1Client::unsafe_(
 /// - **TS Signature**: `literal(sql: string): Fragment`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-d1/D1Client#D1Client
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/d1/src/D1Client.ts#L63
-pub fn D1Client::literal(self : D1Client, sql : String) -> Fragment {
+pub fn D1Client::literal(self : D1Client, sql : String) -> @Sql.Fragment {
   ffi_svc_d1_client_literal(self, sql).cast()
 }
 
@@ -119,10 +121,7 @@ pub fn D1Client::literal(self : D1Client, sql : String) -> Fragment {
 /// - **TS Signature**: `in(value: readonly unknown[]): ArrayHelper`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-d1/D1Client#D1Client
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/d1/src/D1Client.ts#L63
-pub fn D1Client::in_(
-  self : D1Client,
-  value : ArrayView[@Schema.Unknown],
-) -> ArrayHelper {
+pub fn[V] D1Client::in_(self : D1Client, value : ArrayView[V]) -> ArrayHelper {
   ffi_svc_d1_client_in_(self, @ffi.js(FixedArray::from_array(value))).cast()
 }
 
@@ -133,9 +132,18 @@ pub fn D1Client::in_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/d1/src/D1Client.ts#L63
 pub fn D1Client::insert(
   self : D1Client,
-  value : D1ClientValue,
+  value : ArrayView[Map[String, Json]],
 ) -> RecordInsertHelper {
-  ffi_svc_d1_client_insert(self, value).cast()
+  ffi_svc_d1_client_insert(
+    self,
+    @ffi.js(
+      FixedArray::makei(value.length(), fn(_ai0) {
+        @ffi.ffi_map_to_record(value[_ai0], fn(_mv1) {
+          @ffi.ffi_json_to_js(_mv1)
+        })
+      }),
+    ),
+  ).cast()
 }
 
 ///|
@@ -148,7 +156,7 @@ pub fn D1Client::insert(
 pub fn[A] D1Client::update(
   self : D1Client,
   value : A,
-  omit? : ArrayView[D1ClientOmitItem],
+  omit? : ArrayView[String],
 ) -> RecordUpdateHelperSingle {
   ffi_svc_d1_client_update(
     self,
@@ -169,8 +177,8 @@ pub fn[A] D1Client::update(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/d1/src/D1Client.ts#L63
 pub fn D1Client::and_(
   self : D1Client,
-  clauses : ArrayView[D1ClientClausesItem],
-) -> Fragment {
+  clauses : ArrayView[@Sql.Fragment],
+) -> @Sql.Fragment {
   ffi_svc_d1_client_and_(self, @ffi.js(FixedArray::from_array(clauses))).cast()
 }
 
@@ -183,8 +191,8 @@ pub fn D1Client::and_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/d1/src/D1Client.ts#L63
 pub fn D1Client::or_(
   self : D1Client,
-  clauses : ArrayView[D1ClientClausesItem],
-) -> Fragment {
+  clauses : ArrayView[@Sql.Fragment],
+) -> @Sql.Fragment {
   ffi_svc_d1_client_or_(self, @ffi.js(FixedArray::from_array(clauses))).cast()
 }
 
@@ -197,8 +205,8 @@ pub fn D1Client::or_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/d1/src/D1Client.ts#L63
 pub fn D1Client::csv(
   self : D1Client,
-  values : ArrayView[D1ClientValuesItem],
-) -> Fragment {
+  values : ArrayView[@Sql.Fragment],
+) -> @Sql.Fragment {
   ffi_svc_d1_client_csv(self, @ffi.js(FixedArray::from_array(values))).cast()
 }
 
@@ -232,11 +240,24 @@ pub fn D1Client::join(
 /// - **TS Signature**: `onDialect<A, B, C, D, E>(options: { readonly sqlite: () => A; readonly pg: () => B; readonly mysql: () => C; readonly mssql: () => D; readonly clickhouse: () => E; }): A | B | C | D | E`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-d1/D1Client#D1Client
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/d1/src/D1Client.ts#L63
-pub fn D1Client::on_dialect(
+pub fn[A, B, C, T, U] D1Client::on_dialect(
   self : D1Client,
-  options : D1ClientOptions,
+  sqlite~ : () -> A,
+  pg~ : () -> B,
+  mysql~ : () -> C,
+  mssql~ : () -> T,
+  clickhouse~ : () -> U,
 ) -> D1ClientOnDialectOut {
-  ffi_svc_d1_client_on_dialect(self, options).cast()
+  ffi_svc_d1_client_on_dialect(
+    self,
+    ffi_opts_d1_client_options(
+      fn() { @ffi.js(sqlite()) },
+      fn() { @ffi.js(pg()) },
+      fn() { @ffi.js(mysql()) },
+      fn() { @ffi.js(mssql()) },
+      fn() { @ffi.js(clickhouse()) },
+    ),
+  ).cast()
 }
 
 ///|
@@ -244,16 +265,40 @@ pub fn D1Client::on_dialect(
 /// - **TS Signature**: `onDialectOrElse<A, B, C, D, E, F>(options?: { readonly orElse: () => A; readonly sqlite?: (() => B) | undefined; readonly pg?: (() => C) | undefined; readonly mysql?: (() => D) | undefined; readonly mssql?: (() => E) | undefined; readonly clickhouse?: (() => F) | undefined; }): A | B | C | D | E | F`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-d1/D1Client#D1Client
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/d1/src/D1Client.ts#L63
-pub fn D1Client::on_dialect_or_else(
+pub fn[A, B, C, T, U, F] D1Client::on_dialect_or_else(
   self : D1Client,
-  options? : D1ClientOptions,
+  or_else~ : () -> A,
+  sqlite? : () -> B,
+  pg? : () -> C,
+  mysql? : () -> T,
+  mssql? : () -> U,
+  clickhouse? : () -> F,
 ) -> D1ClientOnDialectOrElseOut {
   ffi_svc_d1_client_on_dialect_or_else(
     self,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_d1_client_options_2(
+      fn() { @ffi.js(or_else()) },
+      match sqlite {
+        Some(_cb) => @ffi.js(fn() -> @ffi.Js { @ffi.js(_cb()) })
+        None => @ffi.ffi_undefined()
+      },
+      match pg {
+        Some(_cb) => @ffi.js(fn() -> @ffi.Js { @ffi.js(_cb()) })
+        None => @ffi.ffi_undefined()
+      },
+      match mysql {
+        Some(_cb) => @ffi.js(fn() -> @ffi.Js { @ffi.js(_cb()) })
+        None => @ffi.ffi_undefined()
+      },
+      match mssql {
+        Some(_cb) => @ffi.js(fn() -> @ffi.Js { @ffi.js(_cb()) })
+        None => @ffi.ffi_undefined()
+      },
+      match clickhouse {
+        Some(_cb) => @ffi.js(fn() -> @ffi.Js { @ffi.js(_cb()) })
+        None => @ffi.ffi_undefined()
+      },
+    ),
   ).cast()
 }
 
@@ -315,11 +360,15 @@ pub fn[E, R] D1Client::after_commit(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/d1/src/D1Client.ts#L63
 pub fn[A, E, R] D1Client::reactive(
   self : D1Client,
-  keys : D1ClientKeys,
+  keys : ArrayView[String],
   effect : @Effect.Effect[A, E, R],
 ) -> @Stream.Stream[A, E, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_d1_client_reactive(self, keys, @ffi.js(effect)),
+    ffi_svc_d1_client_reactive(
+      self,
+      @ffi.js(FixedArray::from_array(keys)),
+      @ffi.js(effect),
+    ),
   )
 }
 
@@ -332,13 +381,17 @@ pub fn[A, E, R] D1Client::reactive(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/d1/src/D1Client.ts#L63
 pub fn[A, E, R : @Effect.HasScope] D1Client::reactive_mailbox(
   self : D1Client,
-  keys : D1ClientKeys,
+  keys : ArrayView[String],
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
-    ffi_svc_d1_client_reactive_mailbox(self, keys, @ffi.js(effect)),
+    ffi_svc_d1_client_reactive_mailbox(
+      self,
+      @ffi.js(FixedArray::from_array(keys)),
+      @ffi.js(effect),
+    ),
   )
 }
 
@@ -354,12 +407,7 @@ pub fn[E, R : @Effect.HasScope] make(
 ) -> @Effect.Effect[D1ClientMakeResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() { ffi_make_run(@ffi.js(options)) }),
-      fn(eff) { eff },
-    ),
-  )
+  @Effect.unsafe_from_js(ffi_make(options))
 }
 
 ///|
@@ -373,14 +421,14 @@ pub fn[RIn] layer_config(
   config? : D1ClientConfig,
 ) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Config.ConfigError, RIn] {
   @Effect.Layer::decode_error_raw(
-    @Effect.Layer::unsafe_from_promise(fn() {
-      ffi_layer_config_load(
+    @Effect.unsafe_layer_from_js(
+      ffi_layer_config(
         match config {
           Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
-      )
-    }),
+      ),
+    ),
     @Config.ConfigError::from_raw,
   )
 }
@@ -396,7 +444,7 @@ pub fn[RIn] layer(
   config : D1ClientConfig,
 ) -> @Effect.Layer[@Effect.Provided[@Sql.SqlClient], @Config.ConfigError, RIn] {
   @Effect.Layer::decode_error_raw(
-    @Effect.Layer::unsafe_from_promise(fn() { ffi_layer_load(@ffi.js(config)) }),
+    @Effect.unsafe_layer_from_js(ffi_layer(config)),
     @Config.ConfigError::from_raw,
   )
 }

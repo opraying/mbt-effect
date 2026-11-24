@@ -9,8 +9,3 @@ pub type Client
 /// - **Extension**: Generated opaque handle for `DevTools`.
 #external
 pub type DevToolsClientT
-
-///|
-/// - **Extension**: Generated opaque handle for `DevTools`.
-#external
-pub type DevToolsServerHandle

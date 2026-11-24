@@ -12,20 +12,14 @@
 /// - **TS Signature**: `makeParser<A>(options?: { readonly maxMessageSize?: number | undefined; readonly readField?: FieldReader<A> | undefined; } | undefined): Parser<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgProtocol#makeParser
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgProtocol.ts#L95
-pub fn[E, R] pg_protocol_make_parser(
-  max_message_size? : Double,
-) -> @Effect.Effect[Parser, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_pg_protocol_make_parser_run(
-        ffi_opts_pg_protocol_options(
-          match max_message_size {
-            Some(_ov) => @ffi.js(_ov)
-            None => @ffi.ffi_undefined()
-          },
-        ),
-      )
-    }),
+pub fn pg_protocol_make_parser(max_message_size? : Double) -> Parser {
+  ffi_pg_protocol_make_parser(
+    ffi_opts_pg_protocol_options(
+      match max_message_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -36,27 +30,15 @@ pub fn[E, R] pg_protocol_make_parser(
 /// - **TS Signature**: `encodeParse(options: Omit<Parse, "_tag">): Result<Uint8Array<ArrayBufferLike>, EncodeError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgProtocol#encodeParse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgProtocol.ts#L777
-pub fn[E, R] pg_protocol_encode_parse(
+pub fn pg_protocol_encode_parse(
   options : PgProtocolOptions,
-) -> @Effect.Effect[Result[Bytes, EncodeError], E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_map(
-      @ffi.ffi_promise(fn() {
-        ffi_pg_protocol_encode_parse_run(@ffi.js(options))
-      }),
-      fn(_ev) {
-        let _ec : Result[Bytes, EncodeError] = {
-          let _jr0 = _ev
-          if @ffi.ffi_result_is_ok(_jr0) {
-            Ok(@ffi.ffi_result_ok(_jr0).cast())
-          } else {
-            Err(@ffi.ffi_result_err(_jr0).cast())
-          }
-        }
-        @ffi.js(_ec)
-      },
-    ),
-  )
+) -> Result[Bytes, EncodeError] {
+  let _jr0 = ffi_pg_protocol_encode_parse(options)
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -66,27 +48,15 @@ pub fn[E, R] pg_protocol_encode_parse(
 /// - **TS Signature**: `encodeBind(options: Omit<Bind, "_tag">): Result<Uint8Array<ArrayBufferLike>, EncodeError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgProtocol#encodeBind
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgProtocol.ts#L851
-pub fn[E, R] pg_protocol_encode_bind(
-  options : PgProtocolOptions,
-) -> @Effect.Effect[Result[Bytes, EncodeError], E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_map(
-      @ffi.ffi_promise(fn() {
-        ffi_pg_protocol_encode_bind_run(@ffi.js(options))
-      }),
-      fn(_ev) {
-        let _ec : Result[Bytes, EncodeError] = {
-          let _jr0 = _ev
-          if @ffi.ffi_result_is_ok(_jr0) {
-            Ok(@ffi.ffi_result_ok(_jr0).cast())
-          } else {
-            Err(@ffi.ffi_result_err(_jr0).cast())
-          }
-        }
-        @ffi.js(_ec)
-      },
-    ),
-  )
+pub fn pg_protocol_encode_bind(
+  options : PgProtocolOptionsHandle,
+) -> Result[Bytes, EncodeError] {
+  let _jr0 = ffi_pg_protocol_encode_bind(options)
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -101,20 +71,21 @@ pub fn[E, R] pg_protocol_encode_bind(
 /// - **TS Signature**: `makeBindEncoder<A, E>(writeParameter: (sink: ValueSink, value: A) => Result<void, E>, textFormat?: ((value: A) => boolean) | undefined): (options: { readonly portal: string; readonly statement: string; readonly parameters: readonly A[]; }) => Result<Uint8Array<ArrayBufferLike>, E | EncodeError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgProtocol#makeBindEncoder
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgProtocol.ts#L908
-pub fn[E, R] pg_protocol_make_bind_encoder(
-  write_parameter : PgProtocolWriteParameter,
-  text_format? : PgProtocolTextFormat,
-) -> @Effect.Effect[PgProtocolMakeBindEncoderOut, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_pg_protocol_make_bind_encoder_run(
-        @ffi.js(write_parameter),
-        match text_format {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+pub fn[A, T] pg_protocol_make_bind_encoder(
+  write_parameter : (ValueSink, A) -> Result[Unit, T],
+  text_format? : (A) -> Bool,
+) -> PgProtocolMakeBindEncoderOut {
+  ffi_pg_protocol_make_bind_encoder(
+    fn(_fx0, _fx1) {
+      match write_parameter(_fx0.cast(), _fx1.cast()) {
+        Ok(_rv0) => @ffi.ffi_result_succeed(@ffi.js(_rv0))
+        Err(_re0) => @ffi.ffi_result_fail(@ffi.js(_re0))
+      }
+    },
+    match text_format {
+      Some(_cb) => @ffi.js(fn(_fx : @ffi.Js) -> Bool { _cb(_fx.cast()) })
+      None => @ffi.ffi_undefined()
+    },
   )
 }
 
@@ -125,14 +96,8 @@ pub fn[E, R] pg_protocol_make_bind_encoder(
 /// - **TS Signature**: `encodeExecute(options: Omit<Execute, "_tag">): Uint8Array<ArrayBufferLike>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgProtocol#encodeExecute
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgProtocol.ts#L991
-pub fn[E, R] pg_protocol_encode_execute(
-  options : PgProtocolOptions,
-) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_pg_protocol_encode_execute_run(@ffi.js(options))
-    }),
-  )
+pub fn pg_protocol_encode_execute(options : PgProtocolOptions) -> Bytes {
+  ffi_pg_protocol_encode_execute(options)
 }
 
 ///|
@@ -142,14 +107,8 @@ pub fn[E, R] pg_protocol_encode_execute(
 /// - **TS Signature**: `encodeDescribe(options: Omit<Describe, "_tag">): Uint8Array<ArrayBufferLike>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgProtocol#encodeDescribe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgProtocol.ts#L1005
-pub fn[E, R] pg_protocol_encode_describe(
-  options : PgProtocolOptions,
-) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_pg_protocol_encode_describe_run(@ffi.js(options))
-    }),
-  )
+pub fn pg_protocol_encode_describe(options : PgProtocolOptions) -> Bytes {
+  ffi_pg_protocol_encode_describe(options)
 }
 
 ///|
@@ -159,12 +118,8 @@ pub fn[E, R] pg_protocol_encode_describe(
 /// - **TS Signature**: `encodeClose(options: Omit<Close, "_tag">): Uint8Array<ArrayBufferLike>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgProtocol#encodeClose
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgProtocol.ts#L1019
-pub fn[E, R] pg_protocol_encode_close(
-  options : PgProtocolOptions,
-) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_protocol_encode_close_run(@ffi.js(options)) }),
-  )
+pub fn pg_protocol_encode_close(options : PgProtocolOptions) -> Bytes {
+  ffi_pg_protocol_encode_close(options)
 }
 
 ///|
@@ -174,10 +129,8 @@ pub fn[E, R] pg_protocol_encode_close(
 /// - **TS Signature**: `encodeSync(): Uint8Array<ArrayBufferLike>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgProtocol#encodeSync
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgProtocol.ts#L1033
-pub fn[E, R] pg_protocol_encode_sync() -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_protocol_encode_sync_run() }),
-  )
+pub fn pg_protocol_encode_sync() -> Bytes {
+  ffi_pg_protocol_encode_sync()
 }
 
 ///|
@@ -187,10 +140,8 @@ pub fn[E, R] pg_protocol_encode_sync() -> @Effect.Effect[Bytes, E, R] {
 /// - **TS Signature**: `encodeFlush(): Uint8Array<ArrayBufferLike>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgProtocol#encodeFlush
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgProtocol.ts#L1042
-pub fn[E, R] pg_protocol_encode_flush() -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_protocol_encode_flush_run() }),
-  )
+pub fn pg_protocol_encode_flush() -> Bytes {
+  ffi_pg_protocol_encode_flush()
 }
 
 ///|
@@ -200,10 +151,8 @@ pub fn[E, R] pg_protocol_encode_flush() -> @Effect.Effect[Bytes, E, R] {
 /// - **TS Signature**: `encodeTerminate(): Uint8Array<ArrayBufferLike>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgProtocol#encodeTerminate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgProtocol.ts#L1051
-pub fn[E, R] pg_protocol_encode_terminate() -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_protocol_encode_terminate_run() }),
-  )
+pub fn pg_protocol_encode_terminate() -> Bytes {
+  ffi_pg_protocol_encode_terminate()
 }
 
 ///|
@@ -214,14 +163,10 @@ pub fn[E, R] pg_protocol_encode_terminate() -> @Effect.Effect[Bytes, E, R] {
 /// - **TS Signature**: `encodePasswordMessage(options: Omit<PasswordMessage, "_tag">): Uint8Array<ArrayBufferLike>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgProtocol#encodePasswordMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgProtocol.ts#L1061
-pub fn[E, R] pg_protocol_encode_password_message(
+pub fn pg_protocol_encode_password_message(
   options : PgProtocolOptions,
-) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_pg_protocol_encode_password_message_run(@ffi.js(options))
-    }),
-  )
+) -> Bytes {
+  ffi_pg_protocol_encode_password_message(options)
 }
 
 ///|
@@ -231,14 +176,10 @@ pub fn[E, R] pg_protocol_encode_password_message(
 /// - **TS Signature**: `encodeSASLInitialResponse(options: Omit<SASLInitialResponse, "_tag">): Uint8Array<ArrayBufferLike>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgProtocol#encodeSASLInitialResponse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgProtocol.ts#L1074
-pub fn[E, R] pg_protocol_encode_sasl_initial_response(
-  options : PgProtocolOptions,
-) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_pg_protocol_encode_sasl_initial_response_run(@ffi.js(options))
-    }),
-  )
+pub fn pg_protocol_encode_sasl_initial_response(
+  options : PgProtocolOptionsHandle,
+) -> Bytes {
+  ffi_pg_protocol_encode_sasl_initial_response(options)
 }
 
 ///|
@@ -248,14 +189,10 @@ pub fn[E, R] pg_protocol_encode_sasl_initial_response(
 /// - **TS Signature**: `encodeSASLResponse(options: Omit<SASLResponse, "_tag">): Uint8Array<ArrayBufferLike>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgProtocol#encodeSASLResponse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgProtocol.ts#L1093
-pub fn[E, R] pg_protocol_encode_sasl_response(
-  options : PgProtocolOptions,
-) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_pg_protocol_encode_sasl_response_run(@ffi.js(options))
-    }),
-  )
+pub fn pg_protocol_encode_sasl_response(
+  options : PgProtocolOptionsHandle,
+) -> Bytes {
+  ffi_pg_protocol_encode_sasl_response(options)
 }
 
 ///|
@@ -265,25 +202,15 @@ pub fn[E, R] pg_protocol_encode_sasl_response(
 /// - **TS Signature**: `encode(message: FrontendMessage): Result<Uint8Array<ArrayBufferLike>, EncodeError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgProtocol#encode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgProtocol.ts#L1106
-pub fn[E, R] pg_protocol_encode(
+pub fn pg_protocol_encode(
   message : FrontendMessage,
-) -> @Effect.Effect[Result[Bytes, EncodeError], E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_map(
-      @ffi.ffi_promise(fn() { ffi_pg_protocol_encode_run(@ffi.js(message)) }),
-      fn(_ev) {
-        let _ec : Result[Bytes, EncodeError] = {
-          let _jr0 = _ev
-          if @ffi.ffi_result_is_ok(_jr0) {
-            Ok(@ffi.ffi_result_ok(_jr0).cast())
-          } else {
-            Err(@ffi.ffi_result_err(_jr0).cast())
-          }
-        }
-        @ffi.js(_ec)
-      },
-    ),
-  )
+) -> Result[Bytes, EncodeError] {
+  let _jr0 = ffi_pg_protocol_encode(message)
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -294,10 +221,8 @@ pub fn[E, R] pg_protocol_encode(
 /// - **TS Signature**: `encodeSslRequest(): Uint8Array<ArrayBufferLike>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgProtocol#encodeSslRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgProtocol.ts#L1164
-pub fn[E, R] pg_protocol_encode_ssl_request() -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_pg_protocol_encode_ssl_request_run() }),
-  )
+pub fn pg_protocol_encode_ssl_request() -> Bytes {
+  ffi_pg_protocol_encode_ssl_request()
 }
 
 ///|
@@ -308,27 +233,15 @@ pub fn[E, R] pg_protocol_encode_ssl_request() -> @Effect.Effect[Bytes, E, R] {
 /// - **TS Signature**: `decodeSslResponse(byte: number): Result<"N" | "S", ParseError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgProtocol#decodeSslResponse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgProtocol.ts#L1179
-pub fn[E, R] pg_protocol_decode_ssl_response(
+pub fn pg_protocol_decode_ssl_response(
   byte : Int32,
-) -> @Effect.Effect[Result[String, ParseError], E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_map(
-      @ffi.ffi_promise(fn() {
-        ffi_pg_protocol_decode_ssl_response_run(@ffi.js(byte))
-      }),
-      fn(_ev) {
-        let _ec : Result[String, ParseError] = {
-          let _jr0 = _ev
-          if @ffi.ffi_result_is_ok(_jr0) {
-            Ok(@ffi.ffi_result_ok(_jr0).cast())
-          } else {
-            Err(@ffi.ffi_result_err(_jr0).cast())
-          }
-        }
-        @ffi.js(_ec)
-      },
-    ),
-  )
+) -> Result[String, ParseError] {
+  let _jr0 = ffi_pg_protocol_decode_ssl_response(byte)
+  if @ffi.ffi_result_is_ok(_jr0) {
+    Ok(@ffi.ffi_result_ok(_jr0).cast())
+  } else {
+    Err(@ffi.ffi_result_err(_jr0).cast())
+  }
 }
 
 ///|
@@ -339,14 +252,10 @@ pub fn[E, R] pg_protocol_decode_ssl_response(
 /// - **TS Signature**: `encodeStartupMessage(parameters: StartupParameters): Uint8Array<ArrayBufferLike>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgProtocol#encodeStartupMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgProtocol.ts#L1194
-pub fn[E, R] pg_protocol_encode_startup_message(
+pub fn pg_protocol_encode_startup_message(
   parameters : StartupParameters,
-) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_pg_protocol_encode_startup_message_run(@ffi.js(parameters))
-    }),
-  )
+) -> Bytes {
+  ffi_pg_protocol_encode_startup_message(parameters)
 }
 
 ///|
@@ -357,12 +266,11 @@ pub fn[E, R] pg_protocol_encode_startup_message(
 /// - **TS Signature**: `encodeCancelRequest(options: { readonly pid: number; readonly secret: number; }): Uint8Array<ArrayBufferLike>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgProtocol#encodeCancelRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgProtocol.ts#L1221
-pub fn[E, R] pg_protocol_encode_cancel_request(
-  options : PgProtocolOptions,
-) -> @Effect.Effect[Bytes, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_pg_protocol_encode_cancel_request_run(@ffi.js(options))
-    }),
+pub fn pg_protocol_encode_cancel_request(
+  pid~ : Double,
+  secret~ : Double,
+) -> Bytes {
+  ffi_pg_protocol_encode_cancel_request(
+    ffi_opts_pg_protocol_options_2(@ffi.js(pid), @ffi.js(secret)),
   )
 }

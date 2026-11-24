@@ -10,15 +10,24 @@
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-do/src/SqliteMigrator.ts#L54
 pub fn[R : @Sql.HasSqlClient] sqlite_migrator_run(
   p_0 : MigratorOptions,
-) -> @Effect.Effect[SqliteMigratorRunResult, Error, R] {
+) -> @Effect.Effect[Array[(Double, String)], Error, R] {
   let _cap_sql_client : (R) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      @ffi.ffi_flat_map(
-        @ffi.ffi_promise(fn() { ffi_sqlite_migrator_run_run(@ffi.js(p_0)) }),
-        fn(eff) { eff },
-      ),
+      @ffi.ffi_map(ffi_sqlite_migrator_run(p_0), fn(_ev) {
+        let _ec : Array[(Double, String)] = {
+          let _ja0 : FixedArray[@ffi.Js] = _ev.cast()
+          Array::makei(_ja0.length(), fn(_ji0) {
+            let _jt1 = _ja0[_ji0]
+            (
+              @ffi.ffi_tuple_at(_jt1, 0).cast(),
+              @ffi.ffi_tuple_at(_jt1, 1).cast(),
+            )
+          })
+        }
+        @ffi.js(_ec)
+      }),
     ),
     _gen_try_decode_union_965f2c2a,
   )
@@ -38,65 +47,8 @@ pub fn[RIn : @Sql.HasSqlClient] sqlite_migrator_layer(
   let _cap_sql_client : (RIn) -> @Effect.Provided[@Sql.SqlClient] = @Sql.HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
   @Effect.Layer::decode_error_or_upstream_raw(
-    @Effect.Layer::unsafe_from_promise(fn() {
-      ffi_sqlite_migrator_layer_load(@ffi.js(options))
-    }),
+    @Effect.unsafe_layer_from_js(ffi_sqlite_migrator_layer(options)),
     _gen_try_decode_union_965f2c2a,
-  )
-}
-
-///|
-/// Creates a migrator that ensures the migrations table exists, runs pending
-///
-/// - **Upstream**: `@effect/sql-sqlite-do/SqliteMigrator.make`
-/// - **TS Signature**: `make<RD>(__0?: { transformWrites?: (<A, E, R>(effect: Effect<A, E, R>) => Effect<A, E, R>) | undefined; dumpSchema?: ((path: string, migrationsTable: string) => Effect<void, MigrationError, RD>) | undefined; }): <R2 = never>({ loader, schemaDirectory, table }: MigratorOptions<R2>) => Effect<readonly (readonly [id: number, name: string])[], MigrationError | SqlError, R2 | RD | SqlClient>`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-do/SqliteMigrator#make
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-do/src/SqliteMigrator.ts
-pub fn[E, R] sqlite_migrator_make(
-  p_0? : SqliteMigratorT0,
-) -> @Effect.Effect[SqliteMigratorMakeOut, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_sqlite_migrator_make_run(
-        match p_0 {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
-  )
-}
-
-///|
-/// Creates a migration loader from a glob record of dynamic import functions,
-///
-/// - **Upstream**: `@effect/sql-sqlite-do/SqliteMigrator.fromGlob`
-/// - **TS Signature**: `fromGlob(migrations: Record<string, () => Promise<any>>): Effect<readonly ResolvedMigration[], MigrationError, never>`
-/// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-do/SqliteMigrator#fromGlob
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-do/src/SqliteMigrator.ts
-pub fn[R] sqlite_migrator_from_glob(
-  migrations : Map[String, SqliteMigratorMigrationsVal],
-) -> @Effect.Effect[Array[ResolvedMigration], @Effect.UpstreamError, R] {
-  @Effect.Effect::decode_upstream(
-    @Effect.unsafe_from_js(
-      @ffi.ffi_map(
-        @ffi.ffi_flat_map(
-          @ffi.ffi_promise(fn() {
-            ffi_sqlite_migrator_from_glob_run(
-              @ffi.ffi_map_to_record(migrations, fn(_mv0) { @ffi.js(_mv0) }),
-            )
-          }),
-          fn(eff) { eff },
-        ),
-        fn(_ev) {
-          let _ec : Array[ResolvedMigration] = {
-            let _ja0 : FixedArray[ResolvedMigration] = _ev.cast()
-            Array::from_fixed_array(_ja0)
-          }
-          @ffi.js(_ec)
-        },
-      ),
-    ),
   )
 }
 
@@ -107,23 +59,18 @@ pub fn[R] sqlite_migrator_from_glob(
 /// - **TS Signature**: `fromBabelGlob(migrations: Record<string, any>): Effect<readonly ResolvedMigration[], MigrationError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-do/SqliteMigrator#fromBabelGlob
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-do/src/SqliteMigrator.ts
-pub fn[R] sqlite_migrator_from_babel_glob(
-  migrations : Map[String, @Schema.Unknown],
-) -> @Effect.Effect[Array[ResolvedMigration], @Effect.UpstreamError, R] {
+pub fn[V, R] sqlite_migrator_from_babel_glob(
+  migrations : Map[String, V],
+) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
       @ffi.ffi_map(
-        @ffi.ffi_flat_map(
-          @ffi.ffi_promise(fn() {
-            ffi_sqlite_migrator_from_babel_glob_run(
-              @ffi.ffi_map_to_record(migrations, fn(_mv0) { @ffi.js(_mv0) }),
-            )
-          }),
-          fn(eff) { eff },
+        ffi_sqlite_migrator_from_babel_glob(
+          @ffi.ffi_map_to_record(migrations, fn(_mv0) { @ffi.js(_mv0) }),
         ),
         fn(_ev) {
-          let _ec : Array[ResolvedMigration] = {
-            let _ja0 : FixedArray[ResolvedMigration] = _ev.cast()
+          let _ec : Array[@Sql.ResolvedMigration] = {
+            let _ja0 : FixedArray[@Sql.ResolvedMigration] = _ev.cast()
             Array::from_fixed_array(_ja0)
           }
           @ffi.js(_ec)
@@ -140,26 +87,18 @@ pub fn[R] sqlite_migrator_from_babel_glob(
 /// - **TS Signature**: `fromRecord(migrations: Record<string, Effect<void, unknown, SqlClient>>): Effect<readonly ResolvedMigration[], MigrationError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-do/SqliteMigrator#fromRecord
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-do/src/SqliteMigrator.ts
-pub fn[R] sqlite_migrator_from_record(
-  migrations : Map[
-    String,
-    @Effect.Effect[Unit, @Schema.Unknown, @Sql.SqlClient],
-  ],
-) -> @Effect.Effect[Array[ResolvedMigration], @Effect.UpstreamError, R] {
+pub fn[V, R] sqlite_migrator_from_record(
+  migrations : Map[String, @Effect.Effect[Unit, V, @Sql.SqlClient]],
+) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
       @ffi.ffi_map(
-        @ffi.ffi_flat_map(
-          @ffi.ffi_promise(fn() {
-            ffi_sqlite_migrator_from_record_run(
-              @ffi.ffi_map_to_record(migrations, fn(_mv0) { @ffi.js(_mv0) }),
-            )
-          }),
-          fn(eff) { eff },
+        ffi_sqlite_migrator_from_record(
+          @ffi.ffi_map_to_record(migrations, fn(_mv0) { @ffi.js(_mv0) }),
         ),
         fn(_ev) {
-          let _ec : Array[ResolvedMigration] = {
-            let _ja0 : FixedArray[ResolvedMigration] = _ev.cast()
+          let _ec : Array[@Sql.ResolvedMigration] = {
+            let _ja0 : FixedArray[@Sql.ResolvedMigration] = _ev.cast()
             Array::from_fixed_array(_ja0)
           }
           @ffi.js(_ec)
@@ -176,28 +115,20 @@ pub fn[R] sqlite_migrator_from_record(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-do/src/SqliteMigrator.ts
 pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] sqlite_migrator_from_file_system(
   directory : String,
-) -> @Effect.Effect[Array[ResolvedMigration], @Effect.UpstreamError, R] {
+) -> @Effect.Effect[Array[@Sql.ResolvedMigration], @Effect.UpstreamError, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   let _cap_path : (R) -> @Effect.Provided[@Path.Path] = @Path.HasPath::path_cap
   ignore(_cap_path)
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
-      @ffi.ffi_map(
-        @ffi.ffi_flat_map(
-          @ffi.ffi_promise(fn() {
-            ffi_sqlite_migrator_from_file_system_run(@ffi.js(directory))
-          }),
-          fn(eff) { eff },
-        ),
-        fn(_ev) {
-          let _ec : Array[ResolvedMigration] = {
-            let _ja0 : FixedArray[ResolvedMigration] = _ev.cast()
-            Array::from_fixed_array(_ja0)
-          }
-          @ffi.js(_ec)
-        },
-      ),
+      @ffi.ffi_map(ffi_sqlite_migrator_from_file_system(directory), fn(_ev) {
+        let _ec : Array[@Sql.ResolvedMigration] = {
+          let _ja0 : FixedArray[@Sql.ResolvedMigration] = _ev.cast()
+          Array::from_fixed_array(_ja0)
+        }
+        @ffi.js(_ec)
+      }),
     ),
   )
 }

@@ -56,7 +56,7 @@ pub fn[E, R : HasOtlpSerialization] otlp_serialization() -> @Effect.Effect[
 pub fn OtlpSerialization::traces(
   self : OtlpSerialization,
   data : TraceData,
-) -> HttpBody {
+) -> @Http.HttpBody {
   ffi_svc_otlp_serialization_traces(self, data).cast()
 }
 
@@ -68,7 +68,7 @@ pub fn OtlpSerialization::traces(
 pub fn OtlpSerialization::metrics(
   self : OtlpSerialization,
   data : MetricsData,
-) -> HttpBody {
+) -> @Http.HttpBody {
   ffi_svc_otlp_serialization_metrics(self, data).cast()
 }
 
@@ -80,7 +80,7 @@ pub fn OtlpSerialization::metrics(
 pub fn OtlpSerialization::logs(
   self : OtlpSerialization,
   data : LogsData,
-) -> HttpBody {
+) -> @Http.HttpBody {
   ffi_svc_otlp_serialization_logs(self, data).cast()
 }
 

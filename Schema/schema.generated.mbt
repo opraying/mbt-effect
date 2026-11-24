@@ -99,8 +99,8 @@ pub fn annotate_key(annotations : Key) -> SchemaAnnotateKeyOut {
 /// - **TS Signature**: `revealCodec<T, E, RD, RE>(codec: Codec<T, E, RD, RE>): Codec<T, E, RD, RE>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#revealCodec
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L1161
-pub fn reveal_codec(codec : Codec) -> Codec {
-  ffi_reveal_codec(codec)
+pub fn[T, U] reveal_codec(codec : Schema[T, U]) -> Schema[T, U] {
+  ffi_reveal_codec(@ffi.js(codec)).cast()
 }
 
 ///|
@@ -1656,8 +1656,9 @@ pub fn[S, T] tuple_with_rest(schema : S, rest : T) -> TupleWithRest {
 /// - **TS Signature**: `NonEmptyArray<S extends Constraint>(self: S): NonEmptyArray<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#NonEmptyArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L4752
-pub fn[S] non_empty_array(self_ : S) -> NonEmptyArray {
-  ffi_non_empty_array(@ffi.js(self_))
+pub fn[S] non_empty_array(self_ : S) -> Array[S] {
+  let _ja0 : FixedArray[S] = ffi_non_empty_array(@ffi.js(self_)).cast()
+  Array::from_fixed_array(_ja0)
 }
 
 ///|
@@ -1722,7 +1723,7 @@ pub fn[S] nullish_or(self_ : S) -> NullishOr {
 /// - **TS Signature**: `suspend<S extends Constraint>(f: () => S): suspend<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#suspend
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L5186
-pub fn suspend(f : () -> Unknown) -> Suspend {
+pub fn[S] suspend(f : () -> S) -> Suspend {
   ffi_suspend(fn() { @ffi.js(f()) })
 }
 
@@ -1735,14 +1736,71 @@ pub fn suspend(f : () -> Unknown) -> Suspend {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L5267
 pub fn refine(
   refinement : SchemaRefinement,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> SchemaRefineOut {
   ffi_refine(
     refinement,
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -1753,7 +1811,7 @@ pub fn refine(
 /// - **TS Signature**: `brand<B extends string>(identifier: B & EnsureSingleBrandKey<B>): <S extends ConstraintRebuildable>(schema: S) => brand<S["Rebuild"], B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#brand
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L5324
-pub fn brand(identifier : SchemaIdentifier) -> SchemaBrandOut {
+pub fn brand(identifier : String) -> SchemaBrandOut {
   ffi_brand(identifier)
 }
 
@@ -2141,14 +2199,76 @@ pub fn opaque_() -> SchemaOpaqueOut {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6712
 pub fn[C] instance_of(
   constructor_ : C,
-  annotations? : Declaration,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  message? : String,
+  message_unexpected_key? : String,
+  identifier? : String,
+  http_api_status? : Double,
 ) -> InstanceOf {
   ffi_instance_of(
     @ffi.js(constructor_),
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations_2(
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match message_unexpected_key {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2174,14 +2294,71 @@ pub fn link() -> SchemaLinkOut {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6878
 pub fn make_filter_group(
   checks : ArrayView[Check],
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> FilterGroup {
   ffi_make_filter_group(
     @ffi.js(FixedArray::from_array(checks)),
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2203,12 +2380,71 @@ pub fn make_filter_group(
 /// - **TS Signature**: `isStringFinite(annotations?: Filter | undefined): Filter<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isStringFinite
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L6979
-pub fn is_string_finite(annotations? : Filter) -> Filter {
+pub fn is_string_finite(
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> Filter {
   ffi_is_string_finite(
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2230,12 +2466,71 @@ pub fn is_string_finite(annotations? : Filter) -> Filter {
 /// - **TS Signature**: `isStringBigInt(annotations?: Filter | undefined): Filter<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isStringBigInt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7003
-pub fn is_string_big_int(annotations? : Filter) -> Filter {
+pub fn is_string_big_int(
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> Filter {
   ffi_is_string_big_int(
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2252,12 +2547,71 @@ pub fn is_string_big_int(annotations? : Filter) -> Filter {
 /// - **TS Signature**: `isStringSymbol(annotations?: Filter | undefined): Filter<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isStringSymbol
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7022
-pub fn is_string_symbol(annotations? : Filter) -> Filter {
+pub fn is_string_symbol(
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> Filter {
   ffi_is_string_symbol(
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2279,16 +2633,76 @@ pub fn is_string_symbol(annotations? : Filter) -> Filter {
 /// - **TS Signature**: `isUUID(version?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | undefined, annotations?: Filter | undefined): Filter<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isUUID
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7068
-pub fn is_uuid(version? : Int32, annotations? : Filter) -> Filter {
+pub fn is_uuid(
+  version? : Int32,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> Filter {
   ffi_is_uuid(
     match version {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2310,12 +2724,71 @@ pub fn is_uuid(version? : Int32, annotations? : Filter) -> Filter {
 /// - **TS Signature**: `isGUID(annotations?: Filter | undefined): Filter<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isGUID
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7111
-pub fn is_guid(annotations? : Filter) -> Filter {
+pub fn is_guid(
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> Filter {
   ffi_is_guid(
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2337,12 +2810,71 @@ pub fn is_guid(annotations? : Filter) -> Filter {
 /// - **TS Signature**: `isULID(annotations?: Filter | undefined): Filter<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isULID
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7150
-pub fn is_ulid(annotations? : Filter) -> Filter {
+pub fn is_ulid(
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> Filter {
   ffi_is_ulid(
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2364,12 +2896,71 @@ pub fn is_ulid(annotations? : Filter) -> Filter {
 /// - **TS Signature**: `isAscii(annotations?: Filter | undefined): Filter<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isAscii
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7194
-pub fn is_ascii(annotations? : Filter) -> Filter {
+pub fn is_ascii(
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> Filter {
   ffi_is_ascii(
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2391,12 +2982,71 @@ pub fn is_ascii(annotations? : Filter) -> Filter {
 /// - **TS Signature**: `isBase64(annotations?: Filter | undefined): Filter<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isBase64
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7227
-pub fn is_base64(annotations? : Filter) -> Filter {
+pub fn is_base64(
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> Filter {
   ffi_is_base64(
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2417,12 +3067,71 @@ pub fn is_base64(annotations? : Filter) -> Filter {
 /// - **TS Signature**: `isBase64Url(annotations?: Filter | undefined): Filter<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isBase64Url
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7268
-pub fn is_base64_url(annotations? : Filter) -> Filter {
+pub fn is_base64_url(
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> Filter {
   ffi_is_base64_url(
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2439,13 +3148,73 @@ pub fn is_base64_url(annotations? : Filter) -> Filter {
 /// - **TS Signature**: `isStartingWith(startsWith: string, annotations?: Filter | undefined): Filter<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isStartingWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7313
-pub fn is_starting_with(starts_with : String, annotations? : Filter) -> Filter {
+pub fn is_starting_with(
+  starts_with : String,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> Filter {
   ffi_is_starting_with(
     starts_with,
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2462,13 +3231,73 @@ pub fn is_starting_with(starts_with : String, annotations? : Filter) -> Filter {
 /// - **TS Signature**: `isEndingWith(endsWith: string, annotations?: Filter | undefined): Filter<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isEndingWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7347
-pub fn is_ending_with(ends_with : String, annotations? : Filter) -> Filter {
+pub fn is_ending_with(
+  ends_with : String,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> Filter {
   ffi_is_ending_with(
     ends_with,
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2486,13 +3315,73 @@ pub fn is_ending_with(ends_with : String, annotations? : Filter) -> Filter {
 /// - **TS Signature**: `isIncluding(includes: string, annotations?: Filter | undefined): Filter<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isIncluding
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7382
-pub fn is_including(includes : String, annotations? : Filter) -> Filter {
+pub fn is_including(
+  includes : String,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> Filter {
   ffi_is_including(
     includes,
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2509,12 +3398,71 @@ pub fn is_including(includes : String, annotations? : Filter) -> Filter {
 /// - **TS Signature**: `isUppercased(annotations?: Filter | undefined): Filter<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isUppercased
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7418
-pub fn is_uppercased(annotations? : Filter) -> Filter {
+pub fn is_uppercased(
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> Filter {
   ffi_is_uppercased(
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2531,12 +3479,71 @@ pub fn is_uppercased(annotations? : Filter) -> Filter {
 /// - **TS Signature**: `isLowercased(annotations?: Filter | undefined): Filter<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isLowercased
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7452
-pub fn is_lowercased(annotations? : Filter) -> Filter {
+pub fn is_lowercased(
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> Filter {
   ffi_is_lowercased(
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2553,12 +3560,71 @@ pub fn is_lowercased(annotations? : Filter) -> Filter {
 /// - **TS Signature**: `isCapitalized(annotations?: Filter | undefined): Filter<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isCapitalized
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7486
-pub fn is_capitalized(annotations? : Filter) -> Filter {
+pub fn is_capitalized(
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> Filter {
   ffi_is_capitalized(
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2575,12 +3641,71 @@ pub fn is_capitalized(annotations? : Filter) -> Filter {
 /// - **TS Signature**: `isUncapitalized(annotations?: Filter | undefined): Filter<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isUncapitalized
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7522
-pub fn is_uncapitalized(annotations? : Filter) -> Filter {
+pub fn is_uncapitalized(
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> Filter {
   ffi_is_uncapitalized(
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2602,12 +3727,71 @@ pub fn is_uncapitalized(annotations? : Filter) -> Filter {
 /// - **TS Signature**: `isFinite(annotations?: Filter | undefined): Filter<number>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isFinite
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7579
-pub fn is_finite(annotations? : Filter) -> Filter {
+pub fn is_finite(
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> Filter {
   ffi_is_finite(
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2620,7 +3804,7 @@ pub fn is_finite(annotations? : Filter) -> Filter {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#makeIsGreaterThan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7588
 pub fn make_is_greater_than(
-  options? : SchemaOptions,
+  options? : SchemaOptionsHandle,
 ) -> SchemaMakeIsGreaterThanOut {
   ffi_make_is_greater_than(
     match options {
@@ -2639,7 +3823,7 @@ pub fn make_is_greater_than(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#makeIsGreaterThanOrEqualTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7619
 pub fn make_is_greater_than_or_equal_to(
-  options? : SchemaOptions,
+  options? : SchemaOptionsHandle,
 ) -> SchemaMakeIsGreaterThanOrEqualToOut {
   ffi_make_is_greater_than_or_equal_to(
     match options {
@@ -2657,7 +3841,9 @@ pub fn make_is_greater_than_or_equal_to(
 /// - **TS Signature**: `makeIsLessThan<T>(options?: { readonly order: Order<T>; readonly annotate?: ((exclusiveMaximum: T) => Filter) | undefined; readonly formatter?: Formatter<T, string> | undefined; }): (exclusiveMaximum: T, annotations?: Filter | undefined) => Filter<T>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#makeIsLessThan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7649
-pub fn make_is_less_than(options? : SchemaOptions) -> SchemaMakeIsLessThanOut {
+pub fn make_is_less_than(
+  options? : SchemaOptionsHandle,
+) -> SchemaMakeIsLessThanOut {
   ffi_make_is_less_than(
     match options {
       Some(_pv) => @ffi.js(_pv)
@@ -2675,7 +3861,7 @@ pub fn make_is_less_than(options? : SchemaOptions) -> SchemaMakeIsLessThanOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#makeIsLessThanOrEqualTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7680
 pub fn make_is_less_than_or_equal_to(
-  options? : SchemaOptions,
+  options? : SchemaOptionsHandle,
 ) -> SchemaMakeIsLessThanOrEqualToOut {
   ffi_make_is_less_than_or_equal_to(
     match options {
@@ -2713,7 +3899,7 @@ pub fn make_is_between(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#makeIsMultipleOf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7762
 pub fn make_is_multiple_of(
-  options? : SchemaOptions,
+  options? : SchemaOptionsHandle,
 ) -> SchemaMakeIsMultipleOfOut {
   ffi_make_is_multiple_of(
     match options {
@@ -2743,14 +3929,71 @@ pub fn make_is_multiple_of(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7837
 pub fn is_greater_than_or_equal_to(
   minimum : Double,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_greater_than_or_equal_to(
     minimum,
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2774,14 +4017,71 @@ pub fn is_greater_than_or_equal_to(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7868
 pub fn is_less_than(
   exclusive_maximum : Double,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_less_than(
     exclusive_maximum,
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2805,14 +4105,71 @@ pub fn is_less_than(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7899
 pub fn is_less_than_or_equal_to(
   maximum : Double,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_less_than_or_equal_to(
     maximum,
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2833,13 +4190,73 @@ pub fn is_less_than_or_equal_to(
 /// - **TS Signature**: `isMultipleOf(divisor: number, annotations?: Filter | undefined): Filter<number>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isMultipleOf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L7985
-pub fn is_multiple_of(divisor : Double, annotations? : Filter) -> Filter {
+pub fn is_multiple_of(
+  divisor : Double,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> Filter {
   ffi_is_multiple_of(
     divisor,
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2860,12 +4277,71 @@ pub fn is_multiple_of(divisor : Double, annotations? : Filter) -> Filter {
 /// - **TS Signature**: `isInt32(annotations?: Filter | undefined): FilterGroup<number>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isInt32
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L8110
-pub fn is_int32(annotations? : Filter) -> FilterGroup {
+pub fn is_int32(
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> FilterGroup {
   ffi_is_int32(
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2886,12 +4362,71 @@ pub fn is_int32(annotations? : Filter) -> FilterGroup {
 /// - **TS Signature**: `isUint32(annotations?: Filter | undefined): FilterGroup<number>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isUint32
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L8142
-pub fn is_uint32(annotations? : Filter) -> FilterGroup {
+pub fn is_uint32(
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> FilterGroup {
   ffi_is_uint32(
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2910,14 +4445,71 @@ pub fn is_uint32(annotations? : Filter) -> FilterGroup {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L8178
 pub fn is_greater_than_date(
   exclusive_minimum : Double,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_greater_than_date(
     ffi_gen_date_from_ms(exclusive_minimum),
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2940,14 +4532,71 @@ pub fn is_greater_than_date(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L8214
 pub fn is_greater_than_or_equal_to_date(
   minimum : Double,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_greater_than_or_equal_to_date(
     ffi_gen_date_from_ms(minimum),
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2966,14 +4615,71 @@ pub fn is_greater_than_or_equal_to_date(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L8244
 pub fn is_less_than_date(
   exclusive_maximum : Double,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_less_than_date(
     ffi_gen_date_from_ms(exclusive_maximum),
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -2996,14 +4702,71 @@ pub fn is_less_than_date(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L8280
 pub fn is_less_than_or_equal_to_date(
   maximum : Double,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_less_than_or_equal_to_date(
     ffi_gen_date_from_ms(maximum),
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3025,18 +4788,86 @@ pub fn is_less_than_or_equal_to_date(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isBetweenDate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L8316
 pub fn is_between_date(
-  options? : SchemaOptions,
-  annotations? : Filter,
+  minimum~ : Double,
+  maximum~ : Double,
+  exclusive_minimum? : Bool,
+  exclusive_maximum? : Bool,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_between_date(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_options_3(
+      ffi_gen_date_from_ms(minimum),
+      ffi_gen_date_from_ms(maximum),
+      match exclusive_minimum {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match exclusive_maximum {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3055,14 +4886,71 @@ pub fn is_between_date(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L8359
 pub fn is_greater_than_big_int(
   exclusive_minimum : Int64,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_greater_than_big_int(
     @ffi.ffi_i64_out(exclusive_minimum),
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3082,14 +4970,71 @@ pub fn is_greater_than_big_int(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L8390
 pub fn is_greater_than_or_equal_to_big_int(
   minimum : Int64,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_greater_than_or_equal_to_big_int(
     @ffi.ffi_i64_out(minimum),
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3108,14 +5053,71 @@ pub fn is_greater_than_or_equal_to_big_int(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L8420
 pub fn is_less_than_big_int(
   exclusive_maximum : Int64,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_less_than_big_int(
     @ffi.ffi_i64_out(exclusive_maximum),
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3135,14 +5137,71 @@ pub fn is_less_than_big_int(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L8451
 pub fn is_less_than_or_equal_to_big_int(
   maximum : Int64,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_less_than_or_equal_to_big_int(
     @ffi.ffi_i64_out(maximum),
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3161,18 +5220,86 @@ pub fn is_less_than_or_equal_to_big_int(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isBetweenBigInt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L8482
 pub fn is_between_big_int(
-  options? : SchemaOptions,
-  annotations? : Filter,
+  minimum~ : Int64,
+  maximum~ : Int64,
+  exclusive_minimum? : Bool,
+  exclusive_maximum? : Bool,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_between_big_int(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_options_3(
+      @ffi.ffi_i64_out(minimum),
+      @ffi.ffi_i64_out(maximum),
+      match exclusive_minimum {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match exclusive_maximum {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3197,15 +5324,72 @@ pub fn is_between_big_int(
 pub fn is_between_length(
   minimum : Int32,
   maximum : Int32,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_between_length(
     minimum,
     maximum,
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3229,14 +5413,71 @@ pub fn is_between_length(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L8739
 pub fn is_min_code_points(
   min_code_points : Int32,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_min_code_points(
     min_code_points,
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3260,14 +5501,71 @@ pub fn is_min_code_points(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L8778
 pub fn is_max_code_points(
   max_code_points : Int32,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_max_code_points(
     max_code_points,
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3292,15 +5590,72 @@ pub fn is_max_code_points(
 pub fn is_between_code_points(
   minimum : Int32,
   maximum : Int32,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_between_code_points(
     minimum,
     maximum,
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3321,13 +5676,73 @@ pub fn is_between_code_points(
 /// - **TS Signature**: `isMinSize(minSize: number, annotations?: Filter | undefined): Filter<{ readonly size: number; }>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isMinSize
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L8878
-pub fn is_min_size(min_size : Int32, annotations? : Filter) -> Filter {
+pub fn is_min_size(
+  min_size : Int32,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> Filter {
   ffi_is_min_size(
     min_size,
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3348,13 +5763,73 @@ pub fn is_min_size(min_size : Int32, annotations? : Filter) -> Filter {
 /// - **TS Signature**: `isMaxSize(maxSize: number, annotations?: Filter | undefined): Filter<{ readonly size: number; }>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isMaxSize
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L8919
-pub fn is_max_size(max_size : Int32, annotations? : Filter) -> Filter {
+pub fn is_max_size(
+  max_size : Int32,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> Filter {
   ffi_is_max_size(
     max_size,
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3378,15 +5853,72 @@ pub fn is_max_size(max_size : Int32, annotations? : Filter) -> Filter {
 pub fn is_between_size(
   minimum : Int32,
   maximum : Int32,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_between_size(
     minimum,
     maximum,
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3410,14 +5942,71 @@ pub fn is_between_size(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L9008
 pub fn is_min_properties(
   min_properties : Int32,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_min_properties(
     min_properties,
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3441,14 +6030,71 @@ pub fn is_min_properties(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L9051
 pub fn is_max_properties(
   max_properties : Int32,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_max_properties(
     max_properties,
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3473,15 +6119,72 @@ pub fn is_max_properties(
 pub fn is_between_properties(
   minimum : Int32,
   maximum : Int32,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_between_properties(
     minimum,
     maximum,
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3505,14 +6208,71 @@ pub fn is_between_properties(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L9144
 pub fn is_property_names(
   key_schema : Constraint,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_property_names(
     key_schema,
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3532,12 +6292,71 @@ pub fn is_property_names(
 /// - **TS Signature**: `isUnique<T>(annotations?: Filter | undefined): Filter<readonly T[]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isUnique
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L9194
-pub fn is_unique(annotations? : Filter) -> Filter {
+pub fn is_unique(
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> Filter {
   ffi_is_unique(
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3556,12 +6375,71 @@ pub fn is_unique(annotations? : Filter) -> Filter {
 /// - **TS Signature**: `isUniqueKey<Key, Value>(annotations?: Filter | undefined): Filter<readonly (readonly [Key, Value])[]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isUniqueKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L9228
-pub fn is_unique_key(annotations? : Filter) -> Filter {
+pub fn is_unique_key(
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
+) -> Filter {
   ffi_is_unique_key(
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3577,7 +6455,7 @@ pub fn error_instance(
   exclude_cause? : Bool,
 ) -> ErrorInstance {
   ffi_error_instance(
-    ffi_opts_schema_options_3(
+    ffi_opts_schema_options_4(
       match include_stack {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -3599,7 +6477,7 @@ pub fn error_instance(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L9400
 pub fn defect(include_stack? : Bool, exclude_cause? : Bool) -> Defect {
   ffi_defect(
-    ffi_opts_schema_options_3(
+    ffi_opts_schema_options_4(
       match include_stack {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -3666,14 +6544,71 @@ pub fn[S] from_url_search_params(schema : S) -> FromURLSearchParams {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L10861
 pub fn is_greater_than_big_decimal(
   exclusive_minimum : BigDecimal,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_greater_than_big_decimal(
     exclusive_minimum,
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3687,14 +6622,71 @@ pub fn is_greater_than_big_decimal(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L10876
 pub fn is_greater_than_or_equal_to_big_decimal(
   minimum : BigDecimal,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_greater_than_or_equal_to_big_decimal(
     minimum,
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3707,14 +6699,71 @@ pub fn is_greater_than_or_equal_to_big_decimal(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L10890
 pub fn is_less_than_big_decimal(
   exclusive_maximum : BigDecimal,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_less_than_big_decimal(
     exclusive_maximum,
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3728,14 +6777,71 @@ pub fn is_less_than_big_decimal(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L10905
 pub fn is_less_than_or_equal_to_big_decimal(
   maximum : BigDecimal,
-  annotations? : Filter,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_less_than_or_equal_to_big_decimal(
     maximum,
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3752,18 +6858,75 @@ pub fn is_less_than_or_equal_to_big_decimal(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#isBetweenBigDecimal
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L10924
 pub fn is_between_big_decimal(
-  options? : SchemaOptions,
-  annotations? : Filter,
+  options? : SchemaOptionsHandle,
+  message? : String,
+  identifier? : String,
+  expected? : String,
+  title? : String,
+  description? : String,
+  documentation? : String,
+  read_only? : Bool,
+  write_only? : Bool,
+  format? : String,
+  content_encoding? : String,
+  content_media_type? : String,
+  http_api_status? : Double,
 ) -> Filter {
   ffi_is_between_big_decimal(
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-    match annotations {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_annotations(
+      match message {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match identifier {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match expected {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match title {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match documentation {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match read_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match write_only {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match format {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match content_media_type {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match http_api_status {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -3796,8 +6959,8 @@ pub fn[T, U] cause(error : T, defect : U) -> Cause {
 /// - **TS Signature**: `Chunk<Value extends Constraint>(value: Value): Chunk<Value>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Chunk
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L11549
-pub fn[V] chunk(value : V) -> Chunk {
-  ffi_chunk(@ffi.js(value))
+pub fn[V] chunk(value : V) -> @State.Chunk {
+  ffi_chunk(@ffi.js(value)).cast()
 }
 
 ///|
@@ -3828,7 +6991,7 @@ pub fn[A] mac_key(algorithm : A) -> MacKey {
 pub fn[A] mac_key_from_bytes(algorithm : A, allow_encode? : Bool) -> DecodeTo {
   ffi_mac_key_from_bytes(
     @ffi.js(algorithm),
-    ffi_opts_schema_options_4(
+    ffi_opts_schema_options_5(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -3859,7 +7022,7 @@ pub fn[A] mac_key_from_format(
   ffi_mac_key_from_format(
     format,
     @ffi.js(algorithm),
-    ffi_opts_schema_options_4(
+    ffi_opts_schema_options_5(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -3896,7 +7059,7 @@ pub fn[A] aead_key(algorithm : A) -> AeadKey {
 pub fn[A] aead_key_from_bytes(algorithm : A, allow_encode? : Bool) -> DecodeTo {
   ffi_aead_key_from_bytes(
     @ffi.js(algorithm),
-    ffi_opts_schema_options_4(
+    ffi_opts_schema_options_5(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -3927,7 +7090,7 @@ pub fn[A] aead_key_from_format(
   ffi_aead_key_from_format(
     format,
     @ffi.js(algorithm),
-    ffi_opts_schema_options_4(
+    ffi_opts_schema_options_5(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -3967,7 +7130,7 @@ pub fn[A] cipher_key_from_bytes(
 ) -> DecodeTo {
   ffi_cipher_key_from_bytes(
     @ffi.js(algorithm),
-    ffi_opts_schema_options_4(
+    ffi_opts_schema_options_5(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -3999,7 +7162,7 @@ pub fn[A] cipher_key_from_format(
   ffi_cipher_key_from_format(
     format,
     @ffi.js(algorithm),
-    ffi_opts_schema_options_4(
+    ffi_opts_schema_options_5(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -4095,7 +7258,7 @@ pub fn[A] signature_private_key_from_bytes(
 ) -> DecodeTo {
   ffi_signature_private_key_from_bytes(
     @ffi.js(algorithm),
-    ffi_opts_schema_options_4(
+    ffi_opts_schema_options_5(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -4130,7 +7293,7 @@ pub fn[A] signature_private_key_from_format(
   ffi_signature_private_key_from_format(
     format,
     @ffi.js(algorithm),
-    ffi_opts_schema_options_4(
+    ffi_opts_schema_options_5(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -4226,7 +7389,7 @@ pub fn[A] key_agreement_private_key_from_bytes(
 ) -> DecodeTo {
   ffi_key_agreement_private_key_from_bytes(
     @ffi.js(algorithm),
-    ffi_opts_schema_options_4(
+    ffi_opts_schema_options_5(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -4261,7 +7424,7 @@ pub fn[A] key_agreement_private_key_from_format(
   ffi_key_agreement_private_key_from_format(
     format,
     @ffi.js(algorithm),
-    ffi_opts_schema_options_4(
+    ffi_opts_schema_options_5(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -4301,7 +7464,7 @@ pub fn[A] key_wrap_key_from_bytes(
 ) -> DecodeTo {
   ffi_key_wrap_key_from_bytes(
     @ffi.js(algorithm),
-    ffi_opts_schema_options_4(
+    ffi_opts_schema_options_5(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -4333,7 +7496,7 @@ pub fn[A] key_wrap_key_from_format(
   ffi_key_wrap_key_from_format(
     format,
     @ffi.js(algorithm),
-    ffi_opts_schema_options_4(
+    ffi_opts_schema_options_5(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -4413,7 +7576,7 @@ pub fn[A] key_wrap_private_key_from_format(
   ffi_key_wrap_private_key_from_format(
     format,
     @ffi.js(algorithm),
-    ffi_opts_schema_options_4(
+    ffi_opts_schema_options_5(
       match allow_encode {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -4533,7 +7696,7 @@ pub fn[S] option_from_nullish_or(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L16733
 pub fn json_from_url_params_field(
   field : String,
-  options? : SchemaOptions,
+  options? : SchemaOptionsHandle,
 ) -> JsonFromUrlParamsField {
   ffi_json_from_url_params_field(
     field,
@@ -4575,14 +7738,11 @@ pub fn[S] option_from_optional(schema : S) -> OptionFromOptional {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L16911
 pub fn[S] option_from_optional_null_or(
   schema : S,
-  options? : SchemaOptions,
+  on_none_encoding~ : String,
 ) -> OptionFromOptionalNullOr {
   ffi_option_from_optional_null_or(
     @ffi.js(schema),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_schema_options_6(@ffi.js(on_none_encoding)),
   )
 }
 
@@ -4600,7 +7760,7 @@ pub fn[S] redacted(
 ) -> RedactedSecret {
   ffi_redacted(
     @ffi.js(value),
-    ffi_opts_schema_options_5(
+    ffi_opts_schema_options_7(
       match label {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -4627,7 +7787,7 @@ pub fn[S] redacted_from_value(
 ) -> RedactedFromValue {
   ffi_redacted_from_value(
     @ffi.js(value),
-    ffi_opts_schema_options_6(
+    ffi_opts_schema_options_8(
       match label {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -4743,9 +7903,9 @@ pub fn tagged_error(identifier? : String) -> SchemaTaggedErrorOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#overrideToFormatter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L18176
 pub fn override_to_formatter(
-  to_formatter : SchemaToFormatter,
+  to_formatter : () -> Formatter,
 ) -> SchemaOverrideToFormatterOut {
-  ffi_override_to_formatter(to_formatter)
+  ffi_override_to_formatter(fn() { @ffi.js(to_formatter()) })
 }
 
 ///|
@@ -4763,7 +7923,7 @@ pub fn override_to_formatter(
 /// - **TS Signature**: `toFormatter<S extends Constraint>(schema: S, options?: { readonly onBefore?: ((ast: AST, recur: (ast: AST) => Formatter<any, string>) => Formatter<any, string> | undefined) | undefined; } | undefined): Formatter<S["Type"], string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#toFormatter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L18194
-pub fn[S] to_formatter(schema : S, options? : SchemaOptions) -> Formatter {
+pub fn[S] to_formatter(schema : S, options? : SchemaOptionsHandle) -> Formatter {
   ffi_to_formatter(
     @ffi.js(schema),
     match options {
@@ -4787,9 +7947,9 @@ pub fn[S] to_formatter(schema : S, options? : SchemaOptions) -> Formatter {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#overrideToEquivalence
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L18214
 pub fn override_to_equivalence(
-  to_equivalence : SchemaToEquivalence,
+  to_equivalence : () -> Equivalence,
 ) -> SchemaOverrideToEquivalenceOut {
-  ffi_override_to_equivalence(to_equivalence)
+  ffi_override_to_equivalence(fn() { @ffi.js(to_equivalence()) })
 }
 
 ///|
@@ -4805,8 +7965,8 @@ pub fn override_to_equivalence(
 /// - **TS Signature**: `toEquivalence<T>(schema: Schema<T>): Equivalence<T>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#toEquivalence
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L18241
-pub fn to_equivalence(schema : SchemaHandle) -> Equivalence {
-  ffi_to_equivalence(schema)
+pub fn[T] to_equivalence(schema : Schema[T, Unknown]) -> Equivalence {
+  ffi_to_equivalence(@ffi.js(schema))
 }
 
 ///|
@@ -4869,8 +8029,10 @@ pub fn[S] to_codec_json(schema : S) -> ToCodecJson {
 /// - **TS Signature**: `toCodecIso<S extends Constraint>(schema: S): Codec<S["Type"], S["Iso"], never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#toCodecIso
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L18539
-pub fn[S] to_codec_iso(schema : S) -> Codec {
-  ffi_to_codec_iso(@ffi.js(schema))
+pub fn[S] to_codec_iso(
+  schema : S,
+) -> Schema[SchemaToCodecIsoOut, SchemaToCodecIsoOut] {
+  ffi_to_codec_iso(@ffi.js(schema)).cast()
 }
 
 ///|
@@ -4919,8 +8081,8 @@ pub fn[S] to_codec_go_json(schema : S) -> ToCodecGoJson {
 /// - **TS Signature**: `toEncoderXml<T, RE>(codec: ConstraintCodec<T, unknown, unknown, RE>, options?: XmlEncoderOptions | undefined): (t: T) => Effect<string, Issue, RE>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#toEncoderXml
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L18908
-pub fn to_encoder_xml(
-  codec : ConstraintCodec,
+pub fn[T, V] to_encoder_xml(
+  codec : Schema[T, V],
   root_name? : String,
   array_item_name? : String,
   pretty? : Bool,
@@ -4928,8 +8090,8 @@ pub fn to_encoder_xml(
   sort_keys? : Bool,
 ) -> SchemaToEncoderXmlOut {
   ffi_to_encoder_xml(
-    codec,
-    ffi_opts_schema_options_7(
+    @ffi.js(codec),
+    ffi_opts_schema_options_9(
       match root_name {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -5005,11 +8167,11 @@ pub fn[S] to_iso_focus(schema : S) -> Iso {
 /// - **TS Signature**: `overrideToCodecIso<S extends Constraint, Iso>(to: ConstraintCodec<Iso, Iso, never, never>, transformation: { readonly decode: Getter<S["Type"], Iso, never>; readonly encode: Getter<Iso, S["Type"], never>; }): (schema: S) => overrideToCodecIso<S, Iso>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#overrideToCodecIso
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L18965
-pub fn override_to_codec_iso(
-  to : ConstraintCodec,
+pub fn[T] override_to_codec_iso(
+  to : Schema[T, T],
   transformation : SchemaTransformation,
 ) -> SchemaOverrideToCodecIsoOut {
-  ffi_override_to_codec_iso(to, transformation)
+  ffi_override_to_codec_iso(@ffi.js(to), transformation)
 }
 
 ///|
@@ -5030,8 +8192,8 @@ pub fn override_to_codec_iso(
 /// - **TS Signature**: `toDifferJsonPatch<T>(schema: ConstraintCodec<T, unknown, never, never>): Differ<T, JsonPatch>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#toDifferJsonPatch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L19042
-pub fn to_differ_json_patch(schema : ConstraintCodec) -> Differ {
-  ffi_to_differ_json_patch(schema)
+pub fn[T, V] to_differ_json_patch(schema : Schema[T, V]) -> Differ {
+  ffi_to_differ_json_patch(@ffi.js(schema))
 }
 
 ///|
@@ -5039,7 +8201,7 @@ pub fn to_differ_json_patch(schema : ConstraintCodec) -> Differ {
 /// readonly arrays or string-keyed records of child trees.
 ///
 /// - **Upstream**: `effect/Schema.Tree`
-/// - **TS Signature**: `Tree<S extends Constraint>(node: S): Union<readonly [S, $Array<suspend<Codec<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/Schema").Tree<S["Type"]>, import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/Schema").Tree<S["Encoded"]>, S["DecodingServices"], S["EncodingServices"]>>>, $Record<String, suspend<Codec<i…`
+/// - **TS Signature**: `Tree<S extends Constraint>(node: S): Union<readonly [S, $Array<suspend<Codec<import("effect/Schema").Tree<S["Type"]>, import("effect/Schema").Tree<S["Encoded"]>, S["DecodingServices"], S["EncodingServices"]>>>, $Record<String, suspend<Codec<import("effect/Schema").Tree<S["Type"]>, import("effect/Schema").Tree<S["Encoded"]>, S["DecodingServices"], S["Enco…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Schema#Tree
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts#L19053
 pub fn[S] tree(node : S) -> Union {

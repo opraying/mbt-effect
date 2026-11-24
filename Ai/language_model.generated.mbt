@@ -18,8 +18,8 @@
 /// - **TS Signature**: `defaultCodecTransformer<T, E, RD, RE>(schema: ConstraintCodec<T, E, RD, RE>): { readonly codec: ConstraintCodec<T, unknown, RD, RE>; readonly jsonSchema: JsonSchema; }`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/LanguageModel#defaultCodecTransformer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/LanguageModel.ts#L270
-pub fn language_model_default_codec_transformer(
-  schema : ConstraintCodec,
+pub fn[T, U] language_model_default_codec_transformer(
+  schema : @Schema.Schema[T, U],
 ) -> LanguageModelDefaultCodecTransformerOut {
-  ffi_language_model_default_codec_transformer(schema)
+  ffi_language_model_default_codec_transformer(@ffi.js(schema))
 }

@@ -152,9 +152,11 @@ pub fn[R] Password::needs_rehash(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Password#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Password.ts#L230
 pub fn[E, RIn : HasSecureRandom] password_layer(
-  options : PasswordOptions,
+  algorithm~ : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_secure_random : (RIn) -> @Effect.Provided[SecureRandom] = HasSecureRandom::secure_random_cap
   ignore(_cap_secure_random)
-  @Effect.unsafe_layer_from_js(ffi_password_layer(options))
+  @Effect.unsafe_layer_from_js(
+    ffi_password_layer(ffi_opts_password_options(@ffi.js(algorithm))),
+  )
 }

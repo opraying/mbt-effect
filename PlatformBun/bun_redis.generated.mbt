@@ -62,12 +62,10 @@ pub fn[R] BunRedis::use_(
 /// - **TS Signature**: `layer(options: any): Layer<BunRedis | Redis, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunRedis#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunRedis.ts#L135
-pub fn[E, RIn] redis_layer(
-  options : @Schema.Unknown,
+pub fn[V, E, RIn] redis_layer(
+  options : V,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_redis_layer_load(@ffi.js(options))
-  })
+  @Effect.unsafe_layer_from_js(ffi_redis_layer(@ffi.js(options)))
 }
 
 ///|
@@ -81,9 +79,7 @@ pub fn[RIn] redis_layer_config(
   options : PlatformBunConfig,
 ) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn] {
   @Effect.Layer::decode_error_raw(
-    @Effect.Layer::unsafe_from_promise(fn() {
-      ffi_redis_layer_config_load(@ffi.js(options))
-    }),
+    @Effect.unsafe_layer_from_js(ffi_redis_layer_config(options)),
     @Config.ConfigError::from_raw,
   )
 }

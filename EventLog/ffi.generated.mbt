@@ -56,7 +56,7 @@ extern "js" fn ffi_event_journal_layer_indexed_db(options : @ffi.Js) -> @ffi.Js 
 ///|
 extern "js" fn ffi_svc_registry_register_handler_unsafe(
   self_ : Registry,
-  options : RegistryOptions,
+  options : RegistryOptionsHandle,
 ) -> @ffi.Js =
   #| (self_, options) => self_.registerHandlerUnsafe(options)
 
@@ -110,7 +110,15 @@ extern "js" fn ffi_encode_identity_string(
 
 ///|
 #module("effect/eventlog/EventLog")
-extern "js" fn ffi_group(group : @ffi.Js, f : EventLogF) -> @ffi.Js = "group"
+extern "js" fn ffi_group(
+  group : EventGroupRaw,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "group"
+
+///|
+fn _gen_try_decode_union_none(_raw : @Effect.RawError) -> Error? {
+  None
+}
 
 ///|
 extern "js" fn ffi_opts_event_log_options(remote : @ffi.Js) -> @ffi.Js =
@@ -123,7 +131,7 @@ extern "js" fn ffi_opts_event_log_options(remote : @ffi.Js) -> @ffi.Js =
 ///|
 #module("effect/eventlog/EventLog")
 extern "js" fn ffi_group_batch_compaction(
-  group : @ffi.Js,
+  group : EventGroupRaw,
   effect : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "groupBatchCompaction"
@@ -131,19 +139,22 @@ extern "js" fn ffi_group_batch_compaction(
 ///|
 #module("effect/eventlog/EventLog")
 extern "js" fn ffi_group_compaction(
-  group : @ffi.Js,
+  group : EventGroupRaw,
   effect : EventLogEffect,
   options : @ffi.Js,
 ) -> @ffi.Js = "groupCompaction"
 
 ///|
 #module("effect/eventlog/EventLog")
-extern "js" fn ffi_group_reactivity(group : @ffi.Js, keys : @ffi.Js) -> @ffi.Js = "groupReactivity"
+extern "js" fn ffi_group_reactivity(
+  group : EventGroupRaw,
+  keys : @ffi.Js,
+) -> @ffi.Js = "groupReactivity"
 
 ///|
 #module("effect/eventlog/EventLog")
 extern "js" fn ffi_make_replay_from_remote(
-  options : EventLogOptions,
+  options : EventLogOptionsHandle,
 ) -> EventLogMakeReplayFromRemoteOut = "makeReplayFromRemote"
 
 ///|
@@ -207,7 +218,7 @@ extern "js" fn ffi_svc_event_log_remote_changes(
 ///|
 extern "js" fn ffi_svc_event_log_remote_write(
   self_ : EventLogRemote,
-  options : EventLogRemoteOptions,
+  options : EventLogRemoteOptionsHandle,
 ) -> @ffi.Js =
   #| (self_, options) => self_.write(options)
 
@@ -219,32 +230,69 @@ extern "js" fn ffi_svc_event_log_remote_when_authenticated(
   #| (self_, effect) => self_.whenAuthenticated(effect)
 
 ///|
-fn _gen_try_decode_union_none(_raw : @Effect.RawError) -> Error? {
-  None
-}
+extern "js" fn ffi_opts_event_log_remote_client_input(
+  public_key : @ffi.Js,
+  signing_public_key : @ffi.Js,
+  signature : @ffi.Js,
+  algorithm : @ffi.Js,
+) -> @ffi.Js =
+  #| (publicKey, signingPublicKey, signature, algorithm) => {
+  #|   const _o = {};
+  #|   if (publicKey !== undefined) _o["publicKey"] = publicKey;
+  #|   if (signingPublicKey !== undefined) _o["signingPublicKey"] = signingPublicKey;
+  #|   if (signature !== undefined) _o["signature"] = signature;
+  #|   if (algorithm !== undefined) _o["algorithm"] = algorithm;
+  #|   return _o;
+  #| }
+
+///|
+extern "js" fn ffi_opts_event_log_remote_client_options(
+  context : @ffi.Js,
+) -> @ffi.Js =
+  #| (context) => {
+  #|   const _o = {};
+  #|   if (context !== undefined) _o["context"] = context;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 extern "js" fn ffi_svc_event_log_remote_client_event_log_authenticate(
   self_ : EventLogRemoteClient,
-  input : EventLogRemoteClientInput,
+  input : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, input, options) => self_.EventLog.Authenticate(input, options)
 
 ///|
-extern "js" fn ffi_opts_event_log_remote_client_options(
-  stream_buffer_size : @ffi.Js,
+extern "js" fn ffi_opts_event_log_remote_client_input_2(
+  public_key : @ffi.Js,
+  store_id : @ffi.Js,
+  start_sequence : @ffi.Js,
 ) -> @ffi.Js =
-  #| (streamBufferSize) => {
+  #| (publicKey, storeId, startSequence) => {
+  #|   const _o = {};
+  #|   if (publicKey !== undefined) _o["publicKey"] = publicKey;
+  #|   if (storeId !== undefined) _o["storeId"] = storeId;
+  #|   if (startSequence !== undefined) _o["startSequence"] = startSequence;
+  #|   return _o;
+  #| }
+
+///|
+extern "js" fn ffi_opts_event_log_remote_client_options_2(
+  stream_buffer_size : @ffi.Js,
+  context : @ffi.Js,
+) -> @ffi.Js =
+  #| (streamBufferSize, context) => {
   #|   const _o = {};
   #|   if (streamBufferSize !== undefined) _o["streamBufferSize"] = streamBufferSize;
+  #|   if (context !== undefined) _o["context"] = context;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
 
 ///|
 extern "js" fn ffi_svc_event_log_remote_client_event_log_changes(
   self_ : EventLogRemoteClient,
-  input : EventLogRemoteClientInput,
+  input : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, input, options) => self_.EventLog.Changes(input, options)
@@ -258,6 +306,22 @@ extern "js" fn ffi_svc_event_log_remote_client_event_log_hello(
   #| (self_, input, options) => self_.EventLog.Hello(input, options)
 
 ///|
+extern "js" fn ffi_opts_event_log_remote_client_input_3(
+  tag : @ffi.Js,
+  id : @ffi.Js,
+  part : @ffi.Js,
+  data : @ffi.Js,
+) -> @ffi.Js =
+  #| (_tag, id, part, data) => {
+  #|   const _o = {};
+  #|   if (_tag !== undefined) _o["_tag"] = _tag;
+  #|   if (id !== undefined) _o["id"] = id;
+  #|   if (part !== undefined) _o["part"] = part;
+  #|   if (data !== undefined) _o["data"] = data;
+  #|   return _o;
+  #| }
+
+///|
 extern "js" fn ffi_svc_event_log_remote_client_event_log_write_chunked(
   self_ : EventLogRemoteClient,
   input : @ffi.Js,
@@ -266,9 +330,19 @@ extern "js" fn ffi_svc_event_log_remote_client_event_log_write_chunked(
   #| (self_, input, options) => self_.EventLog.WriteChunked(input, options)
 
 ///|
+extern "js" fn ffi_opts_event_log_remote_client_input_4(
+  data : @ffi.Js,
+) -> @ffi.Js =
+  #| (data) => {
+  #|   const _o = {};
+  #|   if (data !== undefined) _o["data"] = data;
+  #|   return _o;
+  #| }
+
+///|
 extern "js" fn ffi_svc_event_log_remote_client_event_log_write_single(
   self_ : EventLogRemoteClient,
-  input : EventLogRemoteClientInput,
+  input : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, input, options) => self_.EventLog.WriteSingle(input, options)
@@ -414,7 +488,7 @@ extern "js" fn ffi_server_unencrypted_layer_rpc_handlers() -> @ffi.Js =
 ///|
 extern "js" fn ffi_svc_event_log_server_authorization_authorize_write(
   self_ : EventLogServerAuthorization,
-  options : EventLogServerAuthorizationOptions,
+  options : EventLogServerAuthorizationOptionsHandle,
 ) -> @ffi.Js =
   #| (self_, options) => self_.authorizeWrite(options)
 
@@ -424,6 +498,18 @@ extern "js" fn ffi_svc_event_log_server_authorization_authorize_read(
   options : EventLogServerAuthorizationOptions,
 ) -> @ffi.Js =
   #| (self_, options) => self_.authorizeRead(options)
+
+///|
+extern "js" fn ffi_opts_event_log_server_authorization_options(
+  public_key : @ffi.Js,
+  signing_public_key : @ffi.Js,
+) -> @ffi.Js =
+  #| (publicKey, signingPublicKey) => {
+  #|   const _o = {};
+  #|   if (publicKey !== undefined) _o["publicKey"] = publicKey;
+  #|   if (signingPublicKey !== undefined) _o["signingPublicKey"] = signingPublicKey;
+  #|   return _o;
+  #| }
 
 ///|
 extern "js" fn ffi_svc_event_log_server_authorization_authorize_identity(
@@ -455,7 +541,7 @@ extern "js" fn ffi_server_unencrypted_layer_store_mapping_static(
 ///|
 #module("effect/eventlog/EventLogServerUnencrypted")
 extern "js" fn ffi_server_unencrypted_compact_backlog(
-  options : EventLogServerUnencryptedOptions,
+  options : EventLogServerUnencryptedOptionsHandle,
 ) -> @ffi.Js = "compactBacklog"
 
 ///|
@@ -493,33 +579,79 @@ extern "js" fn ffi_session_auth_decode_session_auth_payload(
 ) -> @ffi.Js = "decodeSessionAuthPayload"
 
 ///|
+extern "js" fn ffi_opts_event_log_session_auth_options(
+  payload : @ffi.Js,
+  signing_private_key : @ffi.Js,
+) -> @ffi.Js =
+  #| (payload, signingPrivateKey) => {
+  #|   const _o = {};
+  #|   if (payload !== undefined) _o["payload"] = payload;
+  #|   if (signingPrivateKey !== undefined) _o["signingPrivateKey"] = signingPrivateKey;
+  #|   return _o;
+  #| }
+
+///|
 #module("effect/eventlog/EventLogSessionAuth")
 extern "js" fn ffi_session_auth_sign_session_auth_payload_bytes(
-  options : EventLogSessionAuthOptions,
+  options : @ffi.Js,
 ) -> @ffi.Js = "signSessionAuthPayloadBytes"
+
+///|
+extern "js" fn ffi_opts_event_log_session_auth_options_2(
+  payload : @ffi.Js,
+  signing_public_key : @ffi.Js,
+  signature : @ffi.Js,
+) -> @ffi.Js =
+  #| (payload, signingPublicKey, signature) => {
+  #|   const _o = {};
+  #|   if (payload !== undefined) _o["payload"] = payload;
+  #|   if (signingPublicKey !== undefined) _o["signingPublicKey"] = signingPublicKey;
+  #|   if (signature !== undefined) _o["signature"] = signature;
+  #|   return _o;
+  #| }
 
 ///|
 #module("effect/eventlog/EventLogSessionAuth")
 extern "js" fn ffi_session_auth_verify_session_auth_payload_bytes(
-  options : EventLogSessionAuthOptions,
+  options : @ffi.Js,
 ) -> @ffi.Js = "verifySessionAuthPayloadBytes"
 
 ///|
 #module("effect/eventlog/EventLogSessionAuth")
 extern "js" fn ffi_session_auth_sign_session_auth_payload(
-  options : EventLogSessionAuthOptions,
+  options : EventLogSessionAuthOptionsHandle,
 ) -> @ffi.Js = "signSessionAuthPayload"
 
 ///|
 #module("effect/eventlog/EventLogSessionAuth")
 extern "js" fn ffi_session_auth_verify_session_auth_payload(
-  options : EventLogSessionAuthOptions,
+  options : EventLogSessionAuthOptionsHandle,
 ) -> @ffi.Js = "verifySessionAuthPayload"
+
+///|
+extern "js" fn ffi_opts_event_log_session_auth_options_3(
+  remote_id : @ffi.Js,
+  challenge : @ffi.Js,
+  public_key : @ffi.Js,
+  signing_public_key : @ffi.Js,
+  signature : @ffi.Js,
+  algorithm : @ffi.Js,
+) -> @ffi.Js =
+  #| (remoteId, challenge, publicKey, signingPublicKey, signature, algorithm) => {
+  #|   const _o = {};
+  #|   if (remoteId !== undefined) _o["remoteId"] = remoteId;
+  #|   if (challenge !== undefined) _o["challenge"] = challenge;
+  #|   if (publicKey !== undefined) _o["publicKey"] = publicKey;
+  #|   if (signingPublicKey !== undefined) _o["signingPublicKey"] = signingPublicKey;
+  #|   if (signature !== undefined) _o["signature"] = signature;
+  #|   if (algorithm !== undefined) _o["algorithm"] = algorithm;
+  #|   return _o;
+  #| }
 
 ///|
 #module("effect/eventlog/EventLogSessionAuth")
 extern "js" fn ffi_session_auth_verify_session_authenticate_request(
-  options : EventLogSessionAuthOptions,
+  options : @ffi.Js,
 ) -> @ffi.Js = "verifySessionAuthenticateRequest"
 
 ///|

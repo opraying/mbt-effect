@@ -13,10 +13,12 @@
 /// - **TS Signature**: `run<_, E, R>(handle: (client: Client) => Effect<_, E, R>): Effect<never, SocketServerError, R | SocketServer>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/devtools/DevToolsServer#run
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/devtools/DevToolsServer.ts#L55
-pub fn[R] server_run(
-  handle : DevToolsServerHandle,
+pub fn[E, R] server_run(
+  handle : (Client) -> @Effect.Effect[Unit, E, R],
 ) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
-    @Effect.unsafe_from_js(ffi_server_run(handle)),
+    @Effect.unsafe_from_js(
+      ffi_server_run(fn(_fx) { @ffi.js(handle(_fx.cast())) }),
+    ),
   )
 }

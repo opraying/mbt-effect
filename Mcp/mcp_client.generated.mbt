@@ -247,7 +247,7 @@ pub fn Transport::is_callable(self : Transport, tool : Tool) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpClient#stdio
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpClient.ts#L858
 pub fn[R : @Process.HasChildProcessSpawner + @Effect.HasScope] client_stdio(
-  options? : McpClientOptions,
+  options? : McpClientOptionsHandle,
 ) -> @Effect.Effect[Transport, McpError, R] {
   let _cap_child_process_spawner : (R) -> @Effect.Provided[
     @Process.ChildProcessSpawner,
@@ -281,7 +281,7 @@ pub fn[R : @Process.HasChildProcessSpawner + @Effect.HasScope] client_stdio(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpClient#layerStdio
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpClient.ts#L999
 pub fn[RIn : @Process.HasChildProcessSpawner] client_layer_stdio(
-  options? : McpClientOptions,
+  options? : McpClientOptionsHandle,
 ) -> @Effect.Layer[@Effect.NoEnv, McpError, RIn] {
   let _cap_child_process_spawner : (RIn) -> @Effect.Provided[
     @Process.ChildProcessSpawner,
@@ -308,7 +308,7 @@ pub fn[RIn : @Process.HasChildProcessSpawner] client_layer_stdio(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpClient#http
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpClient.ts#L1030
 pub fn[R : @Http.HasHttpClient + @Effect.HasScope] client_http(
-  options? : McpClientOptions,
+  options? : McpClientOptionsHandle,
 ) -> @Effect.Effect[Transport, McpError, R] {
   let _cap_http_client : (R) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
@@ -340,7 +340,7 @@ pub fn[R : @Http.HasHttpClient + @Effect.HasScope] client_http(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpClient#layerHttp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpClient.ts#L1240
 pub fn[RIn : @Http.HasHttpClient] client_layer_http(
-  options? : McpClientOptions,
+  options? : McpClientOptionsHandle,
 ) -> @Effect.Layer[@Effect.NoEnv, McpError, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)

@@ -61,15 +61,8 @@ pub fn[A, E, R] amazon_bedrock_config_with_client_transform(
   transform : (@Http.HttpClient) -> @Http.HttpClient,
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_amazon_bedrock_config_with_client_transform_run(@ffi.js(self_), fn(
-          _fx,
-        ) {
-          @ffi.js(transform(_fx.cast()))
-        })
-      }),
-      fn(eff) { eff },
-    ),
+    ffi_amazon_bedrock_config_with_client_transform(@ffi.js(self_), fn(_fx) {
+      @ffi.js(transform(_fx.cast()))
+    }),
   )
 }

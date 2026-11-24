@@ -45,7 +45,7 @@ extern "js" fn ffi_opts_command_line_options(format : @ffi.Js) -> @ffi.Js =
 ///|
 #module("effect/process/CommandLine")
 extern "js" fn ffi_command_line_quote(
-  word : Word,
+  word : String,
   options : @ffi.Js,
 ) -> @ffi.Js = "quote"
 

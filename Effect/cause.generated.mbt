@@ -88,7 +88,7 @@ pub fn Reason::is_interrupt_reason(self : Reason) -> Bool {
 /// - **TS Signature**: `fromReasons<E>(reasons: readonly Reason<E>[]): Cause<E>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#fromReasons
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L444
-pub fn cause_from_reasons(reasons : ArrayView[Reason]) -> EffectCause {
+pub fn cause_from_reasons(reasons : ArrayView[Reason]) -> CauseRaw {
   ffi_cause_from_reasons(@ffi.js(FixedArray::from_array(reasons)))
 }
 
@@ -104,7 +104,7 @@ pub fn cause_from_reasons(reasons : ArrayView[Reason]) -> EffectCause {
 /// - **TS Signature**: `fail<E>(error: E): Cause<E>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#fail
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L500
-pub fn[T] cause_fail(error : T) -> EffectCause {
+pub fn[T] cause_fail(error : T) -> CauseRaw {
   ffi_cause_fail(@ffi.js(error))
 }
 
@@ -120,8 +120,8 @@ pub fn[T] cause_fail(error : T) -> EffectCause {
 /// - **TS Signature**: `die(defect: unknown): Cause<never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#die
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L525
-pub fn cause_die(defect : CauseDefect) -> EffectCause {
-  ffi_cause_die(defect)
+pub fn[V] cause_die(defect : V) -> CauseRaw {
+  ffi_cause_die(@ffi.js(defect))
 }
 
 ///|
@@ -132,7 +132,7 @@ pub fn cause_die(defect : CauseDefect) -> EffectCause {
 /// - **TS Signature**: `interrupt(fiberId?: number | undefined): Cause<never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#interrupt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L546
-pub fn cause_interrupt(fiber_id? : Int32) -> EffectCause {
+pub fn cause_interrupt(fiber_id? : Int32) -> CauseRaw {
   ffi_cause_interrupt(
     match fiber_id {
       Some(_pv) => @ffi.js(_pv)
@@ -169,8 +169,8 @@ pub fn[T] cause_make_fail_reason(error : T) -> Fail {
 /// - **TS Signature**: `makeDieReason(defect: unknown): Die`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#makeDieReason
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L596
-pub fn cause_make_die_reason(defect : CauseDefect) -> Die {
-  ffi_cause_make_die_reason(defect)
+pub fn[V] cause_make_die_reason(defect : V) -> Die {
+  ffi_cause_make_die_reason(@ffi.js(defect))
 }
 
 ///|
@@ -213,11 +213,8 @@ pub fn cause_make_interrupt_reason(fiber_id? : Int32) -> Interrupt {
 /// - **TS Signature**: `combine<E, E2>(self: Cause<E>, that: Cause<E2>): Cause<E | E2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#combine
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L784
-pub fn EffectCause::combine(
-  self : EffectCause,
-  that : EffectCause,
-) -> EffectCause {
-  ffi_effect_cause_combine(self, that)
+pub fn CauseRaw::combine(self : CauseRaw, that : CauseRaw) -> CauseRaw {
+  ffi_cause_raw_combine(self, that)
 }
 
 ///|
@@ -238,8 +235,8 @@ pub fn EffectCause::combine(
 /// - **TS Signature**: `squash<E>(self: Cause<E>): unknown`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#squash
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L889
-pub fn EffectCause::squash(self : EffectCause) -> CauseSquashOut {
-  ffi_effect_cause_squash(self)
+pub fn CauseRaw::squash(self : CauseRaw) -> CauseSquashOut {
+  ffi_cause_raw_squash(self)
 }
 
 ///|
@@ -257,8 +254,8 @@ pub fn EffectCause::squash(self : EffectCause) -> CauseSquashOut {
 /// - **TS Signature**: `findFail<E>(self: Cause<E>): Result<Fail<E>, Cause<never>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#findFail
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L943
-pub fn EffectCause::find_fail(self : EffectCause) -> Result[Fail, EffectCause] {
-  let _jr0 = ffi_effect_cause_find_fail(self)
+pub fn CauseRaw::find_fail(self : CauseRaw) -> Result[Fail, CauseRaw] {
+  let _jr0 = ffi_cause_raw_find_fail(self)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
@@ -281,10 +278,10 @@ pub fn EffectCause::find_fail(self : EffectCause) -> Result[Fail, EffectCause] {
 /// - **TS Signature**: `findError<E>(self: Cause<E>): Result<E, Cause<never>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#findError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L971
-pub fn EffectCause::find_error(
-  self : EffectCause,
-) -> Result[CauseFindErrorOutOk, EffectCause] {
-  let _jr0 = ffi_effect_cause_find_error(self)
+pub fn CauseRaw::find_error(
+  self : CauseRaw,
+) -> Result[CauseFindErrorOutOk, CauseRaw] {
+  let _jr0 = ffi_cause_raw_find_error(self)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
@@ -306,8 +303,8 @@ pub fn EffectCause::find_error(
 /// - **TS Signature**: `findDie<E>(self: Cause<E>): Result<Die, Cause<E>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#findDie
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L1050
-pub fn EffectCause::find_die(self : EffectCause) -> Result[Die, EffectCause] {
-  let _jr0 = ffi_effect_cause_find_die(self)
+pub fn CauseRaw::find_die(self : CauseRaw) -> Result[Die, CauseRaw] {
+  let _jr0 = ffi_cause_raw_find_die(self)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
@@ -329,10 +326,8 @@ pub fn EffectCause::find_die(self : EffectCause) -> Result[Die, EffectCause] {
 /// - **TS Signature**: `findInterrupt<E>(self: Cause<E>): Result<Interrupt, Cause<E>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#findInterrupt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L1125
-pub fn EffectCause::find_interrupt(
-  self : EffectCause,
-) -> Result[Interrupt, EffectCause] {
-  let _jr0 = ffi_effect_cause_find_interrupt(self)
+pub fn CauseRaw::find_interrupt(self : CauseRaw) -> Result[Interrupt, CauseRaw] {
+  let _jr0 = ffi_cause_raw_find_interrupt(self)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
@@ -354,8 +349,8 @@ pub fn EffectCause::find_interrupt(
 /// - **TS Signature**: `interruptors<E>(self: Cause<E>): ReadonlySet<number>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#interruptors
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L1156
-pub fn EffectCause::interruptors(self : EffectCause) -> ReadonlySet {
-  ffi_effect_cause_interruptors(self)
+pub fn CauseRaw::interruptors(self : CauseRaw) -> ReadonlySet {
+  ffi_cause_raw_interruptors(self)
 }
 
 ///|
@@ -376,10 +371,10 @@ pub fn EffectCause::interruptors(self : EffectCause) -> ReadonlySet {
 /// - **TS Signature**: `filterInterruptors<E>(self: Cause<E>): Result<Set<number>, Cause<E>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#filterInterruptors
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L1188
-pub fn EffectCause::filter_interruptors(
-  self : EffectCause,
-) -> Result[EffectSet, EffectCause] {
-  let _jr0 = ffi_effect_cause_filter_interruptors(self)
+pub fn CauseRaw::filter_interruptors(
+  self : CauseRaw,
+) -> Result[EffectSet, CauseRaw] {
+  let _jr0 = ffi_cause_raw_filter_interruptors(self)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
   } else {
@@ -405,11 +400,11 @@ pub fn EffectCause::filter_interruptors(
 /// - **TS Signature**: `prettyErrors<E>(self: Cause<E>, options?: { readonly includeCauseInStack?: boolean | undefined; } | undefined): Error[]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#prettyErrors
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L1233
-pub fn EffectCause::pretty_errors(
-  self : EffectCause,
+pub fn CauseRaw::pretty_errors(
+  self : CauseRaw,
   include_cause_in_stack? : Bool,
 ) -> Array[EffectError] {
-  let _ja0 : FixedArray[EffectError] = ffi_effect_cause_pretty_errors(
+  let _ja0 : FixedArray[EffectError] = ffi_cause_raw_pretty_errors(
     self,
     ffi_opts_cause_options(
       match include_cause_in_stack {
@@ -467,29 +462,6 @@ pub fn[A] cause_done(value? : A) -> Done {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  )
-}
-
-///|
-/// Creates an Effect that fails with a `Done` error. Shorthand for
-/// `Effect.fail(Cause.Done(value))`.
-///
-/// **When to use**
-///
-/// Use when you model stream or queue completion through the error channel.
-///
-/// - **Upstream**: `effect/Cause.done`
-/// - **TS Signature**: `done<A>(value?: A | undefined): Effect<never, Done<A>, never>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#done
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L1530
-pub fn[A, E, R] cause_done_2(value? : A) -> Effect[Unit, E, R] {
-  unsafe_from_js(
-    ffi_cause_done_2(
-      match value {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    ),
   )
 }
 
@@ -565,12 +537,12 @@ pub fn[A] cause_is_unknown_error(u : A) -> Bool {
 /// - **TS Signature**: `annotate<E>(self: Cause<E>, annotations: Context<never>, options?: { readonly overwrite?: boolean | undefined; } | undefined): Cause<E>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#annotate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L1918
-pub fn EffectCause::annotate(
-  self : EffectCause,
+pub fn CauseRaw::annotate(
+  self : CauseRaw,
   annotations : Context,
   overwrite? : Bool,
-) -> EffectCause {
-  ffi_effect_cause_annotate(
+) -> CauseRaw {
+  ffi_cause_raw_annotate(
     self,
     annotations,
     ffi_opts_cause_options_2(
@@ -614,8 +586,8 @@ pub fn Reason::reason_annotations(self : Reason) -> Context {
 /// - **TS Signature**: `annotations<E>(self: Cause<E>): Context<never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Cause#annotations
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Cause.ts#L2062
-pub fn EffectCause::annotations(self : EffectCause) -> Context {
-  ffi_effect_cause_annotations(self)
+pub fn CauseRaw::annotations(self : CauseRaw) -> Context {
+  ffi_cause_raw_annotations(self)
 }
 
 ///|

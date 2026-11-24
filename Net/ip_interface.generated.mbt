@@ -185,7 +185,7 @@ pub fn ip_interface_from_string(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpInterface.ts#L289
 #warnings("-result_error_return")
 pub fn ip_interface_ipv4_from_input(
-  input : Ipv4InterfaceInput,
+  input : String,
   prefix? : String,
 ) -> Result[Ipv4Interface, NetAddressError] {
   let _jr0 = ffi_ip_interface_ipv4_from_input(
@@ -221,7 +221,7 @@ pub fn ip_interface_ipv4_from_input(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpInterface.ts#L307
 #warnings("-result_error_return")
 pub fn ip_interface_ipv6_from_input(
-  input : Ipv6InterfaceInput,
+  input : String,
   prefix? : String,
 ) -> Result[Ipv6Interface, NetAddressError] {
   let _jr0 = ffi_ip_interface_ipv6_from_input(
@@ -257,7 +257,7 @@ pub fn ip_interface_ipv6_from_input(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpInterface.ts#L325
 #warnings("-result_error_return")
 pub fn ip_interface_from_input(
-  input : IpInterfaceInput,
+  input : String,
   prefix? : String,
 ) -> Result[IpInterface, NetAddressError] {
   let _jr0 = ffi_ip_interface_from_input(
@@ -290,7 +290,7 @@ pub fn ip_interface_from_input(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpInterface#fromInputUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpInterface.ts#L341
 pub fn ip_interface_from_input_unsafe(
-  input : IpInterfaceInput,
+  input : String,
   prefix? : String,
 ) -> IpInterface {
   ffi_ip_interface_from_input_unsafe(

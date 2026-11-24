@@ -69,7 +69,7 @@ pub fn sem_ver_parse_unsafe(input : String) -> SemVer {
 /// - **TS Signature**: `fromInput(input: Input): Result<SemVer, SemVerError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#fromInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L410
-pub fn sem_ver_from_input(input : Input) -> Result[SemVer, SemVerError] {
+pub fn sem_ver_from_input(input : String) -> Result[SemVer, SemVerError] {
   let _jr0 = ffi_sem_ver_from_input(input)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
@@ -86,7 +86,7 @@ pub fn sem_ver_from_input(input : Input) -> Result[SemVer, SemVerError] {
 /// - **TS Signature**: `fromInputUnsafe(input: Input): SemVer`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#fromInputUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L425
-pub fn sem_ver_from_input_unsafe(input : Input) -> SemVer {
+pub fn sem_ver_from_input_unsafe(input : String) -> SemVer {
   ffi_sem_ver_from_input_unsafe(input)
 }
 
@@ -201,8 +201,15 @@ pub fn SemVer::is_greater_than_or_equal_to(
 /// - **TS Signature**: `between(self: SemVer, options: { minimum: SemVer; maximum: SemVer; }): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#between
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L678
-pub fn SemVer::between(self : SemVer, options : SemVerOptions) -> Bool {
-  ffi_sem_ver_between(self, options)
+pub fn SemVer::between(
+  self : SemVer,
+  minimum~ : SemVer,
+  maximum~ : SemVer,
+) -> Bool {
+  ffi_sem_ver_between(
+    self,
+    ffi_opts_date_time_options(@ffi.js(minimum), @ffi.js(maximum)),
+  )
 }
 
 ///|
@@ -234,8 +241,15 @@ pub fn SemVer::max(self : SemVer, that : SemVer) -> SemVer {
 /// - **TS Signature**: `clamp(self: SemVer, options: { minimum: SemVer; maximum: SemVer; }): SemVer`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVer#clamp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L756
-pub fn SemVer::clamp(self : SemVer, options : SemVerOptions) -> SemVer {
-  ffi_sem_ver_clamp(self, options)
+pub fn SemVer::clamp(
+  self : SemVer,
+  minimum~ : SemVer,
+  maximum~ : SemVer,
+) -> SemVer {
+  ffi_sem_ver_clamp(
+    self,
+    ffi_opts_date_time_options(@ffi.js(minimum), @ffi.js(maximum)),
+  )
 }
 
 ///|
@@ -253,7 +267,7 @@ pub fn SemVer::clamp(self : SemVer, options : SemVerOptions) -> SemVer {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVer.ts#L788
 pub fn SemVer::with_prerelease(
   self : SemVer,
-  prerelease : ArrayView[SemVerPrereleaseItem],
+  prerelease : ArrayView[String],
 ) -> SemVer {
   ffi_sem_ver_with_prerelease(self, @ffi.js(FixedArray::from_array(prerelease)))
 }

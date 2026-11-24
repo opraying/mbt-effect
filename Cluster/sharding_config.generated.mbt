@@ -71,15 +71,112 @@ pub fn[E, RIn] sharding_config_layer_defaults() -> @Effect.Layer[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ShardingConfig#layerFromEnv
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ShardingConfig.ts#L462
 pub fn[RIn] sharding_config_layer_from_env(
-  options? : ShardingConfigOptions,
+  runner_shard_weight? : Double,
+  available_shard_groups? : ArrayView[String],
+  assigned_shard_groups? : ArrayView[String],
+  shards_per_group? : Double,
+  shard_lock_refresh_interval? : @Effect.Duration,
+  shard_lock_expiration? : @Effect.Duration,
+  shard_lock_disable_advisory? : Bool,
+  preemptive_shutdown? : Bool,
+  entity_mailbox_metrics? : Bool,
+  unprocessed_message_batch_size? : Double,
+  entity_max_idle_time? : @Effect.Duration,
+  entity_registration_timeout? : @Effect.Duration,
+  entity_termination_timeout? : @Effect.Duration,
+  entity_message_poll_interval? : @Effect.Duration,
+  entity_reply_poll_interval? : @Effect.Duration,
+  refresh_assignments_interval? : @Effect.Duration,
+  runner_join_debounce? : @Effect.Duration,
+  send_retry_interval? : @Effect.Duration,
+  runner_health_check_interval? : @Effect.Duration,
+  simulate_remote_serialization? : Bool,
 ) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn] {
   @Effect.Layer::decode_error_raw(
     @Effect.unsafe_layer_from_js(
       ffi_sharding_config_layer_from_env(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_sharding_config_options(
+          match runner_shard_weight {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match available_shard_groups {
+            Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
+            None => @ffi.ffi_undefined()
+          },
+          match assigned_shard_groups {
+            Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
+            None => @ffi.ffi_undefined()
+          },
+          match shards_per_group {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match shard_lock_refresh_interval {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match shard_lock_expiration {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match shard_lock_disable_advisory {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match preemptive_shutdown {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match entity_mailbox_metrics {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match unprocessed_message_batch_size {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match entity_max_idle_time {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match entity_registration_timeout {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match entity_termination_timeout {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match entity_message_poll_interval {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match entity_reply_poll_interval {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match refresh_assignments_interval {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match runner_join_debounce {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match send_retry_interval {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match runner_health_check_interval {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match simulate_remote_serialization {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
     @Config.ConfigError::from_raw,

@@ -26,7 +26,11 @@ pub impl @Effect.UpstreamReference for FailureOrigin with fn reference_id() {
 }
 
 ///|
-pub extend FailureOrigin with @Effect.UpstreamReference::{reference_id}
+pub extend FailureOrigin with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/ai/Toolkit.FailureOrigin`.
@@ -85,7 +89,11 @@ pub impl @Effect.UpstreamReference for PreliminaryBuffer with fn reference_id() 
 }
 
 ///|
-pub extend PreliminaryBuffer with @Effect.UpstreamReference::{reference_id}
+pub extend PreliminaryBuffer with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/ai/Toolkit.PreliminaryBuffer`.
@@ -144,7 +152,11 @@ pub impl @Effect.UpstreamReference for RecordToolArguments with fn reference_id(
 }
 
 ///|
-pub extend RecordToolArguments with @Effect.UpstreamReference::{reference_id}
+pub extend RecordToolArguments with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/ai/Toolkit.RecordToolArguments`.

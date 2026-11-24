@@ -13,29 +13,29 @@ extern "js" fn ffi_opts_argument_options(must_exist : @ffi.Js) -> @ffi.Js =
 extern "js" fn ffi_argument_file(
   name : String,
   options : @ffi.Js,
-) -> CliArgument = "File"
+) -> ArgumentRaw = "File"
 
 ///|
 #module("effect/cli/Argument")
 extern "js" fn ffi_argument_directory(
   name : String,
   options : @ffi.Js,
-) -> CliArgument = "Directory"
+) -> ArgumentRaw = "Directory"
 
 ///|
 #module("effect/cli/Argument")
-extern "js" fn ffi_argument_finite(name : String) -> CliArgument = "Finite"
+extern "js" fn ffi_argument_finite(name : String) -> ArgumentRaw = "Finite"
 
 ///|
 #module("effect/cli/Argument")
-extern "js" fn ffi_argument_date(name : String) -> CliArgument = "Date"
+extern "js" fn ffi_argument_date(name : String) -> ArgumentRaw = "Date"
 
 ///|
 #module("effect/cli/Argument")
 extern "js" fn ffi_argument_literals(
   name : String,
   choices : Choices,
-) -> CliArgument = "Literals"
+) -> ArgumentRaw = "Literals"
 
 ///|
 extern "js" fn ffi_opts_argument_options_2(
@@ -54,15 +54,15 @@ extern "js" fn ffi_opts_argument_options_2(
 extern "js" fn ffi_argument_path(
   name : String,
   options : @ffi.Js,
-) -> CliArgument = "Path"
+) -> ArgumentRaw = "Path"
 
 ///|
 #module("effect/cli/Argument")
-extern "js" fn ffi_argument_redacted(name : String) -> CliArgument = "Redacted"
+extern "js" fn ffi_argument_redacted(name : String) -> ArgumentRaw = "Redacted"
 
 ///|
 #module("effect/cli/Argument")
-extern "js" fn ffi_argument_file_text(name : String) -> CliArgument = "FileText"
+extern "js" fn ffi_argument_file_text(name : String) -> ArgumentRaw = "FileText"
 
 ///|
 extern "js" fn ffi_opts_argument_options_3(format : @ffi.Js) -> @ffi.Js =
@@ -77,132 +77,132 @@ extern "js" fn ffi_opts_argument_options_3(format : @ffi.Js) -> @ffi.Js =
 extern "js" fn ffi_argument_file_parse(
   name : String,
   options : @ffi.Js,
-) -> CliArgument = "FileParse"
+) -> ArgumentRaw = "FileParse"
 
 ///|
 #module("effect/cli/Argument")
 extern "js" fn ffi_argument_file_schema(
   name : String,
-  schema : ConstraintDecoder,
+  schema : @ffi.Js,
   options : @ffi.Js,
-) -> CliArgument = "FileSchema"
+) -> ArgumentRaw = "FileSchema"
 
 ///|
 #module("effect/cli/Argument")
-extern "js" fn ffi_cli_argument_with_fallback_config(
-  self_ : CliArgument,
+extern "js" fn ffi_argument_raw_with_fallback_config(
+  self_ : ArgumentRaw,
   config : @ffi.Js,
-) -> CliArgument = "withFallbackConfig"
+) -> ArgumentRaw = "withFallbackConfig"
 
 ///|
 #module("effect/cli/Argument")
-extern "js" fn ffi_cli_argument_with_fallback_prompt(
-  self_ : CliArgument,
+extern "js" fn ffi_argument_raw_with_fallback_prompt(
+  self_ : ArgumentRaw,
   prompt : FallbackPrompt,
-) -> CliArgument = "withFallbackPrompt"
+) -> ArgumentRaw = "withFallbackPrompt"
 
 ///|
 #module("effect/cli/Argument")
-extern "js" fn ffi_cli_argument_map(
-  self_ : CliArgument,
+extern "js" fn ffi_argument_raw_map(
+  self_ : ArgumentRaw,
   f : (@ffi.Js) -> @ffi.Js,
-) -> CliArgument = "map"
+) -> ArgumentRaw = "map"
 
 ///|
 #module("effect/cli/Argument")
-extern "js" fn ffi_cli_argument_map_effect(
-  self_ : CliArgument,
+extern "js" fn ffi_argument_raw_map_effect(
+  self_ : ArgumentRaw,
   f : (@ffi.Js) -> @ffi.Js,
-) -> CliArgument = "mapEffect"
+) -> ArgumentRaw = "mapEffect"
 
 ///|
 #module("effect/cli/Argument")
-extern "js" fn ffi_cli_argument_map_try_catch(
-  self_ : CliArgument,
+extern "js" fn ffi_argument_raw_map_try_catch(
+  self_ : ArgumentRaw,
   f : (@ffi.Js) -> @ffi.Js,
   on_error : (@ffi.Js) -> @ffi.Js,
-) -> CliArgument = "mapTryCatch"
+) -> ArgumentRaw = "mapTryCatch"
 
 ///|
 #module("effect/cli/Argument")
-extern "js" fn ffi_cli_argument_at_least(
-  self_ : CliArgument,
+extern "js" fn ffi_argument_raw_at_least(
+  self_ : ArgumentRaw,
   min : Int32,
-) -> CliArgument = "atLeast"
+) -> ArgumentRaw = "atLeast"
 
 ///|
 #module("effect/cli/Argument")
-extern "js" fn ffi_cli_argument_at_most(
-  self_ : CliArgument,
+extern "js" fn ffi_argument_raw_at_most(
+  self_ : ArgumentRaw,
   max : Int32,
-) -> CliArgument = "atMost"
+) -> ArgumentRaw = "atMost"
 
 ///|
 #module("effect/cli/Argument")
-extern "js" fn ffi_cli_argument_between(
-  self_ : CliArgument,
+extern "js" fn ffi_argument_raw_between(
+  self_ : ArgumentRaw,
   min : Int32,
   max : Int32,
-) -> CliArgument = "between"
+) -> ArgumentRaw = "between"
 
 ///|
 #module("effect/cli/Argument")
-extern "js" fn ffi_cli_argument_with_schema(
-  self_ : CliArgument,
-  schema : ConstraintCodec,
-) -> CliArgument = "withSchema"
+extern "js" fn ffi_argument_raw_with_schema(
+  self_ : ArgumentRaw,
+  schema : @ffi.Js,
+) -> ArgumentRaw = "withSchema"
 
 ///|
 #module("effect/cli/Argument")
 extern "js" fn ffi_argument_choice_with_value(
   name : String,
   choices : Choices,
-) -> CliArgument = "ChoiceWithValue"
+) -> ArgumentRaw = "ChoiceWithValue"
 
 ///|
 #module("effect/cli/Argument")
-extern "js" fn ffi_cli_argument_with_metavar(
-  self_ : CliArgument,
+extern "js" fn ffi_argument_raw_with_metavar(
+  self_ : ArgumentRaw,
   metavar : String,
-) -> CliArgument = "withMetavar"
+) -> ArgumentRaw = "withMetavar"
 
 ///|
 #module("effect/cli/Argument")
-extern "js" fn ffi_cli_argument_filter(
-  self_ : CliArgument,
+extern "js" fn ffi_argument_raw_filter(
+  self_ : ArgumentRaw,
   predicate : (@ffi.Js) -> Bool,
   on_false : (@ffi.Js) -> @ffi.Js,
-) -> CliArgument = "filter"
+) -> ArgumentRaw = "filter"
 
 ///|
 #module("effect/cli/Argument")
-extern "js" fn ffi_cli_argument_filter_map(
-  self_ : CliArgument,
+extern "js" fn ffi_argument_raw_filter_map(
+  self_ : ArgumentRaw,
   f : (@ffi.Js) -> @ffi.Js,
   on_none : (@ffi.Js) -> @ffi.Js,
-) -> CliArgument = "filterMap"
+) -> ArgumentRaw = "filterMap"
 
 ///|
 #module("effect/cli/Argument")
-extern "js" fn ffi_cli_argument_or_else(
-  self_ : CliArgument,
-  that : LazyArg,
-) -> CliArgument = "orElse"
+extern "js" fn ffi_argument_raw_or_else(
+  self_ : ArgumentRaw,
+  that : () -> @ffi.Js,
+) -> ArgumentRaw = "orElse"
 
 ///|
 #module("effect/cli/Argument")
-extern "js" fn ffi_cli_argument_or_else_result(
-  self_ : CliArgument,
-  that : LazyArg,
-) -> CliArgument = "orElseResult"
+extern "js" fn ffi_argument_raw_or_else_result(
+  self_ : ArgumentRaw,
+  that : () -> @ffi.Js,
+) -> ArgumentRaw = "orElseResult"
 
 ///|
 #module("effect/cli/Argument")
-extern "js" fn ffi_cli_argument_annotate(
-  self_ : CliArgument,
+extern "js" fn ffi_argument_raw_annotate(
+  self_ : ArgumentRaw,
   key : Key,
-  value : NoInfer,
-) -> CliArgument = "annotate"
+  value : @ffi.Js,
+) -> ArgumentRaw = "annotate"
 
 ///|
 #module("effect/cli/CliConfig")
@@ -214,69 +214,55 @@ extern "js" fn ffi_command_is_command(u : @ffi.Js) -> Bool = "isCommand"
 
 ///|
 #module("effect/cli/Command")
-extern "js" fn ffi_cli_command_with_handler(
-  self_ : CliCommand,
-  handler : (@ffi.Js) -> @ffi.Js,
-) -> @ffi.Js = "withHandler"
-
-///|
-#module("effect/cli/Command")
-extern "js" fn ffi_cli_command_validate(
-  self_ : CliCommand,
+extern "js" fn ffi_command_validate(
+  self_ : @ffi.Js,
   f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "validate"
 
 ///|
 #module("effect/cli/Command")
-extern "js" fn ffi_cli_command_with_shared_flags(
-  self_ : CliCommand,
+extern "js" fn ffi_command_with_shared_flags(
+  self_ : @ffi.Js,
   shared_flags : SharedFlags,
 ) -> @ffi.Js = "withSharedFlags"
 
 ///|
 #module("effect/cli/Command")
-extern "js" fn ffi_cli_command_with_global_flags(
-  self_ : CliCommand,
+extern "js" fn ffi_command_with_global_flags(
+  self_ : @ffi.Js,
   global_flags : GlobalFlags,
 ) -> @ffi.Js = "withGlobalFlags"
 
 ///|
 #module("effect/cli/Command")
-extern "js" fn ffi_cli_command_with_short_description(
-  self_ : CliCommand,
+extern "js" fn ffi_command_with_short_description(
+  self_ : @ffi.Js,
   short_description : String,
 ) -> @ffi.Js = "withShortDescription"
 
 ///|
 #module("effect/cli/Command")
-extern "js" fn ffi_cli_command_with_alias(
-  self_ : CliCommand,
-  alias_ : String,
-) -> @ffi.Js = "withAlias"
+extern "js" fn ffi_command_unlisted(self_ : @ffi.Js) -> @ffi.Js = "unlisted"
 
 ///|
 #module("effect/cli/Command")
-extern "js" fn ffi_cli_command_unlisted(self_ : CliCommand) -> @ffi.Js = "unlisted"
-
-///|
-#module("effect/cli/Command")
-extern "js" fn ffi_cli_command_annotate(
-  self_ : CliCommand,
+extern "js" fn ffi_command_annotate(
+  self_ : @ffi.Js,
   service : Key,
-  value : NoInfer,
+  value : @ffi.Js,
 ) -> @ffi.Js = "annotate"
 
 ///|
 #module("effect/cli/Command")
-extern "js" fn ffi_cli_command_annotate_merge(
-  self_ : CliCommand,
-  annotations : Context,
+extern "js" fn ffi_command_annotate_merge(
+  self_ : @ffi.Js,
+  annotations : @ffi.Js,
 ) -> @ffi.Js = "annotateMerge"
 
 ///|
 #module("effect/cli/Command")
-extern "js" fn ffi_cli_command_with_examples(
-  self_ : CliCommand,
+extern "js" fn ffi_command_with_examples(
+  self_ : @ffi.Js,
   examples : CommandExamples,
 ) -> @ffi.Js = "withExamples"
 
@@ -290,32 +276,32 @@ extern "js" fn ffi_opts_command_options(local_ : @ffi.Js) -> @ffi.Js =
 
 ///|
 #module("effect/cli/Command")
-extern "js" fn ffi_cli_command_provide(
-  self_ : CliCommand,
+extern "js" fn ffi_command_provide(
+  self_ : @ffi.Js,
   layer : CommandLayer,
   options : @ffi.Js,
 ) -> @ffi.Js = "provide"
 
 ///|
 #module("effect/cli/Command")
-extern "js" fn ffi_cli_command_provide_sync(
-  self_ : CliCommand,
+extern "js" fn ffi_command_provide_sync(
+  self_ : @ffi.Js,
   service : Key,
   implementation : CommandImplementation,
 ) -> @ffi.Js = "provideSync"
 
 ///|
 #module("effect/cli/Command")
-extern "js" fn ffi_cli_command_provide_effect(
-  self_ : CliCommand,
+extern "js" fn ffi_command_provide_effect(
+  self_ : @ffi.Js,
   service : Key,
   effect : CommandEffect,
 ) -> @ffi.Js = "provideEffect"
 
 ///|
 #module("effect/cli/Command")
-extern "js" fn ffi_cli_command_provide_effect_discard(
-  self_ : CliCommand,
+extern "js" fn ffi_command_provide_effect_discard(
+  self_ : @ffi.Js,
   effect : CommandEffect,
 ) -> @ffi.Js = "provideEffectDiscard"
 
@@ -330,7 +316,7 @@ extern "js" fn ffi_opts_command_options_2(prefix : @ffi.Js) -> @ffi.Js =
 ///|
 #module("effect/cli/Command")
 extern "js" fn ffi_command_wizard(
-  command : CliCommand,
+  command : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "wizard"
 
@@ -346,11 +332,20 @@ fn _gen_try_decode_union_1108d4db(_raw : @Effect.RawError) -> Error? {
 }
 
 ///|
+extern "js" fn ffi_opts_command_config(
+  version : @ffi.Js,
+  render_errors : @ffi.Js,
+) -> @ffi.Js =
+  #| (version, renderErrors) => {
+  #|   const _o = {};
+  #|   if (version !== undefined) _o["version"] = version;
+  #|   if (renderErrors !== undefined) _o["renderErrors"] = renderErrors;
+  #|   return _o;
+  #| }
+
+///|
 #module("effect/cli/Command")
-extern "js" fn ffi_command_run(
-  command : CliCommand,
-  config : @ffi.Js,
-) -> @ffi.Js = "run"
+extern "js" fn ffi_command_run(command : @ffi.Js, config : @ffi.Js) -> @ffi.Js = "run"
 
 ///|
 #module("effect/cli/Completions")
@@ -368,22 +363,22 @@ extern "js" fn ffi_completions_generate(
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_flag_finite(name : String) -> CliFlag = "Finite"
+extern "js" fn ffi_flag_finite(name : String) -> FlagRaw = "Finite"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_flag_date(name : String) -> CliFlag = "Date"
+extern "js" fn ffi_flag_date(name : String) -> FlagRaw = "Date"
 
 ///|
 #module("effect/cli/Flag")
 extern "js" fn ffi_flag_choice_with_value(
   name : String,
   choices : @ffi.Js,
-) -> CliFlag = "ChoiceWithValue"
+) -> FlagRaw = "ChoiceWithValue"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_flag_literals(name : String, literals : Literals) -> CliFlag = "Literals"
+extern "js" fn ffi_flag_literals(name : String, literals : Literals) -> FlagRaw = "Literals"
 
 ///|
 extern "js" fn ffi_opts_flag_options(
@@ -401,166 +396,171 @@ extern "js" fn ffi_opts_flag_options(
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_flag_path(name : String, options : @ffi.Js) -> CliFlag = "Path"
+extern "js" fn ffi_flag_path(name : String, options : @ffi.Js) -> FlagRaw = "Path"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_flag_file(name : String, options : @ffi.Js) -> CliFlag = "File"
+extern "js" fn ffi_flag_file(name : String, options : @ffi.Js) -> FlagRaw = "File"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_flag_directory(name : String, options : @ffi.Js) -> CliFlag = "Directory"
+extern "js" fn ffi_flag_directory(name : String, options : @ffi.Js) -> FlagRaw = "Directory"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_flag_redacted(name : String) -> CliFlag = "Redacted"
+extern "js" fn ffi_flag_redacted(name : String) -> FlagRaw = "Redacted"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_flag_file_text(name : String) -> CliFlag = "FileText"
+extern "js" fn ffi_flag_file_text(name : String) -> FlagRaw = "FileText"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_flag_file_parse(name : String, options : @ffi.Js) -> CliFlag = "FileParse"
+extern "js" fn ffi_flag_file_parse(name : String, options : @ffi.Js) -> FlagRaw = "FileParse"
 
 ///|
 #module("effect/cli/Flag")
 extern "js" fn ffi_flag_file_schema(
   name : String,
-  schema : ConstraintDecoder,
+  schema : @ffi.Js,
   options : @ffi.Js,
-) -> CliFlag = "FileSchema"
+) -> FlagRaw = "FileSchema"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_flag_key_value_pair(name : String) -> CliFlag = "KeyValuePair"
+extern "js" fn ffi_flag_key_value_pair(name : String) -> FlagRaw = "KeyValuePair"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_cli_flag_with_optional_value(
-  self_ : CliFlag,
+extern "js" fn ffi_flag_raw_with_optional_value(
+  self_ : FlagRaw,
   value : String,
-) -> CliFlag = "withOptionalValue"
+) -> FlagRaw = "withOptionalValue"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_cli_flag_with_negation(
-  self_ : CliFlag,
+extern "js" fn ffi_flag_raw_with_negation(
+  self_ : FlagRaw,
   name : String,
-) -> CliFlag = "withNegation"
+) -> FlagRaw = "withNegation"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_cli_flag_without_negation(self_ : CliFlag) -> CliFlag = "withoutNegation"
+extern "js" fn ffi_flag_raw_without_negation(self_ : FlagRaw) -> FlagRaw = "withoutNegation"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_cli_flag_with_metavar(
-  self_ : CliFlag,
+extern "js" fn ffi_flag_raw_with_metavar(
+  self_ : FlagRaw,
   metavar : String,
-) -> CliFlag = "withMetavar"
+) -> FlagRaw = "withMetavar"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_cli_flag_with_hidden(self_ : CliFlag) -> CliFlag = "withHidden"
+extern "js" fn ffi_flag_raw_with_hidden(self_ : FlagRaw) -> FlagRaw = "withHidden"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_cli_flag_annotate(
-  self_ : CliFlag,
+extern "js" fn ffi_flag_raw_annotate(
+  self_ : FlagRaw,
   key : Key,
-  value : NoInfer,
-) -> CliFlag = "annotate"
+  value : @ffi.Js,
+) -> FlagRaw = "annotate"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_cli_flag_with_fallback_config(
-  self_ : CliFlag,
+extern "js" fn ffi_flag_raw_with_fallback_config(
+  self_ : FlagRaw,
   config : @ffi.Js,
-) -> CliFlag = "withFallbackConfig"
+) -> FlagRaw = "withFallbackConfig"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_cli_flag_with_fallback_prompt(
-  self_ : CliFlag,
+extern "js" fn ffi_flag_raw_with_fallback_prompt(
+  self_ : FlagRaw,
   prompt : FallbackPrompt,
-) -> CliFlag = "withFallbackPrompt"
+) -> FlagRaw = "withFallbackPrompt"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_cli_flag_map(
-  self_ : CliFlag,
+extern "js" fn ffi_flag_raw_map(
+  self_ : FlagRaw,
   f : (@ffi.Js) -> @ffi.Js,
-) -> CliFlag = "map"
+) -> FlagRaw = "map"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_cli_flag_map_effect(
-  self_ : CliFlag,
+extern "js" fn ffi_flag_raw_map_effect(
+  self_ : FlagRaw,
   f : (@ffi.Js) -> @ffi.Js,
-) -> CliFlag = "mapEffect"
+) -> FlagRaw = "mapEffect"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_cli_flag_map_try_catch(
-  self_ : CliFlag,
+extern "js" fn ffi_flag_raw_map_try_catch(
+  self_ : FlagRaw,
   f : (@ffi.Js) -> @ffi.Js,
   on_error : (@ffi.Js) -> @ffi.Js,
-) -> CliFlag = "mapTryCatch"
+) -> FlagRaw = "mapTryCatch"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_cli_flag_at_least(self_ : CliFlag, min : Int32) -> CliFlag = "atLeast"
+extern "js" fn ffi_flag_raw_at_least(self_ : FlagRaw, min : Int32) -> FlagRaw = "atLeast"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_cli_flag_at_most(self_ : CliFlag, max : Int32) -> CliFlag = "atMost"
+extern "js" fn ffi_flag_raw_at_most(self_ : FlagRaw, max : Int32) -> FlagRaw = "atMost"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_cli_flag_between(
-  self_ : CliFlag,
+extern "js" fn ffi_flag_raw_between(
+  self_ : FlagRaw,
   min : Int32,
   max : Int32,
-) -> CliFlag = "between"
+) -> FlagRaw = "between"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_cli_flag_filter_map(
-  self_ : CliFlag,
+extern "js" fn ffi_flag_raw_filter_map(
+  self_ : FlagRaw,
   f : (@ffi.Js) -> @ffi.Js,
   on_none : (@ffi.Js) -> @ffi.Js,
-) -> CliFlag = "filterMap"
+) -> FlagRaw = "filterMap"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_cli_flag_filter(
-  self_ : CliFlag,
+extern "js" fn ffi_flag_raw_filter(
+  self_ : FlagRaw,
   predicate : (@ffi.Js) -> Bool,
   on_false : (@ffi.Js) -> @ffi.Js,
-) -> CliFlag = "filter"
+) -> FlagRaw = "filter"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_cli_flag_or_else(self_ : CliFlag, that : LazyArg) -> CliFlag = "orElse"
+extern "js" fn ffi_flag_raw_or_else(
+  self_ : FlagRaw,
+  that : () -> @ffi.Js,
+) -> FlagRaw = "orElse"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_cli_flag_or_else_result(
-  self_ : CliFlag,
-  that : LazyArg,
-) -> CliFlag = "orElseResult"
+extern "js" fn ffi_flag_raw_or_else_result(
+  self_ : FlagRaw,
+  that : () -> @ffi.Js,
+) -> FlagRaw = "orElseResult"
 
 ///|
 #module("effect/cli/Flag")
-extern "js" fn ffi_cli_flag_with_schema(
-  self_ : CliFlag,
-  schema : ConstraintCodec,
-) -> CliFlag = "withSchema"
+extern "js" fn ffi_flag_raw_with_schema(
+  self_ : FlagRaw,
+  schema : @ffi.Js,
+) -> FlagRaw = "withSchema"
 
 ///|
 #module("effect/cli/GlobalFlag")
-extern "js" fn ffi_global_flag_action(options : GlobalFlagOptions) -> Action = "Action"
+extern "js" fn ffi_global_flag_action(
+  options : GlobalFlagOptionsHandle,
+) -> Action = "Action"
 
 ///|
 #module("effect/cli/GlobalFlag")
@@ -569,6 +569,50 @@ extern "js" fn ffi_global_flag_setting(id : String) -> GlobalFlagSettingOut = "S
 ///|
 #module("effect/cli/Prompt")
 extern "js" fn ffi_prompt_is_prompt(u : @ffi.Js) -> Bool = "isPrompt"
+
+///|
+extern "js" fn ffi_opts_prompt_options(
+  prefix : @ffi.Js,
+  pointer : @ffi.Js,
+  pointer_small : @ffi.Js,
+  ellipsis : @ffi.Js,
+  tick : @ffi.Js,
+  arrow_up : @ffi.Js,
+  arrow_down : @ffi.Js,
+  checkbox_on : @ffi.Js,
+  checkbox_off : @ffi.Js,
+  description_separator : @ffi.Js,
+  password_mask : @ffi.Js,
+  toggle_separator : @ffi.Js,
+  primary_color : @ffi.Js,
+  muted_color : @ffi.Js,
+  success_color : @ffi.Js,
+  error_color : @ffi.Js,
+  submitted_color : @ffi.Js,
+  colors : @ffi.Js,
+) -> @ffi.Js =
+  #| (prefix, pointer, pointerSmall, ellipsis, tick, arrowUp, arrowDown, checkboxOn, checkboxOff, descriptionSeparator, passwordMask, toggleSeparator, primaryColor, mutedColor, successColor, errorColor, submittedColor, colors) => {
+  #|   const _o = {};
+  #|   if (prefix !== undefined) _o["prefix"] = prefix;
+  #|   if (pointer !== undefined) _o["pointer"] = pointer;
+  #|   if (pointerSmall !== undefined) _o["pointerSmall"] = pointerSmall;
+  #|   if (ellipsis !== undefined) _o["ellipsis"] = ellipsis;
+  #|   if (tick !== undefined) _o["tick"] = tick;
+  #|   if (arrowUp !== undefined) _o["arrowUp"] = arrowUp;
+  #|   if (arrowDown !== undefined) _o["arrowDown"] = arrowDown;
+  #|   if (checkboxOn !== undefined) _o["checkboxOn"] = checkboxOn;
+  #|   if (checkboxOff !== undefined) _o["checkboxOff"] = checkboxOff;
+  #|   if (descriptionSeparator !== undefined) _o["descriptionSeparator"] = descriptionSeparator;
+  #|   if (passwordMask !== undefined) _o["passwordMask"] = passwordMask;
+  #|   if (toggleSeparator !== undefined) _o["toggleSeparator"] = toggleSeparator;
+  #|   if (primaryColor !== undefined) _o["primaryColor"] = primaryColor;
+  #|   if (mutedColor !== undefined) _o["mutedColor"] = mutedColor;
+  #|   if (successColor !== undefined) _o["successColor"] = successColor;
+  #|   if (errorColor !== undefined) _o["errorColor"] = errorColor;
+  #|   if (submittedColor !== undefined) _o["submittedColor"] = submittedColor;
+  #|   if (colors !== undefined) _o["colors"] = colors;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/cli/Prompt")
@@ -594,7 +638,7 @@ extern "js" fn ffi_prompt_custom(
 extern "js" fn ffi_prompt_date(options : DateOptions) -> @ffi.Js = "Date"
 
 ///|
-extern "js" fn ffi_opts_prompt_options(
+extern "js" fn ffi_opts_prompt_options_2(
   type_ : @ffi.Js,
   message : @ffi.Js,
   starting_path : @ffi.Js,
@@ -617,7 +661,10 @@ extern "js" fn ffi_prompt_file(options : @ffi.Js) -> @ffi.Js = "File"
 
 ///|
 #module("effect/cli/Prompt")
-extern "js" fn ffi_prompt_flat_map(self_ : Prompt, f : PromptF) -> @ffi.Js = "flatMap"
+extern "js" fn ffi_prompt_flat_map(
+  self_ : Prompt,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "flatMap"
 
 ///|
 #module("effect/cli/Prompt")
@@ -637,7 +684,10 @@ extern "js" fn ffi_prompt_list(options : ListOptions) -> @ffi.Js = "List"
 
 ///|
 #module("effect/cli/Prompt")
-extern "js" fn ffi_prompt_map(self_ : Prompt, f : PromptF) -> @ffi.Js = "map"
+extern "js" fn ffi_prompt_map(
+  self_ : Prompt,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "map"
 
 ///|
 #module("effect/cli/Prompt")
@@ -659,7 +709,9 @@ extern "js" fn ffi_prompt_auto_complete(
 
 ///|
 #module("effect/cli/Prompt")
-extern "js" fn ffi_prompt_multi_select(options : PromptOptions) -> @ffi.Js = "MultiSelect"
+extern "js" fn ffi_prompt_multi_select(
+  options : PromptOptionsHandle,
+) -> @ffi.Js = "MultiSelect"
 
 ///|
 #module("effect/cli/Prompt")

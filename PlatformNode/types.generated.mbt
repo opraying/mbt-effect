@@ -3,52 +3,12 @@
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type Abortable
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
 pub type ArrayBuffer
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type AsyncIterator
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type Buffer
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type ByteReadableStream
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
 pub type Channel
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type Command
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type ComposedDispatcher
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type ConnectData
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type ConnectOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -73,62 +33,12 @@ pub type DatagramSocketError
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type DispatcherCallback
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type DispatcherComposeInterceptor
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type DispatcherEventName
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type DispatcherEventNamesOutItem
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
 pub type DispatcherImplementation
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type DispatcherListener
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type DispatcherListenersOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type DispatcherRawListenersOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type DispatchHandler
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type DispatchOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
 pub type Duplex
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type DuplexOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -146,9 +56,12 @@ pub type FlattenedPipeline
 pub type FromSocketOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type Headers
+/// Construct a `FromSocketOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn FromSocketOptions::from_json(json : Json) -> FromSocketOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -166,14 +79,12 @@ pub type Http2ServerResponse
 pub type HttpAgentOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type HttpServerRequest
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type HttpServerResponse
+/// Construct a `HttpAgentOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn HttpAgentOptions::from_json(json : Json) -> HttpAgentOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -181,74 +92,12 @@ pub type HttpServerResponse
 pub type IncomingHttpHeaders
 
 ///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type IncomingMessageAsyncDispose281474976734850Out
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type IncomingMessageCallback
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type IncomingMessageEventNamesOutItem
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type IncomingMessageEveryOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type IncomingMessageFindOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type IncomingMessageFn
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type IncomingMessageForEachOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type IncomingMessageListener
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type IncomingMessageListenersOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type IncomingMessageRawListenersOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type IncomingMessageReduceOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type IncomingMessageSomeOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type IncomingMessageStream
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type IncomingMessageToArrayOut
+/// Construct a `IncomingHttpHeaders` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn IncomingHttpHeaders::from_json(json : Json) -> IncomingHttpHeaders {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -258,97 +107,7 @@ pub type LazyArg
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type MIMEType
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
 pub type MultipartStream
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type NetSocketAddressOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type NetSocketAsyncDispose281474976734850Out
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type NetSocketCallback
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type NetSocketCb
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type NetSocketConnectionListener
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type NetSocketEventNamesOutItem
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type NetSocketEveryOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type NetSocketFindOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type NetSocketFn
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type NetSocketForEachOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type NetSocketListener
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type NetSocketListenersOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type NetSocketRawListenersOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type NetSocketReduceOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type NetSocketSomeOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type NetSocketStream
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type NetSocketToArrayOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -356,9 +115,25 @@ pub type NetSocketToArrayOut
 pub type NodeClusterHttpOptions
 
 ///|
+/// Construct a `NodeClusterHttpOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn NodeClusterHttpOptions::from_json(json : Json) -> NodeClusterHttpOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
 pub type NodeConfig
+
+///|
+/// Construct a `NodeConfig` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn NodeConfig::from_json(json : Json) -> NodeConfig {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// Combined services provided by `@effect/platform-node/NodeCrypto`.
@@ -375,12 +150,17 @@ pub type NodeDnsMakeResult
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type NodeDnsOptions
+pub type NodeDnsOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
 pub type NodeHttpClientMakeAgentResult
+
+///|
+/// - **Extension**: Generated opaque handle for `PlatformNode`.
+#external
+pub type NodeHttpClientOptionsHandle
 
 ///|
 /// Combined services provided by `@effect/platform-node/NodeHttpServer`.
@@ -410,6 +190,19 @@ pub type NodeHttpServerMakeUpgradeHandlerResult
 pub type NodeHttpServerOptions
 
 ///|
+/// Construct a `NodeHttpServerOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn NodeHttpServerOptions::from_json(json : Json) -> NodeHttpServerOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
+/// - **Extension**: Generated opaque handle for `PlatformNode`.
+#external
+pub type NodeHttpServerOptionsHandle
+
+///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
 pub type NodeHttpServerRequestToIncomingMessageOut
@@ -422,17 +215,25 @@ pub type NodeRedisF
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type NodeRedisOptions
+pub type NodeRedisOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type NodeSinkOptions
+pub type NodeSinkOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
 pub type NodeSocketOptions
+
+///|
+/// Construct a `NodeSocketOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn NodeSocketOptions::from_json(json : Json) -> NodeSocketOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -455,29 +256,24 @@ pub type NodeSocketServerMakeWebSocketResult
 pub type NodeSocketServerOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type NodeSocketUrl
+/// Construct a `NodeSocketServerOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn NodeSocketServerOptions::from_json(
+  json : Json,
+) -> NodeSocketServerOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type NodeStreamOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type NodeTerminalShouldQuit
+pub type NodeStreamOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
 pub type NodeWorkerSpawn
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type Options
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -497,37 +293,12 @@ pub type PipelineHandler
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type PipelineOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type PlatformNodeError
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
 pub type Readable
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type ReadableStream
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type RequestInfo
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type RequestOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type ResponseData
+pub type RedisClientType
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -535,19 +306,12 @@ pub type ResponseData
 pub type ServerOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type SetKeepAliveOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type SocketConnectOpts
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type StreamData
+/// Construct a `ServerOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn ServerOptions::from_json(json : Json) -> ServerOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -587,12 +351,7 @@ pub type UndiciUpgradeOut
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
-pub type UpgradeData
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type UpgradeOptions
+pub type UserInput
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
@@ -603,8 +362,3 @@ pub type WebSocket
 /// - **Extension**: Generated opaque handle for `PlatformNode`.
 #external
 pub type WebSocketServer
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformNode`.
-#external
-pub type WritableStream

@@ -18,11 +18,6 @@ pub type Dequeue
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
 #external
-pub type Fragment
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
-#external
 pub type MigratorOptions
 
 ///|
@@ -38,16 +33,6 @@ pub type RecordUpdateHelperSingle
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
 #external
-pub type ResolvedMigration
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
-#external
-pub type SqliteClientClausesItem
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
-#external
 pub type SqliteClientConfig
 
 ///|
@@ -58,17 +43,7 @@ pub type SqliteClientJoinOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
 #external
-pub type SqliteClientKeys
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
-#external
 pub type SqliteClientMakeResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
-#external
-pub type SqliteClientOmitItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
@@ -83,39 +58,4 @@ pub type SqliteClientOnDialectOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
 #external
-pub type SqliteClientOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
-#external
-pub type SqliteClientValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
-#external
-pub type SqliteClientValuesItem
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
-#external
 pub type SqliteClientWithoutTransformsOut
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
-#external
-pub type SqliteMigratorMakeOut
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
-#external
-pub type SqliteMigratorMigrationsVal
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
-#external
-pub type SqliteMigratorRunResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteNode`.
-#external
-pub type SqliteMigratorT0

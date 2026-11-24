@@ -50,9 +50,14 @@ pub fn[E, R : HasReactivity] reactivity() -> @Effect.Effect[Reactivity, E, R] {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Reactivity.ts#L117
 pub fn Reactivity::invalidate_unsafe(
   self : Reactivity,
-  keys : ReactivityKeys,
+  keys : ArrayView[String],
 ) -> Unit {
-  ignore(ffi_svc_reactivity_invalidate_unsafe(self, keys))
+  ignore(
+    ffi_svc_reactivity_invalidate_unsafe(
+      self,
+      @ffi.js(FixedArray::from_array(keys)),
+    ),
+  )
 }
 
 ///|
@@ -62,10 +67,14 @@ pub fn Reactivity::invalidate_unsafe(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Reactivity.ts#L118
 pub fn Reactivity::register_unsafe(
   self : Reactivity,
-  keys : ReactivityKeys,
+  keys : ArrayView[String],
   handler : () -> Unit,
 ) -> ReactivityRegisterUnsafeOut {
-  ffi_svc_reactivity_register_unsafe(self, keys, fn() { @ffi.js(handler()) }).cast()
+  ffi_svc_reactivity_register_unsafe(
+    self,
+    @ffi.js(FixedArray::from_array(keys)),
+    fn() { @ffi.js(handler()) },
+  ).cast()
 }
 
 ///|
@@ -75,9 +84,11 @@ pub fn Reactivity::register_unsafe(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Reactivity.ts#L122
 pub fn[E, R] Reactivity::invalidate(
   self : Reactivity,
-  keys : ReactivityKeys,
+  keys : ArrayView[String],
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_svc_reactivity_invalidate(self, keys))
+  @Effect.unsafe_from_js(
+    ffi_svc_reactivity_invalidate(self, @ffi.js(FixedArray::from_array(keys))),
+  )
 }
 
 ///|
@@ -87,11 +98,15 @@ pub fn[E, R] Reactivity::invalidate(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Reactivity.ts#L125
 pub fn[A, E, R] Reactivity::mutation(
   self : Reactivity,
-  keys : ReactivityKeys,
+  keys : ArrayView[String],
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    ffi_svc_reactivity_mutation(self, keys, @ffi.js(effect)),
+    ffi_svc_reactivity_mutation(
+      self,
+      @ffi.js(FixedArray::from_array(keys)),
+      @ffi.js(effect),
+    ),
   )
 }
 
@@ -102,12 +117,18 @@ pub fn[A, E, R] Reactivity::mutation(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Reactivity.ts#L129
 pub fn[A, E, R : @Effect.HasScope] Reactivity::query(
   self : Reactivity,
-  keys : ReactivityKeys,
+  keys : ArrayView[String],
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_svc_reactivity_query(self, keys, @ffi.js(effect)))
+  @Effect.unsafe_from_js(
+    ffi_svc_reactivity_query(
+      self,
+      @ffi.js(FixedArray::from_array(keys)),
+      @ffi.js(effect),
+    ),
+  )
 }
 
 ///|
@@ -117,10 +138,16 @@ pub fn[A, E, R : @Effect.HasScope] Reactivity::query(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Reactivity.ts#L133
 pub fn[A, E, R] Reactivity::stream(
   self : Reactivity,
-  keys : ReactivityKeys,
+  keys : ArrayView[String],
   effect : @Effect.Effect[A, E, R],
 ) -> @Stream.Stream[A, E, R] {
-  @Stream.unsafe_from_js(ffi_svc_reactivity_stream(self, keys, @ffi.js(effect)))
+  @Stream.unsafe_from_js(
+    ffi_svc_reactivity_stream(
+      self,
+      @ffi.js(FixedArray::from_array(keys)),
+      @ffi.js(effect),
+    ),
+  )
 }
 
 ///|
@@ -148,9 +175,14 @@ pub fn[A, E, R] Reactivity::with_batch(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Reactivity.ts#L321
 pub fn[A, E, R] reactivity_mutation(
   effect : @Effect.Effect[A, E, R],
-  keys : ReactivityKeys,
+  keys : ArrayView[String],
 ) -> @Effect.Effect[A, E, R] {
-  @Effect.unsafe_from_js(ffi_reactivity_mutation(@ffi.js(effect), keys))
+  @Effect.unsafe_from_js(
+    ffi_reactivity_mutation(
+      @ffi.js(effect),
+      @ffi.js(FixedArray::from_array(keys)),
+    ),
+  )
 }
 
 ///|
@@ -167,11 +199,13 @@ pub fn[A, E, R] reactivity_mutation(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Reactivity.ts#L363
 pub fn[A, E, R : @Effect.HasScope] reactivity_query(
   effect : @Effect.Effect[A, E, R],
-  keys : ReactivityKeys,
+  keys : ArrayView[String],
 ) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_reactivity_query(@ffi.js(effect), keys))
+  @Effect.unsafe_from_js(
+    ffi_reactivity_query(@ffi.js(effect), @ffi.js(FixedArray::from_array(keys))),
+  )
 }
 
 ///|
@@ -188,9 +222,14 @@ pub fn[A, E, R : @Effect.HasScope] reactivity_query(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Reactivity.ts#L410
 pub fn[A, E, R] reactivity_stream(
   effect : @Effect.Effect[A, E, R],
-  keys : ReactivityKeys,
+  keys : ArrayView[String],
 ) -> @Stream.Stream[A, E, R] {
-  @Stream.unsafe_from_js(ffi_reactivity_stream(@ffi.js(effect), keys))
+  @Stream.unsafe_from_js(
+    ffi_reactivity_stream(
+      @ffi.js(effect),
+      @ffi.js(FixedArray::from_array(keys)),
+    ),
+  )
 }
 
 ///|
@@ -206,9 +245,11 @@ pub fn[A, E, R] reactivity_stream(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Reactivity#invalidate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Reactivity.ts#L458
 pub fn[E, R] reactivity_invalidate(
-  keys : ReactivityKeys,
+  keys : ArrayView[String],
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_reactivity_invalidate(keys))
+  @Effect.unsafe_from_js(
+    ffi_reactivity_invalidate(@ffi.js(FixedArray::from_array(keys))),
+  )
 }
 
 ///|

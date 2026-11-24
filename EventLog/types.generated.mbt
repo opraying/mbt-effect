@@ -33,6 +33,11 @@ pub type EntryId
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
+pub type EventGroupRaw
+
+///|
+/// - **Extension**: Generated opaque handle for `EventLog`.
+#external
 pub type EventJournalMakeIndexedDbResult
 
 ///|
@@ -63,17 +68,7 @@ pub type EventLogEncryptionMakeEncryptionSubtleResult
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogF
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
 pub type EventLogIdentity
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type EventLogKeys
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -88,7 +83,7 @@ pub type EventLogMakeReplayFromRemoteOut
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogOptions
+pub type EventLogOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -118,16 +113,6 @@ pub type EventLogRemoteClientEventLogWriteSingleResultItem
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogRemoteClientInput
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
-pub type EventLogRemoteClientOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `EventLog`.
-#external
 pub type EventLogRemoteMakeEncryptedWithResult
 
 ///|
@@ -138,7 +123,7 @@ pub type EventLogRemoteMakeWithResult
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogRemoteOptions
+pub type EventLogRemoteOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -156,6 +141,21 @@ pub type EventLogSchema
 pub type EventLogServerAuthorizationOptions
 
 ///|
+/// Construct a `EventLogServerAuthorizationOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn EventLogServerAuthorizationOptions::from_json(
+  json : Json,
+) -> EventLogServerAuthorizationOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
+/// - **Extension**: Generated opaque handle for `EventLog`.
+#external
+pub type EventLogServerAuthorizationOptionsHandle
+
+///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
 pub type EventLogServerEncryptedMakeStorageMemoryWithResult
@@ -166,9 +166,19 @@ pub type EventLogServerEncryptedMakeStorageMemoryWithResult
 pub type EventLogServerEncryptedOptions
 
 ///|
+/// Construct a `EventLogServerEncryptedOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn EventLogServerEncryptedOptions::from_json(
+  json : Json,
+) -> EventLogServerEncryptedOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogServerOptions
+pub type EventLogServerOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -186,6 +196,21 @@ pub type EventLogServerUnencryptedMakeWriteResult
 pub type EventLogServerUnencryptedOptions
 
 ///|
+/// Construct a `EventLogServerUnencryptedOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn EventLogServerUnencryptedOptions::from_json(
+  json : Json,
+) -> EventLogServerUnencryptedOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
+/// - **Extension**: Generated opaque handle for `EventLog`.
+#external
+pub type EventLogServerUnencryptedOptionsHandle
+
+///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
 pub type EventLogSessionAuthIdentity
@@ -193,7 +218,12 @@ pub type EventLogSessionAuthIdentity
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type EventLogSessionAuthOptions
+pub type EventLogSessionAuthOptionsHandle
+
+///|
+/// - **Extension**: Generated opaque handle for `EventLog`.
+#external
+pub type Handlers
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -208,7 +238,7 @@ pub type RegistryHandler
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
-pub type RegistryOptions
+pub type RegistryOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.
@@ -259,6 +289,14 @@ pub type StoreId
 /// - **Extension**: Generated opaque handle for `EventLog`.
 #external
 pub type StoreMappingOptions
+
+///|
+/// Construct a `StoreMappingOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn StoreMappingOptions::from_json(json : Json) -> StoreMappingOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `EventLog`.

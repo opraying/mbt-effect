@@ -8,6 +8,7 @@ import {
   "opraying/effect/Schema",
   "opraying/effect/internal/ffi",
   "opraying/effect/Config",
+  "opraying/effect/Stream",
 }
 
 supported_targets = "js"

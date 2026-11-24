@@ -7,10 +7,6 @@
 /// - **TS Signature**: `make(config: NodeConfig): MultipartStream`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeMultipartParser#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeMultipartParser.ts#L187
-pub fn[E, R] multipart_parser_make(
-  config : NodeConfig,
-) -> @Effect.Effect[MultipartStream, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_multipart_parser_make_run(@ffi.js(config)) }),
-  )
+pub fn multipart_parser_make(config : NodeConfig) -> MultipartStream {
+  ffi_multipart_parser_make(config)
 }

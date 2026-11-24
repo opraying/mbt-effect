@@ -7,7 +7,7 @@
 /// - **TS Signature**: `Action<A>(options: { readonly flag: Flag<A>; readonly run: (value: A, context: HandlerContext) => Effect<void, never, never>; }): Action<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/GlobalFlag#Action
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/GlobalFlag.ts#L51
-pub fn global_flag_action(options : GlobalFlagOptions) -> Action {
+pub fn global_flag_action(options : GlobalFlagOptionsHandle) -> Action {
   ffi_global_flag_action(options)
 }
 

@@ -8,12 +8,7 @@ pub type DecisionModel
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenrouter`.
 #external
-pub type GeneratedOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `AiOpenrouter`.
-#external
-pub type HttpClientResponse
+pub type GeneratedOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenrouter`.
@@ -26,9 +21,29 @@ pub type OpenRouterClientError
 pub type OpenRouterClientOptions
 
 ///|
+/// Construct a `OpenRouterClientOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn OpenRouterClientOptions::from_json(
+  json : Json,
+) -> OpenRouterClientOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `AiOpenrouter`.
 #external
 pub type OpenRouterDecisionModelOptions
+
+///|
+/// Construct a `OpenRouterDecisionModelOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn OpenRouterDecisionModelOptions::from_json(
+  json : Json,
+) -> OpenRouterDecisionModelOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenrouter`.
@@ -36,9 +51,29 @@ pub type OpenRouterDecisionModelOptions
 pub type OpenRouterLanguageModelArgs0
 
 ///|
+/// Construct a `OpenRouterLanguageModelArgs0` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn OpenRouterLanguageModelArgs0::from_json(
+  json : Json,
+) -> OpenRouterLanguageModelArgs0 {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `AiOpenrouter`.
 #external
 pub type OpenRouterLanguageModelConfig
+
+///|
+/// Construct a `OpenRouterLanguageModelConfig` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn OpenRouterLanguageModelConfig::from_json(
+  json : Json,
+) -> OpenRouterLanguageModelConfig {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenrouter`.
@@ -46,9 +81,29 @@ pub type OpenRouterLanguageModelConfig
 pub type OpenRouterLanguageModelOptions
 
 ///|
+/// Construct a `OpenRouterLanguageModelOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn OpenRouterLanguageModelOptions::from_json(
+  json : Json,
+) -> OpenRouterLanguageModelOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `AiOpenrouter`.
 #external
 pub type OpenRouterLanguageModelOverrides
+
+///|
+/// Construct a `OpenRouterLanguageModelOverrides` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn OpenRouterLanguageModelOverrides::from_json(
+  json : Json,
+) -> OpenRouterLanguageModelOverrides {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenrouter`.
@@ -58,14 +113,9 @@ pub type OpenRouterWorkloadIdentityMakeResult
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenrouter`.
 #external
-pub type Options
+pub type OpenRouterWorkloadIdentityOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenrouter`.
 #external
 pub type Service
-
-///|
-/// - **Extension**: Generated opaque handle for `AiOpenrouter`.
-#external
-pub type With

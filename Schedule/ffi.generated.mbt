@@ -6,10 +6,6 @@ extern "js" fn ffi_is_schedule(u : @ffi.Js) -> Bool = "isSchedule"
 
 ///|
 #module("effect/Schedule")
-extern "js" fn ffi_to_step(schedule : @ffi.Js) -> @ffi.Js = "toStep"
-
-///|
-#module("effect/Schedule")
 extern "js" fn ffi_to_step_with_metadata(schedule : @ffi.Js) -> @ffi.Js = "toStepWithMetadata"
 
 ///|

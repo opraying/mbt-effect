@@ -11,8 +11,10 @@
 /// - **TS Signature**: `rsaOaep(options: { readonly hash: Algorithm; readonly modulusLength: number; }): RsaOaep`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyWrap#rsaOaep
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyWrap.ts#L128
-pub fn key_wrap_rsa_oaep(options : KeyWrapOptions) -> RsaOaep {
-  ffi_key_wrap_rsa_oaep(options)
+pub fn key_wrap_rsa_oaep(hash~ : String, modulus_length~ : Double) -> RsaOaep {
+  ffi_key_wrap_rsa_oaep(
+    ffi_opts_key_wrap_options(@ffi.js(hash), @ffi.js(modulus_length)),
+  )
 }
 
 ///|
@@ -131,7 +133,7 @@ pub fn[A, R] KeyWrap::generate_key_pair(
 /// Wraps an `Aead`, `Cipher`, `Mac`, or `KeyWrap` key. A non-extractable
 ///
 /// - **Upstream**: `effect/crypto/KeyWrap.KeyWrap.wrap`
-/// - **TS Signature**: `wrap(wrapKey: WrapKey<Algorithm>, key: import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/crypto/Aead").Key<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/crypto/Aead").Algorithm> | import("/Users/kee/Workspace/github/mbt-effect/nod…): Effect<Uint8Array<ArrayBufferLike>, CryptoError, never>`
+/// - **TS Signature**: `wrap(wrapKey: WrapKey<Algorithm>, key: import("effect/crypto/Aead").Key<import("effect/crypto/Aead").Algorithm> | import("effect/crypto/Cipher").Key<import("effect/crypto/Cipher").Algorithm> | import("effect/crypto/KeyWrap").Key<import("effect/crypto/KeyWrap").AesKw> | import("…): Effect<Uint8Array<ArrayBufferLike>, CryptoError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/KeyWrap#KeyWrap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/KeyWrap.ts#L370
 pub fn[R] KeyWrap::wrap(

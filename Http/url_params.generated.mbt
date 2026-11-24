@@ -22,8 +22,8 @@ pub fn[A] url_params_is_url_params(u : A) -> Bool {
 /// - **TS Signature**: `make(params: readonly (readonly [string, string | Redacted<string>])[]): UrlParams`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/UrlParams#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/UrlParams.ts#L161
-pub fn url_params_make(params : UrlParamsParams) -> UrlParams {
-  ffi_url_params_make(params)
+pub fn url_params_make(params : ArrayView[UrlParamsParamsItem]) -> UrlParams {
+  ffi_url_params_make(@ffi.js(FixedArray::from_array(params)))
 }
 
 ///|
@@ -53,8 +53,11 @@ pub fn UrlParams::equivalence(self : UrlParams, that : UrlParams) -> Bool {
 /// - **TS Signature**: `transform(self: UrlParams, f: (params: readonly (readonly [string, string | Redacted<string>])[]) => readonly (readonly [string, string | Redacted<string>])[]): UrlParams`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/UrlParams#transform
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/UrlParams.ts#L472
-pub fn UrlParams::transform(self : UrlParams, f : UrlParamsF) -> UrlParams {
-  ffi_url_params_transform(self, f)
+pub fn UrlParams::transform(
+  self : UrlParams,
+  f : ArrayView[UrlParamsFItem],
+) -> UrlParams {
+  ffi_url_params_transform(self, @ffi.js(FixedArray::from_array(f)))
 }
 
 ///|
@@ -66,11 +69,10 @@ pub fn UrlParams::transform(self : UrlParams, f : UrlParamsF) -> UrlParams {
 /// - **TS Signature**: `toRecord(self: UrlParams): Record<string, string | [string, ...string[]]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/UrlParams#toRecord
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/UrlParams.ts#L685
-pub fn UrlParams::to_record(
-  self : UrlParams,
-) -> Map[String, UrlParamsToRecordOutVal] {
+pub fn UrlParams::to_record(self : UrlParams) -> Map[String, Array[String]] {
   @ffi.ffi_record_to_map(ffi_url_params_to_record(self), fn(_mv0) {
-    _mv0.cast()
+    let _ja1 : FixedArray[String] = ffi_gen_ensure_array(_mv0).cast()
+    Array::from_fixed_array(_ja1)
   })
 }
 
@@ -88,9 +90,10 @@ pub fn UrlParams::to_record(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/UrlParams.ts#L715
 pub fn UrlParams::to_readonly_record(
   self : UrlParams,
-) -> Map[String, UrlParamsToReadonlyRecordOutVal] {
+) -> Map[String, Array[String]] {
   @ffi.ffi_record_to_map(ffi_url_params_to_readonly_record(self), fn(_mv0) {
-    _mv0.cast()
+    let _ja1 : FixedArray[String] = ffi_gen_ensure_array(_mv0).cast()
+    Array::from_fixed_array(_ja1)
   })
 }
 
@@ -106,10 +109,7 @@ pub fn UrlParams::to_readonly_record(
 /// - **TS Signature**: `redact(self: UrlParams, key: string | readonly (string | RegExp)[] | RegExp): [string, string | Redacted<string>][]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/UrlParams#redact
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/UrlParams.ts#L730
-pub fn UrlParams::redact(
-  self : UrlParams,
-  key : UrlParamsKey,
-) -> UrlParamsRedactOut {
+pub fn UrlParams::redact(self : UrlParams, key : String) -> UrlParamsRedactOut {
   ffi_url_params_redact(self, key)
 }
 
@@ -126,7 +126,7 @@ pub fn UrlParams::redact(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/UrlParams.ts#L782
 pub fn url_params_is_redacted_name(
   name : String,
-  patterns : ArrayView[UrlParamsPatternsItem],
+  patterns : ArrayView[String],
 ) -> Bool {
   ffi_url_params_is_redacted_name(
     name,
@@ -150,7 +150,7 @@ pub fn url_params_is_redacted_name(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/UrlParams.ts#L808
 pub fn url_params_redact_url(
   url : String,
-  redacted_names? : ArrayView[UrlParamsRedactedNamesItem],
+  redacted_names? : ArrayView[String],
 ) -> String {
   ffi_url_params_redact_url(
     url,

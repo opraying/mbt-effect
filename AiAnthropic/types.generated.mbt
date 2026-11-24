@@ -8,17 +8,20 @@ pub type AnthropicClientCreateMessageResult
 ///|
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
 #external
-pub type AnthropicClientCreateMessageStreamResult
-
-///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
 pub type AnthropicClientError
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
 #external
 pub type AnthropicClientOptions
+
+///|
+/// Construct a `AnthropicClientOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn AnthropicClientOptions::from_json(json : Json) -> AnthropicClientOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
@@ -31,9 +34,14 @@ pub type AnthropicClientStreamRequestOut
 pub type AnthropicLanguageModelArgs0
 
 ///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
-pub type AnthropicLanguageModelConfig
+/// Construct a `AnthropicLanguageModelArgs0` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn AnthropicLanguageModelArgs0::from_json(
+  json : Json,
+) -> AnthropicLanguageModelArgs0 {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
@@ -41,9 +49,14 @@ pub type AnthropicLanguageModelConfig
 pub type AnthropicLanguageModelOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
-pub type AnthropicLanguageModelOverrides
+/// Construct a `AnthropicLanguageModelOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn AnthropicLanguageModelOptions::from_json(
+  json : Json,
+) -> AnthropicLanguageModelOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
@@ -51,9 +64,14 @@ pub type AnthropicLanguageModelOverrides
 pub type AnthropicTelemetryAttributeOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
-pub type AnthropicToolArgs
+/// Construct a `AnthropicTelemetryAttributeOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn AnthropicTelemetryAttributeOptions::from_json(
+  json : Json,
+) -> AnthropicTelemetryAttributeOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
@@ -63,22 +81,17 @@ pub type AnthropicWorkloadIdentityMakeResult
 ///|
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
 #external
-pub type GeneratedOptions
+pub type AnthropicWorkloadIdentityOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
 #external
-pub type HttpClientResponse
+pub type GeneratedOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
 #external
 pub type MessageStreamEvent
-
-///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
-pub type Options
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
@@ -89,13 +102,3 @@ pub type ProviderDefined
 /// - **Extension**: Generated opaque handle for `AiAnthropic`.
 #external
 pub type Service
-
-///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
-pub type Span
-
-///|
-/// - **Extension**: Generated opaque handle for `AiAnthropic`.
-#external
-pub type With

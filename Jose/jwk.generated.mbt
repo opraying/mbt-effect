@@ -181,10 +181,12 @@ pub fn[R] jwk_export_private(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwk.ts#L640
 pub fn[R] jwk_export_spki(
   key : PublicKey,
-  options : JwkOptions,
+  format~ : String,
 ) -> @Effect.Effect[String, JoseError, R] {
   @Effect.Effect::decode_error_raw(
-    @Effect.unsafe_from_js(ffi_jwk_export_spki(key, options)),
+    @Effect.unsafe_from_js(
+      ffi_jwk_export_spki(key, ffi_opts_jwk_options_2(@ffi.js(format))),
+    ),
     JoseError::from_raw,
   )
 }
@@ -198,10 +200,12 @@ pub fn[R] jwk_export_spki(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwk.ts#L672
 pub fn[R] jwk_export_pkcs8(
   key : PrivateKey,
-  options : JwkOptions,
+  format~ : String,
 ) -> @Effect.Effect[@Providers.Redacted[String], JoseError, R] {
   @Effect.Effect::decode_error_raw(
-    @Effect.unsafe_from_js(ffi_jwk_export_pkcs8(key, options)),
+    @Effect.unsafe_from_js(
+      ffi_jwk_export_pkcs8(key, ffi_opts_jwk_options_2(@ffi.js(format))),
+    ),
     JoseError::from_raw,
   )
 }
@@ -222,7 +226,7 @@ pub fn[R] jwk_export_pkcs8(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwk.ts#L720
 pub fn[R : @Crypto.HasDigest] jwk_thumbprint(
   input : ThumbprintInput,
-  hash? : Algorithm,
+  hash? : String,
 ) -> @Effect.Effect[String, JoseError, R] {
   let _cap_digest : (R) -> @Effect.Provided[@Crypto.Digest] = @Crypto.HasDigest::digest_cap
   ignore(_cap_digest)
@@ -249,7 +253,7 @@ pub fn[R : @Crypto.HasDigest] jwk_thumbprint(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/jose/Jwk.ts#L770
 pub fn[R : @Crypto.HasDigest] jwk_thumbprint_uri(
   input : ThumbprintInput,
-  hash? : Algorithm,
+  hash? : String,
 ) -> @Effect.Effect[String, JoseError, R] {
   let _cap_digest : (R) -> @Effect.Provided[@Crypto.Digest] = @Crypto.HasDigest::digest_cap
   ignore(_cap_digest)

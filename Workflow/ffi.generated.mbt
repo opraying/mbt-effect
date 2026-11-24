@@ -8,6 +8,11 @@ extern "js" fn ffi_activity_retry(
 ) -> @ffi.Js = "retry"
 
 ///|
+fn _gen_try_decode_union_none(_raw : @Effect.RawError) -> Error? {
+  None
+}
+
+///|
 extern "js" fn ffi_opts_activity_options(include_attempt : @ffi.Js) -> @ffi.Js =
   #| (includeAttempt) => {
   #|   const _o = {};
@@ -32,48 +37,48 @@ extern "js" fn ffi_activity_race_all(
 ///|
 #module("effect/workflow/DurableClock")
 extern "js" fn ffi_durable_clock_make(
-  options : DurableClockOptions,
+  options : DurableClockOptionsHandle,
 ) -> DurableClock = "make"
 
 ///|
 #module("effect/workflow/DurableDeferred")
 extern "js" fn ffi_durable_deferred_race_all(
-  options : DurableDeferredOptions,
+  options : DurableDeferredOptionsHandle,
 ) -> @ffi.Js = "raceAll"
 
 ///|
 #module("effect/workflow/DurableDeferred")
-extern "js" fn ffi_workflow_durable_deferred_token_from_execution_id(
-  self_ : WorkflowDurableDeferred,
-  options : DurableDeferredOptions,
+extern "js" fn ffi_durable_deferred_token_from_execution_id(
+  self_ : @ffi.Js,
+  options : DurableDeferredOptionsHandle,
 ) -> Token = "tokenFromExecutionId"
 
 ///|
 #module("effect/workflow/DurableDeferred")
-extern "js" fn ffi_workflow_durable_deferred_token_from_payload(
-  self_ : WorkflowDurableDeferred,
-  options : DurableDeferredOptions,
+extern "js" fn ffi_durable_deferred_token_from_payload(
+  self_ : @ffi.Js,
+  options : DurableDeferredOptionsHandle,
 ) -> @ffi.Js = "tokenFromPayload"
 
 ///|
 #module("effect/workflow/DurableDeferred")
-extern "js" fn ffi_workflow_durable_deferred_done(
-  self_ : WorkflowDurableDeferred,
-  options : DurableDeferredOptions,
+extern "js" fn ffi_durable_deferred_done(
+  self_ : @ffi.Js,
+  options : DurableDeferredOptionsHandle,
 ) -> @ffi.Js = "done"
 
 ///|
 #module("effect/workflow/DurableDeferred")
-extern "js" fn ffi_workflow_durable_deferred_fail(
-  self_ : WorkflowDurableDeferred,
-  options : DurableDeferredOptions,
+extern "js" fn ffi_durable_deferred_fail(
+  self_ : @ffi.Js,
+  options : DurableDeferredOptionsHandle,
 ) -> @ffi.Js = "fail"
 
 ///|
 #module("effect/workflow/DurableDeferred")
-extern "js" fn ffi_workflow_durable_deferred_fail_cause(
-  self_ : WorkflowDurableDeferred,
-  options : DurableDeferredOptions,
+extern "js" fn ffi_durable_deferred_fail_cause(
+  self_ : @ffi.Js,
+  options : DurableDeferredOptionsHandle,
 ) -> @ffi.Js = "failCause"
 
 ///|
@@ -118,7 +123,7 @@ extern "js" fn ffi_is_result(u : @ffi.Js) -> Bool = "isResult"
 
 ///|
 #module("effect/workflow/Workflow")
-extern "js" fn ffi_result(options : WorkflowOptions) -> Union = "Result"
+extern "js" fn ffi_result(options : WorkflowOptionsHandle) -> Union = "Result"
 
 ///|
 #module("effect/workflow/Workflow")
@@ -137,13 +142,13 @@ extern "js" fn ffi_provide_scope(effect : @ffi.Js) -> @ffi.Js = "provideScope"
 
 ///|
 #module("effect/workflow/Workflow")
-extern "js" fn ffi_add_finalizer(f : WorkflowF) -> @ffi.Js = "addFinalizer"
+extern "js" fn ffi_add_finalizer(f : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "addFinalizer"
 
 ///|
 #module("effect/workflow/Workflow")
 extern "js" fn ffi_with_compensation(
   effect : @ffi.Js,
-  compensation : WorkflowCompensation,
+  compensation : (@ffi.Js, @ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "withCompensation"
 
 ///|
@@ -186,7 +191,7 @@ extern "js" fn ffi_proxy_to_http_api_group(
 #module("effect/workflow/WorkflowProxyServer")
 extern "js" fn ffi_proxy_server_layer_http_api(
   api : WorkflowHttpApi,
-  identifier : Identifier,
+  identifier : String,
   workflows : Workflows,
 ) -> @ffi.Js = "layerHttpApi"
 

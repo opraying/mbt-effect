@@ -1,7 +1,11 @@
 ///|
 fn make_lazy_react_effects(
-  atom : @AtomReact.AtomReactAtom,
-  writable : @AtomReact.Writable,
+  atom : @Atom.Atom[@Schema.Unknown, @Atom.ReadOnly],
+  writable : @Atom.Atom[@Effect.NoEnv, Int],
+  suspense_atom : @Atom.Atom[
+    @Atom.AsyncResult[Int, @Effect.NoError],
+    @Atom.ReadOnly,
+  ],
   initial : Array[@AtomReact.HooksInitialValuesItem],
 ) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] {
   let _init : @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] = @AtomReact.hooks_use_atom_initial_values(
@@ -27,7 +31,7 @@ fn make_lazy_react_effects(
     @AtomReact.HooksUseAtomSuspenseOut,
     @Effect.NoError,
     @Effect.NoEnv,
-  ] = @AtomReact.hooks_use_atom_suspense(atom)
+  ] = @AtomReact.hooks_use_atom_suspense(suspense_atom)
   @Effect.succeed(())
 }
 

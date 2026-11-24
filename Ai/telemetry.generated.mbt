@@ -40,10 +40,10 @@ pub fn telemetry_add_span_attributes(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Telemetry#addGenAIAnnotations
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Telemetry.ts#L494
 pub fn telemetry_add_gen_ai_annotations(
-  span : Span,
+  span : @Effect.Span,
   options : GenAITelemetryAttributeOptions,
 ) -> Unit {
-  ffi_telemetry_add_gen_ai_annotations(span, options)
+  ffi_telemetry_add_gen_ai_annotations(@ffi.js(span), options)
 }
 
 ///|

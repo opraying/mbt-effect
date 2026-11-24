@@ -47,9 +47,9 @@ pub fn[E, R] hooks_use_atom_initial_values(
 /// - **TS Signature**: `useAtomValue<A>(atom: Atom<A>): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-react/Hooks#useAtomValue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/react/src/Hooks.ts#L187
-pub fn[E, R] hooks_use_atom_value(
-  atom : AtomReactAtom,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+pub fn[A, W, E, R] hooks_use_atom_value(
+  atom : @Atom.Atom[A, W],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() { ffi_hooks_use_atom_value_run(@ffi.js(atom)) }),
   )
@@ -73,8 +73,8 @@ pub fn[E, R] hooks_use_atom_value(
 /// - **TS Signature**: `useAtomMount<A>(atom: Atom<A>): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-react/Hooks#useAtomMount
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/react/src/Hooks.ts#L317
-pub fn[E, R] hooks_use_atom_mount(
-  atom : AtomReactAtom,
+pub fn[A, W, E, R] hooks_use_atom_mount(
+  atom : @Atom.Atom[A, W],
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() { ffi_hooks_use_atom_mount_run(@ffi.js(atom)) }),
@@ -99,9 +99,9 @@ pub fn[E, R] hooks_use_atom_mount(
 /// - **TS Signature**: `useAtomSet<R, W, Mode extends "promise" | "promiseExit" | "value">(atom: Writable<R, W>, options?: { readonly mode?: ([R] extends [AsyncResult<any, any>] ? Mode : "value") | undefined; } | undefined): "promise" extends Mode ? (value: W) => Promise<Success<R>> : "promiseExit" extends Mode ? (value: W) => Promise<Exit<Success<R>, Failure<R>>> : (value: W | ((value: R) => W)) => void`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-react/Hooks#useAtomSet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/react/src/Hooks.ts#L349
-pub fn[E, R] hooks_use_atom_set(
-  atom : Writable,
-  options? : HooksOptions,
+pub fn[W, E, R] hooks_use_atom_set(
+  atom : @Atom.Atom[R, W],
+  options? : HooksOptionsHandle,
 ) -> @Effect.Effect[HooksUseAtomSetOut, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
@@ -134,8 +134,8 @@ pub fn[E, R] hooks_use_atom_set(
 /// - **TS Signature**: `useAtomRefresh<A>(atom: Atom<A>): () => void`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-react/Hooks#useAtomRefresh
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/react/src/Hooks.ts#L391
-pub fn[E, R] hooks_use_atom_refresh(
-  atom : AtomReactAtom,
+pub fn[A, W, E, R] hooks_use_atom_refresh(
+  atom : @Atom.Atom[A, W],
 ) -> @Effect.Effect[HooksUseAtomRefreshOut, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() { ffi_hooks_use_atom_refresh_run(@ffi.js(atom)) }),
@@ -160,9 +160,9 @@ pub fn[E, R] hooks_use_atom_refresh(
 /// - **TS Signature**: `useAtom<R, W, Mode extends "promise" | "promiseExit" | "value">(atom: Writable<R, W>, options?: { readonly mode?: ([R] extends [AsyncResult<any, any>] ? Mode : "value") | undefined; } | undefined): readonly [value: R, write: "promise" extends Mode ? (value: W) => Promise<Success<R>> : "promiseExit" extends Mode ? (value: W) => Promise<Exit<Success<R>, Failure<R>>> : (value: W | ((value: R) => W)) => void]`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-react/Hooks#useAtom
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/react/src/Hooks.ts#L422
-pub fn[E, R] hooks_use_atom(
-  atom : Writable,
-  options? : HooksOptions,
+pub fn[W, E, R] hooks_use_atom(
+  atom : @Atom.Atom[R, W],
+  options? : HooksOptionsHandle,
 ) -> @Effect.Effect[HooksUseAtomOut, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
@@ -195,8 +195,8 @@ pub fn[E, R] hooks_use_atom(
 /// - **TS Signature**: `useAtomSuspense<A, E, IncludeFailure extends boolean>(atom: Atom<AsyncResult<A, E>>, options?: { readonly suspendOnWaiting?: boolean | undefined; readonly includeFailure?: IncludeFailure | undefined; } | undefined): Success<A, E> | (IncludeFailure extends true ? Failure<A, E> : never)`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-react/Hooks#useAtomSuspense
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/react/src/Hooks.ts#L521
-pub fn[E, R] hooks_use_atom_suspense(
-  atom : AtomReactAtom,
+pub fn[A, W, E, R] hooks_use_atom_suspense(
+  atom : @Atom.Atom[@Atom.AsyncResult[A, E], W],
   suspend_on_waiting? : Bool,
 ) -> @Effect.Effect[HooksUseAtomSuspenseOut, E, R] {
   @Effect.unsafe_from_js(
@@ -232,9 +232,9 @@ pub fn[E, R] hooks_use_atom_suspense(
 /// - **TS Signature**: `useAtomSubscribe<A>(atom: Atom<A>, f: (_: A) => void, options?: { readonly immediate?: boolean | undefined; } | undefined): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-react/Hooks#useAtomSubscribe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/react/src/Hooks.ts#L557
-pub fn[E, R] hooks_use_atom_subscribe(
-  atom : AtomReactAtom,
-  f : (@Schema.Unknown) -> Unit,
+pub fn[A, W, E, R] hooks_use_atom_subscribe(
+  atom : @Atom.Atom[A, W],
+  f : (A) -> Unit,
   immediate? : Bool,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
@@ -273,9 +273,9 @@ pub fn[E, R] hooks_use_atom_subscribe(
 /// - **TS Signature**: `useAtomRef<A>(ref: ReadonlyRef<A>): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-react/Hooks#useAtomRef
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/react/src/Hooks.ts#L589
-pub fn[E, R] hooks_use_atom_ref(
-  ref_ : ReadonlyRef,
-) -> @Effect.Effect[@Schema.Unknown, E, R] {
+pub fn[A, E, R] hooks_use_atom_ref(
+  ref_ : @Atom.AtomRef[A],
+) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() { ffi_hooks_use_atom_ref_run(@ffi.js(ref_)) }),
   )
@@ -298,10 +298,10 @@ pub fn[E, R] hooks_use_atom_ref(
 /// - **TS Signature**: `useAtomRefProp<A, K extends keyof A>(ref: AtomRef<A>, prop: K): AtomRef<A[K]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-react/Hooks#useAtomRefProp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/react/src/Hooks.ts#L615
-pub fn[K, E, R] hooks_use_atom_ref_prop(
-  ref_ : AtomRef,
+pub fn[A, K, E, R] hooks_use_atom_ref_prop(
+  ref_ : @Atom.AtomRef[A],
   prop : K,
-) -> @Effect.Effect[AtomRef, E, R] {
+) -> @Effect.Effect[@Atom.AtomRef[HooksUseAtomRefPropOut], E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_hooks_use_atom_ref_prop_run(@ffi.js(ref_), @ffi.js(prop))
@@ -327,8 +327,8 @@ pub fn[K, E, R] hooks_use_atom_ref_prop(
 /// - **TS Signature**: `useAtomRefPropValue<A, K extends keyof A>(ref: AtomRef<A>, prop: K): A[K]`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-react/Hooks#useAtomRefPropValue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/react/src/Hooks.ts#L640
-pub fn[K, E, R] hooks_use_atom_ref_prop_value(
-  ref_ : AtomRef,
+pub fn[A, K, E, R] hooks_use_atom_ref_prop_value(
+  ref_ : @Atom.AtomRef[A],
   prop : K,
 ) -> @Effect.Effect[HooksUseAtomRefPropValueOut, E, R] {
   @Effect.unsafe_from_js(

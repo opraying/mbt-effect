@@ -13,11 +13,6 @@ pub type ActivityRaceAllResult
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
 #external
-pub type Cause
-
-///|
-/// - **Extension**: Generated opaque handle for `Workflow`.
-#external
 pub type DeferredState
 
 ///|
@@ -28,12 +23,12 @@ pub type DurableClock
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
 #external
-pub type DurableClockOptions
+pub type DurableClockOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
 #external
-pub type DurableDeferredOptions
+pub type DurableDeferredOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
@@ -48,7 +43,7 @@ pub type DurableQueueF
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
 #external
-pub type DurableQueueOptions
+pub type DurableQueueOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
@@ -68,17 +63,7 @@ pub type Encoded
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
 #external
-pub type Exit
-
-///|
-/// - **Extension**: Generated opaque handle for `Workflow`.
-#external
 pub type HttpApiGroup
-
-///|
-/// - **Extension**: Generated opaque handle for `Workflow`.
-#external
-pub type Identifier
 
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
@@ -103,22 +88,7 @@ pub type Union
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
 #external
-pub type WorkflowCompensation
-
-///|
-/// - **Extension**: Generated opaque handle for `Workflow`.
-#external
-pub type WorkflowDurableDeferred
-
-///|
-/// - **Extension**: Generated opaque handle for `Workflow`.
-#external
 pub type WorkflowEngineMakeUnsafeOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Workflow`.
-#external
-pub type WorkflowF
 
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
@@ -128,7 +98,7 @@ pub type WorkflowHttpApi
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.
 #external
-pub type WorkflowOptions
+pub type WorkflowOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Workflow`.

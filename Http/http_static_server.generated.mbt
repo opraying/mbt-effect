@@ -8,7 +8,11 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpStaticServer#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpStaticServer.ts#L75
 pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] static_server_make(
-  options? : HttpStaticServerOptions,
+  root~ : String,
+  index? : String,
+  spa? : Bool,
+  cache_control? : String,
+  mime_types? : Map[String, String],
 ) -> @Effect.Effect[
   @Effect.Effect[HttpServerResponse, HttpServerError, HttpServerRequest],
   @FileSystem.PlatformError,
@@ -21,10 +25,25 @@ pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] static_server_make(
   @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(
       ffi_static_server_make(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_http_static_server_options(
+          @ffi.js(root),
+          match index {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match spa {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match cache_control {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match mime_types {
+            Some(_ov) => @ffi.ffi_map_to_record(_ov, fn(_mv0) { @ffi.js(_mv0) })
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
     @FileSystem.PlatformError::from_raw,
@@ -39,7 +58,12 @@ pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath] static_server_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpStaticServer#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpStaticServer.ts#L261
 pub fn[RIn : @FileSystem.HasFileSystem + @Path.HasPath] static_server_layer(
-  options? : HttpStaticServerOptions,
+  root~ : String,
+  index? : String,
+  spa? : Bool,
+  cache_control? : String,
+  mime_types? : Map[String, String],
+  prefix? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, @FileSystem.PlatformError, RIn] {
   let _cap_file_system : (RIn) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
@@ -48,10 +72,29 @@ pub fn[RIn : @FileSystem.HasFileSystem + @Path.HasPath] static_server_layer(
   @Effect.Layer::decode_error_raw(
     @Effect.unsafe_layer_from_js(
       ffi_static_server_layer(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_http_static_server_options_2(
+          @ffi.js(root),
+          match index {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match spa {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match cache_control {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match mime_types {
+            Some(_ov) => @ffi.ffi_map_to_record(_ov, fn(_mv0) { @ffi.js(_mv0) })
+            None => @ffi.ffi_undefined()
+          },
+          match prefix {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
     @FileSystem.PlatformError::from_raw,

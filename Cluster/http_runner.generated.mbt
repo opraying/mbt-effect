@@ -14,16 +14,20 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/HttpRunner#layerClientProtocolHttp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/HttpRunner.ts#L49
 pub fn[E, RIn : @Http.HasHttpClient] http_runner_layer_client_protocol_http(
-  options? : HttpRunnerOptions,
+  path~ : String,
+  https? : Bool,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   @Effect.unsafe_layer_from_js(
     ffi_http_runner_layer_client_protocol_http(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_http_runner_options(
+        @ffi.js(path),
+        match https {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -61,7 +65,8 @@ pub fn[E, RIn : @Http.HasHttpClient] http_runner_layer_client_protocol_http_defa
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/HttpRunner#layerClientProtocolWebsocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/HttpRunner.ts#L106
 pub fn[E, RIn : @Socket.HasWebSocketConstructor] http_runner_layer_client_protocol_websocket(
-  options? : HttpRunnerOptions,
+  path~ : String,
+  https? : Bool,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_web_socket_constructor : (RIn) -> @Effect.Provided[
     @Socket.WebSocketConstructor,
@@ -69,10 +74,13 @@ pub fn[E, RIn : @Socket.HasWebSocketConstructor] http_runner_layer_client_protoc
   ignore(_cap_web_socket_constructor)
   @Effect.unsafe_layer_from_js(
     ffi_http_runner_layer_client_protocol_websocket(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_http_runner_options(
+        @ffi.js(path),
+        match https {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

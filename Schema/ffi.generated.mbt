@@ -24,7 +24,7 @@ extern "js" fn ffi_annotate_key(annotations : Key) -> SchemaAnnotateKeyOut = "an
 
 ///|
 #module("effect/Schema")
-extern "js" fn ffi_reveal_codec(codec : Codec) -> Codec = "revealCodec"
+extern "js" fn ffi_reveal_codec(codec : @ffi.Js) -> @ffi.Js = "revealCodec"
 
 ///|
 #module("effect/Schema")
@@ -290,7 +290,7 @@ extern "js" fn ffi_tuple_with_rest(
 
 ///|
 #module("effect/Schema")
-extern "js" fn ffi_non_empty_array(self_ : @ffi.Js) -> NonEmptyArray = "NonEmptyArray"
+extern "js" fn ffi_non_empty_array(self_ : @ffi.Js) -> @ffi.Js = "NonEmptyArray"
 
 ///|
 #module("effect/Schema")
@@ -317,6 +317,38 @@ extern "js" fn ffi_nullish_or(self_ : @ffi.Js) -> NullishOr = "NullishOr"
 extern "js" fn ffi_suspend(f : () -> @ffi.Js) -> Suspend = "suspend"
 
 ///|
+extern "js" fn ffi_opts_schema_annotations(
+  message : @ffi.Js,
+  identifier : @ffi.Js,
+  expected : @ffi.Js,
+  title : @ffi.Js,
+  description : @ffi.Js,
+  documentation : @ffi.Js,
+  read_only : @ffi.Js,
+  write_only : @ffi.Js,
+  format : @ffi.Js,
+  content_encoding : @ffi.Js,
+  content_media_type : @ffi.Js,
+  http_api_status : @ffi.Js,
+) -> @ffi.Js =
+  #| (message, identifier, expected, title, description, documentation, readOnly, writeOnly, format, contentEncoding, contentMediaType, httpApiStatus) => {
+  #|   const _o = {};
+  #|   if (message !== undefined) _o["message"] = message;
+  #|   if (identifier !== undefined) _o["identifier"] = identifier;
+  #|   if (expected !== undefined) _o["expected"] = expected;
+  #|   if (title !== undefined) _o["title"] = title;
+  #|   if (description !== undefined) _o["description"] = description;
+  #|   if (documentation !== undefined) _o["documentation"] = documentation;
+  #|   if (readOnly !== undefined) _o["readOnly"] = readOnly;
+  #|   if (writeOnly !== undefined) _o["writeOnly"] = writeOnly;
+  #|   if (format !== undefined) _o["format"] = format;
+  #|   if (contentEncoding !== undefined) _o["contentEncoding"] = contentEncoding;
+  #|   if (contentMediaType !== undefined) _o["contentMediaType"] = contentMediaType;
+  #|   if (httpApiStatus !== undefined) _o["httpApiStatus"] = httpApiStatus;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/Schema")
 extern "js" fn ffi_refine(
   refinement : SchemaRefinement,
@@ -325,7 +357,7 @@ extern "js" fn ffi_refine(
 
 ///|
 #module("effect/Schema")
-extern "js" fn ffi_brand(identifier : SchemaIdentifier) -> SchemaBrandOut = "brand"
+extern "js" fn ffi_brand(identifier : String) -> SchemaBrandOut = "brand"
 
 ///|
 #module("effect/Schema")
@@ -457,6 +489,40 @@ extern "js" fn ffi_tagged_union_2(cases_by_tag : CasesByTag) -> TaggedUnion = "T
 ///|
 #module("effect/Schema")
 extern "js" fn ffi_opaque_() -> SchemaOpaqueOut = "Opaque"
+
+///|
+extern "js" fn ffi_opts_schema_annotations_2(
+  expected : @ffi.Js,
+  title : @ffi.Js,
+  description : @ffi.Js,
+  documentation : @ffi.Js,
+  read_only : @ffi.Js,
+  write_only : @ffi.Js,
+  format : @ffi.Js,
+  content_encoding : @ffi.Js,
+  content_media_type : @ffi.Js,
+  message : @ffi.Js,
+  message_unexpected_key : @ffi.Js,
+  identifier : @ffi.Js,
+  http_api_status : @ffi.Js,
+) -> @ffi.Js =
+  #| (expected, title, description, documentation, readOnly, writeOnly, format, contentEncoding, contentMediaType, message, messageUnexpectedKey, identifier, httpApiStatus) => {
+  #|   const _o = {};
+  #|   if (expected !== undefined) _o["expected"] = expected;
+  #|   if (title !== undefined) _o["title"] = title;
+  #|   if (description !== undefined) _o["description"] = description;
+  #|   if (documentation !== undefined) _o["documentation"] = documentation;
+  #|   if (readOnly !== undefined) _o["readOnly"] = readOnly;
+  #|   if (writeOnly !== undefined) _o["writeOnly"] = writeOnly;
+  #|   if (format !== undefined) _o["format"] = format;
+  #|   if (contentEncoding !== undefined) _o["contentEncoding"] = contentEncoding;
+  #|   if (contentMediaType !== undefined) _o["contentMediaType"] = contentMediaType;
+  #|   if (message !== undefined) _o["message"] = message;
+  #|   if (messageUnexpectedKey !== undefined) _o["messageUnexpectedKey"] = messageUnexpectedKey;
+  #|   if (identifier !== undefined) _o["identifier"] = identifier;
+  #|   if (httpApiStatus !== undefined) _o["httpApiStatus"] = httpApiStatus;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Schema")
@@ -658,6 +724,22 @@ extern "js" fn ffi_is_less_than_or_equal_to_date(
 ) -> Filter = "isLessThanOrEqualToDate"
 
 ///|
+extern "js" fn ffi_opts_schema_options_3(
+  minimum : @ffi.Js,
+  maximum : @ffi.Js,
+  exclusive_minimum : @ffi.Js,
+  exclusive_maximum : @ffi.Js,
+) -> @ffi.Js =
+  #| (minimum, maximum, exclusiveMinimum, exclusiveMaximum) => {
+  #|   const _o = {};
+  #|   if (minimum !== undefined) _o["minimum"] = minimum;
+  #|   if (maximum !== undefined) _o["maximum"] = maximum;
+  #|   if (exclusiveMinimum !== undefined) _o["exclusiveMinimum"] = exclusiveMinimum;
+  #|   if (exclusiveMaximum !== undefined) _o["exclusiveMaximum"] = exclusiveMaximum;
+  #|   return _o;
+  #| }
+
+///|
 #module("effect/Schema")
 extern "js" fn ffi_is_between_date(
   options : @ffi.Js,
@@ -789,7 +871,7 @@ extern "js" fn ffi_is_unique(annotations : @ffi.Js) -> Filter = "isUnique"
 extern "js" fn ffi_is_unique_key(annotations : @ffi.Js) -> Filter = "isUniqueKey"
 
 ///|
-extern "js" fn ffi_opts_schema_options_3(
+extern "js" fn ffi_opts_schema_options_4(
   include_stack : @ffi.Js,
   exclude_cause : @ffi.Js,
 ) -> @ffi.Js =
@@ -877,14 +959,14 @@ extern "js" fn ffi_cause(error : @ffi.Js, defect : @ffi.Js) -> Cause = "Cause"
 
 ///|
 #module("effect/Schema")
-extern "js" fn ffi_chunk(value : @ffi.Js) -> Chunk = "Chunk"
+extern "js" fn ffi_chunk(value : @ffi.Js) -> @ffi.Js = "Chunk"
 
 ///|
 #module("effect/Schema")
 extern "js" fn ffi_mac_key(algorithm : @ffi.Js) -> MacKey = "MacKey"
 
 ///|
-extern "js" fn ffi_opts_schema_options_4(allow_encode : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_opts_schema_options_5(allow_encode : @ffi.Js) -> @ffi.Js =
   #| (allowEncode) => {
   #|   const _o = {};
   #|   if (allowEncode !== undefined) _o["allowEncode"] = allowEncode;
@@ -1131,6 +1213,14 @@ extern "js" fn ffi_option_from_optional_key(
 extern "js" fn ffi_option_from_optional(schema : @ffi.Js) -> OptionFromOptional = "OptionFromOptional"
 
 ///|
+extern "js" fn ffi_opts_schema_options_6(on_none_encoding : @ffi.Js) -> @ffi.Js =
+  #| (onNoneEncoding) => {
+  #|   const _o = {};
+  #|   if (onNoneEncoding !== undefined) _o["onNoneEncoding"] = onNoneEncoding;
+  #|   return _o;
+  #| }
+
+///|
 #module("effect/Schema")
 extern "js" fn ffi_option_from_optional_null_or(
   schema : @ffi.Js,
@@ -1138,7 +1228,7 @@ extern "js" fn ffi_option_from_optional_null_or(
 ) -> OptionFromOptionalNullOr = "OptionFromOptionalNullOr"
 
 ///|
-extern "js" fn ffi_opts_schema_options_5(
+extern "js" fn ffi_opts_schema_options_7(
   label : @ffi.Js,
   disallow_json_encode : @ffi.Js,
 ) -> @ffi.Js =
@@ -1157,7 +1247,7 @@ extern "js" fn ffi_redacted(
 ) -> RedactedSecret = "Redacted"
 
 ///|
-extern "js" fn ffi_opts_schema_options_6(
+extern "js" fn ffi_opts_schema_options_8(
   label : @ffi.Js,
   disallow_encode : @ffi.Js,
 ) -> @ffi.Js =
@@ -1198,7 +1288,7 @@ extern "js" fn ffi_tagged_error(identifier : @ffi.Js) -> SchemaTaggedErrorOut = 
 ///|
 #module("effect/Schema")
 extern "js" fn ffi_override_to_formatter(
-  to_formatter : SchemaToFormatter,
+  to_formatter : () -> @ffi.Js,
 ) -> SchemaOverrideToFormatterOut = "overrideToFormatter"
 
 ///|
@@ -1211,12 +1301,12 @@ extern "js" fn ffi_to_formatter(
 ///|
 #module("effect/Schema")
 extern "js" fn ffi_override_to_equivalence(
-  to_equivalence : SchemaToEquivalence,
+  to_equivalence : () -> @ffi.Js,
 ) -> SchemaOverrideToEquivalenceOut = "overrideToEquivalence"
 
 ///|
 #module("effect/Schema")
-extern "js" fn ffi_to_equivalence(schema : SchemaHandle) -> Equivalence = "toEquivalence"
+extern "js" fn ffi_to_equivalence(schema : @ffi.Js) -> Equivalence = "toEquivalence"
 
 ///|
 #module("effect/Schema")
@@ -1231,7 +1321,7 @@ extern "js" fn ffi_to_codec_json(schema : @ffi.Js) -> ToCodecJson = "toCodecJson
 
 ///|
 #module("effect/Schema")
-extern "js" fn ffi_to_codec_iso(schema : @ffi.Js) -> Codec = "toCodecIso"
+extern "js" fn ffi_to_codec_iso(schema : @ffi.Js) -> @ffi.Js = "toCodecIso"
 
 ///|
 #module("effect/Schema")
@@ -1248,7 +1338,7 @@ extern "js" fn ffi_to_codec_array_from_single(
 extern "js" fn ffi_to_codec_go_json(schema : @ffi.Js) -> ToCodecGoJson = "toCodecGoJson"
 
 ///|
-extern "js" fn ffi_opts_schema_options_7(
+extern "js" fn ffi_opts_schema_options_9(
   root_name : @ffi.Js,
   array_item_name : @ffi.Js,
   pretty : @ffi.Js,
@@ -1268,7 +1358,7 @@ extern "js" fn ffi_opts_schema_options_7(
 ///|
 #module("effect/Schema")
 extern "js" fn ffi_to_encoder_xml(
-  codec : ConstraintCodec,
+  codec : @ffi.Js,
   options : @ffi.Js,
 ) -> SchemaToEncoderXmlOut = "toEncoderXml"
 
@@ -1287,13 +1377,13 @@ extern "js" fn ffi_to_iso_focus(schema : @ffi.Js) -> Iso = "toIsoFocus"
 ///|
 #module("effect/Schema")
 extern "js" fn ffi_override_to_codec_iso(
-  to : ConstraintCodec,
+  to : @ffi.Js,
   transformation : SchemaTransformation,
 ) -> SchemaOverrideToCodecIsoOut = "overrideToCodecIso"
 
 ///|
 #module("effect/Schema")
-extern "js" fn ffi_to_differ_json_patch(schema : ConstraintCodec) -> Differ = "toDifferJsonPatch"
+extern "js" fn ffi_to_differ_json_patch(schema : @ffi.Js) -> Differ = "toDifferJsonPatch"
 
 ///|
 #module("effect/Schema")
@@ -1384,10 +1474,7 @@ extern "js" fn ffi_model_extract(
 
 ///|
 #module("effect/schema/Model")
-extern "js" fn ffi_model_field_evolve(
-  self_ : @ffi.Js,
-  f : Mapping,
-) -> SchemaField = "fieldEvolve"
+extern "js" fn ffi_model_field_evolve(self_ : @ffi.Js, f : Mapping) -> FieldRaw = "fieldEvolve"
 
 ///|
 #module("effect/schema/Model")
@@ -1422,7 +1509,7 @@ extern "js" fn ffi_variant_schema_fields(
 ///|
 #module("effect/schema/VariantSchema")
 extern "js" fn ffi_variant_schema_make(
-  options : VariantSchemaOptions,
+  options : VariantSchemaOptionsHandle,
 ) -> VariantSchemaMakeOut = "make"
 
 ///|
@@ -1435,5 +1522,5 @@ extern "js" fn ffi_variant_schema_override_(
 #module("effect/schema/VariantSchema")
 extern "js" fn ffi_variant_schema_overrideable(
   schema : @ffi.Js,
-  options : VariantSchemaOptions,
+  options : VariantSchemaOptionsHandle,
 ) -> Overrideable = "Overrideable"

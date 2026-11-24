@@ -29,14 +29,26 @@ extern "js" fn ffi_aead_to_bytes(key : Key) -> @ffi.Js = "toBytes"
 
 ///|
 #module("effect/crypto/Kdf")
-extern "js" fn ffi_kdf_hkdf(hash : Algorithm) -> Hkdf = "hkdf"
-
-///|
-#module("effect/crypto/Kdf")
-extern "js" fn ffi_kdf_pbkdf2(options : KdfOptions) -> Pbkdf2 = "pbkdf2"
+extern "js" fn ffi_kdf_hkdf(hash : String) -> Hkdf = "hkdf"
 
 ///|
 extern "js" fn ffi_opts_kdf_options(
+  hash : @ffi.Js,
+  iterations : @ffi.Js,
+) -> @ffi.Js =
+  #| (hash, iterations) => {
+  #|   const _o = {};
+  #|   if (hash !== undefined) _o["hash"] = hash;
+  #|   if (iterations !== undefined) _o["iterations"] = iterations;
+  #|   return _o;
+  #| }
+
+///|
+#module("effect/crypto/Kdf")
+extern "js" fn ffi_kdf_pbkdf2(options : @ffi.Js) -> Pbkdf2 = "pbkdf2"
+
+///|
+extern "js" fn ffi_opts_kdf_options_2(
   memory : @ffi.Js,
   passes : @ffi.Js,
   parallelism : @ffi.Js,
@@ -54,9 +66,23 @@ extern "js" fn ffi_opts_kdf_options(
 extern "js" fn ffi_kdf_argon2id(options : @ffi.Js) -> Argon2id = "argon2id"
 
 ///|
+extern "js" fn ffi_opts_kdf_options_3(
+  salt : @ffi.Js,
+  length : @ffi.Js,
+  info : @ffi.Js,
+) -> @ffi.Js =
+  #| (salt, length, info) => {
+  #|   const _o = {};
+  #|   if (salt !== undefined) _o["salt"] = salt;
+  #|   if (length !== undefined) _o["length"] = length;
+  #|   if (info !== undefined) _o["info"] = info;
+  #|   return _o;
+  #| }
+
+///|
 extern "js" fn ffi_svc_kdf_derive_(
   self_ : Kdf,
-  algorithm : Algorithm,
+  algorithm : String,
   secret : Bytes,
   options : @ffi.Js,
 ) -> @ffi.Js =
@@ -133,8 +159,20 @@ extern "js" fn ffi_key_agreement_public_key_from_crypto_key(
 extern "js" fn ffi_key_agreement_to_bytes(key : PrivateKey) -> @ffi.Js = "toBytes"
 
 ///|
+extern "js" fn ffi_opts_key_wrap_options(
+  hash : @ffi.Js,
+  modulus_length : @ffi.Js,
+) -> @ffi.Js =
+  #| (hash, modulusLength) => {
+  #|   const _o = {};
+  #|   if (hash !== undefined) _o["hash"] = hash;
+  #|   if (modulusLength !== undefined) _o["modulusLength"] = modulusLength;
+  #|   return _o;
+  #| }
+
+///|
 #module("effect/crypto/KeyWrap")
-extern "js" fn ffi_key_wrap_rsa_oaep(options : KeyWrapOptions) -> RsaOaep = "rsaOaep"
+extern "js" fn ffi_key_wrap_rsa_oaep(options : @ffi.Js) -> RsaOaep = "rsaOaep"
 
 ///|
 #module("effect/crypto/KeyWrap")
@@ -274,8 +312,16 @@ extern "js" fn ffi_svc_password_needs_rehash(
   #| (self_, hash) => self_.needsRehash(hash)
 
 ///|
+extern "js" fn ffi_opts_password_options(algorithm : @ffi.Js) -> @ffi.Js =
+  #| (algorithm) => {
+  #|   const _o = {};
+  #|   if (algorithm !== undefined) _o["algorithm"] = algorithm;
+  #|   return _o;
+  #| }
+
+///|
 #module("effect/crypto/Password")
-extern "js" fn ffi_password_layer(options : PasswordOptions) -> @ffi.Js = "layer"
+extern "js" fn ffi_password_layer(options : @ffi.Js) -> @ffi.Js = "layer"
 
 ///|
 #module("effect/crypto/SecureRandom")
@@ -312,14 +358,26 @@ extern "js" fn ffi_secure_random_uuid_v7_unsafe(options : @ffi.Js) -> String = "
 extern "js" fn ffi_secure_random_ulid_unsafe() -> String = "ulidUnsafe"
 
 ///|
+extern "js" fn ffi_opts_signature_options(
+  hash : @ffi.Js,
+  modulus_length : @ffi.Js,
+  salt_length : @ffi.Js,
+) -> @ffi.Js =
+  #| (hash, modulusLength, saltLength) => {
+  #|   const _o = {};
+  #|   if (hash !== undefined) _o["hash"] = hash;
+  #|   if (modulusLength !== undefined) _o["modulusLength"] = modulusLength;
+  #|   if (saltLength !== undefined) _o["saltLength"] = saltLength;
+  #|   return _o;
+  #| }
+
+///|
 #module("effect/crypto/Signature")
 extern "js" fn ffi_signature_rsa_pss(options : @ffi.Js) -> RsaPss = "rsaPss"
 
 ///|
 #module("effect/crypto/Signature")
-extern "js" fn ffi_signature_rsa_pkcs1v15(
-  options : SignatureOptions,
-) -> RsaPkcs1v15 = "rsaPkcs1v15"
+extern "js" fn ffi_signature_rsa_pkcs1v15(options : @ffi.Js) -> RsaPkcs1v15 = "rsaPkcs1v15"
 
 ///|
 #module("effect/crypto/Signature")

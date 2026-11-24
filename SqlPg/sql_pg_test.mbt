@@ -47,3 +47,12 @@ test "SqlPg: typed layer_url and layer_host construct lazily and discharge HasSq
     l2,
   )
 }
+
+///|
+test "SqlPg: static #module PgTypes helpers execute synchronously without Effect" {
+  let reg = @SqlPg.pg_types_make_registry()
+  // PostgreSQL INT4 (OID 23) maps to INT4ARRAY (OID 1007)
+  assert_eq(@SqlPg.pg_types_array_oid_for(23, registry=reg), Some(1007.0))
+  // Unknown OID returns None synchronously
+  assert_eq(@SqlPg.pg_types_array_oid_for(999999999, registry=reg), None)
+}

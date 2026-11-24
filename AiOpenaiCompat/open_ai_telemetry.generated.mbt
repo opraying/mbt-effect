@@ -18,16 +18,9 @@
 /// - **TS Signature**: `addGenAIAnnotations(span: Span, options: OpenAiTelemetryAttributeOptions): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai-compat/OpenAiTelemetry#addGenAIAnnotations
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai-compat/src/OpenAiTelemetry.ts#L129
-pub fn[E, R] open_ai_telemetry_add_gen_ai_annotations(
-  span : Span,
+pub fn open_ai_telemetry_add_gen_ai_annotations(
+  span : @Effect.Span,
   options : OpenAiTelemetryAttributeOptions,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_open_ai_telemetry_add_gen_ai_annotations_run(
-        @ffi.js(span),
-        @ffi.js(options),
-      )
-    }),
-  )
+) -> Unit {
+  ffi_open_ai_telemetry_add_gen_ai_annotations(@ffi.js(span), options)
 }

@@ -219,7 +219,7 @@ pub fn[A] model_extract(self_ : A, variant : String) -> ModelExtractOut {
 /// - **TS Signature**: `fieldEvolve<Self extends Field<any> | Top, Mapping extends Self extends Field<infer S extends Config> ? { readonly [K in keyof S]?: ((variant: S[K]) => Top) | undefined; } : { readonly insert?: ((variant: Self) => Top) | undefined; readonly j…>(self: Self, f: Mapping): Field<Self extends Field<infer S extends Config> ? { readonly [K in keyof S]: K extends keyof Mapping ? Mapping[K] extends (arg: any) => any ? ReturnType<Mapping[K]> : S[K] : S[K]; } : { readonly insert: "insert" extends keyof Mapping ? Mapping[keyof Mapping & "insert"] extends (arg: any) => any ? ReturnType<Mapping[k…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/schema/Model#fieldEvolve
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/schema/Model.ts
-pub fn[T] model_field_evolve(self_ : T, f : Mapping) -> SchemaField {
+pub fn[T] model_field_evolve(self_ : T, f : Mapping) -> FieldRaw {
   ffi_model_field_evolve(@ffi.js(self_), f)
 }
 

@@ -82,7 +82,7 @@ extern "js" fn ffi_provider_make_value(value : String) -> Node = "makeValue"
 ///|
 #module("effect/ConfigProvider")
 extern "js" fn ffi_provider_make_record(
-  keys : ReadonlySet,
+  keys : @ffi.Js,
   value : @ffi.Js,
 ) -> Node = "makeRecord"
 
@@ -98,7 +98,7 @@ extern "js" fn ffi_provider_make(get : @ffi.Js) -> ConfigProvider = "make"
 #module("effect/ConfigProvider")
 extern "js" fn ffi_config_provider_map_input(
   self_ : ConfigProvider,
-  f : ConfigProviderF,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> ConfigProvider = "mapInput"
 
 ///|

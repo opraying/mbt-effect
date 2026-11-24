@@ -53,12 +53,25 @@ pub fn[E, R : HasParentSpan] parent_span() -> @Effect.Effect[ParentSpan, E, R] {
 /// - **TS Signature**: `externalSpan(options?: { readonly spanId: string; readonly traceId: string; readonly sampled?: boolean | undefined; readonly annotations?: Context<never> | undefined; }): ExternalSpan`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#externalSpan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L521
-pub fn tracer_external_span(options? : TracerOptions) -> ExternalSpan {
+pub fn tracer_external_span(
+  span_id~ : String,
+  trace_id~ : String,
+  sampled? : Bool,
+  annotations? : @Effect.Context,
+) -> ExternalSpan {
   ffi_tracer_external_span(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_tracer_options(
+      @ffi.js(span_id),
+      @ffi.js(trace_id),
+      match sampled {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match annotations {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -87,7 +100,11 @@ pub impl @Effect.UpstreamReference for DisablePropagation with fn reference_id()
 }
 
 ///|
-pub extend DisablePropagation with @Effect.UpstreamReference::{reference_id}
+pub extend DisablePropagation with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/Tracer.DisablePropagation`.
@@ -137,7 +154,7 @@ pub fn[A, E, R] DisablePropagation::provide(
 /// - **TS Signature**: `CurrentTraceLevel: Reference<LogLevel>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#CurrentTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L590
-pub(all) struct CurrentTraceLevel(String)
+pub(all) struct CurrentTraceLevel(@Effect.LogLevel)
 
 ///|
 pub impl @Effect.UpstreamReference for CurrentTraceLevel with fn reference_id() {
@@ -145,14 +162,35 @@ pub impl @Effect.UpstreamReference for CurrentTraceLevel with fn reference_id() 
 }
 
 ///|
-pub extend CurrentTraceLevel with @Effect.UpstreamReference::{reference_id}
+pub impl @Effect.UpstreamReference for CurrentTraceLevel with fn to_raw_ref_value(
+  self,
+) {
+  @Effect.RawRefValue::from_string(self.0.to_string())
+}
+
+///|
+pub impl @Effect.UpstreamReference for CurrentTraceLevel with fn from_raw_ref_value(
+  raw,
+) {
+  raw
+  .to_string()
+  .bind(@Effect.LogLevel::from_string)
+  .map(fn(lvl) { CurrentTraceLevel(lvl) })
+}
+
+///|
+pub extend CurrentTraceLevel with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/Tracer.CurrentTraceLevel`.
 ///
 /// - **Extension**: Generated `Context.Reference` default literal.
 pub fn CurrentTraceLevel::default_value() -> CurrentTraceLevel {
-  CurrentTraceLevel("Info")
+  CurrentTraceLevel(@Effect.LogLevel::Info)
 }
 
 ///|
@@ -179,6 +217,16 @@ pub fn[A, E, R] CurrentTraceLevel::provide(
 }
 
 ///|
+/// Build a `Layer` overriding `effect/Tracer.CurrentTraceLevel` (marshaling `LogLevel` to Effect's JS string representation).
+///
+/// - **Extension**: Generated `UpstreamReference` layer helper.
+pub fn[E, RIn] CurrentTraceLevel::layer(
+  value : CurrentTraceLevel,
+) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+  @Effect.Layer::upstream_reference(value)
+}
+
+///|
 /// Context reference for setting the minimum trace level threshold. Spans and their
 /// descendants below this level will have their sampling decision forced to
 /// false, preventing them from being exported.
@@ -196,7 +244,7 @@ pub fn[A, E, R] CurrentTraceLevel::provide(
 /// - **TS Signature**: `MinimumTraceLevel: Reference<LogLevel>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Tracer#MinimumTraceLevel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Tracer.ts#L620
-pub(all) struct MinimumTraceLevel(String)
+pub(all) struct MinimumTraceLevel(@Effect.LogLevel)
 
 ///|
 pub impl @Effect.UpstreamReference for MinimumTraceLevel with fn reference_id() {
@@ -204,14 +252,35 @@ pub impl @Effect.UpstreamReference for MinimumTraceLevel with fn reference_id() 
 }
 
 ///|
-pub extend MinimumTraceLevel with @Effect.UpstreamReference::{reference_id}
+pub impl @Effect.UpstreamReference for MinimumTraceLevel with fn to_raw_ref_value(
+  self,
+) {
+  @Effect.RawRefValue::from_string(self.0.to_string())
+}
+
+///|
+pub impl @Effect.UpstreamReference for MinimumTraceLevel with fn from_raw_ref_value(
+  raw,
+) {
+  raw
+  .to_string()
+  .bind(@Effect.LogLevel::from_string)
+  .map(fn(lvl) { MinimumTraceLevel(lvl) })
+}
+
+///|
+pub extend MinimumTraceLevel with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/Tracer.MinimumTraceLevel`.
 ///
 /// - **Extension**: Generated `Context.Reference` default literal.
 pub fn MinimumTraceLevel::default_value() -> MinimumTraceLevel {
-  MinimumTraceLevel("All")
+  MinimumTraceLevel(@Effect.LogLevel::All)
 }
 
 ///|
@@ -235,6 +304,16 @@ pub fn[A, E, R] MinimumTraceLevel::provide(
   value : MinimumTraceLevel,
 ) -> @Effect.Effect[A, E, R] {
   eff.provide_upstream_reference(value)
+}
+
+///|
+/// Build a `Layer` overriding `effect/Tracer.MinimumTraceLevel` (marshaling `LogLevel` to Effect's JS string representation).
+///
+/// - **Extension**: Generated `UpstreamReference` layer helper.
+pub fn[E, RIn] MinimumTraceLevel::layer(
+  value : MinimumTraceLevel,
+) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
+  @Effect.Layer::upstream_reference(value)
 }
 
 ///|

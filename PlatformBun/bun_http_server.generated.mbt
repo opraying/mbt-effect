@@ -18,18 +18,13 @@
 /// - **TS Signature**: `make<R extends string>(options: any): Effect<{ readonly serve: { <E, R_1>(effect: Effect<HttpServerResponse, E, R_1>): Effect<void, never, Scope | Exclude<R_1, HttpServerRequest>>; <E, R_1, App extends Effect.Effect<ServerResponse.HttpServerResponse, any, any>>(effect: Effect<HttpSer…, ServeError, Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpServer#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpServer.ts#L165
-pub fn[R : @Effect.HasScope] http_server_make(
-  options : @Schema.Unknown,
+pub fn[V, R : @Effect.HasScope] http_server_make(
+  options : V,
 ) -> @Effect.Effect[BunHttpServerMakeResult, @Effect.UpstreamError, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.Effect::decode_upstream(
-    @Effect.unsafe_from_js(
-      @ffi.ffi_flat_map(
-        @ffi.ffi_promise(fn() { ffi_http_server_make_run(@ffi.js(options)) }),
-        fn(eff) { eff },
-      ),
-    ),
+    @Effect.unsafe_from_js(ffi_http_server_make(@ffi.js(options))),
   )
 }
 
@@ -40,13 +35,11 @@ pub fn[R : @Effect.HasScope] http_server_make(
 /// - **TS Signature**: `layerServer<R extends string>(options: any): Layer<HttpServer, ServeError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpServer#layerServer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpServer.ts#L410
-pub fn[RIn] http_server_layer_server(
-  options : @Schema.Unknown,
+pub fn[V, RIn] http_server_layer_server(
+  options : V,
 ) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn] {
   @Effect.Layer::decode_upstream(
-    @Effect.Layer::unsafe_from_promise(fn() {
-      ffi_http_server_layer_server_load(@ffi.js(options))
-    }),
+    @Effect.unsafe_layer_from_js(ffi_http_server_layer_server(@ffi.js(options))),
   )
 }
 
@@ -76,13 +69,11 @@ pub fn[E, RIn] http_server_layer_http_services() -> @Effect.Layer[
 /// - **TS Signature**: `layer<R extends string>(options: any): Layer<Generator | HttpPlatform | HttpServer | BunServices, ServeError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunHttpServer#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunHttpServer.ts#L446
-pub fn[RIn] http_server_layer(
-  options : @Schema.Unknown,
+pub fn[V, RIn] http_server_layer(
+  options : V,
 ) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn] {
   @Effect.Layer::decode_upstream(
-    @Effect.Layer::unsafe_from_promise(fn() {
-      ffi_http_server_layer_load(@ffi.js(options))
-    }),
+    @Effect.unsafe_layer_from_js(ffi_http_server_layer(@ffi.js(options))),
   )
 }
 
@@ -109,9 +100,7 @@ pub fn[RIn] http_server_layer_config(
   options : PlatformBunConfig,
 ) -> @Effect.Layer[BunHttpServer, Error, RIn] {
   @Effect.Layer::decode_error_or_upstream_raw(
-    @Effect.Layer::unsafe_from_promise(fn() {
-      ffi_http_server_layer_config_load(@ffi.js(options))
-    }),
+    @Effect.unsafe_layer_from_js(ffi_http_server_layer_config(options)),
     _gen_try_decode_union_26e8bd39,
   )
 }

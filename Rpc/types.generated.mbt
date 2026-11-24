@@ -3,27 +3,12 @@
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
-pub type Codec
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
 pub type Constraint
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
-pub type Context
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
 pub type EffectIterator
-
-///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
-pub type Exit
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
@@ -38,12 +23,15 @@ pub type FromServerEncoded
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
-pub type Input
+pub type OpenRpcOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `Rpc`.
-#external
-pub type OpenRpcOptions
+/// Construct a `OpenRpcOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn OpenRpcOptions::from_json(json : Json) -> OpenRpcOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
@@ -53,12 +41,17 @@ pub type OpenRPCSpec
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
+pub type OutDefault
+
+///|
+/// - **Extension**: Generated opaque handle for `Rpc`.
+#external
 pub type Parser
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
-pub type ProtocolF
+pub type ProtocolCodecForOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
@@ -83,7 +76,7 @@ pub type RpcClientMakeProtocolWorkerResult
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
-pub type RpcClientOptions
+pub type RpcClientOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
@@ -108,6 +101,11 @@ pub type RpcObject
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
+pub type RpcSerializationCodecForOut
+
+///|
+/// - **Extension**: Generated opaque handle for `Rpc`.
+#external
 pub type RpcSerializationJsonRpcOut
 
 ///|
@@ -123,7 +121,7 @@ pub type RpcSerializationNdJsonRpcOut
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
-pub type RpcSerializationOptions
+pub type RpcSerializationOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
@@ -149,6 +147,19 @@ pub type RpcServerMakeProtocolWithHttpEffectResult
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
 pub type RpcServerOptions
+
+///|
+/// Construct a `RpcServerOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn RpcServerOptions::from_json(json : Json) -> RpcServerOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
+/// - **Extension**: Generated opaque handle for `Rpc`.
+#external
+pub type RpcServerOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.
@@ -179,6 +190,14 @@ pub type RpcWrapOut
 /// - **Extension**: Generated opaque handle for `Rpc`.
 #external
 pub type StreamOptions
+
+///|
+/// Construct a `StreamOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn StreamOptions::from_json(json : Json) -> StreamOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Rpc`.

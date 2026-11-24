@@ -83,10 +83,10 @@ pub fn[A] multipart_is_multipart_error(u : A) -> Bool {
 /// - **TS Signature**: `schemaPersisted<A, I extends Partial<Persisted>, RD>(schema: ConstraintCodec<A, I, RD, unknown>): (input: unknown, options?: ParseOptions | undefined) => Effect<A, SchemaError, RD>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#schemaPersisted
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L421
-pub fn multipart_schema_persisted(
-  schema : ConstraintCodec,
+pub fn[A, I] multipart_schema_persisted(
+  schema : @Schema.Schema[A, I],
 ) -> MultipartSchemaPersistedOut {
-  ffi_multipart_schema_persisted(schema)
+  ffi_multipart_schema_persisted(@ffi.js(schema))
 }
 
 ///|
@@ -103,8 +103,8 @@ pub fn multipart_schema_persisted(
 /// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Multipart#schemaJson
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L438
-pub fn multipart_schema_json(
-  schema : ConstraintDecoder,
+pub fn[A] multipart_schema_json(
+  schema : @Schema.Schema[A, @Schema.Unknown],
   errors? : String,
   on_excess_property? : String,
   disable_checks? : Bool,
@@ -112,7 +112,7 @@ pub fn multipart_schema_json(
   report_input? : Bool,
 ) -> MultipartSchemaJsonOut {
   ffi_multipart_schema_json(
-    schema,
+    @ffi.js(schema),
     ffi_opts_http_body_options_2(
       match errors {
         Some(_ov) => @ffi.js(_ov)
@@ -223,7 +223,11 @@ pub fn[E, R] multipart_collect_uint8_array(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L742
 pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] multipart_to_persisted(
   stream : @Stream.Stream[Part, MultipartError, @Effect.NoEnv],
-  write_file? : MultipartWriteFile,
+  write_file? : (String, File) -> @Effect.Effect[
+    Unit,
+    MultipartError,
+    @FileSystem.FileSystem,
+  ],
 ) -> @Effect.Effect[Persisted, @Effect.UpstreamError, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
@@ -236,7 +240,10 @@ pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] multipa
       ffi_multipart_to_persisted(
         @ffi.js(stream),
         match write_file {
-          Some(_pv) => @ffi.js(_pv)
+          Some(_cb) =>
+            @ffi.js(fn(_fx0 : @ffi.Js, _fx1 : @ffi.Js) -> @ffi.Js {
+              @ffi.js(_cb(_fx0.cast(), _fx1.cast()))
+            })
           None => @ffi.ffi_undefined()
         },
       ),
@@ -258,11 +265,26 @@ pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] multipa
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L835
 pub fn multipart_limits_services(
   max_parts? : Int32,
+  max_field_size? : @FileSystem.ByteSizeInput,
+  max_file_size? : @FileSystem.ByteSizeInput,
+  max_total_size? : @FileSystem.ByteSizeInput,
   field_mime_types? : ArrayView[String],
-) -> Context {
+) -> @Effect.Context {
   ffi_multipart_limits_services(
     ffi_opts_multipart_options(
       match max_parts {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_field_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_file_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_total_size {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
@@ -271,7 +293,7 @@ pub fn multipart_limits_services(
         None => @ffi.ffi_undefined()
       },
     ),
-  )
+  ).cast()
 }
 
 ///|
@@ -294,7 +316,11 @@ pub impl @Effect.UpstreamReference for MaxParts with fn reference_id() {
 }
 
 ///|
-pub extend MaxParts with @Effect.UpstreamReference::{reference_id}
+pub extend MaxParts with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `MaxParts` from the current Effect context (`None` when Effect's default applies).
@@ -305,17 +331,6 @@ pub extend MaxParts with @Effect.UpstreamReference::{reference_id}
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L900
 pub fn[E, R] max_parts_override() -> @Effect.Effect[MaxParts?, E, R] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `effect/http/Multipart.MaxParts` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] MaxParts::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : MaxParts,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -338,7 +353,11 @@ pub impl @Effect.UpstreamReference for MaxFieldSize with fn reference_id() {
 }
 
 ///|
-pub extend MaxFieldSize with @Effect.UpstreamReference::{reference_id}
+pub extend MaxFieldSize with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `MaxFieldSize` from the current Effect context (`None` when Effect's default applies).
@@ -349,17 +368,6 @@ pub extend MaxFieldSize with @Effect.UpstreamReference::{reference_id}
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L915
 pub fn[E, R] max_field_size_override() -> @Effect.Effect[MaxFieldSize?, E, R] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `effect/http/Multipart.MaxFieldSize` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] MaxFieldSize::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : MaxFieldSize,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -382,7 +390,11 @@ pub impl @Effect.UpstreamReference for MaxFileSize with fn reference_id() {
 }
 
 ///|
-pub extend MaxFileSize with @Effect.UpstreamReference::{reference_id}
+pub extend MaxFileSize with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `MaxFileSize` from the current Effect context (`None` when Effect's default applies).
@@ -393,17 +405,6 @@ pub extend MaxFileSize with @Effect.UpstreamReference::{reference_id}
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Multipart.ts#L930
 pub fn[E, R] max_file_size_override() -> @Effect.Effect[MaxFileSize?, E, R] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `effect/http/Multipart.MaxFileSize` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] MaxFileSize::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : MaxFileSize,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -427,7 +428,11 @@ pub impl @Effect.UpstreamReference for FieldMimeTypes with fn reference_id() {
 }
 
 ///|
-pub extend FieldMimeTypes with @Effect.UpstreamReference::{reference_id}
+pub extend FieldMimeTypes with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `FieldMimeTypes` from the current Effect context (`None` when Effect's default applies).
@@ -442,15 +447,4 @@ pub fn[E, R] field_mime_types_override() -> @Effect.Effect[
   R,
 ] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `effect/http/Multipart.FieldMimeTypes` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] FieldMimeTypes::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : FieldMimeTypes,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }

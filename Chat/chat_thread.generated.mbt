@@ -18,8 +18,15 @@ pub fn thread_make(platform : String, id : String) -> ChatThreadMakeOut {
 /// - **TS Signature**: `equals(self: { readonly platform: string; readonly id: string; }, that: { readonly platform: string; readonly id: string; }): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatThread#equals
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatThread.ts#L63
-pub fn thread_equals(self_ : ChatThreadSelf, that : ChatThreadThat) -> Bool {
-  ffi_thread_equals(self_, that)
+pub fn thread_equals(
+  platform~ : String,
+  id~ : String,
+  that : ChatThreadThat,
+) -> Bool {
+  ffi_thread_equals(
+    ffi_opts_chat_service_thread(@ffi.js(platform), @ffi.js(id)),
+    that,
+  )
 }
 
 ///|
@@ -37,8 +44,10 @@ pub fn thread_equals(self_ : ChatThreadSelf, that : ChatThreadThat) -> Bool {
 /// - **TS Signature**: `toString(thread: { readonly platform: string; readonly id: string; }): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatThread#toString
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatThread.ts#L83
-pub fn thread_to_string(thread : ChatThreadThread) -> String {
-  ffi_thread_to_string(thread)
+pub fn thread_to_string(platform~ : String, id~ : String) -> String {
+  ffi_thread_to_string(
+    ffi_opts_chat_service_thread(@ffi.js(platform), @ffi.js(id)),
+  )
 }
 
 ///|

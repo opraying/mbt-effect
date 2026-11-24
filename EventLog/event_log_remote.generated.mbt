@@ -64,7 +64,7 @@ pub fn[E, R : HasEventLogRemote] event_log_remote() -> @Effect.Effect[
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogRemote.ts#L78
 pub fn[E, R : @Effect.HasScope] EventLogRemote::changes(
   self : EventLogRemote,
-  options? : EventLogRemoteOptions,
+  options? : EventLogRemoteOptionsHandle,
 ) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
@@ -86,7 +86,7 @@ pub fn[E, R : @Effect.HasScope] EventLogRemote::changes(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogRemote.ts#L78
 pub fn[R] EventLogRemote::write(
   self : EventLogRemote,
-  options : EventLogRemoteOptions,
+  options : EventLogRemoteOptionsHandle,
 ) -> @Effect.Effect[EventLogRemoteWriteResult, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(ffi_svc_event_log_remote_write(self, options)),
@@ -174,22 +174,36 @@ pub fn[E, R : HasEventLogRemoteClient] event_log_remote_client() -> @Effect.Effe
 ///|
 /// - **Upstream**: `effect/eventlog/EventLogRemote.EventLogRemoteClient.EventLog.Authenticate`
 /// - **TS Signature**: `EventLog.Authenticate<AsQueue extends boolean, Discard>(input: { readonly publicKey: string; readonly signingPublicKey: Uint8Array<ArrayBuffer>; readonly signature: Uint8Array<ArrayBuffer>; readonly algorithm: "Ed25519"; }, options?: { readonly headers?: Input | undefined; readonly context?: Context<never> | undefined; readonly discard?: Discard | undefined; } | undefined): Effect<Discard extends true ? void : void, RpcClientError | (Discard extends true ? never : EventLogProtocolError), never>`
+/// - **Error Union**: `RpcClientError | EventLogProtocolError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogRemote#EventLogRemoteClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogRemote.ts#L245
-pub fn[E, R] EventLogRemoteClient::event_log_authenticate(
+pub fn[R] EventLogRemoteClient::event_log_authenticate(
   self : EventLogRemoteClient,
-  input : EventLogRemoteClientInput,
-  options? : EventLogRemoteClientOptions,
-) -> @Effect.Effect[EventLogRemoteClientEventLogAuthenticateResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_event_log_remote_client_event_log_authenticate(
-      self,
-      input,
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  public_key~ : String,
+  signing_public_key~ : Bytes,
+  signature~ : Bytes,
+  algorithm~ : String,
+  context? : @Effect.Context,
+) -> @Effect.Effect[EventLogRemoteClientEventLogAuthenticateResult, Error, R] {
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      ffi_svc_event_log_remote_client_event_log_authenticate(
+        self,
+        ffi_opts_event_log_remote_client_input(
+          @ffi.js(public_key),
+          @ffi.js(signing_public_key),
+          @ffi.js(signature),
+          @ffi.js(algorithm),
+        ),
+        ffi_opts_event_log_remote_client_options(
+          match context {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+      ),
     ),
+    _gen_try_decode_union_none,
   )
 }
 
@@ -200,14 +214,25 @@ pub fn[E, R] EventLogRemoteClient::event_log_authenticate(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogRemote.ts#L245
 pub fn EventLogRemoteClient::event_log_changes(
   self : EventLogRemoteClient,
-  input : EventLogRemoteClientInput,
+  public_key~ : String,
+  store_id~ : String,
+  start_sequence~ : Double,
   stream_buffer_size? : Double,
+  context? : @Effect.Context,
 ) -> EventLogRemoteClientEventLogChangesOut {
   ffi_svc_event_log_remote_client_event_log_changes(
     self,
-    input,
-    ffi_opts_event_log_remote_client_options(
+    ffi_opts_event_log_remote_client_input_2(
+      @ffi.js(public_key),
+      @ffi.js(store_id),
+      @ffi.js(start_sequence),
+    ),
+    ffi_opts_event_log_remote_client_options_2(
       match stream_buffer_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match context {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
@@ -220,19 +245,27 @@ pub fn EventLogRemoteClient::event_log_changes(
 /// - **TS Signature**: `EventLog.Hello<AsQueue extends boolean, Discard>(input: void, options?: { readonly headers?: Input | undefined; readonly context?: Context<never> | undefined; readonly discard?: Discard | undefined; } | undefined): Effect<Discard extends true ? void : HelloResponse, RpcClientError | (Discard extends true ? never : never), never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogRemote#EventLogRemoteClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogRemote.ts#L245
-pub fn[E, R] EventLogRemoteClient::event_log_hello(
+pub fn[R] EventLogRemoteClient::event_log_hello(
   self : EventLogRemoteClient,
   input : Unit,
-  options? : EventLogRemoteClientOptions,
-) -> @Effect.Effect[EventLogRemoteClientEventLogHelloResult, E, R] {
-  @Effect.unsafe_from_js(
-    ffi_svc_event_log_remote_client_event_log_hello(
-      self,
-      @ffi.js(input),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+  context? : @Effect.Context,
+) -> @Effect.Effect[
+  EventLogRemoteClientEventLogHelloResult,
+  @Effect.UpstreamError,
+  R,
+] {
+  @Effect.Effect::decode_upstream(
+    @Effect.unsafe_from_js(
+      ffi_svc_event_log_remote_client_event_log_hello(
+        self,
+        @ffi.js(input),
+        ffi_opts_event_log_remote_client_options(
+          match context {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+      ),
     ),
   )
 }
@@ -240,77 +273,100 @@ pub fn[E, R] EventLogRemoteClient::event_log_hello(
 ///|
 /// - **Upstream**: `effect/eventlog/EventLogRemote.EventLogRemoteClient.EventLog.WriteChunked`
 /// - **TS Signature**: `EventLog.WriteChunked<AsQueue extends boolean, Discard>(input?: { readonly _tag?: "Chunked" | undefined; readonly id: number; readonly part: readonly [number, number]; readonly data: Uint8Array<ArrayBuffer>; }, options?: { readonly headers?: Input | undefined; readonly context?: Context<never> | undefined; readonly discard?: Discard | undefined; } | undefined): Effect<Discard extends true ? void : readonly { readonly entryId: Uint8Array<ArrayBuffer> & Brand<"effect/eventlog/EventJournal/EntryId">; readonly sequence: number; }[], EventLogProtocolError | RpcClientError | (Discard extends true ? never : EventLogProtocolError), never>`
+/// - **Error Union**: `EventLogProtocolError | RpcClientError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogRemote#EventLogRemoteClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogRemote.ts#L245
-pub fn[E, R] EventLogRemoteClient::event_log_write_chunked(
+pub fn[R] EventLogRemoteClient::event_log_write_chunked(
   self : EventLogRemoteClient,
-  input? : EventLogRemoteClientInput,
-  options? : EventLogRemoteClientOptions,
+  tag? : String,
+  id~ : Double,
+  part~ : (Double, Double),
+  data~ : Bytes,
+  context? : @Effect.Context,
 ) -> @Effect.Effect[
   Array[EventLogRemoteClientEventLogWriteChunkedResultItem],
-  E,
+  Error,
   R,
 ] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_map(
-      ffi_svc_event_log_remote_client_event_log_write_chunked(
-        self,
-        match input {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_svc_event_log_remote_client_event_log_write_chunked(
+          self,
+          ffi_opts_event_log_remote_client_input_3(
+            match tag {
+              Some(_ov) => @ffi.js(_ov)
+              None => @ffi.ffi_undefined()
+            },
+            @ffi.js(id),
+            {
+              let _tp0 = part
+              @ffi.ffi_pair(@ffi.js(_tp0.0), @ffi.js(_tp0.1))
+            },
+            @ffi.js(data),
+          ),
+          ffi_opts_event_log_remote_client_options(
+            match context {
+              Some(_ov) => @ffi.js(_ov)
+              None => @ffi.ffi_undefined()
+            },
+          ),
+        ),
+        fn(_ev) {
+          let _ec : Array[EventLogRemoteClientEventLogWriteChunkedResultItem] = {
+            let _ja0 : FixedArray[
+              EventLogRemoteClientEventLogWriteChunkedResultItem,
+            ] = _ev.cast()
+            Array::from_fixed_array(_ja0)
+          }
+          @ffi.js(_ec)
         },
       ),
-      fn(_ev) {
-        let _ec : Array[EventLogRemoteClientEventLogWriteChunkedResultItem] = {
-          let _ja0 : FixedArray[
-            EventLogRemoteClientEventLogWriteChunkedResultItem,
-          ] = _ev.cast()
-          Array::from_fixed_array(_ja0)
-        }
-        @ffi.js(_ec)
-      },
     ),
+    _gen_try_decode_union_none,
   )
 }
 
 ///|
 /// - **Upstream**: `effect/eventlog/EventLogRemote.EventLogRemoteClient.EventLog.WriteSingle`
 /// - **TS Signature**: `EventLog.WriteSingle<AsQueue extends boolean, Discard>(input: { readonly data: Uint8Array<ArrayBuffer>; }, options?: { readonly headers?: Input | undefined; readonly context?: Context<never> | undefined; readonly discard?: Discard | undefined; } | undefined): Effect<Discard extends true ? void : readonly { readonly entryId: Uint8Array<ArrayBuffer> & Brand<"effect/eventlog/EventJournal/EntryId">; readonly sequence: number; }[], EventLogProtocolError | RpcClientError | (Discard extends true ? never : EventLogProtocolError), never>`
+/// - **Error Union**: `EventLogProtocolError | RpcClientError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogRemote#EventLogRemoteClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogRemote.ts#L245
-pub fn[E, R] EventLogRemoteClient::event_log_write_single(
+pub fn[R] EventLogRemoteClient::event_log_write_single(
   self : EventLogRemoteClient,
-  input : EventLogRemoteClientInput,
-  options? : EventLogRemoteClientOptions,
+  data~ : Bytes,
+  context? : @Effect.Context,
 ) -> @Effect.Effect[
   Array[EventLogRemoteClientEventLogWriteSingleResultItem],
-  E,
+  Error,
   R,
 ] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_map(
-      ffi_svc_event_log_remote_client_event_log_write_single(
-        self,
-        input,
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
+  @Effect.Effect::decode_error_or_upstream_raw(
+    @Effect.unsafe_from_js(
+      @ffi.ffi_map(
+        ffi_svc_event_log_remote_client_event_log_write_single(
+          self,
+          ffi_opts_event_log_remote_client_input_4(@ffi.js(data)),
+          ffi_opts_event_log_remote_client_options(
+            match context {
+              Some(_ov) => @ffi.js(_ov)
+              None => @ffi.ffi_undefined()
+            },
+          ),
+        ),
+        fn(_ev) {
+          let _ec : Array[EventLogRemoteClientEventLogWriteSingleResultItem] = {
+            let _ja0 : FixedArray[
+              EventLogRemoteClientEventLogWriteSingleResultItem,
+            ] = _ev.cast()
+            Array::from_fixed_array(_ja0)
+          }
+          @ffi.js(_ec)
         },
       ),
-      fn(_ev) {
-        let _ec : Array[EventLogRemoteClientEventLogWriteSingleResultItem] = {
-          let _ja0 : FixedArray[
-            EventLogRemoteClientEventLogWriteSingleResultItem,
-          ] = _ev.cast()
-          Array::from_fixed_array(_ja0)
-        }
-        @ffi.js(_ec)
-      },
     ),
+    _gen_try_decode_union_none,
   )
 }
 
@@ -329,7 +385,7 @@ pub fn[E, R] EventLogRemoteClient::event_log_write_single(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogRemote#makeWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogRemote.ts#L279
 pub fn[R : @Effect.HasScope] remote_make_with(
-  options? : EventLogRemoteOptions,
+  options? : EventLogRemoteOptionsHandle,
 ) -> @Effect.Effect[EventLogRemoteMakeWithResult, @Effect.UpstreamError, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)

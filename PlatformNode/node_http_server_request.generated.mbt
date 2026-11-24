@@ -9,14 +9,10 @@
 /// - **TS Signature**: `toIncomingMessage(self: HttpServerRequest): Http2ServerRequest | IncomingMessage`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpServerRequest#toIncomingMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpServerRequest.ts#L25
-pub fn[E, R] http_server_request_to_incoming_message(
-  self_ : HttpServerRequest,
-) -> @Effect.Effect[NodeHttpServerRequestToIncomingMessageOut, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_http_server_request_to_incoming_message_run(@ffi.js(self_))
-    }),
-  )
+pub fn http_server_request_to_incoming_message(
+  self_ : @Http.HttpServerRequest,
+) -> NodeHttpServerRequestToIncomingMessageOut {
+  ffi_http_server_request_to_incoming_message(@ffi.js(self_))
 }
 
 ///|
@@ -29,12 +25,8 @@ pub fn[E, R] http_server_request_to_incoming_message(
 /// - **TS Signature**: `toServerResponse(self: HttpServerRequest): Http2ServerResponse<Http2ServerRequest> | ServerResponse<IncomingMessage>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpServerRequest#toServerResponse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpServerRequest.ts#L38
-pub fn[E, R] http_server_request_to_server_response(
-  self_ : HttpServerRequest,
-) -> @Effect.Effect[Http2ServerResponse, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_http_server_request_to_server_response_run(@ffi.js(self_))
-    }),
-  )
+pub fn http_server_request_to_server_response(
+  self_ : @Http.HttpServerRequest,
+) -> Http2ServerResponse {
+  ffi_http_server_request_to_server_response(@ffi.js(self_))
 }

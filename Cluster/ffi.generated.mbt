@@ -19,10 +19,10 @@ extern "js" fn ffi_svc_current_scheduled_time_to_json(
   #| (self_) => self_.toJSON()
 
 ///|
-extern "js" fn ffi_svc_current_scheduled_time_node_inspect_symbol_281474976710734(
+extern "js" fn ffi_svc_current_scheduled_time_node_inspect_symbol_281474976710837(
   self_ : CurrentScheduledTime,
 ) -> @ffi.Js =
-  #| (self_) => self_.__@NodeInspectSymbol@281474976710734()
+  #| (self_) => self_.__@NodeInspectSymbol@281474976710837()
 
 ///|
 #module("effect/cluster/ClusterCron")
@@ -31,13 +31,13 @@ extern "js" fn ffi_cron_make(options : @ffi.Js) -> @ffi.Js = "make"
 ///|
 #module("effect/cluster/ClusterSchema")
 extern "js" fn ffi_schema_is_uninterruptible_for_server(
-  context : Context,
+  context : @ffi.Js,
 ) -> Bool = "isUninterruptibleForServer"
 
 ///|
 #module("effect/cluster/ClusterSchema")
 extern "js" fn ffi_schema_is_uninterruptible_for_client(
-  context : Context,
+  context : @ffi.Js,
 ) -> Bool = "isUninterruptibleForClient"
 
 ///|
@@ -73,10 +73,10 @@ extern "js" fn ffi_svc_current_runner_address_to_string(
   #| (self_) => self_.toString()
 
 ///|
-extern "js" fn ffi_svc_current_runner_address_node_inspect_symbol_281474976710734(
+extern "js" fn ffi_svc_current_runner_address_node_inspect_symbol_281474976710837(
   self_ : CurrentRunnerAddress,
 ) -> @ffi.Js =
-  #| (self_) => self_.__@NodeInspectSymbol@281474976710734()
+  #| (self_) => self_.__@NodeInspectSymbol@281474976710837()
 
 ///|
 #module("effect/cluster/Entity")
@@ -110,12 +110,12 @@ extern "js" fn ffi_svc_keep_alive_latch_is_open(
 ///|
 #module("effect/cluster/EntityAddress")
 extern "js" fn ffi_entity_address_make(
-  options : EntityAddressOptions,
+  options : EntityAddressOptionsHandle,
 ) -> EntityAddress = "make"
 
 ///|
 #module("effect/cluster/EntityId")
-extern "js" fn ffi_entity_id_make(id : String) -> EntityIdMakeOut = "make"
+extern "js" fn ffi_entity_id_make(id : String) -> String = "make"
 
 ///|
 #module("effect/cluster/EntityProxy")
@@ -131,8 +131,8 @@ extern "js" fn ffi_entity_proxy_to_http_api_group(
 ///|
 #module("effect/cluster/EntityProxyServer")
 extern "js" fn ffi_entity_proxy_server_layer_http_api(
-  api : ClusterHttpApi,
-  identifier : Identifier,
+  api : @ffi.Js,
+  identifier : String,
   entity : Entity,
 ) -> @ffi.Js = "layerHttpApi"
 
@@ -165,7 +165,7 @@ extern "js" fn ffi_entity_resource_make_k8s_pod(
 
 ///|
 #module("effect/cluster/EntityType")
-extern "js" fn ffi_entity_type_make(value : String) -> EntityTypeMakeOut = "make"
+extern "js" fn ffi_entity_type_make(value : String) -> String = "make"
 
 ///|
 #module("effect/cluster/Envelope")
@@ -182,8 +182,20 @@ extern "js" fn ffi_envelope_primary_key(envelope : Envelope) -> @ffi.Js = "prima
 ///|
 #module("effect/cluster/Envelope")
 extern "js" fn ffi_envelope_primary_key_by_address(
-  options : EnvelopeOptions,
+  options : EnvelopeOptionsHandle,
 ) -> String = "primaryKeyByAddress"
+
+///|
+extern "js" fn ffi_opts_http_runner_options(
+  path : @ffi.Js,
+  https : @ffi.Js,
+) -> @ffi.Js =
+  #| (path, https) => {
+  #|   const _o = {};
+  #|   if (path !== undefined) _o["path"] = path;
+  #|   if (https !== undefined) _o["https"] = https;
+  #|   return _o;
+  #| }
 
 ///|
 #module("effect/cluster/HttpRunner")
@@ -250,15 +262,15 @@ extern "js" fn ffi_svc_k8s_http_client_to_json(
   #| (self_) => self_.toJSON()
 
 ///|
-extern "js" fn ffi_svc_k8s_http_client_node_inspect_symbol_281474976710734(
+extern "js" fn ffi_svc_k8s_http_client_node_inspect_symbol_281474976710837(
   self_ : K8sHttpClient,
 ) -> @ffi.Js =
-  #| (self_) => self_.__@NodeInspectSymbol@281474976710734()
+  #| (self_) => self_.__@NodeInspectSymbol@281474976710837()
 
 ///|
 extern "js" fn ffi_svc_k8s_http_client_preprocess(
   self_ : K8sHttpClient,
-  request : HttpClientRequest,
+  request : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, request) => self_.preprocess(request)
 
@@ -272,19 +284,25 @@ extern "js" fn ffi_svc_k8s_http_client_postprocess(
 ///|
 extern "js" fn ffi_svc_k8s_http_client_execute(
   self_ : K8sHttpClient,
-  request : HttpClientRequest,
+  request : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, request) => self_.execute(request)
 
 ///|
 extern "js" fn ffi_opts_k8s_http_client_options(
+  url_params : @ffi.Js,
   hash : @ffi.Js,
+  headers : @ffi.Js,
+  body : @ffi.Js,
   accept : @ffi.Js,
   accept_json : @ffi.Js,
 ) -> @ffi.Js =
-  #| (hash, accept, acceptJson) => {
+  #| (urlParams, hash, headers, body, accept, acceptJson) => {
   #|   const _o = {};
+  #|   if (urlParams !== undefined) _o["urlParams"] = urlParams;
   #|   if (hash !== undefined) _o["hash"] = hash;
+  #|   if (headers !== undefined) _o["headers"] = headers;
+  #|   if (body !== undefined) _o["body"] = body;
   #|   if (accept !== undefined) _o["accept"] = accept;
   #|   if (acceptJson !== undefined) _o["acceptJson"] = acceptJson;
   #|   return Object.keys(_o).length ? _o : undefined;
@@ -364,7 +382,7 @@ extern "js" fn ffi_k8s_http_client_layer() -> @ffi.Js =
 
 ///|
 #module("effect/cluster/MachineId")
-extern "js" fn ffi_machine_id_make(id : Int32) -> MachineIdMakeOut = "make"
+extern "js" fn ffi_machine_id_make(id : Int32) -> Double = "make"
 
 ///|
 #module("effect/cluster/Message")
@@ -453,7 +471,7 @@ extern "js" fn ffi_svc_message_storage_replies_for_unfiltered(
 ///|
 extern "js" fn ffi_svc_message_storage_request_id_for_primary_key(
   self_ : MessageStorage,
-  options : MessageStorageOptions,
+  options : MessageStorageOptionsHandle,
 ) -> @ffi.Js =
   #| (self_, options) => self_.requestIdForPrimaryKey(options)
 
@@ -547,9 +565,23 @@ extern "js" fn ffi_svc_message_storage_clear_address(
   #| (self_, address) => self_.clearAddress(address)
 
 ///|
+extern "js" fn ffi_opts_message_storage_options_3(
+  entity_type : @ffi.Js,
+  completed_before : @ffi.Js,
+  limit : @ffi.Js,
+) -> @ffi.Js =
+  #| (entityType, completedBefore, limit) => {
+  #|   const _o = {};
+  #|   if (entityType !== undefined) _o["entityType"] = entityType;
+  #|   if (completedBefore !== undefined) _o["completedBefore"] = completedBefore;
+  #|   if (limit !== undefined) _o["limit"] = limit;
+  #|   return _o;
+  #| }
+
+///|
 extern "js" fn ffi_svc_message_storage_delete_processed(
   self_ : MessageStorage,
-  options : MessageStorageOptions,
+  options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, options) => self_.deleteProcessed(options)
 
@@ -582,7 +614,7 @@ extern "js" fn ffi_reply_is_reply(u : @ffi.Js) -> Bool = "isReply"
 
 ///|
 #module("effect/cluster/Reply")
-extern "js" fn ffi_reply(rpc : @ffi.Js, codec_for : CodecFor) -> Codec = "Reply"
+extern "js" fn ffi_reply(rpc : @ffi.Js, codec_for : CodecFor) -> @ffi.Js = "Reply"
 
 ///|
 #module("effect/cluster/Reply")
@@ -741,21 +773,21 @@ extern "js" fn ffi_svc_runners_ping(
 ///|
 extern "js" fn ffi_svc_runners_send_local(
   self_ : Runners,
-  options : RunnersOptions,
+  options : RunnersOptionsHandle,
 ) -> @ffi.Js =
   #| (self_, options) => self_.sendLocal(options)
 
 ///|
 extern "js" fn ffi_svc_runners_send(
   self_ : Runners,
-  options : RunnersOptions,
+  options : RunnersOptionsHandle,
 ) -> @ffi.Js =
   #| (self_, options) => self_.send(options)
 
 ///|
 extern "js" fn ffi_svc_runners_notify(
   self_ : Runners,
-  options : RunnersOptions,
+  options : RunnersOptionsHandle,
 ) -> @ffi.Js =
   #| (self_, options) => self_.notify(options)
 
@@ -808,8 +840,20 @@ extern "js" fn ffi_shard_id_is_shard_id(u : @ffi.Js) -> Bool = "isShardId"
 extern "js" fn ffi_shard_id_make(group : String, id : Int32) -> ShardId = "make"
 
 ///|
+extern "js" fn ffi_opts_shard_id_shard_id(
+  group : @ffi.Js,
+  id : @ffi.Js,
+) -> @ffi.Js =
+  #| (group, id) => {
+  #|   const _o = {};
+  #|   if (group !== undefined) _o["group"] = group;
+  #|   if (id !== undefined) _o["id"] = id;
+  #|   return _o;
+  #| }
+
+///|
 #module("effect/cluster/ShardId")
-extern "js" fn ffi_shard_id_to_string(shard_id : ShardIdShardId) -> String = "toString"
+extern "js" fn ffi_shard_id_to_string(shard_id : @ffi.Js) -> String = "toString"
 
 ///|
 #module("effect/cluster/ShardId")
@@ -830,6 +874,54 @@ extern "js" fn ffi_sharding_config_layer_defaults() -> @ffi.Js =
   #| () => import("effect/cluster/ShardingConfig").then((m) => m.layerDefaults)
 
 ///|
+extern "js" fn ffi_opts_sharding_config_options(
+  runner_shard_weight : @ffi.Js,
+  available_shard_groups : @ffi.Js,
+  assigned_shard_groups : @ffi.Js,
+  shards_per_group : @ffi.Js,
+  shard_lock_refresh_interval : @ffi.Js,
+  shard_lock_expiration : @ffi.Js,
+  shard_lock_disable_advisory : @ffi.Js,
+  preemptive_shutdown : @ffi.Js,
+  entity_mailbox_metrics : @ffi.Js,
+  unprocessed_message_batch_size : @ffi.Js,
+  entity_max_idle_time : @ffi.Js,
+  entity_registration_timeout : @ffi.Js,
+  entity_termination_timeout : @ffi.Js,
+  entity_message_poll_interval : @ffi.Js,
+  entity_reply_poll_interval : @ffi.Js,
+  refresh_assignments_interval : @ffi.Js,
+  runner_join_debounce : @ffi.Js,
+  send_retry_interval : @ffi.Js,
+  runner_health_check_interval : @ffi.Js,
+  simulate_remote_serialization : @ffi.Js,
+) -> @ffi.Js =
+  #| (runnerShardWeight, availableShardGroups, assignedShardGroups, shardsPerGroup, shardLockRefreshInterval, shardLockExpiration, shardLockDisableAdvisory, preemptiveShutdown, entityMailboxMetrics, unprocessedMessageBatchSize, entityMaxIdleTime, entityRegistrationTimeout, entityTerminationTimeout, entityMessagePollInterval, entityReplyPollInterval, refreshAssignmentsInterval, runnerJoinDebounce, sendRetryInterval, runnerHealthCheckInterval, simulateRemoteSerialization) => {
+  #|   const _o = {};
+  #|   if (runnerShardWeight !== undefined) _o["runnerShardWeight"] = runnerShardWeight;
+  #|   if (availableShardGroups !== undefined) _o["availableShardGroups"] = availableShardGroups;
+  #|   if (assignedShardGroups !== undefined) _o["assignedShardGroups"] = assignedShardGroups;
+  #|   if (shardsPerGroup !== undefined) _o["shardsPerGroup"] = shardsPerGroup;
+  #|   if (shardLockRefreshInterval !== undefined) _o["shardLockRefreshInterval"] = shardLockRefreshInterval;
+  #|   if (shardLockExpiration !== undefined) _o["shardLockExpiration"] = shardLockExpiration;
+  #|   if (shardLockDisableAdvisory !== undefined) _o["shardLockDisableAdvisory"] = shardLockDisableAdvisory;
+  #|   if (preemptiveShutdown !== undefined) _o["preemptiveShutdown"] = preemptiveShutdown;
+  #|   if (entityMailboxMetrics !== undefined) _o["entityMailboxMetrics"] = entityMailboxMetrics;
+  #|   if (unprocessedMessageBatchSize !== undefined) _o["unprocessedMessageBatchSize"] = unprocessedMessageBatchSize;
+  #|   if (entityMaxIdleTime !== undefined) _o["entityMaxIdleTime"] = entityMaxIdleTime;
+  #|   if (entityRegistrationTimeout !== undefined) _o["entityRegistrationTimeout"] = entityRegistrationTimeout;
+  #|   if (entityTerminationTimeout !== undefined) _o["entityTerminationTimeout"] = entityTerminationTimeout;
+  #|   if (entityMessagePollInterval !== undefined) _o["entityMessagePollInterval"] = entityMessagePollInterval;
+  #|   if (entityReplyPollInterval !== undefined) _o["entityReplyPollInterval"] = entityReplyPollInterval;
+  #|   if (refreshAssignmentsInterval !== undefined) _o["refreshAssignmentsInterval"] = refreshAssignmentsInterval;
+  #|   if (runnerJoinDebounce !== undefined) _o["runnerJoinDebounce"] = runnerJoinDebounce;
+  #|   if (sendRetryInterval !== undefined) _o["sendRetryInterval"] = sendRetryInterval;
+  #|   if (runnerHealthCheckInterval !== undefined) _o["runnerHealthCheckInterval"] = runnerHealthCheckInterval;
+  #|   if (simulateRemoteSerialization !== undefined) _o["simulateRemoteSerialization"] = simulateRemoteSerialization;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/cluster/ShardingConfig")
 extern "js" fn ffi_sharding_config_layer_from_env(options : @ffi.Js) -> @ffi.Js = "layerFromEnv"
 
@@ -840,9 +932,19 @@ extern "js" fn ffi_sharding_config_shard_group_config(
 ) -> ShardingConfigShardGroupConfigOut = "shardGroupConfig"
 
 ///|
+extern "js" fn ffi_opts_sharding_registration_event_args(
+  entity : @ffi.Js,
+) -> @ffi.Js =
+  #| (entity) => {
+  #|   const _o = {};
+  #|   if (entity !== undefined) _o["entity"] = entity;
+  #|   return _o;
+  #| }
+
+///|
 #module("effect/cluster/ShardingRegistrationEvent")
 extern "js" fn ffi_sharding_registration_event_entity_registered(
-  args : ShardingRegistrationEventArgs,
+  args : @ffi.Js,
 ) -> EntityRegistered = "EntityRegistered"
 
 ///|
@@ -893,8 +995,22 @@ extern "js" fn ffi_singleton_make(
 extern "js" fn ffi_snowflake(input : SnowflakeInput) -> Snowflake = "Snowflake"
 
 ///|
+extern "js" fn ffi_opts_snowflake_options(
+  machine_id : @ffi.Js,
+  sequence : @ffi.Js,
+  timestamp : @ffi.Js,
+) -> @ffi.Js =
+  #| (machineId, sequence, timestamp) => {
+  #|   const _o = {};
+  #|   if (machineId !== undefined) _o["machineId"] = machineId;
+  #|   if (sequence !== undefined) _o["sequence"] = sequence;
+  #|   if (timestamp !== undefined) _o["timestamp"] = timestamp;
+  #|   return _o;
+  #| }
+
+///|
 #module("effect/cluster/Snowflake")
-extern "js" fn ffi_snowflake_make(options : SnowflakeOptions) -> Snowflake = "make"
+extern "js" fn ffi_snowflake_make(options : @ffi.Js) -> Snowflake = "make"
 
 ///|
 #module("effect/cluster/Snowflake")
@@ -902,13 +1018,11 @@ extern "js" fn ffi_snowflake_timestamp(snowflake : Snowflake) -> Double = "times
 
 ///|
 #module("effect/cluster/Snowflake")
-extern "js" fn ffi_snowflake_date_time(snowflake : Snowflake) -> Utc = "dateTime"
+extern "js" fn ffi_snowflake_date_time(snowflake : Snowflake) -> @ffi.Js = "dateTime"
 
 ///|
 #module("effect/cluster/Snowflake")
-extern "js" fn ffi_snowflake_machine_id(
-  snowflake : Snowflake,
-) -> SnowflakeMachineIdOut = "machineId"
+extern "js" fn ffi_snowflake_machine_id(snowflake : Snowflake) -> Double = "machineId"
 
 ///|
 #module("effect/cluster/Snowflake")
@@ -925,7 +1039,7 @@ extern "js" fn ffi_svc_generator_next_unsafe(self_ : Generator) -> @ffi.Js =
 ///|
 extern "js" fn ffi_svc_generator_set_machine_id(
   self_ : Generator,
-  machine_id : GeneratorMachineId,
+  machine_id : Double,
 ) -> @ffi.Js =
   #| (self_, machineId) => self_.setMachineId(machineId)
 

@@ -162,11 +162,41 @@ extern "js" fn ffi_ndjson_duplex_string(
 ) -> Channel = "duplexString"
 
 ///|
+extern "js" fn ffi_opts_ndjson_options_3(
+  input_schema : @ffi.Js,
+  output_schema : @ffi.Js,
+  ignore_empty_lines : @ffi.Js,
+  max_line_bytes : @ffi.Js,
+) -> @ffi.Js =
+  #| (inputSchema, outputSchema, ignoreEmptyLines, maxLineBytes) => {
+  #|   const _o = {};
+  #|   if (inputSchema !== undefined) _o["inputSchema"] = inputSchema;
+  #|   if (outputSchema !== undefined) _o["outputSchema"] = outputSchema;
+  #|   if (ignoreEmptyLines !== undefined) _o["ignoreEmptyLines"] = ignoreEmptyLines;
+  #|   if (maxLineBytes !== undefined) _o["maxLineBytes"] = maxLineBytes;
+  #|   return _o;
+  #| }
+
+///|
 #module("effect/encoding/Ndjson")
 extern "js" fn ffi_ndjson_duplex_schema(
   self_ : Channel,
   options : @ffi.Js,
 ) -> Channel = "duplexSchema"
+
+///|
+extern "js" fn ffi_opts_ndjson_options_4(
+  input_schema : @ffi.Js,
+  output_schema : @ffi.Js,
+  ignore_empty_lines : @ffi.Js,
+) -> @ffi.Js =
+  #| (inputSchema, outputSchema, ignoreEmptyLines) => {
+  #|   const _o = {};
+  #|   if (inputSchema !== undefined) _o["inputSchema"] = inputSchema;
+  #|   if (outputSchema !== undefined) _o["outputSchema"] = outputSchema;
+  #|   if (ignoreEmptyLines !== undefined) _o["ignoreEmptyLines"] = ignoreEmptyLines;
+  #|   return _o;
+  #| }
 
 ///|
 #module("effect/encoding/Ndjson")
@@ -342,7 +372,7 @@ extern "js" fn ffi_sse_decode_schema(
 ///|
 #module("effect/encoding/Sse")
 extern "js" fn ffi_sse_decode_data_schema(
-  schema : ConstraintDecoder,
+  schema : @ffi.Js,
   options : @ffi.Js,
 ) -> Channel = "decodeDataSchema"
 

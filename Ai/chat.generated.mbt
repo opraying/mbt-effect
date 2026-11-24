@@ -54,8 +54,8 @@ pub fn[E, R : HasAiChat] ai_chat() -> @Effect.Effect[AiChat, E, R] {
 /// - **TS Signature**: `fromExport(data: unknown): Effect<Chat, SchemaError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Chat#fromExport
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Chat.ts#L731
-pub fn[R] chat_from_export(
-  data : @Schema.Unknown,
+pub fn[V, R] chat_from_export(
+  data : V,
 ) -> @Effect.Effect[AiChat, @Schema.SchemaError, R] {
   @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(ffi_chat_from_export(@ffi.js(data))),
@@ -193,11 +193,13 @@ pub fn[R] AiPersistence::get_or_create(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Chat#makePersisted
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Chat.ts#L893
 pub fn[E, R : @Effect.HasScope] chat_make_persisted(
-  options : ChatOptions,
+  store_id~ : String,
 ) -> @Effect.Effect[Service, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_chat_make_persisted(options))
+  @Effect.unsafe_from_js(
+    ffi_chat_make_persisted(ffi_opts_chat_options(@ffi.js(store_id))),
+  )
 }
 
 ///|
@@ -218,7 +220,9 @@ pub fn[E, R : @Effect.HasScope] chat_make_persisted(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Chat#layerPersisted
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Chat.ts#L1062
 pub fn[E, RIn] chat_layer_persisted(
-  options : ChatOptions,
+  store_id~ : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(ffi_chat_layer_persisted(options))
+  @Effect.unsafe_layer_from_js(
+    ffi_chat_layer_persisted(ffi_opts_chat_options(@ffi.js(store_id))),
+  )
 }

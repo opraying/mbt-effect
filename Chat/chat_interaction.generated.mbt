@@ -136,16 +136,25 @@ pub fn[S] interaction_decode_value(
 /// - **TS Signature**: `button<Id extends string, Value extends ValueSchema | undefined>(id: Id, options?: { readonly label: string; readonly style?: "danger" | "default" | "primary" | undefined; readonly value?: Value | undefined; }): Button<Id, Value>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatInteraction#button
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L825
-pub fn interaction_button(
+pub fn[V] interaction_button(
   id : String,
-  options? : ChatInteractionOptions,
+  label~ : String,
+  style? : String,
+  value? : V,
 ) -> Button {
   ffi_interaction_button(
     id,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_chat_interaction_options_2(
+      @ffi.js(label),
+      match style {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match value {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -167,7 +176,7 @@ pub fn interaction_select(
 ) -> Select {
   ffi_interaction_select(
     id,
-    ffi_opts_chat_interaction_options_2(
+    ffi_opts_chat_interaction_options_3(
       match placeholder {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -208,7 +217,7 @@ pub fn interaction_text_input(options? : ChatInteractionOptions) -> TextInput {
 /// - **TS Signature**: `choice<Value extends string, Optional extends boolean>(options?: { readonly label: string; readonly placeholder?: string | undefined; readonly options: readonly { readonly label: string; readonly value: Value; }[]; readonly optional?: Optional | undefined; }): Choice<Value, NoInfer<Optional>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatInteraction#choice
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L985
-pub fn interaction_choice(options? : ChatInteractionOptions) -> Choice {
+pub fn interaction_choice(options? : ChatInteractionOptionsHandle) -> Choice {
   ffi_interaction_choice(
     match options {
       Some(_pv) => @ffi.js(_pv)
@@ -272,7 +281,7 @@ pub fn interaction_text(text : String) -> Text {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L1195
 pub fn interaction_modal(
   id : String,
-  options? : ChatInteractionOptions,
+  options? : ChatInteractionOptionsHandle,
 ) -> Modal {
   ffi_interaction_modal(
     id,
@@ -303,14 +312,14 @@ pub fn interaction_modal(
 pub fn interaction_command(
   id : String,
   options? : ChatInteractionOptions,
-) -> Command {
+) -> @Process.Command {
   ffi_interaction_command(
     id,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  )
+  ).cast()
 }
 
 ///|
@@ -491,7 +500,7 @@ pub fn[E, R, D : @Effect.ToDuration] interaction_handle(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatInteraction#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatInteraction.ts#L1919
 pub fn[E, RIn] interaction_layer(
-  options? : ChatInteractionOptions,
+  options? : ChatInteractionOptionsHandle,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_interaction_layer(

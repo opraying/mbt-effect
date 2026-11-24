@@ -23,17 +23,7 @@ pub type Dequeue
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
 #external
-pub type Fragment
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
 pub type MigratorOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type MssqlClientClausesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
@@ -48,17 +38,7 @@ pub type MssqlClientJoinOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
 #external
-pub type MssqlClientKeys
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
 pub type MssqlClientMakeResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type MssqlClientOmitItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
@@ -73,47 +53,7 @@ pub type MssqlClientOnDialectOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
 #external
-pub type MssqlClientOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type MssqlClientTransform
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type MssqlClientValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type MssqlClientValuesItem
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
 pub type MssqlClientWithoutTransformsOut
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type MssqlMigratorMakeOut
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type MssqlMigratorMigrationsVal
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type MssqlMigratorRunResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type MssqlMigratorT0
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
@@ -164,8 +104,3 @@ pub type RecordUpdateHelper
 /// - **Extension**: Generated opaque handle for `SqlMssql`.
 #external
 pub type RecordUpdateHelperSingle
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMssql`.
-#external
-pub type ResolvedMigration

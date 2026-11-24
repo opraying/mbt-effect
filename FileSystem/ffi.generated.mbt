@@ -10,83 +10,83 @@ extern "js" fn ffi_byte_size_from_string(input : String) -> @ffi.Js = "fromStrin
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_from_input_unsafe(input : Input) -> ByteSize = "fromInputUnsafe"
+extern "js" fn ffi_byte_size_from_input_unsafe(input : @ffi.Js) -> ByteSize = "fromInputUnsafe"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_from_input(input : Input) -> @ffi.Js = "fromInput"
+extern "js" fn ffi_byte_size_from_input(input : @ffi.Js) -> @ffi.Js = "fromInput"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_kilobytes(value : ByteSizeValue) -> ByteSize = "kilobytes"
+extern "js" fn ffi_byte_size_kilobytes(value : @ffi.Js) -> ByteSize = "kilobytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_megabytes(value : ByteSizeValue) -> ByteSize = "megabytes"
+extern "js" fn ffi_byte_size_megabytes(value : @ffi.Js) -> ByteSize = "megabytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_gigabytes(value : ByteSizeValue) -> ByteSize = "gigabytes"
+extern "js" fn ffi_byte_size_gigabytes(value : @ffi.Js) -> ByteSize = "gigabytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_terabytes(value : ByteSizeValue) -> ByteSize = "terabytes"
+extern "js" fn ffi_byte_size_terabytes(value : @ffi.Js) -> ByteSize = "terabytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_petabytes(value : ByteSizeValue) -> ByteSize = "petabytes"
+extern "js" fn ffi_byte_size_petabytes(value : @ffi.Js) -> ByteSize = "petabytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_exabytes(value : ByteSizeValue) -> ByteSize = "exabytes"
+extern "js" fn ffi_byte_size_exabytes(value : @ffi.Js) -> ByteSize = "exabytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_zettabytes(value : ByteSizeValue) -> ByteSize = "zettabytes"
+extern "js" fn ffi_byte_size_zettabytes(value : @ffi.Js) -> ByteSize = "zettabytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_yottabytes(value : ByteSizeValue) -> ByteSize = "yottabytes"
+extern "js" fn ffi_byte_size_yottabytes(value : @ffi.Js) -> ByteSize = "yottabytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_ronnabytes(value : ByteSizeValue) -> ByteSize = "ronnabytes"
+extern "js" fn ffi_byte_size_ronnabytes(value : @ffi.Js) -> ByteSize = "ronnabytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_quettabytes(value : ByteSizeValue) -> ByteSize = "quettabytes"
+extern "js" fn ffi_byte_size_quettabytes(value : @ffi.Js) -> ByteSize = "quettabytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_kibibytes(value : ByteSizeValue) -> ByteSize = "kibibytes"
+extern "js" fn ffi_byte_size_kibibytes(value : @ffi.Js) -> ByteSize = "kibibytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_mebibytes(value : ByteSizeValue) -> ByteSize = "mebibytes"
+extern "js" fn ffi_byte_size_mebibytes(value : @ffi.Js) -> ByteSize = "mebibytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_gibibytes(value : ByteSizeValue) -> ByteSize = "gibibytes"
+extern "js" fn ffi_byte_size_gibibytes(value : @ffi.Js) -> ByteSize = "gibibytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_tebibytes(value : ByteSizeValue) -> ByteSize = "tebibytes"
+extern "js" fn ffi_byte_size_tebibytes(value : @ffi.Js) -> ByteSize = "tebibytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_pebibytes(value : ByteSizeValue) -> ByteSize = "pebibytes"
+extern "js" fn ffi_byte_size_pebibytes(value : @ffi.Js) -> ByteSize = "pebibytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_exbibytes(value : ByteSizeValue) -> ByteSize = "exbibytes"
+extern "js" fn ffi_byte_size_exbibytes(value : @ffi.Js) -> ByteSize = "exbibytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_zebibytes(value : ByteSizeValue) -> ByteSize = "zebibytes"
+extern "js" fn ffi_byte_size_zebibytes(value : @ffi.Js) -> ByteSize = "zebibytes"
 
 ///|
 #module("effect/ByteSize")
-extern "js" fn ffi_byte_size_yobibytes(value : ByteSizeValue) -> ByteSize = "yobibytes"
+extern "js" fn ffi_byte_size_yobibytes(value : @ffi.Js) -> ByteSize = "yobibytes"
 
 ///|
 #module("effect/ByteSize")
@@ -126,7 +126,7 @@ extern "js" fn ffi_byte_size_equivalence(
 #module("effect/ByteSize")
 extern "js" fn ffi_byte_size_between(
   self_ : ByteSize,
-  options : ByteSizeOptions,
+  options : ByteSizeOptionsHandle,
 ) -> Bool = "between"
 
 ///|
@@ -141,7 +141,7 @@ extern "js" fn ffi_byte_size_max(self_ : ByteSize, that : ByteSize) -> ByteSize 
 #module("effect/ByteSize")
 extern "js" fn ffi_byte_size_clamp(
   self_ : ByteSize,
-  options : ByteSizeOptions,
+  options : ByteSizeOptionsHandle,
 ) -> ByteSize = "clamp"
 
 ///|
@@ -198,14 +198,14 @@ extern "js" fn ffi_byte_size_subtract_unsafe(
 #module("effect/ByteSize")
 extern "js" fn ffi_byte_size_times(
   self_ : ByteSize,
-  multiplier : ByteSizeMultiplier,
+  multiplier : @ffi.Js,
 ) -> @ffi.Js = "times"
 
 ///|
 #module("effect/ByteSize")
 extern "js" fn ffi_byte_size_divide(
   self_ : ByteSize,
-  divisor : ByteSizeDivisor,
+  divisor : @ffi.Js,
 ) -> @ffi.Js = "divide"
 
 ///|
@@ -251,7 +251,7 @@ extern "js" fn ffi_opts_watch_backend_options(recursive : @ffi.Js) -> @ffi.Js =
 extern "js" fn ffi_svc_watch_backend_register(
   self_ : WatchBackend,
   path : String,
-  stat : Info,
+  stat : FileInfo,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, path, stat, options) => self_.register(path, stat, options)

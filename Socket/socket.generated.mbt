@@ -24,7 +24,7 @@ pub fn[A] is_socket(u : A) -> Bool {
 /// - **TS Signature**: `make(options: { readonly reader: Effect<Reader<string | Uint8Array<ArrayBufferLike>>, SocketError, Scope>; readonly writer: Effect<Writer, never, Scope>; }): Socket`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L196
-pub fn make(options : SocketOptions) -> Socket {
+pub fn make(options : SocketOptionsHandle) -> Socket {
   ffi_make(options)
 }
 
@@ -277,14 +277,17 @@ pub fn[E, R : HasWebSocket] web_socket() -> @Effect.Effect[WebSocket, E, R] {
 pub fn WebSocket::add_event_listener(
   self : WebSocket,
   type_ : String,
-  listener : WebSocketListener,
+  listener : (WebSocketEvent) -> Unit,
   once? : Bool,
 ) -> Unit {
   ignore(
     ffi_svc_web_socket_add_event_listener(
       self,
       type_,
-      listener,
+      fn(_fx) {
+        listener(_fx.cast())
+        @ffi.ffi_undefined()
+      },
       ffi_opts_web_socket_options(
         match once {
           Some(_ov) => @ffi.js(_ov)
@@ -304,9 +307,14 @@ pub fn WebSocket::add_event_listener(
 pub fn WebSocket::remove_event_listener(
   self : WebSocket,
   type_ : String,
-  listener : WebSocketListener,
+  listener : (WebSocketEvent) -> Unit,
 ) -> Unit {
-  ignore(ffi_svc_web_socket_remove_event_listener(self, type_, listener))
+  ignore(
+    ffi_svc_web_socket_remove_event_listener(self, type_, fn(_fx) {
+      listener(_fx.cast())
+      @ffi.ffi_undefined()
+    }),
+  )
 }
 
 ///|
@@ -354,7 +362,7 @@ pub fn WebSocket::send(self : WebSocket, data : String) -> Unit {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/Socket#makeWebSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/Socket.ts#L920
 pub fn[E, R : HasWebSocketConstructor] make_web_socket(
-  url : SocketUrl,
+  url : String,
   open_timeout? : @Effect.Duration,
   protocols? : ArrayView[String],
   high_water_mark? : Double,

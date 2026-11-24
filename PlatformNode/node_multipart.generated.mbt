@@ -15,11 +15,7 @@ pub fn[R] multipart_stream(
 ) -> @Stream.Stream[Part, @Effect.UpstreamError, R] {
   @Stream.unsafe_from_js(
     @ffi.ffi_stream_map_error(
-      @ffi.ffi_stream_unwrap(
-        @ffi.ffi_promise(fn() {
-          ffi_multipart_stream_run(@ffi.js(source), @ffi.js(headers))
-        }),
-      ),
+      ffi_multipart_stream(source, headers),
       _gen_decode_upstream_err,
     ),
   )
@@ -44,14 +40,7 @@ pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] multipa
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.Effect::decode_upstream(
-    @Effect.unsafe_from_js(
-      @ffi.ffi_flat_map(
-        @ffi.ffi_promise(fn() {
-          ffi_multipart_persisted_run(@ffi.js(source), @ffi.js(headers))
-        }),
-        fn(eff) { eff },
-      ),
-    ),
+    @Effect.unsafe_from_js(ffi_multipart_persisted(source, headers)),
   )
 }
 
@@ -63,10 +52,6 @@ pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] multipa
 /// - **TS Signature**: `fileToReadable(file: File): Readable`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeMultipart#fileToReadable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeMultipart.ts#L92
-pub fn[E, R] multipart_file_to_readable(
-  file : File,
-) -> @Effect.Effect[Readable, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_multipart_file_to_readable_run(@ffi.js(file)) }),
-  )
+pub fn multipart_file_to_readable(file : File) -> Readable {
+  ffi_multipart_file_to_readable(file)
 }

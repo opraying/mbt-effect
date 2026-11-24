@@ -41,10 +41,10 @@ extern "js" fn ffi_crypto_layer() -> @ffi.Js =
   #| () => import("@effect/platform-browser/BrowserCrypto").then((m) => m.layer)
 
 ///|
-extern "js" fn ffi_http_client_with_xhr_array_buffer_run(
+#module("@effect/platform-browser/BrowserHttpClient")
+extern "js" fn ffi_http_client_with_xhr_array_buffer(
   self_ : @ffi.Js,
-) -> @ffi.Js =
-  #| (arg_self) => import("@effect/platform-browser/BrowserHttpClient").then((m) => m.withXHRArrayBuffer(arg_self))
+) -> @ffi.Js = "withXHRArrayBuffer"
 
 ///|
 extern "js" fn ffi_http_client_layer_xml_http_request() -> @ffi.Js =
@@ -73,22 +73,20 @@ extern "js" fn ffi_opts_browser_key_value_store_options(
   #| }
 
 ///|
-extern "js" fn ffi_key_value_store_layer_indexed_db_load(
+#module("@effect/platform-browser/BrowserKeyValueStore")
+extern "js" fn ffi_key_value_store_layer_indexed_db(
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/platform-browser/BrowserKeyValueStore").then((m) => m.layerIndexedDb(options))
+) -> @ffi.Js = "layerIndexedDb"
 
 ///|
-extern "js" fn ffi_persistence_layer_backing_indexed_db_load(
+#module("@effect/platform-browser/BrowserPersistence")
+extern "js" fn ffi_persistence_layer_backing_indexed_db(
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/platform-browser/BrowserPersistence").then((m) => m.layerBackingIndexedDb(options))
+) -> @ffi.Js = "layerBackingIndexedDb"
 
 ///|
-extern "js" fn ffi_persistence_layer_indexed_db_load(
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/platform-browser/BrowserPersistence").then((m) => m.layerIndexedDb(options))
+#module("@effect/platform-browser/BrowserPersistence")
+extern "js" fn ffi_persistence_layer_indexed_db(options : @ffi.Js) -> @ffi.Js = "layerIndexedDb"
 
 ///|
 extern "js" fn ffi_opts_browser_runtime_options(
@@ -101,11 +99,11 @@ extern "js" fn ffi_opts_browser_runtime_options(
   #| }
 
 ///|
-extern "js" fn ffi_runtime_run_main_run(
+#module("@effect/platform-browser/BrowserRuntime")
+extern "js" fn ffi_runtime_run_main(
   effect : @ffi.Js,
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (effect, options) => import("@effect/platform-browser/BrowserRuntime").then((m) => m.runMain(effect, options))
+) -> Unit = "runMain"
 
 ///|
 extern "js" fn ffi_opts_browser_socket_options(
@@ -122,51 +120,53 @@ extern "js" fn ffi_opts_browser_socket_options(
   #| }
 
 ///|
-extern "js" fn ffi_socket_layer_web_socket_load(
-  url : @ffi.Js,
+#module("@effect/platform-browser/BrowserSocket")
+extern "js" fn ffi_socket_layer_web_socket(
+  url : String,
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (url, options) => import("@effect/platform-browser/BrowserSocket").then((m) => m.layerWebSocket(url, options))
+) -> @ffi.Js = "layerWebSocket"
 
 ///|
 extern "js" fn ffi_socket_layer_web_socket_constructor() -> @ffi.Js =
   #| () => import("@effect/platform-browser/BrowserSocket").then((m) => m.layerWebSocketConstructor)
 
 ///|
-extern "js" fn ffi_stream_from_event_listener_window_run(
+#module("@effect/platform-browser/BrowserStream")
+extern "js" fn ffi_stream_from_event_listener_window(
   type_ : @ffi.Js,
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (arg_type, options) => import("@effect/platform-browser/BrowserStream").then((m) => m.fromEventListenerWindow(arg_type, options))
+) -> @ffi.Js = "fromEventListenerWindow"
 
 ///|
-extern "js" fn ffi_stream_from_event_listener_document_run(
+#module("@effect/platform-browser/BrowserStream")
+extern "js" fn ffi_stream_from_event_listener_document(
   type_ : @ffi.Js,
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (arg_type, options) => import("@effect/platform-browser/BrowserStream").then((m) => m.fromEventListenerDocument(arg_type, options))
+) -> @ffi.Js = "fromEventListenerDocument"
 
 ///|
-extern "js" fn ffi_worker_layer_load(spawn : @ffi.Js) -> @ffi.Js =
-  #| (spawn) => import("@effect/platform-browser/BrowserWorker").then((m) => m.layer(spawn))
+#module("@effect/platform-browser/BrowserWorker")
+extern "js" fn ffi_worker_layer(spawn : BrowserWorkerSpawn) -> @ffi.Js = "layer"
 
 ///|
 extern "js" fn ffi_worker_layer_platform() -> @ffi.Js =
   #| () => import("@effect/platform-browser/BrowserWorker").then((m) => m.layerPlatform)
 
 ///|
-extern "js" fn ffi_worker_runner_make_run(self_ : @ffi.Js) -> @ffi.Js =
-  #| (arg_self) => import("@effect/platform-browser/BrowserWorkerRunner").then((m) => m.make(arg_self))
+#module("@effect/platform-browser/BrowserWorkerRunner")
+extern "js" fn ffi_worker_runner_make(
+  self_ : BrowserWorkerRunnerSelf,
+) -> BrowserWorkerRunnerMakeOut = "make"
 
 ///|
 extern "js" fn ffi_worker_runner_layer() -> @ffi.Js =
   #| () => import("@effect/platform-browser/BrowserWorkerRunner").then((m) => m.layer)
 
 ///|
-extern "js" fn ffi_worker_runner_layer_message_port_load(
-  port : @ffi.Js,
-) -> @ffi.Js =
-  #| (port) => import("@effect/platform-browser/BrowserWorkerRunner").then((m) => m.layerMessagePort(port))
+#module("@effect/platform-browser/BrowserWorkerRunner")
+extern "js" fn ffi_worker_runner_layer_message_port(
+  port : BrowserWorkerRunnerPort,
+) -> @ffi.Js = "layerMessagePort"
 
 ///|
 extern "js" fn ffi_svc_clipboard_write(
@@ -190,8 +190,8 @@ extern "js" fn ffi_svc_clipboard_write_blob(
   #| (self_, blob) => self_.writeBlob(blob)
 
 ///|
-extern "js" fn ffi_clipboard_make_run(impl_ : @ffi.Js) -> @ffi.Js =
-  #| (arg_impl) => import("@effect/platform-browser/Clipboard").then((m) => m.make(arg_impl))
+#module("@effect/platform-browser/Clipboard")
+extern "js" fn ffi_clipboard_make(impl_ : ClipboardImpl) -> Clipboard = "make"
 
 ///|
 extern "js" fn ffi_clipboard_layer() -> @ffi.Js =
@@ -255,23 +255,23 @@ extern "js" fn ffi_geolocation_layer() -> @ffi.Js =
   #| () => import("@effect/platform-browser/Geolocation").then((m) => m.layer)
 
 ///|
-extern "js" fn ffi_geolocation_watch_position_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-browser/Geolocation").then((m) => m.watchPosition(options))
+#module("@effect/platform-browser/Geolocation")
+extern "js" fn ffi_geolocation_watch_position(options : @ffi.Js) -> @ffi.Js = "watchPosition"
 
 ///|
-extern "js" fn ffi_indexed_db_make_run(impl_ : @ffi.Js) -> @ffi.Js =
-  #| (arg_impl) => import("@effect/platform-browser/IndexedDb").then((m) => m.make(arg_impl))
+#module("@effect/platform-browser/IndexedDb")
+extern "js" fn ffi_indexed_db_make(impl_ : IndexedDbImpl) -> IndexedDb = "make"
 
 ///|
 extern "js" fn ffi_indexed_db_layer_window() -> @ffi.Js =
   #| () => import("@effect/platform-browser/IndexedDb").then((m) => m.layerWindow)
 
 ///|
-extern "js" fn ffi_indexed_db_database_make_run(
-  initial_version : @ffi.Js,
-  init_ : @ffi.Js,
-) -> @ffi.Js =
-  #| (initialVersion, arg_init) => import("@effect/platform-browser/IndexedDbDatabase").then((m) => m.make(initialVersion, arg_init))
+#module("@effect/platform-browser/IndexedDbDatabase")
+extern "js" fn ffi_indexed_db_database_make(
+  initial_version : InitialVersion,
+  init_ : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "make"
 
 ///|
 extern "js" fn ffi_svc_indexed_db_transaction_abort(
@@ -318,12 +318,14 @@ extern "js" fn ffi_svc_indexed_db_transaction_dispatch_event(
   #| (self_, event) => self_.dispatchEvent(event)
 
 ///|
-extern "js" fn ffi_indexed_db_query_builder_make_run(p_0 : @ffi.Js) -> @ffi.Js =
-  #| (__0) => import("@effect/platform-browser/IndexedDbQueryBuilder").then((m) => m.make(__0))
+#module("@effect/platform-browser/IndexedDbQueryBuilder")
+extern "js" fn ffi_indexed_db_query_builder_make(
+  p_0 : @ffi.Js,
+) -> IndexedDbQueryBuilder = "make"
 
 ///|
-extern "js" fn ffi_indexed_db_table_make_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-browser/IndexedDbTable").then((m) => m.make(options))
+#module("@effect/platform-browser/IndexedDbTable")
+extern "js" fn ffi_indexed_db_table_make(options : @ffi.Js) -> IndexedDbTable = "make"
 
 ///|
 extern "js" fn ffi_svc_permissions_query(

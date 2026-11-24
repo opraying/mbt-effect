@@ -8,11 +8,6 @@ pub type Channel
 ///|
 /// - **Extension**: Generated opaque handle for `Encoding`.
 #external
-pub type ConstraintDecoder
-
-///|
-/// - **Extension**: Generated opaque handle for `Encoding`.
-#external
 pub type ContentEntry
 
 ///|
@@ -31,9 +26,25 @@ pub type CsvEncodeSchemaOut
 pub type CsvOptions
 
 ///|
+/// Construct a `CsvOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn CsvOptions::from_json(json : Json) -> CsvOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Encoding`.
 #external
 pub type Element
+
+///|
+/// Construct a `Element` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn Element::from_json(json : Json) -> Element {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Encoding`.
@@ -83,11 +94,6 @@ pub type NdjsonEncodeSchemaOut
 ///|
 /// - **Extension**: Generated opaque handle for `Encoding`.
 #external
-pub type NdjsonOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Encoding`.
-#external
 pub type Parser
 
 ///|
@@ -108,7 +114,7 @@ pub type SchemaBinaryFieldIdOut
 ///|
 /// - **Extension**: Generated opaque handle for `Encoding`.
 #external
-pub type SchemaBinaryOptions
+pub type SchemaBinaryOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Encoding`.

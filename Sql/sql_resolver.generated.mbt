@@ -45,7 +45,7 @@ pub fn[T, R] resolver_request(
 /// - **TS Signature**: `ordered<Req extends Constraint, Res extends Constraint, _, E, R>(options: { readonly Request: Req; readonly Result: Res; readonly execute: (requests: [Req["Encoded"], ...Req["Encoded"][]]) => Effect<readonly _[], E, R>; }): RequestResolver<SqlRequest<Req["Type"], Res["Type"], E | ResultLengthMismatch, R | Req["EncodingServices"] | Res["DecodingServices"]>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlResolver#ordered
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlResolver.ts#L135
-pub fn resolver_ordered(options : SqlResolverOptions) -> RequestResolver {
+pub fn resolver_ordered(options : SqlResolverOptionsHandle) -> RequestResolver {
   ffi_resolver_ordered(options)
 }
 
@@ -58,7 +58,7 @@ pub fn resolver_ordered(options : SqlResolverOptions) -> RequestResolver {
 /// - **TS Signature**: `grouped<Req extends Constraint, Res extends Constraint, K, Row, E, R>(options: { readonly Request: Req; readonly RequestGroupKey: (request: Req["Type"]) => K; readonly Result: Res; readonly ResultGroupKey: (result: Res["Type"], row: NoInfer<Row>) => K; readonly execute: (requests: [Req["Encoded"], ...Req["Encoded"][]…): RequestResolver<SqlRequest<Req["Type"], [Res["Type"], ...Res["Type"][]], E | NoSuchElementError | SchemaError, R | Req["EncodingServices"] | Res["DecodingServices"]>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlResolver#grouped
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlResolver.ts#L185
-pub fn resolver_grouped(options : SqlResolverOptions) -> RequestResolver {
+pub fn resolver_grouped(options : SqlResolverOptionsHandle) -> RequestResolver {
   ffi_resolver_grouped(options)
 }
 
@@ -71,7 +71,9 @@ pub fn resolver_grouped(options : SqlResolverOptions) -> RequestResolver {
 /// - **TS Signature**: `findById<Id extends Constraint, Res extends Constraint, Row, E, R>(options: { readonly Id: Id; readonly Result: Res; readonly ResultId: (result: Res["Type"], row: NoInfer<Row>) => Id["Type"]; readonly execute: (requests: [Id["Encoded"], ...Id["Encoded"][]]) => Effect<readonly Row[], E, R>; }): RequestResolver<SqlRequest<Id["Type"], Res["Type"], E | NoSuchElementError | SchemaError, R | Id["EncodingServices"] | Res["DecodingServices"]>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlResolver#findById
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlResolver.ts#L256
-pub fn resolver_find_by_id(options : SqlResolverOptions) -> RequestResolver {
+pub fn resolver_find_by_id(
+  options : SqlResolverOptionsHandle,
+) -> RequestResolver {
   ffi_resolver_find_by_id(options)
 }
 
@@ -82,6 +84,6 @@ pub fn resolver_find_by_id(options : SqlResolverOptions) -> RequestResolver {
 /// - **TS Signature**: `void<Req extends Constraint, _, E, R>(options: { readonly Request: Req; readonly execute: (requests: [Req["Encoded"], ...Req["Encoded"][]]) => Effect<readonly _[], E, R>; }): RequestResolver<SqlRequest<Req["Type"], void, E | SchemaError, R | Req["EncodingServices"]>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlResolver#void
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlResolver.ts
-pub fn resolver_void_(options : SqlResolverOptions) -> RequestResolver {
+pub fn resolver_void_(options : SqlResolverOptionsHandle) -> RequestResolver {
   ffi_resolver_void_(options)
 }

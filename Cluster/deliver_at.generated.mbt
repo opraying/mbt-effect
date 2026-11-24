@@ -20,7 +20,7 @@ pub fn[A] deliver_at_is_deliver_at(self_ : A) -> Bool {
 /// - **TS Signature**: `toMillis(self: unknown): number | null`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/DeliverAt#toMillis
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/DeliverAt.ts#L58
-pub fn deliver_at_to_millis(self_ : @Schema.Unknown) -> Double? {
+pub fn[V] deliver_at_to_millis(self_ : V) -> Double? {
   let _jo0 = ffi_deliver_at_to_millis(@ffi.js(self_))
   if @ffi.ffi_is_nullish(_jo0) {
     None

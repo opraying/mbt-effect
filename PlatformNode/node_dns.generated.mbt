@@ -20,17 +20,17 @@ pub fn[E, RIn] dns_layer() -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeDns#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeDns.ts
 pub fn[RIn] dns_layer_config(
-  options? : NodeDnsOptions,
+  options? : NodeDnsOptionsHandle,
 ) -> @Effect.Layer[@Effect.NoEnv, Error, RIn] {
   @Effect.Layer::decode_error_or_upstream_raw(
-    @Effect.Layer::unsafe_from_promise(fn() {
-      ffi_dns_layer_config_load(
+    @Effect.unsafe_layer_from_js(
+      ffi_dns_layer_config(
         match options {
           Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
-      )
-    }),
+      ),
+    ),
     _gen_try_decode_union_6809d717,
   )
 }
@@ -43,6 +43,7 @@ pub fn[RIn] dns_layer_config(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeDns#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeDns.ts
 pub fn[R : @Effect.HasScope] dns_make(
+  name_servers? : ArrayView[String],
   timeout? : @Effect.Duration,
   tries? : Int32,
 ) -> @Effect.Effect[NodeDnsMakeResult, @Net.NetAddressError, R] {
@@ -50,22 +51,21 @@ pub fn[R : @Effect.HasScope] dns_make(
   ignore(_cap_scope)
   @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(
-      @ffi.ffi_flat_map(
-        @ffi.ffi_promise(fn() {
-          ffi_dns_make_run(
-            ffi_opts_node_dns_options(
-              match timeout {
-                Some(_ov) => @ffi.js(_ov)
-                None => @ffi.ffi_undefined()
-              },
-              match tries {
-                Some(_ov) => @ffi.js(_ov)
-                None => @ffi.ffi_undefined()
-              },
-            ),
-          )
-        }),
-        fn(eff) { eff },
+      ffi_dns_make(
+        ffi_opts_node_dns_options(
+          match name_servers {
+            Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
+            None => @ffi.ffi_undefined()
+          },
+          match timeout {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match tries {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
     @Net.NetAddressError::from_raw,

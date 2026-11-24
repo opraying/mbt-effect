@@ -16,7 +16,7 @@ extern "js" fn ffi_redacted_make_equivalence(
 
 ///|
 #module("effect/Stdio")
-extern "js" fn ffi_stdio_make(options : StdioOptions) -> Stdio = "make"
+extern "js" fn ffi_stdio_make(options : StdioOptionsHandle) -> Stdio = "make"
 
 ///|
 #module("effect/Terminal")

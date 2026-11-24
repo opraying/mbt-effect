@@ -15,19 +15,15 @@
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserStream.ts#L27
 pub fn[K, E, R] stream_from_event_listener_window(
   type_ : K,
-  options? : BrowserStreamOptions,
+  options? : BrowserStreamOptionsHandle,
 ) -> @Stream.Stream[BrowserStreamFromEventListenerWindowElem, E, R] {
   @Stream.unsafe_from_js(
-    @ffi.ffi_stream_unwrap(
-      @ffi.ffi_promise(fn() {
-        ffi_stream_from_event_listener_window_run(
-          @ffi.js(type_),
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
+    ffi_stream_from_event_listener_window(
+      @ffi.js(type_),
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }
@@ -47,19 +43,15 @@ pub fn[K, E, R] stream_from_event_listener_window(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserStream.ts#L50
 pub fn[K, E, R] stream_from_event_listener_document(
   type_ : K,
-  options? : BrowserStreamOptions,
+  options? : BrowserStreamOptionsHandle,
 ) -> @Stream.Stream[BrowserStreamFromEventListenerDocumentElem, E, R] {
   @Stream.unsafe_from_js(
-    @ffi.ffi_stream_unwrap(
-      @ffi.ffi_promise(fn() {
-        ffi_stream_from_event_listener_document_run(
-          @ffi.js(type_),
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
+    ffi_stream_from_event_listener_document(
+      @ffi.js(type_),
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }

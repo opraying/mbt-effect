@@ -78,6 +78,11 @@ pub fn[E, R] ag_ui_from_stream_parts(
 /// - **TS Signature**: `withRunLifecycle(run: { readonly threadId: string; readonly runId: string; }): <E, R>(self: Stream<{ readonly timestamp?: number | undefined; readonly rawEvent?: unknown; readonly metadata?: { readonly [x: string]: unknown; } | undefined; readonly subagentRunId?: string | undefined; readonly type: "TEXT_MESSAGE_START"; readonly messageId: string; readonly role?: "assistant" | "developer" | "syst…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/AgUi#withRunLifecycle
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/AgUi.ts#L353
-pub fn ag_ui_with_run_lifecycle(run : AgUiRun) -> AgUiWithRunLifecycleOut {
-  ffi_ag_ui_with_run_lifecycle(run)
+pub fn ag_ui_with_run_lifecycle(
+  thread_id~ : String,
+  run_id~ : String,
+) -> AgUiWithRunLifecycleOut {
+  ffi_ag_ui_with_run_lifecycle(
+    ffi_opts_ag_ui_run(@ffi.js(thread_id), @ffi.js(run_id)),
+  )
 }

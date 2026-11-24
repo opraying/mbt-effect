@@ -10,9 +10,7 @@
 pub fn[E, RIn] open_ai_decision_model_model(
   model : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_open_ai_decision_model_model_load(@ffi.js(model))
-  })
+  @Effect.unsafe_layer_from_js(ffi_open_ai_decision_model_model(model))
 }
 
 ///|
@@ -34,14 +32,11 @@ pub fn[E, RIn] open_ai_decision_model_model(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiDecisionModel#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiDecisionModel.ts#L64
 pub fn[E, R] open_ai_decision_model_make(
-  options : OpenAiDecisionModelOptions,
+  model~ : String,
 ) -> @Effect.Effect[DecisionModel, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_open_ai_decision_model_make_run(@ffi.js(options))
-      }),
-      fn(eff) { eff },
+    ffi_open_ai_decision_model_make(
+      ffi_opts_open_ai_decision_model_options(@ffi.js(model)),
     ),
   )
 }
@@ -54,9 +49,11 @@ pub fn[E, R] open_ai_decision_model_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiDecisionModel#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiDecisionModel.ts#L195
 pub fn[E, RIn] open_ai_decision_model_layer(
-  options : OpenAiDecisionModelOptions,
+  model~ : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_open_ai_decision_model_layer_load(@ffi.js(options))
-  })
+  @Effect.unsafe_layer_from_js(
+    ffi_open_ai_decision_model_layer(
+      ffi_opts_open_ai_decision_model_options(@ffi.js(model)),
+    ),
+  )
 }

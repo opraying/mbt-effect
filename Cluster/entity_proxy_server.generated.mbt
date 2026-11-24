@@ -14,14 +14,14 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/EntityProxyServer#layerHttpApi
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/EntityProxyServer.ts#L37
 pub fn[E, RIn : HasSharding] entity_proxy_server_layer_http_api(
-  api : ClusterHttpApi,
-  identifier : Identifier,
+  api : @HttpApi.HttpApi,
+  identifier : String,
   entity : Entity,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_sharding : (RIn) -> @Effect.Provided[Sharding] = HasSharding::sharding_cap
   ignore(_cap_sharding)
   @Effect.unsafe_layer_from_js(
-    ffi_entity_proxy_server_layer_http_api(api, identifier, entity),
+    ffi_entity_proxy_server_layer_http_api(@ffi.js(api), identifier, entity),
   )
 }
 

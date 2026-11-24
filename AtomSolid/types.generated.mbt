@@ -8,17 +8,7 @@ pub type Accessor
 ///|
 /// - **Extension**: Generated opaque handle for `AtomSolid`.
 #external
-pub type AtomRef
-
-///|
-/// - **Extension**: Generated opaque handle for `AtomSolid`.
-#external
 pub type Element
-
-///|
-/// - **Extension**: Generated opaque handle for `AtomSolid`.
-#external
-pub type HooksAtom
 
 ///|
 /// - **Extension**: Generated opaque handle for `AtomSolid`.
@@ -28,12 +18,7 @@ pub type HooksInitialValuesItem
 ///|
 /// - **Extension**: Generated opaque handle for `AtomSolid`.
 #external
-pub type HooksOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `AtomSolid`.
-#external
-pub type HooksRef
+pub type HooksOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `AtomSolid`.
@@ -53,19 +38,4 @@ pub type HooksUseAtomSetOut
 ///|
 /// - **Extension**: Generated opaque handle for `AtomSolid`.
 #external
-pub type ReadonlyRef
-
-///|
-/// - **Extension**: Generated opaque handle for `AtomSolid`.
-#external
-pub type RegistryContextOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `AtomSolid`.
-#external
 pub type ResourceReturn
-
-///|
-/// - **Extension**: Generated opaque handle for `AtomSolid`.
-#external
-pub type Writable

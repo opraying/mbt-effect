@@ -345,7 +345,16 @@ pub extern "js" fn ffi_error_tag(e : Js) -> String? =
 
 ///|
 pub extern "js" fn ffi_error_message(e : Js) -> String =
-  #| (e) => (e !== null && typeof e === "object" && typeof e.message === "string") ? e.message : String(e)
+  #| (e) => {
+  #|   if (e !== null && typeof e === "object") {
+  #|     if (typeof e.message === "string") return e.message;
+  #|     try {
+  #|       const s = JSON.stringify(e);
+  #|       if (typeof s === "string") return s;
+  #|     } catch {}
+  #|   }
+  #|   return String(e);
+  #| }
 
 ///|
 pub extern "js" fn ffi_get(value : Js, field : String) -> Js =
@@ -1074,6 +1083,142 @@ pub extern "js" fn ffi_effect_with_span(eff : Js, name : String) -> Js = "withSp
 #module("effect/Effect")
 pub extern "js" fn ffi_effect_sandbox(eff : Js) -> Js = "sandbox"
 
+// ---- Phase 10: RawError, Json, DateTime/ByteSize & Reference helpers --------
+
+///|
+/// Read an arbitrary property from a raw JS error object (`undefined` if absent or non-object).
+pub extern "js" fn ffi_raw_get(e : Js, key : String) -> Js =
+  #| (e, key) => (e !== null && typeof e === "object" && key in e) ? e[key] : undefined
+
+///|
+/// Read the nested `cause` property from a raw JS error object (`undefined` if nullish/absent).
+pub extern "js" fn ffi_raw_cause(e : Js) -> Js =
+  #| (e) => (e !== null && typeof e === "object" && e.cause != null) ? e.cause : undefined
+
+///|
+/// Classify an arbitrary JS value for lossless `Json` conversion.
+pub extern "js" fn ffi_js_value_kind(v : Js) -> String =
+  #| (v) => {
+  #|   if (v === null || v === undefined) return "null";
+  #|   if (v === true) return "true";
+  #|   if (v === false) return "false";
+  #|   if (typeof v === "number") return Number.isFinite(v) ? "number" : "string";
+  #|   if (typeof v === "string") return "string";
+  #|   if (Array.isArray(v)) return "array";
+  #|   if (typeof v === "object") return "object";
+  #|   return "string";
+  #| }
+
+///|
+/// Convert a MoonBit `Json` value into a plain JS value (`__proto__`-safe).
+pub fn ffi_json_to_js(j : Json) -> Js {
+  match j {
+    Null => ffi_null()
+    True => js(true)
+    False => js(false)
+    Number(n, ..) => js(n)
+    String(s) => js(s)
+    Array(xs) => {
+      let arr : FixedArray[Js] = FixedArray::makei(xs.length(), fn(i) {
+        ffi_json_to_js(xs[i])
+      })
+      js(arr)
+    }
+    Object(m) => {
+      let obj = ffi_obj_new()
+      for k, v in m {
+        ffi_obj_set(obj, k, ffi_json_to_js(v))
+      }
+      obj
+    }
+  }
+}
+
+///|
+fn ffi_js_to_json_depth(v : Js, depth : Int32) -> Json {
+  if depth <= 0 {
+    return Json::string(ffi_to_string(v))
+  }
+  match ffi_js_value_kind(v) {
+    "null" => Json::null()
+    "true" => Json::boolean(true)
+    "false" => Json::boolean(false)
+    "number" => Json::number(v.cast())
+    "string" => Json::string(ffi_to_string(v))
+    "array" => {
+      let raw : FixedArray[Js] = v.cast()
+      let out : Array[Json] = Array::makei(raw.length(), fn(i) {
+        ffi_js_to_json_depth(raw[i], depth - 1)
+      })
+      Json::array(out)
+    }
+    "object" => {
+      let out : Map[String, Json] = Map([])
+      for k in ffi_record_keys(v) {
+        out[k] = ffi_js_to_json_depth(ffi_record_get(v, k), depth - 1)
+      }
+      Json::object(out)
+    }
+    _ => Json::string(ffi_to_string(v))
+  }
+}
+
+///|
+/// Convert an arbitrary JS value into MoonBit `Json` (depth-bounded against cycles).
+pub fn ffi_js_to_json(v : Js) -> Json {
+  ffi_js_to_json_depth(v, 32)
+}
+
+///|
+/// Build an Effect `Partial<DateTime.Parts>` object (singular keys:
+/// `year`, `month`, `day`, `hour`, `minute`, `second`, `millisecond`).
+pub extern "js" fn ffi_date_time_parts(
+  year : Js,
+  month : Js,
+  day : Js,
+  hour : Js,
+  minute : Js,
+  second : Js,
+  millisecond : Js,
+) -> Js =
+  #| (year, month, day, hour, minute, second, millisecond) => {
+  #|   const o = {};
+  #|   if (year !== undefined) o.year = year;
+  #|   if (month !== undefined) o.month = month;
+  #|   if (day !== undefined) o.day = day;
+  #|   if (hour !== undefined) o.hour = hour;
+  #|   if (minute !== undefined) o.minute = minute;
+  #|   if (second !== undefined) o.second = second;
+  #|   if (millisecond !== undefined) o.millisecond = millisecond;
+  #|   return o;
+  #| }
+
+///|
+#module("effect/ByteSize")
+pub extern "js" fn ffi_byte_size_from_input_unsafe(input : Js) -> Js = "fromInputUnsafe"
+
+///|
+/// Construct a JS `Set` from a `FixedArray[Js]`.
+pub extern "js" fn ffi_set_from_array(items : FixedArray[Js]) -> Js =
+  #| (items) => new Set(items)
+
+///|
+#module("effect/Effect")
+pub extern "js" fn ffi_with_fiber_succeed(f : (Js) -> Js) -> Js = "withFiberSucceed"
+
+///|
+pub extern "js" fn ffi_fiber_scheduler(fiber : Js) -> Js =
+  #| (fiber) => fiber.cache.scheduler
+
+///|
+/// Construct a fresh Effect `MixedScheduler` (`"sync"` | `"async"`) from the
+/// runtime's default scheduler class constructor.
+pub extern "js" fn ffi_scheduler_new_from_default(
+  default_scheduler : Js,
+  mode : String,
+) -> Js =
+  #| (sched, mode) => new sched.constructor(mode)
+
 ///|
 #module("effect/Stream")
 pub extern "js" fn ffi_stream_unwrap(eff : Js) -> Js = "unwrap"
@@ -1115,11 +1260,14 @@ pub extern "js" fn ffi_is_nullish(v : Js) -> Bool =
 ///|
 /// True iff `e` is already a compiled MoonBit `suberror` instance (payload or payload-less),
 /// including `@Interop.tagged` instances whose `_tag` lives on the prototype.
-/// Verified in debug and `--release` on `moonc v0.10.20`: every `suberror` constructor
-/// (single constant, multi-constant, positional payload, or labeled payload) is an object
-/// whose prototype carries a numeric `$tag` and has no own `_tag` property.
+/// Checks `$tag` specifically on `Object.getPrototypeOf(e)` (own prototype property) so plain
+/// JS objects like `{ $tag: 7, message: "x" }` are NOT misclassified as MoonBit errors.
 pub extern "js" fn ffi_is_mbt_error(e : Js) -> Bool =
-  #| (e) => e !== null && typeof e === "object" && typeof e.$tag === "number" && !Object.hasOwn(e, "_tag")
+  #| (e) => {
+  #|   if (e === null || typeof e !== "object" || Object.hasOwn(e, "_tag")) return false;
+  #|   const p = Object.getPrototypeOf(e);
+  #|   return p !== null && Object.hasOwn(p, "$tag") && typeof p.$tag === "number";
+  #| }
 
 ///|
 /// Coerce a JS value to a canonical JS boolean (`Boolean(v)`).

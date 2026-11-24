@@ -173,7 +173,7 @@ pub fn scope_fork_unsafe(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Scope.ts#L599
 pub fn[E, R] Closeable::close(
   self : Closeable,
-  exit : EffectExit,
+  exit : ExitRaw,
 ) -> Effect[Unit, E, R] {
   unsafe_from_js(ffi_closeable_close(self, exit))
 }
@@ -198,7 +198,7 @@ pub fn[E, R] Closeable::close(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Scope.ts#L627
 pub fn Closeable::close_unsafe(
   self : Closeable,
-  exit : EffectExit,
+  exit : ExitRaw,
 ) -> Effect[Unit, NoError, NoEnv]? {
   let _jo0 = ffi_closeable_close_unsafe(self, exit)
   if @ffi.ffi_is_nullish(_jo0) {

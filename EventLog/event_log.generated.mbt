@@ -49,7 +49,7 @@ pub fn[E, R : HasRegistry] registry() -> @Effect.Effect[Registry, E, R] {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L176
 pub fn Registry::register_handler_unsafe(
   self : Registry,
-  options : RegistryOptions,
+  options : RegistryOptionsHandle,
 ) -> Unit {
   ignore(ffi_svc_registry_register_handler_unsafe(self, options))
 }
@@ -61,7 +61,7 @@ pub fn Registry::register_handler_unsafe(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L176
 pub fn[E, R : @Effect.HasScope] Registry::register_compaction(
   self : Registry,
-  options? : RegistryOptions,
+  options? : RegistryOptionsHandle,
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
@@ -234,7 +234,11 @@ pub impl @Effect.UpstreamReference for CurrentStoreId with fn reference_id() {
 }
 
 ///|
-pub extend CurrentStoreId with @Effect.UpstreamReference::{reference_id}
+pub extend CurrentStoreId with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/eventlog/EventLog.CurrentStoreId`.
@@ -294,7 +298,11 @@ pub impl @Effect.UpstreamReference for HandlerTransaction with fn reference_id()
 }
 
 ///|
-pub extend HandlerTransaction with @Effect.UpstreamReference::{reference_id}
+pub extend HandlerTransaction with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `HandlerTransaction` from the current Effect context (`None` when Effect's default applies).
@@ -309,17 +317,6 @@ pub fn[E, R] handler_transaction_override() -> @Effect.Effect[
   R,
 ] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `effect/eventlog/EventLog.HandlerTransaction` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] HandlerTransaction::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : HandlerTransaction,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -361,13 +358,19 @@ pub fn encode_identity_string(identity : EventLogIdentity) -> String {
 ///
 /// - **Upstream**: `effect/eventlog/EventLog.group`
 /// - **TS Signature**: `group<Events extends Any, Return>(group: EventGroup<Events>, f: (handlers: Handlers<never, Events>) => ValidateReturn<Return>): Layer<ToService<Events>, Error<Return>, Registry | Exclude<Services<Return>, Identity | Scope>>`
+/// - **Error Decoding**: Decoded into MoonBit `Error` (`UpstreamError` fallback; user `Error` passes through unchanged).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#group
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L748
-pub fn[E, RIn] group(
-  group : EventGroup,
-  f : EventLogF,
-) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.unsafe_layer_from_js(ffi_group(@ffi.js(group), f))
+pub fn[RIn] group(
+  group : EventGroupRaw,
+  f : (Handlers) -> ValidateReturn,
+) -> @Effect.Layer[@Effect.NoEnv, Error, RIn] {
+  @Effect.Layer::decode_error_or_upstream_raw(
+    @Effect.unsafe_layer_from_js(
+      ffi_group(group, fn(_fx) { @ffi.js(f(_fx.cast())) }),
+    ),
+    _gen_try_decode_union_none,
+  )
 }
 
 ///|
@@ -389,13 +392,13 @@ pub fn[E, RIn] group(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#groupBatchCompaction
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L892
 pub fn[E, RIn] group_batch_compaction(
-  group : EventGroup,
+  group : EventGroupRaw,
   effect? : EventLogEffect,
   remote? : Bool,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_group_batch_compaction(
-      @ffi.js(group),
+      group,
       match effect {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
@@ -429,13 +432,13 @@ pub fn[E, RIn] group_batch_compaction(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#groupCompaction
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L969
 pub fn[E, RIn] group_compaction(
-  group : EventGroup,
+  group : EventGroupRaw,
   effect : EventLogEffect,
   remote? : Bool,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_group_compaction(
-      @ffi.js(group),
+      group,
       effect,
       ffi_opts_event_log_options(
         match remote {
@@ -460,14 +463,14 @@ pub fn[E, RIn] group_compaction(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#groupReactivity
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L1055
 pub fn[E, RIn] group_reactivity(
-  group : EventGroup,
-  keys? : EventLogKeys,
+  group : EventGroupRaw,
+  keys? : ArrayView[String],
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_group_reactivity(
-      @ffi.js(group),
+      group,
       match keys {
-        Some(_pv) => @ffi.js(_pv)
+        Some(_pv) => @ffi.js(FixedArray::from_array(_pv))
         None => @ffi.ffi_undefined()
       },
     ),
@@ -490,7 +493,7 @@ pub fn[E, RIn] group_reactivity(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLog#makeReplayFromRemote
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLog.ts#L1091
 pub fn make_replay_from_remote(
-  options : EventLogOptions,
+  options : EventLogOptionsHandle,
 ) -> EventLogMakeReplayFromRemoteOut {
   ffi_make_replay_from_remote(options)
 }

@@ -55,11 +55,11 @@ pub fn[E, R : HasClickhouseClient] clickhouse_client() -> @Effect.Effect[
 /// - **TS Signature**: `param(dataType: string, value: unknown): Fragment`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClickhouseClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L134
-pub fn ClickhouseClient::param(
+pub fn[V] ClickhouseClient::param(
   self : ClickhouseClient,
   data_type : String,
-  value : @Schema.Unknown,
-) -> Fragment {
+  value : V,
+) -> @Sql.Fragment {
   ffi_svc_clickhouse_client_param(self, data_type, @ffi.js(value)).cast()
 }
 
@@ -84,7 +84,7 @@ pub fn[A, E, R] ClickhouseClient::as_command(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L136
 pub fn[R] ClickhouseClient::insert_query(
   self : ClickhouseClient,
-  options? : ClickhouseClientOptions,
+  options? : ClickhouseClientOptionsHandle,
 ) -> @Effect.Effect[InsertResult, @Sql.SqlError, R] {
   @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(
@@ -181,7 +181,7 @@ pub fn[R] ClickhouseClient::unsafe_(
 pub fn ClickhouseClient::literal(
   self : ClickhouseClient,
   sql : String,
-) -> Fragment {
+) -> @Sql.Fragment {
   ffi_svc_clickhouse_client_literal(self, sql).cast()
 }
 
@@ -190,9 +190,9 @@ pub fn ClickhouseClient::literal(
 /// - **TS Signature**: `in(value: readonly unknown[]): ArrayHelper`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClickhouseClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L123
-pub fn ClickhouseClient::in_(
+pub fn[V] ClickhouseClient::in_(
   self : ClickhouseClient,
-  value : ArrayView[@Schema.Unknown],
+  value : ArrayView[V],
 ) -> ArrayHelper {
   ffi_svc_clickhouse_client_in_(self, @ffi.js(FixedArray::from_array(value))).cast()
 }
@@ -204,9 +204,18 @@ pub fn ClickhouseClient::in_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L123
 pub fn ClickhouseClient::insert(
   self : ClickhouseClient,
-  value : ClickhouseClientValue,
+  value : ArrayView[Map[String, Json]],
 ) -> RecordInsertHelper {
-  ffi_svc_clickhouse_client_insert(self, value).cast()
+  ffi_svc_clickhouse_client_insert(
+    self,
+    @ffi.js(
+      FixedArray::makei(value.length(), fn(_ai0) {
+        @ffi.ffi_map_to_record(value[_ai0], fn(_mv1) {
+          @ffi.ffi_json_to_js(_mv1)
+        })
+      }),
+    ),
+  ).cast()
 }
 
 ///|
@@ -219,7 +228,7 @@ pub fn ClickhouseClient::insert(
 pub fn[A] ClickhouseClient::update(
   self : ClickhouseClient,
   value : A,
-  omit? : ArrayView[ClickhouseClientOmitItem],
+  omit? : ArrayView[String],
 ) -> RecordUpdateHelperSingle {
   ffi_svc_clickhouse_client_update(
     self,
@@ -240,10 +249,20 @@ pub fn[A] ClickhouseClient::update(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L123
 pub fn ClickhouseClient::update_values(
   self : ClickhouseClient,
-  value : ClickhouseClientValue,
+  value : ArrayView[Map[String, Json]],
   alias_ : String,
 ) -> RecordUpdateHelper {
-  ffi_svc_clickhouse_client_update_values(self, value, alias_).cast()
+  ffi_svc_clickhouse_client_update_values(
+    self,
+    @ffi.js(
+      FixedArray::makei(value.length(), fn(_ai0) {
+        @ffi.ffi_map_to_record(value[_ai0], fn(_mv1) {
+          @ffi.ffi_json_to_js(_mv1)
+        })
+      }),
+    ),
+    alias_,
+  ).cast()
 }
 
 ///|
@@ -255,8 +274,8 @@ pub fn ClickhouseClient::update_values(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L123
 pub fn ClickhouseClient::and_(
   self : ClickhouseClient,
-  clauses : ArrayView[ClickhouseClientClausesItem],
-) -> Fragment {
+  clauses : ArrayView[@Sql.Fragment],
+) -> @Sql.Fragment {
   ffi_svc_clickhouse_client_and_(self, @ffi.js(FixedArray::from_array(clauses))).cast()
 }
 
@@ -269,8 +288,8 @@ pub fn ClickhouseClient::and_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L123
 pub fn ClickhouseClient::or_(
   self : ClickhouseClient,
-  clauses : ArrayView[ClickhouseClientClausesItem],
-) -> Fragment {
+  clauses : ArrayView[@Sql.Fragment],
+) -> @Sql.Fragment {
   ffi_svc_clickhouse_client_or_(self, @ffi.js(FixedArray::from_array(clauses))).cast()
 }
 
@@ -283,8 +302,8 @@ pub fn ClickhouseClient::or_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L123
 pub fn ClickhouseClient::csv(
   self : ClickhouseClient,
-  values : ArrayView[ClickhouseClientValuesItem],
-) -> Fragment {
+  values : ArrayView[@Sql.Fragment],
+) -> @Sql.Fragment {
   ffi_svc_clickhouse_client_csv(self, @ffi.js(FixedArray::from_array(values))).cast()
 }
 
@@ -318,11 +337,24 @@ pub fn ClickhouseClient::join(
 /// - **TS Signature**: `onDialect<A, B, C, D, E>(options: { readonly sqlite: () => A; readonly pg: () => B; readonly mysql: () => C; readonly mssql: () => D; readonly clickhouse: () => E; }): A | B | C | D | E`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClickhouseClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L123
-pub fn ClickhouseClient::on_dialect(
+pub fn[A, B, C, T, U] ClickhouseClient::on_dialect(
   self : ClickhouseClient,
-  options : ClickhouseClientOptions,
+  sqlite~ : () -> A,
+  pg~ : () -> B,
+  mysql~ : () -> C,
+  mssql~ : () -> T,
+  clickhouse~ : () -> U,
 ) -> ClickhouseClientOnDialectOut {
-  ffi_svc_clickhouse_client_on_dialect(self, options).cast()
+  ffi_svc_clickhouse_client_on_dialect(
+    self,
+    ffi_opts_clickhouse_client_options(
+      fn() { @ffi.js(sqlite()) },
+      fn() { @ffi.js(pg()) },
+      fn() { @ffi.js(mysql()) },
+      fn() { @ffi.js(mssql()) },
+      fn() { @ffi.js(clickhouse()) },
+    ),
+  ).cast()
 }
 
 ///|
@@ -330,16 +362,40 @@ pub fn ClickhouseClient::on_dialect(
 /// - **TS Signature**: `onDialectOrElse<A, B, C, D, E, F>(options?: { readonly orElse: () => A; readonly sqlite?: (() => B) | undefined; readonly pg?: (() => C) | undefined; readonly mysql?: (() => D) | undefined; readonly mssql?: (() => E) | undefined; readonly clickhouse?: (() => F) | undefined; }): A | B | C | D | E | F`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#ClickhouseClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L123
-pub fn ClickhouseClient::on_dialect_or_else(
+pub fn[A, B, C, T, U, F] ClickhouseClient::on_dialect_or_else(
   self : ClickhouseClient,
-  options? : ClickhouseClientOptions,
+  or_else~ : () -> A,
+  sqlite? : () -> B,
+  pg? : () -> C,
+  mysql? : () -> T,
+  mssql? : () -> U,
+  clickhouse? : () -> F,
 ) -> ClickhouseClientOnDialectOrElseOut {
   ffi_svc_clickhouse_client_on_dialect_or_else(
     self,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_clickhouse_client_options_2(
+      fn() { @ffi.js(or_else()) },
+      match sqlite {
+        Some(_cb) => @ffi.js(fn() -> @ffi.Js { @ffi.js(_cb()) })
+        None => @ffi.ffi_undefined()
+      },
+      match pg {
+        Some(_cb) => @ffi.js(fn() -> @ffi.Js { @ffi.js(_cb()) })
+        None => @ffi.ffi_undefined()
+      },
+      match mysql {
+        Some(_cb) => @ffi.js(fn() -> @ffi.Js { @ffi.js(_cb()) })
+        None => @ffi.ffi_undefined()
+      },
+      match mssql {
+        Some(_cb) => @ffi.js(fn() -> @ffi.Js { @ffi.js(_cb()) })
+        None => @ffi.ffi_undefined()
+      },
+      match clickhouse {
+        Some(_cb) => @ffi.js(fn() -> @ffi.Js { @ffi.js(_cb()) })
+        None => @ffi.ffi_undefined()
+      },
+    ),
   ).cast()
 }
 
@@ -403,11 +459,15 @@ pub fn[E, R] ClickhouseClient::after_commit(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L123
 pub fn[A, E, R] ClickhouseClient::reactive(
   self : ClickhouseClient,
-  keys : ClickhouseClientKeys,
+  keys : ArrayView[String],
   effect : @Effect.Effect[A, E, R],
 ) -> @Stream.Stream[A, E, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_clickhouse_client_reactive(self, keys, @ffi.js(effect)),
+    ffi_svc_clickhouse_client_reactive(
+      self,
+      @ffi.js(FixedArray::from_array(keys)),
+      @ffi.js(effect),
+    ),
   )
 }
 
@@ -420,13 +480,17 @@ pub fn[A, E, R] ClickhouseClient::reactive(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L123
 pub fn[A, E, R : @Effect.HasScope] ClickhouseClient::reactive_mailbox(
   self : ClickhouseClient,
-  keys : ClickhouseClientKeys,
+  keys : ArrayView[String],
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
-    ffi_svc_clickhouse_client_reactive_mailbox(self, keys, @ffi.js(effect)),
+    ffi_svc_clickhouse_client_reactive_mailbox(
+      self,
+      @ffi.js(FixedArray::from_array(keys)),
+      @ffi.js(effect),
+    ),
   )
 }
 
@@ -473,7 +537,11 @@ pub impl @Effect.UpstreamReference for ClientMethod with fn reference_id() {
 }
 
 ///|
-pub extend ClientMethod with @Effect.UpstreamReference::{reference_id}
+pub extend ClientMethod with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `@effect/sql-clickhouse/ClickhouseClient.ClientMethod`.
@@ -523,7 +591,11 @@ pub impl @Effect.UpstreamReference for QueryId with fn reference_id() {
 }
 
 ///|
-pub extend QueryId with @Effect.UpstreamReference::{reference_id}
+pub extend QueryId with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `QueryId` from the current Effect context (`None` when Effect's default applies).
@@ -534,17 +606,6 @@ pub extend QueryId with @Effect.UpstreamReference::{reference_id}
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L478
 pub fn[E, R] query_id_override() -> @Effect.Effect[QueryId?, E, R] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `@effect/sql-clickhouse/ClickhouseClient.QueryId` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] QueryId::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : QueryId,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -564,7 +625,11 @@ pub impl @Effect.UpstreamReference for ClickhouseSettings with fn reference_id()
 }
 
 ///|
-pub extend ClickhouseSettings with @Effect.UpstreamReference::{reference_id}
+pub extend ClickhouseSettings with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `ClickhouseSettings` from the current Effect context (`None` when Effect's default applies).
@@ -579,17 +644,6 @@ pub fn[E, R] clickhouse_settings_override() -> @Effect.Effect[
   R,
 ] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `@effect/sql-clickhouse/ClickhouseClient.ClickhouseSettings` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] ClickhouseSettings::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : ClickhouseSettings,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -647,13 +701,14 @@ pub fn[RIn] clickhouse_client_layer(
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-clickhouse/ClickhouseClient#makeCompiler
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/clickhouse/src/ClickhouseClient.ts#L573
 pub fn[E, R] clickhouse_client_make_compiler(
-  transform? : ClickhouseClientTransform,
+  transform? : (String) -> String,
 ) -> @Effect.Effect[Compiler, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_clickhouse_client_make_compiler_run(
         match transform {
-          Some(_pv) => @ffi.js(_pv)
+          Some(_cb) =>
+            @ffi.js(fn(_fx : @ffi.Js) -> @ffi.Js { @ffi.js(_cb(_fx.cast())) })
           None => @ffi.ffi_undefined()
         },
       )

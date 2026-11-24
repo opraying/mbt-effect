@@ -307,7 +307,7 @@ pub fn[S] schema_binary_decode(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/SchemaBinary.ts#L846
 pub fn schema_binary_duplex(
   self_ : Channel,
-  options? : SchemaBinaryOptions,
+  options? : SchemaBinaryOptionsHandle,
 ) -> Channel {
   ffi_schema_binary_duplex(
     self_,

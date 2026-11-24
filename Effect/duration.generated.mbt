@@ -163,16 +163,24 @@ pub fn[D : ToDuration] duration_to_hr_time(input : D) -> (Double, Double) {
 /// - **TS Signature**: `match<A, B, C, D>(self: Duration, options?: { readonly onMillis: (millis: number) => A; readonly onNanos: (nanos: bigint) => B; readonly onInfinity: () => C; readonly onNegativeInfinity?: (() => D) | undefined; }): A | B | C | D`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#match
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L1140
-pub fn Duration::match_(
+pub fn[A, B, C, T] Duration::match_(
   self : Duration,
-  options? : DurationOptions,
+  on_millis~ : (Double) -> A,
+  on_nanos~ : (Int64) -> B,
+  on_infinity~ : () -> C,
+  on_negative_infinity? : () -> T,
 ) -> DurationMatchOut {
   ffi_duration_match_(
     self,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_duration_options(
+      fn(_fx) { @ffi.js(on_millis(_fx.cast())) },
+      fn(_fx) { @ffi.js(on_nanos(_fx.cast())) },
+      fn() { @ffi.js(on_infinity()) },
+      match on_negative_infinity {
+        Some(_cb) => @ffi.js(fn() -> @ffi.Js { @ffi.js(_cb()) })
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -183,12 +191,22 @@ pub fn Duration::match_(
 /// - **TS Signature**: `matchPair<A, B, C>(self: Duration, that: Duration, options: { readonly onMillis: (self: number, that: number) => A; readonly onNanos: (self: bigint, that: bigint) => B; readonly onInfinity: (self: Duration, that: Duration) => C; }): A | B | C`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#matchPair
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L1248
-pub fn[D : ToDuration] Duration::match_pair(
+pub fn[A, B, C, D : ToDuration] Duration::match_pair(
   self : Duration,
   that : D,
-  options : DurationOptions,
+  on_millis~ : (Double, Double) -> A,
+  on_nanos~ : (Int64, Int64) -> B,
+  on_infinity~ : (Duration, Duration) -> C,
 ) -> DurationMatchPairOut {
-  ffi_duration_match_pair(self, @ffi.js(that.to_duration()), options)
+  ffi_duration_match_pair(
+    self,
+    @ffi.js(that.to_duration()),
+    ffi_opts_duration_options_2(
+      fn(_fx0, _fx1) { @ffi.js(on_millis(_fx0.cast(), _fx1.cast())) },
+      fn(_fx0, _fx1) { @ffi.js(on_nanos(_fx0.cast(), _fx1.cast())) },
+      fn(_fx0, _fx1) { @ffi.js(on_infinity(_fx0.cast(), _fx1.cast())) },
+    ),
+  )
 }
 
 ///|
@@ -224,8 +242,15 @@ pub fn[D : ToDuration] Duration::order(self : Duration, that : D) -> Ordering {
 /// - **TS Signature**: `between(self: Duration, options: { minimum: Duration; maximum: Duration; }): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#between
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L1402
-pub fn Duration::between(self : Duration, options : DurationOptions) -> Bool {
-  ffi_duration_between(self, options)
+pub fn Duration::between(
+  self : Duration,
+  minimum~ : Duration,
+  maximum~ : Duration,
+) -> Bool {
+  ffi_duration_between(
+    self,
+    ffi_opts_duration_options_3(@ffi.js(minimum), @ffi.js(maximum)),
+  )
 }
 
 ///|
@@ -246,8 +271,15 @@ pub fn[D : ToDuration] Duration::equivalence(self : Duration, that : D) -> Bool 
 /// - **TS Signature**: `clamp(self: Duration, options: { minimum: Duration; maximum: Duration; }): Duration`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Duration#clamp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Duration.ts#L1619
-pub fn Duration::clamp(self : Duration, options : DurationOptions) -> Duration {
-  ffi_duration_clamp(self, options)
+pub fn Duration::clamp(
+  self : Duration,
+  minimum~ : Duration,
+  maximum~ : Duration,
+) -> Duration {
+  ffi_duration_clamp(
+    self,
+    ffi_opts_duration_options_3(@ffi.js(minimum), @ffi.js(maximum)),
+  )
 }
 
 ///|

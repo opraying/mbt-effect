@@ -10,21 +10,16 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeTerminal#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeTerminal.ts#L26
 pub fn[E, R : @Effect.HasScope] terminal_make(
-  should_quit? : NodeTerminalShouldQuit,
+  should_quit? : (UserInput) -> Bool,
 ) -> @Effect.Effect[@Providers.Terminal, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_terminal_make_run(
-          match should_quit {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
+    ffi_terminal_make(
+      match should_quit {
+        Some(_cb) => @ffi.js(fn(_fx : @ffi.Js) -> Bool { _cb(_fx.cast()) })
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }

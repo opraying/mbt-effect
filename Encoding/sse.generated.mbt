@@ -113,13 +113,13 @@ pub fn[S] sse_decode_schema(
 /// - **TS Signature**: `decodeDataSchema<Type, DecodingServices, IE, Done>(schema: ConstraintDecoder<Type, DecodingServices>, options?: DecodeOptions | undefined): Channel<readonly [{ readonly event: string; readonly id: string | undefined; readonly data: Type; }, ...{ readonly event: string; readonly id: string | undefined; readonly data: Type; }[]], IE | Retry | SchemaError | SseError, Done, readonly [string, ...string[]], IE, Done, DecodingServices>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/encoding/Sse#decodeDataSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/encoding/Sse.ts#L237
-pub fn sse_decode_data_schema(
-  schema : ConstraintDecoder,
+pub fn[T] sse_decode_data_schema(
+  schema : @Schema.Schema[T, @Schema.Unknown],
   max_event_size? : Double,
   dispatch_empty_named_events? : Bool,
 ) -> Channel {
   ffi_sse_decode_data_schema(
-    schema,
+    @ffi.js(schema),
     ffi_opts_sse_options(
       match max_event_size {
         Some(_ov) => @ffi.js(_ov)

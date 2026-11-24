@@ -188,7 +188,7 @@ pub fn ip_network_from_string(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpNetwork.ts#L291
 #warnings("-result_error_return")
 pub fn ip_network_ipv4_from_input(
-  input : Ipv4NetworkInput,
+  input : String,
 ) -> Result[Ipv4Network, NetAddressError] {
   let _jr0 = ffi_ip_network_ipv4_from_input(input)
   if @ffi.ffi_result_is_ok(_jr0) {
@@ -214,7 +214,7 @@ pub fn ip_network_ipv4_from_input(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpNetwork.ts#L306
 #warnings("-result_error_return")
 pub fn ip_network_ipv6_from_input(
-  input : Ipv6NetworkInput,
+  input : String,
 ) -> Result[Ipv6Network, NetAddressError] {
   let _jr0 = ffi_ip_network_ipv6_from_input(input)
   if @ffi.ffi_result_is_ok(_jr0) {
@@ -244,7 +244,7 @@ pub fn ip_network_ipv6_from_input(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpNetwork.ts#L325
 #warnings("-result_error_return")
 pub fn ip_network_from_input(
-  input : IpNetworkInput,
+  input : String,
 ) -> Result[IpNetwork, NetAddressError] {
   let _jr0 = ffi_ip_network_from_input(input)
   if @ffi.ffi_result_is_ok(_jr0) {
@@ -266,7 +266,7 @@ pub fn ip_network_from_input(
 /// - **TS Signature**: `fromInputUnsafe(input: IpNetworkInput): IpNetwork<IpAddress>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/IpNetwork#fromInputUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/IpNetwork.ts#L338
-pub fn ip_network_from_input_unsafe(input : IpNetworkInput) -> IpNetwork {
+pub fn ip_network_from_input_unsafe(input : String) -> IpNetwork {
   ffi_ip_network_from_input_unsafe(input)
 }
 

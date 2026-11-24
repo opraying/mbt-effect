@@ -21,4 +21,4 @@ extern "js" fn ffi_client_layer_tracer() -> @ffi.Js =
 
 ///|
 #module("effect/devtools/DevToolsServer")
-extern "js" fn ffi_server_run(handle : DevToolsServerHandle) -> @ffi.Js = "run"
+extern "js" fn ffi_server_run(handle : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "run"

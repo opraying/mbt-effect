@@ -24,21 +24,81 @@ pub fn[E, RIn] ws_layer_web_socket_constructor() -> @Effect.Layer[
 ///|
 /// - **Upstream**: `@effect/platform-node/NodeWS.createWebSocketStream`
 /// - **TS Signature**: `createWebSocketStream(websocket: WebSocket, options?: DuplexOptions<Duplex> | undefined): Duplex`
+/// - **Allowed `encoding`**: `"ascii"` | `"base64"` | `"base64url"` | `"binary"` | `"hex"` | `"latin1"` | `"ucs-2"` | `"ucs2"` | `"utf-16le"` | `"utf-8"` | `"utf16le"` | `"utf8"`
+/// - **Allowed `default_encoding`**: `"ascii"` | `"base64"` | `"base64url"` | `"binary"` | `"hex"` | `"latin1"` | `"ucs-2"` | `"ucs2"` | `"utf-16le"` | `"utf-8"` | `"utf16le"` | `"utf8"`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeWS#createWebSocketStream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeWS.ts
-pub fn[E, R] ws_create_web_socket_stream(
+pub fn ws_create_web_socket_stream(
   websocket : WebSocket,
-  options? : DuplexOptions,
-) -> @Effect.Effect[Duplex, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_ws_create_web_socket_stream_run(
-        @ffi.js(websocket),
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+  allow_half_open? : Bool,
+  readable_object_mode? : Bool,
+  writable_object_mode? : Bool,
+  readable_high_water_mark? : Double,
+  writable_high_water_mark? : Double,
+  writable_corked? : Double,
+  emit_close? : Bool,
+  high_water_mark? : Double,
+  object_mode? : Bool,
+  auto_destroy? : Bool,
+  encoding? : String,
+  decode_strings? : Bool,
+  default_encoding? : String,
+) -> Duplex {
+  ffi_ws_create_web_socket_stream(
+    websocket,
+    ffi_opts_node_ws_options(
+      match allow_half_open {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match readable_object_mode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match writable_object_mode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match readable_high_water_mark {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match writable_high_water_mark {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match writable_corked {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match emit_close {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match high_water_mark {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match object_mode {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match auto_destroy {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match decode_strings {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match default_encoding {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }

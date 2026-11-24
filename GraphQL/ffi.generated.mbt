@@ -20,6 +20,28 @@ extern "js" fn ffi_client_pages(
 ) -> @ffi.Js = "pages"
 
 ///|
+fn _gen_try_decode_union_2b3687bd(_raw : @Effect.RawError) -> Error? {
+  match _raw.tag() {
+    "GraphQLClientError" => {
+      let _e : Error = GraphQLError::from_raw(_raw)
+      Some(_e)
+    }
+    _ => None
+  }
+}
+
+///|
+fn _gen_try_decode_union_2b3687bd_js(e : @ffi.Js) -> @ffi.Js {
+  if @ffi.ffi_is_mbt_error(e) {
+    e
+  } else {
+    @ffi.js(
+      @Effect.raw_error_or_upstream(e.cast(), _gen_try_decode_union_2b3687bd),
+    )
+  }
+}
+
+///|
 #module("effect/graphql/GraphQLClient")
 extern "js" fn ffi_client_items(
   method_ : OperationMethod,
@@ -41,7 +63,7 @@ extern "js" fn ffi_middleware_service() -> GraphQLMiddlewareServiceOut = "Servic
 ///|
 #module("effect/graphql/GraphQLMiddleware")
 extern "js" fn ffi_middleware_map_request(
-  f : GraphQLMiddlewareF,
+  f : (@ffi.Js, @ffi.Js) -> @ffi.Js,
 ) -> Implementation = "mapRequest"
 
 ///|

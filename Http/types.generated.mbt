@@ -8,37 +8,12 @@ pub type BaseConfig
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type Cause
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
 pub type Channel
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type Codec
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
 pub type Compression
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type ConstraintCodec
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type ConstraintDecoder
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type Context
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -63,27 +38,7 @@ pub type CookiesError
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type DateTime
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type Duration
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type EqualsWith
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
 pub type Etag
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type Exit
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -93,7 +48,7 @@ pub type ExternalSpan
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type ExtractTag
+pub type File
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -118,16 +73,6 @@ pub type HeaderParseError
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type HeadersKey
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type HeadersPatternsItem
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
 pub type HttpBody
 
 ///|
@@ -138,12 +83,7 @@ pub type HttpBodyJsonSchemaOut
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type HttpClientF
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type HttpClientOrElse
+pub type HttpClientOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -154,6 +94,21 @@ pub type HttpClientRequestMakeOut
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
 pub type HttpClientRequestOptions
+
+///|
+/// Construct a `HttpClientRequestOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn HttpClientRequestOptions::from_json(
+  json : Json,
+) -> HttpClientRequestOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
+/// - **Extension**: Generated opaque handle for `Http`.
+#external
+pub type HttpClientRequestOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -193,12 +148,7 @@ pub type HttpEffectHandler
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type HttpEffectHandleResponse
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type HttpEffectOptions
+pub type HttpEffectOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -258,11 +208,6 @@ pub type HttpMiddlewareDecompressionOut
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type HttpMiddlewareOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
 pub type HttpMiddlewareXForwardedHeadersOut
 
 ///|
@@ -288,7 +233,7 @@ pub type HttpPlatformMakeResult
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type HttpPlatformOptions
+pub type HttpPlatformOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -308,7 +253,7 @@ pub type HttpServerErrorCauseResponseStrippedOut
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type HttpServerRequestOptions
+pub type HttpServerRequestOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -328,17 +273,7 @@ pub type HttpServerResponseCookiesItem
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type HttpServerResponseF
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
 pub type HttpServerResponseSchemaJsonOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type HttpStaticServerOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -348,22 +283,7 @@ pub type HttpStatusFromLiteralOut
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type HttpStream
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
 pub type IllegalArgumentError
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type Info
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type Input
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -379,21 +299,6 @@ pub type MultipartSchemaJsonOut
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
 pub type MultipartSchemaPersistedOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type MultipartWriteFile
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type NoInfer
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type Options
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -414,6 +319,14 @@ pub type Part
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
 pub type PartInfo
+
+///|
+/// Construct a `PartInfo` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn PartInfo::from_json(json : Json) -> PartInfo {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -443,22 +356,12 @@ pub type Provided
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type Raw
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
 pub type ReadonlySet
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
 pub type RedactedSecret
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type Refinement
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
@@ -493,11 +396,6 @@ pub type Router
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type Span
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
 pub type TrustedProxyOptions
 
 ///|
@@ -508,57 +406,17 @@ pub type UrlError
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type UrlF
+pub type UrlParamsFItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
-pub type UrlParamsF
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type UrlParamsKey
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type UrlParamsParams
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type UrlParamsPatternsItem
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type UrlParamsRedactedNamesItem
+pub type UrlParamsParamsItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.
 #external
 pub type UrlParamsRedactOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type UrlParamsToReadonlyRecordOutVal
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type UrlParamsToRecordOutVal
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type UrlPort
-
-///|
-/// - **Extension**: Generated opaque handle for `Http`.
-#external
-pub type Utc
 
 ///|
 /// - **Extension**: Generated opaque handle for `Http`.

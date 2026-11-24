@@ -9,11 +9,11 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunWorker#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunWorker.ts#L30
 pub fn[E, RIn] worker_layer(
-  spawn : BunWorkerSpawn,
+  spawn : (Double) -> Worker,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_worker_layer_load(@ffi.js(spawn))
-  })
+  @Effect.unsafe_layer_from_js(
+    ffi_worker_layer(fn(_fx) { @ffi.js(spawn(_fx.cast())) }),
+  )
 }
 
 ///|

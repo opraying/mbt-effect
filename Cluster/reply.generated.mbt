@@ -20,8 +20,11 @@ pub fn[A] reply_is_reply(u : A) -> Bool {
 /// - **TS Signature**: `Reply<R extends Any>(rpc: R, codecFor: CodecFor): Codec<Chunk<R> | WithExit<R>, Encoded, ServicesClient<R>, ServicesServer<R>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Reply#Reply
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Reply.ts#L54
-pub fn[T] reply(rpc : T, codec_for : CodecFor) -> Codec {
-  ffi_reply(@ffi.js(rpc), codec_for)
+pub fn[T] reply(
+  rpc : T,
+  codec_for : CodecFor,
+) -> @Schema.Schema[@State.Chunk, Encoded] {
+  ffi_reply(@ffi.js(rpc), codec_for).cast()
 }
 
 ///|

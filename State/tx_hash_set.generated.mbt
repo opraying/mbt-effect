@@ -215,11 +215,13 @@ pub fn[E, R] TxHashSet::is_subset(
 /// - **TS Signature**: `some<V>(self: TxHashSet<V>, predicate: Predicate<V>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#some
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L1162
-pub fn[E, R] TxHashSet::some(
+pub fn[V, E, R] TxHashSet::some(
   self : TxHashSet,
-  predicate : Predicate,
+  predicate : (V) -> Bool,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_set_some(self, predicate))
+  @Effect.unsafe_from_js(
+    ffi_tx_hash_set_some(self, fn(_fx) { predicate(_fx.cast()) }),
+  )
 }
 
 ///|
@@ -229,11 +231,13 @@ pub fn[E, R] TxHashSet::some(
 /// - **TS Signature**: `every<V>(self: TxHashSet<V>, predicate: Predicate<V>): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#every
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L1249
-pub fn[E, R] TxHashSet::every(
+pub fn[V, E, R] TxHashSet::every(
   self : TxHashSet,
-  predicate : Predicate,
+  predicate : (V) -> Bool,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_set_every(self, predicate))
+  @Effect.unsafe_from_js(
+    ffi_tx_hash_set_every(self, fn(_fx) { predicate(_fx.cast()) }),
+  )
 }
 
 ///|
@@ -243,11 +247,13 @@ pub fn[E, R] TxHashSet::every(
 /// - **TS Signature**: `map<V, U>(self: TxHashSet<V>, f: (value: V) => U): Effect<TxHashSet<U>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#map
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L1339
-pub fn[E, R] TxHashSet::map(
+pub fn[V, U, E, R] TxHashSet::map(
   self : TxHashSet,
-  f : TxHashSetF,
+  f : (V) -> U,
 ) -> @Effect.Effect[TxHashSet, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_set_map(self, f))
+  @Effect.unsafe_from_js(
+    ffi_tx_hash_set_map(self, fn(_fx) { @ffi.js(f(_fx.cast())) }),
+  )
 }
 
 ///|
@@ -257,11 +263,13 @@ pub fn[E, R] TxHashSet::map(
 /// - **TS Signature**: `filter<V, U extends V>(self: TxHashSet<V>, refinement: Refinement<V, U>): Effect<TxHashSet<U>, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#filter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L1431
-pub fn[E, R] TxHashSet::filter(
+pub fn[V, E, R] TxHashSet::filter(
   self : TxHashSet,
-  refinement : Refinement,
+  refinement : (V) -> Bool,
 ) -> @Effect.Effect[TxHashSet, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_set_filter(self, refinement))
+  @Effect.unsafe_from_js(
+    ffi_tx_hash_set_filter(self, fn(_fx) { refinement(_fx.cast()) }),
+  )
 }
 
 ///|
@@ -271,12 +279,16 @@ pub fn[E, R] TxHashSet::filter(
 /// - **TS Signature**: `reduce<V, U>(self: TxHashSet<V>, zero: U, f: (accumulator: U, value: V) => U): Effect<U, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxHashSet#reduce
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxHashSet.ts#L1574
-pub fn[U, E, R] TxHashSet::reduce(
+pub fn[U, V, E, R] TxHashSet::reduce(
   self : TxHashSet,
   zero : U,
-  f : TxHashSetF,
+  f : (U, V) -> U,
 ) -> @Effect.Effect[U, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_hash_set_reduce(self, @ffi.js(zero), f))
+  @Effect.unsafe_from_js(
+    ffi_tx_hash_set_reduce(self, @ffi.js(zero), fn(_fx0, _fx1) {
+      @ffi.js(f(_fx0.cast(), _fx1.cast()))
+    }),
+  )
 }
 
 ///|

@@ -9,14 +9,14 @@ extern "js" fn ffi_child_process_spawner_layer() -> @ffi.Js =
   #| () => import("@effect/platform-node/NodeChildProcessSpawner").then((m) => m.layer)
 
 ///|
-extern "js" fn ffi_child_process_spawner_flatten_command_run(
+#module("@effect/platform-node/NodeChildProcessSpawner")
+extern "js" fn ffi_child_process_spawner_flatten_command(
   command : @ffi.Js,
-) -> @ffi.Js =
-  #| (command) => import("@effect/platform-node/NodeChildProcessSpawner").then((m) => m.flattenCommand(command))
+) -> FlattenedPipeline = "flattenCommand"
 
 ///|
-extern "js" fn ffi_cluster_http_layer_load(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeClusterHttp").then((m) => m.layer(options))
+#module("@effect/platform-node/NodeClusterHttp")
+extern "js" fn ffi_cluster_http_layer(options : @ffi.Js) -> @ffi.Js = "layer"
 
 ///|
 fn _gen_try_decode_union_26e8bd39(_raw : @Effect.RawError) -> Error? {
@@ -50,8 +50,8 @@ extern "js" fn ffi_opts_node_cluster_socket_options(
   #| }
 
 ///|
-extern "js" fn ffi_cluster_socket_layer_load(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeClusterSocket").then((m) => m.layer(options))
+#module("@effect/platform-node/NodeClusterSocket")
+extern "js" fn ffi_cluster_socket_layer(options : @ffi.Js) -> @ffi.Js = "layer"
 
 ///|
 extern "js" fn ffi_cluster_socket_layer_dispatcher_k8s() -> @ffi.Js =
@@ -110,27 +110,51 @@ extern "js" fn ffi_crypto_layer() -> @ffi.Js =
   #| () => import("@effect/platform-node/NodeCrypto").then((m) => m.layer)
 
 ///|
-extern "js" fn ffi_datagram_socket_make_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeDatagramSocket").then((m) => m.make(options))
+extern "js" fn ffi_opts_node_datagram_socket_options(
+  family : @ffi.Js,
+  reuse_address : @ffi.Js,
+  reuse_port : @ffi.Js,
+  ipv6_only : @ffi.Js,
+  kernel_receive_buffer_size : @ffi.Js,
+  kernel_send_buffer_size : @ffi.Js,
+  broadcast : @ffi.Js,
+  ttl : @ffi.Js,
+) -> @ffi.Js =
+  #| (family, reuseAddress, reusePort, ipv6Only, kernelReceiveBufferSize, kernelSendBufferSize, broadcast, ttl) => {
+  #|   const _o = {};
+  #|   if (family !== undefined) _o["family"] = family;
+  #|   if (reuseAddress !== undefined) _o["reuseAddress"] = reuseAddress;
+  #|   if (reusePort !== undefined) _o["reusePort"] = reusePort;
+  #|   if (ipv6Only !== undefined) _o["ipv6Only"] = ipv6Only;
+  #|   if (kernelReceiveBufferSize !== undefined) _o["kernelReceiveBufferSize"] = kernelReceiveBufferSize;
+  #|   if (kernelSendBufferSize !== undefined) _o["kernelSendBufferSize"] = kernelSendBufferSize;
+  #|   if (broadcast !== undefined) _o["broadcast"] = broadcast;
+  #|   if (ttl !== undefined) _o["ttl"] = ttl;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
-extern "js" fn ffi_datagram_socket_from_socket_run(
+#module("@effect/platform-node/NodeDatagramSocket")
+extern "js" fn ffi_datagram_socket_make(options : @ffi.Js) -> @ffi.Js = "make"
+
+///|
+#module("@effect/platform-node/NodeDatagramSocket")
+extern "js" fn ffi_datagram_socket_from_socket(
   acquire : @ffi.Js,
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (acquire, options) => import("@effect/platform-node/NodeDatagramSocket").then((m) => m.fromSocket(acquire, options))
+) -> @ffi.Js = "fromSocket"
 
 ///|
-extern "js" fn ffi_datagram_socket_layer_load(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeDatagramSocket").then((m) => m.layer(options))
+#module("@effect/platform-node/NodeDatagramSocket")
+extern "js" fn ffi_datagram_socket_layer(options : @ffi.Js) -> @ffi.Js = "layer"
 
 ///|
 extern "js" fn ffi_dns_layer() -> @ffi.Js =
   #| () => import("@effect/platform-node/NodeDns").then((m) => m.layer)
 
 ///|
-extern "js" fn ffi_dns_layer_config_load(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeDns").then((m) => m.layerConfig(options))
+#module("@effect/platform-node/NodeDns")
+extern "js" fn ffi_dns_layer_config(options : @ffi.Js) -> @ffi.Js = "layerConfig"
 
 ///|
 fn _gen_try_decode_union_6809d717(_raw : @Effect.RawError) -> Error? {
@@ -149,217 +173,37 @@ fn _gen_try_decode_union_6809d717(_raw : @Effect.RawError) -> Error? {
 
 ///|
 extern "js" fn ffi_opts_node_dns_options(
+  name_servers : @ffi.Js,
   timeout : @ffi.Js,
   tries : @ffi.Js,
 ) -> @ffi.Js =
-  #| (timeout, tries) => {
+  #| (nameServers, timeout, tries) => {
   #|   const _o = {};
+  #|   if (nameServers !== undefined) _o["nameServers"] = nameServers;
   #|   if (timeout !== undefined) _o["timeout"] = timeout;
   #|   if (tries !== undefined) _o["tries"] = tries;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
 
 ///|
-extern "js" fn ffi_dns_make_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeDns").then((m) => m.make(options))
+#module("@effect/platform-node/NodeDns")
+extern "js" fn ffi_dns_make(options : @ffi.Js) -> @ffi.Js = "make"
 
 ///|
 extern "js" fn ffi_file_system_layer() -> @ffi.Js =
   #| () => import("@effect/platform-node/NodeFileSystem").then((m) => m.layer)
 
 ///|
-extern "js" fn ffi_svc_dispatcher_event_names(self_ : Dispatcher) -> @ffi.Js =
-  #| (self_) => self_.eventNames()
-
-///|
-extern "js" fn ffi_svc_dispatcher_get_max_listeners(
-  self_ : Dispatcher,
-) -> @ffi.Js =
-  #| (self_) => self_.getMaxListeners()
-
-///|
-extern "js" fn ffi_svc_dispatcher_listener_count(
-  self_ : Dispatcher,
-  event_name : DispatcherEventName,
-  listener : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, eventName, listener) => self_.listenerCount(eventName, listener)
-
-///|
-extern "js" fn ffi_svc_dispatcher_dispatch(
-  self_ : Dispatcher,
-  options : DispatchOptions,
-  handler : DispatchHandler,
-) -> @ffi.Js =
-  #| (self_, options, handler) => self_.dispatch(options, handler)
-
-///|
-extern "js" fn ffi_svc_dispatcher_connect(
-  self_ : Dispatcher,
-  options : ConnectOptions,
-  callback : DispatcherCallback,
-) -> @ffi.Js =
-  #| (self_, options, callback) => self_.connect(options, callback)
-
-///|
-extern "js" fn ffi_svc_dispatcher_compose(
-  self_ : Dispatcher,
-  dispatchers : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, dispatchers) => self_.compose(dispatchers)
-
-///|
-extern "js" fn ffi_svc_dispatcher_request(
-  self_ : Dispatcher,
-  options : RequestOptions,
-  callback : DispatcherCallback,
-) -> @ffi.Js =
-  #| (self_, options, callback) => self_.request(options, callback)
-
-///|
-extern "js" fn ffi_svc_dispatcher_pipeline(
-  self_ : Dispatcher,
-  options : PipelineOptions,
-  handler : PipelineHandler,
-) -> @ffi.Js =
-  #| (self_, options, handler) => self_.pipeline(options, handler)
-
-///|
-extern "js" fn ffi_svc_dispatcher_stream(
-  self_ : Dispatcher,
-  options : RequestOptions,
-  factory : StreamFactory,
-  callback : DispatcherCallback,
-) -> @ffi.Js =
-  #| (self_, options, factory, callback) => self_.stream(options, factory, callback)
-
-///|
-extern "js" fn ffi_svc_dispatcher_upgrade(
-  self_ : Dispatcher,
-  options : UpgradeOptions,
-  callback : DispatcherCallback,
-) -> @ffi.Js =
-  #| (self_, options, callback) => self_.upgrade(options, callback)
-
-///|
-extern "js" fn ffi_svc_dispatcher_close(
-  self_ : Dispatcher,
-  callback : () -> @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, callback) => self_.close(callback)
-
-///|
-extern "js" fn ffi_svc_dispatcher_destroy(
-  self_ : Dispatcher,
-  err : @ffi.Js,
-  callback : () -> @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, err, callback) => self_.destroy(err, callback)
-
-///|
-extern "js" fn ffi_svc_dispatcher_on(
-  self_ : Dispatcher,
-  event_name : String,
-  callback : (@ffi.Js, @ffi.Js) -> @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, eventName, callback) => self_.on(eventName, callback)
-
-///|
-extern "js" fn ffi_svc_dispatcher_once(
-  self_ : Dispatcher,
-  event_name : String,
-  callback : (@ffi.Js, @ffi.Js) -> @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, eventName, callback) => self_.once(eventName, callback)
-
-///|
-extern "js" fn ffi_svc_dispatcher_off(
-  self_ : Dispatcher,
-  event_name : String,
-  callback : (@ffi.Js, @ffi.Js) -> @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, eventName, callback) => self_.off(eventName, callback)
-
-///|
-extern "js" fn ffi_svc_dispatcher_add_listener(
-  self_ : Dispatcher,
-  event_name : String,
-  callback : (@ffi.Js, @ffi.Js) -> @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, eventName, callback) => self_.addListener(eventName, callback)
-
-///|
-extern "js" fn ffi_svc_dispatcher_remove_listener(
-  self_ : Dispatcher,
-  event_name : String,
-  callback : (@ffi.Js, @ffi.Js) -> @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, eventName, callback) => self_.removeListener(eventName, callback)
-
-///|
-extern "js" fn ffi_svc_dispatcher_prepend_listener(
-  self_ : Dispatcher,
-  event_name : String,
-  callback : (@ffi.Js, @ffi.Js) -> @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, eventName, callback) => self_.prependListener(eventName, callback)
-
-///|
-extern "js" fn ffi_svc_dispatcher_prepend_once_listener(
-  self_ : Dispatcher,
-  event_name : String,
-  callback : (@ffi.Js, @ffi.Js) -> @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, eventName, callback) => self_.prependOnceListener(eventName, callback)
-
-///|
-extern "js" fn ffi_svc_dispatcher_listeners(
-  self_ : Dispatcher,
-  event_name : String,
-) -> @ffi.Js =
-  #| (self_, eventName) => self_.listeners(eventName)
-
-///|
-extern "js" fn ffi_svc_dispatcher_raw_listeners(
-  self_ : Dispatcher,
-  event_name : String,
-) -> @ffi.Js =
-  #| (self_, eventName) => self_.rawListeners(eventName)
-
-///|
-extern "js" fn ffi_svc_dispatcher_emit(
-  self_ : Dispatcher,
-  event_name : String,
-  origin : @ffi.Js,
-  targets : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, eventName, origin, targets) => self_.emit(eventName, origin, targets)
-
-///|
-extern "js" fn ffi_svc_dispatcher_remove_all_listeners(
-  self_ : Dispatcher,
-  event_name : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, eventName) => self_.removeAllListeners(eventName)
-
-///|
-extern "js" fn ffi_svc_dispatcher_set_max_listeners(
-  self_ : Dispatcher,
-  n : Double,
-) -> @ffi.Js =
-  #| (self_, n) => self_.setMaxListeners(n)
-
-///|
-extern "js" fn ffi_http_client_make_dispatcher_options_run(
+#module("@effect/platform-node/NodeHttpClient")
+extern "js" fn ffi_http_client_make_dispatcher_options(
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeHttpClient").then((m) => m.makeDispatcherOptions(options))
+) -> @ffi.Js = "makeDispatcherOptions"
 
 ///|
-extern "js" fn ffi_http_client_layer_dispatcher_options_load(
+#module("@effect/platform-node/NodeHttpClient")
+extern "js" fn ffi_http_client_layer_dispatcher_options(
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeHttpClient").then((m) => m.layerDispatcherOptions(options))
+) -> @ffi.Js = "layerDispatcherOptions"
 
 ///|
 extern "js" fn ffi_http_client_layer_dispatcher() -> @ffi.Js =
@@ -378,20 +222,20 @@ extern "js" fn ffi_http_client_layer_undici() -> @ffi.Js =
   #| () => import("@effect/platform-node/NodeHttpClient").then((m) => m.layerUndici)
 
 ///|
-extern "js" fn ffi_http_client_layer_undici_options_load(
+#module("@effect/platform-node/NodeHttpClient")
+extern "js" fn ffi_http_client_layer_undici_options(
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeHttpClient").then((m) => m.layerUndiciOptions(options))
+) -> @ffi.Js = "layerUndiciOptions"
 
 ///|
-extern "js" fn ffi_http_client_make_agent_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeHttpClient").then((m) => m.makeAgent(options))
+#module("@effect/platform-node/NodeHttpClient")
+extern "js" fn ffi_http_client_make_agent(options : @ffi.Js) -> @ffi.Js = "makeAgent"
 
 ///|
-extern "js" fn ffi_http_client_layer_agent_options_load(
+#module("@effect/platform-node/NodeHttpClient")
+extern "js" fn ffi_http_client_layer_agent_options(
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeHttpClient").then((m) => m.layerAgentOptions(options))
+) -> @ffi.Js = "layerAgentOptions"
 
 ///|
 extern "js" fn ffi_http_client_layer_agent() -> @ffi.Js =
@@ -406,10 +250,10 @@ extern "js" fn ffi_http_client_layer_node_http() -> @ffi.Js =
   #| () => import("@effect/platform-node/NodeHttpClient").then((m) => m.layerNodeHttp)
 
 ///|
-extern "js" fn ffi_http_client_layer_node_http_options_load(
+#module("@effect/platform-node/NodeHttpClient")
+extern "js" fn ffi_http_client_layer_node_http_options(
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeHttpClient").then((m) => m.layerNodeHttpOptions(options))
+) -> @ffi.Js = "layerNodeHttpOptions"
 
 ///|
 extern "js" fn ffi_http_client_layer_fetch() -> @ffi.Js =
@@ -420,74 +264,74 @@ extern "js" fn ffi_http_platform_layer() -> @ffi.Js =
   #| () => import("@effect/platform-node/NodeHttpPlatform").then((m) => m.layer)
 
 ///|
-extern "js" fn ffi_http_server_make_run(
-  evaluate : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (evaluate, options) => import("@effect/platform-node/NodeHttpServer").then((m) => m.make(evaluate, options))
+#module("@effect/platform-node/NodeHttpServer")
+extern "js" fn ffi_http_server_make(
+  evaluate : () -> @ffi.Js,
+  options : NodeHttpServerOptions,
+) -> @ffi.Js = "make"
 
 ///|
-extern "js" fn ffi_http_server_make_handler_run(
+#module("@effect/platform-node/NodeHttpServer")
+extern "js" fn ffi_http_server_make_handler(
   http_effect : @ffi.Js,
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (httpEffect, options) => import("@effect/platform-node/NodeHttpServer").then((m) => m.makeHandler(httpEffect, options))
+) -> @ffi.Js = "makeHandler"
 
 ///|
-extern "js" fn ffi_http_server_make_upgrade_handler_run(
+#module("@effect/platform-node/NodeHttpServer")
+extern "js" fn ffi_http_server_make_upgrade_handler(
   lazy_wss : @ffi.Js,
   http_effect : @ffi.Js,
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (lazyWss, httpEffect, options) => import("@effect/platform-node/NodeHttpServer").then((m) => m.makeUpgradeHandler(lazyWss, httpEffect, options))
+) -> @ffi.Js = "makeUpgradeHandler"
 
 ///|
-extern "js" fn ffi_http_server_layer_server_load(
-  evaluate : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (evaluate, options) => import("@effect/platform-node/NodeHttpServer").then((m) => m.layerServer(evaluate, options))
+#module("@effect/platform-node/NodeHttpServer")
+extern "js" fn ffi_http_server_layer_server(
+  evaluate : () -> @ffi.Js,
+  options : NodeHttpServerOptions,
+) -> @ffi.Js = "layerServer"
 
 ///|
 extern "js" fn ffi_http_server_layer_http_services() -> @ffi.Js =
   #| () => import("@effect/platform-node/NodeHttpServer").then((m) => m.layerHttpServices)
 
 ///|
-extern "js" fn ffi_http_server_layer_load(
-  evaluate : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (evaluate, options) => import("@effect/platform-node/NodeHttpServer").then((m) => m.layer(evaluate, options))
+#module("@effect/platform-node/NodeHttpServer")
+extern "js" fn ffi_http_server_layer(
+  evaluate : () -> @ffi.Js,
+  options : NodeHttpServerOptions,
+) -> @ffi.Js = "layer"
 
 ///|
-extern "js" fn ffi_http_server_layer_config_load(
-  evaluate : @ffi.Js,
+#module("@effect/platform-node/NodeHttpServer")
+extern "js" fn ffi_http_server_layer_config(
+  evaluate : () -> @ffi.Js,
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (evaluate, options) => import("@effect/platform-node/NodeHttpServer").then((m) => m.layerConfig(evaluate, options))
+) -> @ffi.Js = "layerConfig"
 
 ///|
 extern "js" fn ffi_http_server_layer_test() -> @ffi.Js =
   #| () => import("@effect/platform-node/NodeHttpServer").then((m) => m.layerTest)
 
 ///|
-extern "js" fn ffi_http_server_request_to_incoming_message_run(
+#module("@effect/platform-node/NodeHttpServerRequest")
+extern "js" fn ffi_http_server_request_to_incoming_message(
   self_ : @ffi.Js,
-) -> @ffi.Js =
-  #| (arg_self) => import("@effect/platform-node/NodeHttpServerRequest").then((m) => m.toIncomingMessage(arg_self))
+) -> NodeHttpServerRequestToIncomingMessageOut = "toIncomingMessage"
 
 ///|
-extern "js" fn ffi_http_server_request_to_server_response_run(
+#module("@effect/platform-node/NodeHttpServerRequest")
+extern "js" fn ffi_http_server_request_to_server_response(
   self_ : @ffi.Js,
-) -> @ffi.Js =
-  #| (arg_self) => import("@effect/platform-node/NodeHttpServerRequest").then((m) => m.toServerResponse(arg_self))
+) -> Http2ServerResponse = "toServerResponse"
 
 ///|
-extern "js" fn ffi_multipart_stream_run(
-  source : @ffi.Js,
-  headers : @ffi.Js,
-) -> @ffi.Js =
-  #| (source, headers) => import("@effect/platform-node/NodeMultipart").then((m) => m.stream(source, headers))
+#module("@effect/platform-node/NodeMultipart")
+extern "js" fn ffi_multipart_stream(
+  source : Readable,
+  headers : IncomingHttpHeaders,
+) -> @ffi.Js = "stream"
 
 ///|
 fn _gen_decode_upstream_err(e : @ffi.Js) -> @ffi.Js {
@@ -499,19 +343,21 @@ fn _gen_decode_upstream_err(e : @ffi.Js) -> @ffi.Js {
 }
 
 ///|
-extern "js" fn ffi_multipart_persisted_run(
-  source : @ffi.Js,
-  headers : @ffi.Js,
-) -> @ffi.Js =
-  #| (source, headers) => import("@effect/platform-node/NodeMultipart").then((m) => m.persisted(source, headers))
+#module("@effect/platform-node/NodeMultipart")
+extern "js" fn ffi_multipart_persisted(
+  source : Readable,
+  headers : IncomingHttpHeaders,
+) -> @ffi.Js = "persisted"
 
 ///|
-extern "js" fn ffi_multipart_file_to_readable_run(file : @ffi.Js) -> @ffi.Js =
-  #| (file) => import("@effect/platform-node/NodeMultipart").then((m) => m.fileToReadable(file))
+#module("@effect/platform-node/NodeMultipart")
+extern "js" fn ffi_multipart_file_to_readable(file : File) -> Readable = "fileToReadable"
 
 ///|
-extern "js" fn ffi_multipart_parser_make_run(config : @ffi.Js) -> @ffi.Js =
-  #| (config) => import("@effect/platform-node/NodeMultipartParser").then((m) => m.make(config))
+#module("@effect/platform-node/NodeMultipartParser")
+extern "js" fn ffi_multipart_parser_make(
+  config : NodeConfig,
+) -> MultipartStream = "make"
 
 ///|
 extern "js" fn ffi_path_layer() -> @ffi.Js =
@@ -533,6 +379,54 @@ extern "js" fn ffi_svc_node_redis_use_(
   #| (self_, f) => self_.use(f)
 
 ///|
+extern "js" fn ffi_opts_node_redis_options(
+  url : @ffi.Js,
+  username : @ffi.Js,
+  password : @ffi.Js,
+  name : @ffi.Js,
+  database : @ffi.Js,
+  commands_queue_max_length : @ffi.Js,
+  disable_offline_queue : @ffi.Js,
+  readonly_ : @ffi.Js,
+  ping_interval : @ffi.Js,
+  disable_client_info : @ffi.Js,
+  client_info_tag : @ffi.Js,
+  emit_invalidate : @ffi.Js,
+  maint_notifications : @ffi.Js,
+  maint_endpoint_type : @ffi.Js,
+  maint_relaxed_command_timeout : @ffi.Js,
+  maint_relaxed_socket_timeout : @ffi.Js,
+  max_connections : @ffi.Js,
+  min_connections : @ffi.Js,
+  idle_timeout : @ffi.Js,
+  acquire_timeout : @ffi.Js,
+) -> @ffi.Js =
+  #| (url, username, password, name, database, commandsQueueMaxLength, disableOfflineQueue, opt_readonly, pingInterval, disableClientInfo, clientInfoTag, emitInvalidate, maintNotifications, maintEndpointType, maintRelaxedCommandTimeout, maintRelaxedSocketTimeout, maxConnections, minConnections, idleTimeout, acquireTimeout) => {
+  #|   const _o = {};
+  #|   if (url !== undefined) _o["url"] = url;
+  #|   if (username !== undefined) _o["username"] = username;
+  #|   if (password !== undefined) _o["password"] = password;
+  #|   if (name !== undefined) _o["name"] = name;
+  #|   if (database !== undefined) _o["database"] = database;
+  #|   if (commandsQueueMaxLength !== undefined) _o["commandsQueueMaxLength"] = commandsQueueMaxLength;
+  #|   if (disableOfflineQueue !== undefined) _o["disableOfflineQueue"] = disableOfflineQueue;
+  #|   if (opt_readonly !== undefined) _o["readonly"] = opt_readonly;
+  #|   if (pingInterval !== undefined) _o["pingInterval"] = pingInterval;
+  #|   if (disableClientInfo !== undefined) _o["disableClientInfo"] = disableClientInfo;
+  #|   if (clientInfoTag !== undefined) _o["clientInfoTag"] = clientInfoTag;
+  #|   if (emitInvalidate !== undefined) _o["emitInvalidate"] = emitInvalidate;
+  #|   if (maintNotifications !== undefined) _o["maintNotifications"] = maintNotifications;
+  #|   if (maintEndpointType !== undefined) _o["maintEndpointType"] = maintEndpointType;
+  #|   if (maintRelaxedCommandTimeout !== undefined) _o["maintRelaxedCommandTimeout"] = maintRelaxedCommandTimeout;
+  #|   if (maintRelaxedSocketTimeout !== undefined) _o["maintRelaxedSocketTimeout"] = maintRelaxedSocketTimeout;
+  #|   if (maxConnections !== undefined) _o["maxConnections"] = maxConnections;
+  #|   if (minConnections !== undefined) _o["minConnections"] = minConnections;
+  #|   if (idleTimeout !== undefined) _o["idleTimeout"] = idleTimeout;
+  #|   if (acquireTimeout !== undefined) _o["acquireTimeout"] = acquireTimeout;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 extern "js" fn ffi_redis_layer_load(options : @ffi.Js) -> @ffi.Js =
   #| (options) => import("@effect/platform-node/NodeRedis").then((m) => m.layer(options))
 
@@ -551,27 +445,23 @@ extern "js" fn ffi_opts_node_runtime_options(
   #| }
 
 ///|
-extern "js" fn ffi_runtime_run_main_run(
+#module("@effect/platform-node/NodeRuntime")
+extern "js" fn ffi_runtime_run_main(
   effect : @ffi.Js,
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (effect, options) => import("@effect/platform-node/NodeRuntime").then((m) => m.runMain(effect, options))
+) -> Unit = "runMain"
 
 ///|
 extern "js" fn ffi_services_layer() -> @ffi.Js =
   #| () => import("@effect/platform-node/NodeServices").then((m) => m.layer)
 
 ///|
-extern "js" fn ffi_sink_from_writable_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeSink").then((m) => m.fromWritable(options))
+#module("@effect/platform-node/NodeSink")
+extern "js" fn ffi_sink_from_writable(options : @ffi.Js) -> @ffi.Js = "fromWritable"
 
 ///|
-extern "js" fn ffi_sink_from_writable_channel_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeSink").then((m) => m.fromWritableChannel(options))
-
-///|
-extern "js" fn ffi_sink_pull_into_writable_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeSink").then((m) => m.pullIntoWritable(options))
+#module("@effect/platform-node/NodeSink")
+extern "js" fn ffi_sink_from_writable_channel(options : @ffi.Js) -> Channel = "fromWritableChannel"
 
 ///|
 extern "js" fn ffi_socket_layer_web_socket_constructor() -> @ffi.Js =
@@ -592,451 +482,48 @@ extern "js" fn ffi_opts_node_socket_options(
   #| }
 
 ///|
-extern "js" fn ffi_socket_layer_web_socket_load(
-  url : @ffi.Js,
+#module("@effect/platform-node/NodeSocket")
+extern "js" fn ffi_socket_layer_web_socket(
+  url : String,
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (url, options) => import("@effect/platform-node/NodeSocket").then((m) => m.layerWebSocket(url, options))
-
-///|
-extern "js" fn ffi_svc_net_socket_event_names(self_ : NetSocket) -> @ffi.Js =
-  #| (self_) => self_.eventNames()
-
-///|
-extern "js" fn ffi_svc_net_socket_get_max_listeners(
-  self_ : NetSocket,
-) -> @ffi.Js =
-  #| (self_) => self_.getMaxListeners()
-
-///|
-extern "js" fn ffi_svc_net_socket_set_max_listeners(
-  self_ : NetSocket,
-  n : Double,
-) -> @ffi.Js =
-  #| (self_, n) => self_.setMaxListeners(n)
-
-///|
-extern "js" fn ffi_svc_net_socket_destroy_soon(self_ : NetSocket) -> @ffi.Js =
-  #| (self_) => self_.destroySoon()
-
-///|
-extern "js" fn ffi_svc_net_socket_write(
-  self_ : NetSocket,
-  buffer : String,
-  cb : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, buffer, cb) => self_.write(buffer, cb)
-
-///|
-extern "js" fn ffi_svc_net_socket_connect(
-  self_ : NetSocket,
-  options : SocketConnectOpts,
-  connection_listener : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, options, connectionListener) => self_.connect(options, connectionListener)
-
-///|
-extern "js" fn ffi_svc_net_socket_set_encoding(
-  self_ : NetSocket,
-  encoding : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, encoding) => self_.setEncoding(encoding)
-
-///|
-extern "js" fn ffi_svc_net_socket_pause(self_ : NetSocket) -> @ffi.Js =
-  #| (self_) => self_.pause()
-
-///|
-extern "js" fn ffi_svc_net_socket_reset_and_destroy(
-  self_ : NetSocket,
-) -> @ffi.Js =
-  #| (self_) => self_.resetAndDestroy()
-
-///|
-extern "js" fn ffi_svc_net_socket_resume_(self_ : NetSocket) -> @ffi.Js =
-  #| (self_) => self_.resume()
-
-///|
-extern "js" fn ffi_svc_net_socket_set_timeout(
-  self_ : NetSocket,
-  timeout : Double,
-  callback : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, timeout, callback) => self_.setTimeout(timeout, callback)
-
-///|
-extern "js" fn ffi_svc_net_socket_set_no_delay(
-  self_ : NetSocket,
-  no_delay : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, noDelay) => self_.setNoDelay(noDelay)
-
-///|
-extern "js" fn ffi_svc_net_socket_set_keep_alive(
-  self_ : NetSocket,
-  options : SetKeepAliveOptions,
-) -> @ffi.Js =
-  #| (self_, options) => self_.setKeepAlive(options)
-
-///|
-extern "js" fn ffi_svc_net_socket_get_type_of_service(
-  self_ : NetSocket,
-) -> @ffi.Js =
-  #| (self_) => self_.getTypeOfService()
-
-///|
-extern "js" fn ffi_svc_net_socket_set_type_of_service(
-  self_ : NetSocket,
-  tos : Double,
-) -> @ffi.Js =
-  #| (self_, tos) => self_.setTypeOfService(tos)
-
-///|
-extern "js" fn ffi_svc_net_socket_address(self_ : NetSocket) -> @ffi.Js =
-  #| (self_) => self_.address()
-
-///|
-extern "js" fn ffi_svc_net_socket_unref(self_ : NetSocket) -> @ffi.Js =
-  #| (self_) => self_.unref()
-
-///|
-extern "js" fn ffi_svc_net_socket_ref_(self_ : NetSocket) -> @ffi.Js =
-  #| (self_) => self_.ref()
-
-///|
-extern "js" fn ffi_svc_net_socket_end(
-  self_ : NetSocket,
-  callback : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, callback) => self_.end(callback)
-
-///|
-extern "js" fn ffi_svc_net_socket_add_listener(
-  self_ : NetSocket,
-  event_name : @ffi.Js,
-  listener : NetSocketListener,
-) -> @ffi.Js =
-  #| (self_, eventName, listener) => self_.addListener(eventName, listener)
-
-///|
-extern "js" fn ffi_svc_net_socket_listener_count(
-  self_ : NetSocket,
-  event_name : @ffi.Js,
-  listener : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, eventName, listener) => self_.listenerCount(eventName, listener)
-
-///|
-extern "js" fn ffi_svc_net_socket_listeners(
-  self_ : NetSocket,
-  event_name : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, eventName) => self_.listeners(eventName)
-
-///|
-extern "js" fn ffi_svc_net_socket_off(
-  self_ : NetSocket,
-  event_name : @ffi.Js,
-  listener : NetSocketListener,
-) -> @ffi.Js =
-  #| (self_, eventName, listener) => self_.off(eventName, listener)
-
-///|
-extern "js" fn ffi_svc_net_socket_on(
-  self_ : NetSocket,
-  event_name : @ffi.Js,
-  listener : NetSocketListener,
-) -> @ffi.Js =
-  #| (self_, eventName, listener) => self_.on(eventName, listener)
-
-///|
-extern "js" fn ffi_svc_net_socket_once(
-  self_ : NetSocket,
-  event_name : @ffi.Js,
-  listener : NetSocketListener,
-) -> @ffi.Js =
-  #| (self_, eventName, listener) => self_.once(eventName, listener)
-
-///|
-extern "js" fn ffi_svc_net_socket_prepend_listener(
-  self_ : NetSocket,
-  event_name : @ffi.Js,
-  listener : NetSocketListener,
-) -> @ffi.Js =
-  #| (self_, eventName, listener) => self_.prependListener(eventName, listener)
-
-///|
-extern "js" fn ffi_svc_net_socket_prepend_once_listener(
-  self_ : NetSocket,
-  event_name : @ffi.Js,
-  listener : NetSocketListener,
-) -> @ffi.Js =
-  #| (self_, eventName, listener) => self_.prependOnceListener(eventName, listener)
-
-///|
-extern "js" fn ffi_svc_net_socket_raw_listeners(
-  self_ : NetSocket,
-  event_name : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, eventName) => self_.rawListeners(eventName)
-
-///|
-extern "js" fn ffi_svc_net_socket_remove_all_listeners(
-  self_ : NetSocket,
-  event_name : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, eventName) => self_.removeAllListeners(eventName)
-
-///|
-extern "js" fn ffi_svc_net_socket_remove_listener(
-  self_ : NetSocket,
-  event_name : @ffi.Js,
-  listener : NetSocketListener,
-) -> @ffi.Js =
-  #| (self_, eventName, listener) => self_.removeListener(eventName, listener)
-
-///|
-extern "js" fn ffi_svc_net_socket_read(
-  self_ : NetSocket,
-  size : Double,
-) -> @ffi.Js =
-  #| (self_, size) => self_._read(size)
-
-///|
-extern "js" fn ffi_svc_net_socket_is_paused(self_ : NetSocket) -> @ffi.Js =
-  #| (self_) => self_.isPaused()
-
-///|
-extern "js" fn ffi_svc_net_socket_unpipe(
-  self_ : NetSocket,
-  destination : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, destination) => self_.unpipe(destination)
-
-///|
-extern "js" fn ffi_svc_net_socket_unshift(
-  self_ : NetSocket,
-  chunk : @ffi.Js,
-  encoding : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, chunk, encoding) => self_.unshift(chunk, encoding)
-
-///|
-extern "js" fn ffi_svc_net_socket_wrap(
-  self_ : NetSocket,
-  stream : ReadableStream,
-) -> @ffi.Js =
-  #| (self_, stream) => self_.wrap(stream)
-
-///|
-extern "js" fn ffi_svc_net_socket_push(
-  self_ : NetSocket,
-  chunk : @ffi.Js,
-  encoding : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, chunk, encoding) => self_.push(chunk, encoding)
-
-///|
-extern "js" fn ffi_opts_net_socket_options(end : @ffi.Js) -> @ffi.Js =
-  #| (end) => {
-  #|   const _o = {};
-  #|   if (end !== undefined) _o["end"] = end;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
-extern "js" fn ffi_svc_net_socket_pipe(
-  self_ : NetSocket,
-  destination : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, destination, options) => self_.pipe(destination, options)
-
-///|
-extern "js" fn ffi_svc_net_socket_compose(
-  self_ : NetSocket,
-  stream : NetSocketStream,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, stream, options) => self_.compose(stream, options)
-
-///|
-extern "js" fn ffi_opts_net_socket_options_2(
-  destroy_on_return : @ffi.Js,
-) -> @ffi.Js =
-  #| (destroyOnReturn) => {
-  #|   const _o = {};
-  #|   if (destroyOnReturn !== undefined) _o["destroyOnReturn"] = destroyOnReturn;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
-extern "js" fn ffi_svc_net_socket_iterator(
-  self_ : NetSocket,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, options) => self_.iterator(options)
-
-///|
-extern "js" fn ffi_opts_net_socket_options_3(
-  concurrency : @ffi.Js,
-  high_water_mark : @ffi.Js,
-) -> @ffi.Js =
-  #| (concurrency, highWaterMark) => {
-  #|   const _o = {};
-  #|   if (concurrency !== undefined) _o["concurrency"] = concurrency;
-  #|   if (highWaterMark !== undefined) _o["highWaterMark"] = highWaterMark;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
-extern "js" fn ffi_svc_net_socket_map(
-  self_ : NetSocket,
-  fn_ : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, arg_fn, options) => self_.map(arg_fn, options)
-
-///|
-extern "js" fn ffi_svc_net_socket_filter(
-  self_ : NetSocket,
-  fn_ : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, arg_fn, options) => self_.filter(arg_fn, options)
-
-///|
-extern "js" fn ffi_opts_net_socket_options_4(concurrency : @ffi.Js) -> @ffi.Js =
-  #| (concurrency) => {
-  #|   const _o = {};
-  #|   if (concurrency !== undefined) _o["concurrency"] = concurrency;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
-extern "js" fn ffi_svc_net_socket_for_each(
-  self_ : NetSocket,
-  fn_ : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, arg_fn, options) => self_.forEach(arg_fn, options)
-
-///|
-extern "js" fn ffi_svc_net_socket_to_array(
-  self_ : NetSocket,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, options) => self_.toArray(options)
-
-///|
-extern "js" fn ffi_svc_net_socket_some(
-  self_ : NetSocket,
-  fn_ : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, arg_fn, options) => self_.some(arg_fn, options)
-
-///|
-extern "js" fn ffi_svc_net_socket_find(
-  self_ : NetSocket,
-  fn_ : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, arg_fn, options) => self_.find(arg_fn, options)
-
-///|
-extern "js" fn ffi_svc_net_socket_every(
-  self_ : NetSocket,
-  fn_ : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, arg_fn, options) => self_.every(arg_fn, options)
-
-///|
-extern "js" fn ffi_svc_net_socket_flat_map(
-  self_ : NetSocket,
-  fn_ : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, arg_fn, options) => self_.flatMap(arg_fn, options)
-
-///|
-extern "js" fn ffi_svc_net_socket_drop(
-  self_ : NetSocket,
-  limit : Double,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, limit, options) => self_.drop(limit, options)
-
-///|
-extern "js" fn ffi_svc_net_socket_take(
-  self_ : NetSocket,
-  limit : Double,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, limit, options) => self_.take(limit, options)
-
-///|
-extern "js" fn ffi_svc_net_socket_reduce(
-  self_ : NetSocket,
-  fn_ : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, arg_fn) => self_.reduce(arg_fn)
-
-///|
-extern "js" fn ffi_svc_net_socket_destroy(
-  self_ : NetSocket,
-  error : @ffi.Js,
-  callback : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, error, callback) => self_._destroy(error, callback)
-
-///|
-extern "js" fn ffi_svc_net_socket_async_iterator_281474976722267(
-  self_ : NetSocket,
-) -> @ffi.Js =
-  #| (self_) => self_.__@asyncIterator@281474976722267()
-
-///|
-extern "js" fn ffi_svc_net_socket_to_async_streamable_281474983739364(
-  self_ : NetSocket,
-) -> @ffi.Js =
-  #| (self_) => self_.__@toAsyncStreamable@281474983739364()
-
-///|
-extern "js" fn ffi_svc_net_socket_async_dispose_281474976734850(
-  self_ : NetSocket,
-) -> @ffi.Js =
-  #| (self_) => self_.__@asyncDispose@281474976734850()
-
-///|
-extern "js" fn ffi_svc_net_socket_final_(
-  self_ : NetSocket,
-  callback : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, callback) => self_._final(callback)
-
-///|
-extern "js" fn ffi_svc_net_socket_set_default_encoding(
-  self_ : NetSocket,
-  encoding : String,
-) -> @ffi.Js =
-  #| (self_, encoding) => self_.setDefaultEncoding(encoding)
-
-///|
-extern "js" fn ffi_svc_net_socket_cork(self_ : NetSocket) -> @ffi.Js =
-  #| (self_) => self_.cork()
-
-///|
-extern "js" fn ffi_svc_net_socket_uncork(self_ : NetSocket) -> @ffi.Js =
-  #| (self_) => self_.uncork()
-
-///|
-extern "js" fn ffi_socket_make_net_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeSocket").then((m) => m.makeNet(options))
+) -> @ffi.Js = "layerWebSocket"
 
 ///|
 extern "js" fn ffi_opts_node_socket_options_2(
+  timeout : @ffi.Js,
+  fd : @ffi.Js,
+  allow_half_open : @ffi.Js,
+  readable : @ffi.Js,
+  writable : @ffi.Js,
+  no_delay : @ffi.Js,
+  keep_alive : @ffi.Js,
+  keep_alive_initial_delay : @ffi.Js,
+  type_of_service : @ffi.Js,
+  open_timeout : @ffi.Js,
+  chunk_size : @ffi.Js,
+) -> @ffi.Js =
+  #| (timeout, fd, allowHalfOpen, readable, writable, noDelay, keepAlive, keepAliveInitialDelay, typeOfService, openTimeout, chunkSize) => {
+  #|   const _o = {};
+  #|   if (timeout !== undefined) _o["timeout"] = timeout;
+  #|   if (fd !== undefined) _o["fd"] = fd;
+  #|   if (allowHalfOpen !== undefined) _o["allowHalfOpen"] = allowHalfOpen;
+  #|   if (readable !== undefined) _o["readable"] = readable;
+  #|   if (writable !== undefined) _o["writable"] = writable;
+  #|   if (noDelay !== undefined) _o["noDelay"] = noDelay;
+  #|   if (keepAlive !== undefined) _o["keepAlive"] = keepAlive;
+  #|   if (keepAliveInitialDelay !== undefined) _o["keepAliveInitialDelay"] = keepAliveInitialDelay;
+  #|   if (typeOfService !== undefined) _o["typeOfService"] = typeOfService;
+  #|   if (openTimeout !== undefined) _o["openTimeout"] = openTimeout;
+  #|   if (chunkSize !== undefined) _o["chunkSize"] = chunkSize;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
+#module("@effect/platform-node/NodeSocket")
+extern "js" fn ffi_socket_make_net(options : @ffi.Js) -> @ffi.Js = "makeNet"
+
+///|
+extern "js" fn ffi_opts_node_socket_options_3(
   open_timeout : @ffi.Js,
   chunk_size : @ffi.Js,
   tls_server : @ffi.Js,
@@ -1052,399 +539,97 @@ extern "js" fn ffi_opts_node_socket_options_2(
   #| }
 
 ///|
-extern "js" fn ffi_socket_from_duplex_run(
+#module("@effect/platform-node/NodeSocket")
+extern "js" fn ffi_socket_from_duplex(
   open_ : @ffi.Js,
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (arg_open, options) => import("@effect/platform-node/NodeSocket").then((m) => m.fromDuplex(arg_open, options))
+) -> @ffi.Js = "fromDuplex"
 
 ///|
-extern "js" fn ffi_socket_make_net_channel_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeSocket").then((m) => m.makeNetChannel(options))
+#module("@effect/platform-node/NodeSocket")
+extern "js" fn ffi_socket_make_net_channel(options : @ffi.Js) -> Channel = "makeNetChannel"
 
 ///|
-extern "js" fn ffi_socket_layer_net_load(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeSocket").then((m) => m.layerNet(options))
+#module("@effect/platform-node/NodeSocket")
+extern "js" fn ffi_socket_layer_net(options : @ffi.Js) -> @ffi.Js = "layerNet"
 
 ///|
-extern "js" fn ffi_socket_make_tls_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeSocket").then((m) => m.makeTls(options))
+#module("@effect/platform-node/NodeSocket")
+extern "js" fn ffi_socket_make_tls(options : @ffi.Js) -> @ffi.Js = "makeTls"
 
 ///|
-extern "js" fn ffi_socket_make_tls_channel_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeSocket").then((m) => m.makeTlsChannel(options))
+#module("@effect/platform-node/NodeSocket")
+extern "js" fn ffi_socket_make_tls_channel(options : @ffi.Js) -> Channel = "makeTlsChannel"
 
 ///|
-extern "js" fn ffi_socket_layer_tls_load(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeSocket").then((m) => m.layerTls(options))
+#module("@effect/platform-node/NodeSocket")
+extern "js" fn ffi_socket_layer_tls(options : @ffi.Js) -> @ffi.Js = "layerTls"
 
 ///|
-extern "js" fn ffi_svc_incoming_message_set_timeout(
-  self_ : IncomingMessage,
-  msecs : Double,
-  callback : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, msecs, callback) => self_.setTimeout(msecs, callback)
+#module("@effect/platform-node/NodeSocketServer")
+extern "js" fn ffi_socket_server_make(
+  options : NodeSocketServerOptions,
+) -> @ffi.Js = "make"
 
 ///|
-extern "js" fn ffi_svc_incoming_message_destroy(
-  self_ : IncomingMessage,
-  error : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, error) => self_.destroy(error)
+#module("@effect/platform-node/NodeSocketServer")
+extern "js" fn ffi_socket_server_layer(
+  options : NodeSocketServerOptions,
+) -> @ffi.Js = "layer"
 
 ///|
-extern "js" fn ffi_svc_incoming_message_add_listener(
-  self_ : IncomingMessage,
-  event_name : @ffi.Js,
-  listener : IncomingMessageListener,
-) -> @ffi.Js =
-  #| (self_, eventName, listener) => self_.addListener(eventName, listener)
+#module("@effect/platform-node/NodeSocketServer")
+extern "js" fn ffi_socket_server_make_tls(
+  options : NodeSocketServerOptions,
+) -> @ffi.Js = "makeTls"
 
 ///|
-extern "js" fn ffi_svc_incoming_message_listener_count(
-  self_ : IncomingMessage,
-  event_name : @ffi.Js,
-  listener : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, eventName, listener) => self_.listenerCount(eventName, listener)
+#module("@effect/platform-node/NodeSocketServer")
+extern "js" fn ffi_socket_server_layer_tls(
+  options : NodeSocketServerOptions,
+) -> @ffi.Js = "layerTls"
 
 ///|
-extern "js" fn ffi_svc_incoming_message_listeners(
-  self_ : IncomingMessage,
-  event_name : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, eventName) => self_.listeners(eventName)
+#module("@effect/platform-node/NodeSocketServer")
+extern "js" fn ffi_socket_server_make_web_socket(
+  options : ServerOptions,
+) -> @ffi.Js = "makeWebSocket"
 
 ///|
-extern "js" fn ffi_svc_incoming_message_off(
-  self_ : IncomingMessage,
-  event_name : @ffi.Js,
-  listener : IncomingMessageListener,
-) -> @ffi.Js =
-  #| (self_, eventName, listener) => self_.off(eventName, listener)
-
-///|
-extern "js" fn ffi_svc_incoming_message_on(
-  self_ : IncomingMessage,
-  event_name : @ffi.Js,
-  listener : IncomingMessageListener,
-) -> @ffi.Js =
-  #| (self_, eventName, listener) => self_.on(eventName, listener)
-
-///|
-extern "js" fn ffi_svc_incoming_message_once(
-  self_ : IncomingMessage,
-  event_name : @ffi.Js,
-  listener : IncomingMessageListener,
-) -> @ffi.Js =
-  #| (self_, eventName, listener) => self_.once(eventName, listener)
-
-///|
-extern "js" fn ffi_svc_incoming_message_prepend_listener(
-  self_ : IncomingMessage,
-  event_name : @ffi.Js,
-  listener : IncomingMessageListener,
-) -> @ffi.Js =
-  #| (self_, eventName, listener) => self_.prependListener(eventName, listener)
-
-///|
-extern "js" fn ffi_svc_incoming_message_prepend_once_listener(
-  self_ : IncomingMessage,
-  event_name : @ffi.Js,
-  listener : IncomingMessageListener,
-) -> @ffi.Js =
-  #| (self_, eventName, listener) => self_.prependOnceListener(eventName, listener)
-
-///|
-extern "js" fn ffi_svc_incoming_message_raw_listeners(
-  self_ : IncomingMessage,
-  event_name : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, eventName) => self_.rawListeners(eventName)
-
-///|
-extern "js" fn ffi_svc_incoming_message_remove_all_listeners(
-  self_ : IncomingMessage,
-  event_name : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, eventName) => self_.removeAllListeners(eventName)
-
-///|
-extern "js" fn ffi_svc_incoming_message_remove_listener(
-  self_ : IncomingMessage,
-  event_name : @ffi.Js,
-  listener : IncomingMessageListener,
-) -> @ffi.Js =
-  #| (self_, eventName, listener) => self_.removeListener(eventName, listener)
-
-///|
-extern "js" fn ffi_svc_incoming_message_event_names(
-  self_ : IncomingMessage,
-) -> @ffi.Js =
-  #| (self_) => self_.eventNames()
-
-///|
-extern "js" fn ffi_svc_incoming_message_get_max_listeners(
-  self_ : IncomingMessage,
-) -> @ffi.Js =
-  #| (self_) => self_.getMaxListeners()
-
-///|
-extern "js" fn ffi_svc_incoming_message_set_max_listeners(
-  self_ : IncomingMessage,
-  n : Double,
-) -> @ffi.Js =
-  #| (self_, n) => self_.setMaxListeners(n)
-
-///|
-extern "js" fn ffi_svc_incoming_message_pipe(
-  self_ : IncomingMessage,
-  destination : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, destination, options) => self_.pipe(destination, options)
-
-///|
-extern "js" fn ffi_svc_incoming_message_read(
-  self_ : IncomingMessage,
-  size : Double,
-) -> @ffi.Js =
-  #| (self_, size) => self_._read(size)
-
-///|
-extern "js" fn ffi_svc_incoming_message_set_encoding(
-  self_ : IncomingMessage,
-  encoding : String,
-) -> @ffi.Js =
-  #| (self_, encoding) => self_.setEncoding(encoding)
-
-///|
-extern "js" fn ffi_svc_incoming_message_pause(
-  self_ : IncomingMessage,
-) -> @ffi.Js =
-  #| (self_) => self_.pause()
-
-///|
-extern "js" fn ffi_svc_incoming_message_resume_(
-  self_ : IncomingMessage,
-) -> @ffi.Js =
-  #| (self_) => self_.resume()
-
-///|
-extern "js" fn ffi_svc_incoming_message_is_paused(
-  self_ : IncomingMessage,
-) -> @ffi.Js =
-  #| (self_) => self_.isPaused()
-
-///|
-extern "js" fn ffi_svc_incoming_message_unpipe(
-  self_ : IncomingMessage,
-  destination : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, destination) => self_.unpipe(destination)
-
-///|
-extern "js" fn ffi_svc_incoming_message_unshift(
-  self_ : IncomingMessage,
-  chunk : @ffi.Js,
-  encoding : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, chunk, encoding) => self_.unshift(chunk, encoding)
-
-///|
-extern "js" fn ffi_svc_incoming_message_wrap(
-  self_ : IncomingMessage,
-  stream : ReadableStream,
-) -> @ffi.Js =
-  #| (self_, stream) => self_.wrap(stream)
-
-///|
-extern "js" fn ffi_svc_incoming_message_push(
-  self_ : IncomingMessage,
-  chunk : @ffi.Js,
-  encoding : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, chunk, encoding) => self_.push(chunk, encoding)
-
-///|
-extern "js" fn ffi_svc_incoming_message_compose(
-  self_ : IncomingMessage,
-  stream : IncomingMessageStream,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, stream, options) => self_.compose(stream, options)
-
-///|
-extern "js" fn ffi_svc_incoming_message_iterator(
-  self_ : IncomingMessage,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, options) => self_.iterator(options)
-
-///|
-extern "js" fn ffi_svc_incoming_message_map(
-  self_ : IncomingMessage,
-  fn_ : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, arg_fn, options) => self_.map(arg_fn, options)
-
-///|
-extern "js" fn ffi_svc_incoming_message_filter(
-  self_ : IncomingMessage,
-  fn_ : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, arg_fn, options) => self_.filter(arg_fn, options)
-
-///|
-extern "js" fn ffi_svc_incoming_message_for_each(
-  self_ : IncomingMessage,
-  fn_ : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, arg_fn, options) => self_.forEach(arg_fn, options)
-
-///|
-extern "js" fn ffi_svc_incoming_message_to_array(
-  self_ : IncomingMessage,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, options) => self_.toArray(options)
-
-///|
-extern "js" fn ffi_svc_incoming_message_some(
-  self_ : IncomingMessage,
-  fn_ : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, arg_fn, options) => self_.some(arg_fn, options)
-
-///|
-extern "js" fn ffi_svc_incoming_message_find(
-  self_ : IncomingMessage,
-  fn_ : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, arg_fn, options) => self_.find(arg_fn, options)
-
-///|
-extern "js" fn ffi_svc_incoming_message_every(
-  self_ : IncomingMessage,
-  fn_ : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, arg_fn, options) => self_.every(arg_fn, options)
-
-///|
-extern "js" fn ffi_svc_incoming_message_flat_map(
-  self_ : IncomingMessage,
-  fn_ : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, arg_fn, options) => self_.flatMap(arg_fn, options)
-
-///|
-extern "js" fn ffi_svc_incoming_message_drop(
-  self_ : IncomingMessage,
-  limit : Double,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, limit, options) => self_.drop(limit, options)
-
-///|
-extern "js" fn ffi_svc_incoming_message_take(
-  self_ : IncomingMessage,
-  limit : Double,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, limit, options) => self_.take(limit, options)
-
-///|
-extern "js" fn ffi_svc_incoming_message_reduce(
-  self_ : IncomingMessage,
-  fn_ : @ffi.Js,
-) -> @ffi.Js =
-  #| (self_, arg_fn) => self_.reduce(arg_fn)
-
-///|
-extern "js" fn ffi_svc_incoming_message_async_iterator_281474976722267(
-  self_ : IncomingMessage,
-) -> @ffi.Js =
-  #| (self_) => self_.__@asyncIterator@281474976722267()
-
-///|
-extern "js" fn ffi_svc_incoming_message_to_async_streamable_281474983739364(
-  self_ : IncomingMessage,
-) -> @ffi.Js =
-  #| (self_) => self_.__@toAsyncStreamable@281474983739364()
-
-///|
-extern "js" fn ffi_svc_incoming_message_async_dispose_281474976734850(
-  self_ : IncomingMessage,
-) -> @ffi.Js =
-  #| (self_) => self_.__@asyncDispose@281474976734850()
-
-///|
-extern "js" fn ffi_socket_server_make_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeSocketServer").then((m) => m.make(options))
-
-///|
-extern "js" fn ffi_socket_server_layer_load(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeSocketServer").then((m) => m.layer(options))
-
-///|
-extern "js" fn ffi_socket_server_make_tls_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeSocketServer").then((m) => m.makeTls(options))
-
-///|
-extern "js" fn ffi_socket_server_layer_tls_load(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeSocketServer").then((m) => m.layerTls(options))
-
-///|
-extern "js" fn ffi_socket_server_make_web_socket_run(
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeSocketServer").then((m) => m.makeWebSocket(options))
-
-///|
-extern "js" fn ffi_socket_server_layer_web_socket_load(
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeSocketServer").then((m) => m.layerWebSocket(options))
+#module("@effect/platform-node/NodeSocketServer")
+extern "js" fn ffi_socket_server_layer_web_socket(
+  options : ServerOptions,
+) -> @ffi.Js = "layerWebSocket"
 
 ///|
 extern "js" fn ffi_stdio_layer() -> @ffi.Js =
   #| () => import("@effect/platform-node/NodeStdio").then((m) => m.layer)
 
 ///|
-extern "js" fn ffi_stream_from_readable_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeStream").then((m) => m.fromReadable(options))
+#module("@effect/platform-node/NodeStream")
+extern "js" fn ffi_stream_from_readable(options : @ffi.Js) -> @ffi.Js = "fromReadable"
 
 ///|
-extern "js" fn ffi_stream_from_readable_channel_run(
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeStream").then((m) => m.fromReadableChannel(options))
+#module("@effect/platform-node/NodeStream")
+extern "js" fn ffi_stream_from_readable_channel(options : @ffi.Js) -> Channel = "fromReadableChannel"
 
 ///|
-extern "js" fn ffi_stream_from_duplex_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/NodeStream").then((m) => m.fromDuplex(options))
+#module("@effect/platform-node/NodeStream")
+extern "js" fn ffi_stream_from_duplex(options : @ffi.Js) -> Channel = "fromDuplex"
 
 ///|
-extern "js" fn ffi_stream_pipe_through_duplex_run(
+#module("@effect/platform-node/NodeStream")
+extern "js" fn ffi_stream_pipe_through_duplex(
   self_ : @ffi.Js,
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (arg_self, options) => import("@effect/platform-node/NodeStream").then((m) => m.pipeThroughDuplex(arg_self, options))
+) -> @ffi.Js = "pipeThroughDuplex"
 
 ///|
-extern "js" fn ffi_stream_pipe_through_simple_run(
+#module("@effect/platform-node/NodeStream")
+extern "js" fn ffi_stream_pipe_through_simple(
   self_ : @ffi.Js,
-  duplex : @ffi.Js,
-) -> @ffi.Js =
-  #| (arg_self, duplex) => import("@effect/platform-node/NodeStream").then((m) => m.pipeThroughSimple(arg_self, duplex))
+  duplex : () -> @ffi.Js,
+) -> @ffi.Js = "pipeThroughSimple"
 
 ///|
 fn _gen_try_decode_union_none(_raw : @Effect.RawError) -> Error? {
@@ -1461,37 +646,47 @@ fn _gen_try_decode_union_none_js(e : @ffi.Js) -> @ffi.Js {
 }
 
 ///|
-extern "js" fn ffi_stream_to_readable_run(stream : @ffi.Js) -> @ffi.Js =
-  #| (stream) => import("@effect/platform-node/NodeStream").then((m) => m.toReadable(stream))
+#module("@effect/platform-node/NodeStream")
+extern "js" fn ffi_stream_to_readable(stream : @ffi.Js) -> @ffi.Js = "toReadable"
 
 ///|
-extern "js" fn ffi_stream_to_readable_never_run(stream : @ffi.Js) -> @ffi.Js =
-  #| (stream) => import("@effect/platform-node/NodeStream").then((m) => m.toReadableNever(stream))
+#module("@effect/platform-node/NodeStream")
+extern "js" fn ffi_stream_to_readable_never(stream : @ffi.Js) -> Readable = "toReadableNever"
 
 ///|
-extern "js" fn ffi_stream_to_string_run(
-  readable : @ffi.Js,
-  options : @ffi.Js,
+extern "js" fn ffi_opts_node_stream_options(
+  destroy_on_overflow : @ffi.Js,
 ) -> @ffi.Js =
-  #| (readable, options) => import("@effect/platform-node/NodeStream").then((m) => m.toString(readable, options))
+  #| (destroyOnOverflow) => {
+  #|   const _o = {};
+  #|   if (destroyOnOverflow !== undefined) _o["destroyOnOverflow"] = destroyOnOverflow;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
-extern "js" fn ffi_stream_to_array_buffer_run(
-  readable : @ffi.Js,
+#module("@effect/platform-node/NodeStream")
+extern "js" fn ffi_stream_to_string(
+  readable : LazyArg,
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (readable, options) => import("@effect/platform-node/NodeStream").then((m) => m.toArrayBuffer(readable, options))
+) -> @ffi.Js = "toString"
 
 ///|
-extern "js" fn ffi_stream_to_uint8_array_run(
-  readable : @ffi.Js,
+#module("@effect/platform-node/NodeStream")
+extern "js" fn ffi_stream_to_array_buffer(
+  readable : LazyArg,
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (readable, options) => import("@effect/platform-node/NodeStream").then((m) => m.toUint8Array(readable, options))
+) -> @ffi.Js = "toArrayBuffer"
 
 ///|
-extern "js" fn ffi_terminal_make_run(should_quit : @ffi.Js) -> @ffi.Js =
-  #| (shouldQuit) => import("@effect/platform-node/NodeTerminal").then((m) => m.make(shouldQuit))
+#module("@effect/platform-node/NodeStream")
+extern "js" fn ffi_stream_to_uint8_array(
+  readable : LazyArg,
+  options : @ffi.Js,
+) -> @ffi.Js = "toUint8Array"
+
+///|
+#module("@effect/platform-node/NodeTerminal")
+extern "js" fn ffi_terminal_make(should_quit : @ffi.Js) -> @ffi.Js = "make"
 
 ///|
 extern "js" fn ffi_terminal_layer() -> @ffi.Js =
@@ -1502,30 +697,94 @@ extern "js" fn ffi_ws_layer_web_socket_constructor() -> @ffi.Js =
   #| () => import("@effect/platform-node/NodeWS").then((m) => m.layerWebSocketConstructor)
 
 ///|
-extern "js" fn ffi_ws_create_web_socket_stream_run(
-  websocket : @ffi.Js,
-  options : @ffi.Js,
+extern "js" fn ffi_opts_node_ws_options(
+  allow_half_open : @ffi.Js,
+  readable_object_mode : @ffi.Js,
+  writable_object_mode : @ffi.Js,
+  readable_high_water_mark : @ffi.Js,
+  writable_high_water_mark : @ffi.Js,
+  writable_corked : @ffi.Js,
+  emit_close : @ffi.Js,
+  high_water_mark : @ffi.Js,
+  object_mode : @ffi.Js,
+  auto_destroy : @ffi.Js,
+  encoding : @ffi.Js,
+  decode_strings : @ffi.Js,
+  default_encoding : @ffi.Js,
 ) -> @ffi.Js =
-  #| (websocket, options) => import("@effect/platform-node/NodeWS").then((m) => m.createWebSocketStream(websocket, options))
+  #| (allowHalfOpen, readableObjectMode, writableObjectMode, readableHighWaterMark, writableHighWaterMark, writableCorked, emitClose, highWaterMark, objectMode, autoDestroy, encoding, decodeStrings, defaultEncoding) => {
+  #|   const _o = {};
+  #|   if (allowHalfOpen !== undefined) _o["allowHalfOpen"] = allowHalfOpen;
+  #|   if (readableObjectMode !== undefined) _o["readableObjectMode"] = readableObjectMode;
+  #|   if (writableObjectMode !== undefined) _o["writableObjectMode"] = writableObjectMode;
+  #|   if (readableHighWaterMark !== undefined) _o["readableHighWaterMark"] = readableHighWaterMark;
+  #|   if (writableHighWaterMark !== undefined) _o["writableHighWaterMark"] = writableHighWaterMark;
+  #|   if (writableCorked !== undefined) _o["writableCorked"] = writableCorked;
+  #|   if (emitClose !== undefined) _o["emitClose"] = emitClose;
+  #|   if (highWaterMark !== undefined) _o["highWaterMark"] = highWaterMark;
+  #|   if (objectMode !== undefined) _o["objectMode"] = objectMode;
+  #|   if (autoDestroy !== undefined) _o["autoDestroy"] = autoDestroy;
+  #|   if (encoding !== undefined) _o["encoding"] = encoding;
+  #|   if (decodeStrings !== undefined) _o["decodeStrings"] = decodeStrings;
+  #|   if (defaultEncoding !== undefined) _o["defaultEncoding"] = defaultEncoding;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
+#module("@effect/platform-node/NodeWS")
+extern "js" fn ffi_ws_create_web_socket_stream(
+  websocket : WebSocket,
+  options : @ffi.Js,
+) -> Duplex = "createWebSocketStream"
 
 ///|
 extern "js" fn ffi_worker_layer_platform() -> @ffi.Js =
   #| () => import("@effect/platform-node/NodeWorker").then((m) => m.layerPlatform)
 
 ///|
-extern "js" fn ffi_worker_layer_load(spawn : @ffi.Js) -> @ffi.Js =
-  #| (spawn) => import("@effect/platform-node/NodeWorker").then((m) => m.layer(spawn))
+#module("@effect/platform-node/NodeWorker")
+extern "js" fn ffi_worker_layer(spawn : NodeWorkerSpawn) -> @ffi.Js = "layer"
 
 ///|
 extern "js" fn ffi_worker_runner_layer() -> @ffi.Js =
   #| () => import("@effect/platform-node/NodeWorkerRunner").then((m) => m.layer)
 
 ///|
-extern "js" fn ffi_undici_fetch_run(
-  input : @ffi.Js,
-  init_ : @ffi.Js,
+extern "js" fn ffi_opts_undici_init_(
+  cache : @ffi.Js,
+  credentials : @ffi.Js,
+  dispatcher : @ffi.Js,
+  duplex : @ffi.Js,
+  integrity : @ffi.Js,
+  keepalive : @ffi.Js,
+  method_ : @ffi.Js,
+  mode : @ffi.Js,
+  redirect : @ffi.Js,
+  referrer : @ffi.Js,
+  referrer_policy : @ffi.Js,
 ) -> @ffi.Js =
-  #| (input, arg_init) => import("@effect/platform-node/Undici").then((m) => m.fetch(input, arg_init))
+  #| (cache, credentials, dispatcher, duplex, integrity, keepalive, opt_method, mode, redirect, referrer, referrerPolicy) => {
+  #|   const _o = {};
+  #|   if (cache !== undefined) _o["cache"] = cache;
+  #|   if (credentials !== undefined) _o["credentials"] = credentials;
+  #|   if (dispatcher !== undefined) _o["dispatcher"] = dispatcher;
+  #|   if (duplex !== undefined) _o["duplex"] = duplex;
+  #|   if (integrity !== undefined) _o["integrity"] = integrity;
+  #|   if (keepalive !== undefined) _o["keepalive"] = keepalive;
+  #|   if (opt_method !== undefined) _o["method"] = opt_method;
+  #|   if (mode !== undefined) _o["mode"] = mode;
+  #|   if (redirect !== undefined) _o["redirect"] = redirect;
+  #|   if (referrer !== undefined) _o["referrer"] = referrer;
+  #|   if (referrerPolicy !== undefined) _o["referrerPolicy"] = referrerPolicy;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
+#module("@effect/platform-node/Undici")
+extern "js" fn ffi_undici_fetch(
+  input : String,
+  init_ : @ffi.Js,
+) -> UndiciFetchOut = "fetch"
 
 ///|
 extern "js" fn ffi_opts_undici_attributes(
@@ -1540,45 +799,45 @@ extern "js" fn ffi_opts_undici_attributes(
   #| }
 
 ///|
-extern "js" fn ffi_undici_delete_cookie_run(
+#module("@effect/platform-node/Undici")
+extern "js" fn ffi_undici_delete_cookie(
   headers : @ffi.Js,
-  name : @ffi.Js,
+  name : String,
   attributes : @ffi.Js,
-) -> @ffi.Js =
-  #| (headers, name, attributes) => import("@effect/platform-node/Undici").then((m) => m.deleteCookie(headers, name, attributes))
+) -> Unit = "deleteCookie"
 
 ///|
-extern "js" fn ffi_undici_get_cookies_run(headers : @ffi.Js) -> @ffi.Js =
-  #| (headers) => import("@effect/platform-node/Undici").then((m) => m.getCookies(headers))
+#module("@effect/platform-node/Undici")
+extern "js" fn ffi_undici_get_cookies(headers : @ffi.Js) -> @ffi.Js = "getCookies"
 
 ///|
-extern "js" fn ffi_undici_get_set_cookies_run(headers : @ffi.Js) -> @ffi.Js =
-  #| (headers) => import("@effect/platform-node/Undici").then((m) => m.getSetCookies(headers))
+#module("@effect/platform-node/Undici")
+extern "js" fn ffi_undici_get_set_cookies(headers : @ffi.Js) -> @ffi.Js = "getSetCookies"
 
 ///|
-extern "js" fn ffi_undici_set_cookie_run(
+#module("@effect/platform-node/Undici")
+extern "js" fn ffi_undici_set_cookie(
   headers : @ffi.Js,
-  cookie : @ffi.Js,
-) -> @ffi.Js =
-  #| (headers, cookie) => import("@effect/platform-node/Undici").then((m) => m.setCookie(headers, cookie))
+  cookie : Cookie,
+) -> Unit = "setCookie"
 
 ///|
-extern "js" fn ffi_undici_parse_cookie_run(cookie : @ffi.Js) -> @ffi.Js =
-  #| (cookie) => import("@effect/platform-node/Undici").then((m) => m.parseCookie(cookie))
+#module("@effect/platform-node/Undici")
+extern "js" fn ffi_undici_parse_cookie(cookie : String) -> @ffi.Js = "parseCookie"
 
 ///|
-extern "js" fn ffi_undici_ping_run(ws : @ffi.Js, body : @ffi.Js) -> @ffi.Js =
-  #| (ws, body) => import("@effect/platform-node/Undici").then((m) => m.ping(ws, body))
+#module("@effect/platform-node/Undici")
+extern "js" fn ffi_undici_ping(ws : WebSocket, body : @ffi.Js) -> Unit = "ping"
 
 ///|
-extern "js" fn ffi_undici_parse_mime_type_run(input : @ffi.Js) -> @ffi.Js =
-  #| (input) => import("@effect/platform-node/Undici").then((m) => m.parseMIMEType(input))
+#module("@effect/platform-node/Undici")
+extern "js" fn ffi_undici_parse_mime_type(
+  input : String,
+) -> UndiciParseMIMETypeOut = "parseMIMEType"
 
 ///|
-extern "js" fn ffi_undici_serialize_a_mime_type_run(
-  mime_type : @ffi.Js,
-) -> @ffi.Js =
-  #| (mimeType) => import("@effect/platform-node/Undici").then((m) => m.serializeAMimeType(mimeType))
+#module("@effect/platform-node/Undici")
+extern "js" fn ffi_undici_serialize_a_mime_type(mime_type : String) -> String = "serializeAMimeType"
 
 ///|
 extern "js" fn ffi_opts_undici_options(
@@ -1607,34 +866,66 @@ extern "js" fn ffi_opts_undici_options(
   #| }
 
 ///|
-extern "js" fn ffi_undici_build_connector_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/platform-node/Undici").then((m) => m.buildConnector(options))
-
-///|
-extern "js" fn ffi_undici_request_run(
-  url : @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (url, options) => import("@effect/platform-node/Undici").then((m) => m.request(url, options))
-
-///|
-extern "js" fn ffi_undici_stream_run(
-  url : @ffi.Js,
-  options : @ffi.Js,
-  factory : @ffi.Js,
-) -> @ffi.Js =
-  #| (url, options, factory) => import("@effect/platform-node/Undici").then((m) => m.stream(url, options, factory))
-
-///|
-extern "js" fn ffi_undici_pipeline_run(
-  url : @ffi.Js,
-  options : @ffi.Js,
-  handler : @ffi.Js,
-) -> @ffi.Js =
-  #| (url, options, handler) => import("@effect/platform-node/Undici").then((m) => m.pipeline(url, options, handler))
+#module("@effect/platform-node/Undici")
+extern "js" fn ffi_undici_build_connector(options : @ffi.Js) -> Connector = "buildConnector"
 
 ///|
 extern "js" fn ffi_opts_undici_options_2(
+  dispatcher : @ffi.Js,
+  body : @ffi.Js,
+  query : @ffi.Js,
+  idempotent : @ffi.Js,
+  blocking : @ffi.Js,
+  type_of_service : @ffi.Js,
+  headers_timeout : @ffi.Js,
+  body_timeout : @ffi.Js,
+  reset : @ffi.Js,
+  expect_continue : @ffi.Js,
+  response_headers : @ffi.Js,
+  high_water_mark : @ffi.Js,
+) -> @ffi.Js =
+  #| (dispatcher, body, query, idempotent, blocking, typeOfService, headersTimeout, bodyTimeout, reset, expectContinue, responseHeaders, highWaterMark) => {
+  #|   const _o = {};
+  #|   if (dispatcher !== undefined) _o["dispatcher"] = dispatcher;
+  #|   if (body !== undefined) _o["body"] = body;
+  #|   if (query !== undefined) _o["query"] = query;
+  #|   if (idempotent !== undefined) _o["idempotent"] = idempotent;
+  #|   if (blocking !== undefined) _o["blocking"] = blocking;
+  #|   if (typeOfService !== undefined) _o["typeOfService"] = typeOfService;
+  #|   if (headersTimeout !== undefined) _o["headersTimeout"] = headersTimeout;
+  #|   if (bodyTimeout !== undefined) _o["bodyTimeout"] = bodyTimeout;
+  #|   if (reset !== undefined) _o["reset"] = reset;
+  #|   if (expectContinue !== undefined) _o["expectContinue"] = expectContinue;
+  #|   if (responseHeaders !== undefined) _o["responseHeaders"] = responseHeaders;
+  #|   if (highWaterMark !== undefined) _o["highWaterMark"] = highWaterMark;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
+#module("@effect/platform-node/Undici")
+extern "js" fn ffi_undici_request(
+  url : String,
+  options : @ffi.Js,
+) -> UndiciRequestOut = "request"
+
+///|
+#module("@effect/platform-node/Undici")
+extern "js" fn ffi_undici_stream(
+  url : String,
+  options : @ffi.Js,
+  factory : StreamFactory,
+) -> UndiciStreamOut = "stream"
+
+///|
+#module("@effect/platform-node/Undici")
+extern "js" fn ffi_undici_pipeline(
+  url : String,
+  options : @ffi.Js,
+  handler : PipelineHandler,
+) -> Duplex = "pipeline"
+
+///|
+extern "js" fn ffi_opts_undici_options_3(
   dispatcher : @ffi.Js,
   response_headers : @ffi.Js,
 ) -> @ffi.Js =
@@ -1646,14 +937,14 @@ extern "js" fn ffi_opts_undici_options_2(
   #| }
 
 ///|
-extern "js" fn ffi_undici_connect_run(
-  url : @ffi.Js,
+#module("@effect/platform-node/Undici")
+extern "js" fn ffi_undici_connect(
+  url : String,
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (url, options) => import("@effect/platform-node/Undici").then((m) => m.connect(url, options))
+) -> UndiciConnectOut = "connect"
 
 ///|
-extern "js" fn ffi_opts_undici_options_3(
+extern "js" fn ffi_opts_undici_options_4(
   dispatcher : @ffi.Js,
   method_ : @ffi.Js,
   protocol : @ffi.Js,
@@ -1669,30 +960,30 @@ extern "js" fn ffi_opts_undici_options_3(
   #| }
 
 ///|
-extern "js" fn ffi_undici_upgrade_run(
-  url : @ffi.Js,
+#module("@effect/platform-node/Undici")
+extern "js" fn ffi_undici_upgrade(
+  url : String,
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (url, options) => import("@effect/platform-node/Undici").then((m) => m.upgrade(url, options))
+) -> UndiciUpgradeOut = "upgrade"
 
 ///|
-extern "js" fn ffi_undici_set_global_dispatcher_run(
-  dispatcher : @ffi.Js,
-) -> @ffi.Js =
-  #| (dispatcher) => import("@effect/platform-node/Undici").then((m) => m.setGlobalDispatcher(dispatcher))
+#module("@effect/platform-node/Undici")
+extern "js" fn ffi_undici_set_global_dispatcher(
+  dispatcher : DispatcherImplementation,
+) -> Unit = "setGlobalDispatcher"
 
 ///|
-extern "js" fn ffi_undici_get_global_dispatcher_run() -> @ffi.Js =
-  #| () => import("@effect/platform-node/Undici").then((m) => m.getGlobalDispatcher())
+#module("@effect/platform-node/Undici")
+extern "js" fn ffi_undici_get_global_dispatcher() -> Dispatcher = "getGlobalDispatcher"
 
 ///|
-extern "js" fn ffi_undici_set_global_origin_run(origin : @ffi.Js) -> @ffi.Js =
-  #| (origin) => import("@effect/platform-node/Undici").then((m) => m.setGlobalOrigin(origin))
+#module("@effect/platform-node/Undici")
+extern "js" fn ffi_undici_set_global_origin(origin : @ffi.Js) -> Unit = "setGlobalOrigin"
 
 ///|
-extern "js" fn ffi_undici_get_global_origin_run() -> @ffi.Js =
-  #| () => import("@effect/platform-node/Undici").then((m) => m.getGlobalOrigin())
+#module("@effect/platform-node/Undici")
+extern "js" fn ffi_undici_get_global_origin() -> @ffi.Js = "getGlobalOrigin"
 
 ///|
-extern "js" fn ffi_undici_install_run() -> @ffi.Js =
-  #| () => import("@effect/platform-node/Undici").then((m) => m.install())
+#module("@effect/platform-node/Undici")
+extern "js" fn ffi_undici_install() -> Unit = "install"

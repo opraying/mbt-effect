@@ -90,4 +90,4 @@ extern "js" fn ffi_test_clock_make(options : @ffi.Js) -> @ffi.Js = "make"
 
 ///|
 #module("effect/testing/TestClock")
-extern "js" fn ffi_test_clock_with(f : TestClockF) -> @ffi.Js = "testClockWith"
+extern "js" fn ffi_test_clock_with(f : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "testClockWith"

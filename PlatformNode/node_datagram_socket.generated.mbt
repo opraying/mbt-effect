@@ -5,22 +5,55 @@
 ///
 /// - **Upstream**: `@effect/platform-node/NodeDatagramSocket.make`
 /// - **TS Signature**: `make(options?: Options | undefined): Effect<DatagramSocket, never, never>`
+/// - **Allowed `family`**: `"ipv4"` | `"ipv6"`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeDatagramSocket#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeDatagramSocket.ts
 pub fn[E, R] datagram_socket_make(
-  options? : Options,
+  family? : String,
+  reuse_address? : Bool,
+  reuse_port? : Bool,
+  ipv6_only? : Bool,
+  kernel_receive_buffer_size? : Double,
+  kernel_send_buffer_size? : Double,
+  broadcast? : Bool,
+  ttl? : Double,
 ) -> @Effect.Effect[DatagramSocket, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_datagram_socket_make_run(
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
+    ffi_datagram_socket_make(
+      ffi_opts_node_datagram_socket_options(
+        match family {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match reuse_address {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match reuse_port {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match ipv6_only {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match kernel_receive_buffer_size {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match kernel_send_buffer_size {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match broadcast {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match ttl {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -37,17 +70,12 @@ pub fn[E, R] datagram_socket_from_socket(
   options? : FromSocketOptions,
 ) -> @Effect.Effect[DatagramSocket, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_datagram_socket_from_socket_run(
-          @ffi.js(acquire),
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
+    ffi_datagram_socket_from_socket(
+      @ffi.js(acquire),
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }
@@ -57,17 +85,55 @@ pub fn[E, R] datagram_socket_from_socket(
 ///
 /// - **Upstream**: `@effect/platform-node/NodeDatagramSocket.layer`
 /// - **TS Signature**: `layer(options?: Options | undefined): Layer<DatagramSocket, never, never>`
+/// - **Allowed `family`**: `"ipv4"` | `"ipv6"`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeDatagramSocket#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeDatagramSocket.ts
 pub fn[E, RIn] datagram_socket_layer(
-  options? : Options,
+  family? : String,
+  reuse_address? : Bool,
+  reuse_port? : Bool,
+  ipv6_only? : Bool,
+  kernel_receive_buffer_size? : Double,
+  kernel_send_buffer_size? : Double,
+  broadcast? : Bool,
+  ttl? : Double,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_datagram_socket_layer_load(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    )
-  })
+  @Effect.unsafe_layer_from_js(
+    ffi_datagram_socket_layer(
+      ffi_opts_node_datagram_socket_options(
+        match family {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match reuse_address {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match reuse_port {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match ipv6_only {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match kernel_receive_buffer_size {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match kernel_send_buffer_size {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match broadcast {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match ttl {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+    ),
+  )
 }

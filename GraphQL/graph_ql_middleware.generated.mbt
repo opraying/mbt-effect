@@ -22,6 +22,14 @@ pub fn middleware_service() -> GraphQLMiddlewareServiceOut {
 /// - **TS Signature**: `mapRequest<E, R>(f: (request: GraphQLRequest, operation: Any) => Effect<GraphQLRequest, E, R>): Implementation<E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/graphql/GraphQLMiddleware#mapRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLMiddleware.ts#L248
-pub fn middleware_map_request(f : GraphQLMiddlewareF) -> Implementation {
-  ffi_middleware_map_request(f)
+pub fn middleware_map_request(
+  f : (GraphQLRequest, GraphQLAny) -> @Effect.Effect[
+    GraphQLRequest,
+    @Schema.Unknown,
+    @Schema.Unknown,
+  ],
+) -> Implementation {
+  ffi_middleware_map_request(fn(_fx0, _fx1) {
+    @ffi.js(f(_fx0.cast(), _fx1.cast()))
+  })
 }

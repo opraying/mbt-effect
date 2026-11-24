@@ -22,15 +22,15 @@ pub fn[E, RIn] open_router_language_model_model(
   model : String,
   config? : OpenRouterLanguageModelConfig,
 ) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_open_router_language_model_model_load(
-      @ffi.js(model),
+  @Effect.unsafe_layer_from_js(
+    ffi_open_router_language_model_model(
+      model,
       match config {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
-    )
-  })
+    ),
+  )
 }
 
 ///|
@@ -55,16 +55,11 @@ pub fn[E, R] open_router_language_model_make(
   args_0? : OpenRouterLanguageModelArgs0,
 ) -> @Effect.Effect[@Ai.LanguageModel, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_open_router_language_model_make_run(
-          match args_0 {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
+    ffi_open_router_language_model_make(
+      match args_0 {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }
@@ -85,14 +80,14 @@ pub fn[E, R] open_router_language_model_make(
 pub fn[E, RIn] open_router_language_model_layer(
   options? : OpenRouterLanguageModelOptions,
 ) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_open_router_language_model_layer_load(
+  @Effect.unsafe_layer_from_js(
+    ffi_open_router_language_model_layer(
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
-    )
-  })
+    ),
+  )
 }
 
 ///|
@@ -118,17 +113,12 @@ pub fn[A, E, R] open_router_language_model_with_config_override(
   overrides? : OpenRouterLanguageModelOverrides,
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_open_router_language_model_with_config_override_run(
-          @ffi.js(self_),
-          match overrides {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
+    ffi_open_router_language_model_with_config_override(
+      @ffi.js(self_),
+      match overrides {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }

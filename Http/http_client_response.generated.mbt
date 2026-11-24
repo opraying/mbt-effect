@@ -36,8 +36,8 @@ pub fn HttpClientResponse::to_web(self : HttpClientResponse) -> Response? {
 /// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientResponse#schemaJson
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientResponse.ts#L161
-pub fn client_response_schema_json(
-  schema : ConstraintCodec,
+pub fn[A, I] client_response_schema_json(
+  schema : @Schema.Schema[A, I],
   errors? : String,
   on_excess_property? : String,
   disable_checks? : Bool,
@@ -45,7 +45,7 @@ pub fn client_response_schema_json(
   report_input? : Bool,
 ) -> HttpClientResponseSchemaJsonOut {
   ffi_client_response_schema_json(
-    schema,
+    @ffi.js(schema),
     ffi_opts_http_body_options_2(
       match errors {
         Some(_ov) => @ffi.js(_ov)
@@ -85,8 +85,8 @@ pub fn client_response_schema_json(
 /// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientResponse#schemaNoBody
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientResponse.ts#L193
-pub fn client_response_schema_no_body(
-  schema : Codec,
+pub fn[A, I] client_response_schema_no_body(
+  schema : @Schema.Schema[A, I],
   errors? : String,
   on_excess_property? : String,
   disable_checks? : Bool,
@@ -94,7 +94,7 @@ pub fn client_response_schema_no_body(
   report_input? : Bool,
 ) -> HttpClientResponseSchemaNoBodyOut {
   ffi_client_response_schema_no_body(
-    schema,
+    @ffi.js(schema),
     ffi_opts_http_body_options_2(
       match errors {
         Some(_ov) => @ffi.js(_ov)
@@ -167,8 +167,8 @@ pub fn[R] HttpClientResponse::filter_status(
 /// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientResponse#schemaBodyUrlParams
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientResponse.ts
-pub fn client_response_schema_body_url_params(
-  schema : ConstraintCodec,
+pub fn[A, I] client_response_schema_body_url_params(
+  schema : @Schema.Schema[A, I],
   errors? : String,
   on_excess_property? : String,
   disable_checks? : Bool,
@@ -176,7 +176,7 @@ pub fn client_response_schema_body_url_params(
   report_input? : Bool,
 ) -> HttpClientResponseSchemaBodyUrlParamsOut {
   ffi_client_response_schema_body_url_params(
-    schema,
+    @ffi.js(schema),
     ffi_opts_http_body_options_2(
       match errors {
         Some(_ov) => @ffi.js(_ov)
@@ -216,8 +216,8 @@ pub fn client_response_schema_body_url_params(
 /// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpClientResponse#schemaHeaders
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClientResponse.ts
-pub fn client_response_schema_headers(
-  schema : ConstraintCodec,
+pub fn[A, I] client_response_schema_headers(
+  schema : @Schema.Schema[A, I],
   errors? : String,
   on_excess_property? : String,
   disable_checks? : Bool,
@@ -225,7 +225,7 @@ pub fn client_response_schema_headers(
   report_input? : Bool,
 ) -> HttpClientResponseSchemaHeadersOut {
   ffi_client_response_schema_headers(
-    schema,
+    @ffi.js(schema),
     ffi_opts_http_body_options_2(
       match errors {
         Some(_ov) => @ffi.js(_ov)

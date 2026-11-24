@@ -61,7 +61,7 @@ pub fn[E, R : HasRpcSerialization] rpc_serialization() -> @Effect.Effect[
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcSerialization.ts#L62
 pub fn RpcSerialization::make_unsafe(
   self : RpcSerialization,
-  options? : RpcSerializationOptions,
+  options? : RpcSerializationOptionsHandle,
 ) -> Parser {
   ffi_svc_rpc_serialization_make_unsafe(
     self,
@@ -80,7 +80,7 @@ pub fn RpcSerialization::make_unsafe(
 pub fn[S] RpcSerialization::codec_for(
   self : RpcSerialization,
   schema : S,
-) -> Codec {
+) -> @Schema.Schema[RpcSerializationCodecForOut, @Schema.Unknown] {
   ffi_svc_rpc_serialization_codec_for(self, @ffi.js(schema)).cast()
 }
 

@@ -151,11 +151,22 @@ pub fn[A, E, R] SynchronizedRef::get_and_update_some_effect(
 /// - **TS Signature**: `modifySome<A, B>(self: SynchronizedRef<A>, pf: (a: A) => readonly [B, Option<A>]): Effect<B, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#modifySome
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L597
-pub fn[A, E, R] SynchronizedRef::modify_some(
+pub fn[A, B, E, R] SynchronizedRef::modify_some(
   self : SynchronizedRef[A],
-  pf : SynchronizedRefPf,
-) -> @Effect.Effect[SynchronizedRefModifySomeResult, E, R] {
-  @Effect.unsafe_from_js(ffi_synchronized_ref_modify_some(@ffi.js(self), pf))
+  pf : (A) -> (B, A?),
+) -> @Effect.Effect[B, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_synchronized_ref_modify_some(@ffi.js(self), fn(_fx) {
+      let _tp0 = pf(_fx.cast())
+      @ffi.ffi_pair(
+        @ffi.js(_tp0.0),
+        match _tp0.1 {
+          Some(_ov1) => @ffi.ffi_option_some(@ffi.js(_ov1))
+          None => @ffi.ffi_option_none()
+        },
+      )
+    }),
+  )
 }
 
 ///|
@@ -172,13 +183,23 @@ pub fn[A, E, R] SynchronizedRef::modify_some(
 /// - **TS Signature**: `modifySomeEffect<A, B, R, E>(self: SynchronizedRef<A>, pf: (a: A) => Effect<readonly [B, Option<A>], E, R>): Effect<B, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SynchronizedRef#modifySomeEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SynchronizedRef.ts#L657
-pub fn[A, E, R] SynchronizedRef::modify_some_effect(
+pub fn[A, B, E, R] SynchronizedRef::modify_some_effect(
   self : SynchronizedRef[A],
-  pf : (A) -> @Effect.Effect[SynchronizedRefPfRet, E, R],
-) -> @Effect.Effect[SynchronizedRefModifySomeEffectResult, E, R] {
+  pf : (A) -> @Effect.Effect[(B, A?), E, R],
+) -> @Effect.Effect[B, E, R] {
   @Effect.unsafe_from_js(
     ffi_synchronized_ref_modify_some_effect(@ffi.js(self), fn(_fx) {
-      @ffi.js(pf(_fx.cast()))
+      @ffi.ffi_map(@ffi.js(pf(_fx.cast())), fn(_ec0) {
+        let _ev0 : (B, A?) = _ec0.cast()
+        let _tp1 = _ev0
+        @ffi.ffi_pair(
+          @ffi.js(_tp1.0),
+          match _tp1.1 {
+            Some(_ov2) => @ffi.ffi_option_some(@ffi.js(_ov2))
+            None => @ffi.ffi_option_none()
+          },
+        )
+      })
     }),
   )
 }

@@ -78,14 +78,14 @@ pub fn InitialMessage::to_json(self : InitialMessage) -> @Schema.Unknown {
 }
 
 ///|
-/// - **Upstream**: `effect/rpc/RpcWorker.InitialMessage.__@NodeInspectSymbol@281474976710734`
-/// - **TS Signature**: `__@NodeInspectSymbol@281474976710734(): unknown`
+/// - **Upstream**: `effect/rpc/RpcWorker.InitialMessage.__@NodeInspectSymbol@281474976710837`
+/// - **TS Signature**: `__@NodeInspectSymbol@281474976710837(): unknown`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcWorker#InitialMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcWorker.ts#L29
-pub fn InitialMessage::node_inspect_symbol_281474976710734(
+pub fn InitialMessage::node_inspect_symbol_281474976710837(
   self : InitialMessage,
 ) -> @Schema.Unknown {
-  ffi_svc_initial_message_node_inspect_symbol_281474976710734(self).cast()
+  ffi_svc_initial_message_node_inspect_symbol_281474976710837(self).cast()
 }
 
 ///|
@@ -106,9 +106,9 @@ pub fn InitialMessage::pipe(self : InitialMessage) -> @Schema.Unknown {
 /// - **Error Union**: `E | SchemaError` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/rpc/RpcWorker#makeInitialMessage
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/rpc/RpcWorker.ts#L72
-pub fn[S, R2, E : Error, R] worker_make_initial_message(
+pub fn[S, E : Error, R] worker_make_initial_message(
   schema : S,
-  effect : @Effect.Effect[RpcWorkerEffect, E, R2],
+  effect : @Effect.Effect[RpcWorkerEffect, E, R],
 ) -> @Effect.Effect[RpcWorkerMakeInitialMessageResult, Error, R] {
   let _err_e : (E) -> Unit raise = _e => raise _e
   ignore(_err_e)

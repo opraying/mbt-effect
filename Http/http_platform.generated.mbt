@@ -57,8 +57,11 @@ pub fn[R] HttpPlatform::file_response(
   path : String,
   status? : Double,
   status_text? : String,
+  headers? : Headers,
   content_type? : String,
+  bytes_to_read? : @FileSystem.ByteSizeInput,
   chunk_size? : Double,
+  offset? : @FileSystem.ByteSizeInput,
 ) -> @Effect.Effect[HttpServerResponse, @FileSystem.PlatformError, R] {
   @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(
@@ -74,11 +77,23 @@ pub fn[R] HttpPlatform::file_response(
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
           },
+          match headers {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
           match content_type {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
           },
+          match bytes_to_read {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
           match chunk_size {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match offset {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
           },
@@ -99,6 +114,7 @@ pub fn[E, R] HttpPlatform::file_web_response(
   file : FileLike,
   status? : Double,
   status_text? : String,
+  headers? : Headers,
   content_type? : String,
   bytes_to_read? : Double,
   chunk_size? : Double,
@@ -108,12 +124,16 @@ pub fn[E, R] HttpPlatform::file_web_response(
     ffi_svc_http_platform_file_web_response(
       self,
       file,
-      ffi_opts_http_platform_options_2(
+      ffi_opts_http_platform_options(
         match status {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
         },
         match status_text {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match headers {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
         },
@@ -218,7 +238,7 @@ pub fn platform_compression_transform_web(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpPlatform#makeCompressionWeb
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpPlatform.ts#L340
 pub fn platform_make_compression_web(
-  options? : HttpPlatformOptions,
+  options? : HttpPlatformOptionsHandle,
 ) -> Compression {
   ffi_platform_make_compression_web(
     match options {

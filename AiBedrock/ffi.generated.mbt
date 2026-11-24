@@ -24,27 +24,49 @@ fn _gen_decode_err_ai_error(e : @ffi.Js) -> @ffi.Js {
 }
 
 ///|
-extern "js" fn ffi_amazon_bedrock_client_make_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/ai-amazon-bedrock/AmazonBedrockClient").then((m) => m.make(options))
+#module("@effect/ai-amazon-bedrock/AmazonBedrockClient")
+extern "js" fn ffi_amazon_bedrock_client_make(
+  options : AmazonBedrockClientOptions,
+) -> @ffi.Js = "make"
 
 ///|
-extern "js" fn ffi_amazon_bedrock_client_layer_load(
-  options : @ffi.Js,
+#module("@effect/ai-amazon-bedrock/AmazonBedrockClient")
+extern "js" fn ffi_amazon_bedrock_client_layer(
+  options : AmazonBedrockClientOptions,
+) -> @ffi.Js = "layer"
+
+///|
+extern "js" fn ffi_opts_amazon_bedrock_client_options(
+  region : @ffi.Js,
+  api_url : @ffi.Js,
+  access_key_id : @ffi.Js,
+  secret_access_key : @ffi.Js,
+  session_token : @ffi.Js,
+  api_key : @ffi.Js,
 ) -> @ffi.Js =
-  #| (options) => import("@effect/ai-amazon-bedrock/AmazonBedrockClient").then((m) => m.layer(options))
+  #| (region, apiUrl, accessKeyId, secretAccessKey, sessionToken, apiKey) => {
+  #|   const _o = {};
+  #|   if (region !== undefined) _o["region"] = region;
+  #|   if (apiUrl !== undefined) _o["apiUrl"] = apiUrl;
+  #|   if (accessKeyId !== undefined) _o["accessKeyId"] = accessKeyId;
+  #|   if (secretAccessKey !== undefined) _o["secretAccessKey"] = secretAccessKey;
+  #|   if (sessionToken !== undefined) _o["sessionToken"] = sessionToken;
+  #|   if (apiKey !== undefined) _o["apiKey"] = apiKey;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
-extern "js" fn ffi_amazon_bedrock_client_layer_config_load(
+#module("@effect/ai-amazon-bedrock/AmazonBedrockClient")
+extern "js" fn ffi_amazon_bedrock_client_layer_config(
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/ai-amazon-bedrock/AmazonBedrockClient").then((m) => m.layerConfig(options))
+) -> @ffi.Js = "layerConfig"
 
 ///|
-extern "js" fn ffi_amazon_bedrock_config_with_client_transform_run(
+#module("@effect/ai-amazon-bedrock/AmazonBedrockConfig")
+extern "js" fn ffi_amazon_bedrock_config_with_client_transform(
   self_ : @ffi.Js,
   transform : (@ffi.Js) -> @ffi.Js,
-) -> @ffi.Js =
-  #| (arg_self, transform) => import("@effect/ai-amazon-bedrock/AmazonBedrockConfig").then((m) => m.withClientTransform(arg_self, transform))
+) -> @ffi.Js = "withClientTransform"
 
 ///|
 extern "js" fn ffi_opts_amazon_bedrock_language_model_config(
@@ -57,23 +79,23 @@ extern "js" fn ffi_opts_amazon_bedrock_language_model_config(
   #| }
 
 ///|
-extern "js" fn ffi_amazon_bedrock_language_model_model_load(
-  model : @ffi.Js,
+#module("@effect/ai-amazon-bedrock/AmazonBedrockLanguageModel")
+extern "js" fn ffi_amazon_bedrock_language_model_model(
+  model : String,
   config : @ffi.Js,
-) -> @ffi.Js =
-  #| (model, config) => import("@effect/ai-amazon-bedrock/AmazonBedrockLanguageModel").then((m) => m.model(model, config))
+) -> @ffi.Js = "model"
 
 ///|
-extern "js" fn ffi_amazon_bedrock_language_model_make_run(
+#module("@effect/ai-amazon-bedrock/AmazonBedrockLanguageModel")
+extern "js" fn ffi_amazon_bedrock_language_model_make(
   args_0 : @ffi.Js,
-) -> @ffi.Js =
-  #| (args_0) => import("@effect/ai-amazon-bedrock/AmazonBedrockLanguageModel").then((m) => m.make(args_0))
+) -> @ffi.Js = "make"
 
 ///|
-extern "js" fn ffi_amazon_bedrock_language_model_layer_load(
+#module("@effect/ai-amazon-bedrock/AmazonBedrockLanguageModel")
+extern "js" fn ffi_amazon_bedrock_language_model_layer(
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/ai-amazon-bedrock/AmazonBedrockLanguageModel").then((m) => m.layer(options))
+) -> @ffi.Js = "layer"
 
 ///|
 extern "js" fn ffi_opts_amazon_bedrock_language_model_overrides(
@@ -88,8 +110,8 @@ extern "js" fn ffi_opts_amazon_bedrock_language_model_overrides(
   #| }
 
 ///|
-extern "js" fn ffi_amazon_bedrock_language_model_with_config_override_run(
+#module("@effect/ai-amazon-bedrock/AmazonBedrockLanguageModel")
+extern "js" fn ffi_amazon_bedrock_language_model_with_config_override(
   self_ : @ffi.Js,
   overrides : @ffi.Js,
-) -> @ffi.Js =
-  #| (arg_self, overrides) => import("@effect/ai-amazon-bedrock/AmazonBedrockLanguageModel").then((m) => m.withConfigOverride(arg_self, overrides))
+) -> @ffi.Js = "withConfigOverride"

@@ -22,19 +22,19 @@ extern "js" fn ffi_reason_is_interrupt_reason(self_ : Reason) -> Bool = "isInter
 
 ///|
 #module("effect/Cause")
-extern "js" fn ffi_cause_from_reasons(reasons : @ffi.Js) -> EffectCause = "fromReasons"
+extern "js" fn ffi_cause_from_reasons(reasons : @ffi.Js) -> CauseRaw = "fromReasons"
 
 ///|
 #module("effect/Cause")
-extern "js" fn ffi_cause_fail(error : @ffi.Js) -> EffectCause = "fail"
+extern "js" fn ffi_cause_fail(error : @ffi.Js) -> CauseRaw = "fail"
 
 ///|
 #module("effect/Cause")
-extern "js" fn ffi_cause_die(defect : CauseDefect) -> EffectCause = "die"
+extern "js" fn ffi_cause_die(defect : @ffi.Js) -> CauseRaw = "die"
 
 ///|
 #module("effect/Cause")
-extern "js" fn ffi_cause_interrupt(fiber_id : @ffi.Js) -> EffectCause = "interrupt"
+extern "js" fn ffi_cause_interrupt(fiber_id : @ffi.Js) -> CauseRaw = "interrupt"
 
 ///|
 #module("effect/Cause")
@@ -42,7 +42,7 @@ extern "js" fn ffi_cause_make_fail_reason(error : @ffi.Js) -> Fail = "makeFailRe
 
 ///|
 #module("effect/Cause")
-extern "js" fn ffi_cause_make_die_reason(defect : CauseDefect) -> Die = "makeDieReason"
+extern "js" fn ffi_cause_make_die_reason(defect : @ffi.Js) -> Die = "makeDieReason"
 
 ///|
 #module("effect/Cause")
@@ -50,42 +50,38 @@ extern "js" fn ffi_cause_make_interrupt_reason(fiber_id : @ffi.Js) -> Interrupt 
 
 ///|
 #module("effect/Cause")
-extern "js" fn ffi_effect_cause_combine(
-  self_ : EffectCause,
-  that : EffectCause,
-) -> EffectCause = "combine"
+extern "js" fn ffi_cause_raw_combine(
+  self_ : CauseRaw,
+  that : CauseRaw,
+) -> CauseRaw = "combine"
 
 ///|
 #module("effect/Cause")
-extern "js" fn ffi_effect_cause_squash(self_ : EffectCause) -> CauseSquashOut = "squash"
+extern "js" fn ffi_cause_raw_squash(self_ : CauseRaw) -> CauseSquashOut = "squash"
 
 ///|
 #module("effect/Cause")
-extern "js" fn ffi_effect_cause_find_fail(self_ : EffectCause) -> @ffi.Js = "findFail"
+extern "js" fn ffi_cause_raw_find_fail(self_ : CauseRaw) -> @ffi.Js = "findFail"
 
 ///|
 #module("effect/Cause")
-extern "js" fn ffi_effect_cause_find_error(self_ : EffectCause) -> @ffi.Js = "findError"
+extern "js" fn ffi_cause_raw_find_error(self_ : CauseRaw) -> @ffi.Js = "findError"
 
 ///|
 #module("effect/Cause")
-extern "js" fn ffi_effect_cause_find_die(self_ : EffectCause) -> @ffi.Js = "findDie"
+extern "js" fn ffi_cause_raw_find_die(self_ : CauseRaw) -> @ffi.Js = "findDie"
 
 ///|
 #module("effect/Cause")
-extern "js" fn ffi_effect_cause_find_interrupt(self_ : EffectCause) -> @ffi.Js = "findInterrupt"
+extern "js" fn ffi_cause_raw_find_interrupt(self_ : CauseRaw) -> @ffi.Js = "findInterrupt"
 
 ///|
 #module("effect/Cause")
-extern "js" fn ffi_effect_cause_interruptors(
-  self_ : EffectCause,
-) -> ReadonlySet = "interruptors"
+extern "js" fn ffi_cause_raw_interruptors(self_ : CauseRaw) -> ReadonlySet = "interruptors"
 
 ///|
 #module("effect/Cause")
-extern "js" fn ffi_effect_cause_filter_interruptors(
-  self_ : EffectCause,
-) -> @ffi.Js = "filterInterruptors"
+extern "js" fn ffi_cause_raw_filter_interruptors(self_ : CauseRaw) -> @ffi.Js = "filterInterruptors"
 
 ///|
 extern "js" fn ffi_opts_cause_options(
@@ -99,8 +95,8 @@ extern "js" fn ffi_opts_cause_options(
 
 ///|
 #module("effect/Cause")
-extern "js" fn ffi_effect_cause_pretty_errors(
-  self_ : EffectCause,
+extern "js" fn ffi_cause_raw_pretty_errors(
+  self_ : CauseRaw,
   options : @ffi.Js,
 ) -> @ffi.Js = "prettyErrors"
 
@@ -115,10 +111,6 @@ extern "js" fn ffi_cause_is_done(u : @ffi.Js) -> Bool = "isDone"
 ///|
 #module("effect/Cause")
 extern "js" fn ffi_cause_done(value : @ffi.Js) -> Done = "Done"
-
-///|
-#module("effect/Cause")
-extern "js" fn ffi_cause_done_2(value : @ffi.Js) -> @ffi.Js = "done"
 
 ///|
 #module("effect/Cause")
@@ -150,11 +142,11 @@ extern "js" fn ffi_opts_cause_options_2(overwrite : @ffi.Js) -> @ffi.Js =
 
 ///|
 #module("effect/Cause")
-extern "js" fn ffi_effect_cause_annotate(
-  self_ : EffectCause,
+extern "js" fn ffi_cause_raw_annotate(
+  self_ : CauseRaw,
   annotations : Context,
   options : @ffi.Js,
-) -> EffectCause = "annotate"
+) -> CauseRaw = "annotate"
 
 ///|
 #module("effect/Cause")
@@ -162,7 +154,7 @@ extern "js" fn ffi_reason_reason_annotations(self_ : Reason) -> Context = "reaso
 
 ///|
 #module("effect/Cause")
-extern "js" fn ffi_effect_cause_annotations(self_ : EffectCause) -> Context = "annotations"
+extern "js" fn ffi_cause_raw_annotations(self_ : CauseRaw) -> Context = "annotations"
 
 ///|
 extern "js" fn ffi_svc_stack_trace_stack(self_ : StackTrace) -> @ffi.Js =
@@ -211,14 +203,14 @@ extern "js" fn ffi_context_empty() -> Context = "empty"
 
 ///|
 #module("effect/Context")
-extern "js" fn ffi_context_make(key : Key, service : NoInfer) -> Context = "make"
+extern "js" fn ffi_context_make(key : Key, service : @ffi.Js) -> Context = "make"
 
 ///|
 #module("effect/Context")
 extern "js" fn ffi_context_add(
   self_ : Context,
   key : Key,
-  service : NoInfer,
+  service : @ffi.Js,
 ) -> Context = "add"
 
 ///|
@@ -226,7 +218,7 @@ extern "js" fn ffi_context_add(
 extern "js" fn ffi_context_add_unsafe(
   self_ : Context,
   key : String,
-  service : NoInfer,
+  service : @ffi.Js,
 ) -> Context = "addUnsafe"
 
 ///|
@@ -242,7 +234,7 @@ extern "js" fn ffi_context_add_or_omit(
 extern "js" fn ffi_context_get_or_else(
   self_ : Context,
   key : Key,
-  or_else : LazyArg,
+  or_else : () -> @ffi.Js,
 ) -> ContextGetOrElseOut = "getOrElse"
 
 ///|
@@ -319,6 +311,22 @@ extern "js" fn ffi_duration_to_nanos(self_ : @ffi.Js) -> @ffi.Js = "toNanos"
 extern "js" fn ffi_duration_to_hr_time(input : @ffi.Js) -> @ffi.Js = "toHrTime"
 
 ///|
+extern "js" fn ffi_opts_duration_options(
+  on_millis : (@ffi.Js) -> @ffi.Js,
+  on_nanos : (@ffi.Js) -> @ffi.Js,
+  on_infinity : () -> @ffi.Js,
+  on_negative_infinity : @ffi.Js,
+) -> @ffi.Js =
+  #| (onMillis, onNanos, onInfinity, onNegativeInfinity) => {
+  #|   const _o = {};
+  #|   if (onMillis !== undefined) _o["onMillis"] = onMillis;
+  #|   if (onNanos !== undefined) _o["onNanos"] = onNanos;
+  #|   if (onInfinity !== undefined) _o["onInfinity"] = onInfinity;
+  #|   if (onNegativeInfinity !== undefined) _o["onNegativeInfinity"] = onNegativeInfinity;
+  #|   return _o;
+  #| }
+
+///|
 #module("effect/Duration")
 extern "js" fn ffi_duration_match_(
   self_ : Duration,
@@ -326,11 +334,25 @@ extern "js" fn ffi_duration_match_(
 ) -> DurationMatchOut = "match"
 
 ///|
+extern "js" fn ffi_opts_duration_options_2(
+  on_millis : (@ffi.Js, @ffi.Js) -> @ffi.Js,
+  on_nanos : (@ffi.Js, @ffi.Js) -> @ffi.Js,
+  on_infinity : (@ffi.Js, @ffi.Js) -> @ffi.Js,
+) -> @ffi.Js =
+  #| (onMillis, onNanos, onInfinity) => {
+  #|   const _o = {};
+  #|   if (onMillis !== undefined) _o["onMillis"] = onMillis;
+  #|   if (onNanos !== undefined) _o["onNanos"] = onNanos;
+  #|   if (onInfinity !== undefined) _o["onInfinity"] = onInfinity;
+  #|   return _o;
+  #| }
+
+///|
 #module("effect/Duration")
 extern "js" fn ffi_duration_match_pair(
   self_ : Duration,
   that : @ffi.Js,
-  options : DurationOptions,
+  options : @ffi.Js,
 ) -> DurationMatchPairOut = "matchPair"
 
 ///|
@@ -338,10 +360,22 @@ extern "js" fn ffi_duration_match_pair(
 extern "js" fn ffi_duration_order(self_ : Duration, that : @ffi.Js) -> Ordering = "Order"
 
 ///|
+extern "js" fn ffi_opts_duration_options_3(
+  minimum : @ffi.Js,
+  maximum : @ffi.Js,
+) -> @ffi.Js =
+  #| (minimum, maximum) => {
+  #|   const _o = {};
+  #|   if (minimum !== undefined) _o["minimum"] = minimum;
+  #|   if (maximum !== undefined) _o["maximum"] = maximum;
+  #|   return _o;
+  #| }
+
+///|
 #module("effect/Duration")
 extern "js" fn ffi_duration_between(
   self_ : Duration,
-  options : DurationOptions,
+  options : @ffi.Js,
 ) -> Bool = "between"
 
 ///|
@@ -355,7 +389,7 @@ extern "js" fn ffi_duration_equivalence(
 #module("effect/Duration")
 extern "js" fn ffi_duration_clamp(
   self_ : Duration,
-  options : DurationOptions,
+  options : @ffi.Js,
 ) -> Duration = "clamp"
 
 ///|
@@ -403,49 +437,10 @@ extern "js" fn ffi_duration_parts(self_ : Duration) -> DurationPartsOut = "parts
 extern "js" fn ffi_is_effect(u : @ffi.Js) -> Bool = "isEffect"
 
 ///|
-extern "js" fn ffi_opts_effect_options(concurrency : @ffi.Js) -> @ffi.Js =
-  #| (concurrency) => {
-  #|   const _o = {};
-  #|   if (concurrency !== undefined) _o["concurrency"] = concurrency;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
-#module("effect/Effect")
-extern "js" fn ffi_partition(
-  elements : @ffi.Js,
-  f : (@ffi.Js, @ffi.Js) -> @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js = "partition"
-
-///|
-#module("effect/Effect")
-extern "js" fn ffi_reduce(
-  elements : @ffi.Js,
-  zero : LazyArg,
-  f : EffectF,
-) -> @ffi.Js = "reduce"
-
-///|
-#module("effect/Effect")
-extern "js" fn ffi_validate(
-  elements : @ffi.Js,
-  f : (@ffi.Js, @ffi.Js) -> @ffi.Js,
-  options : @ffi.Js,
-) -> @ffi.Js = "validate"
-
-///|
-#module("effect/Effect")
-extern "js" fn ffi_find_first(
-  elements : @ffi.Js,
-  predicate : EffectPredicate,
-) -> @ffi.Js = "findFirst"
-
-///|
 #module("effect/Effect")
 extern "js" fn ffi_find_first_filter(
   elements : @ffi.Js,
-  filter : EffectFilter,
+  filter : (@ffi.Js, @ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "findFirstFilter"
 
 ///|
@@ -464,16 +459,30 @@ fn _gen_try_decode_union_f0a16e24(_raw : RawError) -> Error? {
 }
 
 ///|
-#module("effect/Effect")
-extern "js" fn ffi_while_loop(options : EffectOptions) -> @ffi.Js = "whileLoop"
+extern "js" fn ffi_opts_effect_options(
+  while_ : () -> @ffi.Js,
+  body : () -> @ffi.Js,
+  step : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js =
+  #| (opt_while, body, step) => {
+  #|   const _o = {};
+  #|   if (opt_while !== undefined) _o["while"] = opt_while;
+  #|   if (body !== undefined) _o["body"] = body;
+  #|   if (step !== undefined) _o["step"] = step;
+  #|   return _o;
+  #| }
 
 ///|
 #module("effect/Effect")
-extern "js" fn ffi_promise(evaluate : EffectEvaluate) -> @ffi.Js = "promise"
+extern "js" fn ffi_while_loop(options : @ffi.Js) -> @ffi.Js = "whileLoop"
 
 ///|
 #module("effect/Effect")
-extern "js" fn ffi_try_promise(options : EffectOptions) -> @ffi.Js = "tryPromise"
+extern "js" fn ffi_promise(evaluate : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "promise"
+
+///|
+#module("effect/Effect")
+extern "js" fn ffi_try_promise(options : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "tryPromise"
 
 ///|
 #module("effect/Effect")
@@ -497,15 +506,11 @@ extern "js" fn ffi_fail_sync(evaluate : () -> @ffi.Js) -> @ffi.Js = "failSync"
 
 ///|
 #module("effect/Effect")
-extern "js" fn ffi_fail_cause_sync(evaluate : LazyArg) -> @ffi.Js = "failCauseSync"
+extern "js" fn ffi_fail_cause_sync(evaluate : () -> @ffi.Js) -> @ffi.Js = "failCauseSync"
 
 ///|
 #module("effect/Effect")
 extern "js" fn ffi_yield_now_with(priority : @ffi.Js) -> @ffi.Js = "yieldNowWith"
-
-///|
-#module("effect/Effect")
-extern "js" fn ffi_with_fiber_succeed(evaluate : EffectEvaluate) -> @ffi.Js = "withFiberSucceed"
 
 ///|
 #module("effect/Effect")
@@ -532,57 +537,43 @@ extern "js" fn ffi_opts_effect_options_2(concurrent : @ffi.Js) -> @ffi.Js =
 extern "js" fn ffi_effect_zip_with(
   self_ : @ffi.Js,
   that : @ffi.Js,
-  f : EffectF,
+  f : (@ffi.Js, @ffi.Js) -> @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "zipWith"
 
 ///|
 #module("effect/Effect")
-extern "js" fn ffi_effect_catch_reasons(
-  self_ : @ffi.Js,
-  error_tag : @ffi.Js,
-  cases : @ffi.Js,
-  or_else : @ffi.Js,
-) -> @ffi.Js = "catchReasons"
-
-///|
-#module("effect/Effect")
-extern "js" fn ffi_effect_catch_filter(
-  self_ : @ffi.Js,
-  filter : Filter,
-  f : EffectF,
-  or_else : @ffi.Js,
-) -> @ffi.Js = "catchFilter"
-
-///|
-#module("effect/Effect")
 extern "js" fn ffi_effect_catch_cause_if(
   self_ : @ffi.Js,
-  predicate : Predicate,
-  f : EffectF,
+  predicate : (@ffi.Js) -> Bool,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "catchCauseIf"
 
 ///|
-#module("effect/Effect")
-extern "js" fn ffi_effect_catch_cause_filter(
-  self_ : @ffi.Js,
-  filter : Filter,
-  f : EffectF,
-) -> @ffi.Js = "catchCauseFilter"
+extern "js" fn ffi_opts_effect_options_3(
+  on_failure : (@ffi.Js) -> @ffi.Js,
+  on_success : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js =
+  #| (onFailure, onSuccess) => {
+  #|   const _o = {};
+  #|   if (onFailure !== undefined) _o["onFailure"] = onFailure;
+  #|   if (onSuccess !== undefined) _o["onSuccess"] = onSuccess;
+  #|   return _o;
+  #| }
 
 ///|
 #module("effect/Effect")
 extern "js" fn ffi_effect_map_both(
   self_ : @ffi.Js,
-  options : EffectOptions,
+  options : @ffi.Js,
 ) -> @ffi.Js = "mapBoth"
 
 ///|
 #module("effect/Effect")
 extern "js" fn ffi_effect_tap_cause_if(
   self_ : @ffi.Js,
-  predicate : Predicate,
-  f : EffectF,
+  predicate : (@ffi.Js) -> Bool,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "tapCauseIf"
 
 ///|
@@ -590,7 +581,7 @@ extern "js" fn ffi_effect_tap_cause_if(
 extern "js" fn ffi_effect_tap_cause_filter(
   self_ : @ffi.Js,
   filter : Filter,
-  f : EffectF,
+  f : (@ffi.Js, @ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "tapCauseFilter"
 
 ///|
@@ -598,15 +589,7 @@ extern "js" fn ffi_effect_tap_cause_filter(
 extern "js" fn ffi_effect_eventually(self_ : @ffi.Js) -> @ffi.Js = "eventually"
 
 ///|
-#module("effect/Effect")
-extern "js" fn ffi_effect_retry_or_else(
-  self_ : @ffi.Js,
-  policy : EffectSchedule,
-  or_else : EffectOrElse,
-) -> @ffi.Js = "retryOrElse"
-
-///|
-extern "js" fn ffi_opts_effect_options_3(message : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_opts_effect_options_4(message : @ffi.Js) -> @ffi.Js =
   #| (message) => {
   #|   const _o = {};
   #|   if (message !== undefined) _o["message"] = message;
@@ -629,7 +612,7 @@ extern "js" fn ffi_with_execution_plan(
 ) -> @ffi.Js = "withExecutionPlan"
 
 ///|
-extern "js" fn ffi_opts_effect_options_4(defects_only : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_opts_effect_options_5(defects_only : @ffi.Js) -> @ffi.Js =
   #| (defectsOnly) => {
   #|   const _o = {};
   #|   if (defectsOnly !== undefined) _o["defectsOnly"] = defectsOnly;
@@ -645,20 +628,12 @@ extern "js" fn ffi_with_error_reporting(
 
 ///|
 #module("effect/Effect")
-extern "js" fn ffi_first_success_of(effects : @ffi.Js) -> @ffi.Js = "firstSuccessOf"
-
-///|
-#module("effect/Effect")
 extern "js" fn ffi_timeout_2(self_ : @ffi.Js, duration : @ffi.Js) -> @ffi.Js = "timeout"
 
 ///|
 fn _gen_try_decode_union_none(_raw : RawError) -> Error? {
   None
 }
-
-///|
-#module("effect/Effect")
-extern "js" fn ffi_race_all_first(all : @ffi.Js, options : @ffi.Js) -> @ffi.Js = "raceAllFirst"
 
 ///|
 #module("effect/Effect")
@@ -670,45 +645,18 @@ extern "js" fn ffi_effect_race_first(
 
 ///|
 #module("effect/Effect")
-extern "js" fn ffi_filter(
-  elements : @ffi.Js,
-  refinement : Refinement,
-) -> @ffi.Js = "filter"
-
-///|
-#module("effect/Effect")
-extern "js" fn ffi_filter_map(elements : @ffi.Js, filter : Filter) -> @ffi.Js = "filterMap"
-
-///|
-#module("effect/Effect")
-extern "js" fn ffi_filter_map_effect(
-  elements : @ffi.Js,
-  filter : FilterEffect,
-  options : @ffi.Js,
-) -> @ffi.Js = "filterMapEffect"
-
-///|
-#module("effect/Effect")
-extern "js" fn ffi_effect_filter_or_else(
-  self_ : @ffi.Js,
-  refinement : Refinement,
-  or_else : EffectOrElse,
-) -> @ffi.Js = "filterOrElse"
-
-///|
-#module("effect/Effect")
 extern "js" fn ffi_effect_filter_map_or_else(
   self_ : @ffi.Js,
   filter : Filter,
-  or_else : EffectOrElse,
+  or_else : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "filterMapOrElse"
 
 ///|
 #module("effect/Effect")
 extern "js" fn ffi_effect_filter_or_fail(
   self_ : @ffi.Js,
-  refinement : Refinement,
-  or_fail_with : EffectOrFailWith,
+  refinement : (@ffi.Js) -> Bool,
+  or_fail_with : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "filterOrFail"
 
 ///|
@@ -716,28 +664,28 @@ extern "js" fn ffi_effect_filter_or_fail(
 extern "js" fn ffi_effect_filter_map_or_fail(
   self_ : @ffi.Js,
   filter : Filter,
-  or_fail_with : EffectOrFailWith,
+  or_fail_with : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "filterMapOrFail"
 
 ///|
 #module("effect/Effect")
 extern "js" fn ffi_effect_match_eager(
   self_ : @ffi.Js,
-  options : EffectOptions,
+  options : @ffi.Js,
 ) -> @ffi.Js = "matchEager"
 
 ///|
 #module("effect/Effect")
 extern "js" fn ffi_effect_match_cause_eager(
   self_ : @ffi.Js,
-  options : EffectOptions,
+  options : EffectOptionsHandle,
 ) -> @ffi.Js = "matchCauseEager"
 
 ///|
 #module("effect/Effect")
 extern "js" fn ffi_effect_match_cause_effect_eager(
   self_ : @ffi.Js,
-  options : EffectOptions,
+  options : EffectOptionsHandle,
 ) -> @ffi.Js = "matchCauseEffectEager"
 
 ///|
@@ -754,7 +702,7 @@ extern "js" fn ffi_context() -> @ffi.Js = "context"
 
 ///|
 #module("effect/Effect")
-extern "js" fn ffi_context_with(f : EffectF) -> @ffi.Js = "contextWith"
+extern "js" fn ffi_context_with(f : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "contextWith"
 
 ///|
 #module("effect/Effect")
@@ -778,7 +726,7 @@ extern "js" fn ffi_service_option(key : Key) -> @ffi.Js = "serviceOption"
 #module("effect/Effect")
 extern "js" fn ffi_effect_update_context(
   self_ : @ffi.Js,
-  f : EffectF,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "updateContext"
 
 ///|
@@ -786,14 +734,14 @@ extern "js" fn ffi_effect_update_context(
 extern "js" fn ffi_effect_update_service(
   self_ : @ffi.Js,
   service : Key,
-  f : EffectF,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "updateService"
 
 ///|
 #module("effect/Effect")
 extern "js" fn ffi_update_service_scoped(
   service : Key,
-  f : EffectF,
+  f : (@ffi.Js) -> @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "updateServiceScoped"
 
@@ -821,27 +769,27 @@ extern "js" fn ffi_acquire_disposable(acquire : @ffi.Js) -> @ffi.Js = "acquireDi
 #module("effect/Effect")
 extern "js" fn ffi_acquire_use_release(
   acquire : @ffi.Js,
-  use_ : EffectUse,
-  release : EffectRelease,
+  use_ : (@ffi.Js) -> @ffi.Js,
+  release : (@ffi.Js, @ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "acquireUseRelease"
 
 ///|
 #module("effect/Effect")
-extern "js" fn ffi_add_finalizer_2(finalizer : EffectFinalizer) -> @ffi.Js = "addFinalizer"
+extern "js" fn ffi_add_finalizer_2(finalizer : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "addFinalizer"
 
 ///|
 #module("effect/Effect")
 extern "js" fn ffi_effect_on_error(
   self_ : @ffi.Js,
-  cleanup : EffectCleanup,
+  cleanup : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "onError"
 
 ///|
 #module("effect/Effect")
 extern "js" fn ffi_effect_on_error_if(
   self_ : @ffi.Js,
-  predicate : Predicate,
-  f : EffectF,
+  predicate : (@ffi.Js) -> Bool,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "onErrorIf"
 
 ///|
@@ -849,7 +797,7 @@ extern "js" fn ffi_effect_on_error_if(
 extern "js" fn ffi_effect_on_error_filter(
   self_ : @ffi.Js,
   filter : Filter,
-  f : EffectF,
+  f : (@ffi.Js, @ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "onErrorFilter"
 
 ///|
@@ -862,13 +810,16 @@ extern "js" fn ffi_effect_on_exit_primitive(
 
 ///|
 #module("effect/Effect")
-extern "js" fn ffi_effect_on_exit(self_ : @ffi.Js, f : EffectF) -> @ffi.Js = "onExit"
+extern "js" fn ffi_effect_on_exit(
+  self_ : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "onExit"
 
 ///|
 #module("effect/Effect")
 extern "js" fn ffi_effect_on_exit_if(
   self_ : @ffi.Js,
-  predicate : Predicate,
+  predicate : (@ffi.Js) -> Bool,
   f : EffectF,
 ) -> @ffi.Js = "onExitIf"
 
@@ -888,31 +839,15 @@ extern "js" fn ffi_effect_cached(self_ : @ffi.Js) -> @ffi.Js = "cached"
 #module("effect/Effect")
 extern "js" fn ffi_effect_cached_with_ttl(
   self_ : @ffi.Js,
-  time_to_live : EffectTimeToLive,
+  time_to_live : @ffi.Js,
 ) -> @ffi.Js = "cachedWithTTL"
 
 ///|
 #module("effect/Effect")
 extern "js" fn ffi_effect_cached_invalidate_with_ttl(
   self_ : @ffi.Js,
-  time_to_live : EffectTimeToLive,
+  time_to_live : @ffi.Js,
 ) -> @ffi.Js = "cachedInvalidateWithTTL"
-
-///|
-#module("effect/Effect")
-extern "js" fn ffi_effect_interruptible(self_ : @ffi.Js) -> @ffi.Js = "interruptible"
-
-///|
-#module("effect/Effect")
-extern "js" fn ffi_effect_uninterruptible(self_ : @ffi.Js) -> @ffi.Js = "uninterruptible"
-
-///|
-#module("effect/Effect")
-extern "js" fn ffi_uninterruptible_mask(f : EffectF) -> @ffi.Js = "uninterruptibleMask"
-
-///|
-#module("effect/Effect")
-extern "js" fn ffi_interruptible_mask(f : EffectF) -> @ffi.Js = "interruptibleMask"
 
 ///|
 #module("effect/Effect")
@@ -925,6 +860,14 @@ extern "js" fn ffi_effect_repeat_or_else(
 ///|
 #module("effect/Effect")
 extern "js" fn ffi_effect_replicate(self_ : @ffi.Js, n : Int32) -> @ffi.Js = "replicate"
+
+///|
+extern "js" fn ffi_opts_effect_options_6(concurrency : @ffi.Js) -> @ffi.Js =
+  #| (concurrency) => {
+  #|   const _o = {};
+  #|   if (concurrency !== undefined) _o["concurrency"] = concurrency;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/Effect")
@@ -972,14 +915,14 @@ extern "js" fn ffi_with_tracer_timing(
 extern "js" fn ffi_annotate_spans(
   effect : @ffi.Js,
   key : String,
-  value : EffectValue,
+  value : @ffi.Js,
 ) -> @ffi.Js = "annotateSpans"
 
 ///|
 #module("effect/Effect")
 extern "js" fn ffi_annotate_current_span(
   key : String,
-  value : EffectValue,
+  value : @ffi.Js,
 ) -> @ffi.Js = "annotateCurrentSpan"
 
 ///|
@@ -991,14 +934,16 @@ extern "js" fn ffi_effect_link_spans(
 ) -> @ffi.Js = "linkSpans"
 
 ///|
-extern "js" fn ffi_opts_effect_options_5(
+extern "js" fn ffi_opts_effect_options_7(
+  attributes : @ffi.Js,
   root : @ffi.Js,
   kind : @ffi.Js,
   sampled : @ffi.Js,
   level : @ffi.Js,
 ) -> @ffi.Js =
-  #| (root, kind, sampled, level) => {
+  #| (attributes, root, kind, sampled, level) => {
   #|   const _o = {};
+  #|   if (attributes !== undefined) _o["attributes"] = attributes;
   #|   if (root !== undefined) _o["root"] = root;
   #|   if (kind !== undefined) _o["kind"] = kind;
   #|   if (sampled !== undefined) _o["sampled"] = sampled;
@@ -1021,7 +966,7 @@ extern "js" fn ffi_make_span_scoped(
 #module("effect/Effect")
 extern "js" fn ffi_use_span(
   name : String,
-  evaluate : EffectEvaluate,
+  evaluate : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "useSpan"
 
 ///|
@@ -1044,11 +989,11 @@ extern "js" fn ffi_effect_with_parent_span(
 #module("effect/Effect")
 extern "js" fn ffi_request_unsafe(
   self_ : @ffi.Js,
-  options : EffectOptions,
+  options : EffectOptionsHandle,
 ) -> EffectRequestUnsafeOut = "requestUnsafe"
 
 ///|
-extern "js" fn ffi_opts_effect_options_6(
+extern "js" fn ffi_opts_effect_options_8(
   start_immediately : @ffi.Js,
 ) -> @ffi.Js =
   #| (startImmediately) => {
@@ -1101,7 +1046,7 @@ extern "js" fn ffi_run_callback(
 ) -> EffectRunCallbackOut = "runCallback"
 
 ///|
-extern "js" fn ffi_opts_effect_options_7(
+extern "js" fn ffi_opts_effect_options_9(
   scheduler : @ffi.Js,
   uninterruptible : @ffi.Js,
 ) -> @ffi.Js =
@@ -1150,34 +1095,7 @@ extern "js" fn ffi_run_sync_exit_with(
 
 ///|
 #module("effect/Effect")
-extern "js" fn ffi_fn_untraced(
-  options : EffectOptions,
-  body : EffectBody,
-  a : EffectA,
-  b : EffectB,
-  c : EffectC,
-  d : EffectD,
-  e : EffectE,
-  f : EffectF,
-  g : EffectG,
-  h : EffectH,
-  i : EffectI,
-  j : EffectJ,
-  k : EffectK,
-  l : EffectL,
-  m : EffectM,
-  n : EffectN,
-  o : EffectO,
-  p : EffectP,
-  q : EffectQ,
-  r : EffectR,
-  s : EffectS,
-  t : EffectT,
-) -> EffectFnUntracedOut = "fnUntraced"
-
-///|
-#module("effect/Effect")
-extern "js" fn ffi_clock_with(f : EffectF) -> @ffi.Js = "clockWith"
+extern "js" fn ffi_clock_with(f : (@ffi.Js) -> @ffi.Js) -> @ffi.Js = "clockWith"
 
 ///|
 #module("effect/Effect")
@@ -1192,14 +1110,14 @@ extern "js" fn ffi_with_logger(effect : @ffi.Js, logger : Logger) -> @ffi.Js = "
 extern "js" fn ffi_annotate_logs(
   effect : @ffi.Js,
   key : String,
-  value : EffectValue,
+  value : @ffi.Js,
 ) -> @ffi.Js = "annotateLogs"
 
 ///|
 #module("effect/Effect")
 extern "js" fn ffi_annotate_logs_scoped(
   key : String,
-  value : EffectValue,
+  value : @ffi.Js,
 ) -> @ffi.Js = "annotateLogsScoped"
 
 ///|
@@ -1211,7 +1129,7 @@ extern "js" fn ffi_with_log_span(effect : @ffi.Js, label : String) -> @ffi.Js = 
 extern "js" fn ffi_effect_track(
   self_ : @ffi.Js,
   metric : Metric,
-  f : EffectF,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "track"
 
 ///|
@@ -1219,7 +1137,7 @@ extern "js" fn ffi_effect_track(
 extern "js" fn ffi_effect_track_successes(
   self_ : @ffi.Js,
   metric : Metric,
-  f : EffectF,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "trackSuccesses"
 
 ///|
@@ -1227,7 +1145,7 @@ extern "js" fn ffi_effect_track_successes(
 extern "js" fn ffi_effect_track_errors(
   self_ : @ffi.Js,
   metric : Metric,
-  f : EffectF,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "trackErrors"
 
 ///|
@@ -1243,14 +1161,14 @@ extern "js" fn ffi_effect_track_defects(
 extern "js" fn ffi_effect_track_duration(
   self_ : @ffi.Js,
   metric : Metric,
-  f : EffectF,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "trackDuration"
 
 ///|
 #module("effect/Effect")
 extern "js" fn ffi_effectify(
   fn_ : @ffi.Js,
-  on_error : EffectOnError,
+  on_error : (@ffi.Js, @ffi.Js) -> @ffi.Js,
   on_sync_error : EffectOnSyncError,
 ) -> Effectify = "effectify"
 
@@ -1268,59 +1186,45 @@ extern "js" fn ffi_satisfies_services_type() -> EffectSatisfiesServicesTypeOut =
 
 ///|
 #module("effect/Effect")
-extern "js" fn ffi_effect_map_eager(self_ : @ffi.Js, f : EffectF) -> @ffi.Js = "mapEager"
+extern "js" fn ffi_effect_map_eager(
+  self_ : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "mapEager"
 
 ///|
 #module("effect/Effect")
 extern "js" fn ffi_effect_map_error_eager(
   self_ : @ffi.Js,
-  f : EffectF,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "mapErrorEager"
 
 ///|
 #module("effect/Effect")
 extern "js" fn ffi_effect_map_both_eager(
   self_ : @ffi.Js,
-  options : EffectOptions,
+  options : @ffi.Js,
 ) -> @ffi.Js = "mapBothEager"
 
 ///|
 #module("effect/Effect")
-extern "js" fn ffi_effect_catch_eager(self_ : @ffi.Js, f : EffectF) -> @ffi.Js = "catchEager"
+extern "js" fn ffi_effect_flat_map_eager(
+  self_ : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "flatMapEager"
 
 ///|
 #module("effect/Effect")
-extern "js" fn ffi_fn_untraced_eager(
-  options : EffectOptions,
-  body : EffectBody,
-  a : EffectA,
-  b : EffectB,
-  c : EffectC,
-  d : EffectD,
-  e : EffectE,
-  f : EffectF,
-  g : EffectG,
-  h : EffectH,
-  i : EffectI,
-  j : EffectJ,
-  k : EffectK,
-  l : EffectL,
-  m : EffectM,
-  n : EffectN,
-  o : EffectO,
-  p : EffectP,
-  q : EffectQ,
-  r : EffectR,
-  s : EffectS,
-  t : EffectT,
-) -> EffectFnUntracedEagerOut = "fnUntracedEager"
+extern "js" fn ffi_effect_catch_eager(
+  self_ : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "catchEager"
 
 ///|
 #module("effect/Effect")
 extern "js" fn ffi_effect_let_(
   self_ : @ffi.Js,
   name : String,
-  f : EffectF,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "let"
 
 ///|
@@ -1337,50 +1241,50 @@ extern "js" fn ffi_exit_interrupt(fiber_id : @ffi.Js) -> @ffi.Js = "interrupt"
 
 ///|
 #module("effect/Exit")
-extern "js" fn ffi_effect_exit_has_fails(self_ : EffectExit) -> Bool = "hasFails"
+extern "js" fn ffi_exit_raw_has_fails(self_ : ExitRaw) -> Bool = "hasFails"
 
 ///|
 #module("effect/Exit")
-extern "js" fn ffi_effect_exit_has_dies(self_ : EffectExit) -> Bool = "hasDies"
+extern "js" fn ffi_exit_raw_has_dies(self_ : ExitRaw) -> Bool = "hasDies"
 
 ///|
 #module("effect/Exit")
-extern "js" fn ffi_effect_exit_has_interrupts(self_ : EffectExit) -> Bool = "hasInterrupts"
+extern "js" fn ffi_exit_raw_has_interrupts(self_ : ExitRaw) -> Bool = "hasInterrupts"
 
 ///|
 #module("effect/Exit")
-extern "js" fn ffi_effect_exit_filter_success(self_ : EffectExit) -> @ffi.Js = "filterSuccess"
+extern "js" fn ffi_exit_raw_filter_success(self_ : ExitRaw) -> @ffi.Js = "filterSuccess"
 
 ///|
 #module("effect/Exit")
-extern "js" fn ffi_effect_exit_filter_value(self_ : EffectExit) -> @ffi.Js = "filterValue"
+extern "js" fn ffi_exit_raw_filter_value(self_ : ExitRaw) -> @ffi.Js = "filterValue"
 
 ///|
 #module("effect/Exit")
-extern "js" fn ffi_effect_exit_filter_failure(self_ : EffectExit) -> @ffi.Js = "filterFailure"
+extern "js" fn ffi_exit_raw_filter_failure(self_ : ExitRaw) -> @ffi.Js = "filterFailure"
 
 ///|
 #module("effect/Exit")
-extern "js" fn ffi_effect_exit_filter_cause(self_ : EffectExit) -> @ffi.Js = "filterCause"
+extern "js" fn ffi_exit_raw_filter_cause(self_ : ExitRaw) -> @ffi.Js = "filterCause"
 
 ///|
 #module("effect/Exit")
-extern "js" fn ffi_exit_find_error(input : EffectExit) -> @ffi.Js = "findError"
+extern "js" fn ffi_exit_find_error(input : ExitRaw) -> @ffi.Js = "findError"
 
 ///|
 #module("effect/Exit")
-extern "js" fn ffi_exit_find_defect(input : EffectExit) -> @ffi.Js = "findDefect"
+extern "js" fn ffi_exit_find_defect(input : ExitRaw) -> @ffi.Js = "findDefect"
 
 ///|
 #module("effect/Exit")
-extern "js" fn ffi_effect_exit_map_both(
-  self_ : EffectExit,
-  options : ExitOptions,
+extern "js" fn ffi_exit_raw_map_both(
+  self_ : ExitRaw,
+  options : @ffi.Js,
 ) -> @ffi.Js = "mapBoth"
 
 ///|
 #module("effect/Exit")
-extern "js" fn ffi_effect_exit_as_void(self_ : EffectExit) -> @ffi.Js = "asVoid"
+extern "js" fn ffi_exit_raw_as_void(self_ : ExitRaw) -> @ffi.Js = "asVoid"
 
 ///|
 #module("effect/Exit")
@@ -1388,15 +1292,15 @@ extern "js" fn ffi_exit_as_void_all(exits : @ffi.Js) -> @ffi.Js = "asVoidAll"
 
 ///|
 #module("effect/Exit")
-extern "js" fn ffi_effect_exit_get_success(self_ : EffectExit) -> @ffi.Js = "getSuccess"
+extern "js" fn ffi_exit_raw_get_success(self_ : ExitRaw) -> @ffi.Js = "getSuccess"
 
 ///|
 #module("effect/Exit")
-extern "js" fn ffi_effect_exit_get_cause(self_ : EffectExit) -> @ffi.Js = "getCause"
+extern "js" fn ffi_exit_raw_get_cause(self_ : ExitRaw) -> @ffi.Js = "getCause"
 
 ///|
 #module("effect/Exit")
-extern "js" fn ffi_effect_exit_find_error_option(self_ : EffectExit) -> @ffi.Js = "findErrorOption"
+extern "js" fn ffi_exit_raw_find_error_option(self_ : ExitRaw) -> @ffi.Js = "findErrorOption"
 
 ///|
 #module("effect/Fiber")
@@ -1577,7 +1481,7 @@ extern "js" fn ffi_layer_succeed_context(context : Context) -> @ffi.Js = "succee
 
 ///|
 #module("effect/Layer")
-extern "js" fn ffi_layer_sync_context(evaluate : LazyArg) -> @ffi.Js = "syncContext"
+extern "js" fn ffi_layer_sync_context(evaluate : () -> @ffi.Js) -> @ffi.Js = "syncContext"
 
 ///|
 #module("effect/Layer")
@@ -1589,14 +1493,10 @@ extern "js" fn ffi_layer_merge(self_ : @ffi.Js, that : @ffi.Js) -> @ffi.Js = "me
 
 ///|
 #module("effect/Layer")
-extern "js" fn ffi_layer_flat_map(self_ : @ffi.Js, f : LayerF) -> @ffi.Js = "flatMap"
-
-///|
-#module("effect/Layer")
 extern "js" fn ffi_layer_update_service(
   layer : @ffi.Js,
   service : Key,
-  f : LayerF,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js = "updateService"
 
 ///|
@@ -1638,7 +1538,7 @@ extern "js" fn ffi_layer_with_parent_span(
 ///|
 #module("effect/LayerMap")
 extern "js" fn ffi_layer_map_make(
-  lookup : LayerMapLookup,
+  lookup : (@ffi.Js) -> @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "make"
 
@@ -1728,15 +1628,7 @@ extern "js" fn ffi_request_of() -> Constructor = "of"
 
 ///|
 #module("effect/Request")
-extern "js" fn ffi_request_tagged(tag : RequestTag) -> Constructor = "tagged"
-
-///|
-#module("effect/Request")
 extern "js" fn ffi_request_tagged_class(tag : String) -> RequestTaggedClassOut = "TaggedClass"
-
-///|
-#module("effect/Request")
-extern "js" fn ffi_entry_complete(self_ : Entry, result : @ffi.Js) -> @ffi.Js = "complete"
 
 ///|
 #module("effect/Request")
@@ -1747,22 +1639,11 @@ extern "js" fn ffi_entry_complete_effect(
 
 ///|
 #module("effect/Request")
-extern "js" fn ffi_entry_fail(self_ : Entry, error : EffectError) -> @ffi.Js = "fail"
+extern "js" fn ffi_entry_fail_cause(self_ : Entry, cause : CauseRaw) -> @ffi.Js = "failCause"
 
 ///|
 #module("effect/Request")
-extern "js" fn ffi_entry_fail_cause(
-  self_ : Entry,
-  cause : EffectCause,
-) -> @ffi.Js = "failCause"
-
-///|
-#module("effect/Request")
-extern "js" fn ffi_entry_succeed(self_ : Entry, value : Success) -> @ffi.Js = "succeed"
-
-///|
-#module("effect/Request")
-extern "js" fn ffi_request_make_entry(options : RequestOptions) -> Entry = "makeEntry"
+extern "js" fn ffi_request_make_entry(options : RequestOptionsHandle) -> Entry = "makeEntry"
 
 ///|
 #module("effect/RequestResolver")
@@ -1776,33 +1657,9 @@ extern "js" fn ffi_request_resolver_make_with(
 
 ///|
 #module("effect/RequestResolver")
-extern "js" fn ffi_request_resolver_make(
-  run_all : RequestResolverRunAll,
-) -> RequestResolver = "make"
-
-///|
-#module("effect/RequestResolver")
 extern "js" fn ffi_request_resolver_make_grouped(
-  options : RequestResolverOptions,
+  options : RequestResolverOptionsHandle,
 ) -> RequestResolver = "makeGrouped"
-
-///|
-#module("effect/RequestResolver")
-extern "js" fn ffi_request_resolver_from_function(
-  f : RequestResolverF,
-) -> RequestResolver = "fromFunction"
-
-///|
-#module("effect/RequestResolver")
-extern "js" fn ffi_request_resolver_from_function_batched(
-  f : RequestResolverF,
-) -> RequestResolver = "fromFunctionBatched"
-
-///|
-#module("effect/RequestResolver")
-extern "js" fn ffi_request_resolver_from_effect(
-  f : RequestResolverF,
-) -> RequestResolver = "fromEffect"
 
 ///|
 #module("effect/RequestResolver")
@@ -1817,31 +1674,17 @@ extern "js" fn ffi_request_resolver_set_delay_effect(
 
 ///|
 #module("effect/RequestResolver")
-extern "js" fn ffi_request_resolver_set_delay(
-  self_ : RequestResolver,
-  duration : @ffi.Js,
-) -> RequestResolver = "setDelay"
-
-///|
-#module("effect/RequestResolver")
 extern "js" fn ffi_request_resolver_around(
   self_ : RequestResolver,
   before : (@ffi.Js) -> @ffi.Js,
-  after : RequestResolverAfter,
+  after : (@ffi.Js, @ffi.Js) -> @ffi.Js,
 ) -> RequestResolver = "around"
-
-///|
-#module("effect/RequestResolver")
-extern "js" fn ffi_request_resolver_batch_n(
-  self_ : RequestResolver,
-  n : Int32,
-) -> RequestResolver = "batchN"
 
 ///|
 #module("effect/RequestResolver")
 extern "js" fn ffi_request_resolver_grouped(
   self_ : RequestResolver,
-  f : RequestResolverF,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> RequestResolver = "grouped"
 
 ///|
@@ -1853,25 +1696,10 @@ extern "js" fn ffi_request_resolver_race(
 
 ///|
 #module("effect/RequestResolver")
-extern "js" fn ffi_request_resolver_with_span(
-  self_ : RequestResolver,
-  name : String,
-  options : @ffi.Js,
-) -> RequestResolver = "withSpan"
-
-///|
-#module("effect/RequestResolver")
 extern "js" fn ffi_request_resolver_as_cache(
   self_ : RequestResolver,
   options : @ffi.Js,
 ) -> @ffi.Js = "asCache"
-
-///|
-#module("effect/RequestResolver")
-extern "js" fn ffi_request_resolver_with_cache(
-  self_ : RequestResolver,
-  options : @ffi.Js,
-) -> @ffi.Js = "withCache"
 
 ///|
 #module("effect/RequestResolver")
@@ -1906,7 +1734,7 @@ extern "js" fn ffi_resource_refresh(self_ : Resource) -> @ffi.Js = "refresh"
 ///|
 #module("effect/Runtime")
 extern "js" fn ffi_runtime_default_teardown(
-  exit : EffectExit,
+  exit : ExitRaw,
   on_exit : (@ffi.Js) -> @ffi.Js,
 ) -> Unit = "defaultTeardown"
 
@@ -1916,11 +1744,11 @@ extern "js" fn ffi_runtime_make_run_main(f : RuntimeF) -> RuntimeMakeRunMainOut 
 
 ///|
 #module("effect/Runtime")
-extern "js" fn ffi_runtime_get_error_exit_code(u : RuntimeU) -> Double = "getErrorExitCode"
+extern "js" fn ffi_runtime_get_error_exit_code(u : @ffi.Js) -> Double = "getErrorExitCode"
 
 ///|
 #module("effect/Runtime")
-extern "js" fn ffi_runtime_get_error_reported(u : RuntimeU) -> Bool = "getErrorReported"
+extern "js" fn ffi_runtime_get_error_reported(u : @ffi.Js) -> Bool = "getErrorReported"
 
 ///|
 #module("effect/Scope")
@@ -1959,14 +1787,14 @@ extern "js" fn ffi_scope_fork_unsafe(
 #module("effect/Scope")
 extern "js" fn ffi_closeable_close(
   self_ : Closeable,
-  exit : EffectExit,
+  exit : ExitRaw,
 ) -> @ffi.Js = "close"
 
 ///|
 #module("effect/Scope")
 extern "js" fn ffi_closeable_close_unsafe(
   self_ : Closeable,
-  exit : EffectExit,
+  exit : ExitRaw,
 ) -> @ffi.Js = "closeUnsafe"
 
 ///|
@@ -1985,7 +1813,7 @@ extern "js" fn ffi_scoped_ref_get(self_ : ScopedRef) -> @ffi.Js = "get"
 
 ///|
 #module("effect/ScopedRef")
-extern "js" fn ffi_scoped_ref_make(evaluate : LazyArg) -> @ffi.Js = "make"
+extern "js" fn ffi_scoped_ref_make(evaluate : () -> @ffi.Js) -> @ffi.Js = "make"
 
 ///|
 #module("effect/ScopedRef")

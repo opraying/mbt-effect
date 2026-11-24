@@ -87,9 +87,9 @@ pub fn[A, E, R] from_effect_drain(
 /// - **TS Signature**: `fromEffectSchedule<A, E, R, X, AS extends A, ES, RS>(effect: Effect<A, E, R>, schedule: Schedule<X, AS, ES, RS>): Stream<A, E | ES, R | RS>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#fromEffectSchedule
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L498
-pub fn[A, X, T, U, W, E, R] from_effect_schedule(
+pub fn[A, X, T, E, R] from_effect_schedule(
   effect : @Effect.Effect[A, E, R],
-  schedule : @Schedule.Schedule[X, T, U, W],
+  schedule : @Schedule.Schedule[X, T, E, R],
 ) -> Stream[A, E, R] {
   unsafe_from_js(ffi_from_effect_schedule(@ffi.js(effect), @ffi.js(schedule)))
 }
@@ -106,24 +106,10 @@ pub fn[A, X, T, U, W, E, R] from_effect_schedule(
 /// - **TS Signature**: `fromPull<A, E, R, EX, RX>(pull: Effect<Pull<readonly [A, ...A[]], E, void, R>, EX, RX>): Stream<A, EX | Exclude<E, Done<any>>, R | RX>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#fromPull
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L581
-pub fn[T, U, E, R] from_pull(
-  pull : @Effect.Effect[Pull, T, U],
+pub fn[T, E, R] from_pull(
+  pull : @Effect.Effect[Pull, T, R],
 ) -> Stream[StreamFromPullElem, E, R] {
   unsafe_from_js(ffi_from_pull(@ffi.js(pull)))
-}
-
-///|
-/// Derives a stream by transforming its pull effect.
-///
-/// - **Upstream**: `effect/Stream.transformPull`
-/// - **TS Signature**: `transformPull<A, E, R, B, E2, R2, EX, RX>(self: Stream<A, E, R>, f: (pull: Pull<readonly [A, ...A[]], E, void, never>, scope: Scope) => Effect<Pull<readonly [B, ...B[]], E2, void, R2>, EX, RX>): Stream<B, EX | Exclude<E2, Done<any>>, R | R2 | RX>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#transformPull
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L604
-pub fn[A, E, R] Stream::transform_pull(
-  self : Stream[A, E, R],
-  f : StreamF,
-) -> Stream[StreamTransformPullElem, E, R] {
-  unsafe_from_js(ffi_stream_transform_pull(@ffi.js(self), f))
 }
 
 ///|
@@ -167,9 +153,7 @@ pub fn[A, T, U] to_channel(stream : Stream[A, T, U]) -> Channel {
 /// - **TS Signature**: `suspend<A, E, R>(stream: LazyArg<Stream<A, E, R>>): Stream<A, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#suspend
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L826
-pub fn[E, R] suspend(
-  stream : () -> Stream[StreamStreamRet, E, R],
-) -> Stream[StreamSuspendElem, E, R] {
+pub fn[A, E, R] suspend(stream : () -> Stream[A, E, R]) -> Stream[A, E, R] {
   unsafe_from_js(ffi_suspend(fn() { @ffi.js(stream()) }))
 }
 
@@ -191,8 +175,8 @@ pub fn[E, R] fail_sync(evaluate : () -> E) -> Stream[Unit, E, R] {
 /// - **TS Signature**: `failCause<E>(cause: Cause<E>): Stream<never, E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#failCause
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L889
-pub fn[E, R] fail_cause(cause : Cause) -> Stream[Unit, E, R] {
-  unsafe_from_js(ffi_fail_cause(cause))
+pub fn[E, R] fail_cause(cause : @Effect.CauseRaw) -> Stream[Unit, E, R] {
+  unsafe_from_js(ffi_fail_cause(@ffi.js(cause)))
 }
 
 ///|
@@ -202,8 +186,8 @@ pub fn[E, R] fail_cause(cause : Cause) -> Stream[Unit, E, R] {
 /// - **TS Signature**: `die(defect: unknown): Stream<never, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#die
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L909
-pub fn[E, R] die(defect : StreamDefect) -> Stream[Unit, E, R] {
-  unsafe_from_js(ffi_die(defect))
+pub fn[V, E, R] die(defect : V) -> Stream[Unit, E, R] {
+  unsafe_from_js(ffi_die(@ffi.js(defect)))
 }
 
 ///|
@@ -213,36 +197,10 @@ pub fn[E, R] die(defect : StreamDefect) -> Stream[Unit, E, R] {
 /// - **TS Signature**: `failCauseSync<E>(evaluate: LazyArg<Cause<E>>): Stream<never, E, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#failCauseSync
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L930
-pub fn[E, R] fail_cause_sync(evaluate : LazyArg) -> Stream[Unit, E, R] {
-  unsafe_from_js(ffi_fail_cause_sync(evaluate))
-}
-
-///|
-/// Creates a stream that consumes values from an iterator.
-///
-/// **Details**
-///
-/// The `maxChunkSize` parameter controls how many values are pulled per chunk.
-/// Finite fractional values are rounded down, while `NaN` and non-positive
-/// values are treated as `1`.
-///
-/// - **Upstream**: `effect/Stream.fromIteratorSucceed`
-/// - **TS Signature**: `fromIteratorSucceed<A>(iterator: IterableIterator<A>, maxChunkSize?: number | undefined): Stream<A, never, never>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#fromIteratorSucceed
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L967
-pub fn[E, R] from_iterator_succeed(
-  iterator : IterableIterator,
-  max_chunk_size? : Int32,
-) -> Stream[StreamFromIteratorSucceedElem, E, R] {
-  unsafe_from_js(
-    ffi_from_iterator_succeed(
-      iterator,
-      match max_chunk_size {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
+pub fn[E, R] fail_cause_sync(
+  evaluate : () -> @Effect.CauseRaw,
+) -> Stream[Unit, E, R] {
+  unsafe_from_js(ffi_fail_cause_sync(fn() { @ffi.js(evaluate()) }))
 }
 
 ///|
@@ -393,7 +351,7 @@ pub fn[E, R] from_pub_sub_take(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#fromReadableStream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L1304
 pub fn[E, R] from_readable_stream(
-  options? : StreamOptions,
+  options? : StreamOptionsHandle,
 ) -> Stream[StreamFromReadableStreamElem, E, R] {
   unsafe_from_js(
     ffi_from_readable_stream(
@@ -427,8 +385,8 @@ pub fn[E, R] from_async_iterable(
 /// - **TS Signature**: `fromSchedule<O, E, R>(schedule: Schedule<O, unknown, E, R>): Stream<O, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#fromSchedule
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L1368
-pub fn[O, E, R] from_schedule(
-  schedule : @Schedule.Schedule[O, StreamSchedule, E, R],
+pub fn[O, V, E, R] from_schedule(
+  schedule : @Schedule.Schedule[O, V, E, R],
 ) -> Stream[O, E, R] {
   unsafe_from_js(ffi_from_schedule(@ffi.js(schedule)))
 }
@@ -446,10 +404,10 @@ pub fn[O, E, R] from_schedule(
 /// - **TS Signature**: `fromSubscription<A>(pubsub: Subscription<A>): Stream<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#fromSubscription
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L1409
-pub fn[E, R] from_subscription(
-  pubsub : Subscription,
-) -> Stream[StreamFromSubscriptionElem, E, R] {
-  unsafe_from_js(ffi_from_subscription(pubsub))
+pub fn[A, E, R] from_subscription(
+  pubsub : @State.Subscription[A],
+) -> Stream[A, E, R] {
+  unsafe_from_js(ffi_from_subscription(@ffi.js(pubsub)))
 }
 
 ///|
@@ -467,7 +425,7 @@ pub fn[E, R] from_subscription(
 pub fn[E, R] from_event_listener(
   target : EventListener,
   type_ : String,
-  options? : StreamOptions,
+  options? : StreamOptionsHandle,
 ) -> Stream[StreamFromEventListenerElem, E, R] {
   unsafe_from_js(
     ffi_from_event_listener(
@@ -482,38 +440,14 @@ pub fn[E, R] from_event_listener(
 }
 
 ///|
-/// Creates a stream by repeatedly evaluating an effectful page function.
-///
-/// **When to use**
-///
-/// Use to consume paginated APIs where each step returns a batch of values
-/// together with an optional next state.
-///
-/// **Details**
-///
-/// This is similar to {@link unfold}, but each step can emit zero or more values
-/// and independently decide whether another state should be requested.
-///
-/// - **Upstream**: `effect/Stream.paginate`
-/// - **TS Signature**: `paginate<S, A, E, R>(s: S, f: (s: S) => Effect<readonly [readonly A[], Option<S>], E, R>): Stream<A, E, R>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#paginate
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L1573
-pub fn[S, E, R] paginate(
-  s : S,
-  f : (S) -> @Effect.Effect[StreamFRet, E, R],
-) -> Stream[StreamPaginateElem, E, R] {
-  unsafe_from_js(ffi_paginate(@ffi.js(s), fn(_fx) { @ffi.js(f(_fx.cast())) }))
-}
-
-///|
 /// Creates a stream produced from an `Effect`.
 ///
 /// - **Upstream**: `effect/Stream.unwrap`
 /// - **TS Signature**: `unwrap<A, E2, R2, E, R>(effect: Effect<Stream<A, E2, R2>, E, R>): Stream<A, E | E2, R2 | Exclude<R, Scope>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#unwrap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L1715
-pub fn[A, E2, R2, E, R] unwrap(
-  effect : @Effect.Effect[Stream[A, E2, R2], E, R],
+pub fn[A, E, R] unwrap(
+  effect : @Effect.Effect[Stream[A, E, R], E, R],
 ) -> Stream[A, E, R] {
   unsafe_from_js(ffi_unwrap(@ffi.js(effect)))
 }
@@ -556,11 +490,21 @@ pub fn[A, B, E, R] Stream::as_(
 /// - **TS Signature**: `mapBoth<A, E, R, A2, E2>(self: Stream<A, E, R>, options: { readonly onElement: (a: A) => A2; readonly onError: (e: E) => E2; }): Stream<A2, E2, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#mapBoth
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L1933
-pub fn[A, E, R] Stream::map_both(
+pub fn[A, A2, E2, E, R] Stream::map_both(
   self : Stream[A, E, R],
-  options : StreamOptions,
-) -> Stream[StreamMapBothElem, E, R] {
-  unsafe_from_js(ffi_stream_map_both(@ffi.js(self), options))
+  on_element~ : (A) -> A2,
+  on_error~ : (E) -> E2,
+) -> Stream[A2, E, R] {
+  unsafe_from_js(
+    ffi_stream_map_both(
+      @ffi.js(self),
+      ffi_opts_stream_options_2(fn(_fx) { @ffi.js(on_element(_fx.cast())) }, fn(
+        _fx,
+      ) {
+        @ffi.js(on_error(_fx.cast()))
+      }),
+    ),
+  )
 }
 
 ///|
@@ -570,10 +514,10 @@ pub fn[A, E, R] Stream::map_both(
 /// - **TS Signature**: `mapArray<A, E, R, B>(self: Stream<A, E, R>, f: (a: readonly [A, ...A[]], i: number) => readonly [B, ...B[]]): Stream<B, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#mapArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L2054
-pub fn[A, E, R] Stream::map_array(
+pub fn[A, B, E, R] Stream::map_array(
   self : Stream[A, E, R],
-  f : (Array[A], Int32) -> Array[StreamFRetItem],
-) -> Stream[StreamMapArrayElem, E, R] {
+  f : (Array[A], Int32) -> Array[B],
+) -> Stream[B, E, R] {
   unsafe_from_js(
     ffi_stream_map_array(@ffi.js(self), fn(_fx0, _fx1) {
       @ffi.js(
@@ -586,6 +530,43 @@ pub fn[A, E, R] Stream::map_array(
             @ffi.ffi_to_int32(_fx1),
           ),
         ),
+      )
+    }),
+  )
+}
+
+///|
+/// Maps over non-empty array chunks emitted by the stream effectfully.
+///
+/// **When to use**
+///
+/// Use when transformation needs to see and replace each non-empty emitted chunk
+/// effectfully instead of mapping individual stream elements.
+///
+/// - **Upstream**: `effect/Stream.mapArrayEffect`
+/// - **TS Signature**: `mapArrayEffect<A, E, R, B, E2, R2>(self: Stream<A, E, R>, f: (a: readonly [A, ...A[]], i: number) => Effect<readonly [B, ...B[]], E2, R2>): Stream<B, E | E2, R | R2>`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#mapArrayEffect
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L2345
+pub fn[A, B, E, R] Stream::map_array_effect(
+  self : Stream[A, E, R],
+  f : (Array[A], Int32) -> @Effect.Effect[Array[B], E, R],
+) -> Stream[B, E, R] {
+  unsafe_from_js(
+    ffi_stream_map_array_effect(@ffi.js(self), fn(_fx0, _fx1) {
+      @ffi.ffi_map(
+        @ffi.js(
+          f(
+            {
+              let _ja0 : FixedArray[A] = _fx0.cast()
+              Array::from_fixed_array(_ja0)
+            },
+            @ffi.ffi_to_int32(_fx1),
+          ),
+        ),
+        fn(_ec0) {
+          let _ev0 : Array[B] = _ec0.cast()
+          @ffi.js(FixedArray::from_array(_ev0))
+        },
       )
     }),
   )
@@ -627,17 +608,28 @@ pub fn[A, E, R] Stream::result(
 /// - **TS Signature**: `tapBoth<A, E, R, X, E2, R2, Y, E3, R3>(self: Stream<A, E, R>, options?: { readonly onElement: (a: NoInfer<A>) => Effect<X, E2, R2>; readonly onError: (a: NoInfer<E>) => Effect<Y, E3, R3>; readonly concurrency?: Concurrency | undefined; }): Stream<A, E | E2 | E3, R | R2 | R3>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#tapBoth
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L2599
-pub fn[A, E, R] Stream::tap_both(
+pub fn[A, X, Y, E, R] Stream::tap_both(
   self : Stream[A, E, R],
-  options? : StreamOptions,
+  on_element~ : (A) -> @Effect.Effect[X, E, R],
+  on_error~ : (E) -> @Effect.Effect[Y, E, R],
+  concurrency? : @Effect.Concurrency,
 ) -> Stream[A, E, R] {
   unsafe_from_js(
     ffi_stream_tap_both(
       @ffi.js(self),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_stream_options_3(
+        fn(_fx) { @ffi.js(on_element(_fx.cast())) },
+        fn(_fx) { @ffi.js(on_error(_fx.cast())) },
+        match concurrency {
+          Some(_ov) =>
+            match _ov {
+              @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+              @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+              @Effect.Concurrency::Inherit => @ffi.js("inherit")
+            }
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -649,9 +641,9 @@ pub fn[A, E, R] Stream::tap_both(
 /// - **TS Signature**: `tapSink<A, E, R, E2, R2>(self: Stream<A, E, R>, sink: Sink<unknown, A, unknown, E2, R2>): Stream<A, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#tapSink
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L2717
-pub fn[A, E2, R2, E, R] Stream::tap_sink(
+pub fn[A, V, E, R] Stream::tap_sink(
   self : Stream[A, E, R],
-  sink : Sink[StreamSink, A, E2, R2],
+  sink : Sink[V, A, E, R],
 ) -> Stream[A, E, R] {
   unsafe_from_js(ffi_stream_tap_sink(@ffi.js(self), @ffi.js(sink)))
 }
@@ -695,9 +687,9 @@ pub fn[A, E, R] Stream::drain(self : Stream[A, E, R]) -> Stream[Unit, E, R] {
 /// - **TS Signature**: `drainFork<A, E, R, A2, E2, R2>(self: Stream<A, E, R>, that: Stream<A2, E2, R2>): Stream<A, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#drainFork
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L3206
-pub fn[A, A2, E2, R2, E, R] Stream::drain_fork(
+pub fn[A, A2, E, R] Stream::drain_fork(
   self : Stream[A, E, R],
-  that : Stream[A2, E2, R2],
+  that : Stream[A2, E, R],
 ) -> Stream[A, E, R] {
   unsafe_from_js(ffi_stream_drain_fork(@ffi.js(self), @ffi.js(that)))
 }
@@ -709,11 +701,11 @@ pub fn[A, A2, E2, R2, E, R] Stream::drain_fork(
 /// - **TS Signature**: `repeat<A, E, R, B, E2, R2>(self: Stream<A, E, R>, schedule: Schedule<B, void, E2, R2> | (($: <SO, SE, SR>(_: Schedule<SO, void, SE, SR>) => Schedule<SO, void, SE, SR>) => Schedule<B, void, E2, R2>)): Stream<A, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#repeat
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L3297
-pub fn[A, E, R] Stream::repeat(
+pub fn[A, B, E, R] Stream::repeat(
   self : Stream[A, E, R],
-  schedule : StreamSchedule,
+  schedule : @Schedule.Schedule[B, Unit, E, R],
 ) -> Stream[A, E, R] {
-  unsafe_from_js(ffi_stream_repeat(@ffi.js(self), schedule))
+  unsafe_from_js(ffi_stream_repeat(@ffi.js(self), @ffi.js(schedule)))
 }
 
 ///|
@@ -723,9 +715,9 @@ pub fn[A, E, R] Stream::repeat(
 /// - **TS Signature**: `schedule<A, E, R, X, E2, R2>(self: Stream<A, E, R>, schedule: Schedule<X, NoInfer<A>, E2, R2>): Stream<A, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#schedule
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L3394
-pub fn[A, X, E2, R2, E, R] Stream::schedule(
+pub fn[A, X, E, R] Stream::schedule(
   self : Stream[A, E, R],
-  schedule : @Schedule.Schedule[X, NoInfer, E2, R2],
+  schedule : @Schedule.Schedule[X, A, E, R],
 ) -> Stream[A, E, R] {
   unsafe_from_js(ffi_stream_schedule(@ffi.js(self), @ffi.js(schedule)))
 }
@@ -766,7 +758,7 @@ pub fn[A, E, R, D : @Effect.ToDuration] Stream::timeout(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L3565
 pub fn[A, E, R] Stream::timeout_or_else(
   self : Stream[A, E, R],
-  options : StreamOptions,
+  options : StreamOptionsHandle,
 ) -> Stream[StreamTimeoutOrElseElem, E, R] {
   unsafe_from_js(ffi_stream_timeout_or_else(@ffi.js(self), options))
 }
@@ -779,9 +771,9 @@ pub fn[A, E, R] Stream::timeout_or_else(
 /// - **TS Signature**: `repeatElements<A, E, R, B, E2, R2>(self: Stream<A, E, R>, schedule: Schedule<B, unknown, E2, R2>): Stream<A, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#repeatElements
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L3710
-pub fn[A, B, E2, R2, E, R] Stream::repeat_elements(
+pub fn[A, B, V, E, R] Stream::repeat_elements(
   self : Stream[A, E, R],
-  schedule : @Schedule.Schedule[B, StreamSchedule, E2, R2],
+  schedule : @Schedule.Schedule[B, V, E, R],
 ) -> Stream[A, E, R] {
   unsafe_from_js(ffi_stream_repeat_elements(@ffi.js(self), @ffi.js(schedule)))
 }
@@ -825,8 +817,8 @@ pub fn[A, E, R] Stream::flatten_iterable(
 /// - **TS Signature**: `flattenTake<A, E, E2, R>(self: Stream<Take<A, E, void>, E2, R>): Stream<A, E | E2, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#flattenTake
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L3913
-pub fn[E2, E, R] Stream::flatten_take(
-  self : Stream[Take, E2, R],
+pub fn[E, R] Stream::flatten_take(
+  self : Stream[Take, E, R],
 ) -> Stream[StreamFlattenTakeElem, E, R] {
   unsafe_from_js(ffi_stream_flatten_take(@ffi.js(self)))
 }
@@ -848,9 +840,9 @@ pub fn[E2, E, R] Stream::flatten_take(
 /// - **TS Signature**: `mergeEffect<A, E, R, A2, E2, R2>(self: Stream<A, E, R>, effect: Effect<A2, E2, R2>): Stream<A, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#mergeEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L4253
-pub fn[A, A2, E2, R2, E, R] Stream::merge_effect(
+pub fn[A, A2, E, R] Stream::merge_effect(
   self : Stream[A, E, R],
-  effect : @Effect.Effect[A2, E2, R2],
+  effect : @Effect.Effect[A2, E, R],
 ) -> Stream[A, E, R] {
   unsafe_from_js(ffi_stream_merge_effect(@ffi.js(self), @ffi.js(effect)))
 }
@@ -869,9 +861,9 @@ pub fn[A, A2, E2, R2, E, R] Stream::merge_effect(
 /// - **TS Signature**: `mergeResult<A, E, R, A2, E2, R2>(self: Stream<A, E, R>, that: Stream<A2, E2, R2>): Stream<Result<A, A2>, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#mergeResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L4377
-pub fn[A, A2, E2, R2, E, R] Stream::merge_result(
+pub fn[A, A2, E, R] Stream::merge_result(
   self : Stream[A, E, R],
-  that : Stream[A2, E2, R2],
+  that : Stream[A2, E, R],
 ) -> Stream[Result[A, A2], E, R] {
   unsafe_from_js(
     @ffi.ffi_stream_map(ffi_stream_merge_result(@ffi.js(self), @ffi.js(that)), fn(
@@ -908,9 +900,9 @@ pub fn[A, A2, E2, R2, E, R] Stream::merge_result(
 /// - **TS Signature**: `mergeLeft<AL, EL, RL, AR, ER, RR>(left: Stream<AL, EL, RL>, right: Stream<AR, ER, RR>): Stream<AL, EL | ER, RL | RR>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#mergeLeft
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L4505
-pub fn[T, U, W, A, B, C, E, R] merge_left(
-  left : Stream[T, U, W],
-  right : Stream[A, B, C],
+pub fn[T, A, E, R] merge_left(
+  left : Stream[T, E, R],
+  right : Stream[A, E, R],
 ) -> Stream[T, E, R] {
   unsafe_from_js(ffi_merge_left(@ffi.js(left), @ffi.js(right)))
 }
@@ -933,9 +925,9 @@ pub fn[T, U, W, A, B, C, E, R] merge_left(
 /// - **TS Signature**: `mergeRight<AL, EL, RL, AR, ER, RR>(left: Stream<AL, EL, RL>, right: Stream<AR, ER, RR>): Stream<AR, EL | ER, RL | RR>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#mergeRight
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L4618
-pub fn[T, U, W, A, B, C, E, R] merge_right(
-  left : Stream[T, U, W],
-  right : Stream[A, B, C],
+pub fn[T, A, E, R] merge_right(
+  left : Stream[T, E, R],
+  right : Stream[A, E, R],
 ) -> Stream[A, E, R] {
   unsafe_from_js(ffi_merge_right(@ffi.js(left), @ffi.js(right)))
 }
@@ -960,15 +952,23 @@ pub fn[T, U, W, A, B, C, E, R] merge_right(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L4744
 pub fn[A, E, R] merge_all(
   streams : ArrayView[Stream[A, E, R]],
-  options? : StreamOptions,
+  concurrency~ : @Effect.Concurrency,
+  buffer_size? : Double,
 ) -> Stream[A, E, R] {
   unsafe_from_js(
     ffi_merge_all(
       @ffi.js(FixedArray::from_array(streams)),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_stream_options_4(
+        match concurrency {
+          @Effect.Concurrency::Bounded(_cn) => @ffi.js(_cn)
+          @Effect.Concurrency::Unbounded => @ffi.js("unbounded")
+          @Effect.Concurrency::Inherit => @ffi.js("inherit")
+        },
+        match buffer_size {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -985,9 +985,9 @@ pub fn[A, E, R] merge_all(
 /// - **TS Signature**: `cross<AL, EL, RL, AR, ER, RR>(left: Stream<AL, EL, RL>, right: Stream<AR, ER, RR>): Stream<[AL, AR], EL | ER, RL | RR>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#cross
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L4875
-pub fn[T, U, W, A, B, C, E, R] cross(
-  left : Stream[T, U, W],
-  right : Stream[A, B, C],
+pub fn[T, A, E, R] cross(
+  left : Stream[T, E, R],
+  right : Stream[A, E, R],
 ) -> Stream[(T, A), E, R] {
   unsafe_from_js(
     @ffi.ffi_stream_map(ffi_cross(@ffi.js(left), @ffi.js(right)), fn(_sv) {
@@ -1013,12 +1013,16 @@ pub fn[T, U, W, A, B, C, E, R] cross(
 /// - **TS Signature**: `crossWith<AL, EL, RL, AR, ER, RR, A>(left: Stream<AL, EL, RL>, right: Stream<AR, ER, RR>, f: (left: AL, right: AR) => A): Stream<A, EL | ER, RL | RR>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#crossWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L4966
-pub fn[T, U, W, B, C, K, E, R] cross_with(
-  left : Stream[T, U, W],
-  right : Stream[B, C, K],
-  f : StreamF,
-) -> Stream[StreamCrossWithElem, E, R] {
-  unsafe_from_js(ffi_cross_with(@ffi.js(left), @ffi.js(right), f))
+pub fn[T, B, A, E, R] cross_with(
+  left : Stream[T, E, R],
+  right : Stream[B, E, R],
+  f : (T, B) -> A,
+) -> Stream[A, E, R] {
+  unsafe_from_js(
+    ffi_cross_with(@ffi.js(left), @ffi.js(right), fn(_fx0, _fx1) {
+      @ffi.js(f(_fx0.cast(), _fx1.cast()))
+    }),
+  )
 }
 
 ///|
@@ -1032,9 +1036,9 @@ pub fn[T, U, W, B, C, K, E, R] cross_with(
 /// - **TS Signature**: `zipWithArray<AL, EL, RL, AR, ER, RR, A>(left: Stream<AL, EL, RL>, right: Stream<AR, ER, RR>, f: (left: readonly [AL, ...AL[]], right: readonly [AR, ...AR[]]) => readonly [output: readonly [A, ...A[]], leftoverLeft: readonly AL[], leftoverRight: readonly AR[]]): Stream<A, EL | ER, RL | RR>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#zipWithArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L5175
-pub fn[T, U, W, B, C, K, E, R] zip_with_array(
-  left : Stream[T, U, W],
-  right : Stream[B, C, K],
+pub fn[T, B, E, R] zip_with_array(
+  left : Stream[T, E, R],
+  right : Stream[B, E, R],
   f : StreamF,
 ) -> Stream[StreamZipWithArrayElem, E, R] {
   unsafe_from_js(ffi_zip_with_array(@ffi.js(left), @ffi.js(right), f))
@@ -1052,9 +1056,9 @@ pub fn[T, U, W, B, C, K, E, R] zip_with_array(
 /// - **TS Signature**: `zipLeft<AL, EL, RL, AR, ER, RR>(left: Stream<AL, EL, RL>, right: Stream<AR, ER, RR>): Stream<AL, EL | ER, RL | RR>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#zipLeft
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L5430
-pub fn[T, U, W, A, B, C, E, R] zip_left(
-  left : Stream[T, U, W],
-  right : Stream[A, B, C],
+pub fn[T, A, E, R] zip_left(
+  left : Stream[T, E, R],
+  right : Stream[A, E, R],
 ) -> Stream[T, E, R] {
   unsafe_from_js(ffi_zip_left(@ffi.js(left), @ffi.js(right)))
 }
@@ -1066,9 +1070,9 @@ pub fn[T, U, W, A, B, C, E, R] zip_left(
 /// - **TS Signature**: `zipRight<AL, EL, RL, AR, ER, RR>(left: Stream<AL, EL, RL>, right: Stream<AR, ER, RR>): Stream<AR, EL | ER, RL | RR>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#zipRight
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L5520
-pub fn[T, U, W, A, B, C, E, R] zip_right(
-  left : Stream[T, U, W],
-  right : Stream[A, B, C],
+pub fn[T, A, E, R] zip_right(
+  left : Stream[T, E, R],
+  right : Stream[A, E, R],
 ) -> Stream[A, E, R] {
   unsafe_from_js(ffi_zip_right(@ffi.js(left), @ffi.js(right)))
 }
@@ -1085,9 +1089,9 @@ pub fn[T, U, W, A, B, C, E, R] zip_right(
 /// - **TS Signature**: `zipFlatten<A extends readonly any[], E, R, A2, E2, R2>(self: Stream<A, E, R>, that: Stream<A2, E2, R2>): Stream<[...A, A2], E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#zipFlatten
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L5609
-pub fn[A, A2, E2, R2, E, R] Stream::zip_flatten(
+pub fn[A, A2, E, R] Stream::zip_flatten(
   self : Stream[A, E, R],
-  that : Stream[A2, E2, R2],
+  that : Stream[A2, E, R],
 ) -> Stream[StreamZipFlattenElem, E, R] {
   unsafe_from_js(ffi_stream_zip_flatten(@ffi.js(self), @ffi.js(that)))
 }
@@ -1210,9 +1214,9 @@ pub fn[A, E, R] Stream::zip_with_previous_and_next(
 /// - **TS Signature**: `zipLatest<AL, EL, RL, AR, ER, RR>(left: Stream<AL, EL, RL>, right: Stream<AR, ER, RR>): Stream<[AL, AR], EL | ER, RL | RR>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#zipLatest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L5951
-pub fn[T, U, W, A, B, C, E, R] zip_latest(
-  left : Stream[T, U, W],
-  right : Stream[A, B, C],
+pub fn[T, A, E, R] zip_latest(
+  left : Stream[T, E, R],
+  right : Stream[A, E, R],
 ) -> Stream[(T, A), E, R] {
   unsafe_from_js(
     @ffi.ffi_stream_map(ffi_zip_latest(@ffi.js(left), @ffi.js(right)), fn(_sv) {
@@ -1243,12 +1247,16 @@ pub fn[T, U, W, A, B, C, E, R] zip_latest(
 /// - **TS Signature**: `zipLatestWith<AL, EL, RL, AR, ER, RR, A>(left: Stream<AL, EL, RL>, right: Stream<AR, ER, RR>, f: (left: AL, right: AR) => A): Stream<A, EL | ER, RL | RR>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#zipLatestWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L6068
-pub fn[T, U, W, B, C, K, E, R] zip_latest_with(
-  left : Stream[T, U, W],
-  right : Stream[B, C, K],
-  f : StreamF,
-) -> Stream[StreamZipLatestWithElem, E, R] {
-  unsafe_from_js(ffi_zip_latest_with(@ffi.js(left), @ffi.js(right), f))
+pub fn[T, B, A, E, R] zip_latest_with(
+  left : Stream[T, E, R],
+  right : Stream[B, E, R],
+  f : (T, B) -> A,
+) -> Stream[A, E, R] {
+  unsafe_from_js(
+    ffi_zip_latest_with(@ffi.js(left), @ffi.js(right), fn(_fx0, _fx1) {
+      @ffi.js(f(_fx0.cast(), _fx1.cast()))
+    }),
+  )
 }
 
 ///|
@@ -1265,9 +1273,9 @@ pub fn[T, U, W, B, C, K, E, R] zip_latest_with(
 /// - **TS Signature**: `race<AL, EL, RL, AR, ER, RR>(left: Stream<AL, EL, RL>, right: Stream<AR, ER, RR>): Stream<AL | AR, EL | ER, RL | RR>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#race
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L6251
-pub fn[T, U, W, A, B, C, E, R] race(
-  left : Stream[T, U, W],
-  right : Stream[A, B, C],
+pub fn[T, A, E, R] race(
+  left : Stream[T, E, R],
+  right : Stream[A, E, R],
 ) -> Stream[StreamRaceElem, E, R] {
   unsafe_from_js(ffi_race(@ffi.js(left), @ffi.js(right)))
 }
@@ -1304,9 +1312,13 @@ pub fn[A, E, R] filter_map(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L6544
 pub fn[A, E, R] Stream::filter_effect(
   self : Stream[A, E, R],
-  predicate : StreamPredicate,
+  predicate : (A, Int32) -> @Effect.Effect[Bool, E, R],
 ) -> Stream[A, E, R] {
-  unsafe_from_js(ffi_stream_filter_effect(@ffi.js(self), predicate))
+  unsafe_from_js(
+    ffi_stream_filter_effect(@ffi.js(self), fn(_fx0, _fx1) {
+      @ffi.js(predicate(_fx0.cast(), @ffi.ffi_to_int32(_fx1)))
+    }),
+  )
 }
 
 ///|
@@ -1428,9 +1440,9 @@ pub fn[A, E, R : @Effect.HasScope] Stream::partition(
 /// - **TS Signature**: `when<A, E, R, EX, RX>(self: Stream<A, E, R>, test: Effect<boolean, EX, RX>): Stream<A, E | EX, R | RX>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#when
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L7177
-pub fn[A, T, U, E, R] Stream::when(
+pub fn[A, E, R] Stream::when(
   self : Stream[A, E, R],
-  test_ : @Effect.Effect[Bool, T, U],
+  test_ : @Effect.Effect[Bool, E, R],
 ) -> Stream[A, E, R] {
   unsafe_from_js(ffi_stream_when(@ffi.js(self), @ffi.js(test_)))
 }
@@ -1447,9 +1459,9 @@ pub fn[A, T, U, E, R] Stream::when(
 /// - **TS Signature**: `peel<A, E, R, A2, E2, R2>(self: Stream<A, E, R>, sink: Sink<A2, A, A, E2, R2>): Effect<[A2, Stream<A, E, never>], E | E2, R | R2 | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#peel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L7266
-pub fn[A, A2, E2, R2, E, R : @Effect.HasScope] Stream::peel(
+pub fn[A, A2, E, R : @Effect.HasScope] Stream::peel(
   self : Stream[A, E, R],
-  sink : Sink[A2, A, E2, R2],
+  sink : Sink[A2, A, E, R],
 ) -> @Effect.Effect[(A2, Stream[A, E, @Effect.NoEnv]), E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
@@ -1461,36 +1473,6 @@ pub fn[A, A2, E2, R2, E, R : @Effect.HasScope] Stream::peel(
       }
       @ffi.js(_ec)
     }),
-  )
-}
-
-///|
-/// Buffers up to `capacity` elements so a faster producer can progress
-/// independently of a slower consumer.
-///
-/// **Details**
-///
-/// Finite buffers use the configured queue strategy: `"suspend"` applies
-/// backpressure, while `"dropping"` and `"sliding"` may discard elements when
-/// the buffer is full. This combinator destroys chunking; use `Stream.rechunk`
-/// afterward if you need fixed chunk sizes.
-///
-/// - **Upstream**: `effect/Stream.buffer`
-/// - **TS Signature**: `buffer<A, E, R>(self: Stream<A, E, R>, options?: { readonly capacity: "unbounded"; } | { readonly capacity: number; readonly strategy?: "dropping" | "sliding" | "suspend" | undefined; }): Stream<A, E, R>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#buffer
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L7384
-pub fn[A, E, R] Stream::buffer(
-  self : Stream[A, E, R],
-  options? : StreamOptions,
-) -> Stream[A, E, R] {
-  unsafe_from_js(
-    ffi_stream_buffer(
-      @ffi.js(self),
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    ),
   )
 }
 
@@ -1533,11 +1515,13 @@ pub fn[A, E, R] Stream::buffer_array(
 /// - **TS Signature**: `catchCause<A, E, R, A2, E2, R2>(self: Stream<A, E, R>, f: (cause: Cause<E>) => Stream<A2, E2, R2>): Stream<A | A2, E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#catchCause
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L7614
-pub fn[A, E, R] Stream::catch_cause(
+pub fn[A, A2, E, R] Stream::catch_cause(
   self : Stream[A, E, R],
-  f : StreamF,
+  f : (@Effect.CauseRaw) -> Stream[A2, E, R],
 ) -> Stream[StreamCatchCauseElem, E, R] {
-  unsafe_from_js(ffi_stream_catch_cause(@ffi.js(self), f))
+  unsafe_from_js(
+    ffi_stream_catch_cause(@ffi.js(self), fn(_fx) { @ffi.js(f(_fx.cast())) }),
+  )
 }
 
 ///|
@@ -1572,27 +1556,13 @@ pub fn[A, E, R] Stream::catch_defect(
 /// - **TS Signature**: `tapCause<A, E, R, A2, E2, R2>(self: Stream<A, E, R>, f: (cause: Cause<E>) => Effect<A2, E2, R2>): Stream<A, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#tapCause
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L7819
-pub fn[A, E, R] Stream::tap_cause(
+pub fn[A, A2, E, R] Stream::tap_cause(
   self : Stream[A, E, R],
-  f : StreamF,
+  f : (@Effect.CauseRaw) -> @Effect.Effect[A2, E, R],
 ) -> Stream[A, E, R] {
-  unsafe_from_js(ffi_stream_tap_cause(@ffi.js(self), f))
-}
-
-///|
-/// Peeks at errors with a matching `_tag` effectfully without changing the
-/// stream unless the tap fails.
-///
-/// - **Upstream**: `effect/Stream.tapErrorTag`
-/// - **TS Signature**: `tapErrorTag<A, E, R, K extends readonly [Tags<E>, ...Tags<E>[]] | Tags<E>, R1, E1, A1>(self: Stream<A, E, R>, k: K, f: (e: ExtractTag<E, K extends readonly [string, ...string[]] ? K[number] : K>) => Effect<A1, E1, R1>): Stream<A, E | E1, R | R1>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#tapErrorTag
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L8076
-pub fn[A, K, E, R] Stream::tap_error_tag(
-  self : Stream[A, E, R],
-  k : K,
-  f : StreamF,
-) -> Stream[A, E, R] {
-  unsafe_from_js(ffi_stream_tap_error_tag(@ffi.js(self), @ffi.js(k), f))
+  unsafe_from_js(
+    ffi_stream_tap_cause(@ffi.js(self), fn(_fx) { @ffi.js(f(_fx.cast())) }),
+  )
 }
 
 ///|
@@ -1611,117 +1581,6 @@ pub fn[A, E, R] Stream::tap_defect(
 }
 
 ///|
-/// Recovers from errors that match a predicate by switching to a recovery stream.
-///
-/// **Details**
-///
-/// When a failure matches the filter, the stream switches to the recovery
-/// stream. Non-matching failures propagate downstream, so the error type is
-/// preserved unless the filter narrows it.
-///
-/// **Gotchas**
-///
-/// If the cause contains a defect, the handler is skipped and every typed error
-/// is converted to a defect, preserving reason order and interrupts. An
-///
-/// - **Upstream**: `effect/Stream.catchIf`
-/// - **TS Signature**: `catchIf<A, E, R, EB extends E, A2, E2, R2, A3, E3, R3>(self: Stream<A, E, R>, refinement: Refinement<NoInfer<E>, EB>, f: (e: EB) => Stream<A2, E2, R2>, orElse?: ((e: Exclude<E, EB>) => Stream<A3, E3, R3>) | undefined): Stream<A | A2 | Exclude<A3, unassigned>, E2 | E3 | (A3 extends unassigned ? Exclude<E, EB> : never), R | R2 | R3>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#catchIf
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L8351
-pub fn[A, E, R] Stream::catch_if(
-  self : Stream[A, E, R],
-  refinement : Refinement,
-  f : StreamF,
-  or_else? : StreamOrElse,
-) -> Stream[StreamCatchIfElem, E, R] {
-  unsafe_from_js(
-    ffi_stream_catch_if(
-      @ffi.js(self),
-      refinement,
-      f,
-      match or_else {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
-}
-
-///|
-/// Recovers from errors that match a `Filter` by switching to a recovery
-/// stream.
-///
-/// **When to use**
-///
-/// Use to recover from stream errors with a reusable `Filter` when matching can
-/// also narrow or transform the error before choosing the recovery stream.
-///
-/// **Details**
-///
-/// Successful filter results are passed to `f`. Failed filter results go to
-/// `orElse` when provided; otherwise the filter failure is re-failed.
-///
-/// - **Upstream**: `effect/Stream.catchFilter`
-/// - **TS Signature**: `catchFilter<A, E, R, EB, A2, E2, R2, X, A3, E3, R3>(self: Stream<A, E, R>, filter: Filter<NoInfer<E>, EB, X>, f: (failure: EB) => Stream<A2, E2, R2>, orElse?: ((failure: X) => Stream<A3, E3, R3>) | undefined): Stream<A | A2 | Exclude<A3, unassigned>, E2 | E3 | (A3 extends unassigned ? X : never), R | R2 | R3>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#catchFilter
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L8592
-pub fn[A, E, R] Stream::catch_filter(
-  self : Stream[A, E, R],
-  filter : Filter,
-  f : StreamF,
-  or_else? : StreamOrElse,
-) -> Stream[StreamCatchFilterElem, E, R] {
-  unsafe_from_js(
-    ffi_stream_catch_filter(
-      @ffi.js(self),
-      filter,
-      f,
-      match or_else {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
-}
-
-///|
-/// Recovers from failures whose `_tag` matches the provided value by switching to
-/// the stream returned by `f`.
-///
-/// **When to use**
-///
-/// Use when you need to handle a specific error case from a stream whose error
-/// type is a tagged union with a readonly `_tag` field.
-///
-/// **Gotchas**
-///
-/// If the cause contains a defect, the handler is skipped and every typed error
-/// is converted to a defect, preserving reason order and interrupts. An
-///
-/// - **Upstream**: `effect/Stream.catchTag`
-/// - **TS Signature**: `catchTag<A, E, R, K extends readonly [Tags<E>, ...Tags<E>[]] | Tags<E>, R1, E1, A1, A2, E2, R2>(self: Stream<A, E, R>, k: K, f: (e: ExtractTag<E, K extends readonly [string, ...string[]] ? K[number] : K>) => Stream<A1, E1, R1>, orElse?: ((e: ExcludeTag<E, K extends readonly [string, ...string[]] ? K[number] : K>) => Stream<A2, E2, R2>) | undefined): Stream<A | A1 | Exclude<A2, unassigned>, E1 | E2 | (A2 extends unassigned ? ExcludeTag<E, K extends readonly [string, ...string[]] ? K[number] : K> : never), R | R1 | R2>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#catchTag
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L8731
-pub fn[A, K, E, R] Stream::catch_tag(
-  self : Stream[A, E, R],
-  k : K,
-  f : StreamF,
-  or_else? : StreamOrElse,
-) -> Stream[StreamCatchTagElem, E, R] {
-  unsafe_from_js(
-    ffi_stream_catch_tag(
-      @ffi.js(self),
-      @ffi.js(k),
-      f,
-      match or_else {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
-}
-
-///|
 /// Switches to a recovery stream based on matching `_tag` handlers.
 ///
 /// **Gotchas**
@@ -1732,92 +1591,27 @@ pub fn[A, K, E, R] Stream::catch_tag(
 ///
 /// - **Upstream**: `effect/Stream.catchTags`
 /// - **TS Signature**: `catchTags<R, E, A, Cases extends { [K in Extract<E, { _tag: string; }>["_tag"]]+?: ((error: Extract<E, { _tag: K; }>) => Stream<any, any, any>) | undefined; } & (unknown extends E ? {} : { [K in Exclude<keyof Cases, Ex…, A2, E2, R2>(self: Stream<A, E, R>, cases: Cases, orElse?: ((e: Exclude<E, { _tag: keyof Cases; }>) => Stream<A2, E2, R2>) | undefined): Stream<A | { [K in keyof Cases]: Cases[K] extends (...args: any[]) => Stream<infer A, any, any> ? A : never; }[keyof Cases] | Exclude<A2, unassigned>, E2 | { [K in keyof Cases]: Cases[K] extends (...args: any[]) => Stream<any, infer E, any> ? E : never; }[keyof Cases] | (A2 extends unassigned ? Exclude<E, { _tag: keyof Cases; }> : never), R | R2 | { [K in keyof Cases]: Cases[K] extends (...args: any[]) => Stream<any, any, infer R> ? R : never; }[keyof Cases]>`
+/// - **Error Union**: `E2 | E` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#catchTags
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L8935
-pub fn[A, T, E, R] Stream::catch_tags(
+pub fn[A, T, E : Error, R] Stream::catch_tags(
   self : Stream[A, E, R],
   cases : T,
   or_else? : StreamOrElse,
-) -> Stream[StreamCatchTagsElem, E, R] {
+) -> Stream[StreamCatchTagsElem, Error, R] {
+  let _err_e : (E) -> Unit raise = _e => raise _e
+  ignore(_err_e)
   unsafe_from_js(
-    ffi_stream_catch_tags(
-      @ffi.js(self),
-      @ffi.js(cases),
-      match or_else {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
-}
-
-///|
-/// Catches a specific reason within a tagged error.
-///
-/// **When to use**
-///
-/// Use to handle nested error causes without removing the parent error
-/// from the error channel.
-///
-/// **Details**
-///
-/// The handler receives the unwrapped reason.
-///
-/// **Gotchas**
-///
-/// - **Upstream**: `effect/Stream.catchReason`
-/// - **TS Signature**: `catchReason<A, E, R, K extends Tags<E>, RK extends ReasonTags<ExtractTag<E, K>>, A2, E2, R2, A3, E3, R3>(self: Stream<A, E, R>, errorTag: K, reasonTag: RK, f: (reason: ExtractReason<ExtractTag<E, K>, RK>, error: NarrowReason<ExtractTag<E, K>, RK>) => Stream<A2, E2, R2>, orElse?: ((reason: ExcludeReason<ExtractTag<E, K>, RK>, error: OmitReason<ExtractTag<E, K>, RK>) => Stream<A3, E3, R3>) | undefined): Stream<A | A2 | Exclude<A3, unassigned>, E2 | E3 | ExcludeTag<E, K> | (A3 extends unassigned ? ExtractTag<E, K> : never), R | R2 | R3>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#catchReason
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L9154
-pub fn[A, K, T, E, R] Stream::catch_reason(
-  self : Stream[A, E, R],
-  error_tag : K,
-  reason_tag : T,
-  f : StreamF,
-  or_else? : StreamOrElse,
-) -> Stream[StreamCatchReasonElem, E, R] {
-  unsafe_from_js(
-    ffi_stream_catch_reason(
-      @ffi.js(self),
-      @ffi.js(error_tag),
-      @ffi.js(reason_tag),
-      f,
-      match or_else {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
-}
-
-///|
-/// Catches multiple reasons within a tagged error using an object of handlers.
-///
-/// **Gotchas**
-///
-/// If the cause contains a defect, the handler is skipped and every typed error
-/// is converted to a defect, preserving reason order and interrupts. An
-/// interruption alongside a typed error does not prevent recovery.
-///
-/// - **Upstream**: `effect/Stream.catchReasons`
-/// - **TS Signature**: `catchReasons<A, E, R, K extends Tags<E>, Cases extends { [RK in ReasonTags<ExtractTag<E, K>>]+?: ((reason: ExtractReason<ExtractTag<E, K>, RK>, error: NarrowReason<ExtractTag<E, K>, RK>) => Stream<any, any, any>) | undefined; }, A2, E2, R2>(self: Stream<A, E, R>, errorTag: K, cases: Cases, orElse?: ((reason: ExcludeReason<ExtractTag<NoInfer<E>, K>, Extract<keyof Cases, string>>, error: OmitReason<ExtractTag<NoInfer<E>, K>, Extract<keyof Cases, string>>) => Stream<A2, E2, R2>) | undefined): Stream<A | { [RK in keyof Cases]: Cases[RK] extends (...args: any[]) => Stream<infer A, any, any> ? A : never; }[keyof Cases] | Exclude<A2, unassigned>, E2 | { [RK in keyof Cases]: Cases[RK] extends (...args: any[]) => Stream<any, infer E, any> ? E : never; }[keyof Cases] | ExcludeTag<E, K> | (A2 extends unassigned ? ExtractTag<E, K> : never), R | R2 | { [RK in keyof Cases]: Cases[RK] extends (...args: any[]) => Stream<any, any, infer R> ? R : never; }[keyof Cases]>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#catchReasons
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L9408
-pub fn[A, K, T, E, R] Stream::catch_reasons(
-  self : Stream[A, E, R],
-  error_tag : K,
-  cases : T,
-  or_else? : StreamOrElse,
-) -> Stream[StreamCatchReasonsElem, E, R] {
-  unsafe_from_js(
-    ffi_stream_catch_reasons(
-      @ffi.js(self),
-      @ffi.js(error_tag),
-      @ffi.js(cases),
-      match or_else {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+    @ffi.ffi_stream_map_error(
+      ffi_stream_catch_tags(
+        @ffi.js(self),
+        @ffi.js(cases),
+        match or_else {
+          Some(_pv) => @ffi.js(_pv)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+      _gen_try_decode_union_none_js,
     ),
   )
 }
@@ -1828,13 +1622,21 @@ pub fn[A, K, T, E, R] Stream::catch_reasons(
 ///
 /// - **Upstream**: `effect/Stream.unwrapReason`
 /// - **TS Signature**: `unwrapReason<A, E, R, K extends TagsWithReason<E>>(self: Stream<A, E, R>, errorTag: K): Stream<A, ExcludeTag<E, K> | ReasonOf<ExtractTag<E, K>>, R>`
+/// - **Error Union**: `E` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#unwrapReason
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L9651
-pub fn[A, K, E, R] Stream::unwrap_reason(
+pub fn[A, K, E : Error, R] Stream::unwrap_reason(
   self : Stream[A, E, R],
   error_tag : K,
-) -> Stream[A, E, R] {
-  unsafe_from_js(ffi_stream_unwrap_reason(@ffi.js(self), @ffi.js(error_tag)))
+) -> Stream[A, Error, R] {
+  let _err_e : (E) -> Unit raise = _e => raise _e
+  ignore(_err_e)
+  unsafe_from_js(
+    @ffi.ffi_stream_map_error(
+      ffi_stream_unwrap_reason(@ffi.js(self), @ffi.js(error_tag)),
+      _gen_try_decode_union_none_js,
+    ),
+  )
 }
 
 ///|
@@ -1845,38 +1647,34 @@ pub fn[A, K, E, R] Stream::unwrap_reason(
 /// - **TS Signature**: `catchCauseIf<A, E, R, A2, E2, R2>(self: Stream<A, E, R>, predicate: Predicate<Cause<E>>, f: (cause: Cause<E>) => Stream<A2, E2, R2>): Stream<A | A2, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#catchCauseIf
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L9896
-pub fn[A, E, R] Stream::catch_cause_if(
+pub fn[A, A2, E, R] Stream::catch_cause_if(
   self : Stream[A, E, R],
-  predicate : Predicate,
-  f : StreamF,
+  predicate : (@Effect.CauseRaw) -> Bool,
+  f : (@Effect.CauseRaw) -> Stream[A2, E, R],
 ) -> Stream[StreamCatchCauseIfElem, E, R] {
-  unsafe_from_js(ffi_stream_catch_cause_if(@ffi.js(self), predicate, f))
+  unsafe_from_js(
+    ffi_stream_catch_cause_if(
+      @ffi.js(self),
+      fn(_fx) { predicate(_fx.cast()) },
+      fn(_fx) { @ffi.js(f(_fx.cast())) },
+    ),
+  )
 }
 
 ///|
-/// Recovers from stream failures by filtering the `Cause` and switching to a
-/// recovery stream.
+/// Switches to a fallback stream if this stream is empty.
 ///
-/// **When to use**
-///
-/// Use when you need to recover a stream only from causes selected by a
-/// `Filter`, while giving the recovery both the selected value and the original
-/// `Cause`.
-///
-/// **Details**
-///
-/// The filter is applied to the full `Cause`. A successful filter result is
-///
-/// - **Upstream**: `effect/Stream.catchCauseFilter`
-/// - **TS Signature**: `catchCauseFilter<A, E, R, EB, A2, E2, R2, X extends Cause<any>>(self: Stream<A, E, R>, filter: Filter<Cause<E>, EB, X>, f: (failure: EB, cause: Cause<E>) => Stream<A2, E2, R2>): Stream<A | A2, E2 | Error<X>, R | R2>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#catchCauseFilter
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L10001
-pub fn[A, E, R] Stream::catch_cause_filter(
+/// - **Upstream**: `effect/Stream.orElseIfEmpty`
+/// - **TS Signature**: `orElseIfEmpty<A, E, R, A2, E2, R2>(self: Stream<A, E, R>, orElse: LazyArg<Stream<A2, E2, R2>>): Stream<A | A2, E | E2, R | R2>`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#orElseIfEmpty
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L10097
+pub fn[A, A2, E, R] Stream::or_else_if_empty(
   self : Stream[A, E, R],
-  filter : Filter,
-  f : StreamF,
-) -> Stream[StreamCatchCauseFilterElem, E, R] {
-  unsafe_from_js(ffi_stream_catch_cause_filter(@ffi.js(self), filter, f))
+  or_else : () -> Stream[A2, E, R],
+) -> Stream[StreamOrElseIfEmptyElem, E, R] {
+  unsafe_from_js(
+    ffi_stream_or_else_if_empty(@ffi.js(self), fn() { @ffi.js(or_else()) }),
+  )
 }
 
 ///|
@@ -1888,37 +1686,6 @@ pub fn[A, E, R] Stream::catch_cause_filter(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L10277
 pub fn[A, E, R] Stream::or_die(self : Stream[A, E, R]) -> Stream[A, E, R] {
   unsafe_from_js(ffi_stream_or_die(@ffi.js(self)))
-}
-
-///|
-/// Ignores the stream's failure cause, including defects, and ends the stream.
-///
-/// **When to use**
-///
-/// Use when you need to silently suppress a stream's entire failure cause,
-/// including both typed errors and defects, rather than propagate it downstream.
-///
-/// **Details**
-///
-/// Set `log: "Unhandled"` to read `References.UnhandledLogLevel` when the
-/// failure occurs; `undefined` disables logging. Minimum log level filtering
-/// still applies.
-///
-/// - **Upstream**: `effect/Stream.ignoreCause`
-/// - **TS Signature**: `ignoreCause<Arg extends Stream<any, any, any> | { readonly log?: "Unhandled" | boolean | Severity | undefined; } | undefined>(streamOrOptions: Arg, options?: { readonly log?: "Unhandled" | boolean | Severity | undefined; } | undefined): [Arg] extends [Stream<infer A, infer _E, infer R>] ? Stream<A, never, R> : <A, E, R>(self: Stream<A, E, R>) => Stream<A, never, R>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#ignoreCause
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L10396
-pub fn[T] ignore_cause(
-  stream_or_options : T,
-  options? : StreamOptions,
-) -> StreamIgnoreCauseOut {
-  ffi_ignore_cause(
-    @ffi.js(stream_or_options),
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  )
 }
 
 ///|
@@ -1938,11 +1705,11 @@ pub fn[T] ignore_cause(
 /// - **TS Signature**: `retry<A, E, R, X, E2, R2>(self: Stream<A, E, R>, policy: Schedule<X, NoInfer<E>, E2, R2> | (($: <SO, SE, SR>(_: Schedule<SO, NoInfer<E>, SE, SR>) => Schedule<SO, E, SE, SR>) => Schedule<X, NoInfer<E>, E2, R2>)): Stream<A, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#retry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L10454
-pub fn[A, E, R] Stream::retry(
+pub fn[A, X, E, R] Stream::retry(
   self : Stream[A, E, R],
-  policy : StreamPolicy,
+  policy : @Schedule.Schedule[X, E, E, R],
 ) -> Stream[A, E, R] {
-  unsafe_from_js(ffi_stream_retry(@ffi.js(self), policy))
+  unsafe_from_js(ffi_stream_retry(@ffi.js(self), @ffi.js(policy)))
 }
 
 ///|
@@ -1966,8 +1733,8 @@ pub fn[A, E, R] Stream::retry(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L10633
 pub fn[A, E : Error, R] Stream::with_execution_plan(
   self : Stream[A, E, R],
-  policy : ExecutionPlan,
-  options? : StreamOptions,
+  policy : @Effect.ExecutionPlan,
+  prevent_fallback_on_partial_stream? : Bool,
 ) -> Stream[A, Error, R] {
   let _err_e : (E) -> Unit raise = _e => raise _e
   ignore(_err_e)
@@ -1975,11 +1742,13 @@ pub fn[A, E : Error, R] Stream::with_execution_plan(
     @ffi.ffi_stream_map_error(
       ffi_stream_with_execution_plan(
         @ffi.js(self),
-        policy,
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        @ffi.js(policy),
+        ffi_opts_stream_options_5(
+          match prevent_fallback_on_partial_stream {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
       _gen_try_decode_union_none_js,
     ),
@@ -1996,11 +1765,11 @@ pub fn[A, E : Error, R] Stream::with_execution_plan(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L10973
 pub fn[E, R] Stream::limit_bytes(
   self : Stream[Bytes, E, R],
-  bytes : Input,
+  bytes : Int64,
   on_limit_reached : () -> Stream[Bytes, E, R],
 ) -> Stream[Bytes, E, R] {
   unsafe_from_js(
-    ffi_stream_limit_bytes(@ffi.js(self), bytes, fn() {
+    ffi_stream_limit_bytes(@ffi.js(self), @ffi.ffi_i64_out(bytes), fn() {
       @ffi.js(on_limit_reached())
     }),
   )
@@ -2045,7 +1814,40 @@ pub fn[A, E, R] Stream::take_until(
     ffi_stream_take_until(
       @ffi.js(self),
       fn(_fx0, _fx1) { predicate(_fx0.cast(), @ffi.ffi_to_int32(_fx1)) },
-      ffi_opts_stream_options_2(
+      ffi_opts_stream_options_6(
+        match exclude_last {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+    ),
+  )
+}
+
+///|
+/// Takes stream elements until an effectful predicate returns `true`.
+///
+/// **When to use**
+///
+/// Use when the stopping condition needs an Effect or service and predicate
+/// failure should fail the stream.
+///
+/// - **Upstream**: `effect/Stream.takeUntilEffect`
+/// - **TS Signature**: `takeUntilEffect<A, E, R, E2, R2>(self: Stream<A, E, R>, predicate: (a: A, n: number) => Effect<boolean, E2, R2>, options?: { readonly excludeLast?: boolean | undefined; } | undefined): Stream<A, E | E2, R | R2>`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#takeUntilEffect
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L11328
+pub fn[A, E, R] Stream::take_until_effect(
+  self : Stream[A, E, R],
+  predicate : (A, Int32) -> @Effect.Effect[Bool, E, R],
+  exclude_last? : Bool,
+) -> Stream[A, E, R] {
+  unsafe_from_js(
+    ffi_stream_take_until_effect(
+      @ffi.js(self),
+      fn(_fx0, _fx1) {
+        @ffi.js(predicate(_fx0.cast(), @ffi.ffi_to_int32(_fx1)))
+      },
+      ffi_opts_stream_options_6(
         match exclude_last {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -2093,9 +1895,13 @@ pub fn[A, E, R] Stream::take_while_filter(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L11698
 pub fn[A, E, R] Stream::take_while_effect(
   self : Stream[A, E, R],
-  predicate : StreamPredicate,
+  predicate : (A, Int32) -> @Effect.Effect[Bool, E, R],
 ) -> Stream[A, E, R] {
-  unsafe_from_js(ffi_stream_take_while_effect(@ffi.js(self), predicate))
+  unsafe_from_js(
+    ffi_stream_take_while_effect(@ffi.js(self), fn(_fx0, _fx1) {
+      @ffi.js(predicate(_fx0.cast(), @ffi.ffi_to_int32(_fx1)))
+    }),
+  )
 }
 
 ///|
@@ -2108,9 +1914,13 @@ pub fn[A, E, R] Stream::take_while_effect(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L11900
 pub fn[A, E, R] Stream::drop_until(
   self : Stream[A, E, R],
-  predicate : StreamPredicate,
+  predicate : (A, Int32) -> Bool,
 ) -> Stream[A, E, R] {
-  unsafe_from_js(ffi_stream_drop_until(@ffi.js(self), predicate))
+  unsafe_from_js(
+    ffi_stream_drop_until(@ffi.js(self), fn(_fx0, _fx1) {
+      predicate(_fx0.cast(), @ffi.ffi_to_int32(_fx1))
+    }),
+  )
 }
 
 ///|
@@ -2128,9 +1938,13 @@ pub fn[A, E, R] Stream::drop_until(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L11984
 pub fn[A, E, R] Stream::drop_until_effect(
   self : Stream[A, E, R],
-  predicate : StreamPredicate,
+  predicate : (A, Int32) -> @Effect.Effect[Bool, E, R],
 ) -> Stream[A, E, R] {
-  unsafe_from_js(ffi_stream_drop_until_effect(@ffi.js(self), predicate))
+  unsafe_from_js(
+    ffi_stream_drop_until_effect(@ffi.js(self), fn(_fx0, _fx1) {
+      @ffi.js(predicate(_fx0.cast(), @ffi.ffi_to_int32(_fx1)))
+    }),
+  )
 }
 
 ///|
@@ -2156,6 +1970,24 @@ pub fn[A, E, R] Stream::drop_while_filter(
   filter : Filter,
 ) -> Stream[A, E, R] {
   unsafe_from_js(ffi_stream_drop_while_filter(@ffi.js(self), filter))
+}
+
+///|
+/// Drops elements while the specified effectful predicate evaluates to `true`.
+///
+/// - **Upstream**: `effect/Stream.dropWhileEffect`
+/// - **TS Signature**: `dropWhileEffect<A, E, R, E2, R2>(self: Stream<A, E, R>, predicate: (a: A, index: number) => Effect<boolean, E2, R2>): Stream<A, E | E2, R | R2>`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#dropWhileEffect
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L12262
+pub fn[A, E, R] Stream::drop_while_effect(
+  self : Stream[A, E, R],
+  predicate : (A, Int32) -> @Effect.Effect[Bool, E, R],
+) -> Stream[A, E, R] {
+  unsafe_from_js(
+    ffi_stream_drop_while_effect(@ffi.js(self), fn(_fx0, _fx1) {
+      @ffi.js(predicate(_fx0.cast(), @ffi.ffi_to_int32(_fx1)))
+    }),
+  )
 }
 
 ///|
@@ -2268,9 +2100,20 @@ pub fn[A, E, R] Stream::sliding_size(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L12871
 pub fn[A, E, R] Stream::split(
   self : Stream[A, E, R],
-  refinement : Refinement,
-) -> Stream[StreamSplitElem, E, R] {
-  unsafe_from_js(ffi_stream_split(@ffi.js(self), refinement))
+  refinement : (A) -> Bool,
+) -> Stream[Array[StreamSplitElemItem], E, R] {
+  unsafe_from_js(
+    @ffi.ffi_stream_map(
+      ffi_stream_split(@ffi.js(self), fn(_fx) { refinement(_fx.cast()) }),
+      fn(_sv) {
+        let _sc : Array[StreamSplitElemItem] = {
+          let _ja0 : FixedArray[StreamSplitElemItem] = _sv.cast()
+          Array::from_fixed_array(_ja0)
+        }
+        @ffi.js(_sc)
+      },
+    ),
+  )
 }
 
 ///|
@@ -2286,13 +2129,15 @@ pub fn[A, E, R] Stream::split(
 /// - **TS Signature**: `combine<A, E, R, A2, E2, R2, S, A3, E3, R3>(self: Stream<A, E, R>, that: Stream<A2, E2, R2>, s: LazyArg<S>, f: (s: S, pullLeft: Pull<A, E, void, never>, pullRight: Pull<A2, E2, void, never>) => Effect<readonly [A3, S], E3, R3>): Stream<A3, E3, R | R2 | R3>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#combine
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L13043
-pub fn[A, A2, E2, R2, E, R] Stream::combine(
+pub fn[A, A2, E2, S, E, R] Stream::combine(
   self : Stream[A, E, R],
-  that : Stream[A2, E2, R2],
-  s : LazyArg,
+  that : Stream[A2, E2, R],
+  s : () -> S,
   f : StreamF,
 ) -> Stream[StreamCombineElem, E, R] {
-  unsafe_from_js(ffi_stream_combine(@ffi.js(self), @ffi.js(that), s, f))
+  unsafe_from_js(
+    ffi_stream_combine(@ffi.js(self), @ffi.js(that), fn() { @ffi.js(s()) }, f),
+  )
 }
 
 ///|
@@ -2313,13 +2158,20 @@ pub fn[A, A2, E2, R2, E, R] Stream::combine(
 /// - **TS Signature**: `combineArray<R, A2, E2, R2, S, E, A, A3, E3, R3>(self: Stream<A, E, R>, that: Stream<A2, E2, R2>, s: LazyArg<S>, f: (s: S, pullLeft: Pull<readonly [A, ...A[]], E, void, never>, pullRight: Pull<readonly [A2, ...A2[]], E2, void, never>) => Effect<readonly [readonly [A3, ...A3[]], S], E3, R3>): Stream<A3, Exclude<E3, Done<any>>, R | R2 | R3>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#combineArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L13198
-pub fn[A, A2, E2, R2, E, R] Stream::combine_array(
+pub fn[A, A2, E2, S, E, R] Stream::combine_array(
   self : Stream[A, E, R],
-  that : Stream[A2, E2, R2],
-  s : LazyArg,
+  that : Stream[A2, E2, R],
+  s : () -> S,
   f : StreamF,
 ) -> Stream[StreamCombineArrayElem, E, R] {
-  unsafe_from_js(ffi_stream_combine_array(@ffi.js(self), @ffi.js(that), s, f))
+  unsafe_from_js(
+    ffi_stream_combine_array(
+      @ffi.js(self),
+      @ffi.js(that),
+      fn() { @ffi.js(s()) },
+      f,
+    ),
+  )
 }
 
 ///|
@@ -2329,16 +2181,16 @@ pub fn[A, A2, E2, R2, E, R] Stream::combine_array(
 /// - **TS Signature**: `mapAccum<A, E, R, S, B>(self: Stream<A, E, R>, initial: LazyArg<S>, f: (s: S, a: A) => readonly [state: S, values: readonly B[]], options?: { readonly onHalt?: ((state: S) => readonly B[]) | undefined; } | undefined): Stream<B, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#mapAccum
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L13348
-pub fn[A, E, R] Stream::map_accum(
+pub fn[A, S, E, R] Stream::map_accum(
   self : Stream[A, E, R],
-  initial : LazyArg,
+  initial : () -> S,
   f : StreamF,
-  options? : StreamOptions,
+  options? : StreamOptionsHandle,
 ) -> Stream[StreamMapAccumElem, E, R] {
   unsafe_from_js(
     ffi_stream_map_accum(
       @ffi.js(self),
-      initial,
+      fn() { @ffi.js(initial()) },
       f,
       match options {
         Some(_pv) => @ffi.js(_pv)
@@ -2359,16 +2211,16 @@ pub fn[A, E, R] Stream::map_accum(
 /// - **TS Signature**: `mapAccumArray<A, E, R, S, B>(self: Stream<A, E, R>, initial: LazyArg<S>, f: (s: S, a: readonly [A, ...A[]]) => readonly [state: S, values: readonly B[]], options?: { readonly onHalt?: ((state: S) => readonly B[]) | undefined; } | undefined): Stream<B, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#mapAccumArray
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L13481
-pub fn[A, E, R] Stream::map_accum_array(
+pub fn[A, S, E, R] Stream::map_accum_array(
   self : Stream[A, E, R],
-  initial : LazyArg,
+  initial : () -> S,
   f : StreamF,
-  options? : StreamOptions,
+  options? : StreamOptionsHandle,
 ) -> Stream[StreamMapAccumArrayElem, E, R] {
   unsafe_from_js(
     ffi_stream_map_accum_array(
       @ffi.js(self),
-      initial,
+      fn() { @ffi.js(initial()) },
       f,
       match options {
         Some(_pv) => @ffi.js(_pv)
@@ -2396,16 +2248,16 @@ pub fn[A, E, R] Stream::map_accum_array(
 /// - **TS Signature**: `mapAccumEffect<A, E, R, S, B, E2, R2>(self: Stream<A, E, R>, initial: LazyArg<S>, f: (s: S, a: A) => Effect<readonly [state: S, values: readonly B[]], E2, R2>, options?: { readonly onHalt?: ((state: S) => readonly B[]) | undefined; } | undefined): Stream<B, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#mapAccumEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L13625
-pub fn[A, E, R] Stream::map_accum_effect(
+pub fn[A, S, E, R] Stream::map_accum_effect(
   self : Stream[A, E, R],
-  initial : LazyArg,
+  initial : () -> S,
   f : StreamF,
-  options? : StreamOptions,
+  options? : StreamOptionsHandle,
 ) -> Stream[StreamMapAccumEffectElem, E, R] {
   unsafe_from_js(
     ffi_stream_map_accum_effect(
       @ffi.js(self),
-      initial,
+      fn() { @ffi.js(initial()) },
       f,
       match options {
         Some(_pv) => @ffi.js(_pv)
@@ -2433,16 +2285,16 @@ pub fn[A, E, R] Stream::map_accum_effect(
 /// - **TS Signature**: `mapAccumArrayEffect<A, E, R, S, B, E2, R2>(self: Stream<A, E, R>, initial: LazyArg<S>, f: (s: S, a: readonly [A, ...A[]]) => Effect<readonly [state: S, values: readonly B[]], E2, R2>, options?: { readonly onHalt?: ((state: S) => readonly B[]) | undefined; } | undefined): Stream<B, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#mapAccumArrayEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L13789
-pub fn[A, E, R] Stream::map_accum_array_effect(
+pub fn[A, S, E, R] Stream::map_accum_array_effect(
   self : Stream[A, E, R],
-  initial : LazyArg,
+  initial : () -> S,
   f : StreamF,
-  options? : StreamOptions,
+  options? : StreamOptionsHandle,
 ) -> Stream[StreamMapAccumArrayEffectElem, E, R] {
   unsafe_from_js(
     ffi_stream_map_accum_array_effect(
       @ffi.js(self),
-      initial,
+      fn() { @ffi.js(initial()) },
       f,
       match options {
         Some(_pv) => @ffi.js(_pv)
@@ -2459,12 +2311,19 @@ pub fn[A, E, R] Stream::map_accum_array_effect(
 /// - **TS Signature**: `scanEffect<A, E, R, S, E2, R2>(self: Stream<A, E, R>, initial: LazyArg<S>, f: (s: S, a: A) => Effect<S, E2, R2>): Stream<S, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#scanEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L14030
-pub fn[A, E, R] Stream::scan_effect(
+pub fn[A, S, E, R] Stream::scan_effect(
   self : Stream[A, E, R],
-  initial : LazyArg,
-  f : StreamF,
-) -> Stream[StreamScanEffectElem, E, R] {
-  unsafe_from_js(ffi_stream_scan_effect(@ffi.js(self), initial, f))
+  initial : () -> S,
+  f : (S, A) -> @Effect.Effect[S, E, R],
+) -> Stream[S, E, R] {
+  unsafe_from_js(
+    ffi_stream_scan_effect(@ffi.js(self), fn() { @ffi.js(initial()) }, fn(
+      _fx0,
+      _fx1,
+    ) {
+      @ffi.js(f(_fx0.cast(), _fx1.cast()))
+    }),
+  )
 }
 
 ///|
@@ -2487,7 +2346,7 @@ pub fn[A, E, R] Stream::scan_effect(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L14274
 pub fn[A, E, R] Stream::throttle_effect(
   self : Stream[A, E, R],
-  options? : StreamOptions,
+  options? : StreamOptionsHandle,
 ) -> Stream[A, E, R] {
   unsafe_from_js(
     ffi_stream_throttle_effect(
@@ -2520,7 +2379,7 @@ pub fn[A, E, R] Stream::throttle_effect(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L14526
 pub fn[A, E, R] Stream::throttle(
   self : Stream[A, E, R],
-  options? : StreamOptions,
+  options? : StreamOptionsHandle,
 ) -> Stream[A, E, R] {
   unsafe_from_js(
     ffi_stream_throttle(
@@ -2540,26 +2399,41 @@ pub fn[A, E, R] Stream::throttle(
 /// - **TS Signature**: `groupBy<A, E, R, K, V, E2, R2>(self: Stream<A, E, R>, f: (a: NoInfer<A>) => Effect<readonly [K, V], E2, R2>, options?: { readonly bufferSize?: number | undefined; readonly idleTimeToLive?: Input | undefined; } | undefined): Stream<readonly [K, Stream<V, never, never>], E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#groupBy
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L14883
-pub fn[A, E, R] Stream::group_by(
+pub fn[A, K, V, E, R] Stream::group_by(
   self : Stream[A, E, R],
-  f : StreamF,
+  f : (A) -> @Effect.Effect[(K, V), E, R],
   buffer_size? : Int32,
   idle_time_to_live? : @Effect.Duration,
-) -> Stream[StreamGroupByElem, E, R] {
+) -> Stream[(K, Stream[V, @Effect.NoError, @Effect.NoEnv]), E, R] {
   unsafe_from_js(
-    ffi_stream_group_by(
-      @ffi.js(self),
-      f,
-      ffi_opts_stream_options_3(
-        match buffer_size {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
+    @ffi.ffi_stream_map(
+      ffi_stream_group_by(
+        @ffi.js(self),
+        fn(_fx) {
+          @ffi.ffi_map(@ffi.js(f(_fx.cast())), fn(_ec0) {
+            let _ev0 : (K, V) = _ec0.cast()
+            let _tp1 = _ev0
+            @ffi.ffi_pair(@ffi.js(_tp1.0), @ffi.js(_tp1.1))
+          })
         },
-        match idle_time_to_live {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_stream_options_7(
+          match buffer_size {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match idle_time_to_live {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
+      fn(_sv) {
+        let _sc : (K, Stream[V, @Effect.NoError, @Effect.NoEnv]) = {
+          let _jt0 = _sv
+          (@ffi.ffi_tuple_at(_jt0, 0).cast(), @ffi.ffi_tuple_at(_jt0, 1).cast())
+        }
+        @ffi.js(_sc)
+      },
     ),
   )
 }
@@ -2571,26 +2445,35 @@ pub fn[A, E, R] Stream::group_by(
 /// - **TS Signature**: `groupByKey<A, E, R, K>(self: Stream<A, E, R>, f: (a: NoInfer<A>) => K, options?: { readonly bufferSize?: number | undefined; readonly idleTimeToLive?: Input | undefined; } | undefined): Stream<readonly [K, Stream<A, never, never>], E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#groupByKey
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L15012
-pub fn[A, E, R] Stream::group_by_key(
+pub fn[A, K, E, R] Stream::group_by_key(
   self : Stream[A, E, R],
-  f : StreamF,
+  f : (A) -> K,
   buffer_size? : Int32,
   idle_time_to_live? : @Effect.Duration,
-) -> Stream[StreamGroupByKeyElem, E, R] {
+) -> Stream[(K, Stream[A, @Effect.NoError, @Effect.NoEnv]), E, R] {
   unsafe_from_js(
-    ffi_stream_group_by_key(
-      @ffi.js(self),
-      f,
-      ffi_opts_stream_options_3(
-        match buffer_size {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
-        match idle_time_to_live {
-          Some(_ov) => @ffi.js(_ov)
-          None => @ffi.ffi_undefined()
-        },
+    @ffi.ffi_stream_map(
+      ffi_stream_group_by_key(
+        @ffi.js(self),
+        fn(_fx) { @ffi.js(f(_fx.cast())) },
+        ffi_opts_stream_options_7(
+          match buffer_size {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match idle_time_to_live {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
+      fn(_sv) {
+        let _sc : (K, Stream[A, @Effect.NoError, @Effect.NoEnv]) = {
+          let _jt0 = _sv
+          (@ffi.ffi_tuple_at(_jt0, 0).cast(), @ffi.ffi_tuple_at(_jt0, 1).cast())
+        }
+        @ffi.js(_sc)
+      },
     ),
   )
 }
@@ -2613,11 +2496,15 @@ pub fn[A, E, R] Stream::group_by_key(
 /// - **TS Signature**: `groupAdjacentBy<A, E, R, K>(self: Stream<A, E, R>, f: (a: NoInfer<A>) => K): Stream<readonly [K, [A, ...A[]]], E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#groupAdjacentBy
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L15210
-pub fn[A, E, R] Stream::group_adjacent_by(
+pub fn[A, K, E, R] Stream::group_adjacent_by(
   self : Stream[A, E, R],
-  f : StreamF,
+  f : (A) -> K,
 ) -> Stream[StreamGroupAdjacentByElem, E, R] {
-  unsafe_from_js(ffi_stream_group_adjacent_by(@ffi.js(self), f))
+  unsafe_from_js(
+    ffi_stream_group_adjacent_by(@ffi.js(self), fn(_fx) {
+      @ffi.js(f(_fx.cast()))
+    }),
+  )
 }
 
 ///|
@@ -2627,9 +2514,9 @@ pub fn[A, E, R] Stream::group_adjacent_by(
 /// - **TS Signature**: `transduce<A, E, R, A2, E2, R2>(self: Stream<A, E, R>, sink: Sink<A2, A, A, E2, R2>): Stream<A2, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#transduce
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L15327
-pub fn[A, A2, E2, R2, E, R] Stream::transduce(
+pub fn[A, A2, E, R] Stream::transduce(
   self : Stream[A, E, R],
-  sink : Sink[A2, A, E2, R2],
+  sink : Sink[A2, A, E, R],
 ) -> Stream[A2, E, R] {
   unsafe_from_js(ffi_stream_transduce(@ffi.js(self), @ffi.js(sink)))
 }
@@ -2646,9 +2533,9 @@ pub fn[A, A2, E2, R2, E, R] Stream::transduce(
 /// - **TS Signature**: `aggregate<A, E, R, B, A2, E2, R2>(self: Stream<A, E, R>, sink: Sink<B, A | A2, A2, E2, R2>): Stream<B, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#aggregate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L15444
-pub fn[A, B, E2, R2, E, R] Stream::aggregate(
+pub fn[A, B, E, R] Stream::aggregate(
   self : Stream[A, E, R],
-  sink : Sink[B, StreamSink, E2, R2],
+  sink : Sink[B, StreamSink, E, R],
 ) -> Stream[B, E, R] {
   unsafe_from_js(ffi_stream_aggregate(@ffi.js(self), @ffi.js(sink)))
 }
@@ -2671,10 +2558,10 @@ pub fn[A, B, E2, R2, E, R] Stream::aggregate(
 /// - **TS Signature**: `aggregateWithin<A, E, R, B, A2, E2, R2, C, E3, R3>(self: Stream<A, E, R>, sink: Sink<B, A | A2, A2, E2, R2>, schedule: Schedule<C, Option<B>, E3, R3>): Stream<B, E | E2 | E3, R | R2 | R3>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#aggregateWithin
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L15551
-pub fn[A, B, E2, R2, C, E3, R3, E, R] Stream::aggregate_within(
+pub fn[A, B, C, E, R] Stream::aggregate_within(
   self : Stream[A, E, R],
-  sink : Sink[B, StreamSink, E2, R2],
-  schedule : @Schedule.Schedule[C, B?, E3, R3],
+  sink : Sink[B, StreamSink, E, R],
+  schedule : @Schedule.Schedule[C, B?, E, R],
 ) -> Stream[B, E, R] {
   unsafe_from_js(
     ffi_stream_aggregate_within(@ffi.js(self), @ffi.js(sink), @ffi.js(schedule)),
@@ -2700,7 +2587,7 @@ pub fn[A, B, E2, R2, C, E3, R3, E, R] Stream::aggregate_within(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L15763
 pub fn[A, E, R : @Effect.HasScope] Stream::broadcast_n(
   self : Stream[A, E, R],
-  options? : StreamOptions,
+  options? : StreamOptionsHandle,
 ) -> @Effect.Effect[TupleOf, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
@@ -2825,9 +2712,9 @@ pub fn[A, E, R] Stream::pipe_through_channel_or_fail(
 /// - **TS Signature**: `pipeThrough<A, E, R, A2, L, E2, R2>(self: Stream<A, E, R>, sink: Sink<A2, A, L, E2, R2>): Stream<L, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#pipeThrough
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L16521
-pub fn[A, A2, E2, R2, E, R] Stream::pipe_through(
+pub fn[A, A2, E, R] Stream::pipe_through(
   self : Stream[A, E, R],
-  sink : Sink[A2, A, E2, R2],
+  sink : Sink[A2, A, E, R],
 ) -> Stream[StreamPipeThroughElem, E, R] {
   unsafe_from_js(ffi_stream_pipe_through(@ffi.js(self), @ffi.js(sink)))
 }
@@ -2904,6 +2791,28 @@ pub fn[A, E, R] Stream::changes_with(
 }
 
 ///|
+/// Emits only elements that differ from the previous element, using an effectful equality check.
+///
+/// **Details**
+///
+/// The predicate runs for each element after the first; returning `true` treats it as equal and skips it.
+///
+/// - **Upstream**: `effect/Stream.changesWithEffect`
+/// - **TS Signature**: `changesWithEffect<A, E, R, E2, R2>(self: Stream<A, E, R>, f: (x: A, y: A) => Effect<boolean, E2, R2>): Stream<A, E | E2, R | R2>`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#changesWithEffect
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L16800
+pub fn[A, E, R] Stream::changes_with_effect(
+  self : Stream[A, E, R],
+  f : (A, A) -> @Effect.Effect[Bool, E, R],
+) -> Stream[A, E, R] {
+  unsafe_from_js(
+    ffi_stream_changes_with_effect(@ffi.js(self), fn(_fx0, _fx1) {
+      @ffi.js(f(_fx0.cast(), _fx1.cast()))
+    }),
+  )
+}
+
+///|
 /// Adds a start value, middle value, and end value around stream elements.
 ///
 /// **Details**
@@ -2914,11 +2823,18 @@ pub fn[A, E, R] Stream::changes_with(
 /// - **TS Signature**: `intersperseAffixes<A, E, R, A2, A3, A4>(self: Stream<A, E, R>, options: { readonly start: A2; readonly middle: A3; readonly end: A4; }): Stream<A | A2 | A3 | A4, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#intersperseAffixes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L17109
-pub fn[A, E, R] Stream::intersperse_affixes(
+pub fn[A, A2, A3, A4, E, R] Stream::intersperse_affixes(
   self : Stream[A, E, R],
-  options : StreamOptions,
+  start~ : A2,
+  middle~ : A3,
+  end~ : A4,
 ) -> Stream[StreamIntersperseAffixesElem, E, R] {
-  unsafe_from_js(ffi_stream_intersperse_affixes(@ffi.js(self), options))
+  unsafe_from_js(
+    ffi_stream_intersperse_affixes(
+      @ffi.js(self),
+      ffi_opts_stream_options_8(@ffi.js(start), @ffi.js(middle), @ffi.js(end)),
+    ),
+  )
 }
 
 ///|
@@ -2930,9 +2846,9 @@ pub fn[A, E, R] Stream::intersperse_affixes(
 /// - **TS Signature**: `interleave<A, E, R, A2, E2, R2>(self: Stream<A, E, R>, that: Stream<A2, E2, R2>): Stream<A | A2, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#interleave
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L17207
-pub fn[A, A2, E2, R2, E, R] Stream::interleave(
+pub fn[A, A2, E, R] Stream::interleave(
   self : Stream[A, E, R],
-  that : Stream[A2, E2, R2],
+  that : Stream[A2, E, R],
 ) -> Stream[StreamInterleaveElem, E, R] {
   unsafe_from_js(ffi_stream_interleave(@ffi.js(self), @ffi.js(that)))
 }
@@ -2949,10 +2865,10 @@ pub fn[A, A2, E2, R2, E, R] Stream::interleave(
 /// - **TS Signature**: `interleaveWith<A, E, R, A2, E2, R2, E3, R3>(self: Stream<A, E, R>, that: Stream<A2, E2, R2>, decider: Stream<boolean, E3, R3>): Stream<A | A2, E | E2 | E3, R | R2 | R3>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#interleaveWith
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L17306
-pub fn[A, A2, E2, R2, E3, R3, E, R] Stream::interleave_with(
+pub fn[A, A2, E, R] Stream::interleave_with(
   self : Stream[A, E, R],
-  that : Stream[A2, E2, R2],
-  decider : Stream[Bool, E3, R3],
+  that : Stream[A2, E, R],
+  decider : Stream[Bool, E, R],
 ) -> Stream[StreamInterleaveWithElem, E, R] {
   unsafe_from_js(
     ffi_stream_interleave_with(@ffi.js(self), @ffi.js(that), @ffi.js(decider)),
@@ -2974,9 +2890,9 @@ pub fn[A, A2, E2, R2, E3, R3, E, R] Stream::interleave_with(
 /// - **TS Signature**: `interruptWhen<A, E, R, X, E2, R2>(self: Stream<A, E, R>, effect: Effect<X, E2, R2>): Stream<A, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#interruptWhen
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L17460
-pub fn[A, X, E2, R2, E, R] Stream::interrupt_when(
+pub fn[A, X, E, R] Stream::interrupt_when(
   self : Stream[A, E, R],
-  effect : @Effect.Effect[X, E2, R2],
+  effect : @Effect.Effect[X, E, R],
 ) -> Stream[A, E, R] {
   unsafe_from_js(ffi_stream_interrupt_when(@ffi.js(self), @ffi.js(effect)))
 }
@@ -2999,9 +2915,9 @@ pub fn[A, X, E2, R2, E, R] Stream::interrupt_when(
 /// - **TS Signature**: `haltWhen<A, E, R, X, E2, R2>(self: Stream<A, E, R>, effect: Effect<X, E2, R2>): Stream<A, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#haltWhen
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L17586
-pub fn[A, X, E2, R2, E, R] Stream::halt_when(
+pub fn[A, X, E, R] Stream::halt_when(
   self : Stream[A, E, R],
-  effect : @Effect.Effect[X, E2, R2],
+  effect : @Effect.Effect[X, E, R],
 ) -> Stream[A, E, R] {
   unsafe_from_js(ffi_stream_halt_when(@ffi.js(self), @ffi.js(effect)))
 }
@@ -3032,11 +2948,13 @@ pub fn[A, E, R] Stream::on_exit(
 /// - **TS Signature**: `onError<A, E, R, X, R2>(self: Stream<A, E, R>, cleanup: (cause: Cause<E>) => Effect<X, never, R2>): Stream<A, E, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#onError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L17802
-pub fn[A, E, R] Stream::on_error(
+pub fn[A, X, E, R] Stream::on_error(
   self : Stream[A, E, R],
-  cleanup : StreamCleanup,
+  cleanup : (@Effect.CauseRaw) -> @Effect.Effect[X, @Effect.NoError, R],
 ) -> Stream[A, E, R] {
-  unsafe_from_js(ffi_stream_on_error(@ffi.js(self), cleanup))
+  unsafe_from_js(
+    ffi_stream_on_error(@ffi.js(self), fn(_fx) { @ffi.js(cleanup(_fx.cast())) }),
+  )
 }
 
 ///|
@@ -3046,9 +2964,9 @@ pub fn[A, E, R] Stream::on_error(
 /// - **TS Signature**: `onStart<A, E, R, X, EX, RX>(self: Stream<A, E, R>, onStart: Effect<X, EX, RX>): Stream<A, E | EX, R | RX>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#onStart
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L17901
-pub fn[A, X, T, U, E, R] Stream::on_start(
+pub fn[A, X, E, R] Stream::on_start(
   self : Stream[A, E, R],
-  on_start : @Effect.Effect[X, T, U],
+  on_start : @Effect.Effect[X, E, R],
 ) -> Stream[A, E, R] {
   unsafe_from_js(ffi_stream_on_start(@ffi.js(self), @ffi.js(on_start)))
 }
@@ -3060,11 +2978,13 @@ pub fn[A, X, T, U, E, R] Stream::on_start(
 /// - **TS Signature**: `onFirst<A, E, R, X, EX, RX>(self: Stream<A, E, R>, onFirst: (element: NoInfer<A>) => Effect<X, EX, RX>): Stream<A, E | EX, R | RX>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#onFirst
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L17983
-pub fn[A, E, R] Stream::on_first(
+pub fn[A, X, E, R] Stream::on_first(
   self : Stream[A, E, R],
-  on_first : StreamOnFirst,
+  on_first : (A) -> @Effect.Effect[X, E, R],
 ) -> Stream[A, E, R] {
-  unsafe_from_js(ffi_stream_on_first(@ffi.js(self), on_first))
+  unsafe_from_js(
+    ffi_stream_on_first(@ffi.js(self), fn(_fx) { @ffi.js(on_first(_fx.cast())) }),
+  )
 }
 
 ///|
@@ -3074,9 +2994,9 @@ pub fn[A, E, R] Stream::on_first(
 /// - **TS Signature**: `onEnd<A, E, R, X, EX, RX>(self: Stream<A, E, R>, onEnd: Effect<X, EX, RX>): Stream<A, E | EX, R | RX>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#onEnd
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L18063
-pub fn[A, X, T, U, E, R] Stream::on_end(
+pub fn[A, X, E, R] Stream::on_end(
   self : Stream[A, E, R],
-  on_end : @Effect.Effect[X, T, U],
+  on_end : @Effect.Effect[X, E, R],
 ) -> Stream[A, E, R] {
   unsafe_from_js(ffi_stream_on_end(@ffi.js(self), @ffi.js(on_end)))
 }
@@ -3093,13 +3013,13 @@ pub fn[A, X, T, U, E, R] Stream::on_end(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L18239
 pub fn[A, E, R] Stream::provide(
   self : Stream[A, E, R],
-  layer : Context,
+  layer : @Effect.Context,
   local_? : Bool,
 ) -> Stream[A, E, R] {
   unsafe_from_js(
     ffi_stream_provide(
       @ffi.js(self),
-      layer,
+      @ffi.js(layer),
       ffi_opts_channel_options_6(
         match local_ {
           Some(_ov) => @ffi.js(_ov)
@@ -3119,9 +3039,9 @@ pub fn[A, E, R] Stream::provide(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L18360
 pub fn[A, E, R] Stream::provide_context(
   self : Stream[A, E, R],
-  context : Context,
+  context : @Effect.Context,
 ) -> Stream[A, E, R] {
-  unsafe_from_js(ffi_stream_provide_context(@ffi.js(self), context))
+  unsafe_from_js(ffi_stream_provide_context(@ffi.js(self), @ffi.js(context)))
 }
 
 ///|
@@ -3132,12 +3052,14 @@ pub fn[A, E, R] Stream::provide_context(
 /// - **TS Signature**: `provideService<A, E, R, I, S>(self: Stream<A, E, R>, key: Key<I, S>, service: NoInfer<S>): Stream<A, E, Exclude<R, I>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#provideService
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L18476
-pub fn[A, E, R] Stream::provide_service(
+pub fn[A, S, E, R] Stream::provide_service(
   self : Stream[A, E, R],
   key : Key,
-  service : NoInfer,
+  service : S,
 ) -> Stream[A, E, R] {
-  unsafe_from_js(ffi_stream_provide_service(@ffi.js(self), key, service))
+  unsafe_from_js(
+    ffi_stream_provide_service(@ffi.js(self), key, @ffi.js(service)),
+  )
 }
 
 ///|
@@ -3147,10 +3069,10 @@ pub fn[A, E, R] Stream::provide_service(
 /// - **TS Signature**: `provideServiceEffect<A, E, R, I, S, ES, RS>(self: Stream<A, E, R>, key: Key<I, S>, service: Effect<NoInfer<S>, ES, RS>): Stream<A, E | ES, RS | Exclude<R, I>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#provideServiceEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L18596
-pub fn[A, T, U, E, R] Stream::provide_service_effect(
+pub fn[A, S, E, R] Stream::provide_service_effect(
   self : Stream[A, E, R],
   key : Key,
-  service : @Effect.Effect[NoInfer, T, U],
+  service : @Effect.Effect[S, E, R],
 ) -> Stream[A, E, R] {
   unsafe_from_js(
     ffi_stream_provide_service_effect(@ffi.js(self), key, @ffi.js(service)),
@@ -3167,9 +3089,11 @@ pub fn[A, T, U, E, R] Stream::provide_service_effect(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L18721
 pub fn[A, E, R] Stream::update_context(
   self : Stream[A, E, R],
-  f : StreamF,
+  f : (@Effect.Context) -> @Effect.Context,
 ) -> Stream[A, E, R] {
-  unsafe_from_js(ffi_stream_update_context(@ffi.js(self), f))
+  unsafe_from_js(
+    ffi_stream_update_context(@ffi.js(self), fn(_fx) { @ffi.js(f(_fx.cast())) }),
+  )
 }
 
 ///|
@@ -3179,12 +3103,16 @@ pub fn[A, E, R] Stream::update_context(
 /// - **TS Signature**: `updateService<A, E, R, I, S>(self: Stream<A, E, R>, key: Key<I, S>, f: (service: NoInfer<S>) => S): Stream<A, E, I | R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#updateService
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L18840
-pub fn[A, E, R] Stream::update_service(
+pub fn[A, S, E, R] Stream::update_service(
   self : Stream[A, E, R],
   key : Key,
-  f : StreamF,
+  f : (S) -> S,
 ) -> Stream[A, E, R] {
-  unsafe_from_js(ffi_stream_update_service(@ffi.js(self), key, f))
+  unsafe_from_js(
+    ffi_stream_update_service(@ffi.js(self), key, fn(_fx) {
+      @ffi.js(f(_fx.cast()))
+    }),
+  )
 }
 
 ///|
@@ -3199,6 +3127,7 @@ pub fn[A, E, R] Stream::with_span(
   self : Stream[A, E, R],
   name : String,
   root? : Bool,
+  annotations? : @Effect.Context,
   kind? : String,
   sampled? : Bool,
   level? : @Effect.LogLevel,
@@ -3209,6 +3138,10 @@ pub fn[A, E, R] Stream::with_span(
       name,
       ffi_opts_channel_options_7(
         match root {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match annotations {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
         },
@@ -3236,10 +3169,10 @@ pub fn[A, E, R] Stream::with_span(
 /// - **TS Signature**: `bind<A extends Record<string, any>, E, R, B, E2, R2, N extends string>(self: Stream<A, E, R>, name: N, f: (a: NoInfer<A>) => Stream<B, E2, R2>, options?: { readonly concurrency?: Concurrency | undefined; readonly bufferSize?: number | undefined; } | undefined): Stream<Simplify<Omit<A, N> & Record<N, B>>, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#bind
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L19087
-pub fn[A, E, R] Stream::bind(
+pub fn[A, B, E, R] Stream::bind(
   self : Stream[A, E, R],
   name : String,
-  f : StreamF,
+  f : (A) -> Stream[B, E, R],
   concurrency? : @Effect.Concurrency,
   buffer_size? : Int32,
 ) -> Stream[Simplify, E, R] {
@@ -3247,8 +3180,8 @@ pub fn[A, E, R] Stream::bind(
     ffi_stream_bind(
       @ffi.js(self),
       name,
-      f,
-      ffi_opts_channel_options_3(
+      fn(_fx) { @ffi.js(f(_fx.cast())) },
+      ffi_opts_channel_options_2(
         match concurrency {
           Some(_ov) =>
             match _ov {
@@ -3274,10 +3207,10 @@ pub fn[A, E, R] Stream::bind(
 /// - **TS Signature**: `bindEffect<A extends Record<string, any>, E, R, B, E2, R2, N extends string>(self: Stream<A, E, R>, name: N, f: (a: NoInfer<A>) => Effect<B, E2, R2>, options?: { readonly concurrency?: Concurrency | undefined; readonly bufferSize?: number | undefined; readonly unordered?: boolean | undefined; } | undefined): Stream<Simplify<Omit<A, N> & Record<N, B>>, E | E2, R | R2>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#bindEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L19185
-pub fn[A, E, R] Stream::bind_effect(
+pub fn[A, B, E, R] Stream::bind_effect(
   self : Stream[A, E, R],
   name : String,
-  f : StreamF,
+  f : (A) -> @Effect.Effect[B, E, R],
   concurrency? : @Effect.Concurrency,
   buffer_size? : Int32,
   unordered? : Bool,
@@ -3286,8 +3219,8 @@ pub fn[A, E, R] Stream::bind_effect(
     ffi_stream_bind_effect(
       @ffi.js(self),
       name,
-      f,
-      ffi_opts_stream_options_4(
+      fn(_fx) { @ffi.js(f(_fx.cast())) },
+      ffi_opts_stream_options_9(
         match concurrency {
           Some(_ov) =>
             match _ov {
@@ -3336,12 +3269,63 @@ pub fn[A, E, R] Stream::bind_to(
 /// - **TS Signature**: `runFoldEffect<A, E, R, Z, EX, RX>(self: Stream<A, E, R>, initial: LazyArg<Z>, f: (acc: Z, a: A) => Effect<Z, EX, RX>): Effect<Z, E | EX, R | RX>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#runFoldEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L19613
-pub fn[A, E, R] Stream::run_fold_effect(
+pub fn[A, Z, E, R] Stream::run_fold_effect(
   self : Stream[A, E, R],
-  initial : LazyArg,
-  f : StreamF,
-) -> @Effect.Effect[StreamRunFoldEffectResult, E, R] {
-  @Effect.unsafe_from_js(ffi_stream_run_fold_effect(@ffi.js(self), initial, f))
+  initial : () -> Z,
+  f : (Z, A) -> @Effect.Effect[Z, E, R],
+) -> @Effect.Effect[Z, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_stream_run_fold_effect(@ffi.js(self), fn() { @ffi.js(initial()) }, fn(
+      _fx0,
+      _fx1,
+    ) {
+      @ffi.js(f(_fx0.cast(), _fx1.cast()))
+    }),
+  )
+}
+
+///|
+/// Runs the stream, applying the effectful predicate to each element and
+/// stopping when it returns `false`.
+///
+/// - **Upstream**: `effect/Stream.runForEachWhile`
+/// - **TS Signature**: `runForEachWhile<A, E, R, E2, R2>(self: Stream<A, E, R>, f: (a: A) => Effect<boolean, E2, R2>): Effect<void, E | E2, R | R2>`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#runForEachWhile
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L19866
+pub fn[A, E, R] Stream::run_for_each_while(
+  self : Stream[A, E, R],
+  f : (A) -> @Effect.Effect[Bool, E, R],
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_stream_run_for_each_while(@ffi.js(self), fn(_fx) {
+      @ffi.js(f(_fx.cast()))
+    }),
+  )
+}
+
+///|
+/// Consumes the stream in chunks, passing each non-empty array to the callback.
+///
+/// - **Upstream**: `effect/Stream.runForEachArray`
+/// - **TS Signature**: `runForEachArray<A, E, R, X, E2, R2>(self: Stream<A, E, R>, f: (a: readonly [A, ...A[]]) => Effect<X, E2, R2>): Effect<void, E | E2, R | R2>`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#runForEachArray
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L19972
+pub fn[A, X, E, R] Stream::run_for_each_array(
+  self : Stream[A, E, R],
+  f : (Array[A]) -> @Effect.Effect[X, E, R],
+) -> @Effect.Effect[Unit, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_stream_run_for_each_array(@ffi.js(self), fn(_fx) {
+      @ffi.js(
+        f(
+          {
+            let _ja0 : FixedArray[A] = _fx.cast()
+            Array::from_fixed_array(_ja0)
+          },
+        ),
+      )
+    }),
+  )
 }
 
 ///|
@@ -3400,12 +3384,12 @@ pub fn[E, R] Stream::mk_uint8_array(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L20212
 pub fn[A, T, U] Stream::to_readable_stream_with(
   self : Stream[A, T, U],
-  context : Context,
+  context : @Effect.Context,
   options? : StreamOptions,
 ) -> ReadableStream {
   ffi_stream_to_readable_stream_with(
     @ffi.js(self),
-    context,
+    @ffi.js(context),
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
@@ -3482,9 +3466,9 @@ pub fn[A, E, R] Stream::to_readable_stream_effect(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts#L20567
 pub fn[A, T, U] Stream::to_async_iterable_with(
   self : Stream[A, T, U],
-  context : Context,
+  context : @Effect.Context,
 ) -> AsyncIterable {
-  ffi_stream_to_async_iterable_with(@ffi.js(self), context)
+  ffi_stream_to_async_iterable_with(@ffi.js(self), @ffi.js(context))
 }
 
 ///|
@@ -3646,10 +3630,12 @@ pub fn[A, E, R : @Effect.HasScope] Stream::to_queue(
 /// - **TS Signature**: `let<A extends Record<string, any>, E, R, B, N extends string>(self: Stream<A, E, R>, name: N, f: (a: NoInfer<A>) => B): Stream<Simplify<Omit<A, N> & Record<N, B>>, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Stream#let
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Stream.ts
-pub fn[A, E, R] Stream::let_(
+pub fn[A, B, E, R] Stream::let_(
   self : Stream[A, E, R],
   name : String,
-  f : StreamF,
+  f : (A) -> B,
 ) -> Stream[Simplify, E, R] {
-  unsafe_from_js(ffi_stream_let_(@ffi.js(self), name, f))
+  unsafe_from_js(
+    ffi_stream_let_(@ffi.js(self), name, fn(_fx) { @ffi.js(f(_fx.cast())) }),
+  )
 }

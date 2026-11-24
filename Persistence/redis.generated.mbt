@@ -85,7 +85,7 @@ pub fn[E, R : @Effect.HasScope] Redis::subscribe(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/Redis#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/Redis.ts#L142
 pub fn[E, R : @Effect.HasScope] redis_make(
-  options? : RedisOptions,
+  options? : RedisOptionsHandle,
 ) -> @Effect.Effect[RedisMakeResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
@@ -113,7 +113,7 @@ pub fn[E, R : @Effect.HasScope] redis_make(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/Redis.ts#L352
 pub fn redis_script(
   f : ArrayView[RedisFItem],
-  options : RedisOptions,
+  options : RedisOptionsHandle,
 ) -> Script {
   ffi_redis_script(@ffi.js(FixedArray::from_array(f)), options)
 }

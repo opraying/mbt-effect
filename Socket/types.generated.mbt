@@ -23,17 +23,25 @@ pub type DatagramSocketError
 ///|
 /// - **Extension**: Generated opaque handle for `Socket`.
 #external
-pub type DatagramSocketOpen
-
-///|
-/// - **Extension**: Generated opaque handle for `Socket`.
-#external
 pub type DatagramSocketOptions
 
 ///|
+/// Construct a `DatagramSocketOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn DatagramSocketOptions::from_json(json : Json) -> DatagramSocketOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Socket`.
 #external
-pub type SocketOptions
+pub type DatagramSocketOptionsHandle
+
+///|
+/// - **Extension**: Generated opaque handle for `Socket`.
+#external
+pub type SocketOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Socket`.
@@ -48,14 +56,4 @@ pub type SocketToChannelWithOut
 ///|
 /// - **Extension**: Generated opaque handle for `Socket`.
 #external
-pub type SocketUrl
-
-///|
-/// - **Extension**: Generated opaque handle for `Socket`.
-#external
 pub type WebSocketEvent
-
-///|
-/// - **Extension**: Generated opaque handle for `Socket`.
-#external
-pub type WebSocketListener

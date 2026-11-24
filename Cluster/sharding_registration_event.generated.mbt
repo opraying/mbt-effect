@@ -8,9 +8,11 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ShardingRegistrationEvent#EntityRegistered
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ShardingRegistrationEvent.ts#L33
 pub fn sharding_registration_event_entity_registered(
-  args : ShardingRegistrationEventArgs,
+  entity~ : Entity,
 ) -> EntityRegistered {
-  ffi_sharding_registration_event_entity_registered(args)
+  ffi_sharding_registration_event_entity_registered(
+    ffi_opts_sharding_registration_event_args(@ffi.js(entity)),
+  )
 }
 
 ///|

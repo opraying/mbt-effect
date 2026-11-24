@@ -1,25 +1,11 @@
 ///|
 /// The service that owns the files of the app.
+/// @service id="app/Store"
 struct Store {
   dir : String
   /// Fault injection for the demo: the first `busy` saves fail with `Busy`.
   mut busy : Int32
   mut attempts : Int32
-}
-
-///|
-impl @Effect.ServiceTag for Store with fn service_id() {
-  "app/Store"
-}
-
-///|
-trait HasStore {
-  fn store_cap(Self) -> @Effect.Provided[Store]
-}
-
-///|
-fn[E, R : HasStore] store() -> @Effect.Effect[Store, E, R] {
-  @Effect.service(HasStore::store_cap)
 }
 
 ///|
@@ -116,36 +102,18 @@ fn[R : @FileSystem.HasFileSystem] Store::journal(
 
 ///|
 /// What the effects of the app may use.
+/// @env
 struct Deps {
   fs : @Effect.Provided[@FileSystem.FileSystem]
   store : @Effect.Provided[Store]
 }
 
 ///|
-impl @FileSystem.HasFileSystem for Deps with fn file_system_cap(self) {
-  self.fs
-}
-
-///|
-impl HasStore for Deps with fn store_cap(self) {
-  self.store
-}
-
-///|
 /// What opening the store needs: the file system, and the scope of the layer.
+/// @env
 struct Opening {
   fs : @Effect.Provided[@FileSystem.FileSystem]
   scope : @Effect.Provided[@Effect.Scope]
-}
-
-///|
-impl @FileSystem.HasFileSystem for Opening with fn file_system_cap(self) {
-  self.fs
-}
-
-///|
-impl @Effect.HasScope for Opening with fn scope_cap(self) {
-  self.scope
 }
 
 ///|

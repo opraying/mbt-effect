@@ -8,6 +8,7 @@ import {
   "opraying/effect/internal/ffi",
   "opraying/effect/Effect",
   "opraying/effect/Async",
+  "opraying/effect/Observe",
   "opraying/effect/Data",
   "opraying/effect/FileSystem",
   "opraying/effect/PlatformNode",
@@ -22,5 +23,9 @@ import {
   "opraying/effect/SqlPg",
   "opraying/effect/Cluster",
   "opraying/effect/Ai",
+  "opraying/effect/AiOpenai",
+  "opraying/effect/Interop",
+  "opraying/effect/Socket",
+  "opraying/effect/Jose",
   "opraying/effect/Protobuf",
 } for "test"

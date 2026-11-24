@@ -47,7 +47,7 @@ pub fn child_process_is_piped_command(command : Command) -> Bool {
 pub fn[R : HasChildProcessSpawner + @Effect.HasScope] Command::prefix(
   self : Command,
   command : String,
-  args? : ArrayView[Word],
+  args? : ArrayView[String],
 ) -> @Effect.Effect[ChildProcessHandle, @FileSystem.PlatformError, R] {
   let _cap_child_process_spawner : (R) -> @Effect.Provided[ChildProcessSpawner] = HasChildProcessSpawner::child_process_spawner_cap
   ignore(_cap_child_process_spawner)

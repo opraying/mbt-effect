@@ -5,17 +5,23 @@ extern "js" fn ffi_add_equality_testers_run() -> @ffi.Js =
   #| () => import("@effect/vitest").then((m) => m.addEqualityTesters())
 
 ///|
-extern "js" fn ffi_before_all_run(fn_ : @ffi.Js, timeout : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_before_all_run(
+  fn_ : () -> @ffi.Js,
+  timeout : @ffi.Js,
+) -> @ffi.Js =
   #| (arg_fn, timeout) => import("@effect/vitest").then((m) => m.beforeAll(arg_fn, timeout))
 
 ///|
-extern "js" fn ffi_before_each_run(fn_ : @ffi.Js, timeout : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_before_each_run(
+  fn_ : () -> @ffi.Js,
+  timeout : @ffi.Js,
+) -> @ffi.Js =
   #| (arg_fn, timeout) => import("@effect/vitest").then((m) => m.beforeEach(arg_fn, timeout))
 
 ///|
 extern "js" fn ffi_effect_run(
   name : @ffi.Js,
-  self_ : @ffi.Js,
+  self_ : () -> @ffi.Js,
   timeout : @ffi.Js,
 ) -> @ffi.Js =
   #| (name, arg_self, timeout) => import("@effect/vitest").then((m) => m.effect(name, arg_self, timeout))
@@ -23,7 +29,7 @@ extern "js" fn ffi_effect_run(
 ///|
 extern "js" fn ffi_live_run(
   name : @ffi.Js,
-  self_ : @ffi.Js,
+  self_ : () -> @ffi.Js,
   timeout : @ffi.Js,
 ) -> @ffi.Js =
   #| (name, arg_self, timeout) => import("@effect/vitest").then((m) => m.live(name, arg_self, timeout))
@@ -31,13 +37,15 @@ extern "js" fn ffi_live_run(
 ///|
 extern "js" fn ffi_opts_vitest_options(
   concurrent : @ffi.Js,
+  memo_map : @ffi.Js,
   timeout : @ffi.Js,
   exclude_test_services : @ffi.Js,
   build_per_test : @ffi.Js,
 ) -> @ffi.Js =
-  #| (concurrent, timeout, excludeTestServices, buildPerTest) => {
+  #| (concurrent, memoMap, timeout, excludeTestServices, buildPerTest) => {
   #|   const _o = {};
   #|   if (concurrent !== undefined) _o["concurrent"] = concurrent;
+  #|   if (memoMap !== undefined) _o["memoMap"] = memoMap;
   #|   if (timeout !== undefined) _o["timeout"] = timeout;
   #|   if (excludeTestServices !== undefined) _o["excludeTestServices"] = excludeTestServices;
   #|   if (buildPerTest !== undefined) _o["buildPerTest"] = buildPerTest;
@@ -70,35 +78,50 @@ extern "js" fn ffi_make_methods_run(it : @ffi.Js) -> @ffi.Js =
   #| (it) => import("@effect/vitest").then((m) => m.makeMethods(it))
 
 ///|
-extern "js" fn ffi_describe_wrapped_run(name : @ffi.Js, f : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_describe_wrapped_run(
+  name : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js =
   #| (name, f) => import("@effect/vitest").then((m) => m.describeWrapped(name, f))
 
 ///|
-extern "js" fn ffi_after_all_run(fn_ : @ffi.Js, timeout : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_after_all_run(
+  fn_ : () -> @ffi.Js,
+  timeout : @ffi.Js,
+) -> @ffi.Js =
   #| (arg_fn, timeout) => import("@effect/vitest").then((m) => m.afterAll(arg_fn, timeout))
 
 ///|
-extern "js" fn ffi_after_each_run(fn_ : @ffi.Js, timeout : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_after_each_run(
+  fn_ : () -> @ffi.Js,
+  timeout : @ffi.Js,
+) -> @ffi.Js =
   #| (arg_fn, timeout) => import("@effect/vitest").then((m) => m.afterEach(arg_fn, timeout))
 
 ///|
-extern "js" fn ffi_around_all_run(fn_ : @ffi.Js, timeout : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_around_all_run(
+  fn_ : () -> @ffi.Js,
+  timeout : @ffi.Js,
+) -> @ffi.Js =
   #| (arg_fn, timeout) => import("@effect/vitest").then((m) => m.aroundAll(arg_fn, timeout))
 
 ///|
-extern "js" fn ffi_around_each_run(fn_ : @ffi.Js, timeout : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_around_each_run(
+  fn_ : () -> @ffi.Js,
+  timeout : @ffi.Js,
+) -> @ffi.Js =
   #| (arg_fn, timeout) => import("@effect/vitest").then((m) => m.aroundEach(arg_fn, timeout))
 
 ///|
 extern "js" fn ffi_on_test_failed_run(
-  fn_ : @ffi.Js,
+  fn_ : () -> @ffi.Js,
   timeout : @ffi.Js,
 ) -> @ffi.Js =
   #| (arg_fn, timeout) => import("@effect/vitest").then((m) => m.onTestFailed(arg_fn, timeout))
 
 ///|
 extern "js" fn ffi_on_test_finished_run(
-  fn_ : @ffi.Js,
+  fn_ : () -> @ffi.Js,
   timeout : @ffi.Js,
 ) -> @ffi.Js =
   #| (arg_fn, timeout) => import("@effect/vitest").then((m) => m.onTestFinished(arg_fn, timeout))

@@ -7,8 +7,8 @@
 /// - **TS Signature**: `layerTracerProvider(processor: any, config?: Omit<TracerConfig, "resource"> | undefined): Layer<OtelTracerProvider, never, Resource>`
 /// - **API Docs**: https://effect.website/docs/v4/api/opentelemetry/WebSdk#layerTracerProvider
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/opentelemetry/src/WebSdk.ts#L57
-pub fn[E, RIn] web_sdk_layer_tracer_provider(
-  processor : @Schema.Unknown,
+pub fn[V, E, RIn] web_sdk_layer_tracer_provider(
+  processor : V,
   config? : WebSdkConfig,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {
@@ -41,9 +41,9 @@ pub fn[E, RIn] web_sdk_layer_tracer_provider(
 /// - **API Docs**: https://effect.website/docs/v4/api/opentelemetry/WebSdk#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/opentelemetry/src/WebSdk.ts#L107
 pub fn[E, RIn] web_sdk_layer(
-  evaluate : LazyArg,
+  evaluate : () -> Configuration,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_web_sdk_layer_load(@ffi.js(evaluate))
+    ffi_web_sdk_layer_load(fn() { @ffi.js(evaluate()) })
   })
 }

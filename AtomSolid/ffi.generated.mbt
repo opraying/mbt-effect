@@ -8,29 +8,29 @@ extern "js" fn ffi_hooks_use_atom_initial_values_run(
 
 ///|
 extern "js" fn ffi_hooks_use_atom_value_run(
-  atom : @ffi.Js,
+  atom : () -> @ffi.Js,
   f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js =
   #| (atom, f) => import("@effect/atom-solid/Hooks").then((m) => m.useAtomValue(atom, f))
 
 ///|
-extern "js" fn ffi_hooks_use_atom_mount_run(atom : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_hooks_use_atom_mount_run(atom : () -> @ffi.Js) -> @ffi.Js =
   #| (atom) => import("@effect/atom-solid/Hooks").then((m) => m.useAtomMount(atom))
 
 ///|
 extern "js" fn ffi_hooks_use_atom_set_run(
-  atom : @ffi.Js,
+  atom : () -> @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (atom, options) => import("@effect/atom-solid/Hooks").then((m) => m.useAtomSet(atom, options))
 
 ///|
-extern "js" fn ffi_hooks_use_atom_refresh_run(atom : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_hooks_use_atom_refresh_run(atom : () -> @ffi.Js) -> @ffi.Js =
   #| (atom) => import("@effect/atom-solid/Hooks").then((m) => m.useAtomRefresh(atom))
 
 ///|
 extern "js" fn ffi_hooks_use_atom_run(
-  atom : @ffi.Js,
+  atom : () -> @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (atom, options) => import("@effect/atom-solid/Hooks").then((m) => m.useAtom(atom, options))
@@ -45,7 +45,7 @@ extern "js" fn ffi_opts_hooks_options(immediate : @ffi.Js) -> @ffi.Js =
 
 ///|
 extern "js" fn ffi_hooks_use_atom_subscribe_run(
-  atom : @ffi.Js,
+  atom : () -> @ffi.Js,
   f : (@ffi.Js) -> @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js =
@@ -71,28 +71,40 @@ extern "js" fn ffi_opts_hooks_options_2(
 
 ///|
 extern "js" fn ffi_hooks_use_atom_resource_run(
-  atom : @ffi.Js,
+  atom : () -> @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (atom, options) => import("@effect/atom-solid/Hooks").then((m) => m.useAtomResource(atom, options))
 
 ///|
-extern "js" fn ffi_hooks_use_atom_ref_run(ref_ : @ffi.Js) -> @ffi.Js =
+extern "js" fn ffi_hooks_use_atom_ref_run(ref_ : () -> @ffi.Js) -> @ffi.Js =
   #| (arg_ref) => import("@effect/atom-solid/Hooks").then((m) => m.useAtomRef(arg_ref))
 
 ///|
 extern "js" fn ffi_hooks_use_atom_ref_prop_run(
-  ref_ : @ffi.Js,
+  ref_ : () -> @ffi.Js,
   prop : @ffi.Js,
 ) -> @ffi.Js =
   #| (arg_ref, prop) => import("@effect/atom-solid/Hooks").then((m) => m.useAtomRefProp(arg_ref, prop))
 
 ///|
 extern "js" fn ffi_hooks_use_atom_ref_prop_value_run(
-  ref_ : @ffi.Js,
+  ref_ : () -> @ffi.Js,
   prop : @ffi.Js,
 ) -> @ffi.Js =
   #| (arg_ref, prop) => import("@effect/atom-solid/Hooks").then((m) => m.useAtomRefPropValue(arg_ref, prop))
+
+///|
+extern "js" fn ffi_opts_registry_context_options(
+  timeout_resolution : @ffi.Js,
+  default_idle_ttl : @ffi.Js,
+) -> @ffi.Js =
+  #| (timeoutResolution, defaultIdleTTL) => {
+  #|   const _o = {};
+  #|   if (timeoutResolution !== undefined) _o["timeoutResolution"] = timeoutResolution;
+  #|   if (defaultIdleTTL !== undefined) _o["defaultIdleTTL"] = defaultIdleTTL;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 extern "js" fn ffi_registry_context_registry_provider_run(

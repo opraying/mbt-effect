@@ -7,7 +7,7 @@
 /// - **TS Signature**: `Finite(name: string): Flag<number>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#Finite
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L120
-pub fn flag_finite(name : String) -> CliFlag {
+pub fn flag_finite(name : String) -> FlagRaw {
   ffi_flag_finite(name)
 }
 
@@ -18,7 +18,7 @@ pub fn flag_finite(name : String) -> CliFlag {
 /// - **TS Signature**: `Date(name: string): Flag<Date>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#Date
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L139
-pub fn flag_date(name : String) -> CliFlag {
+pub fn flag_date(name : String) -> FlagRaw {
   ffi_flag_date(name)
 }
 
@@ -30,7 +30,7 @@ pub fn flag_date(name : String) -> CliFlag {
 /// - **TS Signature**: `ChoiceWithValue<Choice extends readonly (readonly [string, any])[]>(name: string, choices: Choice): Flag<Choice[number][1]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#ChoiceWithValue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L166
-pub fn[T] flag_choice_with_value(name : String, choices : T) -> CliFlag {
+pub fn[T] flag_choice_with_value(name : String, choices : T) -> FlagRaw {
   ffi_flag_choice_with_value(name, @ffi.js(choices))
 }
 
@@ -41,7 +41,7 @@ pub fn[T] flag_choice_with_value(name : String, choices : T) -> CliFlag {
 /// - **TS Signature**: `Literals<Literals extends readonly string[]>(name: string, literals: Literals): Flag<Literals[number]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#Literals
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L180
-pub fn flag_literals(name : String, literals : Literals) -> CliFlag {
+pub fn flag_literals(name : String, literals : Literals) -> FlagRaw {
   ffi_flag_literals(name, literals)
 }
 
@@ -58,7 +58,7 @@ pub fn flag_path(
   path_type? : String,
   must_exist? : Bool,
   type_name? : String,
-) -> CliFlag {
+) -> FlagRaw {
   ffi_flag_path(
     name,
     ffi_opts_flag_options(
@@ -85,7 +85,7 @@ pub fn flag_path(
 /// - **TS Signature**: `File(name: string, options?: { readonly mustExist?: boolean | undefined; } | undefined): Flag<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#File
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L242
-pub fn flag_file(name : String, must_exist? : Bool) -> CliFlag {
+pub fn flag_file(name : String, must_exist? : Bool) -> FlagRaw {
   ffi_flag_file(
     name,
     ffi_opts_argument_options(
@@ -104,7 +104,7 @@ pub fn flag_file(name : String, must_exist? : Bool) -> CliFlag {
 /// - **TS Signature**: `Directory(name: string, options?: { readonly mustExist?: boolean | undefined; } | undefined): Flag<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#Directory
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L268
-pub fn flag_directory(name : String, must_exist? : Bool) -> CliFlag {
+pub fn flag_directory(name : String, must_exist? : Bool) -> FlagRaw {
   ffi_flag_directory(
     name,
     ffi_opts_argument_options(
@@ -129,7 +129,7 @@ pub fn flag_directory(name : String, must_exist? : Bool) -> CliFlag {
 /// - **TS Signature**: `Redacted(name: string): Flag<Redacted<string>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#Redacted
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L323
-pub fn flag_redacted(name : String) -> CliFlag {
+pub fn flag_redacted(name : String) -> FlagRaw {
   ffi_flag_redacted(name)
 }
 
@@ -140,7 +140,7 @@ pub fn flag_redacted(name : String) -> CliFlag {
 /// - **TS Signature**: `FileText(name: string): Flag<string>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#FileText
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L342
-pub fn flag_file_text(name : String) -> CliFlag {
+pub fn flag_file_text(name : String) -> FlagRaw {
   ffi_flag_file_text(name)
 }
 
@@ -157,7 +157,7 @@ pub fn flag_file_text(name : String) -> CliFlag {
 /// - **Allowed `format`**: `"ini"` | `"json"` | `"toml"` | `"yaml"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#FileParse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L370
-pub fn flag_file_parse(name : String, format? : String) -> CliFlag {
+pub fn flag_file_parse(name : String, format? : String) -> FlagRaw {
   ffi_flag_file_parse(
     name,
     ffi_opts_argument_options_3(
@@ -178,14 +178,14 @@ pub fn flag_file_parse(name : String, format? : String) -> CliFlag {
 /// - **Allowed `format`**: `"ini"` | `"json"` | `"toml"` | `"yaml"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#FileSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L398
-pub fn flag_file_schema(
+pub fn[A] flag_file_schema(
   name : String,
-  schema : ConstraintDecoder,
+  schema : @Schema.Schema[A, @Schema.Unknown],
   format? : String,
-) -> CliFlag {
+) -> FlagRaw {
   ffi_flag_file_schema(
     name,
-    schema,
+    @ffi.js(schema),
     ffi_opts_argument_options_3(
       match format {
         Some(_ov) => @ffi.js(_ov)
@@ -212,7 +212,7 @@ pub fn flag_file_schema(
 /// - **TS Signature**: `KeyValuePair(name: string): Flag<Record<string, string>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#KeyValuePair
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L431
-pub fn flag_key_value_pair(name : String) -> CliFlag {
+pub fn flag_key_value_pair(name : String) -> FlagRaw {
   ffi_flag_key_value_pair(name)
 }
 
@@ -232,8 +232,8 @@ pub fn flag_key_value_pair(name : String) -> CliFlag {
 /// - **TS Signature**: `withOptionalValue<A>(self: Flag<A>, value: string): Flag<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withOptionalValue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L649
-pub fn CliFlag::with_optional_value(self : CliFlag, value : String) -> CliFlag {
-  ffi_cli_flag_with_optional_value(self, value)
+pub fn FlagRaw::with_optional_value(self : FlagRaw, value : String) -> FlagRaw {
+  ffi_flag_raw_with_optional_value(self, value)
 }
 
 ///|
@@ -249,8 +249,8 @@ pub fn CliFlag::with_optional_value(self : CliFlag, value : String) -> CliFlag {
 /// - **TS Signature**: `withNegation<A>(self: Flag<A>, name: string): Flag<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withNegation
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L746
-pub fn CliFlag::with_negation(self : CliFlag, name : String) -> CliFlag {
-  ffi_cli_flag_with_negation(self, name)
+pub fn FlagRaw::with_negation(self : FlagRaw, name : String) -> FlagRaw {
+  ffi_flag_raw_with_negation(self, name)
 }
 
 ///|
@@ -265,8 +265,8 @@ pub fn CliFlag::with_negation(self : CliFlag, name : String) -> CliFlag {
 /// - **TS Signature**: `withoutNegation<A>(self: Flag<A>): Flag<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withoutNegation
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L833
-pub fn CliFlag::without_negation(self : CliFlag) -> CliFlag {
-  ffi_cli_flag_without_negation(self)
+pub fn FlagRaw::without_negation(self : FlagRaw) -> FlagRaw {
+  ffi_flag_raw_without_negation(self)
 }
 
 ///|
@@ -281,8 +281,8 @@ pub fn CliFlag::without_negation(self : CliFlag) -> CliFlag {
 /// - **TS Signature**: `withMetavar<A>(self: Flag<A>, metavar: string): Flag<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withMetavar
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L869
-pub fn CliFlag::with_metavar(self : CliFlag, metavar : String) -> CliFlag {
-  ffi_cli_flag_with_metavar(self, metavar)
+pub fn FlagRaw::with_metavar(self : FlagRaw, metavar : String) -> FlagRaw {
+  ffi_flag_raw_with_metavar(self, metavar)
 }
 
 ///|
@@ -299,8 +299,8 @@ pub fn CliFlag::with_metavar(self : CliFlag, metavar : String) -> CliFlag {
 /// - **TS Signature**: `withHidden<A>(self: Flag<A>): Flag<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withHidden
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L968
-pub fn CliFlag::with_hidden(self : CliFlag) -> CliFlag {
-  ffi_cli_flag_with_hidden(self)
+pub fn FlagRaw::with_hidden(self : FlagRaw) -> FlagRaw {
+  ffi_flag_raw_with_hidden(self)
 }
 
 ///|
@@ -316,8 +316,8 @@ pub fn CliFlag::with_hidden(self : CliFlag) -> CliFlag {
 /// - **TS Signature**: `annotate<A, I, S>(self: Flag<A>, key: Key<I, S>, value: NoInfer<S>): Flag<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#annotate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L995
-pub fn CliFlag::annotate(self : CliFlag, key : Key, value : NoInfer) -> CliFlag {
-  ffi_cli_flag_annotate(self, key, value)
+pub fn[S] FlagRaw::annotate(self : FlagRaw, key : Key, value : S) -> FlagRaw {
+  ffi_flag_raw_annotate(self, key, @ffi.js(value))
 }
 
 ///|
@@ -327,11 +327,11 @@ pub fn CliFlag::annotate(self : CliFlag, key : Key, value : NoInfer) -> CliFlag 
 /// - **TS Signature**: `withFallbackConfig<A, B>(self: Flag<A>, config: Config<B>): Flag<A | B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withFallbackConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L1220
-pub fn CliFlag::with_fallback_config(
-  self : CliFlag,
+pub fn FlagRaw::with_fallback_config(
+  self : FlagRaw,
   config : CliConfig,
-) -> CliFlag {
-  ffi_cli_flag_with_fallback_config(self, @ffi.js(config))
+) -> FlagRaw {
+  ffi_flag_raw_with_fallback_config(self, @ffi.js(config))
 }
 
 ///|
@@ -346,11 +346,11 @@ pub fn CliFlag::with_fallback_config(
 /// - **TS Signature**: `withFallbackPrompt<A, B>(self: Flag<A>, prompt: FallbackPrompt<B>): Flag<A | B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withFallbackPrompt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L1318
-pub fn CliFlag::with_fallback_prompt(
-  self : CliFlag,
+pub fn FlagRaw::with_fallback_prompt(
+  self : FlagRaw,
   prompt : FallbackPrompt,
-) -> CliFlag {
-  ffi_cli_flag_with_fallback_prompt(self, prompt)
+) -> FlagRaw {
+  ffi_flag_raw_with_fallback_prompt(self, prompt)
 }
 
 ///|
@@ -360,11 +360,8 @@ pub fn CliFlag::with_fallback_prompt(
 /// - **TS Signature**: `map<A, B>(self: Flag<A>, f: (a: A) => B): Flag<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#map
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L1457
-pub fn CliFlag::map(
-  self : CliFlag,
-  f : (@Schema.Unknown) -> @Schema.Unknown,
-) -> CliFlag {
-  ffi_cli_flag_map(self, fn(_fx) { @ffi.js(f(_fx.cast())) })
+pub fn[A, B] FlagRaw::map(self : FlagRaw, f : (A) -> B) -> FlagRaw {
+  ffi_flag_raw_map(self, fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
 
 ///|
@@ -374,15 +371,11 @@ pub fn CliFlag::map(
 /// - **TS Signature**: `mapEffect<A, B>(self: Flag<A>, f: (a: A) => Effect<B, CliError, Environment>): Flag<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#mapEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L1555
-pub fn CliFlag::map_effect(
-  self : CliFlag,
-  f : (@Schema.Unknown) -> @Effect.Effect[
-    @Schema.Unknown,
-    CliError,
-    Environment,
-  ],
-) -> CliFlag {
-  ffi_cli_flag_map_effect(self, fn(_fx) { @ffi.js(f(_fx.cast())) })
+pub fn[A, B] FlagRaw::map_effect(
+  self : FlagRaw,
+  f : (A) -> @Effect.Effect[B, CliError, Environment],
+) -> FlagRaw {
+  ffi_flag_raw_map_effect(self, fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
 
 ///|
@@ -392,12 +385,12 @@ pub fn CliFlag::map_effect(
 /// - **TS Signature**: `mapTryCatch<A, B>(self: Flag<A>, f: (a: A) => B, onError: (error: unknown) => string): Flag<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#mapTryCatch
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L1713
-pub fn CliFlag::map_try_catch(
-  self : CliFlag,
-  f : (@Schema.Unknown) -> @Schema.Unknown,
+pub fn[A, B] FlagRaw::map_try_catch(
+  self : FlagRaw,
+  f : (A) -> B,
   on_error : (@Schema.Unknown) -> String,
-) -> CliFlag {
-  ffi_cli_flag_map_try_catch(self, fn(_fx) { @ffi.js(f(_fx.cast())) }, fn(_fx) {
+) -> FlagRaw {
+  ffi_flag_raw_map_try_catch(self, fn(_fx) { @ffi.js(f(_fx.cast())) }, fn(_fx) {
     @ffi.js(on_error(_fx.cast()))
   })
 }
@@ -409,8 +402,8 @@ pub fn CliFlag::map_try_catch(
 /// - **TS Signature**: `atLeast<A>(self: Flag<A>, min: number): Flag<readonly A[]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#atLeast
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L1859
-pub fn CliFlag::at_least(self : CliFlag, min : Int32) -> CliFlag {
-  ffi_cli_flag_at_least(self, min)
+pub fn FlagRaw::at_least(self : FlagRaw, min : Int32) -> FlagRaw {
+  ffi_flag_raw_at_least(self, min)
 }
 
 ///|
@@ -420,8 +413,8 @@ pub fn CliFlag::at_least(self : CliFlag, min : Int32) -> CliFlag {
 /// - **TS Signature**: `atMost<A>(self: Flag<A>, max: number): Flag<readonly A[]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#atMost
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L1933
-pub fn CliFlag::at_most(self : CliFlag, max : Int32) -> CliFlag {
-  ffi_cli_flag_at_most(self, max)
+pub fn FlagRaw::at_most(self : FlagRaw, max : Int32) -> FlagRaw {
+  ffi_flag_raw_at_most(self, max)
 }
 
 ///|
@@ -431,8 +424,8 @@ pub fn CliFlag::at_most(self : CliFlag, max : Int32) -> CliFlag {
 /// - **TS Signature**: `between<A>(self: Flag<A>, min: number, max: number): Flag<readonly A[]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#between
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L2007
-pub fn CliFlag::between(self : CliFlag, min : Int32, max : Int32) -> CliFlag {
-  ffi_cli_flag_between(self, min, max)
+pub fn FlagRaw::between(self : FlagRaw, min : Int32, max : Int32) -> FlagRaw {
+  ffi_flag_raw_between(self, min, max)
 }
 
 ///|
@@ -442,12 +435,12 @@ pub fn CliFlag::between(self : CliFlag, min : Int32, max : Int32) -> CliFlag {
 /// - **TS Signature**: `filterMap<A, B>(self: Flag<A>, f: (a: A) => Option<B>, onNone: (a: A) => string): Flag<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#filterMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L2089
-pub fn CliFlag::filter_map(
-  self : CliFlag,
-  f : (@Schema.Unknown) -> @Schema.Unknown?,
-  on_none : (@Schema.Unknown) -> String,
-) -> CliFlag {
-  ffi_cli_flag_filter_map(
+pub fn[A, B] FlagRaw::filter_map(
+  self : FlagRaw,
+  f : (A) -> B?,
+  on_none : (A) -> String,
+) -> FlagRaw {
+  ffi_flag_raw_filter_map(
     self,
     fn(_fx) {
       match f(_fx.cast()) {
@@ -466,12 +459,12 @@ pub fn CliFlag::filter_map(
 /// - **TS Signature**: `filter<A>(self: Flag<A>, predicate: (a: A) => boolean, onFalse: (a: A) => string): Flag<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#filter
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L2190
-pub fn CliFlag::filter(
-  self : CliFlag,
-  predicate : (@Schema.Unknown) -> Bool,
-  on_false : (@Schema.Unknown) -> String,
-) -> CliFlag {
-  ffi_cli_flag_filter(self, fn(_fx) { predicate(_fx.cast()) }, fn(_fx) {
+pub fn[A] FlagRaw::filter(
+  self : FlagRaw,
+  predicate : (A) -> Bool,
+  on_false : (A) -> String,
+) -> FlagRaw {
+  ffi_flag_raw_filter(self, fn(_fx) { predicate(_fx.cast()) }, fn(_fx) {
     @ffi.js(on_false(_fx.cast()))
   })
 }
@@ -483,8 +476,8 @@ pub fn CliFlag::filter(
 /// - **TS Signature**: `orElse<A, B>(self: Flag<A>, that: LazyArg<Flag<B>>): Flag<A | B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#orElse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L2285
-pub fn CliFlag::or_else(self : CliFlag, that : LazyArg) -> CliFlag {
-  ffi_cli_flag_or_else(self, that)
+pub fn FlagRaw::or_else(self : FlagRaw, that : () -> FlagRaw) -> FlagRaw {
+  ffi_flag_raw_or_else(self, fn() { @ffi.js(that()) })
 }
 
 ///|
@@ -494,8 +487,8 @@ pub fn CliFlag::or_else(self : CliFlag, that : LazyArg) -> CliFlag {
 /// - **TS Signature**: `orElseResult<A, B>(self: Flag<A>, that: LazyArg<Flag<B>>): Flag<Result<A, B>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#orElseResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L2390
-pub fn CliFlag::or_else_result(self : CliFlag, that : LazyArg) -> CliFlag {
-  ffi_cli_flag_or_else_result(self, that)
+pub fn FlagRaw::or_else_result(self : FlagRaw, that : () -> FlagRaw) -> FlagRaw {
+  ffi_flag_raw_or_else_result(self, fn() { @ffi.js(that()) })
 }
 
 ///|
@@ -505,9 +498,9 @@ pub fn CliFlag::or_else_result(self : CliFlag, that : LazyArg) -> CliFlag {
 /// - **TS Signature**: `withSchema<A, B>(self: Flag<A>, schema: ConstraintCodec<B, A, Environment, unknown>): Flag<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L2530
-pub fn CliFlag::with_schema(
-  self : CliFlag,
-  schema : ConstraintCodec,
-) -> CliFlag {
-  ffi_cli_flag_with_schema(self, schema)
+pub fn[B, A] FlagRaw::with_schema(
+  self : FlagRaw,
+  schema : @Schema.Schema[B, A],
+) -> FlagRaw {
+  ffi_flag_raw_with_schema(self, @ffi.js(schema))
 }

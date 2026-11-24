@@ -11,11 +11,6 @@ pub type CommandLineError
 pub type ProcessId
 
 ///|
-/// - **Extension**: Generated opaque handle for `Process`.
-#external
-pub type Word
-
-///|
 /// String-literal union `Format` from `effect/process/CommandLine`.
 ///
 /// - **Extension**: Generated named string-union enum for `Process`.

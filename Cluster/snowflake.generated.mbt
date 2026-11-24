@@ -30,8 +30,18 @@ pub fn snowflake(input : SnowflakeInput) -> Snowflake {
 /// - **TS Signature**: `make(options: { readonly machineId: number & Brand<"~effect/cluster/MachineId">; readonly sequence: number; readonly timestamp: number; }): Snowflake`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Snowflake#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Snowflake.ts#L175
-pub fn snowflake_make(options : SnowflakeOptions) -> Snowflake {
-  ffi_snowflake_make(options)
+pub fn snowflake_make(
+  machine_id~ : Double,
+  sequence~ : Double,
+  timestamp~ : Double,
+) -> Snowflake {
+  ffi_snowflake_make(
+    ffi_opts_snowflake_options(
+      @ffi.js(machine_id),
+      @ffi.js(sequence),
+      @ffi.js(timestamp),
+    ),
+  )
 }
 
 ///|
@@ -52,8 +62,8 @@ pub fn snowflake_timestamp(snowflake : Snowflake) -> Double {
 /// - **TS Signature**: `dateTime(snowflake: Snowflake): Utc`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Snowflake#dateTime
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Snowflake.ts#L200
-pub fn snowflake_date_time(snowflake : Snowflake) -> Utc {
-  ffi_snowflake_date_time(snowflake)
+pub fn snowflake_date_time(snowflake : Snowflake) -> @Data.Utc {
+  ffi_snowflake_date_time(snowflake).cast()
 }
 
 ///|
@@ -63,7 +73,7 @@ pub fn snowflake_date_time(snowflake : Snowflake) -> Utc {
 /// - **TS Signature**: `machineId(snowflake: Snowflake): number & Brand<"~effect/cluster/MachineId">`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Snowflake#machineId
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Snowflake.ts#L209
-pub fn snowflake_machine_id(snowflake : Snowflake) -> SnowflakeMachineIdOut {
+pub fn snowflake_machine_id(snowflake : Snowflake) -> Double {
   ffi_snowflake_machine_id(snowflake)
 }
 
@@ -148,7 +158,7 @@ pub fn Generator::next_unsafe(self : Generator) -> Snowflake {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Snowflake.ts#L288
 pub fn[E, R] Generator::set_machine_id(
   self : Generator,
-  machine_id : GeneratorMachineId,
+  machine_id : Double,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(ffi_svc_generator_set_machine_id(self, machine_id))
 }

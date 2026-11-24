@@ -53,7 +53,7 @@ pub fn headers_from_record_unsafe(input : Map[String, String]) -> Headers {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L520
 pub fn Headers::redact(
   self : Headers,
-  key : HeadersKey,
+  key : String,
 ) -> Map[String, RedactedSecret] {
   @ffi.ffi_record_to_map(ffi_headers_redact(self, key), fn(_mv0) { _mv0.cast() })
 }
@@ -73,7 +73,7 @@ pub fn Headers::redact(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L590
 pub fn headers_is_redacted_name(
   name : String,
-  patterns : ArrayView[HeadersPatternsItem],
+  patterns : ArrayView[String],
 ) -> Bool {
   ffi_headers_is_redacted_name(name, @ffi.js(FixedArray::from_array(patterns)))
 }
@@ -100,7 +100,11 @@ pub impl @Effect.UpstreamReference for CurrentRedactedNames with fn reference_id
 }
 
 ///|
-pub extend CurrentRedactedNames with @Effect.UpstreamReference::{reference_id}
+pub extend CurrentRedactedNames with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `CurrentRedactedNames` from the current Effect context (`None` when Effect's default applies).
@@ -156,7 +160,9 @@ pub fn[A] headers_is_header_parse_error(u : A) -> Bool {
 /// - **TS Signature**: `parseHttpDate(input: string): Result<Utc, HeaderParseError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#parseHttpDate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L779
-pub fn headers_parse_http_date(input : String) -> Result[Utc, HeaderParseError] {
+pub fn headers_parse_http_date(
+  input : String,
+) -> Result[@Data.Utc, HeaderParseError] {
   let _jr0 = ffi_headers_parse_http_date(input)
   if @ffi.ffi_result_is_ok(_jr0) {
     Ok(@ffi.ffi_result_ok(_jr0).cast())
@@ -173,8 +179,8 @@ pub fn headers_parse_http_date(input : String) -> Result[Utc, HeaderParseError] 
 /// - **TS Signature**: `formatHttpDate(self: DateTime): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#formatHttpDate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L794
-pub fn headers_format_http_date(self_ : DateTime) -> String {
-  ffi_headers_format_http_date(self_)
+pub fn headers_format_http_date(self_ : @Data.DateTime) -> String {
+  ffi_headers_format_http_date(@ffi.js(self_))
 }
 
 ///|
@@ -207,8 +213,8 @@ pub fn[D : @Effect.ToDuration] headers_retry_after_duration(
 /// - **TS Signature**: `retryAfterDateTime(dateTime: Utc): RetryAfter`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Headers#retryAfterDateTime
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Headers.ts#L876
-pub fn headers_retry_after_date_time(date_time : Utc) -> RetryAfter {
-  ffi_headers_retry_after_date_time(date_time)
+pub fn headers_retry_after_date_time(date_time : @Data.Utc) -> RetryAfter {
+  ffi_headers_retry_after_date_time(@ffi.js(date_time))
 }
 
 ///|
@@ -270,8 +276,8 @@ pub fn RetryAfter::format_retry_after(self : RetryAfter) -> String {
 pub fn RetryAfter::retry_after_delay(
   self : RetryAfter,
   now : Double,
-) -> Duration {
-  ffi_retry_after_retry_after_delay(self, now)
+) -> @Effect.Duration {
+  ffi_retry_after_retry_after_delay(self, now).cast()
 }
 
 ///|

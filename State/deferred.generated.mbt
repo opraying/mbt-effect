@@ -86,9 +86,9 @@ pub fn[A, E, R] Deferred::complete_with(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L513
 pub fn[A, E, R] Deferred::done(
   self : Deferred[A, E],
-  exit : Exit,
+  exit : @Effect.ExitRaw,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_deferred_done(@ffi.js(self), exit))
+  @Effect.unsafe_from_js(ffi_deferred_done(@ffi.js(self), @ffi.js(exit)))
 }
 
 ///|
@@ -137,9 +137,9 @@ pub fn[A, E, R] Deferred::fail_sync(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L834
 pub fn[A, E, R] Deferred::fail_cause(
   self : Deferred[A, E],
-  cause : Cause,
+  cause : @Effect.CauseRaw,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_deferred_fail_cause(@ffi.js(self), cause))
+  @Effect.unsafe_from_js(ffi_deferred_fail_cause(@ffi.js(self), @ffi.js(cause)))
 }
 
 ///|
@@ -162,9 +162,11 @@ pub fn[A, E, R] Deferred::fail_cause(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L940
 pub fn[A, E, R] Deferred::fail_cause_sync(
   self : Deferred[A, E],
-  evaluate : LazyArg,
+  evaluate : () -> @Effect.CauseRaw,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_deferred_fail_cause_sync(@ffi.js(self), evaluate))
+  @Effect.unsafe_from_js(
+    ffi_deferred_fail_cause_sync(@ffi.js(self), fn() { @ffi.js(evaluate()) }),
+  )
 }
 
 ///|
@@ -184,11 +186,11 @@ pub fn[A, E, R] Deferred::fail_cause_sync(
 /// - **TS Signature**: `die<A, E>(self: Deferred<A, E>, defect: unknown): Effect<boolean, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Deferred#die
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Deferred.ts#L1050
-pub fn[A, E, R] Deferred::die(
+pub fn[A, V, E, R] Deferred::die(
   self : Deferred[A, E],
-  defect : DeferredDefect,
+  defect : V,
 ) -> @Effect.Effect[Bool, E, R] {
-  @Effect.unsafe_from_js(ffi_deferred_die(@ffi.js(self), defect))
+  @Effect.unsafe_from_js(ffi_deferred_die(@ffi.js(self), @ffi.js(defect)))
 }
 
 ///|

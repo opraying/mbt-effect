@@ -28,38 +28,33 @@ pub fn[E, R] datagram_socket_make(
   ttl? : Int32,
 ) -> @Effect.Effect[DatagramSocket, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_datagram_socket_make_run(
-          ffi_opts_bun_datagram_socket_options(
-            match family {
-              Some(_ov) => @ffi.js(_ov)
-              None => @ffi.ffi_undefined()
-            },
-            match reuse_address {
-              Some(_ov) => @ffi.js(_ov)
-              None => @ffi.ffi_undefined()
-            },
-            match reuse_port {
-              Some(_ov) => @ffi.js(_ov)
-              None => @ffi.ffi_undefined()
-            },
-            match ipv6_only {
-              Some(_ov) => @ffi.js(_ov)
-              None => @ffi.ffi_undefined()
-            },
-            match broadcast {
-              Some(_ov) => @ffi.js(_ov)
-              None => @ffi.ffi_undefined()
-            },
-            match ttl {
-              Some(_ov) => @ffi.js(_ov)
-              None => @ffi.ffi_undefined()
-            },
-          ),
-        )
-      }),
-      fn(eff) { eff },
+    ffi_datagram_socket_make(
+      ffi_opts_bun_datagram_socket_options(
+        match family {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match reuse_address {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match reuse_port {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match ipv6_only {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match broadcast {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match ttl {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -87,17 +82,12 @@ pub fn[E, R] datagram_socket_from_udp_socket(
   options? : AdoptOptions,
 ) -> @Effect.Effect[DatagramSocket, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_datagram_socket_from_udp_socket_run(
-          @ffi.js(acquire),
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
+    ffi_datagram_socket_from_udp_socket(
+      acquire,
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }
@@ -118,8 +108,8 @@ pub fn[E, RIn] datagram_socket_layer(
   broadcast? : Bool,
   ttl? : Int32,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_datagram_socket_layer_load(
+  @Effect.unsafe_layer_from_js(
+    ffi_datagram_socket_layer(
       ffi_opts_bun_datagram_socket_options(
         match family {
           Some(_ov) => @ffi.js(_ov)
@@ -146,6 +136,6 @@ pub fn[E, RIn] datagram_socket_layer(
           None => @ffi.ffi_undefined()
         },
       ),
-    )
-  })
+    ),
+  )
 }

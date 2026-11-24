@@ -7,8 +7,8 @@
 /// - **TS Signature**: `layerTracerProvider(processor: any, config?: (Omit<TracerConfig, "resource"> & { readonly shutdownTimeout?: Input | undefined; }) | undefined): Layer<OtelTracerProvider, never, Resource>`
 /// - **API Docs**: https://effect.website/docs/v4/api/opentelemetry/NodeSdk#layerTracerProvider
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/opentelemetry/src/NodeSdk.ts#L60
-pub fn[E, RIn] node_sdk_layer_tracer_provider(
-  processor : @Schema.Unknown,
+pub fn[V, E, RIn] node_sdk_layer_tracer_provider(
+  processor : V,
   shutdown_timeout? : @Effect.Duration,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {
@@ -43,10 +43,10 @@ pub fn[E, RIn] node_sdk_layer_tracer_provider(
 /// - **API Docs**: https://effect.website/docs/v4/api/opentelemetry/NodeSdk#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/opentelemetry/src/NodeSdk.ts#L113
 pub fn[E, RIn] node_sdk_layer(
-  evaluate : LazyArg,
+  evaluate : () -> Configuration,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_node_sdk_layer_load(@ffi.js(evaluate))
+    ffi_node_sdk_layer_load(fn() { @ffi.js(evaluate()) })
   })
 }
 

@@ -26,12 +26,8 @@ pub fn[E, RIn : @FileSystem.HasFileSystem + @Path.HasPath] child_process_spawner
 /// - **TS Signature**: `flattenCommand(command: Command): FlattenedPipeline`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunChildProcessSpawner#flattenCommand
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunChildProcessSpawner.ts
-pub fn[E, R] child_process_spawner_flatten_command(
-  command : Command,
-) -> @Effect.Effect[FlattenedPipeline, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_child_process_spawner_flatten_command_run(@ffi.js(command))
-    }),
-  )
+pub fn child_process_spawner_flatten_command(
+  command : @Process.Command,
+) -> FlattenedPipeline {
+  ffi_child_process_spawner_flatten_command(@ffi.js(command))
 }

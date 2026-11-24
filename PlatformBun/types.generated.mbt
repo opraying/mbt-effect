@@ -3,12 +3,15 @@
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type Abortable
+pub type AdoptOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type AdoptOptions
+/// Construct a `AdoptOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn AdoptOptions::from_json(json : Json) -> AdoptOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
@@ -18,12 +21,15 @@ pub type ArrayBuffer
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type AsyncIterator
+pub type BunClusterHttpOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type BunClusterHttpOptions
+/// Construct a `BunClusterHttpOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn BunClusterHttpOptions::from_json(json : Json) -> BunClusterHttpOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// Combined services provided by `@effect/platform-bun/BunCrypto`.
@@ -40,7 +46,12 @@ pub type BunDnsMakeResult
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type BunDnsOptions
+pub type BunDnsOptionsHandle
+
+///|
+/// - **Extension**: Generated opaque handle for `PlatformBun`.
+#external
+pub type BunHttpClientOptionsHandle
 
 ///|
 /// Combined services provided by `@effect/platform-bun/BunHttpServer`.
@@ -67,12 +78,20 @@ pub type BunRequest
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type BunSinkOptions
+pub type BunSinkOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
 pub type BunSocketOptions
+
+///|
+/// Construct a `BunSocketOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn BunSocketOptions::from_json(json : Json) -> BunSocketOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
@@ -95,39 +114,22 @@ pub type BunSocketServerMakeWebSocketResult
 pub type BunSocketServerOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type BunSocketUrl
+/// Construct a `BunSocketServerOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn BunSocketServerOptions::from_json(json : Json) -> BunSocketServerOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type BunStreamOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type BunTerminalShouldQuit
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type BunWorkerSpawn
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type ByteReadableStream
+pub type BunStreamOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
 pub type Channel
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type Command
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
@@ -152,172 +154,7 @@ pub type FlattenedPipeline
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type HttpServerRequest
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type IncomingMessageAsyncDispose281474976734850Out
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type IncomingMessageCallback
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type IncomingMessageEventNamesOutItem
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type IncomingMessageEveryOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type IncomingMessageFindOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type IncomingMessageFn
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type IncomingMessageForEachOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type IncomingMessageListener
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type IncomingMessageListenersOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type IncomingMessageRawListenersOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type IncomingMessageReduceOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type IncomingMessageSomeOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type IncomingMessageStream
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type IncomingMessageToArrayOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
 pub type LazyArg
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type NetSocketAddressOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type NetSocketAsyncDispose281474976734850Out
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type NetSocketCallback
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type NetSocketCb
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type NetSocketConnectionListener
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type NetSocketEventNamesOutItem
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type NetSocketEveryOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type NetSocketFindOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type NetSocketFn
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type NetSocketForEachOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type NetSocketListener
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type NetSocketListenersOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type NetSocketRawListenersOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type NetSocketReduceOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type NetSocketSomeOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type NetSocketStream
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type NetSocketToArrayOut
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type Options
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
@@ -342,17 +179,12 @@ pub type PlatformBunEffect
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type PlatformBunError
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
 pub type Readable
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type ReadableStream
+pub type RedisClient
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
@@ -365,21 +197,19 @@ pub type Request
 pub type ServerOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type SetKeepAliveOptions
+/// Construct a `ServerOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn ServerOptions::from_json(json : Json) -> ServerOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
-pub type SocketConnectOpts
+pub type UserInput
 
 ///|
 /// - **Extension**: Generated opaque handle for `PlatformBun`.
 #external
 pub type Worker
-
-///|
-/// - **Extension**: Generated opaque handle for `PlatformBun`.
-#external
-pub type WritableStream

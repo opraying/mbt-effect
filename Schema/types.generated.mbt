@@ -48,17 +48,7 @@ pub type Check
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
-pub type Chunk
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
 pub type CipherKey
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
-pub type Codec
 
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
@@ -68,17 +58,7 @@ pub type Constraint
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
-pub type ConstraintCodec
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
 pub type Constructor
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
-pub type Declaration
 
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
@@ -119,6 +99,11 @@ pub type ErrorInstance
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
 pub type Exit
+
+///|
+/// - **Extension**: Generated opaque handle for `Schema`.
+#external
+pub type FieldRaw
 
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
@@ -304,11 +289,6 @@ pub type MutableKey
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
 pub type NewFields
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
-pub type NonEmptyArray
 
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
@@ -603,22 +583,12 @@ pub type SchemaF
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
-pub type SchemaField
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
 pub type SchemaFlipOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
 pub type SchemaFromBrandOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
-pub type SchemaHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
@@ -686,6 +656,19 @@ pub type SchemaOpaqueOut
 pub type SchemaOptions
 
 ///|
+/// Construct a `SchemaOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn SchemaOptions::from_json(json : Json) -> SchemaOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
+/// - **Extension**: Generated opaque handle for `Schema`.
+#external
+pub type SchemaOptionsHandle
+
+///|
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
 pub type SchemaOverrideToCodecIsoOut
@@ -733,17 +716,12 @@ pub type SchemaTaggedErrorOut
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
+pub type SchemaToCodecIsoOut
+
+///|
+/// - **Extension**: Generated opaque handle for `Schema`.
+#external
 pub type SchemaToEncoderXmlOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
-pub type SchemaToEquivalence
-
-///|
-/// - **Extension**: Generated opaque handle for `Schema`.
-#external
-pub type SchemaToFormatter
 
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
@@ -933,7 +911,7 @@ pub type VariantSchemaMakeOut
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.
 #external
-pub type VariantSchemaOptions
+pub type VariantSchemaOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Schema`.

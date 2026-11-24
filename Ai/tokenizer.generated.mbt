@@ -62,7 +62,7 @@ pub fn[E, R : HasTokenizer] tokenizer() -> @Effect.Effect[Tokenizer, E, R] {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tokenizer.ts#L95
 pub fn[R] Tokenizer::tokenize(
   self : Tokenizer,
-  input : RawInput,
+  input : Prompt,
 ) -> @Effect.Effect[Array[Double], AiError, R] {
   @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(
@@ -87,7 +87,7 @@ pub fn[R] Tokenizer::tokenize(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tokenizer.ts#L104
 pub fn[R] Tokenizer::truncate(
   self : Tokenizer,
-  input : RawInput,
+  input : Prompt,
   tokens : Double,
 ) -> @Effect.Effect[Prompt, AiError, R] {
   @Effect.Effect::decode_error_raw(
@@ -109,6 +109,15 @@ pub fn[R] Tokenizer::truncate(
 /// - **TS Signature**: `make(options: { readonly tokenize: (content: Prompt) => Effect<number[], AiError, never>; }): Service`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tokenizer#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tokenizer.ts#L154
-pub fn tokenizer_make(options : TokenizerOptions) -> Service {
-  ffi_tokenizer_make(options)
+pub fn tokenizer_make(
+  tokenize~ : (Prompt) -> @Effect.Effect[Array[Double], AiError, @Effect.NoEnv],
+) -> Service {
+  ffi_tokenizer_make(
+    ffi_opts_tokenizer_options(fn(_fx) {
+      @ffi.ffi_map(@ffi.js(tokenize(_fx.cast())), fn(_ec0) {
+        let _ev0 : Array[Double] = _ec0.cast()
+        @ffi.js(FixedArray::from_array(_ev0))
+      })
+    }),
+  )
 }

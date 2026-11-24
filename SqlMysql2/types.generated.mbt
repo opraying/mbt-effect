@@ -18,17 +18,7 @@ pub type Dequeue
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
 #external
-pub type Fragment
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
 pub type MigratorOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
-pub type MysqlClientClausesItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
@@ -43,17 +33,7 @@ pub type MysqlClientJoinOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
 #external
-pub type MysqlClientKeys
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
 pub type MysqlClientMakeResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
-pub type MysqlClientOmitItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
@@ -68,47 +48,7 @@ pub type MysqlClientOnDialectOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
 #external
-pub type MysqlClientOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
-pub type MysqlClientTransform
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
-pub type MysqlClientValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
-pub type MysqlClientValuesItem
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
 pub type MysqlClientWithoutTransformsOut
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
-pub type MysqlMigratorMakeOut
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
-pub type MysqlMigratorMigrationsVal
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
-pub type MysqlMigratorRunResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
-pub type MysqlMigratorT0
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
@@ -124,8 +64,3 @@ pub type RecordUpdateHelper
 /// - **Extension**: Generated opaque handle for `SqlMysql2`.
 #external
 pub type RecordUpdateHelperSingle
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlMysql2`.
-#external
-pub type ResolvedMigration

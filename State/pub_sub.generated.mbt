@@ -23,7 +23,7 @@ pub fn[A] pub_sub_is_pub_sub(u : A) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L320
 pub fn[E, R] pub_sub_make(
-  options : PubSubOptions,
+  options : PubSubOptionsHandle,
 ) -> @Effect.Effect[PubSub[PubSubMakeResult], E, R] {
   @Effect.unsafe_from_js(ffi_pub_sub_make(options))
 }
@@ -46,7 +46,7 @@ pub fn[E, R] pub_sub_make(
 /// - **TS Signature**: `makeAtomicBounded<A>(capacity?: number | { readonly capacity: number; readonly replay?: number | undefined; }): Atomic<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#makeAtomicBounded
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L558
-pub fn pub_sub_make_atomic_bounded(capacity? : PubSubCapacity) -> Atomic {
+pub fn pub_sub_make_atomic_bounded(capacity? : Double) -> Atomic {
   ffi_pub_sub_make_atomic_bounded(
     match capacity {
       Some(_pv) => @ffi.js(_pv)
@@ -235,13 +235,13 @@ pub fn[A] PubSub::publish_unsafe(self : PubSub[A], value : A) -> Bool {
 /// - **TS Signature**: `takeAll<A>(self: Subscription<A>): Effect<[A, ...A[]], never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#takeAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1748
-pub fn[E, R] StateSubscription::take_all(
-  self : StateSubscription,
-) -> @Effect.Effect[Array[PubSubTakeAllResultItem], E, R] {
+pub fn[A, E, R] Subscription::take_all(
+  self : Subscription[A],
+) -> @Effect.Effect[Array[A], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_state_subscription_take_all(self), fn(_ev) {
-      let _ec : Array[PubSubTakeAllResultItem] = {
-        let _ja0 : FixedArray[PubSubTakeAllResultItem] = _ev.cast()
+    @ffi.ffi_map(ffi_subscription_take_all(@ffi.js(self)), fn(_ev) {
+      let _ec : Array[A] = {
+        let _ja0 : FixedArray[A] = _ev.cast()
         Array::from_fixed_array(_ja0)
       }
       @ffi.js(_ec)
@@ -258,14 +258,14 @@ pub fn[E, R] StateSubscription::take_all(
 /// - **TS Signature**: `takeUpTo<A>(self: Subscription<A>, max: number): Effect<A[], never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#takeUpTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1838
-pub fn[E, R] StateSubscription::take_up_to(
-  self : StateSubscription,
+pub fn[A, E, R] Subscription::take_up_to(
+  self : Subscription[A],
   max : Int32,
-) -> @Effect.Effect[Array[PubSubTakeUpToResultItem], E, R] {
+) -> @Effect.Effect[Array[A], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_state_subscription_take_up_to(self, max), fn(_ev) {
-      let _ec : Array[PubSubTakeUpToResultItem] = {
-        let _ja0 : FixedArray[PubSubTakeUpToResultItem] = _ev.cast()
+    @ffi.ffi_map(ffi_subscription_take_up_to(@ffi.js(self), max), fn(_ev) {
+      let _ec : Array[A] = {
+        let _ja0 : FixedArray[A] = _ev.cast()
         Array::from_fixed_array(_ja0)
       }
       @ffi.js(_ec)
@@ -283,15 +283,17 @@ pub fn[E, R] StateSubscription::take_up_to(
 /// - **TS Signature**: `takeBetween<A>(self: Subscription<A>, min: number, max: number): Effect<A[], never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#takeBetween
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L1967
-pub fn[E, R] StateSubscription::take_between(
-  self : StateSubscription,
+pub fn[A, E, R] Subscription::take_between(
+  self : Subscription[A],
   min : Int32,
   max : Int32,
-) -> @Effect.Effect[Array[PubSubTakeBetweenResultItem], E, R] {
+) -> @Effect.Effect[Array[A], E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_map(ffi_state_subscription_take_between(self, min, max), fn(_ev) {
-      let _ec : Array[PubSubTakeBetweenResultItem] = {
-        let _ja0 : FixedArray[PubSubTakeBetweenResultItem] = _ev.cast()
+    @ffi.ffi_map(ffi_subscription_take_between(@ffi.js(self), min, max), fn(
+      _ev,
+    ) {
+      let _ec : Array[A] = {
+        let _ja0 : FixedArray[A] = _ev.cast()
         Array::from_fixed_array(_ja0)
       }
       @ffi.js(_ec)
@@ -317,10 +319,10 @@ pub fn[E, R] StateSubscription::take_between(
 /// - **TS Signature**: `remaining<A>(self: Subscription<A>): Effect<number, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#remaining
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L2126
-pub fn[E, R] StateSubscription::remaining(
-  self : StateSubscription,
+pub fn[A, E, R] Subscription::remaining(
+  self : Subscription[A],
 ) -> @Effect.Effect[Double, E, R] {
-  @Effect.unsafe_from_js(ffi_state_subscription_remaining(self))
+  @Effect.unsafe_from_js(ffi_subscription_remaining(@ffi.js(self)))
 }
 
 ///|
@@ -336,8 +338,8 @@ pub fn[E, R] StateSubscription::remaining(
 /// - **TS Signature**: `remainingUnsafe<A>(self: Subscription<A>): Option<number>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PubSub#remainingUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PubSub.ts#L2163
-pub fn StateSubscription::remaining_unsafe(self : StateSubscription) -> Double? {
-  let _jo0 = ffi_state_subscription_remaining_unsafe(self)
+pub fn[A] Subscription::remaining_unsafe(self : Subscription[A]) -> Double? {
+  let _jo0 = ffi_subscription_remaining_unsafe(@ffi.js(self))
   if @ffi.ffi_option_is_some(_jo0) {
     Some(@ffi.ffi_option_value(_jo0).cast())
   } else {

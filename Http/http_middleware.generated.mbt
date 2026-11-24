@@ -144,13 +144,20 @@ pub fn middleware_cors(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpMiddleware#compression
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpMiddleware.ts#L717
 pub fn middleware_compression(
-  options? : HttpMiddlewareOptions,
+  algorithms? : ArrayView[CompressionAlgorithm],
+  min_size? : Double,
 ) -> HttpMiddlewareCompressionOut {
   ffi_middleware_compression(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_http_middleware_options_2(
+      match algorithms {
+        Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
+        None => @ffi.ffi_undefined()
+      },
+      match min_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -172,12 +179,14 @@ pub fn middleware_compression(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpMiddleware#decompression
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpMiddleware.ts#L846
 pub fn middleware_decompression(
-  options? : HttpMiddlewareOptions,
+  max_decompressed_size? : @FileSystem.ByteSizeInput,
 ) -> HttpMiddlewareDecompressionOut {
   ffi_middleware_decompression(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_http_middleware_options_3(
+      match max_decompressed_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }

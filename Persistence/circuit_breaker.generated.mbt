@@ -19,7 +19,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/CircuitBreaker#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/CircuitBreaker.ts#L494
 pub fn[E, R : @Effect.HasScope] circuit_breaker_make(
-  options? : CircuitBreakerOptions,
+  options? : CircuitBreakerOptionsHandle,
 ) -> @Effect.Effect[CircuitBreaker, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
@@ -113,7 +113,7 @@ pub fn[E, RIn] circuit_breaker_layer_store_redis(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/CircuitBreaker#layerStoreRedisConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/CircuitBreaker.ts#L1345
 pub fn[RIn] circuit_breaker_layer_store_redis_config(
-  options? : CircuitBreakerOptions,
+  options? : CircuitBreakerOptionsHandle,
 ) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn] {
   @Effect.Layer::decode_error_raw(
     @Effect.unsafe_layer_from_js(

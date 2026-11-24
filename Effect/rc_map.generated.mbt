@@ -19,7 +19,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/RcMap#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/RcMap.ts#L249
 pub fn[E, R : HasScope] rc_map_make(
-  options? : RcMapOptions,
+  options? : RcMapOptionsHandle,
 ) -> Effect[RcMap, E, R] {
   let _cap_scope : (R) -> Provided[Scope] = HasScope::scope_cap
   ignore(_cap_scope)

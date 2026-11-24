@@ -69,17 +69,17 @@ pub fn[E, RIn] amazon_bedrock_language_model_model(
   model : String,
   structured_outputs? : Bool,
 ) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_amazon_bedrock_language_model_model_load(
-      @ffi.js(model),
+  @Effect.unsafe_layer_from_js(
+    ffi_amazon_bedrock_language_model_model(
+      model,
       ffi_opts_amazon_bedrock_language_model_config(
         match structured_outputs {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
         },
       ),
-    )
-  })
+    ),
+  )
 }
 
 ///|
@@ -94,16 +94,11 @@ pub fn[E, R] amazon_bedrock_language_model_make(
   args_0? : AmazonBedrockLanguageModelArgs0,
 ) -> @Effect.Effect[@Ai.LanguageModel, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_amazon_bedrock_language_model_make_run(
-          match args_0 {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
+    ffi_amazon_bedrock_language_model_make(
+      match args_0 {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }
@@ -118,14 +113,14 @@ pub fn[E, R] amazon_bedrock_language_model_make(
 pub fn[E, RIn] amazon_bedrock_language_model_layer(
   options? : AmazonBedrockLanguageModelOptions,
 ) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_amazon_bedrock_language_model_layer_load(
+  @Effect.unsafe_layer_from_js(
+    ffi_amazon_bedrock_language_model_layer(
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
-    )
-  })
+    ),
+  )
 }
 
 ///|
@@ -141,23 +136,18 @@ pub fn[A, E, R] amazon_bedrock_language_model_with_config_override(
   structured_outputs? : Bool,
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_amazon_bedrock_language_model_with_config_override_run(
-          @ffi.js(self_),
-          ffi_opts_amazon_bedrock_language_model_overrides(
-            match model_id {
-              Some(_ov) => @ffi.js(_ov)
-              None => @ffi.ffi_undefined()
-            },
-            match structured_outputs {
-              Some(_ov) => @ffi.js(_ov)
-              None => @ffi.ffi_undefined()
-            },
-          ),
-        )
-      }),
-      fn(eff) { eff },
+    ffi_amazon_bedrock_language_model_with_config_override(
+      @ffi.js(self_),
+      ffi_opts_amazon_bedrock_language_model_overrides(
+        match model_id {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match structured_outputs {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

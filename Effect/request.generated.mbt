@@ -29,24 +29,6 @@ pub fn request_of() -> Constructor {
 }
 
 ///|
-/// Creates a constructor function for a tagged Request type. The tag is automatically
-/// added to the request, making it useful for discriminated unions.
-///
-/// **Details**
-///
-/// Copies own enumerable string and symbol properties from the constructor input
-/// and adds `_tag`. Request equality and hashing use own enumerable string and
-/// symbol fields. Non-enumerable and inherited properties are ignored.
-///
-/// - **Upstream**: `effect/Request.tagged`
-/// - **TS Signature**: `tagged<R extends Request<any, any, any> & { _tag: string; }>(tag: R["_tag"]): Constructor<R, "_tag">`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#tagged
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L364
-pub fn request_tagged(tag : RequestTag) -> Constructor {
-  ffi_request_tagged(tag)
-}
-
-///|
 /// Creates a class constructor for requests with a fixed `_tag` field.
 ///
 /// **Details**
@@ -63,33 +45,6 @@ pub fn request_tagged(tag : RequestTag) -> Constructor {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L444
 pub fn request_tagged_class(tag : String) -> RequestTaggedClassOut {
   ffi_request_tagged_class(tag)
-}
-
-///|
-/// Completes a request entry with the provided result.
-///
-/// **When to use**
-///
-/// Use when you need to finish a `Request.Entry` with a prebuilt final `Exit`
-/// result.
-///
-/// - **Upstream**: `effect/Request.complete`
-/// - **TS Signature**: `complete<A extends Any>(self: Entry<A>, result: Result<A>): Effect<void, never, never>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#complete
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L472
-pub fn[A, E, R] Entry::complete(
-  self : Entry,
-  result : Result[A, NoError],
-) -> Effect[Unit, E, R] {
-  unsafe_from_js(
-    ffi_entry_complete(
-      self,
-      match result {
-        Ok(_rv0) => @ffi.ffi_result_succeed(@ffi.js(_rv0))
-        Err(_re0) => @ffi.ffi_result_fail(@ffi.js(_re0))
-      },
-    ),
-  )
 }
 
 ///|
@@ -117,25 +72,6 @@ pub fn[E, R] Entry::complete_effect(
 }
 
 ///|
-/// Completes a request entry with a typed failure.
-///
-/// **When to use**
-///
-/// Use to report a request-specific typed error while implementing a
-/// `RequestResolver`.
-///
-/// - **Upstream**: `effect/Request.fail`
-/// - **TS Signature**: `fail<A extends Any>(self: Entry<A>, error: Error<A>): Effect<void, never, never>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#fail
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L622
-pub fn[E, R] Entry::fail(
-  self : Entry,
-  error : EffectError,
-) -> Effect[Unit, E, R] {
-  unsafe_from_js(ffi_entry_fail(self, error))
-}
-
-///|
 /// Completes a request entry with a failure `Cause`.
 ///
 /// **When to use**
@@ -149,28 +85,9 @@ pub fn[E, R] Entry::fail(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L681
 pub fn[E, R] Entry::fail_cause(
   self : Entry,
-  cause : EffectCause,
+  cause : CauseRaw,
 ) -> Effect[Unit, E, R] {
   unsafe_from_js(ffi_entry_fail_cause(self, cause))
-}
-
-///|
-/// Completes a request entry successfully with the supplied value.
-///
-/// **When to use**
-///
-/// Use when you need to finish a `Request.Entry` with a successful request
-/// value.
-///
-/// - **Upstream**: `effect/Request.succeed`
-/// - **TS Signature**: `succeed<A extends Any>(self: Entry<A>, value: Success<A>): Effect<void, never, never>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#succeed
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L741
-pub fn[E, R] Entry::succeed(
-  self : Entry,
-  value : Success,
-) -> Effect[Unit, E, R] {
-  unsafe_from_js(ffi_entry_succeed(self, value))
 }
 
 ///|
@@ -186,6 +103,6 @@ pub fn[E, R] Entry::succeed(
 /// - **TS Signature**: `makeEntry<R>(options: { readonly request: R; readonly context: Context<[R] extends [Request<infer _A, infer _E, infer _R>] ? _R : never>; readonly uninterruptible: boolean; readonly completeUnsafe: (exit: Exit<[R] extends [Request<infer _A, infer _E, infer _R>]…): Entry<R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Request#makeEntry
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Request.ts#L824
-pub fn request_make_entry(options : RequestOptions) -> Entry {
+pub fn request_make_entry(options : RequestOptionsHandle) -> Entry {
   ffi_request_make_entry(options)
 }

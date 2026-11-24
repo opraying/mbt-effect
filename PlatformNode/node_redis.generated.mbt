@@ -75,18 +75,117 @@ pub fn[R] NodeRedis::use_(
 ///
 /// - **Upstream**: `@effect/platform-node/NodeRedis.layer`
 /// - **TS Signature**: `layer(options?: NodeRedisOptions | undefined): Layer<NodeRedis | Redis, RedisError, never>`
+/// - **Allowed `maint_notifications`**: `"auto"` | `"disabled"` | `"enabled"`
+/// - **Allowed `maint_endpoint_type`**: `"auto"` | `"external-fqdn"` | `"external-ip"` | `"internal-fqdn"` | `"internal-ip"` | `"none"`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeRedis#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeRedis.ts#L229
 pub fn[RIn] redis_layer(
-  options? : NodeRedisOptions,
+  url? : String,
+  username? : String,
+  password? : String,
+  name? : String,
+  database? : Double,
+  commands_queue_max_length? : Double,
+  disable_offline_queue? : Bool,
+  readonly_? : Bool,
+  ping_interval? : Double,
+  disable_client_info? : Bool,
+  client_info_tag? : String,
+  emit_invalidate? : Bool,
+  maint_notifications? : String,
+  maint_endpoint_type? : String,
+  maint_relaxed_command_timeout? : Double,
+  maint_relaxed_socket_timeout? : Double,
+  max_connections? : Double,
+  min_connections? : Double,
+  idle_timeout? : @Effect.Duration,
+  acquire_timeout? : @Effect.Duration,
 ) -> @Effect.Layer[@Effect.NoEnv, @Effect.UpstreamError, RIn] {
   @Effect.Layer::decode_upstream(
     @Effect.Layer::unsafe_from_promise(fn() {
       ffi_redis_layer_load(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_node_redis_options(
+          match url {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match username {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match password {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match name {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match database {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match commands_queue_max_length {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match disable_offline_queue {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match readonly_ {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match ping_interval {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match disable_client_info {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match client_info_tag {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match emit_invalidate {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match maint_notifications {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match maint_endpoint_type {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match maint_relaxed_command_timeout {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match maint_relaxed_socket_timeout {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match max_connections {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match min_connections {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match idle_timeout {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match acquire_timeout {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       )
     }),
   )
@@ -112,7 +211,7 @@ pub fn[RIn] redis_layer(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeRedis#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeRedis.ts#L257
 pub fn[RIn] redis_layer_config(
-  options? : NodeRedisOptions,
+  options? : NodeRedisOptionsHandle,
 ) -> @Effect.Layer[@Effect.NoEnv, Error, RIn] {
   @Effect.Layer::decode_error_or_upstream_raw(
     @Effect.Layer::unsafe_from_promise(fn() {

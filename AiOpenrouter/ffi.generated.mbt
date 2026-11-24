@@ -1,40 +1,60 @@
 // Generated FFI declarations by scripts/gen-effect.mjs for AiOpenrouter. Do not edit.
 
 ///|
-extern "js" fn ffi_generated_make_run(
+#module("@effect/ai-openrouter/Generated")
+extern "js" fn ffi_generated_make(
   http_client : @ffi.Js,
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (httpClient, options) => import("@effect/ai-openrouter/Generated").then((m) => m.make(httpClient, options))
+) -> OpenRouterClient = "make"
 
 ///|
-extern "js" fn ffi_generated_open_router_client_error_run(
-  tag : @ffi.Js,
+#module("@effect/ai-openrouter/Generated")
+extern "js" fn ffi_generated_open_router_client_error(
+  tag : String,
   cause : @ffi.Js,
   response : @ffi.Js,
+) -> OpenRouterClientError = "OpenRouterClientError"
+
+///|
+#module("@effect/ai-openrouter/OpenRouterClient")
+extern "js" fn ffi_open_router_client_make(
+  options : OpenRouterClientOptions,
+) -> @ffi.Js = "make"
+
+///|
+#module("@effect/ai-openrouter/OpenRouterClient")
+extern "js" fn ffi_open_router_client_layer(
+  options : OpenRouterClientOptions,
+) -> @ffi.Js = "layer"
+
+///|
+extern "js" fn ffi_opts_open_router_client_options(
+  api_key : @ffi.Js,
+  api_url : @ffi.Js,
+  site_referrer : @ffi.Js,
+  site_title : @ffi.Js,
 ) -> @ffi.Js =
-  #| (tag, cause, response) => import("@effect/ai-openrouter/Generated").then((m) => m.OpenRouterClientError(tag, cause, response))
+  #| (apiKey, apiUrl, siteReferrer, siteTitle) => {
+  #|   const _o = {};
+  #|   if (apiKey !== undefined) _o["apiKey"] = apiKey;
+  #|   if (apiUrl !== undefined) _o["apiUrl"] = apiUrl;
+  #|   if (siteReferrer !== undefined) _o["siteReferrer"] = siteReferrer;
+  #|   if (siteTitle !== undefined) _o["siteTitle"] = siteTitle;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
-extern "js" fn ffi_open_router_client_make_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/ai-openrouter/OpenRouterClient").then((m) => m.make(options))
-
-///|
-extern "js" fn ffi_open_router_client_layer_load(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/ai-openrouter/OpenRouterClient").then((m) => m.layer(options))
-
-///|
-extern "js" fn ffi_open_router_client_layer_config_load(
+#module("@effect/ai-openrouter/OpenRouterClient")
+extern "js" fn ffi_open_router_client_layer_config(
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/ai-openrouter/OpenRouterClient").then((m) => m.layerConfig(options))
+) -> @ffi.Js = "layerConfig"
 
 ///|
-extern "js" fn ffi_open_router_config_with_client_transform_run(
+#module("@effect/ai-openrouter/OpenRouterConfig")
+extern "js" fn ffi_open_router_config_with_client_transform(
   self_ : @ffi.Js,
   transform : (@ffi.Js) -> @ffi.Js,
-) -> @ffi.Js =
-  #| (arg_self, transform) => import("@effect/ai-openrouter/OpenRouterConfig").then((m) => m.withClientTransform(arg_self, transform))
+) -> @ffi.Js = "withClientTransform"
 
 ///|
 extern "js" fn ffi_opts_open_router_decision_model_config(
@@ -49,58 +69,56 @@ extern "js" fn ffi_opts_open_router_decision_model_config(
   #| }
 
 ///|
-extern "js" fn ffi_open_router_decision_model_model_load(
-  model : @ffi.Js,
+#module("@effect/ai-openrouter/OpenRouterDecisionModel")
+extern "js" fn ffi_open_router_decision_model_model(
+  model : String,
   config : @ffi.Js,
-) -> @ffi.Js =
-  #| (model, config) => import("@effect/ai-openrouter/OpenRouterDecisionModel").then((m) => m.model(model, config))
+) -> @ffi.Js = "model"
 
 ///|
-extern "js" fn ffi_open_router_decision_model_make_run(
+#module("@effect/ai-openrouter/OpenRouterDecisionModel")
+extern "js" fn ffi_open_router_decision_model_make(
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/ai-openrouter/OpenRouterDecisionModel").then((m) => m.make(options))
+) -> @ffi.Js = "make"
 
 ///|
-extern "js" fn ffi_open_router_decision_model_layer_load(
+#module("@effect/ai-openrouter/OpenRouterDecisionModel")
+extern "js" fn ffi_open_router_decision_model_layer(
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/ai-openrouter/OpenRouterDecisionModel").then((m) => m.layer(options))
+) -> @ffi.Js = "layer"
 
 ///|
-extern "js" fn ffi_open_router_language_model_model_load(
-  model : @ffi.Js,
+#module("@effect/ai-openrouter/OpenRouterLanguageModel")
+extern "js" fn ffi_open_router_language_model_model(
+  model : String,
   config : @ffi.Js,
-) -> @ffi.Js =
-  #| (model, config) => import("@effect/ai-openrouter/OpenRouterLanguageModel").then((m) => m.model(model, config))
+) -> @ffi.Js = "model"
 
 ///|
-extern "js" fn ffi_open_router_language_model_make_run(
-  args_0 : @ffi.Js,
-) -> @ffi.Js =
-  #| (args_0) => import("@effect/ai-openrouter/OpenRouterLanguageModel").then((m) => m.make(args_0))
+#module("@effect/ai-openrouter/OpenRouterLanguageModel")
+extern "js" fn ffi_open_router_language_model_make(args_0 : @ffi.Js) -> @ffi.Js = "make"
 
 ///|
-extern "js" fn ffi_open_router_language_model_layer_load(
+#module("@effect/ai-openrouter/OpenRouterLanguageModel")
+extern "js" fn ffi_open_router_language_model_layer(
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/ai-openrouter/OpenRouterLanguageModel").then((m) => m.layer(options))
+) -> @ffi.Js = "layer"
 
 ///|
-extern "js" fn ffi_open_router_language_model_with_config_override_run(
+#module("@effect/ai-openrouter/OpenRouterLanguageModel")
+extern "js" fn ffi_open_router_language_model_with_config_override(
   self_ : @ffi.Js,
   overrides : @ffi.Js,
-) -> @ffi.Js =
-  #| (arg_self, overrides) => import("@effect/ai-openrouter/OpenRouterLanguageModel").then((m) => m.withConfigOverride(arg_self, overrides))
+) -> @ffi.Js = "withConfigOverride"
 
 ///|
-extern "js" fn ffi_open_router_workload_identity_make_run(
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/ai-openrouter/OpenRouterWorkloadIdentity").then((m) => m.make(options))
+#module("@effect/ai-openrouter/OpenRouterWorkloadIdentity")
+extern "js" fn ffi_open_router_workload_identity_make(
+  options : OpenRouterWorkloadIdentityOptionsHandle,
+) -> @ffi.Js = "make"
 
 ///|
-extern "js" fn ffi_open_router_workload_identity_layer_load(
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/ai-openrouter/OpenRouterWorkloadIdentity").then((m) => m.layer(options))
+#module("@effect/ai-openrouter/OpenRouterWorkloadIdentity")
+extern "js" fn ffi_open_router_workload_identity_layer(
+  options : OpenRouterWorkloadIdentityOptionsHandle,
+) -> @ffi.Js = "layer"

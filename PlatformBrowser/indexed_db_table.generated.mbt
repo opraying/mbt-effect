@@ -18,17 +18,13 @@
 /// - **TS Signature**: `make<Name extends string, TableSchema extends AnySchemaStruct, Indexes extends Record<string, KeyPath<TableSchema>>, KeyPath extends (AutoIncrement extends true ? KeyPathNumber<NoInfer<TableSchema>> : KeyPath<NoInfer<TableSchema>>) | undefined, AutoIncrement extends boolean>(options?: { readonly name: Name; readonly schema: [KeyPath] extends [undefined] ? "key" extends keyof TableSchema["fields"] ? "Cannot have a 'key' field when keyPath is undefined" : TableSchema : TableSchema; readonly keyPath?: KeyPath | undefined; …): IndexedDbTable<Name, TableSchema, Indexes, Extract<KeyPath, Readonly<IDBValidKey | undefined>>, AutoIncrement>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/IndexedDbTable#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/IndexedDbTable.ts#L209
-pub fn[E, R] indexed_db_table_make(
-  options? : IndexedDbTableOptions,
-) -> @Effect.Effect[IndexedDbTable, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_indexed_db_table_make_run(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+pub fn indexed_db_table_make(
+  options? : IndexedDbTableOptionsHandle,
+) -> IndexedDbTable {
+  ffi_indexed_db_table_make(
+    match options {
+      Some(_pv) => @ffi.js(_pv)
+      None => @ffi.ffi_undefined()
+    },
   )
 }

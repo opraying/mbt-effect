@@ -55,10 +55,10 @@ pub fn[E, R : HasPgPool] pg_pool() -> @Effect.Effect[PgPool, E, R] {
 /// - **Error Union**: `E | SqlError` (user `Error` passes through unchanged; upstream members decoded into MoonBit `Error`).
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-pg/PgPool#PgPool
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/pg/src/PgPool.ts#L119
-pub fn[E : Error, R] PgPool::use_(
+pub fn[A, E : Error, R] PgPool::use_(
   self : PgPool,
-  f : (PgConnection) -> @Effect.Effect[@Schema.Unknown, E, R],
-) -> @Effect.Effect[@Schema.Unknown, Error, R] {
+  f : (PgConnection) -> @Effect.Effect[A, E, R],
+) -> @Effect.Effect[A, Error, R] {
   let _err_e : (E) -> Unit raise = _e => raise _e
   ignore(_err_e)
   @Effect.Effect::decode_error_or_upstream_raw(
@@ -103,12 +103,7 @@ pub fn[R : @Effect.HasScope] pg_pool_make(
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.Effect::decode_error_raw(
-    @Effect.unsafe_from_js(
-      @ffi.ffi_flat_map(
-        @ffi.ffi_promise(fn() { ffi_pg_pool_make_run(@ffi.js(options)) }),
-        fn(eff) { eff },
-      ),
-    ),
+    @Effect.unsafe_from_js(ffi_pg_pool_make(options)),
     @Sql.SqlError::from_raw,
   )
 }

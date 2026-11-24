@@ -62,7 +62,11 @@ pub impl @Effect.UpstreamReference for Persisted with fn reference_id() {
 }
 
 ///|
-pub extend Persisted with @Effect.UpstreamReference::{reference_id}
+pub extend Persisted with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/cluster/ClusterSchema.Persisted`.
@@ -121,7 +125,11 @@ pub impl @Effect.UpstreamReference for WithTransaction with fn reference_id() {
 }
 
 ///|
-pub extend WithTransaction with @Effect.UpstreamReference::{reference_id}
+pub extend WithTransaction with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/cluster/ClusterSchema.WithTransaction`.
@@ -176,7 +184,11 @@ pub impl @Effect.UpstreamReference for Uninterruptible with fn reference_id() {
 }
 
 ///|
-pub extend Uninterruptible with @Effect.UpstreamReference::{reference_id}
+pub extend Uninterruptible with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/cluster/ClusterSchema.Uninterruptible`.
@@ -233,7 +245,11 @@ pub impl @Effect.UpstreamReference for InterruptOnTermination with fn reference_
 }
 
 ///|
-pub extend InterruptOnTermination with @Effect.UpstreamReference::{reference_id}
+pub extend InterruptOnTermination with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/cluster/ClusterSchema.InterruptOnTermination`.
@@ -282,8 +298,8 @@ pub fn[A, E, R] InterruptOnTermination::provide(
 /// - **TS Signature**: `isUninterruptibleForServer(context: Context<never>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#isUninterruptibleForServer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L145
-pub fn schema_is_uninterruptible_for_server(context : Context) -> Bool {
-  ffi_schema_is_uninterruptible_for_server(context)
+pub fn schema_is_uninterruptible_for_server(context : @Effect.Context) -> Bool {
+  ffi_schema_is_uninterruptible_for_server(@ffi.js(context))
 }
 
 ///|
@@ -304,8 +320,8 @@ pub fn schema_is_uninterruptible_for_server(context : Context) -> Bool {
 /// - **TS Signature**: `isUninterruptibleForClient(context: Context<never>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterSchema#isUninterruptibleForClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L171
-pub fn schema_is_uninterruptible_for_client(context : Context) -> Bool {
-  ffi_schema_is_uninterruptible_for_client(context)
+pub fn schema_is_uninterruptible_for_client(context : @Effect.Context) -> Bool {
+  ffi_schema_is_uninterruptible_for_client(@ffi.js(context))
 }
 
 ///|
@@ -328,7 +344,11 @@ pub impl @Effect.UpstreamReference for ShardGroup with fn reference_id() {
 }
 
 ///|
-pub extend ShardGroup with @Effect.UpstreamReference::{reference_id}
+pub extend ShardGroup with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `ShardGroup` from the current Effect context (`None` when Effect's default applies).
@@ -339,17 +359,6 @@ pub extend ShardGroup with @Effect.UpstreamReference::{reference_id}
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L187
 pub fn[E, R] shard_group_override() -> @Effect.Effect[ShardGroup?, E, R] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `effect/cluster/ClusterSchema.ShardGroup` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] ShardGroup::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : ShardGroup,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -372,7 +381,11 @@ pub impl @Effect.UpstreamReference for ClientTracingEnabled with fn reference_id
 }
 
 ///|
-pub extend ClientTracingEnabled with @Effect.UpstreamReference::{reference_id}
+pub extend ClientTracingEnabled with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/cluster/ClusterSchema.ClientTracingEnabled`.
@@ -435,7 +448,11 @@ pub impl @Effect.UpstreamReference for Dynamic with fn reference_id() {
 }
 
 ///|
-pub extend Dynamic with @Effect.UpstreamReference::{reference_id}
+pub extend Dynamic with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `Dynamic` from the current Effect context (`None` when Effect's default applies).
@@ -446,15 +463,4 @@ pub extend Dynamic with @Effect.UpstreamReference::{reference_id}
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterSchema.ts#L225
 pub fn[E, R] dynamic_override() -> @Effect.Effect[Dynamic?, E, R] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `effect/cluster/ClusterSchema.Dynamic` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] Dynamic::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : Dynamic,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }

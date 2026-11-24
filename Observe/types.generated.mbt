@@ -13,11 +13,6 @@ pub type Attributes
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
-pub type Context
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
 pub type ExternalSpan
 
 ///|
@@ -28,27 +23,25 @@ pub type Hooks
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
-pub type HttpBody
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
 pub type KeyValue
 
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
-pub type LoggerF
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type LoggerOptions
+pub type LoggerOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
 pub type LogsData
+
+///|
+/// Construct a `LogsData` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn LogsData::from_json(json : Json) -> LogsData {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
@@ -58,17 +51,20 @@ pub type Metric
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
-pub type MetricF
-
-///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type MetricOptions
+pub type MetricOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
 pub type MetricsData
+
+///|
+/// Construct a `MetricsData` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn MetricsData::from_json(json : Json) -> MetricsData {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
@@ -83,7 +79,7 @@ pub type OtlpExporterMakeResult
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
-pub type OtlpExporterOptions
+pub type OtlpExporterOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
@@ -91,14 +87,38 @@ pub type OtlpExporterOptions
 pub type OtlpLoggerOptions
 
 ///|
+/// Construct a `OtlpLoggerOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn OtlpLoggerOptions::from_json(json : Json) -> OtlpLoggerOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
 pub type OtlpMetricsOptions
 
 ///|
+/// Construct a `OtlpMetricsOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn OtlpMetricsOptions::from_json(json : Json) -> OtlpMetricsOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Observe`.
 #external
 pub type OtlpOptions
+
+///|
+/// Construct a `OtlpOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn OtlpOptions::from_json(json : Json) -> OtlpOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
@@ -111,9 +131,12 @@ pub type OtlpProxyMakeResult
 pub type OtlpProxyOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type OtlpResourceEntriesItem
+/// Construct a `OtlpProxyOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn OtlpProxyOptions::from_json(json : Json) -> OtlpProxyOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
@@ -121,9 +144,12 @@ pub type OtlpResourceEntriesItem
 pub type OtlpTracerOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type Output2
+/// Construct a `OtlpTracerOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn OtlpTracerOptions::from_json(json : Json) -> OtlpTracerOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Observe`.
@@ -151,6 +177,9 @@ pub type Summary
 pub type TraceData
 
 ///|
-/// - **Extension**: Generated opaque handle for `Observe`.
-#external
-pub type TracerOptions
+/// Construct a `TraceData` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn TraceData::from_json(json : Json) -> TraceData {
+  @ffi.ffi_json_to_js(json).cast()
+}

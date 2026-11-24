@@ -31,7 +31,7 @@ extern "js" fn ffi_svc_libsql_client_in_(
 ///|
 extern "js" fn ffi_svc_libsql_client_insert(
   self_ : LibsqlClient,
-  value : LibsqlClientValue,
+  value : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, value) => self_.insert(value)
 
@@ -46,7 +46,7 @@ extern "js" fn ffi_svc_libsql_client_update(
 ///|
 extern "js" fn ffi_svc_libsql_client_update_values(
   self_ : LibsqlClient,
-  value : LibsqlClientValue,
+  value : @ffi.Js,
   alias_ : String,
 ) -> @ffi.Js =
   #| (self_, value, arg_alias) => self_.updateValues(value, arg_alias)
@@ -82,11 +82,49 @@ extern "js" fn ffi_svc_libsql_client_join(
   #| (self_, literal, addParens, fallback) => self_.join(literal, addParens, fallback)
 
 ///|
+extern "js" fn ffi_opts_libsql_client_options(
+  sqlite : () -> @ffi.Js,
+  pg : () -> @ffi.Js,
+  mysql : () -> @ffi.Js,
+  mssql : () -> @ffi.Js,
+  clickhouse : () -> @ffi.Js,
+) -> @ffi.Js =
+  #| (sqlite, pg, mysql, mssql, clickhouse) => {
+  #|   const _o = {};
+  #|   if (sqlite !== undefined) _o["sqlite"] = sqlite;
+  #|   if (pg !== undefined) _o["pg"] = pg;
+  #|   if (mysql !== undefined) _o["mysql"] = mysql;
+  #|   if (mssql !== undefined) _o["mssql"] = mssql;
+  #|   if (clickhouse !== undefined) _o["clickhouse"] = clickhouse;
+  #|   return _o;
+  #| }
+
+///|
 extern "js" fn ffi_svc_libsql_client_on_dialect(
   self_ : LibsqlClient,
-  options : LibsqlClientOptions,
+  options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, options) => self_.onDialect(options)
+
+///|
+extern "js" fn ffi_opts_libsql_client_options_2(
+  or_else : () -> @ffi.Js,
+  sqlite : @ffi.Js,
+  pg : @ffi.Js,
+  mysql : @ffi.Js,
+  mssql : @ffi.Js,
+  clickhouse : @ffi.Js,
+) -> @ffi.Js =
+  #| (orElse, sqlite, pg, mysql, mssql, clickhouse) => {
+  #|   const _o = {};
+  #|   if (orElse !== undefined) _o["orElse"] = orElse;
+  #|   if (sqlite !== undefined) _o["sqlite"] = sqlite;
+  #|   if (pg !== undefined) _o["pg"] = pg;
+  #|   if (mysql !== undefined) _o["mysql"] = mysql;
+  #|   if (mssql !== undefined) _o["mssql"] = mssql;
+  #|   if (clickhouse !== undefined) _o["clickhouse"] = clickhouse;
+  #|   return _o;
+  #| }
 
 ///|
 extern "js" fn ffi_svc_libsql_client_on_dialect_or_else(
@@ -123,7 +161,7 @@ extern "js" fn ffi_svc_libsql_client_after_commit(
 ///|
 extern "js" fn ffi_svc_libsql_client_reactive(
   self_ : LibsqlClient,
-  keys : LibsqlClientKeys,
+  keys : @ffi.Js,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactive(keys, effect)
@@ -131,55 +169,43 @@ extern "js" fn ffi_svc_libsql_client_reactive(
 ///|
 extern "js" fn ffi_svc_libsql_client_reactive_mailbox(
   self_ : LibsqlClient,
-  keys : LibsqlClientKeys,
+  keys : @ffi.Js,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactiveMailbox(keys, effect)
 
 ///|
-extern "js" fn ffi_libsql_client_make_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/sql-libsql/LibsqlClient").then((m) => m.make(options))
+#module("@effect/sql-libsql/LibsqlClient")
+extern "js" fn ffi_libsql_client_make(options : LibsqlClientConfig) -> @ffi.Js = "make"
 
 ///|
-extern "js" fn ffi_libsql_client_layer_config_load(config : @ffi.Js) -> @ffi.Js =
-  #| (config) => import("@effect/sql-libsql/LibsqlClient").then((m) => m.layerConfig(config))
+#module("@effect/sql-libsql/LibsqlClient")
+extern "js" fn ffi_libsql_client_layer_config(config : @ffi.Js) -> @ffi.Js = "layerConfig"
 
 ///|
-extern "js" fn ffi_libsql_client_layer_load(config : @ffi.Js) -> @ffi.Js =
-  #| (config) => import("@effect/sql-libsql/LibsqlClient").then((m) => m.layer(config))
+#module("@effect/sql-libsql/LibsqlClient")
+extern "js" fn ffi_libsql_client_layer(config : LibsqlClientConfig) -> @ffi.Js = "layer"
 
 ///|
-extern "js" fn ffi_libsql_migrator_run_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/sql-libsql/LibsqlMigrator").then((m) => m.run(options))
+#module("@effect/sql-libsql/LibsqlMigrator")
+extern "js" fn ffi_libsql_migrator_run(options : MigratorOptions) -> @ffi.Js = "run"
 
 ///|
-extern "js" fn ffi_libsql_migrator_layer_load(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/sql-libsql/LibsqlMigrator").then((m) => m.layer(options))
+#module("@effect/sql-libsql/LibsqlMigrator")
+extern "js" fn ffi_libsql_migrator_layer(options : MigratorOptions) -> @ffi.Js = "layer"
 
 ///|
-extern "js" fn ffi_libsql_migrator_make_run(p_0 : @ffi.Js) -> @ffi.Js =
-  #| (__0) => import("@effect/sql-libsql/LibsqlMigrator").then((m) => m.make(__0))
-
-///|
-extern "js" fn ffi_libsql_migrator_from_glob_run(
+#module("@effect/sql-libsql/LibsqlMigrator")
+extern "js" fn ffi_libsql_migrator_from_babel_glob(
   migrations : @ffi.Js,
-) -> @ffi.Js =
-  #| (migrations) => import("@effect/sql-libsql/LibsqlMigrator").then((m) => m.fromGlob(migrations))
+) -> @ffi.Js = "fromBabelGlob"
 
 ///|
-extern "js" fn ffi_libsql_migrator_from_babel_glob_run(
-  migrations : @ffi.Js,
-) -> @ffi.Js =
-  #| (migrations) => import("@effect/sql-libsql/LibsqlMigrator").then((m) => m.fromBabelGlob(migrations))
+#module("@effect/sql-libsql/LibsqlMigrator")
+extern "js" fn ffi_libsql_migrator_from_record(migrations : @ffi.Js) -> @ffi.Js = "fromRecord"
 
 ///|
-extern "js" fn ffi_libsql_migrator_from_record_run(
-  migrations : @ffi.Js,
-) -> @ffi.Js =
-  #| (migrations) => import("@effect/sql-libsql/LibsqlMigrator").then((m) => m.fromRecord(migrations))
-
-///|
-extern "js" fn ffi_libsql_migrator_from_file_system_run(
-  directory : @ffi.Js,
-) -> @ffi.Js =
-  #| (directory) => import("@effect/sql-libsql/LibsqlMigrator").then((m) => m.fromFileSystem(directory))
+#module("@effect/sql-libsql/LibsqlMigrator")
+extern "js" fn ffi_libsql_migrator_from_file_system(
+  directory : String,
+) -> @ffi.Js = "fromFileSystem"

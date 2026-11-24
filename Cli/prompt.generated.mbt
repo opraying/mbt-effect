@@ -32,7 +32,11 @@ pub impl @Effect.UpstreamReference for Theme with fn reference_id() {
 }
 
 ///|
-pub extend Theme with @Effect.UpstreamReference::{reference_id}
+pub extend Theme with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `Theme` from the current Effect context (`None` when Effect's default applies).
@@ -43,17 +47,6 @@ pub extend Theme with @Effect.UpstreamReference::{reference_id}
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Prompt.ts#L173
 pub fn[E, R] theme_override() -> @Effect.Effect[Theme?, E, R] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `effect/cli/Prompt.Theme` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] Theme::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : Theme,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -68,12 +61,101 @@ pub fn[A, E, R] Theme::provide(
 /// - **TS Signature**: `makeTheme(options?: Partial<Theme> | undefined): Theme`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Prompt#makeTheme
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Prompt.ts#L672
-pub fn prompt_make_theme(options? : PromptOptions) -> Theme {
+pub fn prompt_make_theme(
+  prefix? : String,
+  pointer? : String,
+  pointer_small? : String,
+  ellipsis? : String,
+  tick? : String,
+  arrow_up? : String,
+  arrow_down? : String,
+  checkbox_on? : String,
+  checkbox_off? : String,
+  description_separator? : String,
+  password_mask? : String,
+  toggle_separator? : String,
+  primary_color? : String,
+  muted_color? : String,
+  success_color? : String,
+  error_color? : String,
+  submitted_color? : String,
+  colors? : Bool,
+) -> Theme {
   ffi_prompt_make_theme(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_prompt_options(
+      match prefix {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match pointer {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match pointer_small {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match ellipsis {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match tick {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match arrow_up {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match arrow_down {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match checkbox_on {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match checkbox_off {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match description_separator {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match password_mask {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match toggle_separator {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match primary_color {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match muted_color {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match success_color {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match error_color {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match submitted_color {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match colors {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   ).cast()
 }
 
@@ -208,7 +290,7 @@ pub fn[R] prompt_file(
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
       ffi_prompt_file(
-        ffi_opts_prompt_options(
+        ffi_opts_prompt_options_2(
           match type_ {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
@@ -242,12 +324,14 @@ pub fn[R] prompt_file(
 /// - **TS Signature**: `flatMap<Output, Output2>(self: Prompt<Output>, f: (output: Output) => Prompt<Output2>): Effect<Output2, QuitError, Environment>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Prompt#flatMap
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Prompt.ts#L1126
-pub fn[R] Prompt::flat_map(
+pub fn[T, R] Prompt::flat_map(
   self : Prompt,
-  f : PromptF,
-) -> @Effect.Effect[Output2, @Effect.UpstreamError, R] {
+  f : (T) -> Prompt,
+) -> @Effect.Effect[@Schema.Unknown, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
-    @Effect.unsafe_from_js(ffi_prompt_flat_map(self, f)),
+    @Effect.unsafe_from_js(
+      ffi_prompt_flat_map(self, fn(_fx) { @ffi.js(f(_fx.cast())) }),
+    ),
   )
 }
 
@@ -338,12 +422,14 @@ pub fn[R] prompt_list(
 /// - **TS Signature**: `map<Output, Output2>(self: Prompt<Output>, f: (output: Output) => Output2): Effect<Output2, QuitError, Environment>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Prompt#map
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Prompt.ts#L1272
-pub fn[R] Prompt::map(
+pub fn[T, U, R] Prompt::map(
   self : Prompt,
-  f : PromptF,
-) -> @Effect.Effect[Output2, @Effect.UpstreamError, R] {
+  f : (T) -> U,
+) -> @Effect.Effect[U, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
-    @Effect.unsafe_from_js(ffi_prompt_map(self, f)),
+    @Effect.unsafe_from_js(
+      ffi_prompt_map(self, fn(_fx) { @ffi.js(f(_fx.cast())) }),
+    ),
   )
 }
 
@@ -437,7 +523,7 @@ pub fn[R] prompt_auto_complete(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Prompt#MultiSelect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Prompt.ts#L1448
 pub fn[R] prompt_multi_select(
-  options : PromptOptions,
+  options : PromptOptionsHandle,
 ) -> @Effect.Effect[Array[@Schema.Unknown], @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(

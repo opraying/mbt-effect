@@ -13,17 +13,7 @@ pub type AsyncIterable
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type Cause
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
 pub type Channel
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type ChannelDefect
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
@@ -38,16 +28,6 @@ pub type ChannelFinalizer
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type ChannelInput
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type ChannelIterableItem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
 pub type ChannelName
 
 ///|
@@ -58,12 +38,20 @@ pub type ChannelOnError
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type ChannelOnFirst
+pub type ChannelOptions
+
+///|
+/// Construct a `ChannelOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn ChannelOptions::from_json(json : Json) -> ChannelOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type ChannelOptions
+pub type ChannelOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
@@ -73,27 +61,47 @@ pub type ChannelOrElse
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type ChannelPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
 pub type ChannelRelease
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type ChannelRunFoldEffectResult
+pub type ChannelRunCollectResultItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type ChannelRunFoldResult
+pub type ChannelRunDrainResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type ChannelSchedule
+pub type ChannelRunForEachResult
+
+///|
+/// - **Extension**: Generated opaque handle for `Stream`.
+#external
+pub type ChannelRunHeadResultValue
+
+///|
+/// - **Extension**: Generated opaque handle for `Stream`.
+#external
+pub type ChannelRunIntoPubSubArrayResult
+
+///|
+/// - **Extension**: Generated opaque handle for `Stream`.
+#external
+pub type ChannelRunLastResultValue
+
+///|
+/// - **Extension**: Generated opaque handle for `Stream`.
+#external
+pub type ChannelToPubSubArrayResult
+
+///|
+/// - **Extension**: Generated opaque handle for `Stream`.
+#external
+pub type ChannelToPubSubResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
@@ -103,27 +111,7 @@ pub type ChannelToTransformOut
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type ChannelTransform
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type ChannelUse
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type Chunk
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
 pub type Constructor
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type Context
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
@@ -138,37 +126,12 @@ pub type Done
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type Duration
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
 pub type End
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
 pub type EventListener
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type ExecutionPlan
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type Exit
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type ExtractReason
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type ExtractTag
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
@@ -183,21 +146,6 @@ pub type FilterEffect
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type InElem2
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type Input
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type IterableIterator
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
 pub type Iterator
 
 ///|
@@ -208,67 +156,7 @@ pub type Key
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type LazyArg
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type NarrowReason
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type NoInfer
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
 pub type Only
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type OutDone
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type OutDone2
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type OutElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type OutElem1
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type OutElem2
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type OutErr1
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type OutErr2
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type OutErrX
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type Predicate
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
@@ -303,22 +191,12 @@ pub type PullMatchEffectResult
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type PullOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
 pub type ReadableStream
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
 pub type Reason
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type Refinement
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
@@ -333,62 +211,12 @@ pub type SinkCatchCauseDone
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type SinkDefect
+pub type SinkCatchDone
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type SinkDieIn
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkEvaluateRet
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkF
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkFailCauseIn
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkFailCauseSyncIn
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkFailSyncIn
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkFArgItem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkFindEffectDoneValue
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkFoldArrayDone
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkFoldUntilDone
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkFRet
+pub type SinkFlatMapIn
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
@@ -399,16 +227,6 @@ pub type SinkFromChannelDone
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
 pub type SinkFromEffectEndDone
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkFromEffectEndIn
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkFromEffectIn
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
@@ -428,87 +246,22 @@ pub type SinkMapEndDone
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type SinkOptions
+pub type SinkOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type SinkPredicate
+pub type SinkOrElseDone
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type SinkReduceArrayDone
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkReduceDone
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkReduceEffectDone
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkReduceWhileArrayDone
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkReduceWhileArrayEffectDone
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkReduceWhileDone
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkReduceWhileEffectDone
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkSummarizedDone
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkSuspendDone
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkSyncDone
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkSyncIn
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkTakeUntilDoneItem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkTakeUntilEffectDoneItem
+pub type SinkOrElseIn
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
 pub type SinkTakeWhileDoneItem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkTakeWhileEffectDoneItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
@@ -523,27 +276,12 @@ pub type SinkTakeWhileFilterEffectDoneItem
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type SinkTransform
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type SinkWithDurationDone
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
 pub type StreamBindToElem
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
 pub type StreamCatchCauseElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type StreamCatchCauseFilterElem
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
@@ -558,37 +296,7 @@ pub type StreamCatchDefectElem
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type StreamCatchFilterElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type StreamCatchIfElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type StreamCatchReasonElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type StreamCatchReasonsElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type StreamCatchTagElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
 pub type StreamCatchTagsElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type StreamCleanup
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
@@ -599,16 +307,6 @@ pub type StreamCombineArrayElem
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
 pub type StreamCombineElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type StreamCrossWithElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type StreamDefect
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
@@ -638,16 +336,6 @@ pub type StreamFlattenTakeElem
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type StreamFRet
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type StreamFRetItem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
 pub type StreamFromAsyncIterableElem
 
 ///|
@@ -659,11 +347,6 @@ pub type StreamFromChannelElem
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
 pub type StreamFromEventListenerElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type StreamFromIteratorSucceedElem
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
@@ -688,27 +371,7 @@ pub type StreamFromReadableStreamElem
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type StreamFromSubscriptionElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
 pub type StreamGroupAdjacentByElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type StreamGroupByElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type StreamGroupByKeyElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type StreamIgnoreCauseOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
@@ -748,27 +411,25 @@ pub type StreamMapAccumElem
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type StreamMapArrayElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type StreamMapBothElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
 pub type StreamOnError
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type StreamOnFirst
+pub type StreamOptions
+
+///|
+/// Construct a `StreamOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn StreamOptions::from_json(json : Json) -> StreamOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type StreamOptions
+pub type StreamOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
@@ -778,7 +439,7 @@ pub type StreamOrElse
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type StreamPaginateElem
+pub type StreamOrElseIfEmptyElem
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
@@ -813,32 +474,7 @@ pub type StreamPipeThroughElem
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type StreamPolicy
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type StreamPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
 pub type StreamRaceElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type StreamRunFoldEffectResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type StreamScanEffectElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type StreamSchedule
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
@@ -858,17 +494,7 @@ pub type StreamSink
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type StreamSplitElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type StreamStreamRet
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type StreamSuspendElem
+pub type StreamSplitElemItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
@@ -888,17 +514,7 @@ pub type StreamTransformPullBracketElem
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type StreamTransformPullElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
 pub type StreamZipFlattenElem
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type StreamZipLatestWithElem
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
@@ -913,17 +529,7 @@ pub type StreamZipWithPreviousAndNextElem
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.
 #external
-pub type Subscription
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
 pub type Take
-
-///|
-/// - **Extension**: Generated opaque handle for `Stream`.
-#external
-pub type TakeToPullResultItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `Stream`.

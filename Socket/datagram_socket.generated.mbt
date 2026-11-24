@@ -54,7 +54,9 @@ pub fn[E, R : HasDatagramSocket] datagram_socket() -> @Effect.Effect[
 /// - **TS Signature**: `make(options: { readonly reader: Effect<Reader, DatagramSocketError, Scope>; readonly writer: Effect<Writer, never, Scope>; }): DatagramSocket`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/DatagramSocket#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/DatagramSocket.ts#L221
-pub fn datagram_socket_make(options : DatagramSocketOptions) -> DatagramSocket {
+pub fn datagram_socket_make(
+  options : DatagramSocketOptionsHandle,
+) -> DatagramSocket {
   ffi_datagram_socket_make(options)
 }
 
@@ -88,12 +90,16 @@ pub fn[A] datagram_socket_is_datagram_socket_error(u : A) -> Bool {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/socket/DatagramSocket#makeFromBackingSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/socket/DatagramSocket.ts#L513
 pub fn[E, R] datagram_socket_make_from_backing_socket(
-  open_ : DatagramSocketOpen,
+  open_ : (BackingEvents) -> @Effect.Effect[
+    BackingSocket,
+    DatagramSocketError,
+    R,
+  ],
   options? : DatagramSocketOptions,
 ) -> @Effect.Effect[DatagramSocket, E, R] {
   @Effect.unsafe_from_js(
     ffi_datagram_socket_make_from_backing_socket(
-      open_,
+      fn(_fx) { @ffi.js(open_(_fx.cast())) },
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()

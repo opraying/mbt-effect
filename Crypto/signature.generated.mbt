@@ -12,12 +12,20 @@
 /// - **TS Signature**: `rsaPss(options?: { readonly hash: Algorithm; readonly modulusLength: number; readonly saltLength?: number | undefined; }): RsaPss`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Signature#rsaPss
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Signature.ts#L187
-pub fn signature_rsa_pss(options? : SignatureOptions) -> RsaPss {
+pub fn signature_rsa_pss(
+  hash~ : String,
+  modulus_length~ : Double,
+  salt_length? : Double,
+) -> RsaPss {
   ffi_signature_rsa_pss(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_signature_options(
+      @ffi.js(hash),
+      @ffi.js(modulus_length),
+      match salt_length {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -29,8 +37,13 @@ pub fn signature_rsa_pss(options? : SignatureOptions) -> RsaPss {
 /// - **TS Signature**: `rsaPkcs1v15(options: { readonly hash: Algorithm; readonly modulusLength: number; }): RsaPkcs1v15`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/crypto/Signature#rsaPkcs1v15
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/crypto/Signature.ts#L207
-pub fn signature_rsa_pkcs1v15(options : SignatureOptions) -> RsaPkcs1v15 {
-  ffi_signature_rsa_pkcs1v15(options)
+pub fn signature_rsa_pkcs1v15(
+  hash~ : String,
+  modulus_length~ : Double,
+) -> RsaPkcs1v15 {
+  ffi_signature_rsa_pkcs1v15(
+    ffi_opts_key_wrap_options(@ffi.js(hash), @ffi.js(modulus_length)),
+  )
 }
 
 ///|

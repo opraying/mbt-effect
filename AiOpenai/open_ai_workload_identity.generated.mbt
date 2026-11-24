@@ -19,18 +19,11 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiWorkloadIdentity#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiWorkloadIdentity.ts#L121
 pub fn[E, R : @Http.HasHttpClient] open_ai_workload_identity_make(
-  options : Options,
+  options : OpenAiWorkloadIdentityOptionsHandle,
 ) -> @Effect.Effect[OpenAiWorkloadIdentityMakeResult, E, R] {
   let _cap_http_client : (R) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_open_ai_workload_identity_make_run(@ffi.js(options))
-      }),
-      fn(eff) { eff },
-    ),
-  )
+  @Effect.unsafe_from_js(ffi_open_ai_workload_identity_make(options))
 }
 
 ///|
@@ -51,11 +44,9 @@ pub fn[E, R : @Http.HasHttpClient] open_ai_workload_identity_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiWorkloadIdentity#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiWorkloadIdentity.ts#L188
 pub fn[E, RIn : @Http.HasHttpClient] open_ai_workload_identity_layer(
-  options : Options,
+  options : OpenAiWorkloadIdentityOptionsHandle,
 ) -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_open_ai_workload_identity_layer_load(@ffi.js(options))
-  })
+  @Effect.unsafe_layer_from_js(ffi_open_ai_workload_identity_layer(options))
 }

@@ -71,7 +71,7 @@ pub fn[R] WorkerPlatform::spawn(
 /// - **TS Signature**: `makeUnsafe(options?: { readonly send: (message: unknown, transfers?: readonly unknown[] | undefined) => Effect<void, WorkerError, never>; readonly run: <A, E, R>(handler: (message: PlatformMessage) => Effect<A, E, R>) => Effect<never, E | WorkerError, R>; }): Worker<any, any>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workers/Worker#makeUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workers/Worker.ts#L70
-pub fn worker_make_unsafe(options? : WorkerOptions) -> Worker {
+pub fn worker_make_unsafe(options? : WorkerOptionsHandle) -> Worker {
   ffi_worker_make_unsafe(
     match options {
       Some(_pv) => @ffi.js(_pv)

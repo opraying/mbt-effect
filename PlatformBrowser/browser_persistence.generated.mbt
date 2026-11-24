@@ -21,16 +21,16 @@
 pub fn[E, RIn] persistence_layer_backing_indexed_db(
   database? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_persistence_layer_backing_indexed_db_load(
+  @Effect.unsafe_layer_from_js(
+    ffi_persistence_layer_backing_indexed_db(
       ffi_opts_browser_key_value_store_options(
         match database {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
         },
       ),
-    )
-  })
+    ),
+  )
 }
 
 ///|
@@ -43,14 +43,14 @@ pub fn[E, RIn] persistence_layer_backing_indexed_db(
 pub fn[E, RIn] persistence_layer_indexed_db(
   database? : String,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_persistence_layer_indexed_db_load(
+  @Effect.unsafe_layer_from_js(
+    ffi_persistence_layer_indexed_db(
       ffi_opts_browser_key_value_store_options(
         match database {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
         },
       ),
-    )
-  })
+    ),
+  )
 }

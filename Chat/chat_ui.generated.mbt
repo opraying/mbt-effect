@@ -12,6 +12,6 @@
 /// - **TS Signature**: `linkButton(options: { readonly label: string; readonly url: string; }): { readonly _tag: "LinkButton"; readonly label: string; readonly url: string; }`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/chat/ChatUi#linkButton
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/chat/ChatUi.ts#L317
-pub fn ui_link_button(options : ChatUiOptions) -> ChatUiLinkButtonOut {
-  ffi_ui_link_button(options)
+pub fn ui_link_button(label~ : String, url~ : String) -> ChatUiLinkButtonOut {
+  ffi_ui_link_button(ffi_opts_chat_ui_options(@ffi.js(label), @ffi.js(url)))
 }

@@ -8,18 +8,14 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSink#fromWritable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSink.ts
 pub fn[A, E, R] sink_from_writable(
-  options? : NodeSinkOptions,
+  options? : NodeSinkOptionsHandle,
 ) -> @Stream.Sink[Unit, A, E, R] {
   @Stream.unsafe_sink_from_js(
-    @ffi.ffi_sink_unwrap(
-      @ffi.ffi_promise(fn() {
-        ffi_sink_from_writable_run(
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
+    ffi_sink_from_writable(
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }
@@ -31,42 +27,11 @@ pub fn[A, E, R] sink_from_writable(
 /// - **TS Signature**: `fromWritableChannel<IE, E, A>(options?: { readonly evaluate: LazyArg<Writable | WritableStream>; readonly onError: (error: unknown) => E; readonly endOnDone?: boolean | undefined; readonly encoding?: BufferEncoding | undefined; }): Channel<never, E | IE, void, readonly [A, ...A[]], IE, unknown, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSink#fromWritableChannel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSink.ts
-pub fn[E, R] sink_from_writable_channel(
-  options? : NodeSinkOptions,
-) -> @Effect.Effect[Channel, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_sink_from_writable_channel_run(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
-  )
-}
-
-///|
-/// Writes Effect chunks into a Node writable stream.
-///
-/// - **Upstream**: `@effect/platform-node/NodeSink.pullIntoWritable`
-/// - **TS Signature**: `pullIntoWritable<A, IE, E>(options?: { readonly pull: Pull<readonly [A, ...A[]], IE, unknown, never>; readonly writable: Writable; readonly onError: (error: unknown) => E; readonly endOnDone?: boolean | undefined; readonly encoding?: BufferEncoding | undefined; }): Effect<never, E | IE | Done<unknown>, never>`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeSink#pullIntoWritable
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeSink.ts
-pub fn[E, R] sink_pull_into_writable(
-  options? : NodeSinkOptions,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_sink_pull_into_writable_run(
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
-    ),
+pub fn sink_from_writable_channel(options? : NodeSinkOptionsHandle) -> Channel {
+  ffi_sink_from_writable_channel(
+    match options {
+      Some(_pv) => @ffi.js(_pv)
+      None => @ffi.ffi_undefined()
+    },
   )
 }

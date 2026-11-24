@@ -85,7 +85,7 @@ pub fn[W, A] server_visibility(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#run
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L1735
 pub fn[R : HasMcpServer] server_run(
-  options? : McpServerOptions,
+  options? : McpServerOptionsHandle,
 ) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
   let _cap_mcp_server : (R) -> @Effect.Provided[McpServer] = HasMcpServer::mcp_server_cap
   ignore(_cap_mcp_server)
@@ -121,7 +121,7 @@ pub fn[R : HasMcpServer] server_run(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L2580
 pub fn[RIn] server_layer(
-  options? : McpServerOptions,
+  options? : McpServerOptionsHandle,
 ) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn] {
   @Effect.Layer::decode_error_or_upstream_raw(
     @Effect.unsafe_layer_from_js(
@@ -156,7 +156,7 @@ pub fn[RIn] server_layer(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#layerStdio
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L2661
 pub fn[RIn : @Providers.HasStdio] server_layer_stdio(
-  options? : McpServerOptions,
+  options? : McpServerOptionsHandle,
 ) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn] {
   let _cap_stdio : (RIn) -> @Effect.Provided[@Providers.Stdio] = @Providers.HasStdio::stdio_cap
   ignore(_cap_stdio)
@@ -193,7 +193,7 @@ pub fn[RIn : @Providers.HasStdio] server_layer_stdio(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#layerHttp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L2821
 pub fn[RIn] server_layer_http(
-  options? : McpServerOptions,
+  options? : McpServerOptionsHandle,
 ) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn] {
   @Effect.Layer::decode_error_or_upstream_raw(
     @Effect.unsafe_layer_from_js(
@@ -228,7 +228,7 @@ pub fn[RIn] server_layer_http(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#layerHttpRequestScoped
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L2894
 pub fn[RIn] server_layer_http_request_scoped(
-  options? : McpServerOptions,
+  options? : McpServerOptionsHandle,
 ) -> @Effect.Layer[@Effect.Provided[McpServer], Error, RIn] {
   @Effect.Layer::decode_error_or_upstream_raw(
     @Effect.unsafe_layer_from_js(
@@ -262,10 +262,10 @@ pub fn[RIn] server_layer_http_request_scoped(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#registerToolkit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L3337
 pub fn[E, R] server_register_toolkit(
-  toolkit : Toolkit,
+  toolkit : @Ai.Toolkit,
   options : ToolkitOptions,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_server_register_toolkit(toolkit, options))
+  @Effect.unsafe_from_js(ffi_server_register_toolkit(@ffi.js(toolkit), options))
 }
 
 ///|
@@ -276,14 +276,42 @@ pub fn[E, R] server_register_toolkit(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#registerResource
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L3737
 pub fn[E, R] server_register_resource(
-  options? : McpServerOptions,
+  uri~ : String,
+  name~ : String,
+  description? : String,
+  mime_type? : String,
+  audience? : ArrayView[String],
+  priority? : Double,
+  content~ : @Effect.Effect[String, E, R],
+  annotations? : @Effect.Context,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_server_register_resource(
-      match options {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_mcp_server_options_2(
+        @ffi.js(uri),
+        @ffi.js(name),
+        match description {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match mime_type {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match audience {
+          Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
+          None => @ffi.ffi_undefined()
+        },
+        match priority {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        @ffi.js(content),
+        match annotations {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -347,7 +375,7 @@ pub fn[RIn : HasMcpServer] server_skill(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#registerPrompt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L4151
 pub fn[E, R] server_register_prompt(
-  options? : McpServerOptions,
+  options? : McpServerOptionsHandle,
 ) -> @Effect.Effect[Unit, E, R] {
   @Effect.unsafe_from_js(
     ffi_server_register_prompt(
@@ -374,7 +402,7 @@ pub fn[E, R] server_register_prompt(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#prompt
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L4256
 pub fn[E, RIn] server_prompt(
-  options? : McpServerOptions,
+  options? : McpServerOptionsHandle,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_server_prompt(
@@ -399,11 +427,16 @@ pub fn[E, RIn] server_prompt(
 /// - **TS Signature**: `elicit<S extends ConstraintEncoder<Record<string, unknown>, unknown>>(options: { readonly message: string; readonly schema: S; }): Effect<S["Type"], ElicitationDeclined, McpServerClient | S["DecodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/McpServer#elicit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/McpServer.ts#L4293
-pub fn[R] server_elicit(
-  options : McpServerOptions,
+pub fn[S, R] server_elicit(
+  message~ : String,
+  schema~ : S,
 ) -> @Effect.Effect[McpServerElicitResult, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
-    @Effect.unsafe_from_js(ffi_server_elicit(options)),
+    @Effect.unsafe_from_js(
+      ffi_server_elicit(
+        ffi_opts_mcp_server_options_3(@ffi.js(message), @ffi.js(schema)),
+      ),
+    ),
   )
 }
 

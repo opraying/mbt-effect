@@ -42,13 +42,14 @@ pub fn[T] endpoint_make(method_ : T) -> HttpApiEndpointMakeOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiEndpoint#head
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiEndpoint.ts#L1737
 pub fn[T] endpoint_head(
-  identifier : Identifier,
+  identifier : String,
   path : T,
   params? : @Schema.Unknown,
   query? : @Schema.Unknown,
+  headers? : @Http.Headers,
 ) -> HttpApiEndpoint {
   ffi_endpoint_head(
-    @ffi.js(identifier),
+    identifier,
     @ffi.js(path),
     ffi_opts_http_api_endpoint_options(
       match params {
@@ -56,6 +57,10 @@ pub fn[T] endpoint_head(
         None => @ffi.ffi_undefined()
       },
       match query {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
@@ -71,13 +76,14 @@ pub fn[T] endpoint_head(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiEndpoint#options
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiEndpoint.ts#L1746
 pub fn[T] endpoint_options(
-  identifier : Identifier,
+  identifier : String,
   path : T,
   params? : @Schema.Unknown,
   query? : @Schema.Unknown,
+  headers? : @Http.Headers,
 ) -> HttpApiEndpoint {
   ffi_endpoint_options(
-    @ffi.js(identifier),
+    identifier,
     @ffi.js(path),
     ffi_opts_http_api_endpoint_options(
       match params {
@@ -85,6 +91,10 @@ pub fn[T] endpoint_options(
         None => @ffi.ffi_undefined()
       },
       match query {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },

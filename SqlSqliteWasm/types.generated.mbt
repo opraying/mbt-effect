@@ -13,11 +13,6 @@ pub type Dequeue
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
 #external
-pub type Fragment
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
 pub type MigratorOptions
 
 ///|
@@ -38,27 +33,12 @@ pub type RecordUpdateHelperSingle
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
 #external
-pub type ResolvedMigration
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type SqliteClientClausesItem
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
 pub type SqliteClientConfig
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
 #external
 pub type SqliteClientJoinOut
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type SqliteClientKeys
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
@@ -78,11 +58,6 @@ pub type SqliteClientMemoryConfig
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
 #external
-pub type SqliteClientOmitItem
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
 pub type SqliteClientOnDialectOrElseOut
 
 ///|
@@ -93,47 +68,12 @@ pub type SqliteClientOnDialectOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
 #external
-pub type SqliteClientOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type SqliteClientValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type SqliteClientValuesItem
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
 pub type SqliteClientWithoutTransformsOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
 #external
 pub type SqliteClientWithTransferablesOut
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type SqliteMigratorMakeOut
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type SqliteMigratorMigrationsVal
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type SqliteMigratorRunResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.
-#external
-pub type SqliteMigratorT0
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteWasm`.

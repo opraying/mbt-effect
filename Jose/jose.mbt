@@ -1,12 +1,13 @@
 ///|
 /// Error raised by `effect/jose` JWK, JWS, JWE, JWKS, and JWT operations.
 ///
-/// `tag` is the nested `reason._tag` when present (e.g. `"InvalidToken"`,
-/// `"InvalidKey"`, `"SignatureVerificationFailed"`, `"ClaimValidationFailed"`),
-/// otherwise the upstream `_tag` (`"JoseError"`).
+/// `tag` is always the upstream error class `_tag` (e.g. `"JoseError"`),
+/// `reason` is the nested `reason._tag` when present (e.g. `Some("InvalidToken")`,
+/// `Some("InvalidKey")`, `Some("SignatureVerificationFailed")`,
+/// `Some("ClaimValidationFailed")`), and `message` is the formatted message.
 #derive(Eq, Debug)
 pub(all) suberror JoseError {
-  JoseError(tag~ : String, message~ : String)
+  JoseError(tag~ : String, reason~ : String?, message~ : String)
 }
 
 ///|
@@ -17,11 +18,20 @@ pub extend JoseError with Debug::{to_repr}
 
 ///|
 pub impl Show for JoseError with fn output(self, logger) {
-  let JoseError(tag~, message~) = self
-  if message.length() > 0 {
-    logger.write_string("\{tag}: \{message}")
-  } else {
-    logger.write_string(tag)
+  let JoseError(tag~, reason~, message~) = self
+  match reason {
+    Some(r) =>
+      if message.length() > 0 {
+        logger.write_string("\{tag}(\{r}): \{message}")
+      } else {
+        logger.write_string("\{tag}(\{r})")
+      }
+    None =>
+      if message.length() > 0 {
+        logger.write_string("\{tag}: \{message}")
+      } else {
+        logger.write_string(tag)
+      }
   }
 }
 
@@ -33,6 +43,13 @@ pub extend JoseError with Show::{to_string, output}
 pub fn JoseError::tag(self : JoseError) -> String {
   let JoseError(tag~, ..) = self
   tag
+}
+
+///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
+pub fn JoseError::reason(self : JoseError) -> String? {
+  let JoseError(reason~, ..) = self
+  reason
 }
 
 ///|
@@ -51,11 +68,7 @@ pub fn JoseError::from_upstream(
   reason : String?,
   message : String,
 ) -> JoseError {
-  let t = match reason {
-    Some(r) => r
-    None => tag
-  }
-  JoseError(tag=t, message~)
+  JoseError(tag~, reason~, message~)
 }
 
 ///|
@@ -63,15 +76,12 @@ fn decode_jose_error_val(e : @ffi.Js) -> JoseError {
   if @ffi.ffi_is_mbt_error(e) {
     return e.cast()
   }
-  let tag = match @ffi.ffi_reason_tag(e) {
-    Some(r) => r
-    None =>
-      match @ffi.ffi_error_tag(e) {
-        Some(t) => t
-        None => "JoseError"
-      }
+  let tag = match @ffi.ffi_error_tag(e) {
+    Some(t) => t
+    None => "JoseError"
   }
-  JoseError(tag~, message=@ffi.ffi_error_message(e))
+  let reason = @ffi.ffi_reason_tag(e)
+  JoseError(tag~, reason~, message=@ffi.ffi_error_message(e))
 }
 
 ///|

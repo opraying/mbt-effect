@@ -18,21 +18,17 @@
 /// - **TS Signature**: `runMain<E, A>(effect: Effect<A, E, never>, options?: { readonly disableErrorReporting?: boolean | undefined; readonly teardown?: Teardown | undefined; } | undefined): void`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-browser/BrowserRuntime#runMain
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/BrowserRuntime.ts#L38
-pub fn[A, E, R] runtime_run_main(
-  effect : @Effect.Effect[A, E, @Effect.NoEnv],
+pub fn[A, T] runtime_run_main(
+  effect : @Effect.Effect[A, T, @Effect.NoEnv],
   disable_error_reporting? : Bool,
-) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_runtime_run_main_run(
-        @ffi.js(effect),
-        ffi_opts_browser_runtime_options(
-          match disable_error_reporting {
-            Some(_ov) => @ffi.js(_ov)
-            None => @ffi.ffi_undefined()
-          },
-        ),
-      )
-    }),
+) -> Unit {
+  ffi_runtime_run_main(
+    @ffi.js(effect),
+    ffi_opts_browser_runtime_options(
+      match disable_error_reporting {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }

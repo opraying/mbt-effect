@@ -19,9 +19,11 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PartitionedSemaphore#makeUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PartitionedSemaphore.ts#L124
 pub fn partitioned_semaphore_make_unsafe(
-  options : PartitionedSemaphoreOptions,
+  permits~ : Double,
 ) -> PartitionedSemaphore {
-  ffi_partitioned_semaphore_make_unsafe(options)
+  ffi_partitioned_semaphore_make_unsafe(
+    ffi_opts_partitioned_semaphore_options(@ffi.js(permits)),
+  )
 }
 
 ///|
@@ -42,9 +44,13 @@ pub fn partitioned_semaphore_make_unsafe(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/PartitionedSemaphore#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/PartitionedSemaphore.ts#L367
 pub fn[E, R] partitioned_semaphore_make(
-  options : PartitionedSemaphoreOptions,
+  permits~ : Double,
 ) -> @Effect.Effect[PartitionedSemaphore, E, R] {
-  @Effect.unsafe_from_js(ffi_partitioned_semaphore_make(options))
+  @Effect.unsafe_from_js(
+    ffi_partitioned_semaphore_make(
+      ffi_opts_partitioned_semaphore_options(@ffi.js(permits)),
+    ),
+  )
 }
 
 ///|

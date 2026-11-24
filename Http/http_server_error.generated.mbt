@@ -79,9 +79,9 @@ pub fn[E, R : HasClientAbort] client_abort() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerError#causeResponse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerError.ts#L304
 pub fn[E, R] server_error_cause_response(
-  cause : Cause,
+  cause : @Effect.CauseRaw,
 ) -> @Effect.Effect[HttpServerErrorCauseResponseResult, E, R] {
-  @Effect.unsafe_from_js(ffi_server_error_cause_response(cause))
+  @Effect.unsafe_from_js(ffi_server_error_cause_response(@ffi.js(cause)))
 }
 
 ///|
@@ -98,9 +98,9 @@ pub fn[E, R] server_error_cause_response(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerError#causeResponseStripped
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerError.ts#L362
 pub fn server_error_cause_response_stripped(
-  cause : Cause,
+  cause : @Effect.CauseRaw,
 ) -> HttpServerErrorCauseResponseStrippedOut {
-  ffi_server_error_cause_response_stripped(cause)
+  ffi_server_error_cause_response_stripped(@ffi.js(cause))
 }
 
 ///|
@@ -111,6 +111,6 @@ pub fn server_error_cause_response_stripped(
 /// - **TS Signature**: `exitResponse<E>(exit: Exit<HttpServerResponse, E>): HttpServerResponse`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerError#exitResponse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerError.ts#L392
-pub fn server_error_exit_response(exit : Exit) -> HttpServerResponse {
-  ffi_server_error_exit_response(exit)
+pub fn server_error_exit_response(exit : @Effect.ExitRaw) -> HttpServerResponse {
+  ffi_server_error_exit_response(@ffi.js(exit))
 }

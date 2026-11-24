@@ -35,6 +35,48 @@ pub fn RawError::message(self : RawError) -> String {
 }
 
 ///|
+/// Read an arbitrary property from the underlying JS error as `Json`, returning
+/// `None` when the property is missing or nullish.
+///
+/// Non-JSON JavaScript property types are normalized as strings: function-valued
+/// fields return their JavaScript source text, `bigint` and non-finite `number`
+/// fields return their decimal/string representations, and nested objects/arrays
+/// are depth-bounded (32 levels) to guard against circular references.
+///
+/// - **Extension**: MoonBit JS FFI raw error accessor in `opraying/effect/Effect`.
+pub fn RawError::get(self : RawError, key : String) -> Json? {
+  let v = @ffi.ffi_raw_get(@ffi.js(self), key)
+  if @ffi.ffi_is_nullish(v) {
+    None
+  } else {
+    Some(@ffi.ffi_js_to_json(v))
+  }
+}
+
+///|
+/// Read the nested `cause` property of the underlying JS error, returning
+/// `None` when absent or nullish.
+///
+/// - **Extension**: MoonBit JS FFI raw error accessor in `opraying/effect/Effect`.
+pub fn RawError::cause(self : RawError) -> RawError? {
+  let c = @ffi.ffi_raw_cause(@ffi.js(self))
+  if @ffi.ffi_is_nullish(c) {
+    None
+  } else {
+    Some(c.cast())
+  }
+}
+
+///|
+/// Construct an empty `RawError` placeholder (for synthetic `UpstreamError`
+/// values built in MoonBit code).
+///
+/// - **Extension**: MoonBit JS FFI raw error constructor in `opraying/effect/Effect`.
+pub fn RawError::empty() -> RawError {
+  @ffi.ffi_obj_new().cast()
+}
+
+///|
 /// Decode a raw upstream `NoSuchElementError` into MoonBit `NoSuchElementError`.
 ///
 /// - **Extension**: MoonBit `suberror` raw error decoder in `opraying/effect/Effect`.
@@ -50,22 +92,43 @@ pub fn NoSuchElementError::from_raw(raw : RawError) -> NoSuchElementError {
 /// have a dedicated MoonBit `suberror` type.
 ///
 /// `tag` is the upstream `_tag` (or `"UpstreamError"` when untagged), `reason`
-/// is the nested `reason._tag` when present, and `message` is the formatted
-/// error message.
-#derive(Eq, @debug.Debug)
+/// is the nested `reason._tag` when present, `message` is the formatted error
+/// message, and `raw` retains the original JS error handle for inspecting
+/// extra properties (`raw.get(key)`) or nested causes (`raw.cause()`).
+///
+/// Note: Error types passed through decoders must be `suberror`s (other
+/// MoonBit values like plain structs lack a prototype `$tag` and will be
+/// treated as raw JS errors).
 pub(all) suberror UpstreamError {
-  UpstreamError(tag~ : String, reason~ : String?, message~ : String)
+  UpstreamError(
+    tag~ : String,
+    reason~ : String?,
+    message~ : String,
+    raw~ : RawError
+  )
+}
+
+///|
+pub impl Eq for UpstreamError with fn equal(self, other) {
+  let UpstreamError(tag=t1, reason=r1, message=m1, ..) = self
+  let UpstreamError(tag=t2, reason=r2, message=m2, ..) = other
+  t1 == t2 && r1 == r2 && m1 == m2
 }
 
 ///|
 pub extend UpstreamError with Eq::{equal, not_equal}
 
 ///|
+pub impl @debug.Debug for UpstreamError with fn to_repr(self) {
+  @debug.Repr::literal(self.to_string())
+}
+
+///|
 pub extend UpstreamError with @debug.Debug::{to_repr}
 
 ///|
 pub impl Show for UpstreamError with fn output(self, logger) {
-  let UpstreamError(tag~, reason~, message~) = self
+  let UpstreamError(tag~, reason~, message~, ..) = self
   match reason {
     Some(r) =>
       if message.length() > 0 {
@@ -107,6 +170,13 @@ pub fn UpstreamError::message(self : UpstreamError) -> String {
 }
 
 ///|
+/// - **Extension**: MoonBit `suberror` / standard trait accessor helper.
+pub fn UpstreamError::raw(self : UpstreamError) -> RawError {
+  let UpstreamError(raw~, ..) = self
+  raw
+}
+
+///|
 /// Decode a raw upstream error into `UpstreamError`, passing already-decoded
 /// MoonBit errors through unchanged.
 ///
@@ -126,7 +196,7 @@ fn decode_upstream_error_val(e : @ffi.Js) -> UpstreamError {
     }
     let reason = @ffi.ffi_reason_tag(e)
     let message = @ffi.ffi_error_message(e)
-    UpstreamError(tag~, reason~, message~)
+    UpstreamError(tag~, reason~, message~, raw=e.cast())
   }
 }
 
@@ -170,7 +240,7 @@ pub fn[V] error_or_upstream_from_js(
   let message = @ffi.ffi_error_message(e)
   match try_decode(tag, reason, message) {
     Some(decoded) => decoded
-    None => UpstreamError(tag~, reason~, message~)
+    None => UpstreamError(tag~, reason~, message~, raw=e.cast())
   }
 }
 

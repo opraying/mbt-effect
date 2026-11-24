@@ -20,7 +20,7 @@
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/graphql/GraphQLResolver.ts#L474
 pub fn resolver_find_by_id(
   method_ : OperationMethod,
-  options? : GraphQLResolverOptions,
+  options? : GraphQLResolverOptionsHandle,
 ) -> RequestResolver {
   ffi_resolver_find_by_id(
     method_,

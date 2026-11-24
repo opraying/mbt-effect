@@ -297,7 +297,7 @@ test "decode_error / encode_error: the original value survives the round trip" {
   }
   assert_true(e.is_same(from_js(original)))
   assert_eq(e.tag(), Some("RateLimited"))
-  assert_eq(e.message(), "[object Object]")
+  assert_eq(e.message(), "{\"_tag\":\"RateLimited\",\"retryAfter\":9}")
 }
 
 ///|

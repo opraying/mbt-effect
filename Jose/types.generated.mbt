@@ -3,17 +3,20 @@
 ///|
 /// - **Extension**: Generated opaque handle for `Jose`.
 #external
-pub type Algorithm
-
-///|
-/// - **Extension**: Generated opaque handle for `Jose`.
-#external
 pub type Decrypted
 
 ///|
 /// - **Extension**: Generated opaque handle for `Jose`.
 #external
 pub type GenerateKeyPairOptions
+
+///|
+/// Construct a `GenerateKeyPairOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn GenerateKeyPairOptions::from_json(json : Json) -> GenerateKeyPairOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Jose`.
@@ -41,9 +44,12 @@ pub type JwkInputSecret
 pub type JwkJwk
 
 ///|
-/// - **Extension**: Generated opaque handle for `Jose`.
-#external
-pub type JwkOptions
+/// Construct a `JwkJwk` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn JwkJwk::from_json(json : Json) -> JwkJwk {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Jose`.
@@ -101,6 +107,14 @@ pub type PublicKey
 pub type RemoteOptions
 
 ///|
+/// Construct a `RemoteOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn RemoteOptions::from_json(json : Json) -> RemoteOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Jose`.
 #external
 pub type SecretKey
@@ -109,6 +123,14 @@ pub type SecretKey
 /// - **Extension**: Generated opaque handle for `Jose`.
 #external
 pub type Selection
+
+///|
+/// Construct a `Selection` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn Selection::from_json(json : Json) -> Selection {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Jose`.
@@ -129,3 +151,13 @@ pub type Verified
 /// - **Extension**: Generated opaque handle for `Jose`.
 #external
 pub type VerifyWithKeySetOptions
+
+///|
+/// Construct a `VerifyWithKeySetOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn VerifyWithKeySetOptions::from_json(
+  json : Json,
+) -> VerifyWithKeySetOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}

@@ -26,7 +26,7 @@ pub fn[A] envelope_is_envelope(u : A) -> Bool {
 /// - **TS Signature**: `makeRequest<Rpc extends Any>(options?: { readonly requestId: Snowflake; readonly address: EntityAddress; readonly tag: Tag<Rpc>; readonly payload: Payload<Rpc>; readonly headers: Headers; readonly traceId?: string | undefined; readonly spanId?: string | undefined; readonly samp…): Request<Rpc>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Envelope#makeRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Envelope.ts#L393
-pub fn envelope_make_request(options? : EnvelopeOptions) -> Request {
+pub fn envelope_make_request(options? : EnvelopeOptionsHandle) -> Request {
   ffi_envelope_make_request(
     match options {
       Some(_pv) => @ffi.js(_pv)
@@ -60,6 +60,8 @@ pub fn envelope_primary_key(envelope : Envelope) -> String? {
 /// - **TS Signature**: `primaryKeyByAddress(options: { readonly address: EntityAddress; readonly tag: string; readonly id: string; }): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Envelope#primaryKeyByAddress
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Envelope.ts#L487
-pub fn envelope_primary_key_by_address(options : EnvelopeOptions) -> String {
+pub fn envelope_primary_key_by_address(
+  options : EnvelopeOptionsHandle,
+) -> String {
   ffi_envelope_primary_key_by_address(options)
 }

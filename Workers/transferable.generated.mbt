@@ -128,8 +128,10 @@ pub fn[E, R] transferable_add_all(
 /// - **TS Signature**: `getterAddAll<A>(f: (_: A) => Iterable<Transferable>): Getter<A, A, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/workers/Transferable#getterAddAll
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/workers/Transferable.ts#L105
-pub fn transferable_getter_add_all(f : TransferableF) -> Getter {
-  ffi_transferable_getter_add_all(f)
+pub fn[A] transferable_getter_add_all(f : (A) -> Array[Transferable]) -> Getter {
+  ffi_transferable_getter_add_all(fn(_fx) {
+    @ffi.js(FixedArray::from_array(f(_fx.cast())))
+  })
 }
 
 ///|

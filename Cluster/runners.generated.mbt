@@ -69,7 +69,7 @@ pub fn[R] Runners::ping(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Runners.ts#L52
 pub fn[R] Runners::send_local(
   self : Runners,
-  options : RunnersOptions,
+  options : RunnersOptionsHandle,
 ) -> @Effect.Effect[Unit, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(ffi_svc_runners_send_local(self, options)),
@@ -87,7 +87,7 @@ pub fn[R] Runners::send_local(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Runners.ts#L52
 pub fn[R] Runners::send(
   self : Runners,
-  options : RunnersOptions,
+  options : RunnersOptionsHandle,
 ) -> @Effect.Effect[Unit, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(ffi_svc_runners_send(self, options)),
@@ -105,7 +105,7 @@ pub fn[R] Runners::send(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Runners.ts#L52
 pub fn[R] Runners::notify(
   self : Runners,
-  options : RunnersOptions,
+  options : RunnersOptionsHandle,
 ) -> @Effect.Effect[Unit, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(ffi_svc_runners_notify(self, options)),
@@ -122,7 +122,7 @@ pub fn[R] Runners::notify(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Runners.ts#L52
 pub fn[R] Runners::notify_local(
   self : Runners,
-  options? : RunnersOptions,
+  options? : RunnersOptionsHandle,
 ) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
@@ -169,7 +169,7 @@ pub fn[E, R] Runners::on_runner_unavailable(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Runners#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Runners.ts#L167
 pub fn[E, R : @Effect.HasScope] runners_make(
-  options? : RunnersOptions,
+  options? : RunnersOptionsHandle,
 ) -> @Effect.Effect[RunnersMakeResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
@@ -277,6 +277,6 @@ pub fn[E, R : @Effect.HasScope] RpcClientProtocol::make(
 pub fn[S] RpcClientProtocol::codec_for(
   self : RpcClientProtocol,
   schema : S,
-) -> Codec {
+) -> @Schema.Schema[RpcClientProtocolCodecForOut, @Schema.Unknown] {
   ffi_svc_rpc_client_protocol_codec_for(self, @ffi.js(schema)).cast()
 }

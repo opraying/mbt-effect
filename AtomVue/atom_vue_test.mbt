@@ -1,13 +1,14 @@
 ///|
 fn make_lazy_vue_effects(
-  atom : @AtomVue.AtomVueAtom,
-  atom_ref : @AtomVue.AtomVueAtomRef,
+  atom : () -> @Atom.Atom[Int, @Atom.ReadOnly],
+  writable : () -> @Atom.Atom[@Effect.NoEnv, Int],
+  atom_ref : () -> @Atom.AtomRef[Int],
 ) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] {
   let _pair : @Effect.Effect[
     @AtomVue.AtomVueUseAtomOut,
     @Effect.NoError,
     @Effect.NoEnv,
-  ] = @AtomVue.use_atom(atom)
+  ] = @AtomVue.use_atom(writable)
   let _val : @Effect.Effect[
     @AtomVue.AtomVueUseAtomValueOut,
     @Effect.NoError,
@@ -17,7 +18,7 @@ fn make_lazy_vue_effects(
     @AtomVue.AtomVueUseAtomSetOut,
     @Effect.NoError,
     @Effect.NoEnv,
-  ] = @AtomVue.use_atom_set(atom)
+  ] = @AtomVue.use_atom_set(writable)
   let _ref : @Effect.Effect[
     @AtomVue.AtomVueUseAtomRefOut,
     @Effect.NoError,

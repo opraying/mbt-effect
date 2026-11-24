@@ -162,7 +162,7 @@ pub fn url_set_pathname(url : String, pathname : String) -> String {
 /// - **TS Signature**: `setPort(url: URL, port: string | number): URL`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Url#setPort
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Url.ts#L427
-pub fn url_set_port(url : String, port : UrlPort) -> String {
+pub fn url_set_port(url : String, port : String) -> String {
   @ffi.ffi_url_to_string(ffi_url_set_port(@ffi.ffi_url_from_string(url), port))
 }
 
@@ -218,7 +218,7 @@ pub fn url_set_username(url : String, username : String) -> String {
 /// - **TS Signature**: `setUrlParams(url: URL, urlParams: Input): URL`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Url#setUrlParams
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Url.ts#L553
-pub fn url_set_url_params(url : String, url_params : Input) -> String {
+pub fn url_set_url_params(url : String, url_params : UrlParams) -> String {
   @ffi.ffi_url_to_string(
     ffi_url_set_url_params(@ffi.ffi_url_from_string(url), url_params),
   )
@@ -255,8 +255,13 @@ pub fn url_params(url : String) -> UrlParams {
 /// - **TS Signature**: `modifyUrlParams(url: URL, f: (urlParams: UrlParams) => Input): URL`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/Url#modifyUrlParams
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/Url.ts#L673
-pub fn url_modify_url_params(url : String, f : UrlF) -> String {
+pub fn url_modify_url_params(
+  url : String,
+  f : (UrlParams) -> UrlParams,
+) -> String {
   @ffi.ffi_url_to_string(
-    ffi_url_modify_url_params(@ffi.ffi_url_from_string(url), f),
+    ffi_url_modify_url_params(@ffi.ffi_url_from_string(url), fn(_fx) {
+      @ffi.js(f(_fx.cast()))
+    }),
   )
 }

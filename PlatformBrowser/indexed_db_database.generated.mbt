@@ -67,17 +67,11 @@ pub fn[E, R : HasIndexedDbDatabase] indexed_db_database() -> @Effect.Effect[
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/browser/src/IndexedDbDatabase.ts#L304
 pub fn[E, R] indexed_db_database_make(
   initial_version : InitialVersion,
-  init_ : IndexedDbDatabaseInit,
+  init_ : (Transaction) -> @Effect.Effect[Unit, @Schema.Unknown, @Effect.NoEnv],
 ) -> @Effect.Effect[IndexedDbQueryBuilder, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_indexed_db_database_make_run(
-          @ffi.js(initial_version),
-          @ffi.js(init_),
-        )
-      }),
-      fn(eff) { eff },
-    ),
+    ffi_indexed_db_database_make(initial_version, fn(_fx) {
+      @ffi.js(init_(_fx.cast()))
+    }),
   )
 }

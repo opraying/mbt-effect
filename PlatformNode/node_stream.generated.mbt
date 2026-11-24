@@ -8,18 +8,14 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeStream#fromReadable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeStream.ts
 pub fn[E, R] stream_from_readable(
-  options? : NodeStreamOptions,
+  options? : NodeStreamOptionsHandle,
 ) -> @Stream.Stream[@Schema.Unknown, E, R] {
   @Stream.unsafe_from_js(
-    @ffi.ffi_stream_unwrap(
-      @ffi.ffi_promise(fn() {
-        ffi_stream_from_readable_run(
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
+    ffi_stream_from_readable(
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }
@@ -31,18 +27,14 @@ pub fn[E, R] stream_from_readable(
 /// - **TS Signature**: `fromReadableChannel<A, E>(options?: { readonly evaluate: LazyArg<Readable | ReadableStream>; readonly onError?: ((error: unknown) => E) | undefined; readonly chunkSize?: number | undefined; readonly readSize?: number | undefined; readonly closeOnDone?: boolean | undefined; }): Channel<readonly [A, ...A[]], E, void, unknown, unknown, unknown, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeStream#fromReadableChannel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeStream.ts
-pub fn[E, R] stream_from_readable_channel(
-  options? : NodeStreamOptions,
-) -> @Effect.Effect[Channel, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_stream_from_readable_channel_run(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+pub fn stream_from_readable_channel(
+  options? : NodeStreamOptionsHandle,
+) -> Channel {
+  ffi_stream_from_readable_channel(
+    match options {
+      Some(_pv) => @ffi.js(_pv)
+      None => @ffi.ffi_undefined()
+    },
   )
 }
 
@@ -53,18 +45,12 @@ pub fn[E, R] stream_from_readable_channel(
 /// - **TS Signature**: `fromDuplex<IE, I, O, E>(options?: { readonly evaluate: LazyArg<Duplex>; readonly onError?: ((error: unknown) => E) | undefined; readonly chunkSize?: number | undefined; readonly readSize?: number | undefined; readonly endOnDone?: boolean | undefined; readonly encoding?: Bu…): Channel<readonly [O, ...O[]], E | IE, void, readonly [I, ...I[]], IE, unknown, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeStream#fromDuplex
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeStream.ts
-pub fn[E, R] stream_from_duplex(
-  options? : NodeStreamOptions,
-) -> @Effect.Effect[Channel, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_stream_from_duplex_run(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+pub fn stream_from_duplex(options? : NodeStreamOptionsHandle) -> Channel {
+  ffi_stream_from_duplex(
+    match options {
+      Some(_pv) => @ffi.js(_pv)
+      None => @ffi.ffi_undefined()
+    },
   )
 }
 
@@ -77,19 +63,15 @@ pub fn[E, R] stream_from_duplex(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeStream.ts
 pub fn[A, E, R] stream_pipe_through_duplex(
   self_ : @Stream.Stream[A, E, R],
-  options? : NodeStreamOptions,
+  options? : NodeStreamOptionsHandle,
 ) -> @Stream.Stream[@Schema.Unknown, E, R] {
   @Stream.unsafe_from_js(
-    @ffi.ffi_stream_unwrap(
-      @ffi.ffi_promise(fn() {
-        ffi_stream_pipe_through_duplex_run(
-          @ffi.js(self_),
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
+    ffi_stream_pipe_through_duplex(
+      @ffi.js(self_),
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }
@@ -104,17 +86,13 @@ pub fn[A, E, R] stream_pipe_through_duplex(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeStream.ts
 pub fn[E : Error, R] stream_pipe_through_simple(
   self_ : @Stream.Stream[String, E, R],
-  duplex : LazyArg,
+  duplex : () -> Duplex,
 ) -> @Stream.Stream[Bytes, Error, R] {
   let _err_e : (E) -> Unit raise = _e => raise _e
   ignore(_err_e)
   @Stream.unsafe_from_js(
     @ffi.ffi_stream_map_error(
-      @ffi.ffi_stream_unwrap(
-        @ffi.ffi_promise(fn() {
-          ffi_stream_pipe_through_simple_run(@ffi.js(self_), @ffi.js(duplex))
-        }),
-      ),
+      ffi_stream_pipe_through_simple(@ffi.js(self_), fn() { @ffi.js(duplex()) }),
       _gen_try_decode_union_none_js,
     ),
   )
@@ -130,12 +108,7 @@ pub fn[E : Error, R] stream_pipe_through_simple(
 pub fn[E, R] stream_to_readable(
   stream : @Stream.Stream[String, E, R],
 ) -> @Effect.Effect[Readable, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() { ffi_stream_to_readable_run(@ffi.js(stream)) }),
-      fn(eff) { eff },
-    ),
-  )
+  @Effect.unsafe_from_js(ffi_stream_to_readable(@ffi.js(stream)))
 }
 
 ///|
@@ -145,12 +118,10 @@ pub fn[E, R] stream_to_readable(
 /// - **TS Signature**: `toReadableNever<E>(stream: Stream<string | Uint8Array<ArrayBufferLike>, E, never>): Readable`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeStream#toReadableNever
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeStream.ts
-pub fn[E, R] stream_to_readable_never(
-  stream : @Stream.Stream[String, E, @Effect.NoEnv],
-) -> @Effect.Effect[Readable, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_stream_to_readable_never_run(@ffi.js(stream)) }),
-  )
+pub fn[T] stream_to_readable_never(
+  stream : @Stream.Stream[String, T, @Effect.NoEnv],
+) -> Readable {
+  ffi_stream_to_readable_never(@ffi.js(stream))
 }
 
 ///|
@@ -162,20 +133,17 @@ pub fn[E, R] stream_to_readable_never(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeStream.ts
 pub fn[E, R] stream_to_string(
   readable : LazyArg,
-  options? : NodeStreamOptions,
+  destroy_on_overflow? : Bool,
 ) -> @Effect.Effect[String, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_stream_to_string_run(
-          @ffi.js(readable),
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
+    ffi_stream_to_string(
+      readable,
+      ffi_opts_node_stream_options(
+        match destroy_on_overflow {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -189,20 +157,17 @@ pub fn[E, R] stream_to_string(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeStream.ts
 pub fn[E, R] stream_to_array_buffer(
   readable : LazyArg,
-  options? : NodeStreamOptions,
+  destroy_on_overflow? : Bool,
 ) -> @Effect.Effect[ArrayBuffer, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_stream_to_array_buffer_run(
-          @ffi.js(readable),
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
+    ffi_stream_to_array_buffer(
+      readable,
+      ffi_opts_node_stream_options(
+        match destroy_on_overflow {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -216,20 +181,17 @@ pub fn[E, R] stream_to_array_buffer(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeStream.ts
 pub fn[E, R] stream_to_uint8_array(
   readable : LazyArg,
-  options? : NodeStreamOptions,
+  destroy_on_overflow? : Bool,
 ) -> @Effect.Effect[Bytes, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_stream_to_uint8_array_run(
-          @ffi.js(readable),
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
+    ffi_stream_to_uint8_array(
+      readable,
+      ffi_opts_node_stream_options(
+        match destroy_on_overflow {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

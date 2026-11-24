@@ -835,6 +835,13 @@ const totalActionable = totalBoundMembers + totalNativeMembers + totalUnboundMem
 const totalMbtPubFns = [...mbtCountsByPkg.values()].reduce((a, b) => a + b, 0)
 // Phase 9 Round 2 (#8) removed 42 uncallable fallback-E/R signatures + 5 `selfOrOptions` overloads (3,786 clean bound members).
 const MIN_BOUND_RATCHET = 3750
+// Phase 10 Round 2 (M2): Honest consume-only opaque handle ratchets under strict IR v7 `isJsonObject === true`
+// gating (down from 951 types / 2,468 sites in Phase 9; 299 / 536 in Wave 1 relied on heuristic `from_json`
+// which admitted ~204 non-JSON types, now honestly disqualified while opaque-param-rate improved 17.2% -> 15.8%).
+const MAX_CONSUME_ONLY_TYPES = 435
+const MAX_CONSUME_ONLY_SITES = 780
+// Phase 10 WS-6: Callable lazy `import()` externs must stay <= 150 and 100% justified by peer deps (0 unjustified).
+const MAX_PEER_LAZY_FN_EXTERNS = 150
 
 const provenanceCounts = {
   "upstream-generated": 0,
@@ -910,6 +917,73 @@ function splitTopLevelParams(paramsText) {
 }
 
 const atPkgNamesSet = new Set(Object.values(AT_EFFECT_PACKAGES).map((x) => x.pkg))
+const FREE_E_TYPE_VAR_RE = /^(?:E\d*|E[A-Z]\d*|EOut\d*|EIn\d*|[A-Z]E\d*|OutErr(?:\d*|[A-Z])|InErr(?:\d*|[A-Z])|Err(?:\d*|[A-Z]))$/
+// Phase 10 Round 2 (Should-Fix #1): `Done` is NO LONGER whitelisted as a safe free-E wrapper;
+// only `Exclude<E, Done<...>>` / `ExcludeDone<E>` are safe.
+const NON_ERROR_WRAPPER_SET = new Set(["Cause", "Option", "Result", "Exit"])
+
+function splitTopSep(str, sep) {
+  const out = []
+  let depth = 0
+  let inStr = false
+  let cur = ""
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i]
+    if (ch === '"' && str[i - 1] !== "\\") {
+      inStr = !inStr
+      cur += ch
+      continue
+    }
+    if (!inStr) {
+      if ("(<[{".includes(ch)) depth++
+      else if (")>]}".includes(ch)) depth--
+    }
+    if (!inStr && ch === sep && depth === 0) {
+      if (cur.trim()) out.push(cur.trim())
+      cur = ""
+    } else cur += ch
+  }
+  if (cur.trim()) out.push(cur.trim())
+  return out
+}
+
+function extractMbtChannelError(retText) {
+  const r = retText.trim()
+  const m = /^(?:@(?:Effect|Stream)\.)?(Effect|Layer|Stream|Sink)\[([\s\S]+)\]$/.exec(r)
+  if (!m) return null
+  const args = splitTopSep(m[2], ",")
+  const errIdx = m[1] === "Sink" ? 2 : 1
+  return args[errIdx]?.trim() ?? null
+}
+
+function isSoundFreeTsError(tsErrRaw, tsTypeParams) {
+  const s = (tsErrRaw ?? "").trim()
+  if (!s || s === "never") return true
+  const declaredVars = new Set(
+    (tsTypeParams ?? []).map((tp) => tp.split(/\s+extends\s+/)[0].trim()).filter(Boolean),
+  )
+  const parts = splitTopSep(s, "|")
+    .map((p) => p.replace(/^\(([\s\S]*)\)$/, "$1").trim())
+    .filter((p) => p && p !== "never" && p !== "undefined")
+  if (parts.length === 0) return true
+  for (const part of parts) {
+    if (declaredVars.has(part) || FREE_E_TYPE_VAR_RE.test(part)) continue
+    const mNoInf = /^NoInfer<([\s\S]+)>$/.exec(part)
+    if (mNoInf && isSoundFreeTsError(mNoInf[1], tsTypeParams)) continue
+    const mExclDone = /^(?:[\w.]+\.)?ExcludeDone<([\s\S]+)>$/.exec(part)
+    if (mExclDone && isSoundFreeTsError(mExclDone[1], tsTypeParams)) continue
+    const mExcl = /^(?:Exclude|Extract)<([\s\S]+)>$/.exec(part)
+    if (mExcl) {
+      const first = (splitTopSep(mExcl[1], ",")[0] ?? "").trim()
+      if (declaredVars.has(first) || FREE_E_TYPE_VAR_RE.test(first)) continue
+    }
+    const base = part.replace(/<[\s\S]*>$/, "").split(".").pop()?.trim() ?? ""
+    if (NON_ERROR_WRAPPER_SET.has(base)) continue
+    return false
+  }
+  return true
+}
+
 const sigAudit = {
   compared: 0,
   channelAligned: 0,
@@ -917,6 +991,10 @@ const sigAudit = {
   capabilityAligned: 0,
   opaqueParamsOrRet: 0,
   totalParamsChecked: 0,
+  consumeOnlyOpaqueTypes: 0,
+  consumeOnlyBlockedSites: 0,
+  consumeOnlyTop: [],
+  unsoundFreeE: [],
 }
 
 for (const p of pkgs) {
@@ -929,6 +1007,23 @@ for (const p of pkgs) {
     "extension-generated": 0,
     "extension-handwritten": 0,
     undocumented: 0,
+  }
+  // Phase 10 WS-1.5: Measure consume-only generated opaque handles & blocked parameter sites per package
+  for (const opq of genOpaqueSet) {
+    const re = new RegExp(`\\b${opq}\\b`)
+    let inRet = false
+    let paramSites = 0
+    for (const fnSig of fnSigs) {
+      if (re.test(fnSig.retText) || (fnSig.qualName.startsWith(`${opq}::`) && /\bSelf\b/.test(fnSig.retText))) {
+        inRet = true
+      }
+      if (re.test(fnSig.paramsText)) paramSites++
+    }
+    if (!inRet && paramSites > 0) {
+      sigAudit.consumeOnlyOpaqueTypes++
+      sigAudit.consumeOnlyBlockedSites += paramSites
+      sigAudit.consumeOnlyTop.push({ pkg: p, type: opq, sites: paramSites })
+    }
   }
   for (const fnSig of fnSigs) {
     const prov = provMap.get(fnSig.qualName)
@@ -963,6 +1058,27 @@ for (const p of pkgs) {
         }
       }
       if (bucket === "upstream-generated") {
+        // Phase 10 WS-3.1: Assert no generated Effect/Layer/Stream/Sink has a free polymorphic `E` unless TS E is `never` or a pure type var
+        const mbtErr = extractMbtChannelError(fnSig.retText)
+        if (
+          mbtErr &&
+          mbtErr !== "Error" &&
+          /^[A-Z][A-Za-z0-9]*$/.test(mbtErr) &&
+          new RegExp(`\\b${mbtErr}\\b`).test(fnSig.typeParams ?? "") &&
+          exp.kind !== "service" &&
+          exp.kind !== "reference" &&
+          (exp.kind === "layer" || exp.returnShape)
+        ) {
+          const tsErr = exp.kind === "layer" ? (exp.eResolved ?? exp.e) : (exp.returnShape?.eResolved ?? exp.returnShape?.e)
+          if (!isSoundFreeTsError(tsErr, exp.typeParams)) {
+            sigAudit.unsoundFreeE.push({
+              pkg: p,
+              qualName: fnSig.qualName,
+              upstreamRef: prov.upstreamRef,
+              tsErr: tsErr ?? "",
+            })
+          }
+        }
         const rawReq = exp.kind === "layer" ? exp.rIn : exp.returnShape?.rIn ?? exp.returnShape?.r
         if (rawReq && rawReq !== "never") {
           for (const part of rawReq.split("|")) {
@@ -987,6 +1103,7 @@ for (const p of pkgs) {
   }
   provenanceByPkg.set(p, pkgCounts)
 }
+sigAudit.consumeOnlyTop.sort((a, b) => b.sites - a.sites)
 
 const atPkgReports = []
 for (const [atPkg, info] of Object.entries(AT_EFFECT_PACKAGES)) {
@@ -1039,6 +1156,76 @@ const totalAtModules = atPkgReports.reduce((s, r) => s + r.modules, 0)
 const totalAtBound = atPkgReports.reduce((s, r) => s + r.bound, 0)
 const totalAtActionable = atPkgReports.reduce((s, r) => s + r.actionableTotal, 0)
 
+// Phase 10 WS-6: Audit every generated lazy `import("...")` extern across all packages.
+// Every remaining lazy `import()` MUST be justified by either:
+//   (a) a peer dependency in `ir.modules[spec].importedPeerDeps`, or
+//   (b) a non-callable constant `Layer` export (`Layer::unsafe_from_promise`, AGENTS.md Tier 4).
+const lazyImportAudit = {
+  totalGenerated: 0,
+  peerDepFns: 0,
+  constLayers: 0,
+  staticAtEffectFns: 0,
+  unjustified: [],
+}
+for (const pkg of pkgs) {
+  if (!existsSync(pkg)) continue
+  for (const f of readdirSync(pkg)) {
+    if (!f.endsWith(".generated.mbt")) continue
+    const txt = readFileSync(join(pkg, f), "utf8")
+    for (const _m of txt.matchAll(/^#module\("@effect\/[^"]+"\)/gm)) {
+      lazyImportAudit.staticAtEffectFns++
+    }
+    const lines = txt.split("\n")
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i]
+      if (!/^\s*#\|/.test(line)) continue
+      const m = /import\("([^"]+)"\)/.exec(line)
+      if (!m) continue
+      const spec = m[1]
+      lazyImportAudit.totalGenerated++
+      const isConstLayer = /\.then\(\(m\)\s*=>\s*m\.[A-Za-z0-9_$]+\)\s*$/.test(line)
+      const hasPeerDeps = (ir.modules?.[spec]?.importedPeerDeps?.length ?? 0) > 0
+      if (isConstLayer) {
+        lazyImportAudit.constLayers++
+      } else if (hasPeerDeps) {
+        lazyImportAudit.peerDepFns++
+      } else {
+        lazyImportAudit.unjustified.push({ pkg, file: f, line: i + 1, spec, snippet: line.trim() })
+      }
+    }
+  }
+}
+
+// Phase 10 Round 2 (M3): Scan ALL `*.generated.mbt` and `*.mbti` files across the workspace for
+// machine-local path leaks (`process.cwd()`, `/Users/`, `/home/`, `C:\`). Must stay 0 in CI.
+const machineLocalPathLeaks = []
+{
+  const cwdLiteral = process.cwd()
+  const pathLeakRe = /\/Users\/|\/home\/|C:\\/
+  const SKIP_SCAN_DIRS = new Set(["node_modules", "_build", ".git", "_release", ".mooncakes"])
+  const walkGeneratedAndMbti = (dir) => {
+    for (const ent of readdirSync(dir, { withFileTypes: true })) {
+      if (SKIP_SCAN_DIRS.has(ent.name)) continue
+      const full = dir === "." ? ent.name : join(dir, ent.name)
+      if (ent.isDirectory()) {
+        walkGeneratedAndMbti(full)
+      } else if (ent.name.endsWith(".generated.mbt") || ent.name.endsWith(".mbti")) {
+        const txt = readFileSync(full, "utf8")
+        if (txt.includes(cwdLiteral) || pathLeakRe.test(txt)) {
+          const lines = txt.split("\n")
+          for (let i = 0; i < lines.length; i++) {
+            const ln = lines[i]
+            if (ln.includes(cwdLiteral) || pathLeakRe.test(ln)) {
+              machineLocalPathLeaks.push({ file: full, line: i + 1, snippet: ln.trim().slice(0, 140) })
+            }
+          }
+        }
+      }
+    }
+  }
+  walkGeneratedAndMbti(".")
+}
+
 // Aggregate by MoonBit package
 const byPkg = new Map()
 for (const p of pkgs) {
@@ -1070,6 +1257,8 @@ if (jsonMode) {
         undocumentedSymbols,
         provenance: provenanceCounts,
         signatures: sigAudit,
+        lazyImports: lazyImportAudit,
+        machineLocalPathLeaks,
         modules: {
           total: allModules.length,
           bound: buckets.bound.length,
@@ -1163,6 +1352,10 @@ if (jsonMode) {
       "",
       `- **Return-channel alignment**: **${sigAudit.channelAligned} / ${sigAudit.compared}** upstream-traced functions match Effect/Layer/Stream/Sink/Option/Result/Sync semantics`,
       `- **Generated opaque-handle parameter rate**: **${sigAudit.opaqueParamsOrRet} / ${sigAudit.totalParamsChecked}** (${sigAudit.totalParamsChecked ? ((sigAudit.opaqueParamsOrRet / sigAudit.totalParamsChecked) * 100).toFixed(1) : "0.0"}%)`,
+      `- **Consume-only generated opaque handles**: **${sigAudit.consumeOnlyOpaqueTypes} types / ${sigAudit.consumeOnlyBlockedSites} param sites** (ratchet: <= ${MAX_CONSUME_ONLY_TYPES} types / <= ${MAX_CONSUME_ONLY_SITES} sites)`,
+      `- **Unsound free-\`E\` generated functions**: **${sigAudit.unsoundFreeE.length}** (must stay **0** in CI)`,
+      `- **Machine-local path leaks (\`*.generated.mbt\`, \`*.mbti\`)**: **${machineLocalPathLeaks.length}** (must stay **0** in CI)`,
+      `- **Generated lazy \`import()\` externs**: **${lazyImportAudit.totalGenerated}** (**${lazyImportAudit.peerDepFns}** peer-dep fns <= ${MAX_PEER_LAZY_FN_EXTERNS} + **${lazyImportAudit.constLayers}** constant Layers, **${lazyImportAudit.unjustified.length}** unjustified; **${lazyImportAudit.staticAtEffectFns}** static \`#module("@effect/...")\` fns)`,
       "",
     ]
     writeFileSync(mdOut, lines.join("\n"))
@@ -1174,6 +1367,7 @@ if (jsonMode) {
       `=== Reverse Provenance & Signature Audit (${totalMbtPubFns} MBT pub fns across ${pkgs.length} pkgs) ===`,
       `Provenance: upstream-generated=${provenanceCounts["upstream-generated"]}, upstream-handwritten=${provenanceCounts["upstream-handwritten"]}, extension-handwritten=${provenanceCounts["extension-handwritten"]}, extension-generated=${provenanceCounts["extension-generated"]}, undocumented=${provenanceCounts.undocumented}, stale-upstream=${staleUpstreamRefs.length}`,
       `Signatures: channel-aligned=${sigAudit.channelAligned}/${sigAudit.compared}, mismatches=${sigAudit.channelMismatches.length}, opaque-param-rate=${sigAudit.totalParamsChecked ? ((sigAudit.opaqueParamsOrRet / sigAudit.totalParamsChecked) * 100).toFixed(1) : "0.0"}%`,
+      `Phase 10 Gates: consume-only=${sigAudit.consumeOnlyOpaqueTypes} types / ${sigAudit.consumeOnlyBlockedSites} sites (ratchet <= ${MAX_CONSUME_ONLY_TYPES} / <= ${MAX_CONSUME_ONLY_SITES}), unsound-free-E=${sigAudit.unsoundFreeE.length}, machine-local-paths=${machineLocalPathLeaks.length}, lazy-imports=${lazyImportAudit.totalGenerated} (${lazyImportAudit.peerDepFns}/${MAX_PEER_LAZY_FN_EXTERNS} peer-dep fns + ${lazyImportAudit.constLayers} const-layers, ${lazyImportAudit.unjustified.length} unjustified; ${lazyImportAudit.staticAtEffectFns} static @effect/* fns)`,
     ]
     if (sigAudit.channelMismatches.length > 0) {
       outLines.push("\nReturn-channel differences:")
@@ -1281,15 +1475,53 @@ if (staleUpstreamRefs.length > 0) {
   }
   gateFailed = true
 }
+if (sigAudit.unsoundFreeE.length > 0) {
+  console.error(`\nparity: ${sigAudit.unsoundFreeE.length} generated function(s) have unsound free polymorphic E:`)
+  for (const u of sigAudit.unsoundFreeE.slice(0, 30)) {
+    console.error(`  - @${u.pkg}.${u.qualName} (${u.upstreamRef}): TS E=${u.tsErr}`)
+  }
+  gateFailed = true
+}
+if (machineLocalPathLeaks.length > 0) {
+  console.error(`\nparity: ${machineLocalPathLeaks.length} machine-local path leak(s) in *.generated.mbt / *.mbti (must be 0):`)
+  for (const leak of machineLocalPathLeaks.slice(0, 30)) {
+    console.error(`  - ${leak.file}:${leak.line}: ${leak.snippet}`)
+  }
+  gateFailed = true
+}
 if (checkMode) {
   if (totalBoundMembers < MIN_BOUND_RATCHET) {
     console.error(`parity: bound member count ${totalBoundMembers} fell below ratchet ${MIN_BOUND_RATCHET}`)
     gateFailed = true
   }
+  if (sigAudit.consumeOnlyOpaqueTypes > MAX_CONSUME_ONLY_TYPES || sigAudit.consumeOnlyBlockedSites > MAX_CONSUME_ONLY_SITES) {
+    console.error(
+      `parity: consume-only opaque count ${sigAudit.consumeOnlyOpaqueTypes} types / ${sigAudit.consumeOnlyBlockedSites} sites exceeded ratchet (${MAX_CONSUME_ONLY_TYPES} types / ${MAX_CONSUME_ONLY_SITES} sites)`,
+    )
+    for (const top of sigAudit.consumeOnlyTop.slice(0, 20)) {
+      console.error(`  - ${top.pkg}.${top.type} (${top.sites} sites)`)
+    }
+    gateFailed = true
+  }
+  if (lazyImportAudit.unjustified.length > 0) {
+    console.error(
+      `parity: ${lazyImportAudit.unjustified.length} unjustified generated lazy import() extern(s) (must be 0; only peer-dep modules or constant Layers may use lazy import()):`,
+    )
+    for (const u of lazyImportAudit.unjustified.slice(0, 20)) {
+      console.error(`  - ${u.pkg}/${u.file}:${u.line} (${u.spec}): ${u.snippet}`)
+    }
+    gateFailed = true
+  }
+  if (lazyImportAudit.peerDepFns > MAX_PEER_LAZY_FN_EXTERNS) {
+    console.error(
+      `parity: peer-dep lazy import() function extern count ${lazyImportAudit.peerDepFns} exceeded ratchet ${MAX_PEER_LAZY_FN_EXTERNS}`,
+    )
+    gateFailed = true
+  }
   if (gateFailed) process.exit(1)
   if (!jsonMode) {
     writeStdout(
-      `parity: ok (0 unclassified of ${allModules.length} effect/* modules, 0 deferred, ${atPkgReports.length}/${atPkgReports.length} @effect/* packages, 0 undocumented, 0 stale refs, ${totalBoundMembers} bound TS members >= ${MIN_BOUND_RATCHET}, ${totalMbtPubFns} MBT pub fns)`,
+      `parity: ok (0 unclassified of ${allModules.length} effect/* modules, 0 deferred, ${atPkgReports.length}/${atPkgReports.length} @effect/* packages, 0 undocumented, 0 stale refs, 0 unsound-free-E, 0 machine-local-paths, consume-only ${sigAudit.consumeOnlyOpaqueTypes}/${MAX_CONSUME_ONLY_TYPES} types & ${sigAudit.consumeOnlyBlockedSites}/${MAX_CONSUME_ONLY_SITES} sites, lazy-imports ${lazyImportAudit.peerDepFns}/${MAX_PEER_LAZY_FN_EXTERNS} peer-fns + ${lazyImportAudit.constLayers} const-layers & 0 unjustified, ${totalBoundMembers} bound TS members >= ${MIN_BOUND_RATCHET}, ${totalMbtPubFns} MBT pub fns)`,
     )
   }
 }

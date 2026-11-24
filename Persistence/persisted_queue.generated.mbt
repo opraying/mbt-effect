@@ -56,7 +56,7 @@ pub fn[E, R : HasPersistedQueueFactory] persisted_queue_factory() -> @Effect.Eff
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/PersistedQueue.ts#L163
 pub fn[E, R] PersistedQueueFactory::make(
   self : PersistedQueueFactory,
-  options? : PersistedQueueFactoryOptions,
+  options? : PersistedQueueFactoryOptionsHandle,
 ) -> @Effect.Effect[PersistedQueue, E, R] {
   @Effect.unsafe_from_js(
     ffi_svc_persisted_queue_factory_make(
@@ -88,7 +88,7 @@ pub fn[E, R] PersistedQueueFactory::make(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/PersistedQueue#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/PersistedQueue.ts#L200
 pub fn[E, R] persisted_queue_make(
-  options? : PersistedQueueOptions,
+  options? : PersistedQueueOptionsHandle,
 ) -> @Effect.Effect[PersistedQueue, E, R] {
   @Effect.unsafe_from_js(
     ffi_persisted_queue_make(
@@ -231,16 +231,31 @@ pub fn[E, R : HasPersistedQueueStore] persisted_queue_store() -> @Effect.Effect[
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/PersistedQueue.ts#L124
 pub fn[R] PersistedQueueStore::offer(
   self : PersistedQueueStore,
-  options? : PersistedQueueStoreOptions,
+  name~ : String,
+  id~ : String,
+  element~ : @Schema.Unknown,
+  is_custom_id~ : Bool,
+  delay? : @Effect.Duration,
+  deduplicate? : String,
 ) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
       ffi_svc_persisted_queue_store_offer(
         self,
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_persisted_queue_store_options(
+          @ffi.js(name),
+          @ffi.js(id),
+          @ffi.js(element),
+          @ffi.js(is_custom_id),
+          match delay {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match deduplicate {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
   )
@@ -266,12 +281,27 @@ pub fn[R] PersistedQueueStore::offer(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/PersistedQueue.ts#L148
 pub fn[R : @Effect.HasScope] PersistedQueueStore::take(
   self : PersistedQueueStore,
-  options : PersistedQueueStoreOptions,
+  name~ : String,
+  max_attempts~ : Double,
+  retry_delay~ : (Double) -> @Effect.Effect[
+    @Effect.Duration,
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ],
 ) -> @Effect.Effect[PersistedQueueStoreTakeResult, @Effect.UpstreamError, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.Effect::decode_upstream(
-    @Effect.unsafe_from_js(ffi_svc_persisted_queue_store_take(self, options)),
+    @Effect.unsafe_from_js(
+      ffi_svc_persisted_queue_store_take(
+        self,
+        ffi_opts_persisted_queue_store_options_2(
+          @ffi.js(name),
+          @ffi.js(max_attempts),
+          fn(_fx) { @ffi.js(retry_delay(_fx.cast())) },
+        ),
+      ),
+    ),
   )
 }
 
@@ -284,16 +314,17 @@ pub fn[R : @Effect.HasScope] PersistedQueueStore::take(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/PersistedQueue.ts#L530
 pub fn[R] PersistedQueueStore::cleanup(
   self : PersistedQueueStore,
-  options? : PersistedQueueStoreOptions,
+  time_to_live~ : @Effect.Duration,
+  failed_time_to_live~ : @Effect.Duration,
 ) -> @Effect.Effect[Unit, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
       ffi_svc_persisted_queue_store_cleanup(
         self,
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_persisted_queue_store_options_3(
+          @ffi.js(time_to_live),
+          @ffi.js(failed_time_to_live),
+        ),
       ),
     ),
   )
@@ -317,8 +348,8 @@ pub fn[R] PersistedQueueStore::cleanup(
 /// - **TS Signature**: `isDeadLetterCause(cause: Cause<unknown>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/persistence/PersistedQueue#isDeadLetterCause
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/persistence/PersistedQueue.ts#L592
-pub fn persisted_queue_is_dead_letter_cause(cause : Cause) -> Bool {
-  ffi_persisted_queue_is_dead_letter_cause(cause)
+pub fn persisted_queue_is_dead_letter_cause(cause : @Effect.CauseRaw) -> Bool {
+  ffi_persisted_queue_is_dead_letter_cause(@ffi.js(cause))
 }
 
 ///|

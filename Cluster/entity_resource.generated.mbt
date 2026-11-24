@@ -70,7 +70,7 @@ pub fn[E, R : HasCloseScope] close_scope() -> @Effect.Effect[CloseScope, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/EntityResource#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/EntityResource.ts#L104
 pub fn[E, R : @Effect.HasScope + HasSharding] entity_resource_make(
-  options? : EntityResourceOptions,
+  options? : EntityResourceOptionsHandle,
 ) -> @Effect.Effect[EntityResource, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)

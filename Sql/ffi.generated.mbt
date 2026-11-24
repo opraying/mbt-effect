@@ -2,10 +2,6 @@
 
 ///|
 #module("effect/sql/Migrator")
-extern "js" fn ffi_migrator_from_glob(migrations : @ffi.Js) -> @ffi.Js = "fromGlob"
-
-///|
-#module("effect/sql/Migrator")
 extern "js" fn ffi_migrator_from_babel_glob(migrations : @ffi.Js) -> @ffi.Js = "fromBabelGlob"
 
 ///|
@@ -13,6 +9,20 @@ extern "js" fn ffi_migrator_from_babel_glob(migrations : @ffi.Js) -> @ffi.Js = "
 extern "js" fn ffi_migrator_file_system_from_file_system(
   directory : String,
 ) -> @ffi.Js = "fromFileSystem"
+
+///|
+extern "js" fn ffi_opts_sql_client_options(
+  connection : @ffi.Js,
+  semaphore : @ffi.Js,
+  is_transaction : @ffi.Js,
+) -> @ffi.Js =
+  #| (connection, semaphore, isTransaction) => {
+  #|   const _o = {};
+  #|   if (connection !== undefined) _o["connection"] = connection;
+  #|   if (semaphore !== undefined) _o["semaphore"] = semaphore;
+  #|   if (isTransaction !== undefined) _o["isTransaction"] = isTransaction;
+  #|   return _o;
+  #| }
 
 ///|
 #module("effect/sql/SqlClient")
@@ -23,7 +33,7 @@ extern "js" fn ffi_client_make_sqlite_acquirers(
 ///|
 #module("effect/sql/SqlClient")
 extern "js" fn ffi_client_active_transaction_connection(
-  transaction : SqlClientTransaction,
+  transaction : @ffi.Js,
 ) -> @ffi.Js = "activeTransactionConnection"
 
 ///|
@@ -161,37 +171,37 @@ fn _gen_try_decode_union_a0c506d4(_raw : @Effect.RawError) -> Error? {
 ///|
 #module("effect/sql/SqlResolver")
 extern "js" fn ffi_resolver_ordered(
-  options : SqlResolverOptions,
+  options : SqlResolverOptionsHandle,
 ) -> RequestResolver = "ordered"
 
 ///|
 #module("effect/sql/SqlResolver")
 extern "js" fn ffi_resolver_grouped(
-  options : SqlResolverOptions,
+  options : SqlResolverOptionsHandle,
 ) -> RequestResolver = "grouped"
 
 ///|
 #module("effect/sql/SqlResolver")
 extern "js" fn ffi_resolver_find_by_id(
-  options : SqlResolverOptions,
+  options : SqlResolverOptionsHandle,
 ) -> RequestResolver = "findById"
 
 ///|
 #module("effect/sql/SqlResolver")
 extern "js" fn ffi_resolver_void_(
-  options : SqlResolverOptions,
+  options : SqlResolverOptionsHandle,
 ) -> RequestResolver = "void"
 
 ///|
 #module("effect/sql/SqlSchema")
 extern "js" fn ffi_schema_find_non_empty(
-  options : SqlSchemaOptions,
+  options : SqlSchemaOptionsHandle,
 ) -> SqlSchemaFindNonEmptyOut = "findNonEmpty"
 
 ///|
 #module("effect/sql/SqlSchema")
 extern "js" fn ffi_schema_find_one(
-  options : SqlSchemaOptions,
+  options : SqlSchemaOptionsHandle,
 ) -> SqlSchemaFindOneOut = "findOne"
 
 ///|
@@ -237,13 +247,13 @@ extern "js" fn ffi_statement_array_helper(value : @ffi.Js) -> ArrayHelper = "arr
 ///|
 #module("effect/sql/Statement")
 extern "js" fn ffi_statement_record_insert_helper(
-  value : StatementValue,
+  value : @ffi.Js,
 ) -> RecordInsertHelper = "recordInsertHelper"
 
 ///|
 #module("effect/sql/Statement")
 extern "js" fn ffi_statement_record_update_helper(
-  value : StatementValue,
+  value : @ffi.Js,
   alias_ : String,
 ) -> RecordUpdateHelper = "recordUpdateHelper"
 
@@ -263,7 +273,7 @@ extern "js" fn ffi_statement_custom(kind : StatementKind) -> StatementCustomOut 
 extern "js" fn ffi_statement_make(
   acquirer : Acquirer,
   compiler : Compiler,
-  span_attributes : StatementSpanAttributes,
+  span_attributes : @ffi.Js,
   transform_rows : @ffi.Js,
   borrower : @ffi.Js,
 ) -> Constructor = "make"
@@ -273,9 +283,9 @@ extern "js" fn ffi_statement_make(
 extern "js" fn ffi_statement(
   acquirer : Acquirer,
   compiler : Compiler,
-  strings : TemplateStringsArray,
+  strings : @ffi.Js,
   args : @ffi.Js,
-  span_attributes : StatementSpanAttributes,
+  span_attributes : @ffi.Js,
   transform_rows : @ffi.Js,
   borrower : @ffi.Js,
 ) -> @ffi.Js = "statement"
@@ -325,12 +335,8 @@ extern "js" fn ffi_statement_default_transforms(
 
 ///|
 #module("effect/sql/Statement")
-extern "js" fn ffi_statement_span_target(
-  span_attributes : StatementSpanAttributes,
-) -> @ffi.Js = "spanTarget"
+extern "js" fn ffi_statement_span_target(span_attributes : @ffi.Js) -> @ffi.Js = "spanTarget"
 
 ///|
 #module("effect/sql/Statement")
-extern "js" fn ffi_statement_span_name(
-  span_attributes : StatementSpanAttributes,
-) -> String = "spanName"
+extern "js" fn ffi_statement_span_name(span_attributes : @ffi.Js) -> String = "spanName"

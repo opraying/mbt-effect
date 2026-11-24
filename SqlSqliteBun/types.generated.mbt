@@ -13,11 +13,6 @@ pub type Dequeue
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
 #external
-pub type Fragment
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
-#external
 pub type MigratorOptions
 
 ///|
@@ -33,16 +28,6 @@ pub type RecordUpdateHelperSingle
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
 #external
-pub type ResolvedMigration
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
-#external
-pub type SqliteClientClausesItem
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
-#external
 pub type SqliteClientConfig
 
 ///|
@@ -53,17 +38,7 @@ pub type SqliteClientJoinOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
 #external
-pub type SqliteClientKeys
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
-#external
 pub type SqliteClientMakeResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
-#external
-pub type SqliteClientOmitItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
@@ -78,39 +53,4 @@ pub type SqliteClientOnDialectOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
 #external
-pub type SqliteClientOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
-#external
-pub type SqliteClientValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
-#external
-pub type SqliteClientValuesItem
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
-#external
 pub type SqliteClientWithoutTransformsOut
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
-#external
-pub type SqliteMigratorMakeOut
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
-#external
-pub type SqliteMigratorMigrationsVal
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
-#external
-pub type SqliteMigratorRunResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlSqliteBun`.
-#external
-pub type SqliteMigratorT0

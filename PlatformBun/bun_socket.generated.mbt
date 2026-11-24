@@ -27,14 +27,14 @@ pub fn[E, RIn] socket_layer_web_socket_constructor() -> @Effect.Layer[
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#layerWebSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts#L67
 pub fn[E, RIn] socket_layer_web_socket(
-  url : BunSocketUrl,
+  url : String,
   open_timeout? : @Effect.Duration,
   protocols? : ArrayView[String],
   high_water_mark? : Double,
 ) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_socket_layer_web_socket_load(
-      @ffi.js(url),
+  @Effect.unsafe_layer_from_js(
+    ffi_socket_layer_web_socket(
+      url,
       ffi_opts_bun_socket_options(
         match open_timeout {
           Some(_ov) => @ffi.js(_ov)
@@ -49,8 +49,8 @@ pub fn[E, RIn] socket_layer_web_socket(
           None => @ffi.ffi_undefined()
         },
       ),
-    )
-  })
+    ),
+  )
 }
 
 ///|
@@ -97,1033 +97,6 @@ pub fn[E, R : HasNetSocket] net_socket() -> @Effect.Effect[NetSocket, E, R] {
 }
 
 ///|
-/// Returns an array listing the events for which the emitter has registered
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.eventNames`
-/// - **TS Signature**: `eventNames(): (string | symbol)[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::event_names(
-  self : NetSocket,
-) -> Array[NetSocketEventNamesOutItem] {
-  let _ja0 : FixedArray[NetSocketEventNamesOutItem] = ffi_svc_net_socket_event_names(
-    self,
-  ).cast()
-  Array::from_fixed_array(_ja0)
-}
-
-///|
-/// Returns the current max listener value for the `EventEmitter` which is either
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.getMaxListeners`
-/// - **TS Signature**: `getMaxListeners(): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::get_max_listeners(self : NetSocket) -> Double {
-  ffi_svc_net_socket_get_max_listeners(self).cast()
-}
-
-///|
-/// By default `EventEmitter`s will print a warning if more than `10` listeners are
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.setMaxListeners`
-/// - **TS Signature**: `setMaxListeners(n: number): Socket`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::set_max_listeners(
-  self : NetSocket,
-  n : Double,
-) -> @Socket.Socket {
-  ffi_svc_net_socket_set_max_listeners(self, n).cast()
-}
-
-///|
-/// Destroys the socket after all data is written. If the `finish` event was already emitted the socket is destroyed immediately.
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.destroySoon`
-/// - **TS Signature**: `destroySoon(): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::destroy_soon(self : NetSocket) -> Unit {
-  ignore(ffi_svc_net_socket_destroy_soon(self))
-}
-
-///|
-/// Sends data on the socket. The second parameter specifies the encoding in the
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.write`
-/// - **TS Signature**: `write(buffer: string | Uint8Array<ArrayBufferLike>, cb?: ((err?: Error | null | undefined) => void) | undefined): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::write(
-  self : NetSocket,
-  buffer : String,
-  cb? : NetSocketCb,
-) -> Bool {
-  @ffi.ffi_to_bool(
-    ffi_svc_net_socket_write(
-      self,
-      buffer,
-      match cb {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
-}
-
-///|
-/// Initiate a connection on a given socket.
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.connect`
-/// - **TS Signature**: `connect(options: SocketConnectOpts, connectionListener?: (() => void) | undefined): Socket`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::connect(
-  self : NetSocket,
-  options : SocketConnectOpts,
-  connection_listener? : NetSocketConnectionListener,
-) -> @Socket.Socket {
-  ffi_svc_net_socket_connect(
-    self,
-    options,
-    match connection_listener {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Set the encoding for the socket as a `Readable Stream`. See `readable.setEncoding()` for more information.
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.setEncoding`
-/// - **TS Signature**: `setEncoding(encoding?: BufferEncoding | undefined): Socket`
-/// - **Allowed `encoding`**: `"ascii"` | `"base64"` | `"base64url"` | `"binary"` | `"hex"` | `"latin1"` | `"ucs-2"` | `"ucs2"` | `"utf-16le"` | `"utf-8"` | `"utf16le"` | `"utf8"`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::set_encoding(
-  self : NetSocket,
-  encoding? : String,
-) -> @Socket.Socket {
-  ffi_svc_net_socket_set_encoding(
-    self,
-    match encoding {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Pauses the reading of data. That is, `'data'` events will not be emitted.
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.pause`
-/// - **TS Signature**: `pause(): Socket`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::pause(self : NetSocket) -> @Socket.Socket {
-  ffi_svc_net_socket_pause(self).cast()
-}
-
-///|
-/// Close the TCP connection by sending an RST packet and destroy the stream.
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.resetAndDestroy`
-/// - **TS Signature**: `resetAndDestroy(): Socket`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::reset_and_destroy(self : NetSocket) -> @Socket.Socket {
-  ffi_svc_net_socket_reset_and_destroy(self).cast()
-}
-
-///|
-/// Resumes reading after a call to `socket.pause()`.
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.resume`
-/// - **TS Signature**: `resume(): Socket`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::resume_(self : NetSocket) -> @Socket.Socket {
-  ffi_svc_net_socket_resume_(self).cast()
-}
-
-///|
-/// Sets the socket to timeout after `timeout` milliseconds of inactivity on
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.setTimeout`
-/// - **TS Signature**: `setTimeout(timeout: number, callback?: (() => void) | undefined): Socket`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::set_timeout(
-  self : NetSocket,
-  timeout : Double,
-  callback? : NetSocketCallback,
-) -> @Socket.Socket {
-  ffi_svc_net_socket_set_timeout(
-    self,
-    timeout,
-    match callback {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Enable/disable the use of Nagle's algorithm.
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.setNoDelay`
-/// - **TS Signature**: `setNoDelay(noDelay?: boolean | undefined): Socket`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::set_no_delay(
-  self : NetSocket,
-  no_delay? : Bool,
-) -> @Socket.Socket {
-  ffi_svc_net_socket_set_no_delay(
-    self,
-    match no_delay {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Configure keep-alive using an options object. See `socket.setKeepAlive()`
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.setKeepAlive`
-/// - **TS Signature**: `setKeepAlive(options: SetKeepAliveOptions): Socket`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::set_keep_alive(
-  self : NetSocket,
-  options : SetKeepAliveOptions,
-) -> @Socket.Socket {
-  ffi_svc_net_socket_set_keep_alive(self, options).cast()
-}
-
-///|
-/// Returns the current Type of Service (TOS) field for IPv4 packets or Traffic
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.getTypeOfService`
-/// - **TS Signature**: `getTypeOfService(): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::get_type_of_service(self : NetSocket) -> Double {
-  ffi_svc_net_socket_get_type_of_service(self).cast()
-}
-
-///|
-/// Sets the Type of Service (TOS) field for IPv4 packets or Traffic Class for IPv6
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.setTypeOfService`
-/// - **TS Signature**: `setTypeOfService(tos: number): Socket`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::set_type_of_service(
-  self : NetSocket,
-  tos : Double,
-) -> @Socket.Socket {
-  ffi_svc_net_socket_set_type_of_service(self, tos).cast()
-}
-
-///|
-/// Returns the bound `address`, the address `family` name and `port` of the
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.address`
-/// - **TS Signature**: `address(): AddressInfo | {}`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::address(self : NetSocket) -> NetSocketAddressOut {
-  ffi_svc_net_socket_address(self).cast()
-}
-
-///|
-/// Calling `unref()` on a socket will allow the program to exit if this is the only
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.unref`
-/// - **TS Signature**: `unref(): Socket`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::unref(self : NetSocket) -> @Socket.Socket {
-  ffi_svc_net_socket_unref(self).cast()
-}
-
-///|
-/// Opposite of `unref()`, calling `ref()` on a previously `unref`ed socket will _not_ let the program exit if it's the only socket left (the default behavior).
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.ref`
-/// - **TS Signature**: `ref(): Socket`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::ref_(self : NetSocket) -> @Socket.Socket {
-  ffi_svc_net_socket_ref_(self).cast()
-}
-
-///|
-/// Half-closes the socket. i.e., it sends a FIN packet. It is possible the
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.end`
-/// - **TS Signature**: `end(callback?: (() => void) | undefined): Socket`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::end(
-  self : NetSocket,
-  callback? : NetSocketCallback,
-) -> @Socket.Socket {
-  ffi_svc_net_socket_end(
-    self,
-    match callback {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Alias for `emitter.on(eventName, listener)`.
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.addListener`
-/// - **TS Signature**: `addListener<E extends keyof SocketEventMap>(eventName: E, listener: (...args: SocketEventMap[E]) => void): Socket`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn[T] NetSocket::add_listener(
-  self : NetSocket,
-  event_name : T,
-  listener : NetSocketListener,
-) -> @Socket.Socket {
-  ffi_svc_net_socket_add_listener(self, @ffi.js(event_name), listener).cast()
-}
-
-///|
-/// Returns the number of listeners listening for the event named `eventName`.
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.listenerCount`
-/// - **TS Signature**: `listenerCount<E extends keyof SocketEventMap>(eventName: E, listener?: ((...args: SocketEventMap[E]) => void) | undefined): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn[T] NetSocket::listener_count(
-  self : NetSocket,
-  event_name : T,
-  listener? : NetSocketListener,
-) -> Double {
-  ffi_svc_net_socket_listener_count(
-    self,
-    @ffi.js(event_name),
-    match listener {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Returns a copy of the array of listeners for the event named `eventName`.
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.listeners`
-/// - **TS Signature**: `listeners<E extends keyof SocketEventMap>(eventName: E): ((...args: SocketEventMap[E]) => void)[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn[T] NetSocket::listeners(
-  self : NetSocket,
-  event_name : T,
-) -> NetSocketListenersOut {
-  ffi_svc_net_socket_listeners(self, @ffi.js(event_name)).cast()
-}
-
-///|
-/// Alias for `emitter.removeListener()`.
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.off`
-/// - **TS Signature**: `off<E extends keyof SocketEventMap>(eventName: E, listener: (...args: SocketEventMap[E]) => void): Socket`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn[T] NetSocket::off(
-  self : NetSocket,
-  event_name : T,
-  listener : NetSocketListener,
-) -> @Socket.Socket {
-  ffi_svc_net_socket_off(self, @ffi.js(event_name), listener).cast()
-}
-
-///|
-/// Adds the `listener` function to the end of the listeners array for the
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.on`
-/// - **TS Signature**: `on<E extends keyof SocketEventMap>(eventName: E, listener: (...args: SocketEventMap[E]) => void): Socket`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn[T] NetSocket::on(
-  self : NetSocket,
-  event_name : T,
-  listener : NetSocketListener,
-) -> @Socket.Socket {
-  ffi_svc_net_socket_on(self, @ffi.js(event_name), listener).cast()
-}
-
-///|
-/// Adds a **one-time** `listener` function for the event named `eventName`. The
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.once`
-/// - **TS Signature**: `once<E extends keyof SocketEventMap>(eventName: E, listener: (...args: SocketEventMap[E]) => void): Socket`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn[T] NetSocket::once(
-  self : NetSocket,
-  event_name : T,
-  listener : NetSocketListener,
-) -> @Socket.Socket {
-  ffi_svc_net_socket_once(self, @ffi.js(event_name), listener).cast()
-}
-
-///|
-/// Adds the `listener` function to the _beginning_ of the listeners array for the
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.prependListener`
-/// - **TS Signature**: `prependListener<E extends keyof SocketEventMap>(eventName: E, listener: (...args: SocketEventMap[E]) => void): Socket`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn[T] NetSocket::prepend_listener(
-  self : NetSocket,
-  event_name : T,
-  listener : NetSocketListener,
-) -> @Socket.Socket {
-  ffi_svc_net_socket_prepend_listener(self, @ffi.js(event_name), listener).cast()
-}
-
-///|
-/// Adds a **one-time** `listener` function for the event named `eventName` to the
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.prependOnceListener`
-/// - **TS Signature**: `prependOnceListener<E extends keyof SocketEventMap>(eventName: E, listener: (...args: SocketEventMap[E]) => void): Socket`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn[T] NetSocket::prepend_once_listener(
-  self : NetSocket,
-  event_name : T,
-  listener : NetSocketListener,
-) -> @Socket.Socket {
-  ffi_svc_net_socket_prepend_once_listener(self, @ffi.js(event_name), listener).cast()
-}
-
-///|
-/// Returns a copy of the array of listeners for the event named `eventName`,
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.rawListeners`
-/// - **TS Signature**: `rawListeners<E extends keyof SocketEventMap>(eventName: E): ((...args: SocketEventMap[E]) => void)[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn[T] NetSocket::raw_listeners(
-  self : NetSocket,
-  event_name : T,
-) -> NetSocketRawListenersOut {
-  ffi_svc_net_socket_raw_listeners(self, @ffi.js(event_name)).cast()
-}
-
-///|
-/// Removes all listeners, or those of the specified `eventName`.
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.removeAllListeners`
-/// - **TS Signature**: `removeAllListeners<E extends keyof SocketEventMap>(eventName?: E | undefined): Socket`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn[T] NetSocket::remove_all_listeners(
-  self : NetSocket,
-  event_name? : T,
-) -> @Socket.Socket {
-  ffi_svc_net_socket_remove_all_listeners(
-    self,
-    match event_name {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Removes the specified `listener` from the listener array for the event named
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.removeListener`
-/// - **TS Signature**: `removeListener<E extends keyof SocketEventMap>(eventName: E, listener: (...args: SocketEventMap[E]) => void): Socket`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn[T] NetSocket::remove_listener(
-  self : NetSocket,
-  event_name : T,
-  listener : NetSocketListener,
-) -> @Socket.Socket {
-  ffi_svc_net_socket_remove_listener(self, @ffi.js(event_name), listener).cast()
-}
-
-///|
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket._read`
-/// - **TS Signature**: `_read(size: number): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::read(self : NetSocket, size : Double) -> Unit {
-  ignore(ffi_svc_net_socket_read(self, size))
-}
-
-///|
-/// The `readable.isPaused()` method returns the current operating state of the `Readable`.
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.isPaused`
-/// - **TS Signature**: `isPaused(): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::is_paused(self : NetSocket) -> Bool {
-  @ffi.ffi_to_bool(ffi_svc_net_socket_is_paused(self))
-}
-
-///|
-/// The `readable.unpipe()` method detaches a `Writable` stream previously attached
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.unpipe`
-/// - **TS Signature**: `unpipe(destination?: WritableStream | undefined): Socket`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::unpipe(
-  self : NetSocket,
-  destination? : WritableStream,
-) -> @Socket.Socket {
-  ffi_svc_net_socket_unpipe(
-    self,
-    match destination {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Passing `chunk` as `null` signals the end of the stream (EOF) and behaves the
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.unshift`
-/// - **TS Signature**: `unshift(chunk: any, encoding?: BufferEncoding | undefined): void`
-/// - **Allowed `encoding`**: `"ascii"` | `"base64"` | `"base64url"` | `"binary"` | `"hex"` | `"latin1"` | `"ucs-2"` | `"ucs2"` | `"utf-16le"` | `"utf-8"` | `"utf16le"` | `"utf8"`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::unshift(
-  self : NetSocket,
-  chunk : @Schema.Unknown,
-  encoding? : String,
-) -> Unit {
-  ignore(
-    ffi_svc_net_socket_unshift(
-      self,
-      @ffi.js(chunk),
-      match encoding {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
-}
-
-///|
-/// Prior to Node.js 0.10, streams did not implement the entire `node:stream` module API as it is currently defined. (See `Compatibility` for more
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.wrap`
-/// - **TS Signature**: `wrap(stream: ReadableStream): Socket`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::wrap(
-  self : NetSocket,
-  stream : ReadableStream,
-) -> @Socket.Socket {
-  ffi_svc_net_socket_wrap(self, stream).cast()
-}
-
-///|
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.push`
-/// - **TS Signature**: `push(chunk: any, encoding?: BufferEncoding | undefined): boolean`
-/// - **Allowed `encoding`**: `"ascii"` | `"base64"` | `"base64url"` | `"binary"` | `"hex"` | `"latin1"` | `"ucs-2"` | `"ucs2"` | `"utf-16le"` | `"utf-8"` | `"utf16le"` | `"utf8"`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::push(
-  self : NetSocket,
-  chunk : @Schema.Unknown,
-  encoding? : String,
-) -> Bool {
-  @ffi.ffi_to_bool(
-    ffi_svc_net_socket_push(
-      self,
-      @ffi.js(chunk),
-      match encoding {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
-}
-
-///|
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.pipe`
-/// - **TS Signature**: `pipe<T extends WritableStream>(destination: T, options?: PipeOptions | undefined): T`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn[T] NetSocket::pipe(self : NetSocket, destination : T, end? : Bool) -> T {
-  ffi_svc_net_socket_pipe(
-    self,
-    @ffi.js(destination),
-    ffi_opts_net_socket_options(
-      match end {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  ).cast()
-}
-
-///|
-/// ```js
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.compose`
-/// - **TS Signature**: `compose(stream: TransformStream<any, any> | NodeJS.WritableStream | import("node:stream/web").WritableStream<any> | ((source: any) => void), options?: Abortable | undefined): Duplex`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::compose(
-  self : NetSocket,
-  stream : NetSocketStream,
-  options? : Abortable,
-) -> Duplex {
-  ffi_svc_net_socket_compose(
-    self,
-    stream,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// The iterator created by this method gives users the option to cancel the destruction
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.iterator`
-/// - **TS Signature**: `iterator(options?: ReadableIteratorOptions | undefined): AsyncIterator<any, undefined, any>`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::iterator(
-  self : NetSocket,
-  destroy_on_return? : Bool,
-) -> AsyncIterator {
-  ffi_svc_net_socket_iterator(
-    self,
-    ffi_opts_net_socket_options_2(
-      match destroy_on_return {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  ).cast()
-}
-
-///|
-/// This method allows mapping over the stream. The *fn* function will be called for every chunk in the stream.
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.map`
-/// - **TS Signature**: `map(fn?: (data: any, options?: Abortable | undefined) => any, options?: ReadableOperatorOptions | undefined): Readable`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::map(
-  self : NetSocket,
-  fn_? : NetSocketFn,
-  concurrency? : Double,
-  high_water_mark? : Double,
-) -> Readable {
-  ffi_svc_net_socket_map(
-    self,
-    match fn_ {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    ffi_opts_net_socket_options_3(
-      match concurrency {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
-      match high_water_mark {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  ).cast()
-}
-
-///|
-/// This method allows filtering the stream. For each chunk in the stream the *fn* function will be called
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.filter`
-/// - **TS Signature**: `filter(fn?: (data: any, options?: Abortable | undefined) => boolean | Promise<boolean>, options?: ReadableOperatorOptions | undefined): Readable`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::filter(
-  self : NetSocket,
-  fn_? : NetSocketFn,
-  concurrency? : Double,
-  high_water_mark? : Double,
-) -> Readable {
-  ffi_svc_net_socket_filter(
-    self,
-    match fn_ {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    ffi_opts_net_socket_options_3(
-      match concurrency {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
-      match high_water_mark {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  ).cast()
-}
-
-///|
-/// This method allows iterating a stream. For each chunk in the stream the *fn* function will be called.
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.forEach`
-/// - **TS Signature**: `forEach(fn?: (data: any, options?: Abortable | undefined) => void | Promise<void>, options?: Pick<ReadableOperatorOptions, "concurrency" | "signal"> | undefined): Promise<void>`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::for_each(
-  self : NetSocket,
-  fn_? : NetSocketFn,
-  concurrency? : Double,
-) -> NetSocketForEachOut {
-  ffi_svc_net_socket_for_each(
-    self,
-    match fn_ {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    ffi_opts_net_socket_options_4(
-      match concurrency {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  ).cast()
-}
-
-///|
-/// This method allows easily obtaining the contents of a stream.
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.toArray`
-/// - **TS Signature**: `toArray(options?: Abortable | undefined): Promise<any[]>`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::to_array(
-  self : NetSocket,
-  options? : Abortable,
-) -> NetSocketToArrayOut {
-  ffi_svc_net_socket_to_array(
-    self,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// This method is similar to `Array.prototype.some` and calls *fn* on each chunk in the stream
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.some`
-/// - **TS Signature**: `some(fn?: (data: any, options?: Abortable | undefined) => boolean | Promise<boolean>, options?: Pick<ReadableOperatorOptions, "concurrency" | "signal"> | undefined): Promise<boolean>`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::some(
-  self : NetSocket,
-  fn_? : NetSocketFn,
-  concurrency? : Double,
-) -> NetSocketSomeOut {
-  ffi_svc_net_socket_some(
-    self,
-    match fn_ {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    ffi_opts_net_socket_options_4(
-      match concurrency {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  ).cast()
-}
-
-///|
-/// This method is similar to `Array.prototype.find` and calls *fn* on each chunk in the stream
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.find`
-/// - **TS Signature**: `find<T>(fn?: (data: any, options?: Abortable | undefined) => data is T, options?: Pick<ReadableOperatorOptions, "concurrency" | "signal"> | undefined): Promise<T | undefined>`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::find(
-  self : NetSocket,
-  fn_? : NetSocketFn,
-  concurrency? : Double,
-) -> NetSocketFindOut {
-  ffi_svc_net_socket_find(
-    self,
-    match fn_ {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    ffi_opts_net_socket_options_4(
-      match concurrency {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  ).cast()
-}
-
-///|
-/// This method is similar to `Array.prototype.every` and calls *fn* on each chunk in the stream
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.every`
-/// - **TS Signature**: `every(fn?: (data: any, options?: Abortable | undefined) => boolean | Promise<boolean>, options?: Pick<ReadableOperatorOptions, "concurrency" | "signal"> | undefined): Promise<boolean>`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::every(
-  self : NetSocket,
-  fn_? : NetSocketFn,
-  concurrency? : Double,
-) -> NetSocketEveryOut {
-  ffi_svc_net_socket_every(
-    self,
-    match fn_ {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    ffi_opts_net_socket_options_4(
-      match concurrency {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  ).cast()
-}
-
-///|
-/// This method returns a new stream by applying the given callback to each chunk of the stream
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.flatMap`
-/// - **TS Signature**: `flatMap(fn?: (data: any, options?: Abortable | undefined) => any, options?: Pick<ReadableOperatorOptions, "concurrency" | "signal"> | undefined): Readable`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::flat_map(
-  self : NetSocket,
-  fn_? : NetSocketFn,
-  concurrency? : Double,
-) -> Readable {
-  ffi_svc_net_socket_flat_map(
-    self,
-    match fn_ {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-    ffi_opts_net_socket_options_4(
-      match concurrency {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  ).cast()
-}
-
-///|
-/// This method returns a new stream with the first *limit* chunks dropped from the start.
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.drop`
-/// - **TS Signature**: `drop(limit: number, options?: Abortable | undefined): Readable`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::drop(
-  self : NetSocket,
-  limit : Double,
-  options? : Abortable,
-) -> Readable {
-  ffi_svc_net_socket_drop(
-    self,
-    limit,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// This method returns a new stream with the first *limit* chunks.
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.take`
-/// - **TS Signature**: `take(limit: number, options?: Abortable | undefined): Readable`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::take(
-  self : NetSocket,
-  limit : Double,
-  options? : Abortable,
-) -> Readable {
-  ffi_svc_net_socket_take(
-    self,
-    limit,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// This method calls *fn* on each chunk of the stream in order, passing it the result from the calculation
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.reduce`
-/// - **TS Signature**: `reduce<T>(fn?: (previous: any, data: any, options?: Abortable | undefined) => T): Promise<T>`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::reduce(
-  self : NetSocket,
-  fn_? : NetSocketFn,
-) -> NetSocketReduceOut {
-  ffi_svc_net_socket_reduce(
-    self,
-    match fn_ {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket._destroy`
-/// - **TS Signature**: `_destroy(error: Error | null, callback?: (error?: Error | null | undefined) => void): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::destroy(
-  self : NetSocket,
-  error : PlatformBunError?,
-  callback? : NetSocketCallback,
-) -> Unit {
-  ignore(
-    ffi_svc_net_socket_destroy(
-      self,
-      match error {
-        Some(_ov0) => @ffi.js(_ov0)
-        None => @ffi.ffi_null()
-      },
-      match callback {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
-}
-
-///|
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.__@asyncIterator@281474976722267`
-/// - **TS Signature**: `__@asyncIterator@281474976722267(): AsyncIterator<any, undefined, any>`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::async_iterator_281474976722267(
-  self : NetSocket,
-) -> AsyncIterator {
-  ffi_svc_net_socket_async_iterator_281474976722267(self).cast()
-}
-
-///|
-/// When the `--experimental-stream-iter` flag is enabled, `Readable` streams
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.__@toAsyncStreamable@281474983739364`
-/// - **TS Signature**: `__@toAsyncStreamable@281474983739364(): ByteReadableStream`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::to_async_streamable_281474983739364(
-  self : NetSocket,
-) -> ByteReadableStream {
-  ffi_svc_net_socket_to_async_streamable_281474983739364(self).cast()
-}
-
-///|
-/// Calls `readable.destroy()` with an `AbortError` and returns
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.__@asyncDispose@281474976734850`
-/// - **TS Signature**: `__@asyncDispose@281474976734850(): Promise<void>`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::async_dispose_281474976734850(
-  self : NetSocket,
-) -> NetSocketAsyncDispose281474976734850Out {
-  ffi_svc_net_socket_async_dispose_281474976734850(self).cast()
-}
-
-///|
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket._final`
-/// - **TS Signature**: `_final(callback?: (error?: Error | null | undefined) => void): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::final_(
-  self : NetSocket,
-  callback? : NetSocketCallback,
-) -> Unit {
-  ignore(
-    ffi_svc_net_socket_final_(
-      self,
-      match callback {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
-}
-
-///|
-/// The `writable.setDefaultEncoding()` method sets the default `encoding` for a `Writable` stream.
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.setDefaultEncoding`
-/// - **TS Signature**: `setDefaultEncoding(encoding: BufferEncoding): Socket`
-/// - **Allowed `encoding`**: `"ascii"` | `"base64"` | `"base64url"` | `"binary"` | `"hex"` | `"latin1"` | `"ucs-2"` | `"ucs2"` | `"utf-16le"` | `"utf-8"` | `"utf16le"` | `"utf8"`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::set_default_encoding(
-  self : NetSocket,
-  encoding : String,
-) -> @Socket.Socket {
-  ffi_svc_net_socket_set_default_encoding(self, encoding).cast()
-}
-
-///|
-/// The `writable.cork()` method forces all written data to be buffered in memory.
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.cork`
-/// - **TS Signature**: `cork(): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::cork(self : NetSocket) -> Unit {
-  ignore(ffi_svc_net_socket_cork(self))
-}
-
-///|
-/// The `writable.uncork()` method flushes all data buffered since cork was called.
-///
-/// - **Upstream**: `@effect/platform-bun/BunSocket.NetSocket.uncork`
-/// - **TS Signature**: `uncork(): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#NetSocket
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn NetSocket::uncork(self : NetSocket) -> Unit {
-  ignore(ffi_svc_net_socket_uncork(self))
-}
-
-///|
 /// Opens a Node TCP connection as an Effect socket.
 ///
 /// - **Upstream**: `@effect/platform-bun/BunSocket.makeNet`
@@ -1131,19 +104,66 @@ pub fn NetSocket::uncork(self : NetSocket) -> Unit {
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#makeNet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
 pub fn[E, R] socket_make_net(
-  options? : BunSocketOptions,
+  timeout? : Double,
+  fd? : Double,
+  allow_half_open? : Bool,
+  readable? : Bool,
+  writable? : Bool,
+  no_delay? : Bool,
+  keep_alive? : Bool,
+  keep_alive_initial_delay? : Double,
+  type_of_service? : Double,
+  open_timeout? : @Effect.Duration,
+  chunk_size? : Double,
 ) -> @Effect.Effect[@Socket.Socket, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_socket_make_net_run(
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
+    ffi_socket_make_net(
+      ffi_opts_bun_socket_options_2(
+        match timeout {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match fd {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match allow_half_open {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match readable {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match writable {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match no_delay {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match keep_alive {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match keep_alive_initial_delay {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match type_of_service {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match open_timeout {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match chunk_size {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -1163,31 +183,26 @@ pub fn[T, E, R] socket_from_duplex(
   disable_reconnects? : Bool,
 ) -> @Effect.Effect[@Socket.Socket, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_socket_from_duplex_run(
-          @ffi.js(open_),
-          ffi_opts_bun_socket_options_2(
-            match open_timeout {
-              Some(_ov) => @ffi.js(_ov)
-              None => @ffi.ffi_undefined()
-            },
-            match chunk_size {
-              Some(_ov) => @ffi.js(_ov)
-              None => @ffi.ffi_undefined()
-            },
-            match tls_server {
-              Some(_ov) => @ffi.js(_ov)
-              None => @ffi.ffi_undefined()
-            },
-            match disable_reconnects {
-              Some(_ov) => @ffi.js(_ov)
-              None => @ffi.ffi_undefined()
-            },
-          ),
-        )
-      }),
-      fn(eff) { eff },
+    ffi_socket_from_duplex(
+      @ffi.js(open_),
+      ffi_opts_bun_socket_options_3(
+        match open_timeout {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match chunk_size {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match tls_server {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match disable_reconnects {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }
@@ -1199,18 +214,66 @@ pub fn[T, E, R] socket_from_duplex(
 /// - **TS Signature**: `makeNetChannel<IE>(options?: NetConnectOpts & { readonly openTimeout?: Input | undefined; readonly chunkSize?: number | undefined; }): Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | SocketError, void, readonly [string | CloseEvent | Uint8Array<ArrayBufferLike>, ...(string | CloseEvent | Uint8Array<ArrayBufferLike>)[]], IE, unknown, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#makeNetChannel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn[E, R] socket_make_net_channel(
-  options? : BunSocketOptions,
-) -> @Effect.Effect[Channel, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_socket_make_net_channel_run(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+pub fn socket_make_net_channel(
+  timeout? : Double,
+  fd? : Double,
+  allow_half_open? : Bool,
+  readable? : Bool,
+  writable? : Bool,
+  no_delay? : Bool,
+  keep_alive? : Bool,
+  keep_alive_initial_delay? : Double,
+  type_of_service? : Double,
+  open_timeout? : @Effect.Duration,
+  chunk_size? : Double,
+) -> Channel {
+  ffi_socket_make_net_channel(
+    ffi_opts_bun_socket_options_2(
+      match timeout {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match fd {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match allow_half_open {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match readable {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match writable {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match no_delay {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match keep_alive {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match keep_alive_initial_delay {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match type_of_service {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match open_timeout {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match chunk_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -1222,17 +285,69 @@ pub fn[E, R] socket_make_net_channel(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#layerNet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
 pub fn[RIn] socket_layer_net(
-  options? : BunSocketOptions,
+  timeout? : Double,
+  fd? : Double,
+  allow_half_open? : Bool,
+  readable? : Bool,
+  writable? : Bool,
+  no_delay? : Bool,
+  keep_alive? : Bool,
+  keep_alive_initial_delay? : Double,
+  type_of_service? : Double,
+  open_timeout? : @Effect.Duration,
+  chunk_size? : Double,
 ) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], @Socket.SocketError, RIn] {
   @Effect.Layer::decode_error_raw(
-    @Effect.Layer::unsafe_from_promise(fn() {
-      ffi_socket_layer_net_load(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+    @Effect.unsafe_layer_from_js(
+      ffi_socket_layer_net(
+        ffi_opts_bun_socket_options_2(
+          match timeout {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match fd {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match allow_half_open {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match readable {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match writable {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match no_delay {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match keep_alive {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match keep_alive_initial_delay {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match type_of_service {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match open_timeout {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match chunk_size {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+      ),
+    ),
     @Socket.SocketError::from_raw,
   )
 }
@@ -1248,16 +363,11 @@ pub fn[E, R] socket_make_tls(
   options? : BunSocketOptions,
 ) -> @Effect.Effect[@Socket.Socket, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_socket_make_tls_run(
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
+    ffi_socket_make_tls(
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }
@@ -1269,18 +379,12 @@ pub fn[E, R] socket_make_tls(
 /// - **TS Signature**: `makeTlsChannel<IE>(options?: ConnectionOptions & { readonly openTimeout?: Input | undefined; readonly chunkSize?: number | undefined; }): Channel<readonly [Uint8Array<ArrayBufferLike>, ...Uint8Array<ArrayBufferLike>[]], IE | SocketError, void, readonly [string | CloseEvent | Uint8Array<ArrayBufferLike>, ...(string | CloseEvent | Uint8Array<ArrayBufferLike>)[]], IE, unknown, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-bun/BunSocket#makeTlsChannel
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/bun/src/BunSocket.ts
-pub fn[E, R] socket_make_tls_channel(
-  options? : BunSocketOptions,
-) -> @Effect.Effect[Channel, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_socket_make_tls_channel_run(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+pub fn socket_make_tls_channel(options? : BunSocketOptions) -> Channel {
+  ffi_socket_make_tls_channel(
+    match options {
+      Some(_pv) => @ffi.js(_pv)
+      None => @ffi.ffi_undefined()
+    },
   )
 }
 
@@ -1295,14 +399,14 @@ pub fn[RIn] socket_layer_tls(
   options? : BunSocketOptions,
 ) -> @Effect.Layer[@Effect.Provided[@Socket.Socket], @Socket.SocketError, RIn] {
   @Effect.Layer::decode_error_raw(
-    @Effect.Layer::unsafe_from_promise(fn() {
-      ffi_socket_layer_tls_load(
+    @Effect.unsafe_layer_from_js(
+      ffi_socket_layer_tls(
         match options {
           Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
         },
-      )
-    }),
+      ),
+    ),
     @Socket.SocketError::from_raw,
   )
 }

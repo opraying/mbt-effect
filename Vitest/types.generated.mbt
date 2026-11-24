@@ -3,26 +3,6 @@
 ///|
 /// - **Extension**: Generated opaque handle for `Vitest`.
 #external
-pub type AfterAllListener
-
-///|
-/// - **Extension**: Generated opaque handle for `Vitest`.
-#external
-pub type AfterEachListener
-
-///|
-/// - **Extension**: Generated opaque handle for `Vitest`.
-#external
-pub type AroundAllListener
-
-///|
-/// - **Extension**: Generated opaque handle for `Vitest`.
-#external
-pub type AroundEachListener
-
-///|
-/// - **Extension**: Generated opaque handle for `Vitest`.
-#external
 pub type Artifact
 
 ///|
@@ -33,32 +13,12 @@ pub type Assertion
 ///|
 /// - **Extension**: Generated opaque handle for `Vitest`.
 #external
-pub type BeforeAllListener
-
-///|
-/// - **Extension**: Generated opaque handle for `Vitest`.
-#external
-pub type BeforeEachListener
-
-///|
-/// - **Extension**: Generated opaque handle for `Vitest`.
-#external
 pub type ExpectStatic
 
 ///|
 /// - **Extension**: Generated opaque handle for `Vitest`.
 #external
 pub type Methods
-
-///|
-/// - **Extension**: Generated opaque handle for `Vitest`.
-#external
-pub type OnTestFailedHandler
-
-///|
-/// - **Extension**: Generated opaque handle for `Vitest`.
-#external
-pub type OnTestFinishedHandler
 
 ///|
 /// - **Extension**: Generated opaque handle for `Vitest`.
@@ -78,11 +38,6 @@ pub type SuiteCollector
 ///|
 /// - **Extension**: Generated opaque handle for `Vitest`.
 #external
-pub type SuiteFactory
-
-///|
-/// - **Extension**: Generated opaque handle for `Vitest`.
-#external
 pub type Test
 
 ///|
@@ -93,12 +48,7 @@ pub type TestAPI
 ///|
 /// - **Extension**: Generated opaque handle for `Vitest`.
 #external
-pub type TestFunction
-
-///|
-/// - **Extension**: Generated opaque handle for `Vitest`.
-#external
-pub type VitestF
+pub type TestContext
 
 ///|
 /// - **Extension**: Generated opaque handle for `Vitest`.
@@ -109,11 +59,6 @@ pub type VitestInjectOut
 /// - **Extension**: Generated opaque handle for `Vitest`.
 #external
 pub type VitestLayerOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Vitest`.
-#external
-pub type VitestName
 
 ///|
 /// - **Extension**: Generated opaque handle for `Vitest`.
@@ -129,8 +74,3 @@ pub type VitestSelf
 /// - **Extension**: Generated opaque handle for `Vitest`.
 #external
 pub type VitestTest
-
-///|
-/// - **Extension**: Generated opaque handle for `Vitest`.
-#external
-pub type VitestTimeout

@@ -29,11 +29,11 @@ pub fn[A] body_is_http_body_error(u : A) -> Bool {
 /// - **TS Signature**: `raw(body: unknown, options?: { readonly contentType?: string | undefined; readonly contentLength?: number | undefined; } | undefined): Raw`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#raw
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L231
-pub fn body_raw(
-  body : @Schema.Unknown,
+pub fn[V] body_raw(
+  body : V,
   content_type? : String,
   content_length? : Double,
-) -> Raw {
+) -> HttpBody {
   ffi_body_raw(
     @ffi.js(body),
     ffi_opts_http_body_options(
@@ -60,7 +60,7 @@ pub fn body_raw(
 /// - **TS Signature**: `uint8Array(body: Uint8Array<ArrayBufferLike>, contentType?: string | undefined): Uint8Array`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#uint8Array
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L296
-pub fn body_uint8_array(body : Bytes, content_type? : String) -> Bytes {
+pub fn body_uint8_array(body : Bytes, content_type? : String) -> HttpBody {
   ffi_body_uint8_array(
     body,
     match content_type {
@@ -81,7 +81,7 @@ pub fn body_uint8_array(body : Bytes, content_type? : String) -> Bytes {
 /// - **TS Signature**: `text(body: string, contentType?: string | undefined): Uint8Array`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#text
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L323
-pub fn body_text(body : String, content_type? : String) -> Bytes {
+pub fn body_text(body : String, content_type? : String) -> HttpBody {
   ffi_body_text(
     body,
     match content_type {
@@ -102,10 +102,7 @@ pub fn body_text(body : String, content_type? : String) -> Bytes {
 /// - **TS Signature**: `jsonUnsafe(body: unknown, contentType?: string | undefined): Uint8Array`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#jsonUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L346
-pub fn body_json_unsafe(
-  body : @Schema.Unknown,
-  content_type? : String,
-) -> Bytes {
+pub fn[V] body_json_unsafe(body : V, content_type? : String) -> HttpBody {
   ffi_body_json_unsafe(
     @ffi.js(body),
     match content_type {
@@ -126,10 +123,10 @@ pub fn body_json_unsafe(
 /// - **TS Signature**: `json(body: unknown, contentType?: string | undefined): Effect<Uint8Array, HttpBodyError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#json
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L360
-pub fn[R] body_json(
-  body : @Schema.Unknown,
+pub fn[V, R] body_json(
+  body : V,
   content_type? : String,
-) -> @Effect.Effect[Bytes, @Effect.UpstreamError, R] {
+) -> @Effect.Effect[HttpBody, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
       ffi_body_json(
@@ -203,7 +200,10 @@ pub fn[S] body_json_schema(
 /// - **TS Signature**: `urlParams(urlParams: Input, contentType?: string | undefined): Uint8Array`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#urlParams
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L396
-pub fn body_url_params(url_params : Input, content_type? : String) -> Bytes {
+pub fn body_url_params(
+  url_params : UrlParams,
+  content_type? : String,
+) -> HttpBody {
   ffi_body_url_params(
     url_params,
     match content_type {
@@ -220,7 +220,7 @@ pub fn body_url_params(url_params : Input, content_type? : String) -> Bytes {
 /// - **TS Signature**: `formData(body: FormData): FormData`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#formData
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L438
-pub fn body_form_data(body : FormData) -> FormData {
+pub fn body_form_data(body : FormData) -> HttpBody {
   ffi_body_form_data(body)
 }
 
@@ -235,7 +235,7 @@ pub fn body_form_data(body : FormData) -> FormData {
 /// - **TS Signature**: `formDataRecord(entries: FormDataInput): FormData`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#formDataRecord
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L488
-pub fn body_form_data_record(entries : FormDataInput) -> FormData {
+pub fn body_form_data_record(entries : FormDataInput) -> HttpBody {
   ffi_body_form_data_record(entries)
 }
 
@@ -250,11 +250,11 @@ pub fn body_form_data_record(entries : FormDataInput) -> FormData {
 /// - **TS Signature**: `stream(body: Stream<Uint8Array<ArrayBufferLike>, unknown, never>, contentType?: string | undefined, contentLength?: number | undefined): Stream`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpBody#stream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L546
-pub fn body_stream(
-  body : @Stream.Stream[Bytes, @Schema.Unknown, @Effect.NoEnv],
+pub fn[V] body_stream(
+  body : @Stream.Stream[Bytes, V, @Effect.NoEnv],
   content_type? : String,
   content_length? : Double,
-) -> HttpStream {
+) -> HttpBody {
   ffi_body_stream(
     @ffi.js(body),
     match content_type {
@@ -288,9 +288,11 @@ pub fn body_stream(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L612
 pub fn[R : @FileSystem.HasFileSystem] body_file(
   path : String,
+  bytes_to_read? : @FileSystem.ByteSizeInput,
   chunk_size? : Int32,
+  offset? : @FileSystem.ByteSizeInput,
   content_type? : String,
-) -> @Effect.Effect[HttpStream, @FileSystem.PlatformError, R] {
+) -> @Effect.Effect[HttpBody, @FileSystem.PlatformError, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   @Effect.Effect::decode_error_raw(
@@ -298,7 +300,15 @@ pub fn[R : @FileSystem.HasFileSystem] body_file(
       ffi_body_file(
         path,
         ffi_opts_http_body_options_3(
+          match bytes_to_read {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
           match chunk_size {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match offset {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
           },
@@ -332,19 +342,29 @@ pub fn[R : @FileSystem.HasFileSystem] body_file(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpBody.ts#L650
 pub fn[R : @FileSystem.HasFileSystem] body_file_from_info(
   path : String,
-  info : Info,
+  info : @FileSystem.FileInfo,
+  bytes_to_read? : @FileSystem.ByteSizeInput,
   chunk_size? : Int32,
+  offset? : @FileSystem.ByteSizeInput,
   content_type? : String,
-) -> @Effect.Effect[HttpStream, @FileSystem.PlatformError, R] {
+) -> @Effect.Effect[HttpBody, @FileSystem.PlatformError, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
   @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(
       ffi_body_file_from_info(
         path,
-        info,
+        @ffi.js(info),
         ffi_opts_http_body_options_3(
+          match bytes_to_read {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
           match chunk_size {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match offset {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
           },

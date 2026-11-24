@@ -45,448 +45,6 @@ pub fn[E, R : HasDispatcher] dispatcher() -> @Effect.Effect[Dispatcher, E, R] {
 }
 
 ///|
-/// Returns an array listing the events for which the emitter has registered
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.eventNames`
-/// - **TS Signature**: `eventNames(): (string | symbol)[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::event_names(
-  self : Dispatcher,
-) -> Array[DispatcherEventNamesOutItem] {
-  let _ja0 : FixedArray[DispatcherEventNamesOutItem] = ffi_svc_dispatcher_event_names(
-    self,
-  ).cast()
-  Array::from_fixed_array(_ja0)
-}
-
-///|
-/// Returns the current max listener value for the `EventEmitter` which is either
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.getMaxListeners`
-/// - **TS Signature**: `getMaxListeners(): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::get_max_listeners(self : Dispatcher) -> Double {
-  ffi_svc_dispatcher_get_max_listeners(self).cast()
-}
-
-///|
-/// Returns the number of listeners listening for the event named `eventName`.
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.listenerCount`
-/// - **TS Signature**: `listenerCount<E extends string | symbol>(eventName: string | symbol, listener?: ((...args: any[]) => void) | undefined): number`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::listener_count(
-  self : Dispatcher,
-  event_name : DispatcherEventName,
-  listener? : DispatcherListener,
-) -> Double {
-  ffi_svc_dispatcher_listener_count(
-    self,
-    event_name,
-    match listener {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// Dispatches a request. This API is expected to evolve through semver-major versions and is less stable than the preceding higher level APIs. It is primarily intended for library developers who implement higher level APIs on top of this.
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.dispatch`
-/// - **TS Signature**: `dispatch(options: DispatchOptions, handler: DispatchHandler): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::dispatch(
-  self : Dispatcher,
-  options : DispatchOptions,
-  handler : DispatchHandler,
-) -> Bool {
-  @ffi.ffi_to_bool(ffi_svc_dispatcher_dispatch(self, options, handler))
-}
-
-///|
-/// Starts two-way communications with the requested resource.
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.connect`
-/// - **TS Signature**: `connect<TOpaque>(options: ConnectOptions<TOpaque>, callback: (err: Error | null, data: ConnectData<TOpaque>) => void): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::connect(
-  self : Dispatcher,
-  options : ConnectOptions,
-  callback : DispatcherCallback,
-) -> Unit {
-  ignore(ffi_svc_dispatcher_connect(self, options, callback))
-}
-
-///|
-/// Compose a chain of dispatchers
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.compose`
-/// - **TS Signature**: `compose(dispatchers: DispatcherComposeInterceptor[]): ComposedDispatcher`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::compose(
-  self : Dispatcher,
-  dispatchers : ArrayView[DispatcherComposeInterceptor],
-) -> ComposedDispatcher {
-  ffi_svc_dispatcher_compose(self, @ffi.js(FixedArray::from_array(dispatchers))).cast()
-}
-
-///|
-/// Performs an HTTP request.
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.request`
-/// - **TS Signature**: `request<TOpaque>(options: RequestOptions<TOpaque>, callback: (err: Error | null, data: ResponseData<TOpaque>) => void): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::request(
-  self : Dispatcher,
-  options : RequestOptions,
-  callback : DispatcherCallback,
-) -> Unit {
-  ignore(ffi_svc_dispatcher_request(self, options, callback))
-}
-
-///|
-/// For easy use with `stream.pipeline`.
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.pipeline`
-/// - **TS Signature**: `pipeline<TOpaque>(options: PipelineOptions<TOpaque>, handler: PipelineHandler<TOpaque>): Duplex`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::pipeline(
-  self : Dispatcher,
-  options : PipelineOptions,
-  handler : PipelineHandler,
-) -> Duplex {
-  ffi_svc_dispatcher_pipeline(self, options, handler).cast()
-}
-
-///|
-/// A faster version of `Dispatcher.request`.
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.stream`
-/// - **TS Signature**: `stream<TOpaque>(options: RequestOptions<TOpaque>, factory: StreamFactory<TOpaque>, callback: (err: Error | null, data: StreamData<TOpaque>) => void): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::stream(
-  self : Dispatcher,
-  options : RequestOptions,
-  factory : StreamFactory,
-  callback : DispatcherCallback,
-) -> Unit {
-  ignore(ffi_svc_dispatcher_stream(self, options, factory, callback))
-}
-
-///|
-/// Upgrade to a different protocol.
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.upgrade`
-/// - **TS Signature**: `upgrade(options: UpgradeOptions, callback: (err: Error | null, data: UpgradeData<null>) => void): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::upgrade(
-  self : Dispatcher,
-  options : UpgradeOptions,
-  callback : DispatcherCallback,
-) -> Unit {
-  ignore(ffi_svc_dispatcher_upgrade(self, options, callback))
-}
-
-///|
-/// Closes the client and gracefully waits for enqueued requests to complete before invoking the callback (or returning a promise if no callback is provided).
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.close`
-/// - **TS Signature**: `close(callback: () => void): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::close(self : Dispatcher, callback : () -> Unit) -> Unit {
-  ignore(ffi_svc_dispatcher_close(self, fn() { @ffi.js(callback()) }))
-}
-
-///|
-/// Destroy the client abruptly with the given err. All the pending and running requests will be asynchronously aborted and error. Waits until socket is closed before invoking the callback (or returning a promise if no callback is provided). Since this operation is asynchronously dispatched there might still be some progress on dispatched requests.
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.destroy`
-/// - **TS Signature**: `destroy(err: Error | null, callback: () => void): void`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::destroy(
-  self : Dispatcher,
-  err : PlatformNodeError?,
-  callback : () -> Unit,
-) -> Unit {
-  ignore(
-    ffi_svc_dispatcher_destroy(
-      self,
-      match err {
-        Some(_ov0) => @ffi.js(_ov0)
-        None => @ffi.ffi_null()
-      },
-      fn() { @ffi.js(callback()) },
-    ),
-  )
-}
-
-///|
-/// Adds the `listener` function to the end of the listeners array for the
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.on`
-/// - **TS Signature**: `on(eventName: "connect", callback: (origin: URL, targets: readonly Dispatcher[]) => void): Dispatcher`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::on(
-  self : Dispatcher,
-  event_name : String,
-  callback : (String, Array[Dispatcher]) -> Unit,
-) -> Dispatcher {
-  ffi_svc_dispatcher_on(self, event_name, fn(_fx0, _fx1) {
-    callback(
-      @ffi.ffi_url_to_string(_fx0),
-      {
-        let _ja0 : FixedArray[Dispatcher] = _fx1.cast()
-        Array::from_fixed_array(_ja0)
-      },
-    )
-    @ffi.ffi_undefined()
-  }).cast()
-}
-
-///|
-/// Adds a **one-time** `listener` function for the event named `eventName`. The
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.once`
-/// - **TS Signature**: `once(eventName: "connect", callback: (origin: URL, targets: readonly Dispatcher[]) => void): Dispatcher`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::once(
-  self : Dispatcher,
-  event_name : String,
-  callback : (String, Array[Dispatcher]) -> Unit,
-) -> Dispatcher {
-  ffi_svc_dispatcher_once(self, event_name, fn(_fx0, _fx1) {
-    callback(
-      @ffi.ffi_url_to_string(_fx0),
-      {
-        let _ja0 : FixedArray[Dispatcher] = _fx1.cast()
-        Array::from_fixed_array(_ja0)
-      },
-    )
-    @ffi.ffi_undefined()
-  }).cast()
-}
-
-///|
-/// Alias for `emitter.removeListener()`.
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.off`
-/// - **TS Signature**: `off(eventName: "connect", callback: (origin: URL, targets: readonly Dispatcher[]) => void): Dispatcher`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::off(
-  self : Dispatcher,
-  event_name : String,
-  callback : (String, Array[Dispatcher]) -> Unit,
-) -> Dispatcher {
-  ffi_svc_dispatcher_off(self, event_name, fn(_fx0, _fx1) {
-    callback(
-      @ffi.ffi_url_to_string(_fx0),
-      {
-        let _ja0 : FixedArray[Dispatcher] = _fx1.cast()
-        Array::from_fixed_array(_ja0)
-      },
-    )
-    @ffi.ffi_undefined()
-  }).cast()
-}
-
-///|
-/// Alias for `emitter.on(eventName, listener)`.
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.addListener`
-/// - **TS Signature**: `addListener(eventName: "connect", callback: (origin: URL, targets: readonly Dispatcher[]) => void): Dispatcher`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::add_listener(
-  self : Dispatcher,
-  event_name : String,
-  callback : (String, Array[Dispatcher]) -> Unit,
-) -> Dispatcher {
-  ffi_svc_dispatcher_add_listener(self, event_name, fn(_fx0, _fx1) {
-    callback(
-      @ffi.ffi_url_to_string(_fx0),
-      {
-        let _ja0 : FixedArray[Dispatcher] = _fx1.cast()
-        Array::from_fixed_array(_ja0)
-      },
-    )
-    @ffi.ffi_undefined()
-  }).cast()
-}
-
-///|
-/// Removes the specified `listener` from the listener array for the event named
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.removeListener`
-/// - **TS Signature**: `removeListener(eventName: "connect", callback: (origin: URL, targets: readonly Dispatcher[]) => void): Dispatcher`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::remove_listener(
-  self : Dispatcher,
-  event_name : String,
-  callback : (String, Array[Dispatcher]) -> Unit,
-) -> Dispatcher {
-  ffi_svc_dispatcher_remove_listener(self, event_name, fn(_fx0, _fx1) {
-    callback(
-      @ffi.ffi_url_to_string(_fx0),
-      {
-        let _ja0 : FixedArray[Dispatcher] = _fx1.cast()
-        Array::from_fixed_array(_ja0)
-      },
-    )
-    @ffi.ffi_undefined()
-  }).cast()
-}
-
-///|
-/// Adds the `listener` function to the _beginning_ of the listeners array for the
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.prependListener`
-/// - **TS Signature**: `prependListener(eventName: "connect", callback: (origin: URL, targets: readonly Dispatcher[]) => void): Dispatcher`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::prepend_listener(
-  self : Dispatcher,
-  event_name : String,
-  callback : (String, Array[Dispatcher]) -> Unit,
-) -> Dispatcher {
-  ffi_svc_dispatcher_prepend_listener(self, event_name, fn(_fx0, _fx1) {
-    callback(
-      @ffi.ffi_url_to_string(_fx0),
-      {
-        let _ja0 : FixedArray[Dispatcher] = _fx1.cast()
-        Array::from_fixed_array(_ja0)
-      },
-    )
-    @ffi.ffi_undefined()
-  }).cast()
-}
-
-///|
-/// Adds a **one-time** `listener` function for the event named `eventName` to the
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.prependOnceListener`
-/// - **TS Signature**: `prependOnceListener(eventName: "connect", callback: (origin: URL, targets: readonly Dispatcher[]) => void): Dispatcher`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::prepend_once_listener(
-  self : Dispatcher,
-  event_name : String,
-  callback : (String, Array[Dispatcher]) -> Unit,
-) -> Dispatcher {
-  ffi_svc_dispatcher_prepend_once_listener(self, event_name, fn(_fx0, _fx1) {
-    callback(
-      @ffi.ffi_url_to_string(_fx0),
-      {
-        let _ja0 : FixedArray[Dispatcher] = _fx1.cast()
-        Array::from_fixed_array(_ja0)
-      },
-    )
-    @ffi.ffi_undefined()
-  }).cast()
-}
-
-///|
-/// Returns a copy of the array of listeners for the event named `eventName`.
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.listeners`
-/// - **TS Signature**: `listeners(eventName: "connect"): ((origin: URL, targets: readonly Dispatcher[]) => void)[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::listeners(
-  self : Dispatcher,
-  event_name : String,
-) -> DispatcherListenersOut {
-  ffi_svc_dispatcher_listeners(self, event_name).cast()
-}
-
-///|
-/// Returns a copy of the array of listeners for the event named `eventName`,
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.rawListeners`
-/// - **TS Signature**: `rawListeners(eventName: "connect"): ((origin: URL, targets: readonly Dispatcher[]) => void)[]`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::raw_listeners(
-  self : Dispatcher,
-  event_name : String,
-) -> DispatcherRawListenersOut {
-  ffi_svc_dispatcher_raw_listeners(self, event_name).cast()
-}
-
-///|
-/// Synchronously calls each of the listeners registered for the event named
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.emit`
-/// - **TS Signature**: `emit(eventName: "connect", origin: URL, targets: readonly Dispatcher[]): boolean`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::emit(
-  self : Dispatcher,
-  event_name : String,
-  origin : String,
-  targets : ArrayView[Dispatcher],
-) -> Bool {
-  @ffi.ffi_to_bool(
-    ffi_svc_dispatcher_emit(
-      self,
-      event_name,
-      @ffi.ffi_url_from_string(origin),
-      @ffi.js(FixedArray::from_array(targets)),
-    ),
-  )
-}
-
-///|
-/// Removes all listeners, or those of the specified `eventName`.
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.removeAllListeners`
-/// - **TS Signature**: `removeAllListeners<E extends string | symbol>(eventName?: string | symbol | undefined): Dispatcher`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::remove_all_listeners(
-  self : Dispatcher,
-  event_name? : DispatcherEventName,
-) -> Dispatcher {
-  ffi_svc_dispatcher_remove_all_listeners(
-    self,
-    match event_name {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
-  ).cast()
-}
-
-///|
-/// By default `EventEmitter`s will print a warning if more than `10` listeners are
-///
-/// - **Upstream**: `@effect/platform-node/NodeHttpClient.Dispatcher.setMaxListeners`
-/// - **TS Signature**: `setMaxListeners(n: number): Dispatcher`
-/// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#Dispatcher
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L97
-pub fn Dispatcher::set_max_listeners(
-  self : Dispatcher,
-  n : Double,
-) -> Dispatcher {
-  ffi_svc_dispatcher_set_max_listeners(self, n).cast()
-}
-
-///|
 /// Acquires a new Undici `Agent` dispatcher configured with the supplied
 /// options and destroys it when the enclosing scope is finalized.
 ///
@@ -505,21 +63,16 @@ pub fn Dispatcher::set_max_listeners(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#makeDispatcherOptions
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L130
 pub fn[E, R : @Effect.HasScope] http_client_make_dispatcher_options(
-  options? : Options,
+  options? : NodeHttpClientOptionsHandle,
 ) -> @Effect.Effect[Dispatcher, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_http_client_make_dispatcher_options_run(
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
+    ffi_http_client_make_dispatcher_options(
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }
@@ -537,16 +90,16 @@ pub fn[E, R : @Effect.HasScope] http_client_make_dispatcher_options(
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#layerDispatcherOptions
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L160
 pub fn[E, RIn] http_client_layer_dispatcher_options(
-  options? : Options,
+  options? : NodeHttpClientOptionsHandle,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_http_client_layer_dispatcher_options_load(
+  @Effect.unsafe_layer_from_js(
+    ffi_http_client_layer_dispatcher_options(
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
-    )
-  })
+    ),
+  )
 }
 
 ///|
@@ -597,7 +150,11 @@ pub impl @Effect.UpstreamReference for UndiciOptions with fn reference_id() {
 }
 
 ///|
-pub extend UndiciOptions with @Effect.UpstreamReference::{reference_id}
+pub extend UndiciOptions with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `UndiciOptions` from the current Effect context (`None` when Effect's default applies).
@@ -608,17 +165,6 @@ pub extend UndiciOptions with @Effect.UpstreamReference::{reference_id}
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L194
 pub fn[E, R] undici_options_override() -> @Effect.Effect[UndiciOptions?, E, R] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `@effect/platform-node/NodeHttpClient.UndiciOptions` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] UndiciOptions::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : UndiciOptions,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|
@@ -672,16 +218,16 @@ pub fn[E, RIn] http_client_layer_undici() -> @Effect.Layer[
 /// - **API Docs**: https://effect.website/docs/v4/api/platform-node/NodeHttpClient#layerUndiciOptions
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts#L573
 pub fn[E, RIn] http_client_layer_undici_options(
-  options? : Options,
+  options? : NodeHttpClientOptionsHandle,
 ) -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_http_client_layer_undici_options_load(
+  @Effect.unsafe_layer_from_js(
+    ffi_http_client_layer_undici_options(
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
-    )
-  })
+    ),
+  )
 }
 
 ///|
@@ -742,16 +288,11 @@ pub fn[E, R : @Effect.HasScope] http_client_make_agent(
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_http_client_make_agent_run(
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
+    ffi_http_client_make_agent(
+      match options {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }
@@ -767,14 +308,14 @@ pub fn[E, R : @Effect.HasScope] http_client_make_agent(
 pub fn[E, RIn] http_client_layer_agent_options(
   options? : HttpAgentOptions,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_http_client_layer_agent_options_load(
+  @Effect.unsafe_layer_from_js(
+    ffi_http_client_layer_agent_options(
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
-    )
-  })
+    ),
+  )
 }
 
 ///|
@@ -842,14 +383,14 @@ pub fn[E, RIn] http_client_layer_node_http() -> @Effect.Layer[
 pub fn[E, RIn] http_client_layer_node_http_options(
   options? : HttpAgentOptions,
 ) -> @Effect.Layer[@Effect.Provided[@Http.HttpClient], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_http_client_layer_node_http_options_load(
+  @Effect.unsafe_layer_from_js(
+    ffi_http_client_layer_node_http_options(
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
-    )
-  })
+    ),
+  )
 }
 
 ///|
@@ -868,7 +409,11 @@ pub impl @Effect.UpstreamReference for Fetch with fn reference_id() {
 }
 
 ///|
-pub extend Fetch with @Effect.UpstreamReference::{reference_id}
+pub extend Fetch with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `Fetch` from the current Effect context (`None` when Effect's default applies).
@@ -879,17 +424,6 @@ pub extend Fetch with @Effect.UpstreamReference::{reference_id}
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/platform/node/src/NodeHttpClient.ts
 pub fn[E, R] fetch_override() -> @Effect.Effect[Fetch?, E, R] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `@effect/platform-node/NodeHttpClient.Fetch` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] Fetch::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : Fetch,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|

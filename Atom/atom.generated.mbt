@@ -29,8 +29,8 @@ pub fn[A, D : @Effect.ToDuration] set_idle_ttl(self_ : A, duration : D) -> A {
 /// - **TS Signature**: `isWritable<R, W>(atom: Atom<R>): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#isWritable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L395
-pub fn is_writable(atom : AtomHandle) -> Bool {
-  ffi_is_writable(atom)
+pub fn[T, W2] is_writable(atom : Atom[T, W2]) -> Bool {
+  ffi_is_writable(@ffi.js(atom))
 }
 
 ///|
@@ -41,8 +41,8 @@ pub fn is_writable(atom : AtomHandle) -> Bool {
 /// - **TS Signature**: `context(options: { readonly memoMap: MemoMap; }): SharedRuntimeFactory`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#context
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L884
-pub fn context(options : AtomOptions) -> SharedRuntimeFactory {
-  ffi_context(options)
+pub fn context(memo_map~ : @Effect.MemoMap) -> SharedRuntimeFactory {
+  ffi_context(ffi_opts_atom_options(@ffi.js(memo_map)))
 }
 
 ///|
@@ -58,8 +58,8 @@ pub fn context(options : AtomOptions) -> SharedRuntimeFactory {
 /// - **TS Signature**: `withReactivity(keys: readonly unknown[] | ReadonlyRecord<string, readonly unknown[]>): <A extends Atom<any>>(atom: A) => A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#withReactivity
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L985
-pub fn with_reactivity(keys : AtomKeys) -> AtomWithReactivityOut {
-  ffi_with_reactivity(keys)
+pub fn with_reactivity(keys : ArrayView[String]) -> AtomWithReactivityOut {
+  ffi_with_reactivity(@ffi.js(FixedArray::from_array(keys)))
 }
 
 ///|
@@ -69,8 +69,10 @@ pub fn with_reactivity(keys : AtomKeys) -> AtomWithReactivityOut {
 /// - **TS Signature**: `subscriptionRef<A>(ref: SubscriptionRef<A> | ((get: AtomContext) => SubscriptionRef<A>)): Writable<A, A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#subscriptionRef
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L1085
-pub fn subscription_ref(ref_ : AtomAtomRef) -> Writable {
-  ffi_subscription_ref(ref_)
+pub fn subscription_ref(
+  ref_ : AtomAtomRef,
+) -> Atom[AtomSubscriptionRefOut, AtomSubscriptionRefOut] {
+  ffi_subscription_ref(ref_).cast()
 }
 
 ///|
@@ -80,27 +82,8 @@ pub fn subscription_ref(ref_ : AtomAtomRef) -> Writable {
 /// - **TS Signature**: `fnSync<A, Arg>(f: (arg: Arg, get: FnContext) => A): Writable<Option<A>, Arg>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#fnSync
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L1232
-pub fn fn_sync(f : AtomF) -> Writable {
-  ffi_fn_sync(f)
-}
-
-///|
-/// Creates a writable atom for an `Effect` or `Stream` function; writing an argument starts the computation and exposes its state as an `AsyncResult`.
-///
-/// - **Upstream**: `effect/reactivity/Atom.fn`
-/// - **TS Signature**: `fn<E, A, Arg>(fn: (arg: Arg, get: FnContext) => Effect<A, E, AtomRegistry | Scope>, options?: { readonly initialValue?: A | undefined; readonly concurrent?: boolean | undefined; } | undefined): AtomResultFn<Arg, A, E>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#fn
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L1356
-pub fn fn_(fn_ : AtomFn, concurrent? : Bool) -> AtomResultFn {
-  ffi_fn_(
-    fn_,
-    ffi_opts_atom_options(
-      match concurrent {
-        Some(_ov) => @ffi.js(_ov)
-        None => @ffi.ffi_undefined()
-      },
-    ),
-  )
+pub fn[T, A] fn_sync(f : (T, FnContext) -> A) -> Atom[A?, T] {
+  ffi_fn_sync(fn(_fx0, _fx1) { @ffi.js(f(_fx0.cast(), _fx1.cast())) }).cast()
 }
 
 ///|
@@ -110,7 +93,10 @@ pub fn fn_(fn_ : AtomFn, concurrent? : Bool) -> AtomResultFn {
 /// - **TS Signature**: `pull<A, E>(create: Stream<A, E, AtomRegistry> | ((get: AtomContext) => Stream<A, E, AtomRegistry>), options?: { readonly disableAccumulation?: boolean | undefined; } | undefined): Writable<PullResult<A, E>, void>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#pull
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L1511
-pub fn pull(create : AtomCreate, disable_accumulation? : Bool) -> Writable {
+pub fn pull(
+  create : AtomCreate,
+  disable_accumulation? : Bool,
+) -> Atom[PullResult, Unit] {
   ffi_pull(
     create,
     ffi_opts_atom_options_2(
@@ -119,7 +105,7 @@ pub fn pull(create : AtomCreate, disable_accumulation? : Bool) -> Writable {
         None => @ffi.ffi_undefined()
       },
     ),
-  )
+  ).cast()
 }
 
 ///|
@@ -129,11 +115,11 @@ pub fn pull(create : AtomCreate, disable_accumulation? : Bool) -> Writable {
 /// - **TS Signature**: `withFallback<R extends Atom<AsyncResult<any, any>>, A2, E2>(self: R, fallback: Atom<AsyncResult<A2, E2>>): [R] extends [Writable<infer _, infer RW>] ? Writable<AsyncResult<A2 | Success<Type<R>>, E2 | Failure<Type<R>>>, RW> : Atom<AsyncResult<A2 | Success<Type<R>>, E2 | Failure<Type<R>>>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#withFallback
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L1658
-pub fn[T] with_fallback(
+pub fn[T, A2, E2, W] with_fallback(
   self_ : T,
-  fallback : AtomHandle,
+  fallback : Atom[AsyncResult[A2, E2], W],
 ) -> AtomWithFallbackOut {
-  ffi_with_fallback(@ffi.js(self_), fallback)
+  ffi_with_fallback(@ffi.js(self_), @ffi.js(fallback))
 }
 
 ///|
@@ -184,8 +170,10 @@ pub fn[A] set_lazy(self_ : A, lazy_ : Bool) -> A {
 /// - **TS Signature**: `withEquality<T extends Atom<any>>(self: T, equals: (value: Type<T>, next: Type<T>) => boolean): T`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#withEquality
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L1846
-pub fn[T] with_equality(self_ : T, equals : AtomEquals) -> T {
-  ffi_with_equality(@ffi.js(self_), equals).cast()
+pub fn[T] with_equality(self_ : T, equals : (Type, Type) -> Bool) -> T {
+  ffi_with_equality(@ffi.js(self_), fn(_fx0, _fx1) {
+    equals(_fx0.cast(), _fx1.cast())
+  }).cast()
 }
 
 ///|
@@ -206,11 +194,12 @@ pub fn[T] with_equality(self_ : T, equals : AtomEquals) -> T {
 /// - **TS Signature**: `initialValue<A>(self: Atom<A>, initialValue: A): readonly [Atom<A>, A]`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#initialValue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L2025
-pub fn[A] AtomHandle::initial_value(
-  self : AtomHandle,
+pub fn[A, W] Atom::initial_value(
+  self : Atom[A, W],
   initial_value : A,
-) -> AtomInitialValueOut {
-  ffi_atom_handle_initial_value(self, @ffi.js(initial_value))
+) -> (Atom[A, ReadOnly], A) {
+  let _jt0 = ffi_atom_initial_value(@ffi.js(self), @ffi.js(initial_value))
+  (@ffi.ffi_tuple_at(_jt0, 0).cast(), @ffi.ffi_tuple_at(_jt0, 1).cast())
 }
 
 ///|
@@ -227,18 +216,20 @@ pub fn[A] AtomHandle::initial_value(
 /// - **TS Signature**: `transform<R extends Atom<any>, B>(self: R, f: (get: AtomContext, atom: R) => B, options?: { readonly initialValueTarget?: Atom<B> | undefined; } | undefined): [R] extends [Writable<infer _, infer RW>] ? Writable<B, RW> : Atom<B>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#transform
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L2103
-pub fn[T] transform(
+pub fn[T, B] transform(
   self_ : T,
-  f : AtomF,
-  options? : AtomOptions,
+  f : (AtomContext, T) -> B,
+  initial_value_target? : Atom[B, ReadOnly],
 ) -> AtomTransformOut {
   ffi_transform(
     @ffi.js(self_),
-    f,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    fn(_fx0, _fx1) { @ffi.js(f(_fx0.cast(), _fx1.cast())) },
+    ffi_opts_atom_options_3(
+      match initial_value_target {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -254,8 +245,8 @@ pub fn[T] transform(
 /// - **TS Signature**: `mapResult<R extends Atom<AsyncResult<any, any>>, B>(self: R, f: (_: Success<Type<R>>) => B): [R] extends [Writable<infer _, infer RW>] ? Writable<AsyncResult<B, Failure<Type<R>>>, RW> : Atom<AsyncResult<B, Failure<Type<R>>>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#mapResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L2243
-pub fn[T] map_result(self_ : T, f : AtomF) -> AtomMapResultOut {
-  ffi_map_result(@ffi.js(self_), f)
+pub fn[T, B] map_result(self_ : T, f : (Success) -> B) -> AtomMapResultOut {
+  ffi_map_result(@ffi.js(self_), fn(_fx) { @ffi.js(f(_fx.cast())) })
 }
 
 ///|
@@ -294,7 +285,7 @@ pub fn[A, D : @Effect.ToDuration] with_refresh(
 /// - **TS Signature**: `swr<R extends Atom<AsyncResult<any, any>>>(self: R, options?: { readonly staleTime: Input; readonly revalidateOnMount?: boolean | undefined; readonly revalidateOnFocus?: "always" | boolean | undefined; readonly focusSignal?: Atom<any> | undefined; }): WithoutSerializable<R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#swr
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L2417
-pub fn[T] swr(self_ : T, options? : AtomOptions) -> WithoutSerializable {
+pub fn[T] swr(self_ : T, options? : AtomOptionsHandle) -> WithoutSerializable {
   ffi_swr(
     @ffi.js(self_),
     match options {
@@ -302,24 +293,6 @@ pub fn[T] swr(self_ : T, options? : AtomOptions) -> WithoutSerializable {
       None => @ffi.ffi_undefined()
     },
   )
-}
-
-///|
-/// Wraps an atom in a writable optimistic atom.
-///
-/// **Details**
-///
-/// Writes accept transition atoms containing `AsyncResult` values. Waiting
-/// successes are shown optimistically while transitions run; when successful
-/// transitions finish, the source atom is refreshed, and failures roll the value
-/// back to the latest source value.
-///
-/// - **Upstream**: `effect/reactivity/Atom.optimistic`
-/// - **TS Signature**: `optimistic<A>(self: Atom<A>): Writable<A, Atom<AsyncResult<A, unknown>>>`
-/// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#optimistic
-/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L2555
-pub fn AtomHandle::optimistic(self : AtomHandle) -> Writable {
-  ffi_atom_handle_optimistic(self)
 }
 
 ///|
@@ -336,11 +309,11 @@ pub fn AtomHandle::optimistic(self : AtomHandle) -> Writable {
 /// - **TS Signature**: `optimisticFn<A, W, XA, XE, OW>(self: Writable<A, Atom<AsyncResult<W, unknown>>>, options: { readonly reducer: (current: NoInfer<A>, update: OW) => NoInfer<W>; readonly fn: AtomResultFn<OW, XA, XE> | ((set: (result: NoInfer<W>) => void) => AtomResultFn<OW, XA, XE>); }): AtomResultFn<OW, XA, XE>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#optimisticFn
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L2659
-pub fn Writable::optimistic_fn(
-  self : Writable,
-  options : AtomOptions,
+pub fn[A, W, V, W2] Atom::optimistic_fn(
+  self : Atom[A, Atom[AsyncResult[W, V], W2]],
+  options : AtomOptionsHandle,
 ) -> AtomResultFn {
-  ffi_writable_optimistic_fn(self, options)
+  ffi_atom_optimistic_fn(@ffi.js(self), options)
 }
 
 ///|
@@ -356,10 +329,10 @@ pub fn Writable::optimistic_fn(
 /// - **TS Signature**: `makeRefreshOnSignal<_>(signal: Atom<_>): <A extends Atom<any>>(self: A) => WithoutSerializable<A>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#makeRefreshOnSignal
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L2803
-pub fn make_refresh_on_signal(
-  signal : AtomHandle,
+pub fn[W] make_refresh_on_signal(
+  signal : Atom[Unit, W],
 ) -> AtomMakeRefreshOnSignalOut {
-  ffi_make_refresh_on_signal(signal)
+  ffi_make_refresh_on_signal(@ffi.js(signal))
 }
 
 ///|
@@ -391,13 +364,13 @@ pub fn[A] refresh_on_window_focus(self_ : A) -> WithoutSerializable {
 /// - **TS Signature**: `kvs<S extends ConstraintCodec<any, any, never, never>, Mode extends "async" | "sync">(options?: { readonly runtime: AtomRuntime<KeyValueStore, any>; readonly key: string; readonly schema: S; readonly defaultValue: LazyArg<S["Type"]>; readonly mode?: Mode | undefined; }): Writable<"async" extends Mode ? AsyncResult<S["Type"], never> : S["Type"], S["Type"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#kvs
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L2844
-pub fn kvs(options? : AtomOptions) -> Writable {
+pub fn kvs(options? : AtomOptionsHandle) -> Atom[AtomKvsOut, AtomKvsOut] {
   ffi_kvs(
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  )
+  ).cast()
 }
 
 ///|
@@ -411,14 +384,17 @@ pub fn kvs(options? : AtomOptions) -> Writable {
 /// - **TS Signature**: `searchParam<S extends ConstraintCodec<any, string, never, never>>(name: string, options?: { readonly schema?: S | undefined; } | undefined): Writable<[S] extends [never] ? string : Option<S["Type"]>, [S] extends [never] ? string : Option<S["Type"]>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#searchParam
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L2921
-pub fn search_param(name : String, options? : AtomOptions) -> Writable {
+pub fn search_param(
+  name : String,
+  options? : AtomOptionsHandle,
+) -> Atom[AtomSearchParamOut, AtomSearchParamOut] {
   ffi_search_param(
     name,
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  )
+  ).cast()
 }
 
 ///|
@@ -433,12 +409,12 @@ pub fn search_param(name : String, options? : AtomOptions) -> Writable {
 /// - **TS Signature**: `toStream<A>(self: Atom<A>): Stream<A, never, AtomRegistry>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#toStream
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L3036
-pub fn[E, R : HasRegistry] AtomHandle::to_stream(
-  self : AtomHandle,
-) -> @Stream.Stream[AtomToStreamElem, E, R] {
+pub fn[A, W, E, R : HasRegistry] Atom::to_stream(
+  self : Atom[A, W],
+) -> @Stream.Stream[A, E, R] {
   let _cap_registry : (R) -> @Effect.Provided[Registry] = HasRegistry::registry_cap
   ignore(_cap_registry)
-  @Stream.unsafe_from_js(ffi_atom_handle_to_stream(self))
+  @Stream.unsafe_from_js(ffi_atom_to_stream(@ffi.js(self)))
 }
 
 ///|
@@ -453,12 +429,12 @@ pub fn[E, R : HasRegistry] AtomHandle::to_stream(
 /// - **TS Signature**: `toStreamResult<A, E>(self: Atom<AsyncResult<A, E>>): Stream<A, E, AtomRegistry>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#toStreamResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L3051
-pub fn[E, R : HasRegistry] AtomHandle::to_stream_result(
-  self : AtomHandle,
-) -> @Stream.Stream[AtomToStreamResultElem, E, R] {
+pub fn[A, W, E, R : HasRegistry] Atom::to_stream_result(
+  self : Atom[AsyncResult[A, E], W],
+) -> @Stream.Stream[A, E, R] {
   let _cap_registry : (R) -> @Effect.Provided[Registry] = HasRegistry::registry_cap
   ignore(_cap_registry)
-  @Stream.unsafe_from_js(ffi_atom_handle_to_stream_result(self))
+  @Stream.unsafe_from_js(ffi_atom_to_stream_result(@ffi.js(self)))
 }
 
 ///|
@@ -468,12 +444,12 @@ pub fn[E, R : HasRegistry] AtomHandle::to_stream_result(
 /// - **TS Signature**: `get<A>(self: Atom<A>): Effect<A, never, AtomRegistry>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#get
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L3061
-pub fn[E, R : HasRegistry] AtomHandle::get(
-  self : AtomHandle,
-) -> @Effect.Effect[AtomGetResult, E, R] {
+pub fn[A, W, E, R : HasRegistry] Atom::get(
+  self : Atom[A, W],
+) -> @Effect.Effect[A, E, R] {
   let _cap_registry : (R) -> @Effect.Provided[Registry] = HasRegistry::registry_cap
   ignore(_cap_registry)
-  @Effect.unsafe_from_js(ffi_atom_handle_get(self))
+  @Effect.unsafe_from_js(ffi_atom_get(@ffi.js(self)))
 }
 
 ///|
@@ -484,13 +460,18 @@ pub fn[E, R : HasRegistry] AtomHandle::get(
 /// - **TS Signature**: `modify<R, W, A>(self: Writable<R, W>, f: (_: R) => [returnValue: A, nextValue: W]): Effect<A, never, AtomRegistry>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#modify
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L3072
-pub fn[E, R : HasRegistry] Writable::modify(
-  self : Writable,
-  f : AtomF,
-) -> @Effect.Effect[AtomModifyResult, E, R] {
+pub fn[W, A, E, R : HasRegistry] Atom::modify(
+  self : Atom[R, W],
+  f : (R) -> (A, W),
+) -> @Effect.Effect[A, E, R] {
   let _cap_registry : (R) -> @Effect.Provided[Registry] = HasRegistry::registry_cap
   ignore(_cap_registry)
-  @Effect.unsafe_from_js(ffi_writable_modify(self, f))
+  @Effect.unsafe_from_js(
+    ffi_atom_modify(@ffi.js(self), fn(_fx) {
+      let _tp0 = f(_fx.cast())
+      @ffi.ffi_pair(@ffi.js(_tp0.0), @ffi.js(_tp0.1))
+    }),
+  )
 }
 
 ///|
@@ -500,13 +481,13 @@ pub fn[E, R : HasRegistry] Writable::modify(
 /// - **TS Signature**: `set<R, W>(self: Writable<R, W>, value: W): Effect<void, never, AtomRegistry>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#set
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L3104
-pub fn[W, E, R : HasRegistry] Writable::set(
-  self : Writable,
+pub fn[W, E, R : HasRegistry] Atom::set(
+  self : Atom[R, W],
   value : W,
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_registry : (R) -> @Effect.Provided[Registry] = HasRegistry::registry_cap
   ignore(_cap_registry)
-  @Effect.unsafe_from_js(ffi_writable_set(self, @ffi.js(value)))
+  @Effect.unsafe_from_js(ffi_atom_set(@ffi.js(self), @ffi.js(value)))
 }
 
 ///|
@@ -517,13 +498,15 @@ pub fn[W, E, R : HasRegistry] Writable::set(
 /// - **TS Signature**: `update<R, W>(self: Writable<R, W>, f: (_: R) => W): Effect<void, never, AtomRegistry>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#update
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L3135
-pub fn[E, R : HasRegistry] Writable::update(
-  self : Writable,
-  f : AtomF,
+pub fn[W, E, R : HasRegistry] Atom::update(
+  self : Atom[R, W],
+  f : (R) -> W,
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_registry : (R) -> @Effect.Provided[Registry] = HasRegistry::registry_cap
   ignore(_cap_registry)
-  @Effect.unsafe_from_js(ffi_writable_update(self, f))
+  @Effect.unsafe_from_js(
+    ffi_atom_update(@ffi.js(self), fn(_fx) { @ffi.js(f(_fx.cast())) }),
+  )
 }
 
 ///|
@@ -539,16 +522,16 @@ pub fn[E, R : HasRegistry] Writable::update(
 /// - **TS Signature**: `getResult<A, E>(self: Atom<AsyncResult<A, E>>, options?: { readonly suspendOnWaiting?: boolean | undefined; } | undefined): Effect<A, E, AtomRegistry>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#getResult
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L3173
-pub fn[E, R : HasRegistry] AtomHandle::get_result(
-  self : AtomHandle,
+pub fn[A, W, E, R : HasRegistry] Atom::get_result(
+  self : Atom[AsyncResult[A, E], W],
   suspend_on_waiting? : Bool,
-) -> @Effect.Effect[AtomGetResultResult, E, R] {
+) -> @Effect.Effect[A, E, R] {
   let _cap_registry : (R) -> @Effect.Provided[Registry] = HasRegistry::registry_cap
   ignore(_cap_registry)
   @Effect.unsafe_from_js(
-    ffi_atom_handle_get_result(
-      self,
-      ffi_opts_atom_options_3(
+    ffi_atom_get_result(
+      @ffi.js(self),
+      ffi_opts_atom_options_4(
         match suspend_on_waiting {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
@@ -570,12 +553,12 @@ pub fn[E, R : HasRegistry] AtomHandle::get_result(
 /// - **TS Signature**: `refresh<A>(self: Atom<A>): Effect<void, never, AtomRegistry>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#refresh
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L3190
-pub fn[E, R : HasRegistry] AtomHandle::refresh(
-  self : AtomHandle,
+pub fn[A, W, E, R : HasRegistry] Atom::refresh(
+  self : Atom[A, W],
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_registry : (R) -> @Effect.Provided[Registry] = HasRegistry::registry_cap
   ignore(_cap_registry)
-  @Effect.unsafe_from_js(ffi_atom_handle_refresh(self))
+  @Effect.unsafe_from_js(ffi_atom_refresh(@ffi.js(self)))
 }
 
 ///|
@@ -590,14 +573,14 @@ pub fn[E, R : HasRegistry] AtomHandle::refresh(
 /// - **TS Signature**: `mount<A>(self: Atom<A>): Effect<void, never, AtomRegistry | Scope>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#mount
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L3205
-pub fn[E, R : HasRegistry + @Effect.HasScope] AtomHandle::mount(
-  self : AtomHandle,
+pub fn[A, W, E, R : HasRegistry + @Effect.HasScope] Atom::mount(
+  self : Atom[A, W],
 ) -> @Effect.Effect[Unit, E, R] {
   let _cap_registry : (R) -> @Effect.Provided[Registry] = HasRegistry::registry_cap
   ignore(_cap_registry)
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
-  @Effect.unsafe_from_js(ffi_atom_handle_mount(self))
+  @Effect.unsafe_from_js(ffi_atom_mount(@ffi.js(self)))
 }
 
 ///|
@@ -625,7 +608,10 @@ pub fn AtomHandle::is_serializable(self : AtomHandle) -> Bool {
 /// - **TS Signature**: `serializable<R extends Atom<any>, S extends ConstraintCodec<Type<R>, any, never, never>>(self: R, options: { readonly key: string; readonly schema: S; } & InitialValueOptions): R & Serializable<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#serializable
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L3275
-pub fn[T] serializable(self_ : T, options : AtomOptions) -> AtomSerializableOut {
+pub fn[T] serializable(
+  self_ : T,
+  options : AtomOptionsHandle,
+) -> AtomSerializableOut {
   ffi_serializable(@ffi.js(self_), options)
 }
 
@@ -664,9 +650,9 @@ pub fn[A] with_server_value_initial(self_ : A) -> A {
 /// - **TS Signature**: `getServerValue<A>(self: Atom<A>, registry: AtomRegistry): A`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/reactivity/Atom#getServerValue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/reactivity/Atom.ts#L3402
-pub fn AtomHandle::get_server_value(
-  self : AtomHandle,
+pub fn[A, W] Atom::get_server_value(
+  self : Atom[A, W],
   registry : Registry,
-) -> AtomGetServerValueOut {
-  ffi_atom_handle_get_server_value(self, registry)
+) -> A {
+  ffi_atom_get_server_value(@ffi.js(self), registry).cast()
 }

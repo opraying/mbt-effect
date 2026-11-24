@@ -203,20 +203,23 @@ pub fn[E, R : HasDns] dns() -> @Effect.Effect[Dns, E, R] {
 /// - **TS Signature**: `lookup<F extends IpFamily>(host: DomainNameInput, options: { readonly family: F; }): Effect<readonly [FamilyAddress<F>, ...FamilyAddress<F>[]], DnsError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/net/Dns#Dns
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Dns.ts#L743
-pub fn[R] Dns::lookup(
+pub fn[F, R] Dns::lookup(
   self : Dns,
-  host : DomainNameInput,
-  options : DnsOptions,
+  host : String,
+  family~ : F,
 ) -> @Effect.Effect[Array[FamilyAddress], @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
-      @ffi.ffi_map(ffi_svc_dns_lookup(self, host, options), fn(_ev) {
-        let _ec : Array[FamilyAddress] = {
-          let _ja0 : FixedArray[FamilyAddress] = _ev.cast()
-          Array::from_fixed_array(_ja0)
-        }
-        @ffi.js(_ec)
-      }),
+      @ffi.ffi_map(
+        ffi_svc_dns_lookup(self, host, ffi_opts_dns_options(@ffi.js(family))),
+        fn(_ev) {
+          let _ec : Array[FamilyAddress] = {
+            let _ja0 : FixedArray[FamilyAddress] = _ev.cast()
+            Array::from_fixed_array(_ja0)
+          }
+          @ffi.js(_ec)
+        },
+      ),
     ),
   )
 }
@@ -230,7 +233,7 @@ pub fn[R] Dns::lookup(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Dns.ts#L743
 pub fn[T, R] Dns::resolve(
   self : Dns,
-  name : DomainNameInput,
+  name : String,
   type_ : T,
 ) -> @Effect.Effect[Array[RecordFor], @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
@@ -255,7 +258,7 @@ pub fn[T, R] Dns::resolve(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Dns.ts#L743
 pub fn[R] Dns::reverse(
   self : Dns,
-  address : IpAddressInput,
+  address : String,
 ) -> @Effect.Effect[Array[DomainName], @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(

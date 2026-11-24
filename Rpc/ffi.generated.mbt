@@ -2,7 +2,7 @@
 
 ///|
 #module("effect/rpc/OpenRpc")
-extern "js" fn ffi_open_rpc_annotations(options : OpenRpcOptions) -> Context = "annotations"
+extern "js" fn ffi_open_rpc_annotations(options : OpenRpcOptions) -> @ffi.Js = "annotations"
 
 ///|
 #module("effect/rpc/OpenRpc")
@@ -21,7 +21,7 @@ extern "js" fn ffi_custom(f : RpcF) -> RpcCustomOut = "custom"
 
 ///|
 #module("effect/rpc/Rpc")
-extern "js" fn ffi_exit_schema(self_ : @ffi.Js) -> Exit = "exitSchema"
+extern "js" fn ffi_exit_schema(self_ : @ffi.Js) -> @ffi.Js = "exitSchema"
 
 ///|
 #module("effect/rpc/Rpc")
@@ -73,14 +73,14 @@ extern "js" fn ffi_client_make_no_serialization(
 #module("effect/rpc/RpcClient")
 extern "js" fn ffi_client_with_headers(
   effect : @ffi.Js,
-  headers : Input,
+  headers : @ffi.Js,
 ) -> @ffi.Js = "withHeaders"
 
 ///|
 extern "js" fn ffi_svc_protocol_run(
   self_ : Protocol,
   client_id : Double,
-  f : ProtocolF,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, clientId, f) => self_.run(clientId, f)
 
@@ -108,6 +108,18 @@ extern "js" fn ffi_client_make_protocol_http(
 ) -> @ffi.Js = "makeProtocolHttp"
 
 ///|
+extern "js" fn ffi_opts_rpc_client_options(
+  retry_transient_errors : @ffi.Js,
+  on_ping_timeout : @ffi.Js,
+) -> @ffi.Js =
+  #| (retryTransientErrors, onPingTimeout) => {
+  #|   const _o = {};
+  #|   if (retryTransientErrors !== undefined) _o["retryTransientErrors"] = retryTransientErrors;
+  #|   if (onPingTimeout !== undefined) _o["onPingTimeout"] = onPingTimeout;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/rpc/RpcClient")
 extern "js" fn ffi_client_make_protocol_socket(options : @ffi.Js) -> @ffi.Js = "makeProtocolSocket"
 
@@ -116,7 +128,7 @@ extern "js" fn ffi_client_make_protocol_socket(options : @ffi.Js) -> @ffi.Js = "
 extern "js" fn ffi_client_layer_protocol_socket(options : @ffi.Js) -> @ffi.Js = "layerProtocolSocket"
 
 ///|
-extern "js" fn ffi_opts_rpc_client_options(
+extern "js" fn ffi_opts_rpc_client_options_2(
   concurrency : @ffi.Js,
   target_utilization : @ffi.Js,
 ) -> @ffi.Js =
@@ -235,6 +247,22 @@ extern "js" fn ffi_server_make_no_serialization(
 ) -> @ffi.Js = "makeNoSerialization"
 
 ///|
+extern "js" fn ffi_opts_rpc_server_options(
+  disable_tracing : @ffi.Js,
+  span_prefix : @ffi.Js,
+  span_attributes : @ffi.Js,
+  disable_fatal_defects : @ffi.Js,
+) -> @ffi.Js =
+  #| (disableTracing, spanPrefix, spanAttributes, disableFatalDefects) => {
+  #|   const _o = {};
+  #|   if (disableTracing !== undefined) _o["disableTracing"] = disableTracing;
+  #|   if (spanPrefix !== undefined) _o["spanPrefix"] = spanPrefix;
+  #|   if (spanAttributes !== undefined) _o["spanAttributes"] = spanAttributes;
+  #|   if (disableFatalDefects !== undefined) _o["disableFatalDefects"] = disableFatalDefects;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/rpc/RpcServer")
 extern "js" fn ffi_server_make(group : RpcGroup, options : @ffi.Js) -> @ffi.Js = "make"
 
@@ -303,10 +331,10 @@ extern "js" fn ffi_svc_initial_message_to_json(
   #| (self_) => self_.toJSON()
 
 ///|
-extern "js" fn ffi_svc_initial_message_node_inspect_symbol_281474976710734(
+extern "js" fn ffi_svc_initial_message_node_inspect_symbol_281474976710837(
   self_ : InitialMessage,
 ) -> @ffi.Js =
-  #| (self_) => self_.__@NodeInspectSymbol@281474976710734()
+  #| (self_) => self_.__@NodeInspectSymbol@281474976710837()
 
 ///|
 extern "js" fn ffi_svc_initial_message_pipe(self_ : InitialMessage) -> @ffi.Js =

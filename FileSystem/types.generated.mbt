@@ -8,22 +8,7 @@ pub type ByteSize
 ///|
 /// - **Extension**: Generated opaque handle for `FileSystem`.
 #external
-pub type ByteSizeDivisor
-
-///|
-/// - **Extension**: Generated opaque handle for `FileSystem`.
-#external
-pub type ByteSizeMultiplier
-
-///|
-/// - **Extension**: Generated opaque handle for `FileSystem`.
-#external
-pub type ByteSizeOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `FileSystem`.
-#external
-pub type ByteSizeValue
+pub type ByteSizeOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `FileSystem`.
@@ -38,19 +23,17 @@ pub type FileSystemImpl
 ///|
 /// - **Extension**: Generated opaque handle for `FileSystem`.
 #external
-pub type Info
-
-///|
-/// - **Extension**: Generated opaque handle for `FileSystem`.
-#external
-pub type Input
-
-///|
-/// - **Extension**: Generated opaque handle for `FileSystem`.
-#external
 pub type Ordering
 
 ///|
 /// - **Extension**: Generated opaque handle for `FileSystem`.
 #external
 pub type PlatformErrorOptions
+
+///|
+/// Construct a `PlatformErrorOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn PlatformErrorOptions::from_json(json : Json) -> PlatformErrorOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}

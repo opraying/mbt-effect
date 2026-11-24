@@ -19,7 +19,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/MessageRetention#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageRetention.ts#L82
 pub fn[E, RIn : HasSharding] message_retention_make(
-  options? : MessageRetentionOptions,
+  options? : MessageRetentionOptionsHandle,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_sharding : (RIn) -> @Effect.Provided[Sharding] = HasSharding::sharding_cap
   ignore(_cap_sharding)

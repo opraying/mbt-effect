@@ -68,7 +68,7 @@ pub fn[T] tool_is_client_executed(tool : T) -> Bool {
 /// - **TS Signature**: `dynamic<Name extends string, Options extends DynamicOptions>(name: Name, options: Options): Dynamic<Name, DynamicConfig<Options>, never, Options extends { readonly execution: infer E extends Execution; } ? E : Execution>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#dynamic
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L1759
-pub fn tool_dynamic(name : String, options : Options) -> Dynamic {
+pub fn tool_dynamic(name : String, options : ToolOptionsHandle) -> Dynamic {
   ffi_tool_dynamic(name, options)
 }
 
@@ -86,7 +86,9 @@ pub fn tool_dynamic(name : String, options : Options) -> Dynamic {
 /// - **TS Signature**: `providerDefined<Identifier extends `${string}.${string}`, Name extends string, Args extends Constraint, Parameters extends Constraint, Success extends Constraint, Failure extends Constraint, RequiresHandler extends boolean>(options?: { readonly id: Identifier; readonly customName: Name; readonly providerName: string; readonly args?: Args | undefined; readonly requiresHandler?: RequiresHandler | undefined; readonly parameters?: Parameters | undefined; readonly success?:…): <Mode extends FailureMode | undefined = undefined>(args: RequiresHandler extends true ? { [K in keyof (Args["Encoded"] & { readonly failureMode?: Mode | undefined; })]: (Args["Encoded"] & { readonly failureMode?: Mode | undefined; })[K]; } : { [K in keyof Args["Encoded"]]: Args["Encoded"][K]; }) => ProviderDefined<Ide…`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#providerDefined
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L1905
-pub fn tool_provider_defined(options? : ToolOptions) -> ToolProviderDefinedOut {
+pub fn tool_provider_defined(
+  options? : ToolOptionsHandle,
+) -> ToolProviderDefinedOut {
   ffi_tool_provider_defined(
     match options {
       Some(_pv) => @ffi.js(_pv)
@@ -133,7 +135,10 @@ pub fn[T] tool_get_description(tool : T) -> String? {
 /// - **TS Signature**: `getJsonSchema<Tool extends Any>(tool: Tool, options?: { readonly transformer?: CodecTransformer | undefined; } | undefined): JsonSchema`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/Tool#getJsonSchema
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2142
-pub fn[T] tool_get_json_schema(tool : T, options? : ToolOptions) -> JsonSchema {
+pub fn[T] tool_get_json_schema(
+  tool : T,
+  options? : ToolOptionsHandle,
+) -> JsonSchema {
   ffi_tool_get_json_schema(
     @ffi.js(tool),
     match options {
@@ -159,7 +164,7 @@ pub fn[T] tool_get_json_schema(tool : T, options? : ToolOptions) -> JsonSchema {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2165
 pub fn[S] tool_get_json_schema_from_schema(
   schema : S,
-  options? : ToolOptions,
+  options? : ToolOptionsHandle,
 ) -> JsonSchema {
   ffi_tool_get_json_schema_from_schema(
     @ffi.js(schema),
@@ -271,7 +276,11 @@ pub impl @Effect.UpstreamReference for Readonly with fn reference_id() {
 }
 
 ///|
-pub extend Readonly with @Effect.UpstreamReference::{reference_id}
+pub extend Readonly with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/ai/Tool.Readonly`.
@@ -325,7 +334,11 @@ pub impl @Effect.UpstreamReference for Destructive with fn reference_id() {
 }
 
 ///|
-pub extend Destructive with @Effect.UpstreamReference::{reference_id}
+pub extend Destructive with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/ai/Tool.Destructive`.
@@ -379,7 +392,11 @@ pub impl @Effect.UpstreamReference for Idempotent with fn reference_id() {
 }
 
 ///|
-pub extend Idempotent with @Effect.UpstreamReference::{reference_id}
+pub extend Idempotent with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/ai/Tool.Idempotent`.
@@ -433,7 +450,11 @@ pub impl @Effect.UpstreamReference for OpenWorld with fn reference_id() {
 }
 
 ///|
-pub extend OpenWorld with @Effect.UpstreamReference::{reference_id}
+pub extend OpenWorld with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/ai/Tool.OpenWorld`.
@@ -492,7 +513,11 @@ pub impl @Effect.UpstreamReference for Strict with fn reference_id() {
 }
 
 ///|
-pub extend Strict with @Effect.UpstreamReference::{reference_id}
+pub extend Strict with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `Strict` from the current Effect context (`None` when Effect's default applies).
@@ -503,17 +528,6 @@ pub extend Strict with @Effect.UpstreamReference::{reference_id}
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/Tool.ts#L2368
 pub fn[E, R] strict_override() -> @Effect.Effect[Strict?, E, R] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `effect/ai/Tool.Strict` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] Strict::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : Strict,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|

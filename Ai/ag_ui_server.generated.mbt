@@ -67,7 +67,7 @@ pub fn ag_ui_server_handler(run? : AgUiServerRun) -> AgUiServerHandlerOut {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/AgUiServer#layerHttp
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/AgUiServer.ts#L165
 pub fn[E, RIn : @FileSystem.HasFileSystem + @Path.HasPath] ag_ui_server_layer_http(
-  options : AgUiServerOptions,
+  options : AgUiServerOptionsHandle,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_file_system : (RIn) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
   ignore(_cap_file_system)
@@ -162,14 +162,25 @@ pub fn[E, R : HasRunInput] run_input() -> @Effect.Effect[RunInput, E, R] {
 ///   go back to the model until a round needs no tools, `maxSteps` rounds have
 ///
 /// - **Upstream**: `effect/ai/AgUiServer.agent`
-/// - **TS Signature**: `agent<Tools extends Record<string, Any>>(options?: { readonly toolkit: Toolkit<Tools>; readonly system?: string | undefined; readonly maxSteps?: number | undefined; }): Agent<LanguageModel | HandlersFor<Tools> | Exclude<import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/ai/Tool").Requirements<Tools[keyof Tools]>, import("/Users/kee/Workspace/github/mbt-effect/node_modules/effect/dist/ai/AgUiServer").RunInput> | Exclude<import("/Users/kee/Workspace/github/mbt-effe…`
+/// - **TS Signature**: `agent<Tools extends Record<string, Any>>(options?: { readonly toolkit: Toolkit<Tools>; readonly system?: string | undefined; readonly maxSteps?: number | undefined; }): Agent<LanguageModel | HandlersFor<Tools> | Exclude<import("effect/ai/Tool").Requirements<Tools[keyof Tools]>, import("effect/ai/AgUiServer").RunInput> | Exclude<import("effect/ai/Tool").SchemaServices<Tools[keyof Tools]>, import("effect/ai/AgUiServer").RunInput>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/ai/AgUiServer#agent
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/ai/AgUiServer.ts#L370
-pub fn ag_ui_server_agent(options? : AgUiServerOptions) -> Agent {
+pub fn ag_ui_server_agent(
+  toolkit~ : Toolkit,
+  system? : String,
+  max_steps? : Double,
+) -> Agent {
   ffi_ag_ui_server_agent(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_ag_ui_server_options(
+      @ffi.js(toolkit),
+      match system {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_steps {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }

@@ -84,14 +84,14 @@ pub fn CurrentScheduledTime::to_json(
 }
 
 ///|
-/// - **Upstream**: `effect/cluster/ClusterCron.CurrentScheduledTime.__@NodeInspectSymbol@281474976710734`
-/// - **TS Signature**: `__@NodeInspectSymbol@281474976710734(): unknown`
+/// - **Upstream**: `effect/cluster/ClusterCron.CurrentScheduledTime.__@NodeInspectSymbol@281474976710837`
+/// - **TS Signature**: `__@NodeInspectSymbol@281474976710837(): unknown`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterCron#CurrentScheduledTime
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterCron.ts#L49
-pub fn CurrentScheduledTime::node_inspect_symbol_281474976710734(
+pub fn CurrentScheduledTime::node_inspect_symbol_281474976710837(
   self : CurrentScheduledTime,
 ) -> @Schema.Unknown {
-  ffi_svc_current_scheduled_time_node_inspect_symbol_281474976710734(self).cast()
+  ffi_svc_current_scheduled_time_node_inspect_symbol_281474976710837(self).cast()
 }
 
 ///|
@@ -161,7 +161,7 @@ pub fn[E, R : HasCronSchedule] cron_schedule() -> @Effect.Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/ClusterCron#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/ClusterCron.ts#L86
 pub fn[E, RIn : HasSharding] cron_make(
-  options? : ClusterCronOptions,
+  options? : ClusterCronOptionsHandle,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_sharding : (RIn) -> @Effect.Provided[Sharding] = HasSharding::sharding_cap
   ignore(_cap_sharding)

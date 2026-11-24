@@ -11,14 +11,17 @@ pub type Filter
 pub type GlobalOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `Testing`.
-#external
-pub type TestClock
+/// Construct a `GlobalOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn GlobalOptions::from_json(json : Json) -> GlobalOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Testing`.
 #external
-pub type TestClockF
+pub type TestClock
 
 ///|
 /// - **Extension**: Generated opaque handle for `Testing`.

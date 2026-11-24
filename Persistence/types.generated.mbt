@@ -18,22 +18,12 @@ pub type AdaptiveFeedbackOptions
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
 #external
-pub type Cause
-
-///|
-/// - **Extension**: Generated opaque handle for `Persistence`.
-#external
-pub type CircuitBreakerOptions
+pub type CircuitBreakerOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
 #external
 pub type Dequeue
-
-///|
-/// - **Extension**: Generated opaque handle for `Persistence`.
-#external
-pub type LazyArg
 
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
@@ -53,7 +43,7 @@ pub type PersistedCache
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
 #external
-pub type PersistedCacheOptions
+pub type PersistedCacheOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
@@ -63,7 +53,7 @@ pub type PersistedQueue
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
 #external
-pub type PersistedQueueFactoryOptions
+pub type PersistedQueueFactoryOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
@@ -78,12 +68,7 @@ pub type PersistedQueueMakeStoreSqlResult
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
 #external
-pub type PersistedQueueOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Persistence`.
-#external
-pub type PersistedQueueStoreOptions
+pub type PersistedQueueOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
@@ -103,12 +88,7 @@ pub type RateLimiterMakeStoreRedisResult
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
 #external
-pub type RateLimiterOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Persistence`.
-#external
-pub type RateLimiterStoreOptions
+pub type RateLimiterOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
@@ -128,7 +108,7 @@ pub type RedisMakeResult
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.
 #external
-pub type RedisOptions
+pub type RedisOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Persistence`.

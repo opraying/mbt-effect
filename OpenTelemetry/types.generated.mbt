@@ -8,32 +8,7 @@ pub type Configuration
 ///|
 /// - **Extension**: Generated opaque handle for `OpenTelemetry`.
 #external
-pub type ExternalSpan
-
-///|
-/// - **Extension**: Generated opaque handle for `OpenTelemetry`.
-#external
-pub type LazyArg
-
-///|
-/// - **Extension**: Generated opaque handle for `OpenTelemetry`.
-#external
 pub type MetricProducer
-
-///|
-/// - **Extension**: Generated opaque handle for `OpenTelemetry`.
-#external
-pub type OtelTracerOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `OpenTelemetry`.
-#external
-pub type ResourceConfig
-
-///|
-/// - **Extension**: Generated opaque handle for `OpenTelemetry`.
-#external
-pub type ResourceOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `OpenTelemetry`.

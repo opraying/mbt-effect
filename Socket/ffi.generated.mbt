@@ -3,7 +3,7 @@
 ///|
 #module("effect/socket/DatagramSocket")
 extern "js" fn ffi_datagram_socket_make(
-  options : DatagramSocketOptions,
+  options : DatagramSocketOptionsHandle,
 ) -> DatagramSocket = "make"
 
 ///|
@@ -15,7 +15,7 @@ extern "js" fn ffi_datagram_socket_is_datagram_socket_error(
 ///|
 #module("effect/socket/DatagramSocket")
 extern "js" fn ffi_datagram_socket_make_from_backing_socket(
-  open_ : DatagramSocketOpen,
+  open_ : (@ffi.Js) -> @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "makeFromBackingSocket"
 
@@ -25,7 +25,7 @@ extern "js" fn ffi_is_socket(u : @ffi.Js) -> Bool = "isSocket"
 
 ///|
 #module("effect/socket/Socket")
-extern "js" fn ffi_make(options : SocketOptions) -> Socket = "make"
+extern "js" fn ffi_make(options : SocketOptionsHandle) -> Socket = "make"
 
 ///|
 #module("effect/socket/Socket")
@@ -81,7 +81,7 @@ extern "js" fn ffi_opts_web_socket_options(once : @ffi.Js) -> @ffi.Js =
 extern "js" fn ffi_svc_web_socket_add_event_listener(
   self_ : WebSocket,
   type_ : String,
-  listener : WebSocketListener,
+  listener : (@ffi.Js) -> @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, arg_type, listener, options) => self_.addEventListener(arg_type, listener, options)
@@ -90,7 +90,7 @@ extern "js" fn ffi_svc_web_socket_add_event_listener(
 extern "js" fn ffi_svc_web_socket_remove_event_listener(
   self_ : WebSocket,
   type_ : String,
-  listener : WebSocketListener,
+  listener : (@ffi.Js) -> @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, arg_type, listener) => self_.removeEventListener(arg_type, listener)
 
@@ -125,10 +125,7 @@ extern "js" fn ffi_opts_socket_options(
 
 ///|
 #module("effect/socket/Socket")
-extern "js" fn ffi_make_web_socket(
-  url : SocketUrl,
-  options : @ffi.Js,
-) -> @ffi.Js = "makeWebSocket"
+extern "js" fn ffi_make_web_socket(url : String, options : @ffi.Js) -> @ffi.Js = "makeWebSocket"
 
 ///|
 extern "js" fn ffi_opts_socket_options_2(

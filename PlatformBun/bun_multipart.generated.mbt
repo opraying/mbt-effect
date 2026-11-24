@@ -12,9 +12,7 @@ pub fn[R] multipart_stream(
 ) -> @Stream.Stream[Part, @Effect.UpstreamError, R] {
   @Stream.unsafe_from_js(
     @ffi.ffi_stream_map_error(
-      @ffi.ffi_stream_unwrap(
-        @ffi.ffi_promise(fn() { ffi_multipart_stream_run(@ffi.js(source)) }),
-      ),
+      ffi_multipart_stream(source),
       _gen_decode_upstream_err,
     ),
   )
@@ -37,11 +35,6 @@ pub fn[R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] multipa
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.Effect::decode_upstream(
-    @Effect.unsafe_from_js(
-      @ffi.ffi_flat_map(
-        @ffi.ffi_promise(fn() { ffi_multipart_persisted_run(@ffi.js(source)) }),
-        fn(eff) { eff },
-      ),
-    ),
+    @Effect.unsafe_from_js(ffi_multipart_persisted(source)),
   )
 }

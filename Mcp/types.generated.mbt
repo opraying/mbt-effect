@@ -21,6 +21,14 @@ pub type Fn
 pub type JsonRpcNotification
 
 ///|
+/// Construct a `JsonRpcNotification` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn JsonRpcNotification::from_json(json : Json) -> JsonRpcNotification {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Mcp`.
 #external
 pub type JsonRpcResponse
@@ -36,6 +44,19 @@ pub type Made
 pub type McpClientOptions
 
 ///|
+/// Construct a `McpClientOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn McpClientOptions::from_json(json : Json) -> McpClientOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
+/// - **Extension**: Generated opaque handle for `Mcp`.
+#external
+pub type McpClientOptionsHandle
+
+///|
 /// - **Extension**: Generated opaque handle for `Mcp`.
 #external
 pub type McpServerElicitResult
@@ -43,12 +64,12 @@ pub type McpServerElicitResult
 ///|
 /// - **Extension**: Generated opaque handle for `Mcp`.
 #external
-pub type McpServerOptions
+pub type McpServerOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Mcp`.
 #external
-pub type McpTestOptions
+pub type McpTestOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Mcp`.
@@ -63,17 +84,20 @@ pub type Tool
 ///|
 /// - **Extension**: Generated opaque handle for `Mcp`.
 #external
-pub type Toolkit
-
-///|
-/// - **Extension**: Generated opaque handle for `Mcp`.
-#external
 pub type ToolkitOptions
 
 ///|
 /// - **Extension**: Generated opaque handle for `Mcp`.
 #external
 pub type TransportMessage
+
+///|
+/// Construct a `TransportMessage` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn TransportMessage::from_json(json : Json) -> TransportMessage {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Mcp`.

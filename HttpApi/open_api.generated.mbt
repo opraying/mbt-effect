@@ -477,7 +477,11 @@ pub impl @Effect.UpstreamReference for Exclude with fn reference_id() {
 }
 
 ///|
-pub extend Exclude with @Effect.UpstreamReference::{reference_id}
+pub extend Exclude with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/http-api/OpenApi.Exclude`.
@@ -565,11 +569,11 @@ pub fn[E, R : HasTransform] transform() -> @Effect.Effect[Transform, E, R] {
 /// - **TS Signature**: `annotations(options?: { readonly identifier?: string | undefined; readonly title?: string | undefined; readonly version?: string | undefined; readonly description?: string | undefined; readonly license?: OpenAPISpecLicense | undefined; readonly summary?: string…): Context<never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/OpenApi#annotations
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/OpenApi.ts#L200
-pub fn open_api_annotations(options? : OpenApiOptions) -> Context {
+pub fn open_api_annotations(options? : OpenApiOptions) -> @Effect.Context {
   ffi_open_api_annotations(
     match options {
       Some(_pv) => @ffi.js(_pv)
       None => @ffi.ffi_undefined()
     },
-  )
+  ).cast()
 }

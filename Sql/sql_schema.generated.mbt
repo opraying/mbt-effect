@@ -14,7 +14,7 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlSchema#findNonEmpty
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlSchema.ts#L68
 pub fn schema_find_non_empty(
-  options : SqlSchemaOptions,
+  options : SqlSchemaOptionsHandle,
 ) -> SqlSchemaFindNonEmptyOut {
   ffi_schema_find_non_empty(options)
 }
@@ -27,6 +27,6 @@ pub fn schema_find_non_empty(
 /// - **TS Signature**: `findOne<Req extends Constraint, Res extends Constraint, E, R>(options: { readonly Request: Req; readonly Result: Res; readonly execute: (request: Req["Encoded"]) => Effect<readonly unknown[], E, R>; }): (request: Req["Type"]) => Effect<Res["Type"], E | NoSuchElementError | SchemaError, R | Req["EncodingServices"] | Res["DecodingServices"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlSchema#findOne
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlSchema.ts#L123
-pub fn schema_find_one(options : SqlSchemaOptions) -> SqlSchemaFindOneOut {
+pub fn schema_find_one(options : SqlSchemaOptionsHandle) -> SqlSchemaFindOneOut {
   ffi_schema_find_one(options)
 }

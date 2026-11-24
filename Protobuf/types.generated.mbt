@@ -6,6 +6,14 @@
 pub type ExtensionDescriptor
 
 ///|
+/// Construct a `ExtensionDescriptor` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn ExtensionDescriptor::from_json(json : Json) -> ExtensionDescriptor {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `Protobuf`.
 #external
 pub type ProtobufMessageError

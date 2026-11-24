@@ -64,7 +64,9 @@ extern "js" fn ffi_key_value_store_layer_sql(options : @ffi.Js) -> @ffi.Js = "la
 
 ///|
 #module("effect/persistence/KeyValueStore")
-extern "js" fn ffi_key_value_store_layer_storage(evaluate : LazyArg) -> @ffi.Js = "layerStorage"
+extern "js" fn ffi_key_value_store_layer_storage(
+  evaluate : () -> @ffi.Js,
+) -> @ffi.Js = "layerStorage"
 
 ///|
 #module("effect/persistence/PersistedCache")
@@ -107,6 +109,26 @@ extern "js" fn ffi_opts_persisted_queue_options(
 extern "js" fn ffi_persisted_queue_layer_cleanup(options : @ffi.Js) -> @ffi.Js = "layerCleanup"
 
 ///|
+extern "js" fn ffi_opts_persisted_queue_store_options(
+  name : @ffi.Js,
+  id : @ffi.Js,
+  element : @ffi.Js,
+  is_custom_id : @ffi.Js,
+  delay : @ffi.Js,
+  deduplicate : @ffi.Js,
+) -> @ffi.Js =
+  #| (name, id, element, isCustomId, delay, deduplicate) => {
+  #|   const _o = {};
+  #|   if (name !== undefined) _o["name"] = name;
+  #|   if (id !== undefined) _o["id"] = id;
+  #|   if (element !== undefined) _o["element"] = element;
+  #|   if (isCustomId !== undefined) _o["isCustomId"] = isCustomId;
+  #|   if (delay !== undefined) _o["delay"] = delay;
+  #|   if (deduplicate !== undefined) _o["deduplicate"] = deduplicate;
+  #|   return _o;
+  #| }
+
+///|
 extern "js" fn ffi_svc_persisted_queue_store_offer(
   self_ : PersistedQueueStore,
   options : @ffi.Js,
@@ -114,11 +136,37 @@ extern "js" fn ffi_svc_persisted_queue_store_offer(
   #| (self_, options) => self_.offer(options)
 
 ///|
+extern "js" fn ffi_opts_persisted_queue_store_options_2(
+  name : @ffi.Js,
+  max_attempts : @ffi.Js,
+  retry_delay : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js =
+  #| (name, maxAttempts, retryDelay) => {
+  #|   const _o = {};
+  #|   if (name !== undefined) _o["name"] = name;
+  #|   if (maxAttempts !== undefined) _o["maxAttempts"] = maxAttempts;
+  #|   if (retryDelay !== undefined) _o["retryDelay"] = retryDelay;
+  #|   return _o;
+  #| }
+
+///|
 extern "js" fn ffi_svc_persisted_queue_store_take(
   self_ : PersistedQueueStore,
-  options : PersistedQueueStoreOptions,
+  options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, options) => self_.take(options)
+
+///|
+extern "js" fn ffi_opts_persisted_queue_store_options_3(
+  time_to_live : @ffi.Js,
+  failed_time_to_live : @ffi.Js,
+) -> @ffi.Js =
+  #| (timeToLive, failedTimeToLive) => {
+  #|   const _o = {};
+  #|   if (timeToLive !== undefined) _o["timeToLive"] = timeToLive;
+  #|   if (failedTimeToLive !== undefined) _o["failedTimeToLive"] = failedTimeToLive;
+  #|   return _o;
+  #| }
 
 ///|
 extern "js" fn ffi_svc_persisted_queue_store_cleanup(
@@ -129,7 +177,9 @@ extern "js" fn ffi_svc_persisted_queue_store_cleanup(
 
 ///|
 #module("effect/persistence/PersistedQueue")
-extern "js" fn ffi_persisted_queue_is_dead_letter_cause(cause : Cause) -> Bool = "isDeadLetterCause"
+extern "js" fn ffi_persisted_queue_is_dead_letter_cause(
+  cause : @ffi.Js,
+) -> Bool = "isDeadLetterCause"
 
 ///|
 extern "js" fn ffi_persisted_queue_layer_store_memory() -> @ffi.Js =
@@ -208,6 +258,22 @@ extern "js" fn ffi_svc_rate_limiter_store_adaptive_feedback(
   #| (self_, options) => self_.adaptiveFeedback(options)
 
 ///|
+extern "js" fn ffi_opts_rate_limiter_store_options(
+  key : @ffi.Js,
+  tokens : @ffi.Js,
+  refill_rate : @ffi.Js,
+  limit : @ffi.Js,
+) -> @ffi.Js =
+  #| (key, tokens, refillRate, limit) => {
+  #|   const _o = {};
+  #|   if (key !== undefined) _o["key"] = key;
+  #|   if (tokens !== undefined) _o["tokens"] = tokens;
+  #|   if (refillRate !== undefined) _o["refillRate"] = refillRate;
+  #|   if (limit !== undefined) _o["limit"] = limit;
+  #|   return _o;
+  #| }
+
+///|
 extern "js" fn ffi_svc_rate_limiter_store_fixed_window(
   self_ : RateLimiterStore,
   options : @ffi.Js,
@@ -215,9 +281,27 @@ extern "js" fn ffi_svc_rate_limiter_store_fixed_window(
   #| (self_, options) => self_.fixedWindow(options)
 
 ///|
+extern "js" fn ffi_opts_rate_limiter_store_options_2(
+  key : @ffi.Js,
+  tokens : @ffi.Js,
+  limit : @ffi.Js,
+  refill_rate : @ffi.Js,
+  allow_overflow : @ffi.Js,
+) -> @ffi.Js =
+  #| (key, tokens, limit, refillRate, allowOverflow) => {
+  #|   const _o = {};
+  #|   if (key !== undefined) _o["key"] = key;
+  #|   if (tokens !== undefined) _o["tokens"] = tokens;
+  #|   if (limit !== undefined) _o["limit"] = limit;
+  #|   if (refillRate !== undefined) _o["refillRate"] = refillRate;
+  #|   if (allowOverflow !== undefined) _o["allowOverflow"] = allowOverflow;
+  #|   return _o;
+  #| }
+
+///|
 extern "js" fn ffi_svc_rate_limiter_store_token_bucket(
   self_ : RateLimiterStore,
-  options : RateLimiterStoreOptions,
+  options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, options) => self_.tokenBucket(options)
 
@@ -260,7 +344,10 @@ extern "js" fn ffi_redis_make(options : @ffi.Js) -> @ffi.Js = "make"
 
 ///|
 #module("effect/persistence/Redis")
-extern "js" fn ffi_redis_script(f : @ffi.Js, options : RedisOptions) -> Script = "script"
+extern "js" fn ffi_redis_script(
+  f : @ffi.Js,
+  options : RedisOptionsHandle,
+) -> Script = "script"
 
 ///|
 extern "js" fn ffi_svc_user_directories_config(

@@ -218,7 +218,7 @@ extern "js" fn ffi_etag_to_string(self_ : Etag) -> String = "toString"
 ///|
 extern "js" fn ffi_svc_generator_from_file_info(
   self_ : Generator,
-  info : Info,
+  info : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, info) => self_.fromFileInfo(info)
 
@@ -275,7 +275,7 @@ extern "js" fn ffi_headers_from_record_unsafe(input : @ffi.Js) -> Headers = "fro
 
 ///|
 #module("effect/http/Headers")
-extern "js" fn ffi_headers_redact(self_ : Headers, key : HeadersKey) -> @ffi.Js = "redact"
+extern "js" fn ffi_headers_redact(self_ : Headers, key : String) -> @ffi.Js = "redact"
 
 ///|
 #module("effect/http/Headers")
@@ -294,7 +294,7 @@ extern "js" fn ffi_headers_parse_http_date(input : String) -> @ffi.Js = "parseHt
 
 ///|
 #module("effect/http/Headers")
-extern "js" fn ffi_headers_format_http_date(self_ : DateTime) -> String = "formatHttpDate"
+extern "js" fn ffi_headers_format_http_date(self_ : @ffi.Js) -> String = "formatHttpDate"
 
 ///|
 #module("effect/http/Headers")
@@ -302,7 +302,9 @@ extern "js" fn ffi_headers_retry_after_duration(input : @ffi.Js) -> RetryAfter =
 
 ///|
 #module("effect/http/Headers")
-extern "js" fn ffi_headers_retry_after_date_time(date_time : Utc) -> RetryAfter = "retryAfterDateTime"
+extern "js" fn ffi_headers_retry_after_date_time(
+  date_time : @ffi.Js,
+) -> RetryAfter = "retryAfterDateTime"
 
 ///|
 #module("effect/http/Headers")
@@ -317,7 +319,7 @@ extern "js" fn ffi_retry_after_format_retry_after(self_ : RetryAfter) -> String 
 extern "js" fn ffi_retry_after_retry_after_delay(
   self_ : RetryAfter,
   now : Double,
-) -> Duration = "retryAfterDelay"
+) -> @ffi.Js = "retryAfterDelay"
 
 ///|
 #module("effect/http/Headers")
@@ -348,25 +350,25 @@ extern "js" fn ffi_opts_http_body_options(
 
 ///|
 #module("effect/http/HttpBody")
-extern "js" fn ffi_body_raw(body : @ffi.Js, options : @ffi.Js) -> Raw = "raw"
+extern "js" fn ffi_body_raw(body : @ffi.Js, options : @ffi.Js) -> HttpBody = "raw"
 
 ///|
 #module("effect/http/HttpBody")
 extern "js" fn ffi_body_uint8_array(
   body : Bytes,
   content_type : @ffi.Js,
-) -> Bytes = "uint8Array"
+) -> HttpBody = "uint8Array"
 
 ///|
 #module("effect/http/HttpBody")
-extern "js" fn ffi_body_text(body : String, content_type : @ffi.Js) -> Bytes = "text"
+extern "js" fn ffi_body_text(body : String, content_type : @ffi.Js) -> HttpBody = "text"
 
 ///|
 #module("effect/http/HttpBody")
 extern "js" fn ffi_body_json_unsafe(
   body : @ffi.Js,
   content_type : @ffi.Js,
-) -> Bytes = "jsonUnsafe"
+) -> HttpBody = "jsonUnsafe"
 
 ///|
 #module("effect/http/HttpBody")
@@ -400,17 +402,17 @@ extern "js" fn ffi_body_json_schema(
 ///|
 #module("effect/http/HttpBody")
 extern "js" fn ffi_body_url_params(
-  url_params : Input,
+  url_params : UrlParams,
   content_type : @ffi.Js,
-) -> Bytes = "urlParams"
+) -> HttpBody = "urlParams"
 
 ///|
 #module("effect/http/HttpBody")
-extern "js" fn ffi_body_form_data(body : FormData) -> FormData = "formData"
+extern "js" fn ffi_body_form_data(body : FormData) -> HttpBody = "formData"
 
 ///|
 #module("effect/http/HttpBody")
-extern "js" fn ffi_body_form_data_record(entries : FormDataInput) -> FormData = "formDataRecord"
+extern "js" fn ffi_body_form_data_record(entries : FormDataInput) -> HttpBody = "formDataRecord"
 
 ///|
 #module("effect/http/HttpBody")
@@ -418,16 +420,20 @@ extern "js" fn ffi_body_stream(
   body : @ffi.Js,
   content_type : @ffi.Js,
   content_length : @ffi.Js,
-) -> HttpStream = "stream"
+) -> HttpBody = "stream"
 
 ///|
 extern "js" fn ffi_opts_http_body_options_3(
+  bytes_to_read : @ffi.Js,
   chunk_size : @ffi.Js,
+  offset : @ffi.Js,
   content_type : @ffi.Js,
 ) -> @ffi.Js =
-  #| (chunkSize, contentType) => {
+  #| (bytesToRead, chunkSize, offset, contentType) => {
   #|   const _o = {};
+  #|   if (bytesToRead !== undefined) _o["bytesToRead"] = bytesToRead;
   #|   if (chunkSize !== undefined) _o["chunkSize"] = chunkSize;
+  #|   if (offset !== undefined) _o["offset"] = offset;
   #|   if (contentType !== undefined) _o["contentType"] = contentType;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
@@ -440,7 +446,7 @@ extern "js" fn ffi_body_file(path : String, options : @ffi.Js) -> @ffi.Js = "fil
 #module("effect/http/HttpBody")
 extern "js" fn ffi_body_file_from_info(
   path : String,
-  info : Info,
+  info : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "fileFromInfo"
 
@@ -454,13 +460,17 @@ extern "js" fn ffi_client_execute(request : HttpClientRequest) -> @ffi.Js = "exe
 
 ///|
 extern "js" fn ffi_opts_http_client_options(
+  url_params : @ffi.Js,
   hash : @ffi.Js,
+  headers : @ffi.Js,
   accept : @ffi.Js,
   accept_json : @ffi.Js,
 ) -> @ffi.Js =
-  #| (hash, accept, acceptJson) => {
+  #| (urlParams, hash, headers, accept, acceptJson) => {
   #|   const _o = {};
+  #|   if (urlParams !== undefined) _o["urlParams"] = urlParams;
   #|   if (hash !== undefined) _o["hash"] = hash;
+  #|   if (headers !== undefined) _o["headers"] = headers;
   #|   if (accept !== undefined) _o["accept"] = accept;
   #|   if (acceptJson !== undefined) _o["acceptJson"] = acceptJson;
   #|   return Object.keys(_o).length ? _o : undefined;
@@ -514,38 +524,15 @@ extern "js" fn ffi_with_transform_response(
 
 ///|
 #module("effect/http/HttpClient")
-extern "js" fn ffi_with_catch_tag(
-  self_ : With,
-  tag : @ffi.Js,
-  f : HttpClientF,
-) -> With = "catchTag"
-
-///|
-#module("effect/http/HttpClient")
 extern "js" fn ffi_with_catch_tags(self_ : With, cases : @ffi.Js) -> With = "catchTags"
-
-///|
-#module("effect/http/HttpClient")
-extern "js" fn ffi_with_filter_or_else(
-  self_ : With,
-  refinement : Refinement,
-  or_else : HttpClientOrElse,
-) -> With = "filterOrElse"
 
 ///|
 #module("effect/http/HttpClient")
 extern "js" fn ffi_with_filter_or_fail(
   self_ : With,
-  refinement : Refinement,
+  refinement : (@ffi.Js) -> Bool,
   or_fail_with : (@ffi.Js) -> @ffi.Js,
 ) -> With = "filterOrFail"
-
-///|
-#module("effect/http/HttpClient")
-extern "js" fn ffi_with_filter_status(
-  self_ : With,
-  f : (@ffi.Js) -> Bool,
-) -> With = "filterStatus"
 
 ///|
 #module("effect/http/HttpClient")
@@ -553,13 +540,6 @@ extern "js" fn ffi_client_make_with(
   postprocess : (@ffi.Js) -> @ffi.Js,
   preprocess : Preprocess,
 ) -> With = "makeWith"
-
-///|
-#module("effect/http/HttpClient")
-extern "js" fn ffi_with_map_request_effect(
-  self_ : With,
-  f : (@ffi.Js) -> @ffi.Js,
-) -> With = "mapRequestEffect"
 
 ///|
 #module("effect/http/HttpClient")
@@ -580,21 +560,6 @@ extern "js" fn ffi_with_map_request_input_effect(
 extern "js" fn ffi_with_retry(self_ : With, options : @ffi.Js) -> With = "retry"
 
 ///|
-extern "js" fn ffi_opts_http_client_options_2(times : @ffi.Js) -> @ffi.Js =
-  #| (times) => {
-  #|   const _o = {};
-  #|   if (times !== undefined) _o["times"] = times;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
-
-///|
-#module("effect/http/HttpClient")
-extern "js" fn ffi_with_retry_transient(
-  self_ : With,
-  options : @ffi.Js,
-) -> With = "retryTransient"
-
-///|
 #module("effect/http/HttpClient")
 extern "js" fn ffi_with_timeout(self_ : With, duration : @ffi.Js) -> With = "timeout"
 
@@ -602,19 +567,19 @@ extern "js" fn ffi_with_timeout(self_ : With, duration : @ffi.Js) -> With = "tim
 #module("effect/http/HttpClient")
 extern "js" fn ffi_with_with_rate_limiter(
   self_ : With,
-  options : Options,
+  options : HttpClientOptionsHandle,
 ) -> With = "withRateLimiter"
 
 ///|
 #module("effect/http/HttpClient")
 extern "js" fn ffi_with_with_circuit_breaker(
   self_ : With,
-  options : Options,
+  options : HttpClientOptionsHandle,
 ) -> With = "withCircuitBreaker"
 
 ///|
 #module("effect/http/HttpClient")
-extern "js" fn ffi_client_circuit_breaker_classifier(exit : Exit) -> @ffi.Js = "circuitBreakerClassifier"
+extern "js" fn ffi_client_circuit_breaker_classifier(exit : @ffi.Js) -> @ffi.Js = "circuitBreakerClassifier"
 
 ///|
 #module("effect/http/HttpClient")
@@ -622,14 +587,10 @@ extern "js" fn ffi_with_tap(self_ : With, f : (@ffi.Js) -> @ffi.Js) -> With = "t
 
 ///|
 #module("effect/http/HttpClient")
-extern "js" fn ffi_with_tap_error(self_ : With, f : HttpClientF) -> With = "tapError"
-
-///|
-#module("effect/http/HttpClient")
-extern "js" fn ffi_with_tap_request(
+extern "js" fn ffi_with_tap_error(
   self_ : With,
   f : (@ffi.Js) -> @ffi.Js,
-) -> With = "tapRequest"
+) -> With = "tapError"
 
 ///|
 #module("effect/http/HttpClient")
@@ -670,7 +631,7 @@ extern "js" fn ffi_client_request_is_http_client_request(u : @ffi.Js) -> Bool = 
 extern "js" fn ffi_client_request_make_with(
   method_ : String,
   url : String,
-  url_params : Input,
+  url_params : UrlParams,
   hash : @ffi.Js,
   headers : Headers,
   body : HttpBody,
@@ -700,7 +661,7 @@ extern "js" fn ffi_client_request_trace(
 #module("effect/http/HttpClientRequest")
 extern "js" fn ffi_http_client_request_modify(
   self_ : HttpClientRequest,
-  options : Options,
+  options : HttpClientRequestOptions,
 ) -> HttpClientRequest = "modify"
 
 ///|
@@ -764,7 +725,7 @@ extern "js" fn ffi_http_client_request_append_url_param(
 #module("effect/http/HttpClientRequest")
 extern "js" fn ffi_http_client_request_append_url_params(
   self_ : HttpClientRequest,
-  input : Input,
+  input : UrlParams,
 ) -> HttpClientRequest = "appendUrlParams"
 
 ///|
@@ -823,7 +784,7 @@ extern "js" fn ffi_http_client_request_body_json_unsafe(
 #module("effect/http/HttpClientRequest")
 extern "js" fn ffi_http_client_request_body_url_params(
   self_ : HttpClientRequest,
-  input : Input,
+  input : UrlParams,
 ) -> HttpClientRequest = "bodyUrlParams"
 
 ///|
@@ -869,6 +830,16 @@ extern "js" fn ffi_client_request_from_web(
 ) -> HttpClientRequest = "fromWeb"
 
 ///|
+extern "js" fn ffi_opts_http_client_request_options_2(
+  context : @ffi.Js,
+) -> @ffi.Js =
+  #| (context) => {
+  #|   const _o = {};
+  #|   if (context !== undefined) _o["context"] = context;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/http/HttpClientRequest")
 extern "js" fn ffi_http_client_request_to_web_result(
   self_ : HttpClientRequest,
@@ -891,14 +862,14 @@ extern "js" fn ffi_http_client_response_to_web(
 ///|
 #module("effect/http/HttpClientResponse")
 extern "js" fn ffi_client_response_schema_json(
-  schema : ConstraintCodec,
+  schema : @ffi.Js,
   options : @ffi.Js,
 ) -> HttpClientResponseSchemaJsonOut = "schemaJson"
 
 ///|
 #module("effect/http/HttpClientResponse")
 extern "js" fn ffi_client_response_schema_no_body(
-  schema : Codec,
+  schema : @ffi.Js,
   options : @ffi.Js,
 ) -> HttpClientResponseSchemaNoBodyOut = "schemaNoBody"
 
@@ -919,14 +890,14 @@ extern "js" fn ffi_http_client_response_filter_status(
 ///|
 #module("effect/http/HttpClientResponse")
 extern "js" fn ffi_client_response_schema_body_url_params(
-  schema : ConstraintCodec,
+  schema : @ffi.Js,
   options : @ffi.Js,
 ) -> HttpClientResponseSchemaBodyUrlParamsOut = "schemaBodyUrlParams"
 
 ///|
 #module("effect/http/HttpClientResponse")
 extern "js" fn ffi_client_response_schema_headers(
-  schema : ConstraintCodec,
+  schema : @ffi.Js,
   options : @ffi.Js,
 ) -> HttpClientResponseSchemaHeadersOut = "schemaHeaders"
 
@@ -934,7 +905,7 @@ extern "js" fn ffi_client_response_schema_headers(
 #module("effect/http/HttpEffect")
 extern "js" fn ffi_effect_to_handled(
   self_ : @ffi.Js,
-  handle_response : HttpEffectHandleResponse,
+  handle_response : (@ffi.Js, @ffi.Js) -> @ffi.Js,
   middleware : @ffi.Js,
 ) -> @ffi.Js = "toHandled"
 
@@ -957,7 +928,7 @@ extern "js" fn ffi_effect_append_pre_response_handler(
 ///|
 #module("effect/http/HttpEffect")
 extern "js" fn ffi_effect_append_pre_response_handler_unsafe(
-  context : Context,
+  context : @ffi.Js,
   handler : PreResponseHandler,
 ) -> Unit = "appendPreResponseHandlerUnsafe"
 
@@ -971,7 +942,7 @@ extern "js" fn ffi_effect_with_pre_response_handler(
 ///|
 #module("effect/http/HttpEffect")
 extern "js" fn ffi_effect_to_web_handler_with(
-  context : Context,
+  context : @ffi.Js,
 ) -> HttpEffectToWebHandlerWithOut = "toWebHandlerWith"
 
 ///|
@@ -980,6 +951,14 @@ extern "js" fn ffi_effect_to_web_handler_layer_with(
   layer : @ffi.Js,
   options : @ffi.Js,
 ) -> HttpEffectToWebHandlerLayerWithOut = "toWebHandlerLayerWith"
+
+///|
+extern "js" fn ffi_opts_http_effect_options(memo_map : @ffi.Js) -> @ffi.Js =
+  #| (memoMap) => {
+  #|   const _o = {};
+  #|   if (memoMap !== undefined) _o["memoMap"] = memoMap;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/http/HttpEffect")
@@ -1011,14 +990,14 @@ extern "js" fn ffi_incoming_message_schema_body_json(
 ///|
 #module("effect/http/HttpIncomingMessage")
 extern "js" fn ffi_incoming_message_schema_body_url_params(
-  schema : ConstraintCodec,
+  schema : @ffi.Js,
   options : @ffi.Js,
 ) -> HttpIncomingMessageSchemaBodyUrlParamsOut = "schemaBodyUrlParams"
 
 ///|
 #module("effect/http/HttpIncomingMessage")
 extern "js" fn ffi_incoming_message_schema_headers(
-  schema : ConstraintCodec,
+  schema : @ffi.Js,
   options : @ffi.Js,
 ) -> HttpIncomingMessageSchemaHeadersOut = "schemaHeaders"
 
@@ -1086,10 +1065,32 @@ extern "js" fn ffi_opts_http_middleware_options(
 extern "js" fn ffi_middleware_cors(options : @ffi.Js) -> HttpMiddlewareCorsOut = "cors"
 
 ///|
+extern "js" fn ffi_opts_http_middleware_options_2(
+  algorithms : @ffi.Js,
+  min_size : @ffi.Js,
+) -> @ffi.Js =
+  #| (algorithms, minSize) => {
+  #|   const _o = {};
+  #|   if (algorithms !== undefined) _o["algorithms"] = algorithms;
+  #|   if (minSize !== undefined) _o["minSize"] = minSize;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
+
+///|
 #module("effect/http/HttpMiddleware")
 extern "js" fn ffi_middleware_compression(
   options : @ffi.Js,
 ) -> HttpMiddlewareCompressionOut = "compression"
+
+///|
+extern "js" fn ffi_opts_http_middleware_options_3(
+  max_decompressed_size : @ffi.Js,
+) -> @ffi.Js =
+  #| (maxDecompressedSize) => {
+  #|   const _o = {};
+  #|   if (maxDecompressedSize !== undefined) _o["maxDecompressedSize"] = maxDecompressedSize;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 #module("effect/http/HttpMiddleware")
@@ -1101,15 +1102,21 @@ extern "js" fn ffi_middleware_decompression(
 extern "js" fn ffi_opts_http_platform_options(
   status : @ffi.Js,
   status_text : @ffi.Js,
+  headers : @ffi.Js,
   content_type : @ffi.Js,
+  bytes_to_read : @ffi.Js,
   chunk_size : @ffi.Js,
+  offset : @ffi.Js,
 ) -> @ffi.Js =
-  #| (status, statusText, contentType, chunkSize) => {
+  #| (status, statusText, headers, contentType, bytesToRead, chunkSize, offset) => {
   #|   const _o = {};
   #|   if (status !== undefined) _o["status"] = status;
   #|   if (statusText !== undefined) _o["statusText"] = statusText;
+  #|   if (headers !== undefined) _o["headers"] = headers;
   #|   if (contentType !== undefined) _o["contentType"] = contentType;
+  #|   if (bytesToRead !== undefined) _o["bytesToRead"] = bytesToRead;
   #|   if (chunkSize !== undefined) _o["chunkSize"] = chunkSize;
+  #|   if (offset !== undefined) _o["offset"] = offset;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
 
@@ -1120,26 +1127,6 @@ extern "js" fn ffi_svc_http_platform_file_response(
   options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, path, options) => self_.fileResponse(path, options)
-
-///|
-extern "js" fn ffi_opts_http_platform_options_2(
-  status : @ffi.Js,
-  status_text : @ffi.Js,
-  content_type : @ffi.Js,
-  bytes_to_read : @ffi.Js,
-  chunk_size : @ffi.Js,
-  offset : @ffi.Js,
-) -> @ffi.Js =
-  #| (status, statusText, contentType, bytesToRead, chunkSize, offset) => {
-  #|   const _o = {};
-  #|   if (status !== undefined) _o["status"] = status;
-  #|   if (statusText !== undefined) _o["statusText"] = statusText;
-  #|   if (contentType !== undefined) _o["contentType"] = contentType;
-  #|   if (bytesToRead !== undefined) _o["bytesToRead"] = bytesToRead;
-  #|   if (chunkSize !== undefined) _o["chunkSize"] = chunkSize;
-  #|   if (offset !== undefined) _o["offset"] = offset;
-  #|   return Object.keys(_o).length ? _o : undefined;
-  #| }
 
 ///|
 extern "js" fn ffi_svc_http_platform_file_web_response(
@@ -1175,19 +1162,29 @@ extern "js" fn ffi_server_error_is_http_server_error(u : @ffi.Js) -> Bool = "isH
 
 ///|
 #module("effect/http/HttpServerError")
-extern "js" fn ffi_server_error_cause_response(cause : Cause) -> @ffi.Js = "causeResponse"
+extern "js" fn ffi_server_error_cause_response(cause : @ffi.Js) -> @ffi.Js = "causeResponse"
 
 ///|
 #module("effect/http/HttpServerError")
 extern "js" fn ffi_server_error_cause_response_stripped(
-  cause : Cause,
+  cause : @ffi.Js,
 ) -> HttpServerErrorCauseResponseStrippedOut = "causeResponseStripped"
 
 ///|
 #module("effect/http/HttpServerError")
 extern "js" fn ffi_server_error_exit_response(
-  exit : Exit,
+  exit : @ffi.Js,
 ) -> HttpServerResponse = "exitResponse"
+
+///|
+extern "js" fn ffi_opts_http_server_request_options(
+  headers : @ffi.Js,
+) -> @ffi.Js =
+  #| (headers) => {
+  #|   const _o = {};
+  #|   if (headers !== undefined) _o["headers"] = headers;
+  #|   return Object.keys(_o).length ? _o : undefined;
+  #| }
 
 ///|
 extern "js" fn ffi_svc_http_server_request_upgrade_with(
@@ -1197,7 +1194,7 @@ extern "js" fn ffi_svc_http_server_request_upgrade_with(
   #| (self_, options) => self_.upgradeWith(options)
 
 ///|
-extern "js" fn ffi_opts_http_server_request_options(
+extern "js" fn ffi_opts_http_server_request_options_2(
   url : @ffi.Js,
   headers : @ffi.Js,
   remote_address : @ffi.Js,
@@ -1234,10 +1231,10 @@ extern "js" fn ffi_svc_http_server_request_to_json(
   #| (self_) => self_.toJSON()
 
 ///|
-extern "js" fn ffi_svc_http_server_request_node_inspect_symbol_281474976710734(
+extern "js" fn ffi_svc_http_server_request_node_inspect_symbol_281474976710837(
   self_ : HttpServerRequest,
 ) -> @ffi.Js =
-  #| (self_) => self_.__@NodeInspectSymbol@281474976710734()
+  #| (self_) => self_.__@NodeInspectSymbol@281474976710837()
 
 ///|
 #module("effect/http/HttpServerRequest")
@@ -1256,28 +1253,28 @@ extern "js" fn ffi_server_request_upgrade_channel() -> Channel = "upgradeChannel
 ///|
 #module("effect/http/HttpServerRequest")
 extern "js" fn ffi_server_request_schema_cookies(
-  schema : ConstraintCodec,
+  schema : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "schemaCookies"
 
 ///|
 #module("effect/http/HttpServerRequest")
 extern "js" fn ffi_server_request_schema_headers(
-  schema : ConstraintCodec,
+  schema : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "schemaHeaders"
 
 ///|
 #module("effect/http/HttpServerRequest")
 extern "js" fn ffi_server_request_schema_search_params(
-  schema : ConstraintCodec,
+  schema : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "schemaSearchParams"
 
 ///|
 #module("effect/http/HttpServerRequest")
 extern "js" fn ffi_server_request_schema_body_json(
-  schema : ConstraintDecoder,
+  schema : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "schemaBodyJson"
 
@@ -1295,28 +1292,28 @@ fn _gen_try_decode_union_a0c506d4(_raw : @Effect.RawError) -> Error? {
 ///|
 #module("effect/http/HttpServerRequest")
 extern "js" fn ffi_server_request_schema_body_form(
-  schema : ConstraintCodec,
+  schema : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "schemaBodyForm"
 
 ///|
 #module("effect/http/HttpServerRequest")
 extern "js" fn ffi_server_request_schema_body_url_params(
-  schema : ConstraintCodec,
+  schema : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "schemaBodyUrlParams"
 
 ///|
 #module("effect/http/HttpServerRequest")
 extern "js" fn ffi_server_request_schema_body_multipart(
-  schema : ConstraintCodec,
+  schema : @ffi.Js,
   options : @ffi.Js,
 ) -> @ffi.Js = "schemaBodyMultipart"
 
 ///|
 #module("effect/http/HttpServerRequest")
 extern "js" fn ffi_server_request_schema_body_form_json(
-  schema : ConstraintDecoder,
+  schema : @ffi.Js,
   options : @ffi.Js,
 ) -> HttpServerRequestSchemaBodyFormJsonOut = "schemaBodyFormJson"
 
@@ -1388,11 +1385,13 @@ extern "js" fn ffi_server_response_is_http_server_response(u : @ffi.Js) -> Bool 
 extern "js" fn ffi_opts_http_server_response_options(
   status : @ffi.Js,
   status_text : @ffi.Js,
+  headers : @ffi.Js,
 ) -> @ffi.Js =
-  #| (status, statusText) => {
+  #| (status, statusText, headers) => {
   #|   const _o = {};
   #|   if (status !== undefined) _o["status"] = status;
   #|   if (statusText !== undefined) _o["statusText"] = statusText;
+  #|   if (headers !== undefined) _o["headers"] = headers;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
 
@@ -1413,12 +1412,14 @@ extern "js" fn ffi_server_response_redirect(
 extern "js" fn ffi_opts_http_server_response_options_2(
   status : @ffi.Js,
   status_text : @ffi.Js,
+  headers : @ffi.Js,
   content_type : @ffi.Js,
 ) -> @ffi.Js =
-  #| (status, statusText, contentType) => {
+  #| (status, statusText, headers, contentType) => {
   #|   const _o = {};
   #|   if (status !== undefined) _o["status"] = status;
   #|   if (statusText !== undefined) _o["statusText"] = statusText;
+  #|   if (headers !== undefined) _o["headers"] = headers;
   #|   if (contentType !== undefined) _o["contentType"] = contentType;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
@@ -1447,7 +1448,7 @@ extern "js" fn ffi_server_response_json(
 ///|
 #module("effect/http/HttpServerResponse")
 extern "js" fn ffi_server_response_schema_json(
-  schema : ConstraintCodec,
+  schema : @ffi.Js,
   options : @ffi.Js,
 ) -> HttpServerResponseSchemaJsonOut = "schemaJson"
 
@@ -1461,7 +1462,7 @@ extern "js" fn ffi_server_response_json_unsafe(
 ///|
 #module("effect/http/HttpServerResponse")
 extern "js" fn ffi_server_response_url_params(
-  body : Input,
+  body : UrlParams,
   options : @ffi.Js,
 ) -> HttpServerResponse = "urlParams"
 
@@ -1469,13 +1470,15 @@ extern "js" fn ffi_server_response_url_params(
 extern "js" fn ffi_opts_http_server_response_options_3(
   status : @ffi.Js,
   status_text : @ffi.Js,
+  headers : @ffi.Js,
   content_type : @ffi.Js,
   content_length : @ffi.Js,
 ) -> @ffi.Js =
-  #| (status, statusText, contentType, contentLength) => {
+  #| (status, statusText, headers, contentType, contentLength) => {
   #|   const _o = {};
   #|   if (status !== undefined) _o["status"] = status;
   #|   if (statusText !== undefined) _o["statusText"] = statusText;
+  #|   if (headers !== undefined) _o["headers"] = headers;
   #|   if (contentType !== undefined) _o["contentType"] = contentType;
   #|   if (contentLength !== undefined) _o["contentLength"] = contentLength;
   #|   return Object.keys(_o).length ? _o : undefined;
@@ -1535,7 +1538,7 @@ extern "js" fn ffi_http_server_response_remove_header(
 #module("effect/http/HttpServerResponse")
 extern "js" fn ffi_http_server_response_set_headers(
   self_ : HttpServerResponse,
-  input : Input,
+  input : Headers,
 ) -> HttpServerResponse = "setHeaders"
 
 ///|
@@ -1590,7 +1593,7 @@ extern "js" fn ffi_http_server_response_expire_cookie_unsafe(
 #module("effect/http/HttpServerResponse")
 extern "js" fn ffi_http_server_response_update_cookies(
   self_ : HttpServerResponse,
-  f : HttpServerResponseF,
+  f : (@ffi.Js) -> @ffi.Js,
 ) -> HttpServerResponse = "updateCookies"
 
 ///|
@@ -1639,10 +1642,12 @@ extern "js" fn ffi_server_response_omits_body(
 ///|
 extern "js" fn ffi_opts_http_server_response_options_4(
   without_body : @ffi.Js,
+  context : @ffi.Js,
 ) -> @ffi.Js =
-  #| (withoutBody) => {
+  #| (withoutBody, context) => {
   #|   const _o = {};
   #|   if (withoutBody !== undefined) _o["withoutBody"] = withoutBody;
+  #|   if (context !== undefined) _o["context"] = context;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
 
@@ -1683,8 +1688,46 @@ extern "js" fn ffi_server_response_from_web(
 ) -> HttpServerResponse = "fromWeb"
 
 ///|
+extern "js" fn ffi_opts_http_static_server_options(
+  root : @ffi.Js,
+  index : @ffi.Js,
+  spa : @ffi.Js,
+  cache_control : @ffi.Js,
+  mime_types : @ffi.Js,
+) -> @ffi.Js =
+  #| (root, index, spa, cacheControl, mimeTypes) => {
+  #|   const _o = {};
+  #|   if (root !== undefined) _o["root"] = root;
+  #|   if (index !== undefined) _o["index"] = index;
+  #|   if (spa !== undefined) _o["spa"] = spa;
+  #|   if (cacheControl !== undefined) _o["cacheControl"] = cacheControl;
+  #|   if (mimeTypes !== undefined) _o["mimeTypes"] = mimeTypes;
+  #|   return _o;
+  #| }
+
+///|
 #module("effect/http/HttpStaticServer")
 extern "js" fn ffi_static_server_make(options : @ffi.Js) -> @ffi.Js = "make"
+
+///|
+extern "js" fn ffi_opts_http_static_server_options_2(
+  root : @ffi.Js,
+  index : @ffi.Js,
+  spa : @ffi.Js,
+  cache_control : @ffi.Js,
+  mime_types : @ffi.Js,
+  prefix : @ffi.Js,
+) -> @ffi.Js =
+  #| (root, index, spa, cacheControl, mimeTypes, prefix) => {
+  #|   const _o = {};
+  #|   if (root !== undefined) _o["root"] = root;
+  #|   if (index !== undefined) _o["index"] = index;
+  #|   if (spa !== undefined) _o["spa"] = spa;
+  #|   if (cacheControl !== undefined) _o["cacheControl"] = cacheControl;
+  #|   if (mimeTypes !== undefined) _o["mimeTypes"] = mimeTypes;
+  #|   if (prefix !== undefined) _o["prefix"] = prefix;
+  #|   return _o;
+  #| }
 
 ///|
 #module("effect/http/HttpStaticServer")
@@ -1698,7 +1741,7 @@ extern "js" fn ffi_status_from_literal(
 
 ///|
 #module("effect/http/HttpTraceContext")
-extern "js" fn ffi_trace_context_to_headers(span : Span) -> Headers = "toHeaders"
+extern "js" fn ffi_trace_context_to_headers(span : @ffi.Js) -> Headers = "toHeaders"
 
 ///|
 #module("effect/http/HttpTraceContext")
@@ -1755,13 +1798,13 @@ extern "js" fn ffi_multipart_is_multipart_error(u : @ffi.Js) -> Bool = "isMultip
 ///|
 #module("effect/http/Multipart")
 extern "js" fn ffi_multipart_schema_persisted(
-  schema : ConstraintCodec,
+  schema : @ffi.Js,
 ) -> MultipartSchemaPersistedOut = "schemaPersisted"
 
 ///|
 #module("effect/http/Multipart")
 extern "js" fn ffi_multipart_schema_json(
-  schema : ConstraintDecoder,
+  schema : @ffi.Js,
   options : @ffi.Js,
 ) -> MultipartSchemaJsonOut = "schemaJson"
 
@@ -1787,18 +1830,24 @@ extern "js" fn ffi_multipart_to_persisted(
 ///|
 extern "js" fn ffi_opts_multipart_options(
   max_parts : @ffi.Js,
+  max_field_size : @ffi.Js,
+  max_file_size : @ffi.Js,
+  max_total_size : @ffi.Js,
   field_mime_types : @ffi.Js,
 ) -> @ffi.Js =
-  #| (maxParts, fieldMimeTypes) => {
+  #| (maxParts, maxFieldSize, maxFileSize, maxTotalSize, fieldMimeTypes) => {
   #|   const _o = {};
   #|   if (maxParts !== undefined) _o["maxParts"] = maxParts;
+  #|   if (maxFieldSize !== undefined) _o["maxFieldSize"] = maxFieldSize;
+  #|   if (maxFileSize !== undefined) _o["maxFileSize"] = maxFileSize;
+  #|   if (maxTotalSize !== undefined) _o["maxTotalSize"] = maxTotalSize;
   #|   if (fieldMimeTypes !== undefined) _o["fieldMimeTypes"] = fieldMimeTypes;
   #|   return Object.keys(_o).length ? _o : undefined;
   #| }
 
 ///|
 #module("effect/http/Multipart")
-extern "js" fn ffi_multipart_limits_services(options : @ffi.Js) -> Context = "limitsServices"
+extern "js" fn ffi_multipart_limits_services(options : @ffi.Js) -> @ffi.Js = "limitsServices"
 
 ///|
 #module("effect/http/MultipartParser")
@@ -1875,7 +1924,7 @@ extern "js" fn ffi_url_set_pathname(
 
 ///|
 #module("effect/http/Url")
-extern "js" fn ffi_url_set_port(url : @ffi.Js, port : UrlPort) -> @ffi.Js = "setPort"
+extern "js" fn ffi_url_set_port(url : @ffi.Js, port : String) -> @ffi.Js = "setPort"
 
 ///|
 #module("effect/http/Url")
@@ -1899,7 +1948,7 @@ extern "js" fn ffi_url_set_username(
 #module("effect/http/Url")
 extern "js" fn ffi_url_set_url_params(
   url : @ffi.Js,
-  url_params : Input,
+  url_params : UrlParams,
 ) -> @ffi.Js = "setUrlParams"
 
 ///|
@@ -1908,7 +1957,10 @@ extern "js" fn ffi_url_params(url : @ffi.Js) -> UrlParams = "urlParams"
 
 ///|
 #module("effect/http/Url")
-extern "js" fn ffi_url_modify_url_params(url : @ffi.Js, f : UrlF) -> @ffi.Js = "modifyUrlParams"
+extern "js" fn ffi_url_modify_url_params(
+  url : @ffi.Js,
+  f : (@ffi.Js) -> @ffi.Js,
+) -> @ffi.Js = "modifyUrlParams"
 
 ///|
 #module("effect/http/UrlParams")
@@ -1916,7 +1968,7 @@ extern "js" fn ffi_url_params_is_url_params(u : @ffi.Js) -> Bool = "isUrlParams"
 
 ///|
 #module("effect/http/UrlParams")
-extern "js" fn ffi_url_params_make(params : UrlParamsParams) -> UrlParams = "make"
+extern "js" fn ffi_url_params_make(params : @ffi.Js) -> UrlParams = "make"
 
 ///|
 #module("effect/http/UrlParams")
@@ -1929,7 +1981,7 @@ extern "js" fn ffi_url_params_equivalence(
 #module("effect/http/UrlParams")
 extern "js" fn ffi_url_params_transform(
   self_ : UrlParams,
-  f : UrlParamsF,
+  f : @ffi.Js,
 ) -> UrlParams = "transform"
 
 ///|
@@ -1944,7 +1996,7 @@ extern "js" fn ffi_url_params_to_readonly_record(self_ : UrlParams) -> @ffi.Js =
 #module("effect/http/UrlParams")
 extern "js" fn ffi_url_params_redact(
   self_ : UrlParams,
-  key : UrlParamsKey,
+  key : String,
 ) -> UrlParamsRedactOut = "redact"
 
 ///|

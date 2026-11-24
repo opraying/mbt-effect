@@ -18,18 +18,11 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/OpenRouterClient#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/OpenRouterClient.ts#L175
 pub fn[E, R : @Http.HasHttpClient] open_router_client_make(
-  options : Options,
+  options : OpenRouterClientOptions,
 ) -> @Effect.Effect[Service, E, R] {
   let _cap_http_client : (R) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_open_router_client_make_run(@ffi.js(options))
-      }),
-      fn(eff) { eff },
-    ),
-  )
+  @Effect.unsafe_from_js(ffi_open_router_client_make(options))
 }
 
 ///|
@@ -45,13 +38,11 @@ pub fn[E, R : @Http.HasHttpClient] open_router_client_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/OpenRouterClient#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/OpenRouterClient.ts#L327
 pub fn[E, RIn : @Http.HasHttpClient] open_router_client_layer(
-  options : Options,
+  options : OpenRouterClientOptions,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_open_router_client_layer_load(@ffi.js(options))
-  })
+  @Effect.unsafe_layer_from_js(ffi_open_router_client_layer(options))
 }
 
 ///|
@@ -73,19 +64,36 @@ pub fn[E, RIn : @Http.HasHttpClient] open_router_client_layer(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/OpenRouterClient#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/OpenRouterClient.ts#L351
 pub fn[RIn : @Http.HasHttpClient] open_router_client_layer_config(
-  options? : OpenRouterClientOptions,
+  api_key? : AiOpenrouterConfig,
+  api_url? : AiOpenrouterConfig,
+  site_referrer? : AiOpenrouterConfig,
+  site_title? : AiOpenrouterConfig,
 ) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   @Effect.Layer::decode_error_raw(
-    @Effect.Layer::unsafe_from_promise(fn() {
-      ffi_open_router_client_layer_config_load(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+    @Effect.unsafe_layer_from_js(
+      ffi_open_router_client_layer_config(
+        ffi_opts_open_router_client_options(
+          match api_key {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match api_url {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match site_referrer {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match site_title {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+      ),
+    ),
     @Config.ConfigError::from_raw,
   )
 }

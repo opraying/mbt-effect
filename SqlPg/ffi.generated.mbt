@@ -1,26 +1,52 @@
 // Generated FFI declarations by scripts/gen-effect.mjs for SqlPg. Do not edit.
 
 ///|
-extern "js" fn ffi_pg_auth_md5_password_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/sql-pg/PgAuth").then((m) => m.md5Password(options))
-
-///|
-extern "js" fn ffi_pg_auth_scram_init_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/sql-pg/PgAuth").then((m) => m.scramInit(options))
-
-///|
-extern "js" fn ffi_pg_auth_scram_continue_run(
-  state : @ffi.Js,
-  challenge : @ffi.Js,
+extern "js" fn ffi_opts_pg_auth_options(
+  user : @ffi.Js,
+  password : @ffi.Js,
+  salt : @ffi.Js,
 ) -> @ffi.Js =
-  #| (state, challenge) => import("@effect/sql-pg/PgAuth").then((m) => m.scramContinue(state, challenge))
+  #| (user, password, salt) => {
+  #|   const _o = {};
+  #|   if (user !== undefined) _o["user"] = user;
+  #|   if (password !== undefined) _o["password"] = password;
+  #|   if (salt !== undefined) _o["salt"] = salt;
+  #|   return _o;
+  #| }
 
 ///|
-extern "js" fn ffi_pg_auth_scram_finish_run(
-  state : @ffi.Js,
-  challenge : @ffi.Js,
+#module("@effect/sql-pg/PgAuth")
+extern "js" fn ffi_pg_auth_md5_password(options : @ffi.Js) -> @ffi.Js = "md5Password"
+
+///|
+extern "js" fn ffi_opts_pg_auth_options_2(
+  password : @ffi.Js,
+  nonce : @ffi.Js,
 ) -> @ffi.Js =
-  #| (state, challenge) => import("@effect/sql-pg/PgAuth").then((m) => m.scramFinish(state, challenge))
+  #| (password, nonce) => {
+  #|   const _o = {};
+  #|   if (password !== undefined) _o["password"] = password;
+  #|   if (nonce !== undefined) _o["nonce"] = nonce;
+  #|   return _o;
+  #| }
+
+///|
+#module("@effect/sql-pg/PgAuth")
+extern "js" fn ffi_pg_auth_scram_init(options : @ffi.Js) -> @ffi.Js = "scramInit"
+
+///|
+#module("@effect/sql-pg/PgAuth")
+extern "js" fn ffi_pg_auth_scram_continue(
+  state : ScramFirst,
+  challenge : Bytes,
+) -> @ffi.Js = "scramContinue"
+
+///|
+#module("@effect/sql-pg/PgAuth")
+extern "js" fn ffi_pg_auth_scram_finish(
+  state : ScramFinal,
+  challenge : Bytes,
+) -> @ffi.Js = "scramFinish"
 
 ///|
 extern "js" fn ffi_svc_pg_client_json(
@@ -75,7 +101,7 @@ extern "js" fn ffi_svc_pg_client_in_(
 ///|
 extern "js" fn ffi_svc_pg_client_insert(
   self_ : PgClient,
-  value : PgClientValue,
+  value : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, value) => self_.insert(value)
 
@@ -90,7 +116,7 @@ extern "js" fn ffi_svc_pg_client_update(
 ///|
 extern "js" fn ffi_svc_pg_client_update_values(
   self_ : PgClient,
-  value : PgClientValue,
+  value : @ffi.Js,
   alias_ : String,
 ) -> @ffi.Js =
   #| (self_, value, arg_alias) => self_.updateValues(value, arg_alias)
@@ -126,11 +152,49 @@ extern "js" fn ffi_svc_pg_client_join(
   #| (self_, literal, addParens, fallback) => self_.join(literal, addParens, fallback)
 
 ///|
+extern "js" fn ffi_opts_pg_client_options(
+  sqlite : () -> @ffi.Js,
+  pg : () -> @ffi.Js,
+  mysql : () -> @ffi.Js,
+  mssql : () -> @ffi.Js,
+  clickhouse : () -> @ffi.Js,
+) -> @ffi.Js =
+  #| (sqlite, pg, mysql, mssql, clickhouse) => {
+  #|   const _o = {};
+  #|   if (sqlite !== undefined) _o["sqlite"] = sqlite;
+  #|   if (pg !== undefined) _o["pg"] = pg;
+  #|   if (mysql !== undefined) _o["mysql"] = mysql;
+  #|   if (mssql !== undefined) _o["mssql"] = mssql;
+  #|   if (clickhouse !== undefined) _o["clickhouse"] = clickhouse;
+  #|   return _o;
+  #| }
+
+///|
 extern "js" fn ffi_svc_pg_client_on_dialect(
   self_ : PgClient,
-  options : PgClientOptions,
+  options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, options) => self_.onDialect(options)
+
+///|
+extern "js" fn ffi_opts_pg_client_options_2(
+  or_else : () -> @ffi.Js,
+  sqlite : @ffi.Js,
+  pg : @ffi.Js,
+  mysql : @ffi.Js,
+  mssql : @ffi.Js,
+  clickhouse : @ffi.Js,
+) -> @ffi.Js =
+  #| (orElse, sqlite, pg, mysql, mssql, clickhouse) => {
+  #|   const _o = {};
+  #|   if (orElse !== undefined) _o["orElse"] = orElse;
+  #|   if (sqlite !== undefined) _o["sqlite"] = sqlite;
+  #|   if (pg !== undefined) _o["pg"] = pg;
+  #|   if (mysql !== undefined) _o["mysql"] = mysql;
+  #|   if (mssql !== undefined) _o["mssql"] = mssql;
+  #|   if (clickhouse !== undefined) _o["clickhouse"] = clickhouse;
+  #|   return _o;
+  #| }
 
 ///|
 extern "js" fn ffi_svc_pg_client_on_dialect_or_else(
@@ -167,7 +231,7 @@ extern "js" fn ffi_svc_pg_client_after_commit(
 ///|
 extern "js" fn ffi_svc_pg_client_reactive(
   self_ : PgClient,
-  keys : PgClientKeys,
+  keys : @ffi.Js,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactive(keys, effect)
@@ -175,26 +239,26 @@ extern "js" fn ffi_svc_pg_client_reactive(
 ///|
 extern "js" fn ffi_svc_pg_client_reactive_mailbox(
   self_ : PgClient,
-  keys : PgClientKeys,
+  keys : @ffi.Js,
   effect : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, keys, effect) => self_.reactiveMailbox(keys, effect)
 
 ///|
-extern "js" fn ffi_pg_client_make_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/sql-pg/PgClient").then((m) => m.make(options))
+#module("@effect/sql-pg/PgClient")
+extern "js" fn ffi_pg_client_make(options : PgPoolConfig) -> @ffi.Js = "make"
 
 ///|
-extern "js" fn ffi_pg_client_make_client_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/sql-pg/PgClient").then((m) => m.makeClient(options))
+#module("@effect/sql-pg/PgClient")
+extern "js" fn ffi_pg_client_make_client(options : @ffi.Js) -> @ffi.Js = "makeClient"
 
 ///|
-extern "js" fn ffi_pg_client_layer_from_load(acquire : @ffi.Js) -> @ffi.Js =
-  #| (acquire) => import("@effect/sql-pg/PgClient").then((m) => m.layerFrom(acquire))
+#module("@effect/sql-pg/PgClient")
+extern "js" fn ffi_pg_client_layer_from(acquire : @ffi.Js) -> @ffi.Js = "layerFrom"
 
 ///|
-extern "js" fn ffi_pg_client_layer_config_load(config : @ffi.Js) -> @ffi.Js =
-  #| (config) => import("@effect/sql-pg/PgClient").then((m) => m.layerConfig(config))
+#module("@effect/sql-pg/PgClient")
+extern "js" fn ffi_pg_client_layer_config(config : @ffi.Js) -> @ffi.Js = "layerConfig"
 
 ///|
 fn _gen_try_decode_union_1fa1cd19(_raw : @Effect.RawError) -> Error? {
@@ -212,15 +276,15 @@ fn _gen_try_decode_union_1fa1cd19(_raw : @Effect.RawError) -> Error? {
 }
 
 ///|
-extern "js" fn ffi_pg_client_layer_load(config : @ffi.Js) -> @ffi.Js =
-  #| (config) => import("@effect/sql-pg/PgClient").then((m) => m.layer(config))
+#module("@effect/sql-pg/PgClient")
+extern "js" fn ffi_pg_client_layer(config : PgPoolConfig) -> @ffi.Js = "layer"
 
 ///|
-extern "js" fn ffi_pg_client_make_compiler_run(
+#module("@effect/sql-pg/PgClient")
+extern "js" fn ffi_pg_client_make_compiler(
   transform : @ffi.Js,
   transform_json : @ffi.Js,
-) -> @ffi.Js =
-  #| (transform, transformJson) => import("@effect/sql-pg/PgClient").then((m) => m.makeCompiler(transform, transformJson))
+) -> Compiler = "makeCompiler"
 
 ///|
 extern "js" fn ffi_svc_pg_connection_stream(
@@ -265,40 +329,28 @@ extern "js" fn ffi_svc_pg_connection_listen(
   #| (self_, channel) => self_.listen(channel)
 
 ///|
-extern "js" fn ffi_pg_connection_make_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/sql-pg/PgConnection").then((m) => m.make(options))
+#module("@effect/sql-pg/PgConnection")
+extern "js" fn ffi_pg_connection_make(options : SqlPgConfig) -> @ffi.Js = "make"
 
 ///|
-extern "js" fn ffi_pg_migrator_run_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/sql-pg/PgMigrator").then((m) => m.run(options))
+#module("@effect/sql-pg/PgMigrator")
+extern "js" fn ffi_pg_migrator_run(options : MigratorOptions) -> @ffi.Js = "run"
 
 ///|
-extern "js" fn ffi_pg_migrator_layer_load(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/sql-pg/PgMigrator").then((m) => m.layer(options))
+#module("@effect/sql-pg/PgMigrator")
+extern "js" fn ffi_pg_migrator_layer(options : MigratorOptions) -> @ffi.Js = "layer"
 
 ///|
-extern "js" fn ffi_pg_migrator_make_run(p_0 : @ffi.Js) -> @ffi.Js =
-  #| (__0) => import("@effect/sql-pg/PgMigrator").then((m) => m.make(__0))
+#module("@effect/sql-pg/PgMigrator")
+extern "js" fn ffi_pg_migrator_from_babel_glob(migrations : @ffi.Js) -> @ffi.Js = "fromBabelGlob"
 
 ///|
-extern "js" fn ffi_pg_migrator_from_glob_run(migrations : @ffi.Js) -> @ffi.Js =
-  #| (migrations) => import("@effect/sql-pg/PgMigrator").then((m) => m.fromGlob(migrations))
+#module("@effect/sql-pg/PgMigrator")
+extern "js" fn ffi_pg_migrator_from_record(migrations : @ffi.Js) -> @ffi.Js = "fromRecord"
 
 ///|
-extern "js" fn ffi_pg_migrator_from_babel_glob_run(
-  migrations : @ffi.Js,
-) -> @ffi.Js =
-  #| (migrations) => import("@effect/sql-pg/PgMigrator").then((m) => m.fromBabelGlob(migrations))
-
-///|
-extern "js" fn ffi_pg_migrator_from_record_run(migrations : @ffi.Js) -> @ffi.Js =
-  #| (migrations) => import("@effect/sql-pg/PgMigrator").then((m) => m.fromRecord(migrations))
-
-///|
-extern "js" fn ffi_pg_migrator_from_file_system_run(
-  directory : @ffi.Js,
-) -> @ffi.Js =
-  #| (directory) => import("@effect/sql-pg/PgMigrator").then((m) => m.fromFileSystem(directory))
+#module("@effect/sql-pg/PgMigrator")
+extern "js" fn ffi_pg_migrator_from_file_system(directory : String) -> @ffi.Js = "fromFileSystem"
 
 ///|
 extern "js" fn ffi_svc_pg_pool_use_(
@@ -315,8 +367,8 @@ extern "js" fn ffi_svc_pg_pool_invalidate(
   #| (self_, connection) => self_.invalidate(connection)
 
 ///|
-extern "js" fn ffi_pg_pool_make_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/sql-pg/PgPool").then((m) => m.make(options))
+#module("@effect/sql-pg/PgPool")
+extern "js" fn ffi_pg_pool_make(options : SqlPgConfig) -> @ffi.Js = "make"
 
 ///|
 extern "js" fn ffi_opts_pg_protocol_options(
@@ -329,263 +381,278 @@ extern "js" fn ffi_opts_pg_protocol_options(
   #| }
 
 ///|
-extern "js" fn ffi_pg_protocol_make_parser_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/sql-pg/PgProtocol").then((m) => m.makeParser(options))
+#module("@effect/sql-pg/PgProtocol")
+extern "js" fn ffi_pg_protocol_make_parser(options : @ffi.Js) -> Parser = "makeParser"
 
 ///|
-extern "js" fn ffi_pg_protocol_encode_parse_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/sql-pg/PgProtocol").then((m) => m.encodeParse(options))
+#module("@effect/sql-pg/PgProtocol")
+extern "js" fn ffi_pg_protocol_encode_parse(
+  options : PgProtocolOptions,
+) -> @ffi.Js = "encodeParse"
 
 ///|
-extern "js" fn ffi_pg_protocol_encode_bind_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/sql-pg/PgProtocol").then((m) => m.encodeBind(options))
+#module("@effect/sql-pg/PgProtocol")
+extern "js" fn ffi_pg_protocol_encode_bind(
+  options : PgProtocolOptionsHandle,
+) -> @ffi.Js = "encodeBind"
 
 ///|
-extern "js" fn ffi_pg_protocol_make_bind_encoder_run(
-  write_parameter : @ffi.Js,
+#module("@effect/sql-pg/PgProtocol")
+extern "js" fn ffi_pg_protocol_make_bind_encoder(
+  write_parameter : (@ffi.Js, @ffi.Js) -> @ffi.Js,
   text_format : @ffi.Js,
+) -> PgProtocolMakeBindEncoderOut = "makeBindEncoder"
+
+///|
+#module("@effect/sql-pg/PgProtocol")
+extern "js" fn ffi_pg_protocol_encode_execute(
+  options : PgProtocolOptions,
+) -> Bytes = "encodeExecute"
+
+///|
+#module("@effect/sql-pg/PgProtocol")
+extern "js" fn ffi_pg_protocol_encode_describe(
+  options : PgProtocolOptions,
+) -> Bytes = "encodeDescribe"
+
+///|
+#module("@effect/sql-pg/PgProtocol")
+extern "js" fn ffi_pg_protocol_encode_close(
+  options : PgProtocolOptions,
+) -> Bytes = "encodeClose"
+
+///|
+#module("@effect/sql-pg/PgProtocol")
+extern "js" fn ffi_pg_protocol_encode_sync() -> Bytes = "encodeSync"
+
+///|
+#module("@effect/sql-pg/PgProtocol")
+extern "js" fn ffi_pg_protocol_encode_flush() -> Bytes = "encodeFlush"
+
+///|
+#module("@effect/sql-pg/PgProtocol")
+extern "js" fn ffi_pg_protocol_encode_terminate() -> Bytes = "encodeTerminate"
+
+///|
+#module("@effect/sql-pg/PgProtocol")
+extern "js" fn ffi_pg_protocol_encode_password_message(
+  options : PgProtocolOptions,
+) -> Bytes = "encodePasswordMessage"
+
+///|
+#module("@effect/sql-pg/PgProtocol")
+extern "js" fn ffi_pg_protocol_encode_sasl_initial_response(
+  options : PgProtocolOptionsHandle,
+) -> Bytes = "encodeSASLInitialResponse"
+
+///|
+#module("@effect/sql-pg/PgProtocol")
+extern "js" fn ffi_pg_protocol_encode_sasl_response(
+  options : PgProtocolOptionsHandle,
+) -> Bytes = "encodeSASLResponse"
+
+///|
+#module("@effect/sql-pg/PgProtocol")
+extern "js" fn ffi_pg_protocol_encode(message : FrontendMessage) -> @ffi.Js = "encode"
+
+///|
+#module("@effect/sql-pg/PgProtocol")
+extern "js" fn ffi_pg_protocol_encode_ssl_request() -> Bytes = "encodeSslRequest"
+
+///|
+#module("@effect/sql-pg/PgProtocol")
+extern "js" fn ffi_pg_protocol_decode_ssl_response(byte : Int32) -> @ffi.Js = "decodeSslResponse"
+
+///|
+#module("@effect/sql-pg/PgProtocol")
+extern "js" fn ffi_pg_protocol_encode_startup_message(
+  parameters : StartupParameters,
+) -> Bytes = "encodeStartupMessage"
+
+///|
+extern "js" fn ffi_opts_pg_protocol_options_2(
+  pid : @ffi.Js,
+  secret : @ffi.Js,
 ) -> @ffi.Js =
-  #| (writeParameter, textFormat) => import("@effect/sql-pg/PgProtocol").then((m) => m.makeBindEncoder(writeParameter, textFormat))
+  #| (pid, secret) => {
+  #|   const _o = {};
+  #|   if (pid !== undefined) _o["pid"] = pid;
+  #|   if (secret !== undefined) _o["secret"] = secret;
+  #|   return _o;
+  #| }
 
 ///|
-extern "js" fn ffi_pg_protocol_encode_execute_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/sql-pg/PgProtocol").then((m) => m.encodeExecute(options))
-
-///|
-extern "js" fn ffi_pg_protocol_encode_describe_run(
+#module("@effect/sql-pg/PgProtocol")
+extern "js" fn ffi_pg_protocol_encode_cancel_request(
   options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/sql-pg/PgProtocol").then((m) => m.encodeDescribe(options))
+) -> Bytes = "encodeCancelRequest"
 
 ///|
-extern "js" fn ffi_pg_protocol_encode_close_run(options : @ffi.Js) -> @ffi.Js =
-  #| (options) => import("@effect/sql-pg/PgProtocol").then((m) => m.encodeClose(options))
-
-///|
-extern "js" fn ffi_pg_protocol_encode_sync_run() -> @ffi.Js =
-  #| () => import("@effect/sql-pg/PgProtocol").then((m) => m.encodeSync())
-
-///|
-extern "js" fn ffi_pg_protocol_encode_flush_run() -> @ffi.Js =
-  #| () => import("@effect/sql-pg/PgProtocol").then((m) => m.encodeFlush())
-
-///|
-extern "js" fn ffi_pg_protocol_encode_terminate_run() -> @ffi.Js =
-  #| () => import("@effect/sql-pg/PgProtocol").then((m) => m.encodeTerminate())
-
-///|
-extern "js" fn ffi_pg_protocol_encode_password_message_run(
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/sql-pg/PgProtocol").then((m) => m.encodePasswordMessage(options))
-
-///|
-extern "js" fn ffi_pg_protocol_encode_sasl_initial_response_run(
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/sql-pg/PgProtocol").then((m) => m.encodeSASLInitialResponse(options))
-
-///|
-extern "js" fn ffi_pg_protocol_encode_sasl_response_run(
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/sql-pg/PgProtocol").then((m) => m.encodeSASLResponse(options))
-
-///|
-extern "js" fn ffi_pg_protocol_encode_run(message : @ffi.Js) -> @ffi.Js =
-  #| (message) => import("@effect/sql-pg/PgProtocol").then((m) => m.encode(message))
-
-///|
-extern "js" fn ffi_pg_protocol_encode_ssl_request_run() -> @ffi.Js =
-  #| () => import("@effect/sql-pg/PgProtocol").then((m) => m.encodeSslRequest())
-
-///|
-extern "js" fn ffi_pg_protocol_decode_ssl_response_run(
-  byte : @ffi.Js,
-) -> @ffi.Js =
-  #| (byte) => import("@effect/sql-pg/PgProtocol").then((m) => m.decodeSslResponse(byte))
-
-///|
-extern "js" fn ffi_pg_protocol_encode_startup_message_run(
-  parameters : @ffi.Js,
-) -> @ffi.Js =
-  #| (parameters) => import("@effect/sql-pg/PgProtocol").then((m) => m.encodeStartupMessage(parameters))
-
-///|
-extern "js" fn ffi_pg_protocol_encode_cancel_request_run(
-  options : @ffi.Js,
-) -> @ffi.Js =
-  #| (options) => import("@effect/sql-pg/PgProtocol").then((m) => m.encodeCancelRequest(options))
-
-///|
-extern "js" fn ffi_pg_types_array_oid_for_run(
-  element_oid : @ffi.Js,
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_array_oid_for(
+  element_oid : Int32,
   registry : @ffi.Js,
-) -> @ffi.Js =
-  #| (elementOid, registry) => import("@effect/sql-pg/PgTypes").then((m) => m.arrayOidFor(elementOid, registry))
+) -> @ffi.Js = "arrayOidFor"
 
 ///|
-extern "js" fn ffi_pg_types_make_registry_run() -> @ffi.Js =
-  #| () => import("@effect/sql-pg/PgTypes").then((m) => m.makeRegistry())
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_make_registry() -> Registry = "makeRegistry"
 
 ///|
-extern "js" fn ffi_pg_types_register_run(
-  oid : @ffi.Js,
-  codec : @ffi.Js,
-) -> @ffi.Js =
-  #| (oid, codec) => import("@effect/sql-pg/PgTypes").then((m) => m.register(oid, codec))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_register(oid : Int32, codec : @ffi.Js) -> Unit = "register"
 
 ///|
-extern "js" fn ffi_pg_types_unregister_run(oid : @ffi.Js) -> @ffi.Js =
-  #| (oid) => import("@effect/sql-pg/PgTypes").then((m) => m.unregister(oid))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_unregister(oid : Int32) -> Unit = "unregister"
 
 ///|
-extern "js" fn ffi_pg_types_make_field_reader_run(
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_make_field_reader(
   columns : @ffi.Js,
   registry : @ffi.Js,
-) -> @ffi.Js =
-  #| (columns, registry) => import("@effect/sql-pg/PgTypes").then((m) => m.makeFieldReader(columns, registry))
+) -> @ffi.Js = "makeFieldReader"
 
 ///|
-extern "js" fn ffi_pg_types_encode_run(
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_encode(
   value : @ffi.Js,
-  oid : @ffi.Js,
+  oid : Int32,
   registry : @ffi.Js,
-) -> @ffi.Js =
-  #| (value, oid, registry) => import("@effect/sql-pg/PgTypes").then((m) => m.encode(value, oid, registry))
+) -> @ffi.Js = "encode"
 
 ///|
-extern "js" fn ffi_pg_types_decode_run(
-  bytes : @ffi.Js,
-  oid : @ffi.Js,
-  format : @ffi.Js,
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_decode(
+  bytes : Bytes,
+  oid : Int32,
+  format : Int32,
   registry : @ffi.Js,
-) -> @ffi.Js =
-  #| (bytes, oid, format, registry) => import("@effect/sql-pg/PgTypes").then((m) => m.decode(bytes, oid, format, registry))
+) -> @ffi.Js = "decode"
 
 ///|
-extern "js" fn ffi_pg_types_is_parameter_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.isParameter(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_is_parameter(value : @ffi.Js) -> Bool = "isParameter"
 
 ///|
-extern "js" fn ffi_pg_types_encode_parameter_run(
-  parameter : @ffi.Js,
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_encode_parameter(
+  parameter : Parameter,
   registry : @ffi.Js,
-) -> @ffi.Js =
-  #| (parameter, registry) => import("@effect/sql-pg/PgTypes").then((m) => m.encodeParameter(parameter, registry))
+) -> @ffi.Js = "encodeParameter"
 
 ///|
-extern "js" fn ffi_pg_types_is_text_format_run(parameter : @ffi.Js) -> @ffi.Js =
-  #| (parameter) => import("@effect/sql-pg/PgTypes").then((m) => m.isTextFormat(parameter))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_is_text_format(parameter : Parameter) -> Bool = "isTextFormat"
 
 ///|
-extern "js" fn ffi_pg_types_write_parameter_run(
-  sink : @ffi.Js,
-  parameter : @ffi.Js,
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_write_parameter(
+  sink : ValueSink,
+  parameter : Parameter,
   registry : @ffi.Js,
-) -> @ffi.Js =
-  #| (sink, parameter, registry) => import("@effect/sql-pg/PgTypes").then((m) => m.writeParameter(sink, parameter, registry))
+) -> @ffi.Js = "writeParameter"
 
 ///|
-extern "js" fn ffi_pg_types_bool_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.bool(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_bool(value : @ffi.Js) -> Parameter = "bool"
 
 ///|
-extern "js" fn ffi_pg_types_int2_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.int2(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_int2(value : @ffi.Js) -> Parameter = "int2"
 
 ///|
-extern "js" fn ffi_pg_types_int4_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.int4(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_int4(value : @ffi.Js) -> Parameter = "int4"
 
 ///|
-extern "js" fn ffi_pg_types_int8_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.int8(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_int8(value : @ffi.Js) -> Parameter = "int8"
 
 ///|
-extern "js" fn ffi_pg_types_oid_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.oid(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_oid(value : @ffi.Js) -> Parameter = "oid"
 
 ///|
-extern "js" fn ffi_pg_types_float4_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.float4(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_float4(value : @ffi.Js) -> Parameter = "float4"
 
 ///|
-extern "js" fn ffi_pg_types_float8_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.float8(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_float8(value : @ffi.Js) -> Parameter = "float8"
 
 ///|
-extern "js" fn ffi_pg_types_numeric_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.numeric(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_numeric(value : @ffi.Js) -> Parameter = "numeric"
 
 ///|
-extern "js" fn ffi_pg_types_text_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.text(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_text(value : @ffi.Js) -> Parameter = "text"
 
 ///|
-extern "js" fn ffi_pg_types_varchar_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.varchar(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_varchar(value : @ffi.Js) -> Parameter = "varchar"
 
 ///|
-extern "js" fn ffi_pg_types_bpchar_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.bpchar(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_bpchar(value : @ffi.Js) -> Parameter = "bpchar"
 
 ///|
-extern "js" fn ffi_pg_types_name_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.name(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_name(value : @ffi.Js) -> Parameter = "name"
 
 ///|
-extern "js" fn ffi_pg_types_bytea_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.bytea(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_bytea(value : @ffi.Js) -> Parameter = "bytea"
 
 ///|
-extern "js" fn ffi_pg_types_json_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.json(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_json(value : @ffi.Js) -> Parameter = "json"
 
 ///|
-extern "js" fn ffi_pg_types_jsonb_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.jsonb(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_jsonb(value : @ffi.Js) -> Parameter = "jsonb"
 
 ///|
-extern "js" fn ffi_pg_types_uuid_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.uuid(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_uuid(value : @ffi.Js) -> Parameter = "uuid"
 
 ///|
-extern "js" fn ffi_pg_types_inet_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.inet(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_inet(value : @ffi.Js) -> Parameter = "inet"
 
 ///|
-extern "js" fn ffi_pg_types_cidr_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.cidr(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_cidr(value : @ffi.Js) -> Parameter = "cidr"
 
 ///|
-extern "js" fn ffi_pg_types_date_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.date(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_date(value : @ffi.Js) -> Parameter = "date"
 
 ///|
-extern "js" fn ffi_pg_types_time_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.time(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_time(value : @ffi.Js) -> Parameter = "time"
 
 ///|
-extern "js" fn ffi_pg_types_timetz_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.timetz(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_timetz(value : @ffi.Js) -> Parameter = "timetz"
 
 ///|
-extern "js" fn ffi_pg_types_timestamp_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.timestamp(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_timestamp(value : @ffi.Js) -> Parameter = "timestamp"
 
 ///|
-extern "js" fn ffi_pg_types_timestamptz_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.timestamptz(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_timestamptz(value : @ffi.Js) -> Parameter = "timestamptz"
 
 ///|
-extern "js" fn ffi_pg_types_interval_run(value : @ffi.Js) -> @ffi.Js =
-  #| (value) => import("@effect/sql-pg/PgTypes").then((m) => m.interval(value))
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_interval(value : @ffi.Js) -> Parameter = "interval"
 
 ///|
-extern "js" fn ffi_pg_types_array_run(
+#module("@effect/sql-pg/PgTypes")
+extern "js" fn ffi_pg_types_array(
   values : @ffi.Js,
-  element_oid : @ffi.Js,
+  element_oid : Int32,
   registry : @ffi.Js,
-) -> @ffi.Js =
-  #| (values, elementOid, registry) => import("@effect/sql-pg/PgTypes").then((m) => m.array(values, elementOid, registry))
+) -> @ffi.Js = "array"

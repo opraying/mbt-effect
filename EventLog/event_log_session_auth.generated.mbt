@@ -62,11 +62,17 @@ pub fn[R] session_auth_decode_session_auth_payload(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogSessionAuth#signSessionAuthPayloadBytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogSessionAuth.ts#L361
 pub fn[R] session_auth_sign_session_auth_payload_bytes(
-  options : EventLogSessionAuthOptions,
+  payload~ : Bytes,
+  signing_private_key~ : Bytes,
 ) -> @Effect.Effect[Bytes, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
-      ffi_session_auth_sign_session_auth_payload_bytes(options),
+      ffi_session_auth_sign_session_auth_payload_bytes(
+        ffi_opts_event_log_session_auth_options(
+          @ffi.js(payload),
+          @ffi.js(signing_private_key),
+        ),
+      ),
     ),
   )
 }
@@ -85,11 +91,19 @@ pub fn[R] session_auth_sign_session_auth_payload_bytes(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogSessionAuth#verifySessionAuthPayloadBytes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogSessionAuth.ts#L404
 pub fn[R] session_auth_verify_session_auth_payload_bytes(
-  options : EventLogSessionAuthOptions,
+  payload~ : Bytes,
+  signing_public_key~ : Bytes,
+  signature~ : Bytes,
 ) -> @Effect.Effect[Bool, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
-      ffi_session_auth_verify_session_auth_payload_bytes(options),
+      ffi_session_auth_verify_session_auth_payload_bytes(
+        ffi_opts_event_log_session_auth_options_2(
+          @ffi.js(payload),
+          @ffi.js(signing_public_key),
+          @ffi.js(signature),
+        ),
+      ),
     ),
   )
 }
@@ -103,7 +117,7 @@ pub fn[R] session_auth_verify_session_auth_payload_bytes(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogSessionAuth#signSessionAuthPayload
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogSessionAuth.ts#L445
 pub fn[R] session_auth_sign_session_auth_payload(
-  options : EventLogSessionAuthOptions,
+  options : EventLogSessionAuthOptionsHandle,
 ) -> @Effect.Effect[Bytes, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(ffi_session_auth_sign_session_auth_payload(options)),
@@ -119,7 +133,7 @@ pub fn[R] session_auth_sign_session_auth_payload(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogSessionAuth#verifySessionAuthPayload
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogSessionAuth.ts#L467
 pub fn[R] session_auth_verify_session_auth_payload(
-  options : EventLogSessionAuthOptions,
+  options : EventLogSessionAuthOptionsHandle,
 ) -> @Effect.Effect[Bool, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
@@ -137,11 +151,25 @@ pub fn[R] session_auth_verify_session_auth_payload(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogSessionAuth#verifySessionAuthenticateRequest
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogSessionAuth.ts#L506
 pub fn[R] session_auth_verify_session_authenticate_request(
-  options : EventLogSessionAuthOptions,
+  remote_id~ : String,
+  challenge~ : Bytes,
+  public_key~ : String,
+  signing_public_key~ : Bytes,
+  signature~ : Bytes,
+  algorithm~ : String,
 ) -> @Effect.Effect[Bool, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
     @Effect.unsafe_from_js(
-      ffi_session_auth_verify_session_authenticate_request(options),
+      ffi_session_auth_verify_session_authenticate_request(
+        ffi_opts_event_log_session_auth_options_3(
+          @ffi.js(remote_id),
+          @ffi.js(challenge),
+          @ffi.js(public_key),
+          @ffi.js(signing_public_key),
+          @ffi.js(signature),
+          @ffi.js(algorithm),
+        ),
+      ),
     ),
   )
 }

@@ -109,15 +109,17 @@ pub fn[R] OpenAiClientGenerated::create_assistant(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::get_assistant(
+pub fn[T, R] OpenAiClientGenerated::get_assistant(
   self : OpenAiClientGenerated,
   assistant_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_get_assistant(
-        self, assistant_id, options,
+        self,
+        assistant_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -160,15 +162,17 @@ pub fn[R] OpenAiClientGenerated::modify_assistant(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_assistant(
+pub fn[T, R] OpenAiClientGenerated::delete_assistant(
   self : OpenAiClientGenerated,
   assistant_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_assistant(
-        self, assistant_id, options,
+        self,
+        assistant_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -262,7 +266,7 @@ pub fn[R] OpenAiClientGenerated::create_speech_stream(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
 pub fn[R] OpenAiClientGenerated::create_transcription(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedOptions,
+  options? : OpenAiClientGeneratedOptionsHandle,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
@@ -288,7 +292,7 @@ pub fn[R] OpenAiClientGenerated::create_transcription(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
 pub fn[R] OpenAiClientGenerated::create_transcription_sse(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedOptions,
+  options? : OpenAiClientGeneratedOptionsHandle,
 ) -> @Stream.Stream[OpenAiClientGeneratedCreateTranscriptionSseElem, Error, R] {
   @Stream.unsafe_from_js(
     @ffi.ffi_stream_map_error(
@@ -314,7 +318,7 @@ pub fn[R] OpenAiClientGenerated::create_transcription_sse(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
 pub fn[R] OpenAiClientGenerated::create_translation(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedOptions,
+  options? : OpenAiClientGeneratedOptionsHandle,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
@@ -366,7 +370,7 @@ pub fn[R] OpenAiClientGenerated::list_voice_consents(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
 pub fn[R] OpenAiClientGenerated::create_voice_consent(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedOptions,
+  options : OpenAiClientGeneratedOptionsHandle,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
@@ -384,15 +388,17 @@ pub fn[R] OpenAiClientGenerated::create_voice_consent(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::get_voice_consent(
+pub fn[T, R] OpenAiClientGenerated::get_voice_consent(
   self : OpenAiClientGenerated,
   consent_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_get_voice_consent(
-        self, consent_id, options,
+        self,
+        consent_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -430,15 +436,17 @@ pub fn[R] OpenAiClientGenerated::update_voice_consent(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_voice_consent(
+pub fn[T, R] OpenAiClientGenerated::delete_voice_consent(
   self : OpenAiClientGenerated,
   consent_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_voice_consent(
-        self, consent_id, options,
+        self,
+        consent_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -455,7 +463,7 @@ pub fn[R] OpenAiClientGenerated::delete_voice_consent(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
 pub fn[R] OpenAiClientGenerated::create_voice(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedOptions,
+  options? : OpenAiClientGeneratedOptionsHandle,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
@@ -531,14 +539,18 @@ pub fn[R] OpenAiClientGenerated::create_batch(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_batch(
+pub fn[T, R] OpenAiClientGenerated::retrieve_batch(
   self : OpenAiClientGenerated,
   batch_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_retrieve_batch(self, batch_id, options),
+      ffi_svc_open_ai_client_generated_retrieve_batch(
+        self,
+        batch_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -552,14 +564,18 @@ pub fn[R] OpenAiClientGenerated::retrieve_batch(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::cancel_batch(
+pub fn[T, R] OpenAiClientGenerated::cancel_batch(
   self : OpenAiClientGenerated,
   batch_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_cancel_batch(self, batch_id, options),
+      ffi_svc_open_ai_client_generated_cancel_batch(
+        self,
+        batch_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -651,15 +667,17 @@ pub fn[R] OpenAiClientGenerated::create_chat_completion_sse(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::get_chat_completion(
+pub fn[T, R] OpenAiClientGenerated::get_chat_completion(
   self : OpenAiClientGenerated,
   completion_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_get_chat_completion(
-        self, completion_id, options,
+        self,
+        completion_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -697,15 +715,17 @@ pub fn[R] OpenAiClientGenerated::update_chat_completion(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_chat_completion(
+pub fn[T, R] OpenAiClientGenerated::delete_chat_completion(
   self : OpenAiClientGenerated,
   completion_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_chat_completion(
-        self, completion_id, options,
+        self,
+        completion_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -826,15 +846,17 @@ pub fn[R] OpenAiClientGenerated::create_container(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_container(
+pub fn[T, R] OpenAiClientGenerated::retrieve_container(
   self : OpenAiClientGenerated,
   container_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_container(
-        self, container_id, options,
+        self,
+        container_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -849,15 +871,17 @@ pub fn[R] OpenAiClientGenerated::retrieve_container(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_container(
+pub fn[T, R] OpenAiClientGenerated::delete_container(
   self : OpenAiClientGenerated,
   container_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_container(
-        self, container_id, options,
+        self,
+        container_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -928,16 +952,19 @@ pub fn[R] OpenAiClientGenerated::create_container_file(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_container_file(
+pub fn[T, R] OpenAiClientGenerated::retrieve_container_file(
   self : OpenAiClientGenerated,
   container_id : String,
   file_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_container_file(
-        self, container_id, file_id, options,
+        self,
+        container_id,
+        file_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -952,16 +979,19 @@ pub fn[R] OpenAiClientGenerated::retrieve_container_file(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_container_file(
+pub fn[T, R] OpenAiClientGenerated::delete_container_file(
   self : OpenAiClientGenerated,
   container_id : String,
   file_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_container_file(
-        self, container_id, file_id, options,
+        self,
+        container_id,
+        file_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -976,16 +1006,19 @@ pub fn[R] OpenAiClientGenerated::delete_container_file(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_container_file_content(
+pub fn[T, R] OpenAiClientGenerated::retrieve_container_file_content(
   self : OpenAiClientGenerated,
   container_id : String,
   file_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_container_file_content(
-        self, container_id, file_id, options,
+        self,
+        container_id,
+        file_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -1108,16 +1141,19 @@ pub fn[R] OpenAiClientGenerated::get_conversation_item(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_conversation_item(
+pub fn[T, R] OpenAiClientGenerated::delete_conversation_item(
   self : OpenAiClientGenerated,
   conversation_id : String,
   item_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_conversation_item(
-        self, conversation_id, item_id, options,
+        self,
+        conversation_id,
+        item_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -1210,14 +1246,18 @@ pub fn[R] OpenAiClientGenerated::create_eval(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::get_eval(
+pub fn[T, R] OpenAiClientGenerated::get_eval(
   self : OpenAiClientGenerated,
   eval_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_get_eval(self, eval_id, options),
+      ffi_svc_open_ai_client_generated_get_eval(
+        self,
+        eval_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -1259,14 +1299,18 @@ pub fn[R] OpenAiClientGenerated::update_eval(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_eval(
+pub fn[T, R] OpenAiClientGenerated::delete_eval(
   self : OpenAiClientGenerated,
   eval_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_delete_eval(self, eval_id, options),
+      ffi_svc_open_ai_client_generated_delete_eval(
+        self,
+        eval_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -1336,16 +1380,19 @@ pub fn[R] OpenAiClientGenerated::create_eval_run(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::get_eval_run(
+pub fn[T, R] OpenAiClientGenerated::get_eval_run(
   self : OpenAiClientGenerated,
   eval_id : String,
   run_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_get_eval_run(
-        self, eval_id, run_id, options,
+        self,
+        eval_id,
+        run_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -1360,16 +1407,19 @@ pub fn[R] OpenAiClientGenerated::get_eval_run(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_eval_run(
+pub fn[T, R] OpenAiClientGenerated::delete_eval_run(
   self : OpenAiClientGenerated,
   eval_id : String,
   run_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_eval_run(
-        self, eval_id, run_id, options,
+        self,
+        eval_id,
+        run_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -1384,16 +1434,19 @@ pub fn[R] OpenAiClientGenerated::delete_eval_run(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::cancel_eval_run(
+pub fn[T, R] OpenAiClientGenerated::cancel_eval_run(
   self : OpenAiClientGenerated,
   eval_id : String,
   run_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_cancel_eval_run(
-        self, eval_id, run_id, options,
+        self,
+        eval_id,
+        run_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -1438,17 +1491,21 @@ pub fn[R] OpenAiClientGenerated::get_eval_run_output_items(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::get_eval_run_output_item(
+pub fn[T, R] OpenAiClientGenerated::get_eval_run_output_item(
   self : OpenAiClientGenerated,
   eval_id : String,
   run_id : String,
   output_item_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_get_eval_run_output_item(
-        self, eval_id, run_id, output_item_id, options,
+        self,
+        eval_id,
+        run_id,
+        output_item_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -1491,7 +1548,7 @@ pub fn[R] OpenAiClientGenerated::list_files(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
 pub fn[R] OpenAiClientGenerated::create_file(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedOptions,
+  options? : OpenAiClientGeneratedOptionsHandle,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
@@ -1515,14 +1572,18 @@ pub fn[R] OpenAiClientGenerated::create_file(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_file(
+pub fn[T, R] OpenAiClientGenerated::retrieve_file(
   self : OpenAiClientGenerated,
   file_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_retrieve_file(self, file_id, options),
+      ffi_svc_open_ai_client_generated_retrieve_file(
+        self,
+        file_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -1536,14 +1597,18 @@ pub fn[R] OpenAiClientGenerated::retrieve_file(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_file(
+pub fn[T, R] OpenAiClientGenerated::delete_file(
   self : OpenAiClientGenerated,
   file_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_delete_file(self, file_id, options),
+      ffi_svc_open_ai_client_generated_delete_file(
+        self,
+        file_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -1557,14 +1622,18 @@ pub fn[R] OpenAiClientGenerated::delete_file(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::download_file(
+pub fn[T, R] OpenAiClientGenerated::download_file(
   self : OpenAiClientGenerated,
   file_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_download_file(self, file_id, options),
+      ffi_svc_open_ai_client_generated_download_file(
+        self,
+        file_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -1700,16 +1769,19 @@ pub fn[R] OpenAiClientGenerated::create_fine_tuning_checkpoint_permission(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_fine_tuning_checkpoint_permission(
+pub fn[T, R] OpenAiClientGenerated::delete_fine_tuning_checkpoint_permission(
   self : OpenAiClientGenerated,
   fine_tuned_model_checkpoint : String,
   permission_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_fine_tuning_checkpoint_permission(
-        self, fine_tuned_model_checkpoint, permission_id, options,
+        self,
+        fine_tuned_model_checkpoint,
+        permission_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -1776,15 +1848,17 @@ pub fn[R] OpenAiClientGenerated::create_fine_tuning_job(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_fine_tuning_job(
+pub fn[T, R] OpenAiClientGenerated::retrieve_fine_tuning_job(
   self : OpenAiClientGenerated,
   fine_tuning_job_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_fine_tuning_job(
-        self, fine_tuning_job_id, options,
+        self,
+        fine_tuning_job_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -1799,15 +1873,17 @@ pub fn[R] OpenAiClientGenerated::retrieve_fine_tuning_job(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::cancel_fine_tuning_job(
+pub fn[T, R] OpenAiClientGenerated::cancel_fine_tuning_job(
   self : OpenAiClientGenerated,
   fine_tuning_job_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_cancel_fine_tuning_job(
-        self, fine_tuning_job_id, options,
+        self,
+        fine_tuning_job_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -1878,15 +1954,17 @@ pub fn[R] OpenAiClientGenerated::list_fine_tuning_events(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::pause_fine_tuning_job(
+pub fn[T, R] OpenAiClientGenerated::pause_fine_tuning_job(
   self : OpenAiClientGenerated,
   fine_tuning_job_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_pause_fine_tuning_job(
-        self, fine_tuning_job_id, options,
+        self,
+        fine_tuning_job_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -1901,15 +1979,17 @@ pub fn[R] OpenAiClientGenerated::pause_fine_tuning_job(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::resume_fine_tuning_job(
+pub fn[T, R] OpenAiClientGenerated::resume_fine_tuning_job(
   self : OpenAiClientGenerated,
   fine_tuning_job_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_resume_fine_tuning_job(
-        self, fine_tuning_job_id, options,
+        self,
+        fine_tuning_job_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -1926,7 +2006,7 @@ pub fn[R] OpenAiClientGenerated::resume_fine_tuning_job(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
 pub fn[R] OpenAiClientGenerated::create_image_edit(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedOptions,
+  options? : OpenAiClientGeneratedOptionsHandle,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
@@ -1952,7 +2032,7 @@ pub fn[R] OpenAiClientGenerated::create_image_edit(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
 pub fn[R] OpenAiClientGenerated::create_image_edit_sse(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedOptions,
+  options? : OpenAiClientGeneratedOptionsHandle,
 ) -> @Stream.Stream[OpenAiClientGeneratedCreateImageEditSseElem, Error, R] {
   @Stream.unsafe_from_js(
     @ffi.ffi_stream_map_error(
@@ -2030,7 +2110,7 @@ pub fn[R] OpenAiClientGenerated::create_image_sse(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
 pub fn[R] OpenAiClientGenerated::create_image_variation(
   self : OpenAiClientGenerated,
-  options? : OpenAiClientGeneratedOptions,
+  options? : OpenAiClientGeneratedOptionsHandle,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
@@ -2125,15 +2205,17 @@ pub fn[R] OpenAiClientGenerated::fork_live_session(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::hangup_live_session(
+pub fn[T, R] OpenAiClientGenerated::hangup_live_session(
   self : OpenAiClientGenerated,
   session_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_hangup_live_session(
-        self, session_id, options,
+        self,
+        session_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -2194,13 +2276,16 @@ pub fn[R] OpenAiClientGenerated::reject_live_session(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::list_models(
+pub fn[T, R] OpenAiClientGenerated::list_models(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_list_models(self, options),
+      ffi_svc_open_ai_client_generated_list_models(
+        self,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -2214,14 +2299,18 @@ pub fn[R] OpenAiClientGenerated::list_models(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_model(
+pub fn[T, R] OpenAiClientGenerated::retrieve_model(
   self : OpenAiClientGenerated,
   model : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_retrieve_model(self, model, options),
+      ffi_svc_open_ai_client_generated_retrieve_model(
+        self,
+        model,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -2235,14 +2324,18 @@ pub fn[R] OpenAiClientGenerated::retrieve_model(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_model(
+pub fn[T, R] OpenAiClientGenerated::delete_model(
   self : OpenAiClientGenerated,
   model : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_delete_model(self, model, options),
+      ffi_svc_open_ai_client_generated_delete_model(
+        self,
+        model,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -2334,14 +2427,18 @@ pub fn[R] OpenAiClientGenerated::admin_api_keys_create(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::admin_api_keys_get(
+pub fn[T, R] OpenAiClientGenerated::admin_api_keys_get(
   self : OpenAiClientGenerated,
   key_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_admin_api_keys_get(self, key_id, options),
+      ffi_svc_open_ai_client_generated_admin_api_keys_get(
+        self,
+        key_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -2355,15 +2452,17 @@ pub fn[R] OpenAiClientGenerated::admin_api_keys_get(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::admin_api_keys_delete(
+pub fn[T, R] OpenAiClientGenerated::admin_api_keys_delete(
   self : OpenAiClientGenerated,
   key_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_admin_api_keys_delete(
-        self, key_id, options,
+        self,
+        key_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -2556,15 +2655,17 @@ pub fn[R] OpenAiClientGenerated::modify_certificate(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_certificate(
+pub fn[T, R] OpenAiClientGenerated::delete_certificate(
   self : OpenAiClientGenerated,
   certificate_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_certificate(
-        self, certificate_id, options,
+        self,
+        certificate_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -2605,14 +2706,15 @@ pub fn[R] OpenAiClientGenerated::usage_costs(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_organization_data_retention(
+pub fn[T, R] OpenAiClientGenerated::retrieve_organization_data_retention(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_organization_data_retention(
-        self, options,
+        self,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -2695,14 +2797,18 @@ pub fn[R] OpenAiClientGenerated::create_group(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_group(
+pub fn[T, R] OpenAiClientGenerated::retrieve_group(
   self : OpenAiClientGenerated,
   group_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_retrieve_group(self, group_id, options),
+      ffi_svc_open_ai_client_generated_retrieve_group(
+        self,
+        group_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -2737,14 +2843,18 @@ pub fn[R] OpenAiClientGenerated::update_group(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_group(
+pub fn[T, R] OpenAiClientGenerated::delete_group(
   self : OpenAiClientGenerated,
   group_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_delete_group(self, group_id, options),
+      ffi_svc_open_ai_client_generated_delete_group(
+        self,
+        group_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -2809,16 +2919,19 @@ pub fn[R] OpenAiClientGenerated::assign_group_role(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_group_role(
+pub fn[T, R] OpenAiClientGenerated::retrieve_group_role(
   self : OpenAiClientGenerated,
   group_id : String,
   role_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_group_role(
-        self, group_id, role_id, options,
+        self,
+        group_id,
+        role_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -2833,16 +2946,19 @@ pub fn[R] OpenAiClientGenerated::retrieve_group_role(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::unassign_group_role(
+pub fn[T, R] OpenAiClientGenerated::unassign_group_role(
   self : OpenAiClientGenerated,
   group_id : String,
   role_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_unassign_group_role(
-        self, group_id, role_id, options,
+        self,
+        group_id,
+        role_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -2906,16 +3022,19 @@ pub fn[R] OpenAiClientGenerated::add_group_user(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_group_user(
+pub fn[T, R] OpenAiClientGenerated::retrieve_group_user(
   self : OpenAiClientGenerated,
   group_id : String,
   user_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_group_user(
-        self, group_id, user_id, options,
+        self,
+        group_id,
+        user_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -2930,16 +3049,19 @@ pub fn[R] OpenAiClientGenerated::retrieve_group_user(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::remove_group_user(
+pub fn[T, R] OpenAiClientGenerated::remove_group_user(
   self : OpenAiClientGenerated,
   group_id : String,
   user_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_remove_group_user(
-        self, group_id, user_id, options,
+        self,
+        group_id,
+        user_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -3006,14 +3128,18 @@ pub fn[R] OpenAiClientGenerated::invite_user(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_invite(
+pub fn[T, R] OpenAiClientGenerated::retrieve_invite(
   self : OpenAiClientGenerated,
   invite_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_retrieve_invite(self, invite_id, options),
+      ffi_svc_open_ai_client_generated_retrieve_invite(
+        self,
+        invite_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -3027,14 +3153,18 @@ pub fn[R] OpenAiClientGenerated::retrieve_invite(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_invite(
+pub fn[T, R] OpenAiClientGenerated::delete_invite(
   self : OpenAiClientGenerated,
   invite_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_delete_invite(self, invite_id, options),
+      ffi_svc_open_ai_client_generated_delete_invite(
+        self,
+        invite_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -3100,15 +3230,17 @@ pub fn[R] OpenAiClientGenerated::create_project(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_project(
+pub fn[T, R] OpenAiClientGenerated::retrieve_project(
   self : OpenAiClientGenerated,
   project_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_project(
-        self, project_id, options,
+        self,
+        project_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -3179,16 +3311,19 @@ pub fn[R] OpenAiClientGenerated::list_project_api_keys(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_project_api_key(
+pub fn[T, R] OpenAiClientGenerated::retrieve_project_api_key(
   self : OpenAiClientGenerated,
   project_id : String,
   api_key_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_project_api_key(
-        self, project_id, api_key_id, options,
+        self,
+        project_id,
+        api_key_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -3203,16 +3338,19 @@ pub fn[R] OpenAiClientGenerated::retrieve_project_api_key(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_project_api_key(
+pub fn[T, R] OpenAiClientGenerated::delete_project_api_key(
   self : OpenAiClientGenerated,
   project_id : String,
   api_key_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_project_api_key(
-        self, project_id, api_key_id, options,
+        self,
+        project_id,
+        api_key_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -3227,15 +3365,17 @@ pub fn[R] OpenAiClientGenerated::delete_project_api_key(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::archive_project(
+pub fn[T, R] OpenAiClientGenerated::archive_project(
   self : OpenAiClientGenerated,
   project_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_archive_project(
-        self, project_id, options,
+        self,
+        project_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -3324,15 +3464,17 @@ pub fn[R] OpenAiClientGenerated::deactivate_project_certificates(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_project_data_retention(
+pub fn[T, R] OpenAiClientGenerated::retrieve_project_data_retention(
   self : OpenAiClientGenerated,
   project_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_project_data_retention(
-        self, project_id, options,
+        self,
+        project_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -3451,16 +3593,19 @@ pub fn[R] OpenAiClientGenerated::retrieve_project_group(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::remove_project_group(
+pub fn[T, R] OpenAiClientGenerated::remove_project_group(
   self : OpenAiClientGenerated,
   project_id : String,
   group_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_remove_project_group(
-        self, project_id, group_id, options,
+        self,
+        project_id,
+        group_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -3475,15 +3620,17 @@ pub fn[R] OpenAiClientGenerated::remove_project_group(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_project_hosted_tool_permissions(
+pub fn[T, R] OpenAiClientGenerated::retrieve_project_hosted_tool_permissions(
   self : OpenAiClientGenerated,
   project_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_project_hosted_tool_permissions(
-        self, project_id, options,
+        self,
+        project_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -3526,15 +3673,17 @@ pub fn[R] OpenAiClientGenerated::update_project_hosted_tool_permissions(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_project_model_permissions(
+pub fn[T, R] OpenAiClientGenerated::retrieve_project_model_permissions(
   self : OpenAiClientGenerated,
   project_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_project_model_permissions(
-        self, project_id, options,
+        self,
+        project_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -3572,15 +3721,17 @@ pub fn[R] OpenAiClientGenerated::update_project_model_permissions(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_project_model_permissions(
+pub fn[T, R] OpenAiClientGenerated::delete_project_model_permissions(
   self : OpenAiClientGenerated,
   project_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_project_model_permissions(
-        self, project_id, options,
+        self,
+        project_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -3709,16 +3860,19 @@ pub fn[R] OpenAiClientGenerated::create_project_service_account(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_project_service_account(
+pub fn[T, R] OpenAiClientGenerated::retrieve_project_service_account(
   self : OpenAiClientGenerated,
   project_id : String,
   service_account_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_project_service_account(
-        self, project_id, service_account_id, options,
+        self,
+        project_id,
+        service_account_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -3763,16 +3917,19 @@ pub fn[R] OpenAiClientGenerated::update_project_service_account(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_project_service_account(
+pub fn[T, R] OpenAiClientGenerated::delete_project_service_account(
   self : OpenAiClientGenerated,
   project_id : String,
   service_account_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_project_service_account(
-        self, project_id, service_account_id, options,
+        self,
+        project_id,
+        service_account_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -3843,16 +4000,19 @@ pub fn[R] OpenAiClientGenerated::create_project_spend_alert(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_project_spend_alert(
+pub fn[T, R] OpenAiClientGenerated::retrieve_project_spend_alert(
   self : OpenAiClientGenerated,
   project_id : String,
   alert_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_project_spend_alert(
-        self, project_id, alert_id, options,
+        self,
+        project_id,
+        alert_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -3897,16 +4057,19 @@ pub fn[R] OpenAiClientGenerated::update_project_spend_alert(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_project_spend_alert(
+pub fn[T, R] OpenAiClientGenerated::delete_project_spend_alert(
   self : OpenAiClientGenerated,
   project_id : String,
   alert_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_project_spend_alert(
-        self, project_id, alert_id, options,
+        self,
+        project_id,
+        alert_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -3977,16 +4140,19 @@ pub fn[R] OpenAiClientGenerated::create_project_user(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_project_user(
+pub fn[T, R] OpenAiClientGenerated::retrieve_project_user(
   self : OpenAiClientGenerated,
   project_id : String,
   user_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_project_user(
-        self, project_id, user_id, options,
+        self,
+        project_id,
+        user_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -4031,16 +4197,19 @@ pub fn[R] OpenAiClientGenerated::modify_project_user(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_project_user(
+pub fn[T, R] OpenAiClientGenerated::delete_project_user(
   self : OpenAiClientGenerated,
   project_id : String,
   user_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_project_user(
-        self, project_id, user_id, options,
+        self,
+        project_id,
+        user_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -4107,14 +4276,18 @@ pub fn[R] OpenAiClientGenerated::create_role(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_role(
+pub fn[T, R] OpenAiClientGenerated::retrieve_role(
   self : OpenAiClientGenerated,
   role_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_retrieve_role(self, role_id, options),
+      ffi_svc_open_ai_client_generated_retrieve_role(
+        self,
+        role_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -4156,14 +4329,18 @@ pub fn[R] OpenAiClientGenerated::update_role(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_role(
+pub fn[T, R] OpenAiClientGenerated::delete_role(
   self : OpenAiClientGenerated,
   role_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_delete_role(self, role_id, options),
+      ffi_svc_open_ai_client_generated_delete_role(
+        self,
+        role_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -4229,15 +4406,17 @@ pub fn[R] OpenAiClientGenerated::create_organization_spend_alert(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_organization_spend_alert(
+pub fn[T, R] OpenAiClientGenerated::retrieve_organization_spend_alert(
   self : OpenAiClientGenerated,
   alert_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_organization_spend_alert(
-        self, alert_id, options,
+        self,
+        alert_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -4280,15 +4459,17 @@ pub fn[R] OpenAiClientGenerated::update_organization_spend_alert(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_organization_spend_alert(
+pub fn[T, R] OpenAiClientGenerated::delete_organization_spend_alert(
   self : OpenAiClientGenerated,
   alert_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_organization_spend_alert(
-        self, alert_id, options,
+        self,
+        alert_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -4589,14 +4770,18 @@ pub fn[R] OpenAiClientGenerated::list_users(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_user(
+pub fn[T, R] OpenAiClientGenerated::retrieve_user(
   self : OpenAiClientGenerated,
   user_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_retrieve_user(self, user_id, options),
+      ffi_svc_open_ai_client_generated_retrieve_user(
+        self,
+        user_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -4638,14 +4823,18 @@ pub fn[R] OpenAiClientGenerated::modify_user(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_user(
+pub fn[T, R] OpenAiClientGenerated::delete_user(
   self : OpenAiClientGenerated,
   user_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_delete_user(self, user_id, options),
+      ffi_svc_open_ai_client_generated_delete_user(
+        self,
+        user_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -4708,16 +4897,19 @@ pub fn[R] OpenAiClientGenerated::assign_user_role(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_user_role(
+pub fn[T, R] OpenAiClientGenerated::retrieve_user_role(
   self : OpenAiClientGenerated,
   user_id : String,
   role_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_user_role(
-        self, user_id, role_id, options,
+        self,
+        user_id,
+        role_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -4732,16 +4924,19 @@ pub fn[R] OpenAiClientGenerated::retrieve_user_role(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::unassign_user_role(
+pub fn[T, R] OpenAiClientGenerated::unassign_user_role(
   self : OpenAiClientGenerated,
   user_id : String,
   role_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_unassign_user_role(
-        self, user_id, role_id, options,
+        self,
+        user_id,
+        role_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -4810,17 +5005,21 @@ pub fn[R] OpenAiClientGenerated::assign_project_group_role(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_project_group_role(
+pub fn[T, R] OpenAiClientGenerated::retrieve_project_group_role(
   self : OpenAiClientGenerated,
   project_id : String,
   group_id : String,
   role_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_project_group_role(
-        self, project_id, group_id, role_id, options,
+        self,
+        project_id,
+        group_id,
+        role_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -4835,17 +5034,21 @@ pub fn[R] OpenAiClientGenerated::retrieve_project_group_role(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::unassign_project_group_role(
+pub fn[T, R] OpenAiClientGenerated::unassign_project_group_role(
   self : OpenAiClientGenerated,
   project_id : String,
   group_id : String,
   role_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_unassign_project_group_role(
-        self, project_id, group_id, role_id, options,
+        self,
+        project_id,
+        group_id,
+        role_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -4916,16 +5119,19 @@ pub fn[R] OpenAiClientGenerated::create_project_role(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_project_role(
+pub fn[T, R] OpenAiClientGenerated::retrieve_project_role(
   self : OpenAiClientGenerated,
   project_id : String,
   role_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_project_role(
-        self, project_id, role_id, options,
+        self,
+        project_id,
+        role_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -4970,16 +5176,19 @@ pub fn[R] OpenAiClientGenerated::update_project_role(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_project_role(
+pub fn[T, R] OpenAiClientGenerated::delete_project_role(
   self : OpenAiClientGenerated,
   project_id : String,
   role_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_project_role(
-        self, project_id, role_id, options,
+        self,
+        project_id,
+        role_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -5048,17 +5257,21 @@ pub fn[R] OpenAiClientGenerated::assign_project_user_role(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_project_user_role(
+pub fn[T, R] OpenAiClientGenerated::retrieve_project_user_role(
   self : OpenAiClientGenerated,
   project_id : String,
   user_id : String,
   role_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_project_user_role(
-        self, project_id, user_id, role_id, options,
+        self,
+        project_id,
+        user_id,
+        role_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -5073,17 +5286,21 @@ pub fn[R] OpenAiClientGenerated::retrieve_project_user_role(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::unassign_project_user_role(
+pub fn[T, R] OpenAiClientGenerated::unassign_project_user_role(
   self : OpenAiClientGenerated,
   project_id : String,
   user_id : String,
   role_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_unassign_project_user_role(
-        self, project_id, user_id, role_id, options,
+        self,
+        project_id,
+        user_id,
+        role_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -5152,15 +5369,17 @@ pub fn[R] OpenAiClientGenerated::accept_realtime_call(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::hangup_realtime_call(
+pub fn[T, R] OpenAiClientGenerated::hangup_realtime_call(
   self : OpenAiClientGenerated,
   call_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_hangup_realtime_call(
-        self, call_id, options,
+        self,
+        call_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -5410,15 +5629,17 @@ pub fn[R] OpenAiClientGenerated::get_response(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_response(
+pub fn[T, R] OpenAiClientGenerated::delete_response(
   self : OpenAiClientGenerated,
   response_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_response(
-        self, response_id, options,
+        self,
+        response_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -5433,15 +5654,17 @@ pub fn[R] OpenAiClientGenerated::delete_response(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::cancel_response(
+pub fn[T, R] OpenAiClientGenerated::cancel_response(
   self : OpenAiClientGenerated,
   response_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_cancel_response(
-        self, response_id, options,
+        self,
+        response_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -5562,14 +5785,18 @@ pub fn[R] OpenAiClientGenerated::create_thread_and_run_sse(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::get_thread(
+pub fn[T, R] OpenAiClientGenerated::get_thread(
   self : OpenAiClientGenerated,
   thread_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_get_thread(self, thread_id, options),
+      ffi_svc_open_ai_client_generated_get_thread(
+        self,
+        thread_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -5611,14 +5838,18 @@ pub fn[R] OpenAiClientGenerated::modify_thread(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_thread(
+pub fn[T, R] OpenAiClientGenerated::delete_thread(
   self : OpenAiClientGenerated,
   thread_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_delete_thread(self, thread_id, options),
+      ffi_svc_open_ai_client_generated_delete_thread(
+        self,
+        thread_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -5688,16 +5919,19 @@ pub fn[R] OpenAiClientGenerated::create_message(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::get_message(
+pub fn[T, R] OpenAiClientGenerated::get_message(
   self : OpenAiClientGenerated,
   thread_id : String,
   message_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_get_message(
-        self, thread_id, message_id, options,
+        self,
+        thread_id,
+        message_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -5742,16 +5976,19 @@ pub fn[R] OpenAiClientGenerated::modify_message(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_message(
+pub fn[T, R] OpenAiClientGenerated::delete_message(
   self : OpenAiClientGenerated,
   thread_id : String,
   message_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_message(
-        self, thread_id, message_id, options,
+        self,
+        thread_id,
+        message_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -5850,15 +6087,20 @@ pub fn[R] OpenAiClientGenerated::create_run_sse(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::get_run(
+pub fn[T, R] OpenAiClientGenerated::get_run(
   self : OpenAiClientGenerated,
   thread_id : String,
   run_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_get_run(self, thread_id, run_id, options),
+      ffi_svc_open_ai_client_generated_get_run(
+        self,
+        thread_id,
+        run_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -5902,16 +6144,19 @@ pub fn[R] OpenAiClientGenerated::modify_run(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::cancel_run(
+pub fn[T, R] OpenAiClientGenerated::cancel_run(
   self : OpenAiClientGenerated,
   thread_id : String,
   run_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_cancel_run(
-        self, thread_id, run_id, options,
+        self,
+        thread_id,
+        run_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -6074,14 +6319,18 @@ pub fn[R] OpenAiClientGenerated::create_upload(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::cancel_upload(
+pub fn[T, R] OpenAiClientGenerated::cancel_upload(
   self : OpenAiClientGenerated,
   upload_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_cancel_upload(self, upload_id, options),
+      ffi_svc_open_ai_client_generated_cancel_upload(
+        self,
+        upload_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -6126,7 +6375,7 @@ pub fn[R] OpenAiClientGenerated::complete_upload(
 pub fn[R] OpenAiClientGenerated::add_upload_part(
   self : OpenAiClientGenerated,
   upload_id : String,
-  options : OpenAiClientGeneratedOptions,
+  options : OpenAiClientGeneratedOptionsHandle,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
@@ -6196,15 +6445,17 @@ pub fn[R] OpenAiClientGenerated::create_vector_store(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::get_vector_store(
+pub fn[T, R] OpenAiClientGenerated::get_vector_store(
   self : OpenAiClientGenerated,
   vector_store_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_get_vector_store(
-        self, vector_store_id, options,
+        self,
+        vector_store_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -6247,15 +6498,17 @@ pub fn[R] OpenAiClientGenerated::modify_vector_store(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_vector_store(
+pub fn[T, R] OpenAiClientGenerated::delete_vector_store(
   self : OpenAiClientGenerated,
   vector_store_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_vector_store(
-        self, vector_store_id, options,
+        self,
+        vector_store_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -6298,16 +6551,19 @@ pub fn[R] OpenAiClientGenerated::create_vector_store_file_batch(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::get_vector_store_file_batch(
+pub fn[T, R] OpenAiClientGenerated::get_vector_store_file_batch(
   self : OpenAiClientGenerated,
   vector_store_id : String,
   batch_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_get_vector_store_file_batch(
-        self, vector_store_id, batch_id, options,
+        self,
+        vector_store_id,
+        batch_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -6322,16 +6578,19 @@ pub fn[R] OpenAiClientGenerated::get_vector_store_file_batch(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::cancel_vector_store_file_batch(
+pub fn[T, R] OpenAiClientGenerated::cancel_vector_store_file_batch(
   self : OpenAiClientGenerated,
   vector_store_id : String,
   batch_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_cancel_vector_store_file_batch(
-        self, vector_store_id, batch_id, options,
+        self,
+        vector_store_id,
+        batch_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -6432,16 +6691,19 @@ pub fn[R] OpenAiClientGenerated::create_vector_store_file(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::get_vector_store_file(
+pub fn[T, R] OpenAiClientGenerated::get_vector_store_file(
   self : OpenAiClientGenerated,
   vector_store_id : String,
   file_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_get_vector_store_file(
-        self, vector_store_id, file_id, options,
+        self,
+        vector_store_id,
+        file_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -6480,16 +6742,19 @@ pub fn[R] OpenAiClientGenerated::update_vector_store_file_attributes(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_vector_store_file(
+pub fn[T, R] OpenAiClientGenerated::delete_vector_store_file(
   self : OpenAiClientGenerated,
   vector_store_id : String,
   file_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_vector_store_file(
-        self, vector_store_id, file_id, options,
+        self,
+        vector_store_id,
+        file_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -6504,16 +6769,19 @@ pub fn[R] OpenAiClientGenerated::delete_vector_store_file(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_vector_store_file_content(
+pub fn[T, R] OpenAiClientGenerated::retrieve_vector_store_file_content(
   self : OpenAiClientGenerated,
   vector_store_id : String,
   file_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_vector_store_file_content(
-        self, vector_store_id, file_id, options,
+        self,
+        vector_store_id,
+        file_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -6582,15 +6850,17 @@ pub fn[R] OpenAiClientGenerated::create_conversation(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::get_conversation(
+pub fn[T, R] OpenAiClientGenerated::get_conversation(
   self : OpenAiClientGenerated,
   conversation_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_get_conversation(
-        self, conversation_id, options,
+        self,
+        conversation_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -6628,15 +6898,17 @@ pub fn[R] OpenAiClientGenerated::update_conversation(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_conversation(
+pub fn[T, R] OpenAiClientGenerated::delete_conversation(
   self : OpenAiClientGenerated,
   conversation_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_conversation(
-        self, conversation_id, options,
+        self,
+        conversation_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -6651,14 +6923,18 @@ pub fn[R] OpenAiClientGenerated::delete_conversation(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::getsafetycase(
+pub fn[T, R] OpenAiClientGenerated::getsafetycase(
   self : OpenAiClientGenerated,
   id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_getsafetycase(self, id, options),
+      ffi_svc_open_ai_client_generated_getsafetycase(
+        self,
+        id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -6672,14 +6948,18 @@ pub fn[R] OpenAiClientGenerated::getsafetycase(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::getprojectsafetyalert(
+pub fn[T, R] OpenAiClientGenerated::getprojectsafetyalert(
   self : OpenAiClientGenerated,
   id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_getprojectsafetyalert(self, id, options),
+      ffi_svc_open_ai_client_generated_getprojectsafetyalert(
+        self,
+        id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -6693,15 +6973,17 @@ pub fn[R] OpenAiClientGenerated::getprojectsafetyalert(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::download_live_recording(
+pub fn[T, R] OpenAiClientGenerated::download_live_recording(
   self : OpenAiClientGenerated,
   session_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_download_live_recording(
-        self, session_id, options,
+        self,
+        session_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -6811,15 +7093,17 @@ pub fn[R] OpenAiClientGenerated::createanexternalstorageconfiguration(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::getanexternalstorageconfiguration(
+pub fn[T, R] OpenAiClientGenerated::getanexternalstorageconfiguration(
   self : OpenAiClientGenerated,
   external_storage_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_getanexternalstorageconfiguration(
-        self, external_storage_id, options,
+        self,
+        external_storage_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -6834,15 +7118,17 @@ pub fn[R] OpenAiClientGenerated::getanexternalstorageconfiguration(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::deleteanexternalstorageconfiguration(
+pub fn[T, R] OpenAiClientGenerated::deleteanexternalstorageconfiguration(
   self : OpenAiClientGenerated,
   external_storage_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_deleteanexternalstorageconfiguration(
-        self, external_storage_id, options,
+        self,
+        external_storage_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -6857,15 +7143,17 @@ pub fn[R] OpenAiClientGenerated::deleteanexternalstorageconfiguration(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::validateanexternalstorageconfiguration(
+pub fn[T, R] OpenAiClientGenerated::validateanexternalstorageconfiguration(
   self : OpenAiClientGenerated,
   external_storage_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_validateanexternalstorageconfiguration(
-        self, external_storage_id, options,
+        self,
+        external_storage_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -6880,13 +7168,16 @@ pub fn[R] OpenAiClientGenerated::validateanexternalstorageconfiguration(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::getorganizationspendlimit(
+pub fn[T, R] OpenAiClientGenerated::getorganizationspendlimit(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_getorganizationspendlimit(self, options),
+      ffi_svc_open_ai_client_generated_getorganizationspendlimit(
+        self,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -6922,14 +7213,15 @@ pub fn[R] OpenAiClientGenerated::updateorganizationspendlimit(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::deleteorganizationspendlimit(
+pub fn[T, R] OpenAiClientGenerated::deleteorganizationspendlimit(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_deleteorganizationspendlimit(
-        self, options,
+        self,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -6944,15 +7236,17 @@ pub fn[R] OpenAiClientGenerated::deleteorganizationspendlimit(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::getprojectspendlimit(
+pub fn[T, R] OpenAiClientGenerated::getprojectspendlimit(
   self : OpenAiClientGenerated,
   project_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_getprojectspendlimit(
-        self, project_id, options,
+        self,
+        project_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -6990,15 +7284,17 @@ pub fn[R] OpenAiClientGenerated::updateprojectspendlimit(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::deleteprojectspendlimit(
+pub fn[T, R] OpenAiClientGenerated::deleteprojectspendlimit(
   self : OpenAiClientGenerated,
   project_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_deleteprojectspendlimit(
-        self, project_id, options,
+        self,
+        project_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -7045,7 +7341,7 @@ pub fn[R] OpenAiClientGenerated::createan_ap_ikeyforaserviceaccount(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
 pub fn[R] OpenAiClientGenerated::createcontentprovenancecheck(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedOptions,
+  options : OpenAiClientGeneratedOptionsHandle,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
@@ -7119,7 +7415,7 @@ pub fn[R] OpenAiClientGenerated::create_video(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
 pub fn[R] OpenAiClientGenerated::create_video_character(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedOptions,
+  options : OpenAiClientGeneratedOptionsHandle,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
@@ -7137,15 +7433,17 @@ pub fn[R] OpenAiClientGenerated::create_video_character(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::get_video_character(
+pub fn[T, R] OpenAiClientGenerated::get_video_character(
   self : OpenAiClientGenerated,
   character_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_get_video_character(
-        self, character_id, options,
+        self,
+        character_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -7162,7 +7460,7 @@ pub fn[R] OpenAiClientGenerated::get_video_character(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
 pub fn[R] OpenAiClientGenerated::create_video_edit(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedOptions,
+  options : OpenAiClientGeneratedOptionsHandle,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
@@ -7182,7 +7480,7 @@ pub fn[R] OpenAiClientGenerated::create_video_edit(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
 pub fn[R] OpenAiClientGenerated::create_video_extend(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedOptions,
+  options : OpenAiClientGeneratedOptionsHandle,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
@@ -7200,14 +7498,18 @@ pub fn[R] OpenAiClientGenerated::create_video_extend(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::get_video(
+pub fn[T, R] OpenAiClientGenerated::get_video(
   self : OpenAiClientGenerated,
   video_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_get_video(self, video_id, options),
+      ffi_svc_open_ai_client_generated_get_video(
+        self,
+        video_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -7221,14 +7523,18 @@ pub fn[R] OpenAiClientGenerated::get_video(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_video(
+pub fn[T, R] OpenAiClientGenerated::delete_video(
   self : OpenAiClientGenerated,
   video_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_delete_video(self, video_id, options),
+      ffi_svc_open_ai_client_generated_delete_video(
+        self,
+        video_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -7400,7 +7706,7 @@ pub fn[R] OpenAiClientGenerated::list_skills(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
 pub fn[R] OpenAiClientGenerated::create_skill(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedOptions,
+  options : OpenAiClientGeneratedOptionsHandle,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
@@ -7418,14 +7724,18 @@ pub fn[R] OpenAiClientGenerated::create_skill(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::get_skill(
+pub fn[T, R] OpenAiClientGenerated::get_skill(
   self : OpenAiClientGenerated,
   skill_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_get_skill(self, skill_id, options),
+      ffi_svc_open_ai_client_generated_get_skill(
+        self,
+        skill_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -7462,14 +7772,18 @@ pub fn[R] OpenAiClientGenerated::update_skill_default_version(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_skill(
+pub fn[T, R] OpenAiClientGenerated::delete_skill(
   self : OpenAiClientGenerated,
   skill_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_delete_skill(self, skill_id, options),
+      ffi_svc_open_ai_client_generated_delete_skill(
+        self,
+        skill_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -7483,15 +7797,17 @@ pub fn[R] OpenAiClientGenerated::delete_skill(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::get_skill_content(
+pub fn[T, R] OpenAiClientGenerated::get_skill_content(
   self : OpenAiClientGenerated,
   skill_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_get_skill_content(
-        self, skill_id, options,
+        self,
+        skill_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -7556,7 +7872,7 @@ pub fn[R] OpenAiClientGenerated::list_skill_versions(
 pub fn[R] OpenAiClientGenerated::create_skill_version(
   self : OpenAiClientGenerated,
   skill_id : String,
-  options? : OpenAiClientGeneratedOptions,
+  options? : OpenAiClientGeneratedOptionsHandle,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
@@ -7581,16 +7897,19 @@ pub fn[R] OpenAiClientGenerated::create_skill_version(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::get_skill_version(
+pub fn[T, R] OpenAiClientGenerated::get_skill_version(
   self : OpenAiClientGenerated,
   skill_id : String,
   version : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_get_skill_version(
-        self, skill_id, version, options,
+        self,
+        skill_id,
+        version,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -7605,16 +7924,19 @@ pub fn[R] OpenAiClientGenerated::get_skill_version(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_skill_version(
+pub fn[T, R] OpenAiClientGenerated::delete_skill_version(
   self : OpenAiClientGenerated,
   skill_id : String,
   version : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_skill_version(
-        self, skill_id, version, options,
+        self,
+        skill_id,
+        version,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -7629,16 +7951,19 @@ pub fn[R] OpenAiClientGenerated::delete_skill_version(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::get_skill_version_content(
+pub fn[T, R] OpenAiClientGenerated::get_skill_version_content(
   self : OpenAiClientGenerated,
   skill_id : String,
   version : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_get_skill_version_content(
-        self, skill_id, version, options,
+        self,
+        skill_id,
+        version,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -7675,15 +8000,17 @@ pub fn[R] OpenAiClientGenerated::get_skill_version_content_stream(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::cancel_chat_session_method(
+pub fn[T, R] OpenAiClientGenerated::cancel_chat_session_method(
   self : OpenAiClientGenerated,
   session_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_cancel_chat_session_method(
-        self, session_id, options,
+        self,
+        session_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -7752,15 +8079,17 @@ pub fn[R] OpenAiClientGenerated::list_thread_items_method(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::get_thread_method(
+pub fn[T, R] OpenAiClientGenerated::get_thread_method(
   self : OpenAiClientGenerated,
   thread_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_get_thread_method(
-        self, thread_id, options,
+        self,
+        thread_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -7775,15 +8104,17 @@ pub fn[R] OpenAiClientGenerated::get_thread_method(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_thread_method(
+pub fn[T, R] OpenAiClientGenerated::delete_thread_method(
   self : OpenAiClientGenerated,
   thread_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_thread_method(
-        self, thread_id, options,
+        self,
+        thread_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -7902,15 +8233,17 @@ pub fn[R] OpenAiClientGenerated::create_agent_environment(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_agent_environment(
+pub fn[T, R] OpenAiClientGenerated::retrieve_agent_environment(
   self : OpenAiClientGenerated,
   environment_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_agent_environment(
-        self, environment_id, options,
+        self,
+        environment_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -8004,16 +8337,19 @@ pub fn[R] OpenAiClientGenerated::list_agent_session_subagents(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_agent_session_subagent(
+pub fn[T, R] OpenAiClientGenerated::retrieve_agent_session_subagent(
   self : OpenAiClientGenerated,
   session_id : String,
   subagent_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_agent_session_subagent(
-        self, session_id, subagent_id, options,
+        self,
+        session_id,
+        subagent_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -8088,17 +8424,21 @@ pub fn[R] OpenAiClientGenerated::list_agent_session_subagent_turns(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_agent_session_subagent_turn(
+pub fn[T, R] OpenAiClientGenerated::retrieve_agent_session_subagent_turn(
   self : OpenAiClientGenerated,
   session_id : String,
   subagent_id : String,
   turn_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_agent_session_subagent_turn(
-        self, session_id, subagent_id, turn_id, options,
+        self,
+        session_id,
+        subagent_id,
+        turn_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -8197,14 +8537,18 @@ pub fn[R] OpenAiClientGenerated::create_agent(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_agent(
+pub fn[T, R] OpenAiClientGenerated::retrieve_agent(
   self : OpenAiClientGenerated,
   agent_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_retrieve_agent(self, agent_id, options),
+      ffi_svc_open_ai_client_generated_retrieve_agent(
+        self,
+        agent_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -8246,14 +8590,18 @@ pub fn[R] OpenAiClientGenerated::update_agent(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_agent(
+pub fn[T, R] OpenAiClientGenerated::delete_agent(
   self : OpenAiClientGenerated,
   agent_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_delete_agent(self, agent_id, options),
+      ffi_svc_open_ai_client_generated_delete_agent(
+        self,
+        agent_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -8319,15 +8667,17 @@ pub fn[R] OpenAiClientGenerated::create_agent_environment_template(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_agent_environment_template(
+pub fn[T, R] OpenAiClientGenerated::retrieve_agent_environment_template(
   self : OpenAiClientGenerated,
   environment_template_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_agent_environment_template(
-        self, environment_template_id, options,
+        self,
+        environment_template_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -8370,15 +8720,17 @@ pub fn[R] OpenAiClientGenerated::update_agent_environment_template(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_agent_environment_template(
+pub fn[T, R] OpenAiClientGenerated::delete_agent_environment_template(
   self : OpenAiClientGenerated,
   environment_template_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_agent_environment_template(
-        self, environment_template_id, options,
+        self,
+        environment_template_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -8471,15 +8823,17 @@ pub fn[R] OpenAiClientGenerated::create_agent_session_sse(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_agent_session(
+pub fn[T, R] OpenAiClientGenerated::retrieve_agent_session(
   self : OpenAiClientGenerated,
   session_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_agent_session(
-        self, session_id, options,
+        self,
+        session_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -8522,15 +8876,17 @@ pub fn[R] OpenAiClientGenerated::update_agent_session(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_agent_session(
+pub fn[T, R] OpenAiClientGenerated::delete_agent_session(
   self : OpenAiClientGenerated,
   session_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_agent_session(
-        self, session_id, options,
+        self,
+        session_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -8573,16 +8929,19 @@ pub fn[R] OpenAiClientGenerated::list_agent_session_artifacts(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_agent_session_artifact(
+pub fn[T, R] OpenAiClientGenerated::retrieve_agent_session_artifact(
   self : OpenAiClientGenerated,
   session_id : String,
   artifact_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_agent_session_artifact(
-        self, session_id, artifact_id, options,
+        self,
+        session_id,
+        artifact_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -8597,16 +8956,19 @@ pub fn[R] OpenAiClientGenerated::retrieve_agent_session_artifact(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_agent_session_artifact(
+pub fn[T, R] OpenAiClientGenerated::delete_agent_session_artifact(
   self : OpenAiClientGenerated,
   session_id : String,
   artifact_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_agent_session_artifact(
-        self, session_id, artifact_id, options,
+        self,
+        session_id,
+        artifact_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -8621,16 +8983,19 @@ pub fn[R] OpenAiClientGenerated::delete_agent_session_artifact(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_agent_session_artifact_content(
+pub fn[T, R] OpenAiClientGenerated::retrieve_agent_session_artifact_content(
   self : OpenAiClientGenerated,
   session_id : String,
   artifact_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_agent_session_artifact_content(
-        self, session_id, artifact_id, options,
+        self,
+        session_id,
+        artifact_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -8667,15 +9032,17 @@ pub fn[R] OpenAiClientGenerated::retrieve_agent_session_artifact_content_stream(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::list_agent_session_events(
+pub fn[T, R] OpenAiClientGenerated::list_agent_session_events(
   self : OpenAiClientGenerated,
   session_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_list_agent_session_events(
-        self, session_id, options,
+        self,
+        session_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -8828,16 +9195,19 @@ pub fn[R] OpenAiClientGenerated::list_agent_session_turns(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_agent_session_turn(
+pub fn[T, R] OpenAiClientGenerated::retrieve_agent_session_turn(
   self : OpenAiClientGenerated,
   session_id : String,
   turn_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_agent_session_turn(
-        self, session_id, turn_id, options,
+        self,
+        session_id,
+        turn_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -8934,14 +9304,18 @@ pub fn[R] OpenAiClientGenerated::create_vault(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_vault(
+pub fn[T, R] OpenAiClientGenerated::retrieve_vault(
   self : OpenAiClientGenerated,
   vault_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_retrieve_vault(self, vault_id, options),
+      ffi_svc_open_ai_client_generated_retrieve_vault(
+        self,
+        vault_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -8983,14 +9357,18 @@ pub fn[R] OpenAiClientGenerated::update_vault(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_vault(
+pub fn[T, R] OpenAiClientGenerated::delete_vault(
   self : OpenAiClientGenerated,
   vault_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_delete_vault(self, vault_id, options),
+      ffi_svc_open_ai_client_generated_delete_vault(
+        self,
+        vault_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -9060,16 +9438,19 @@ pub fn[R] OpenAiClientGenerated::create_vault_credential(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_vault_credential(
+pub fn[T, R] OpenAiClientGenerated::retrieve_vault_credential(
   self : OpenAiClientGenerated,
   vault_id : String,
   credential_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_vault_credential(
-        self, vault_id, credential_id, options,
+        self,
+        vault_id,
+        credential_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -9114,16 +9495,19 @@ pub fn[R] OpenAiClientGenerated::rotate_vault_credential(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_vault_credential(
+pub fn[T, R] OpenAiClientGenerated::delete_vault_credential(
   self : OpenAiClientGenerated,
   vault_id : String,
   credential_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_vault_credential(
-        self, vault_id, credential_id, options,
+        self,
+        vault_id,
+        credential_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -9184,15 +9568,17 @@ pub fn[R] OpenAiClientGenerated::create_webhook_endpoint(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::retrieve_webhook_endpoint(
+pub fn[T, R] OpenAiClientGenerated::retrieve_webhook_endpoint(
   self : OpenAiClientGenerated,
   webhook_endpoint_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_retrieve_webhook_endpoint(
-        self, webhook_endpoint_id, options,
+        self,
+        webhook_endpoint_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -9235,15 +9621,17 @@ pub fn[R] OpenAiClientGenerated::update_webhook_endpoint(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::delete_webhook_endpoint(
+pub fn[T, R] OpenAiClientGenerated::delete_webhook_endpoint(
   self : OpenAiClientGenerated,
   webhook_endpoint_id : String,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_client_generated_delete_webhook_endpoint(
-        self, webhook_endpoint_id, options,
+        self,
+        webhook_endpoint_id,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
       ),
     ),
     _gen_try_decode_union_479fff17,
@@ -9309,13 +9697,16 @@ pub fn[R] OpenAiClientGenerated::test_webhook_endpoint(
 /// - **Error Union**: `HttpClientError | OpenAiClientError | SchemaError` (decoded into MoonBit `Error`; match with `catch`).
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#OpenAiClientGenerated
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L31
-pub fn[R] OpenAiClientGenerated::list_webhook_event_types(
+pub fn[T, R] OpenAiClientGenerated::list_webhook_event_types(
   self : OpenAiClientGenerated,
-  options : OpenAiClientGeneratedOptions,
+  config~ : T,
 ) -> @Effect.Effect[WithOptionalResponse, Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(
-      ffi_svc_open_ai_client_generated_list_webhook_event_types(self, options),
+      ffi_svc_open_ai_client_generated_list_webhook_event_types(
+        self,
+        ffi_opts_open_ai_client_generated_options(@ffi.js(config)),
+      ),
     ),
     _gen_try_decode_union_479fff17,
   )
@@ -9545,18 +9936,11 @@ pub fn[R] OpenAiClientGenerated::beta_getinputtokencounts(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L96
 pub fn[E, R : @Http.HasHttpClient] open_ai_client_generated_make(
-  options : Options,
+  options : OpenAiClientGeneratedOptions,
 ) -> @Effect.Effect[OpenAiClient, E, R] {
   let _cap_http_client : (R) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_open_ai_client_generated_make_run(@ffi.js(options))
-      }),
-      fn(eff) { eff },
-    ),
-  )
+  @Effect.unsafe_from_js(ffi_open_ai_client_generated_make(options))
 }
 
 ///|
@@ -9567,13 +9951,11 @@ pub fn[E, R : @Http.HasHttpClient] open_ai_client_generated_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L150
 pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_generated_layer(
-  options : Options,
+  options : OpenAiClientGeneratedOptions,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_open_ai_client_generated_layer_load(@ffi.js(options))
-  })
+  @Effect.unsafe_layer_from_js(ffi_open_ai_client_generated_layer(options))
 }
 
 ///|
@@ -9585,19 +9967,36 @@ pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_generated_layer(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClientGenerated#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClientGenerated.ts#L161
 pub fn[RIn : @Http.HasHttpClient] open_ai_client_generated_layer_config(
-  options? : OpenAiClientGeneratedOptions,
+  api_key? : AiOpenaiConfig,
+  api_url? : AiOpenaiConfig,
+  organization_id? : AiOpenaiConfig,
+  project_id? : AiOpenaiConfig,
 ) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   @Effect.Layer::decode_error_raw(
-    @Effect.Layer::unsafe_from_promise(fn() {
-      ffi_open_ai_client_generated_layer_config_load(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+    @Effect.unsafe_layer_from_js(
+      ffi_open_ai_client_generated_layer_config(
+        ffi_opts_open_ai_client_options(
+          match api_key {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match api_url {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match organization_id {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match project_id {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+      ),
+    ),
     @Config.ConfigError::from_raw,
   )
 }

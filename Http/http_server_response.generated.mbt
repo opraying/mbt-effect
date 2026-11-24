@@ -25,6 +25,7 @@ pub fn[A] server_response_is_http_server_response(u : A) -> Bool {
 pub fn server_response_empty(
   status? : Int32,
   status_text? : String,
+  headers? : Headers,
 ) -> HttpServerResponse {
   ffi_server_response_empty(
     ffi_opts_http_server_response_options(
@@ -33,6 +34,10 @@ pub fn server_response_empty(
         None => @ffi.ffi_undefined()
       },
       match status_text {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
@@ -56,6 +61,7 @@ pub fn server_response_redirect(
   location : String,
   status? : Int32,
   status_text? : String,
+  headers? : Headers,
 ) -> HttpServerResponse {
   ffi_server_response_redirect(
     location,
@@ -65,6 +71,10 @@ pub fn server_response_redirect(
         None => @ffi.ffi_undefined()
       },
       match status_text {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
@@ -83,6 +93,7 @@ pub fn server_response_uint8_array(
   body : Bytes,
   status? : Int32,
   status_text? : String,
+  headers? : Headers,
   content_type? : String,
 ) -> HttpServerResponse {
   ffi_server_response_uint8_array(
@@ -93,6 +104,10 @@ pub fn server_response_uint8_array(
         None => @ffi.ffi_undefined()
       },
       match status_text {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
@@ -115,6 +130,7 @@ pub fn server_response_text(
   body : String,
   status? : Int32,
   status_text? : String,
+  headers? : Headers,
   content_type? : String,
 ) -> HttpServerResponse {
   ffi_server_response_text(
@@ -125,6 +141,10 @@ pub fn server_response_text(
         None => @ffi.ffi_undefined()
       },
       match status_text {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
@@ -148,10 +168,11 @@ pub fn server_response_text(
 /// - **TS Signature**: `json(body: unknown, options?: WithContentType | undefined): Effect<HttpServerResponse, HttpBodyError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#json
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L333
-pub fn[R] server_response_json(
-  body : @Schema.Unknown,
+pub fn[V, R] server_response_json(
+  body : V,
   status? : Int32,
   status_text? : String,
+  headers? : Headers,
   content_type? : String,
 ) -> @Effect.Effect[HttpServerResponse, @Effect.UpstreamError, R] {
   @Effect.Effect::decode_upstream(
@@ -164,6 +185,10 @@ pub fn[R] server_response_json(
             None => @ffi.ffi_undefined()
           },
           match status_text {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match headers {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
           },
@@ -192,8 +217,8 @@ pub fn[R] server_response_json(
 /// - **Allowed `on_excess_property`**: `"error"` | `"ignore"`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#schemaJson
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L361
-pub fn server_response_schema_json(
-  schema : ConstraintCodec,
+pub fn[A, V] server_response_schema_json(
+  schema : @Schema.Schema[A, V],
   errors? : String,
   on_excess_property? : String,
   disable_checks? : Bool,
@@ -201,7 +226,7 @@ pub fn server_response_schema_json(
   report_input? : Bool,
 ) -> HttpServerResponseSchemaJsonOut {
   ffi_server_response_schema_json(
-    schema,
+    @ffi.js(schema),
     ffi_opts_http_body_options_2(
       match errors {
         Some(_ov) => @ffi.js(_ov)
@@ -249,10 +274,11 @@ pub fn server_response_schema_json(
 /// - **TS Signature**: `jsonUnsafe(body: unknown, options?: WithContentType | undefined): HttpServerResponse`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#jsonUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L399
-pub fn server_response_json_unsafe(
-  body : @Schema.Unknown,
+pub fn[V] server_response_json_unsafe(
+  body : V,
   status? : Int32,
   status_text? : String,
+  headers? : Headers,
   content_type? : String,
 ) -> HttpServerResponse {
   ffi_server_response_json_unsafe(
@@ -263,6 +289,10 @@ pub fn server_response_json_unsafe(
         None => @ffi.ffi_undefined()
       },
       match status_text {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
@@ -283,9 +313,10 @@ pub fn server_response_json_unsafe(
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#urlParams
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L421
 pub fn server_response_url_params(
-  body : Input,
+  body : UrlParams,
   status? : Int32,
   status_text? : String,
+  headers? : Headers,
   content_type? : String,
 ) -> HttpServerResponse {
   ffi_server_response_url_params(
@@ -296,6 +327,10 @@ pub fn server_response_url_params(
         None => @ffi.ffi_undefined()
       },
       match status_text {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
@@ -320,10 +355,11 @@ pub fn server_response_url_params(
 /// - **TS Signature**: `raw(body: unknown, options?: Options | undefined): HttpServerResponse`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http/HttpServerResponse#raw
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L451
-pub fn server_response_raw(
-  body : @Schema.Unknown,
+pub fn[V] server_response_raw(
+  body : V,
   status? : Int32,
   status_text? : String,
+  headers? : Headers,
   content_type? : String,
   content_length? : Double,
 ) -> HttpServerResponse {
@@ -335,6 +371,10 @@ pub fn server_response_raw(
         None => @ffi.ffi_undefined()
       },
       match status_text {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
@@ -361,6 +401,7 @@ pub fn server_response_form_data(
   body : FormData,
   status? : Int32,
   status_text? : String,
+  headers? : Headers,
 ) -> HttpServerResponse {
   ffi_server_response_form_data(
     body,
@@ -370,6 +411,10 @@ pub fn server_response_form_data(
         None => @ffi.ffi_undefined()
       },
       match status_text {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
@@ -393,6 +438,7 @@ pub fn[T] server_response_stream(
   body : @Stream.Stream[Bytes, T, @Effect.NoEnv],
   status? : Int32,
   status_text? : String,
+  headers? : Headers,
   content_type? : String,
   content_length? : Double,
 ) -> HttpServerResponse {
@@ -404,6 +450,10 @@ pub fn[T] server_response_stream(
         None => @ffi.ffi_undefined()
       },
       match status_text {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match headers {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
@@ -435,8 +485,11 @@ pub fn[R] server_response_file(
   path : String,
   status? : Double,
   status_text? : String,
+  headers? : Headers,
   content_type? : String,
+  bytes_to_read? : @FileSystem.ByteSizeInput,
   chunk_size? : Double,
+  offset? : @FileSystem.ByteSizeInput,
 ) -> @Effect.Effect[HttpServerResponse, @FileSystem.PlatformError, R] {
   @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(
@@ -451,11 +504,23 @@ pub fn[R] server_response_file(
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
           },
+          match headers {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
           match content_type {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
           },
+          match bytes_to_read {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
           match chunk_size {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match offset {
             Some(_ov) => @ffi.js(_ov)
             None => @ffi.ffi_undefined()
           },
@@ -482,6 +547,7 @@ pub fn[E, R] server_response_file_web(
   file : FileLike,
   status? : Double,
   status_text? : String,
+  headers? : Headers,
   content_type? : String,
   bytes_to_read? : Double,
   chunk_size? : Double,
@@ -490,12 +556,16 @@ pub fn[E, R] server_response_file_web(
   @Effect.unsafe_from_js(
     ffi_server_response_file_web(
       file,
-      ffi_opts_http_platform_options_2(
+      ffi_opts_http_platform_options(
         match status {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
         },
         match status_text {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match headers {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()
         },
@@ -558,7 +628,7 @@ pub fn HttpServerResponse::remove_header(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L636
 pub fn HttpServerResponse::set_headers(
   self : HttpServerResponse,
-  input : Input,
+  input : Headers,
 ) -> HttpServerResponse {
   ffi_http_server_response_set_headers(self, input)
 }
@@ -896,9 +966,11 @@ pub fn HttpServerResponse::expire_cookie_unsafe(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpServerResponse.ts#L968
 pub fn HttpServerResponse::update_cookies(
   self : HttpServerResponse,
-  f : HttpServerResponseF,
+  f : (Cookies) -> Cookies,
 ) -> HttpServerResponse {
-  ffi_http_server_response_update_cookies(self, f)
+  ffi_http_server_response_update_cookies(self, fn(_fx) {
+    @ffi.js(f(_fx.cast()))
+  })
 }
 
 ///|
@@ -1062,11 +1134,16 @@ pub fn server_response_omits_body(
 pub fn server_response_to_web(
   response : HttpServerResponse,
   without_body? : Bool,
+  context? : @Effect.Context,
 ) -> Response {
   ffi_server_response_to_web(
     response,
     ffi_opts_http_server_response_options_4(
       match without_body {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match context {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },

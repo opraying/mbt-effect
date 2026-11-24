@@ -43,7 +43,7 @@ pub fn schema_empty(code : Int32) -> Void {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSchema#asNoContent
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSchema.ts#L236
 pub fn schema_as_no_content(
-  options : HttpApiSchemaOptions,
+  options : HttpApiSchemaOptionsHandle,
 ) -> HttpApiSchemaAsNoContentOut {
   ffi_schema_as_no_content(options)
 }
@@ -85,7 +85,7 @@ pub fn schema_as_problem(
 /// - **TS Signature**: `StreamSse<Events extends EventCodec, Error extends Constraint>(options?: { readonly contentType?: string | undefined; readonly events: Events; readonly error?: Error | undefined; readonly keepAlive?: Input | undefined; }): StreamSse<Events, Error, Events["Type"]>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSchema#StreamSse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSchema.ts#L386
-pub fn schema_stream_sse(options? : HttpApiSchemaOptions) -> StreamSse {
+pub fn schema_stream_sse(options? : HttpApiSchemaOptionsHandle) -> StreamSse {
   ffi_schema_stream_sse(
     match options {
       Some(_pv) => @ffi.js(_pv)
@@ -110,11 +110,16 @@ pub fn schema_stream_sse(options? : HttpApiSchemaOptions) -> StreamSse {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSchema.ts#L454
 pub fn schema_stream_uint8_array(
   content_type? : ArrayView[String],
+  max_bytes? : @FileSystem.ByteSizeInput,
 ) -> StreamUint8Array {
   ffi_schema_stream_uint8_array(
     ffi_opts_http_api_schema_options(
       match content_type {
         Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
+        None => @ffi.ffi_undefined()
+      },
+      match max_bytes {
+        Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
     ),
@@ -139,7 +144,9 @@ pub fn schema_stream_uint8_array(
 /// - **TS Signature**: `StreamNdjson<S extends Constraint>(options?: { readonly schema: S; readonly contentType?: string | readonly string[] | undefined; readonly maxBytes?: Input | undefined; readonly maxElementBytes?: Input | undefined; }): StreamNdjson<S>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSchema#StreamNdjson
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSchema.ts#L503
-pub fn schema_stream_ndjson(options? : HttpApiSchemaOptions) -> StreamNdjson {
+pub fn schema_stream_ndjson(
+  options? : HttpApiSchemaOptionsHandle,
+) -> StreamNdjson {
   ffi_schema_stream_ndjson(
     match options {
       Some(_pv) => @ffi.js(_pv)
@@ -163,8 +170,8 @@ pub fn schema_stream_ndjson(options? : HttpApiSchemaOptions) -> StreamNdjson {
 /// - **TS Signature**: `Upgrade(options: { readonly protocol: string; }): Upgrade<never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSchema#Upgrade
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSchema.ts#L758
-pub fn schema_upgrade(options : HttpApiSchemaOptions) -> Upgrade {
-  ffi_schema_upgrade(options)
+pub fn schema_upgrade(protocol~ : String) -> Upgrade {
+  ffi_schema_upgrade(ffi_opts_http_api_schema_options_2(@ffi.js(protocol)))
 }
 
 ///|
@@ -202,8 +209,10 @@ pub fn[S, H] schema_with_headers(schema : S, headers : H) -> WithHeaders {
 /// - **TS Signature**: `withHeaders<A, H>(options: { readonly body: A; readonly headers: H; }): withHeaders<A, H>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSchema#withHeaders
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSchema.ts#L1015
-pub fn schema_with_headers_2(options : HttpApiSchemaOptions) -> WithHeaders {
-  ffi_schema_with_headers_2(options)
+pub fn[A, H] schema_with_headers_2(body~ : A, headers~ : H) -> WithHeaders {
+  ffi_schema_with_headers_2(
+    ffi_opts_http_api_schema_options_3(@ffi.js(body), @ffi.js(headers)),
+  )
 }
 
 ///|
@@ -225,11 +234,15 @@ pub fn[A] schema_is_with_headers(u : A) -> Bool {
 /// - **TS Signature**: `encodeToWithHeaders<S extends Top, Body extends Top, Headers extends Fields>(options: { readonly body: Body; readonly headers: Headers; }, transformation: { readonly decode: (value: View<{ readonly body: Body; readonly headers: Struct<Headers>; }, "Type", Body extends { readonly "~type.optionality": "optional"; } ? "body" : never, Body extends { readonly "~type.mutability": "mutable"; } ? "b…): (self: S) => encodeToWithHeaders<S, Body, Headers>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/http-api/HttpApiSchema#encodeToWithHeaders
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSchema.ts#L1163
-pub fn schema_encode_to_with_headers(
-  options : HttpApiSchemaOptions,
+pub fn[T] schema_encode_to_with_headers(
+  body~ : T,
+  headers~ : @Http.Headers,
   transformation : HttpApiSchemaTransformation,
 ) -> HttpApiSchemaEncodeToWithHeadersOut {
-  ffi_schema_encode_to_with_headers(options, transformation)
+  ffi_schema_encode_to_with_headers(
+    ffi_opts_http_api_schema_options_3(@ffi.js(body), @ffi.js(headers)),
+    transformation,
+  )
 }
 
 ///|
@@ -241,11 +254,26 @@ pub fn schema_encode_to_with_headers(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSchema.ts#L1298
 pub fn schema_as_multipart(
   max_parts? : Int32,
+  max_field_size? : @FileSystem.ByteSizeInput,
+  max_file_size? : @FileSystem.ByteSizeInput,
+  max_total_size? : @FileSystem.ByteSizeInput,
   field_mime_types? : ArrayView[String],
 ) -> HttpApiSchemaAsMultipartOut {
   ffi_schema_as_multipart(
-    ffi_opts_http_api_schema_options_2(
+    ffi_opts_http_api_schema_options_4(
       match max_parts {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_field_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_file_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_total_size {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
@@ -266,11 +294,26 @@ pub fn schema_as_multipart(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSchema.ts#L1346
 pub fn schema_as_multipart_stream(
   max_parts? : Int32,
+  max_field_size? : @FileSystem.ByteSizeInput,
+  max_file_size? : @FileSystem.ByteSizeInput,
+  max_total_size? : @FileSystem.ByteSizeInput,
   field_mime_types? : ArrayView[String],
 ) -> HttpApiSchemaAsMultipartStreamOut {
   ffi_schema_as_multipart_stream(
-    ffi_opts_http_api_schema_options_2(
+    ffi_opts_http_api_schema_options_4(
       match max_parts {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_field_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_file_size {
+        Some(_ov) => @ffi.js(_ov)
+        None => @ffi.ffi_undefined()
+      },
+      match max_total_size {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
       },
@@ -291,7 +334,7 @@ pub fn schema_as_multipart_stream(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSchema.ts#L1403
 pub fn schema_as_json(content_type? : String) -> HttpApiSchemaAsJsonOut {
   ffi_schema_as_json(
-    ffi_opts_http_api_schema_options(
+    ffi_opts_http_api_schema_options_5(
       match content_type {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -321,7 +364,7 @@ pub fn schema_as_form_url_encoded(
   content_type? : String,
 ) -> HttpApiSchemaAsFormUrlEncodedOut {
   ffi_schema_as_form_url_encoded(
-    ffi_opts_http_api_schema_options(
+    ffi_opts_http_api_schema_options_5(
       match content_type {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -343,7 +386,7 @@ pub fn schema_as_form_url_encoded(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiSchema.ts#L1445
 pub fn schema_as_text(content_type? : String) -> HttpApiSchemaAsTextOut {
   ffi_schema_as_text(
-    ffi_opts_http_api_schema_options(
+    ffi_opts_http_api_schema_options_5(
       match content_type {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()
@@ -367,7 +410,7 @@ pub fn schema_as_uint8_array(
   content_type? : String,
 ) -> HttpApiSchemaAsUint8ArrayOut {
   ffi_schema_as_uint8_array(
-    ffi_opts_http_api_schema_options(
+    ffi_opts_http_api_schema_options_5(
       match content_type {
         Some(_ov) => @ffi.js(_ov)
         None => @ffi.ffi_undefined()

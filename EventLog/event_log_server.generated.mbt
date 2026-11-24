@@ -39,7 +39,7 @@ pub fn[E, RIn] server_layer_auth_middleware() -> @Effect.Layer[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/eventlog/EventLogServer#layerRpcHandlers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/eventlog/EventLogServer.ts#L95
 pub fn[E, RIn] server_layer_rpc_handlers(
-  options? : EventLogServerOptions,
+  options? : EventLogServerOptionsHandle,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.unsafe_layer_from_js(
     ffi_server_layer_rpc_handlers(
@@ -73,7 +73,11 @@ pub impl @Effect.UpstreamReference for ChunkedMessageState with fn reference_id(
 }
 
 ///|
-pub extend ChunkedMessageState with @Effect.UpstreamReference::{reference_id}
+pub extend ChunkedMessageState with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Read the override of `ChunkedMessageState` from the current Effect context (`None` when Effect's default applies).
@@ -88,17 +92,6 @@ pub fn[E, R] chunked_message_state_override() -> @Effect.Effect[
   R,
 ] {
   @Effect.upstream_reference_override()
-}
-
-///|
-/// Locally override `effect/eventlog/EventLogServer.ChunkedMessageState` for `eff`.
-///
-/// - **Extension**: Generated `UpstreamReference` override helper.
-pub fn[A, E, R] ChunkedMessageState::provide(
-  eff : @Effect.Effect[A, E, R],
-  value : ChunkedMessageState,
-) -> @Effect.Effect[A, E, R] {
-  eff.provide_upstream_reference(value)
 }
 
 ///|

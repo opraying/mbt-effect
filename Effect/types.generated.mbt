@@ -3,6 +3,11 @@
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
+pub type AbortSignal
+
+///|
+/// - **Extension**: Generated opaque handle for `Effect`.
+#external
 pub type AnySpan
 
 ///|
@@ -13,12 +18,12 @@ pub type Cache
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type CauseDefect
+pub type CauseFindErrorOutOk
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type CauseFindErrorOutOk
+pub type CauseRaw
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
@@ -73,7 +78,7 @@ pub type ContextGetUnsafeOut
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type ContextOptions
+pub type ContextOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
@@ -98,32 +103,7 @@ pub type DurationMatchPairOut
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type DurationOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
 pub type DurationPartsOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectA
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectAcquireUseReleaseResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectAttributesVal
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectB
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
@@ -133,22 +113,7 @@ pub type EffectBindToResult
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type EffectBody
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectC
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
 pub type EffectCallbackResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectCatchCauseFilterResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
@@ -163,57 +128,7 @@ pub type EffectCatchEagerResult
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type EffectCatchFilterResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectCatchReasonsResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectCause
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectCleanup
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectClockWithResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectContextWithResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectD
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectE
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
 pub type EffectError
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectEvaluate
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectExit
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
@@ -233,16 +148,6 @@ pub type EffectFiber
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type EffectFilter
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectFilterMapEffectResultItem
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
 pub type EffectFilterMapOrElseResult
 
 ///|
@@ -253,42 +158,7 @@ pub type EffectFilterMapOrFailResult
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type EffectFilterMapResultItem
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectFilterOrElseResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
 pub type EffectFilterOrFailResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectFilterResultItem
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectFinalizer
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectFindFirstFilterResultValue
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectFnUntracedEagerOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectFnUntracedOut
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
@@ -303,27 +173,17 @@ pub type EffectForkScopedOut
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type EffectFRet
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectG
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectH
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectI
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
 pub type Effectify
+
+///|
+/// - **Extension**: Generated opaque handle for `Effect`.
+#external
+pub type EffectifyArgs
+
+///|
+/// - **Extension**: Generated opaque handle for `Effect`.
+#external
+pub type EffectifyError
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
@@ -333,47 +193,7 @@ pub type EffectIgnoreOut
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type EffectInterruptibleMaskResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectJ
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectK
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectL
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
 pub type EffectLogWithLevelOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectM
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectMapBothEagerResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectMapBothResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectMapEagerResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
@@ -393,27 +213,12 @@ pub type EffectMatchEagerResult
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type EffectN
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectO
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectOnError
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
 pub type EffectOnSyncError
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type EffectOptions
+pub type EffectOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
@@ -423,37 +228,7 @@ pub type EffectOrElse
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type EffectOrFailWith
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectP
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectPartitionResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectPredicate
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
 pub type EffectPromiseResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectQ
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectR
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
@@ -463,32 +238,12 @@ pub type EffectRaceFirstResult
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type EffectReduceResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
 pub type EffectRegister
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type EffectRelease
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectRepeatOrElseResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
 pub type EffectRequestUnsafeOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectRetryOrElseResult
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
@@ -538,11 +293,6 @@ pub type EffectRunSyncWithOut
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type EffectS
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
 pub type EffectSatisfiesErrorTypeOut
 
 ///|
@@ -573,11 +323,6 @@ pub type EffectScheduleResult
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type EffectScopedWithResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
 pub type EffectServiceOptionResultValue
 
 ///|
@@ -588,42 +333,7 @@ pub type EffectSet
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type EffectT
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectTimeToLive
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
 pub type EffectTryPromiseResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectUninterruptibleMaskResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectUse
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectUseSpanResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectValidateResultItem
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectValue
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
@@ -633,22 +343,7 @@ pub type EffectWithErrorReportingOut
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type EffectWithFiberSucceedResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EffectZipWithResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
 pub type Entry
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type EqualsWith
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
@@ -683,12 +378,7 @@ pub type ExitGetSuccessOutValue
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type ExitMapBothResult
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type ExitOptions
+pub type ExitRaw
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
@@ -733,16 +423,6 @@ pub type Filter
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type FilterEffect
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type Generator
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
 pub type Interrupt
 
 ///|
@@ -758,22 +438,20 @@ pub type Key
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type LayerF
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
 pub type LayerMap
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type LayerMapLookup
+pub type LayerMapOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type LayerMapOptions
+/// Construct a `LayerMapOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn LayerMapOptions::from_json(json : Json) -> LayerMapOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
@@ -808,11 +486,6 @@ pub type LayerSatisfiesSuccessTypeOut
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type LazyArg
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
 pub type Logger
 
 ///|
@@ -828,17 +501,7 @@ pub type Metric
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type NoInfer
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
 pub type Ordering
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type Predicate
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
@@ -863,7 +526,7 @@ pub type RcMapGetResult
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type RcMapOptions
+pub type RcMapOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
@@ -878,7 +541,7 @@ pub type RcRefGetResult
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type RcRefOptions
+pub type RcRefOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
@@ -898,32 +561,12 @@ pub type Reason
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type Refinement
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type RequestOptions
+pub type RequestOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
 pub type RequestResolver
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type RequestResolverAfter
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type RequestResolverBeforeRet
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type RequestResolverF
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
@@ -936,14 +579,17 @@ pub type RequestResolverFromEffectTaggedOut
 pub type RequestResolverOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type RequestResolverRunAll
+/// Construct a `RequestResolverOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn RequestResolverOptions::from_json(json : Json) -> RequestResolverOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
-pub type RequestTag
+pub type RequestResolverOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
@@ -969,11 +615,6 @@ pub type RuntimeF
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
 pub type RuntimeMakeRunMainOut
-
-///|
-/// - **Extension**: Generated opaque handle for `Effect`.
-#external
-pub type RuntimeU
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.
@@ -1019,6 +660,14 @@ pub type Success
 /// - **Extension**: Generated opaque handle for `Effect`.
 #external
 pub type TraceOptions
+
+///|
+/// Construct a `TraceOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn TraceOptions::from_json(json : Json) -> TraceOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Effect`.

@@ -54,14 +54,23 @@ pub fn[E, R : HasResource] resource() -> @Effect.Effect[Resource, E, R] {
 /// - **API Docs**: https://effect.website/docs/v4/api/opentelemetry/Resource#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/opentelemetry/src/Resource.ts#L48
 pub fn[E, RIn] resource_layer(
-  config? : ResourceConfig,
+  service_name~ : String,
+  service_version? : String,
+  attributes? : @Schema.Unknown,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_resource_layer_load(
-      match config {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
+      ffi_opts_resource_config(
+        @ffi.js(service_name),
+        match service_version {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match attributes {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     )
   })
 }
@@ -85,16 +94,25 @@ pub fn[E, RIn] resource_layer(
 /// - **API Docs**: https://effect.website/docs/v4/api/opentelemetry/Resource#configToAttributes
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/opentelemetry/src/Resource.ts#L87
 pub fn[E, R] resource_config_to_attributes(
-  options? : ResourceOptions,
+  service_name~ : String,
+  service_version? : String,
+  attributes? : @Schema.Unknown,
 ) -> @Effect.Effect[Map[String, String], E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_map(
       @ffi.ffi_promise(fn() {
         ffi_resource_config_to_attributes_run(
-          match options {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
+          ffi_opts_resource_config(
+            @ffi.js(service_name),
+            match service_version {
+              Some(_ov) => @ffi.js(_ov)
+              None => @ffi.ffi_undefined()
+            },
+            match attributes {
+              Some(_ov) => @ffi.js(_ov)
+              None => @ffi.ffi_undefined()
+            },
+          ),
         )
       }),
       fn(_ev) {
@@ -125,8 +143,8 @@ pub fn[E, R] resource_config_to_attributes(
 /// - **TS Signature**: `layerFromEnv(additionalAttributes: any): Layer<Resource, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/opentelemetry/Resource#layerFromEnv
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/opentelemetry/src/Resource.ts#L121
-pub fn[E, RIn] resource_layer_from_env(
-  additional_attributes : @Schema.Unknown,
+pub fn[V, E, RIn] resource_layer_from_env(
+  additional_attributes : V,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   @Effect.Layer::unsafe_from_promise(fn() {
     ffi_resource_layer_from_env_load(@ffi.js(additional_attributes))

@@ -6,9 +6,12 @@
 pub type Components
 
 ///|
-/// - **Extension**: Generated opaque handle for `Data`.
-#external
-pub type CronTz
+/// Construct a `Components` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn Components::from_json(json : Json) -> Components {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Data`.
@@ -43,22 +46,15 @@ pub type DateTimeMinOut
 ///|
 /// - **Extension**: Generated opaque handle for `Data`.
 #external
-pub type DateTimeOptions
+pub type DateTimePartsRaw
 
 ///|
-/// - **Extension**: Generated opaque handle for `Data`.
-#external
-pub type DateTimeParts
-
-///|
-/// - **Extension**: Generated opaque handle for `Data`.
-#external
-pub type Duration
-
-///|
-/// - **Extension**: Generated opaque handle for `Data`.
-#external
-pub type Input
+/// Construct a `DateTimePartsRaw` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn DateTimePartsRaw::from_json(json : Json) -> DateTimePartsRaw {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `Data`.
@@ -69,11 +65,6 @@ pub type IterableIterator
 /// - **Extension**: Generated opaque handle for `Data`.
 #external
 pub type Named
-
-///|
-/// - **Extension**: Generated opaque handle for `Data`.
-#external
-pub type NoInfer
 
 ///|
 /// - **Extension**: Generated opaque handle for `Data`.
@@ -89,21 +80,6 @@ pub type PartsWithWeekday
 /// - **Extension**: Generated opaque handle for `Data`.
 #external
 pub type SemVerError
-
-///|
-/// - **Extension**: Generated opaque handle for `Data`.
-#external
-pub type SemVerOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `Data`.
-#external
-pub type SemVerPrereleaseItem
-
-///|
-/// - **Extension**: Generated opaque handle for `Data`.
-#external
-pub type SemVerRangeOptions
 
 ///|
 /// String-literal union `Disambiguation` from `effect/DateTime`.

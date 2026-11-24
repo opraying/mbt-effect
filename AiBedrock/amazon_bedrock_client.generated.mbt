@@ -118,7 +118,7 @@ pub fn[R] AmazonBedrockClient::converse_stream(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-amazon-bedrock/AmazonBedrockClient#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/amazon-bedrock/src/AmazonBedrockClient.ts#L286
 pub fn[E, R : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon_bedrock_client_make(
-  options : Options,
+  options : AmazonBedrockClientOptions,
 ) -> @Effect.Effect[Service, E, R] {
   let _cap_digest : (R) -> @Effect.Provided[@Crypto.Digest] = @Crypto.HasDigest::digest_cap
   ignore(_cap_digest)
@@ -126,14 +126,7 @@ pub fn[E, R : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon_b
   ignore(_cap_http_client)
   let _cap_mac : (R) -> @Effect.Provided[@Crypto.Mac] = @Crypto.HasMac::mac_cap
   ignore(_cap_mac)
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_amazon_bedrock_client_make_run(@ffi.js(options))
-      }),
-      fn(eff) { eff },
-    ),
-  )
+  @Effect.unsafe_from_js(ffi_amazon_bedrock_client_make(options))
 }
 
 ///|
@@ -144,7 +137,7 @@ pub fn[E, R : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon_b
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-amazon-bedrock/AmazonBedrockClient#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/amazon-bedrock/src/AmazonBedrockClient.ts#L450
 pub fn[E, RIn : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon_bedrock_client_layer(
-  options : Options,
+  options : AmazonBedrockClientOptions,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_digest : (RIn) -> @Effect.Provided[@Crypto.Digest] = @Crypto.HasDigest::digest_cap
   ignore(_cap_digest)
@@ -152,9 +145,7 @@ pub fn[E, RIn : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon
   ignore(_cap_http_client)
   let _cap_mac : (RIn) -> @Effect.Provided[@Crypto.Mac] = @Crypto.HasMac::mac_cap
   ignore(_cap_mac)
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_amazon_bedrock_client_layer_load(@ffi.js(options))
-  })
+  @Effect.unsafe_layer_from_js(ffi_amazon_bedrock_client_layer(options))
 }
 
 ///|
@@ -174,7 +165,12 @@ pub fn[E, RIn : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-amazon-bedrock/AmazonBedrockClient#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/amazon-bedrock/src/AmazonBedrockClient.ts#L474
 pub fn[RIn : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon_bedrock_client_layer_config(
-  options? : AmazonBedrockClientOptions,
+  region? : AiBedrockConfig,
+  api_url? : AiBedrockConfig,
+  access_key_id? : AiBedrockConfig,
+  secret_access_key? : AiBedrockConfig,
+  session_token? : AiBedrockConfig,
+  api_key? : AiBedrockConfig,
 ) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn] {
   let _cap_digest : (RIn) -> @Effect.Provided[@Crypto.Digest] = @Crypto.HasDigest::digest_cap
   ignore(_cap_digest)
@@ -183,14 +179,36 @@ pub fn[RIn : @Crypto.HasDigest + @Http.HasHttpClient + @Crypto.HasMac] amazon_be
   let _cap_mac : (RIn) -> @Effect.Provided[@Crypto.Mac] = @Crypto.HasMac::mac_cap
   ignore(_cap_mac)
   @Effect.Layer::decode_error_raw(
-    @Effect.Layer::unsafe_from_promise(fn() {
-      ffi_amazon_bedrock_client_layer_config_load(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+    @Effect.unsafe_layer_from_js(
+      ffi_amazon_bedrock_client_layer_config(
+        ffi_opts_amazon_bedrock_client_options(
+          match region {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match api_url {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match access_key_id {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match secret_access_key {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match session_token {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match api_key {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+      ),
+    ),
     @Config.ConfigError::from_raw,
   )
 }

@@ -12,7 +12,7 @@
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlModel.ts#L35
 pub fn[S, E, R : HasSqlClient] model_make_repository(
   model : S,
-  options? : SqlModelOptions,
+  options? : SqlModelOptionsHandle,
 ) -> @Effect.Effect[SqlModelMakeRepositoryResult, E, R] {
   let _cap_sql_client : (R) -> @Effect.Provided[SqlClient] = HasSqlClient::sql_client_cap
   ignore(_cap_sql_client)
@@ -37,7 +37,7 @@ pub fn[S, E, R : HasSqlClient] model_make_repository(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlModel.ts#L237
 pub fn[S, E, R : @Effect.HasScope + HasSqlClient] model_make_resolvers(
   model : S,
-  options? : SqlModelOptions,
+  options? : SqlModelOptionsHandle,
 ) -> @Effect.Effect[SqlModelMakeResolversResult, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)

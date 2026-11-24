@@ -4,7 +4,7 @@
 extern "js" fn ffi_svc_address_resolver_resolve(
   self_ : AddressResolver,
   target : AddressResolverTarget,
-  options : AddressResolverOptions,
+  options : AddressResolverOptionsHandle,
 ) -> @ffi.Js =
   #| (self_, target, options) => self_.resolve(target, options)
 
@@ -69,26 +69,31 @@ extern "js" fn ffi_dns_name_server_from_string(input : String) -> @ffi.Js = "nam
 extern "js" fn ffi_dns_name_server_from_input(input : String) -> @ffi.Js = "nameServerFromInput"
 
 ///|
+extern "js" fn ffi_opts_dns_options(family : @ffi.Js) -> @ffi.Js =
+  #| (family) => {
+  #|   const _o = {};
+  #|   if (family !== undefined) _o["family"] = family;
+  #|   return _o;
+  #| }
+
+///|
 extern "js" fn ffi_svc_dns_lookup(
   self_ : Dns,
-  host : DomainNameInput,
-  options : DnsOptions,
+  host : String,
+  options : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, host, options) => self_.lookup(host, options)
 
 ///|
 extern "js" fn ffi_svc_dns_resolve(
   self_ : Dns,
-  name : DomainNameInput,
+  name : String,
   type_ : @ffi.Js,
 ) -> @ffi.Js =
   #| (self_, name, arg_type) => self_.resolve(name, arg_type)
 
 ///|
-extern "js" fn ffi_svc_dns_reverse(
-  self_ : Dns,
-  address : IpAddressInput,
-) -> @ffi.Js =
+extern "js" fn ffi_svc_dns_reverse(self_ : Dns, address : String) -> @ffi.Js =
   #| (self_, address) => self_.reverse(address)
 
 ///|
@@ -127,14 +132,12 @@ extern "js" fn ffi_host_domain_name_from_string_unsafe(
 
 ///|
 #module("effect/net/Host")
-extern "js" fn ffi_host_domain_name_from_input(
-  input : DomainNameInput,
-) -> @ffi.Js = "domainNameFromInput"
+extern "js" fn ffi_host_domain_name_from_input(input : String) -> @ffi.Js = "domainNameFromInput"
 
 ///|
 #module("effect/net/Host")
 extern "js" fn ffi_host_domain_name_from_input_unsafe(
-  input : DomainNameInput,
+  input : String,
 ) -> DomainName = "domainNameFromInputUnsafe"
 
 ///|
@@ -147,11 +150,11 @@ extern "js" fn ffi_host_from_string_unsafe(input : String) -> Host = "hostFromSt
 
 ///|
 #module("effect/net/Host")
-extern "js" fn ffi_host_from_input(input : HostInput) -> @ffi.Js = "hostFromInput"
+extern "js" fn ffi_host_from_input(input : String) -> @ffi.Js = "hostFromInput"
 
 ///|
 #module("effect/net/Host")
-extern "js" fn ffi_host_from_input_unsafe(input : HostInput) -> Host = "hostFromInputUnsafe"
+extern "js" fn ffi_host_from_input_unsafe(input : String) -> Host = "hostFromInputUnsafe"
 
 ///|
 #module("effect/net/Host")
@@ -189,13 +192,11 @@ extern "js" fn ffi_host_port_from_string_unsafe(input : String) -> HostPort = "h
 
 ///|
 #module("effect/net/Host")
-extern "js" fn ffi_host_port_from_input(input : HostPortInput) -> @ffi.Js = "hostPortFromInput"
+extern "js" fn ffi_host_port_from_input(input : String) -> @ffi.Js = "hostPortFromInput"
 
 ///|
 #module("effect/net/Host")
-extern "js" fn ffi_host_port_from_input_unsafe(
-  input : HostPortInput,
-) -> HostPort = "hostPortFromInputUnsafe"
+extern "js" fn ffi_host_port_from_input_unsafe(input : String) -> HostPort = "hostPortFromInputUnsafe"
 
 ///|
 #module("effect/net/Host")
@@ -256,28 +257,28 @@ extern "js" fn ffi_ip_interface_from_string(
 ///|
 #module("effect/net/IpInterface")
 extern "js" fn ffi_ip_interface_ipv4_from_input(
-  input : Ipv4InterfaceInput,
+  input : String,
   options : @ffi.Js,
 ) -> @ffi.Js = "ipv4FromInput"
 
 ///|
 #module("effect/net/IpInterface")
 extern "js" fn ffi_ip_interface_ipv6_from_input(
-  input : Ipv6InterfaceInput,
+  input : String,
   options : @ffi.Js,
 ) -> @ffi.Js = "ipv6FromInput"
 
 ///|
 #module("effect/net/IpInterface")
 extern "js" fn ffi_ip_interface_from_input(
-  input : IpInterfaceInput,
+  input : String,
   options : @ffi.Js,
 ) -> @ffi.Js = "fromInput"
 
 ///|
 #module("effect/net/IpInterface")
 extern "js" fn ffi_ip_interface_from_input_unsafe(
-  input : IpInterfaceInput,
+  input : String,
   options : @ffi.Js,
 ) -> IpInterface = "fromInputUnsafe"
 
@@ -343,25 +344,19 @@ extern "js" fn ffi_ip_network_from_string(input : String) -> @ffi.Js = "fromStri
 
 ///|
 #module("effect/net/IpNetwork")
-extern "js" fn ffi_ip_network_ipv4_from_input(
-  input : Ipv4NetworkInput,
-) -> @ffi.Js = "ipv4FromInput"
+extern "js" fn ffi_ip_network_ipv4_from_input(input : String) -> @ffi.Js = "ipv4FromInput"
 
 ///|
 #module("effect/net/IpNetwork")
-extern "js" fn ffi_ip_network_ipv6_from_input(
-  input : Ipv6NetworkInput,
-) -> @ffi.Js = "ipv6FromInput"
+extern "js" fn ffi_ip_network_ipv6_from_input(input : String) -> @ffi.Js = "ipv6FromInput"
 
 ///|
 #module("effect/net/IpNetwork")
-extern "js" fn ffi_ip_network_from_input(input : IpNetworkInput) -> @ffi.Js = "fromInput"
+extern "js" fn ffi_ip_network_from_input(input : String) -> @ffi.Js = "fromInput"
 
 ///|
 #module("effect/net/IpNetwork")
-extern "js" fn ffi_ip_network_from_input_unsafe(
-  input : IpNetworkInput,
-) -> IpNetwork = "fromInputUnsafe"
+extern "js" fn ffi_ip_network_from_input_unsafe(input : String) -> IpNetwork = "fromInputUnsafe"
 
 ///|
 #module("effect/net/IpNetwork")
@@ -476,21 +471,15 @@ extern "js" fn ffi_address_ipv6_from_bytes_unsafe(bytes : Bytes) -> Ipv6Address 
 
 ///|
 #module("effect/net/NetAddress")
-extern "js" fn ffi_address_ipv4_from_octets(
-  octets : NetAddressOctets,
-) -> @ffi.Js = "ipv4FromOctets"
+extern "js" fn ffi_address_ipv4_from_octets(octets : @ffi.Js) -> @ffi.Js = "ipv4FromOctets"
 
 ///|
 #module("effect/net/NetAddress")
-extern "js" fn ffi_address_ipv6_from_segments(
-  segments : NetAddressSegments,
-) -> @ffi.Js = "ipv6FromSegments"
+extern "js" fn ffi_address_ipv6_from_segments(segments : @ffi.Js) -> @ffi.Js = "ipv6FromSegments"
 
 ///|
 #module("effect/net/NetAddress")
-extern "js" fn ffi_address_mac_address_from_octets(
-  octets : NetAddressOctets,
-) -> @ffi.Js = "macAddressFromOctets"
+extern "js" fn ffi_address_mac_address_from_octets(octets : @ffi.Js) -> @ffi.Js = "macAddressFromOctets"
 
 ///|
 #module("effect/net/NetAddress")
@@ -504,14 +493,12 @@ extern "js" fn ffi_address_mac_address_from_string_unsafe(
 
 ///|
 #module("effect/net/NetAddress")
-extern "js" fn ffi_address_mac_address_from_input(
-  input : MacAddressInput,
-) -> @ffi.Js = "macAddressFromInput"
+extern "js" fn ffi_address_mac_address_from_input(input : String) -> @ffi.Js = "macAddressFromInput"
 
 ///|
 #module("effect/net/NetAddress")
 extern "js" fn ffi_address_mac_address_from_input_unsafe(
-  input : MacAddressInput,
+  input : String,
 ) -> MacAddress = "macAddressFromInputUnsafe"
 
 ///|
@@ -532,21 +519,19 @@ extern "js" fn ffi_address_ip_from_string_unsafe(input : String) -> IpAddress = 
 
 ///|
 #module("effect/net/NetAddress")
-extern "js" fn ffi_address_ip_from_input(input : IpAddressInput) -> @ffi.Js = "ipFromInput"
+extern "js" fn ffi_address_ip_from_input(input : String) -> @ffi.Js = "ipFromInput"
 
 ///|
 #module("effect/net/NetAddress")
-extern "js" fn ffi_address_ip_from_input_unsafe(
-  input : IpAddressInput,
-) -> IpAddress = "ipFromInputUnsafe"
+extern "js" fn ffi_address_ip_from_input_unsafe(input : String) -> IpAddress = "ipFromInputUnsafe"
 
 ///|
 #module("effect/net/NetAddress")
-extern "js" fn ffi_address_ipv4_from_input(input : Ipv4AddressInput) -> @ffi.Js = "ipv4FromInput"
+extern "js" fn ffi_address_ipv4_from_input(input : String) -> @ffi.Js = "ipv4FromInput"
 
 ///|
 #module("effect/net/NetAddress")
-extern "js" fn ffi_address_ipv6_from_input(input : Ipv6AddressInput) -> @ffi.Js = "ipv6FromInput"
+extern "js" fn ffi_address_ipv6_from_input(input : String) -> @ffi.Js = "ipv6FromInput"
 
 ///|
 #module("effect/net/NetAddress")
@@ -561,7 +546,7 @@ extern "js" fn ffi_address_scoped_ipv6_literal_from_string(
 ///|
 #module("effect/net/NetAddress")
 extern "js" fn ffi_address_scoped_ipv6_literal_from_input(
-  input : ScopedIpv6LiteralInput,
+  input : String,
 ) -> @ffi.Js = "scopedIpv6LiteralFromInput"
 
 ///|
@@ -616,7 +601,7 @@ extern "js" fn ffi_address_is_mac_universally_administered(
 #module("effect/net/NetAddress")
 extern "js" fn ffi_ip_address_match_(
   self_ : IpAddress,
-  options : NetAddressOptions,
+  options : NetAddressOptionsHandle,
 ) -> NetAddressMatchOut = "match"
 
 ///|
@@ -766,14 +751,12 @@ extern "js" fn ffi_address_inet_address_from_string_unsafe(
 
 ///|
 #module("effect/net/NetAddress")
-extern "js" fn ffi_address_inet_address_from_input(
-  input : InetAddressInput,
-) -> @ffi.Js = "inetAddressFromInput"
+extern "js" fn ffi_address_inet_address_from_input(input : String) -> @ffi.Js = "inetAddressFromInput"
 
 ///|
 #module("effect/net/NetAddress")
 extern "js" fn ffi_address_inet_address_from_input_unsafe(
-  input : InetAddressInput,
+  input : String,
 ) -> InetAddress = "inetAddressFromInputUnsafe"
 
 ///|
@@ -841,12 +824,12 @@ extern "js" fn ffi_unix_path_address_format_unix_path(
 
 ///|
 #module("effect/net/NetAddress")
-extern "js" fn ffi_address_socket_address_from_input(input : Input) -> @ffi.Js = "socketAddressFromInput"
+extern "js" fn ffi_address_socket_address_from_input(input : String) -> @ffi.Js = "socketAddressFromInput"
 
 ///|
 #module("effect/net/NetAddress")
 extern "js" fn ffi_address_socket_address_from_input_unsafe(
-  input : Input,
+  input : String,
 ) -> SocketAddress = "socketAddressFromInputUnsafe"
 
 ///|

@@ -38,10 +38,10 @@ pub fn message_get_extension(
 /// - **TS Signature**: `setExtension<A extends object>(message: A, extension: ExtensionDescriptor, value: unknown): Result<A & Message, ProtobufMessageError>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/protobuf/ProtobufMessage#setExtension
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/protobuf/ProtobufMessage.ts#L269
-pub fn[A] message_set_extension(
+pub fn[A, V] message_set_extension(
   message : A,
   extension : ExtensionDescriptor,
-  value : @Schema.Unknown,
+  value : V,
 ) -> Result[ProtobufMessageSetExtensionOutOk, ProtobufMessageError] {
   let _jr0 = ffi_message_set_extension(
     @ffi.js(message),

@@ -19,16 +19,11 @@
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClient#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClient.ts#L206
 pub fn[E, R : @Http.HasHttpClient] open_ai_client_make(
-  options : Options,
+  options : OpenAiClientOptions,
 ) -> @Effect.Effect[Service, E, R] {
   let _cap_http_client : (R) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() { ffi_open_ai_client_make_run(@ffi.js(options)) }),
-      fn(eff) { eff },
-    ),
-  )
+  @Effect.unsafe_from_js(ffi_open_ai_client_make(options))
 }
 
 ///|
@@ -44,13 +39,11 @@ pub fn[E, R : @Http.HasHttpClient] open_ai_client_make(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClient#layer
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClient.ts#L390
 pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_layer(
-  options : Options,
+  options : OpenAiClientOptions,
 ) -> @Effect.Layer[@Effect.NoEnv, E, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_open_ai_client_layer_load(@ffi.js(options))
-  })
+  @Effect.unsafe_layer_from_js(ffi_open_ai_client_layer(options))
 }
 
 ///|
@@ -72,19 +65,36 @@ pub fn[E, RIn : @Http.HasHttpClient] open_ai_client_layer(
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClient#layerConfig
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClient.ts#L414
 pub fn[RIn : @Http.HasHttpClient] open_ai_client_layer_config(
-  options? : OpenAiClientOptions,
+  api_key? : AiOpenaiConfig,
+  api_url? : AiOpenaiConfig,
+  organization_id? : AiOpenaiConfig,
+  project_id? : AiOpenaiConfig,
 ) -> @Effect.Layer[@Effect.NoEnv, @Config.ConfigError, RIn] {
   let _cap_http_client : (RIn) -> @Effect.Provided[@Http.HttpClient] = @Http.HasHttpClient::http_client_cap
   ignore(_cap_http_client)
   @Effect.Layer::decode_error_raw(
-    @Effect.Layer::unsafe_from_promise(fn() {
-      ffi_open_ai_client_layer_config_load(
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+    @Effect.unsafe_layer_from_js(
+      ffi_open_ai_client_layer_config(
+        ffi_opts_open_ai_client_options(
+          match api_key {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match api_url {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match organization_id {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match project_id {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
+      ),
+    ),
     @Config.ConfigError::from_raw,
   )
 }
@@ -152,20 +162,119 @@ pub fn[E, R : HasOpenAiSocket] open_ai_socket() -> @Effect.Effect[
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiClient.OpenAiSocket.createResponseStream`
 /// - **TS Signature**: `createResponseStream(options?: Omit<{ readonly metadata?: { readonly [x: string]: string; } | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | undefined; readonly top_p?: number | undefined; readonly user?: string | undefined; reado…): Effect<readonly [response: HttpClientResponse, stream: Stream<UnknownResponseStreamEvent | { readonly type: "response.created"; readonly response: { readonly id: string; readonly object?: "response" | undefined; readonly model: string; readonly c…, AiError, never>`
+/// - **Allowed `prompt_cache_retention`**: `"24h"` | `"in_memory"`
+/// - **Allowed `truncation`**: `"auto"` | `"disabled"`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiClient#OpenAiSocket
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiClient.ts#L77
 pub fn[R] OpenAiSocket::create_response_stream(
   self : OpenAiSocket,
-  options? : OpenAiSocketOptions,
+  top_logprobs? : Double,
+  temperature? : Double,
+  top_p? : Double,
+  user? : String,
+  safety_identifier? : String,
+  prompt_cache_key? : String,
+  prompt_cache_retention? : String,
+  service_tier? : String,
+  previous_response_id? : String,
+  model? : String,
+  background? : Bool,
+  max_output_tokens? : Double,
+  max_tool_calls? : Double,
+  truncation? : String,
+  include_? : ArrayView[String],
+  store? : Bool,
+  instructions? : String,
+  conversation? : String,
+  modalities? : ArrayView[String],
+  seed? : Double,
 ) -> @Effect.Effect[OpenAiSocketCreateResponseStreamResult, @Ai.AiError, R] {
   @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(
       ffi_svc_open_ai_socket_create_response_stream(
         self,
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
+        ffi_opts_open_ai_socket_options(
+          match top_logprobs {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match temperature {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match top_p {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match user {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match safety_identifier {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match prompt_cache_key {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match prompt_cache_retention {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match service_tier {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match previous_response_id {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match model {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match background {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match max_output_tokens {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match max_tool_calls {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match truncation {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match include_ {
+            Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
+            None => @ffi.ffi_undefined()
+          },
+          match store {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match instructions {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match conversation {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+          match modalities {
+            Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
+            None => @ffi.ffi_undefined()
+          },
+          match seed {
+            Some(_ov) => @ffi.js(_ov)
+            None => @ffi.ffi_undefined()
+          },
+        ),
       ),
     ),
     @Ai.AiError::from_raw,
@@ -198,12 +307,7 @@ pub fn[A, E, R : @Socket.HasWebSocketConstructor] open_ai_client_with_web_socket
   ] = @Socket.HasWebSocketConstructor::web_socket_constructor_cap
   ignore(_cap_web_socket_constructor)
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_open_ai_client_with_web_socket_mode_run(@ffi.js(effect))
-      }),
-      fn(eff) { eff },
-    ),
+    ffi_open_ai_client_with_web_socket_mode(@ffi.js(effect)),
   )
 }
 

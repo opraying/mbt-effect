@@ -167,13 +167,17 @@ pub fn[A, E, R] SubscriptionRef::get_and_update_some_effect(
 /// - **TS Signature**: `modifyEffect<A, B, E, R>(self: SubscriptionRef<A>, modify: (a: A) => Effect<readonly [B, A], E, R>): Effect<B, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SubscriptionRef#modifyEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SubscriptionRef.ts#L871
-pub fn[A, E, R] SubscriptionRef::modify_effect(
+pub fn[A, B, E, R] SubscriptionRef::modify_effect(
   self : SubscriptionRef[A],
-  modify : (A) -> @Effect.Effect[SubscriptionRefModifyRet, E, R],
-) -> @Effect.Effect[SubscriptionRefModifyEffectResult, E, R] {
+  modify : (A) -> @Effect.Effect[(B, A), E, R],
+) -> @Effect.Effect[B, E, R] {
   @Effect.unsafe_from_js(
     ffi_subscription_ref_modify_effect(@ffi.js(self), fn(_fx) {
-      @ffi.js(modify(_fx.cast()))
+      @ffi.ffi_map(@ffi.js(modify(_fx.cast())), fn(_ec0) {
+        let _ev0 : (B, A) = _ec0.cast()
+        let _tp1 = _ev0
+        @ffi.ffi_pair(@ffi.js(_tp1.0), @ffi.js(_tp1.1))
+      })
     }),
   )
 }
@@ -196,12 +200,21 @@ pub fn[A, E, R] SubscriptionRef::modify_effect(
 /// - **TS Signature**: `modifySome<A, B>(self: SubscriptionRef<A>, modify: (a: A) => readonly [B, Option<A>]): Effect<B, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SubscriptionRef#modifySome
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SubscriptionRef.ts#L982
-pub fn[A, E, R] SubscriptionRef::modify_some(
+pub fn[A, B, E, R] SubscriptionRef::modify_some(
   self : SubscriptionRef[A],
-  modify : SubscriptionRefModify,
-) -> @Effect.Effect[SubscriptionRefModifySomeResult, E, R] {
+  modify : (A) -> (B, A?),
+) -> @Effect.Effect[B, E, R] {
   @Effect.unsafe_from_js(
-    ffi_subscription_ref_modify_some(@ffi.js(self), modify),
+    ffi_subscription_ref_modify_some(@ffi.js(self), fn(_fx) {
+      let _tp0 = modify(_fx.cast())
+      @ffi.ffi_pair(
+        @ffi.js(_tp0.0),
+        match _tp0.1 {
+          Some(_ov1) => @ffi.ffi_option_some(@ffi.js(_ov1))
+          None => @ffi.ffi_option_none()
+        },
+      )
+    }),
   )
 }
 
@@ -223,13 +236,23 @@ pub fn[A, E, R] SubscriptionRef::modify_some(
 /// - **TS Signature**: `modifySomeEffect<A, B, R, E>(self: SubscriptionRef<A>, modify: (a: A) => Effect<readonly [B, Option<A>], E, R>): Effect<B, E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SubscriptionRef#modifySomeEffect
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SubscriptionRef.ts#L1114
-pub fn[A, E, R] SubscriptionRef::modify_some_effect(
+pub fn[A, B, E, R] SubscriptionRef::modify_some_effect(
   self : SubscriptionRef[A],
-  modify : (A) -> @Effect.Effect[SubscriptionRefModifyRet, E, R],
-) -> @Effect.Effect[SubscriptionRefModifySomeEffectResult, E, R] {
+  modify : (A) -> @Effect.Effect[(B, A?), E, R],
+) -> @Effect.Effect[B, E, R] {
   @Effect.unsafe_from_js(
     ffi_subscription_ref_modify_some_effect(@ffi.js(self), fn(_fx) {
-      @ffi.js(modify(_fx.cast()))
+      @ffi.ffi_map(@ffi.js(modify(_fx.cast())), fn(_ec0) {
+        let _ev0 : (B, A?) = _ec0.cast()
+        let _tp1 = _ev0
+        @ffi.ffi_pair(
+          @ffi.js(_tp1.0),
+          match _tp1.1 {
+            Some(_ov2) => @ffi.ffi_option_some(@ffi.js(_ov2))
+            None => @ffi.ffi_option_none()
+          },
+        )
+      })
     }),
   )
 }

@@ -5,20 +5,16 @@
 /// - **TS Signature**: `make<E, R>(httpClient: With<E, R>, options?: { readonly transformClient?: ((client: With<E, R>) => Effect<With<E, R>, never, never>) | undefined; } | undefined): OpenRouterClient<E, R>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/Generated#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/Generated.ts#L49192
-pub fn[E, R] generated_make(
-  http_client : With,
-  options? : GeneratedOptions,
-) -> @Effect.Effect[OpenRouterClient, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_generated_make_run(
-        @ffi.js(http_client),
-        match options {
-          Some(_pv) => @ffi.js(_pv)
-          None => @ffi.ffi_undefined()
-        },
-      )
-    }),
+pub fn generated_make(
+  http_client : @Http.HttpClient,
+  options? : GeneratedOptionsHandle,
+) -> OpenRouterClient {
+  ffi_generated_make(
+    @ffi.js(http_client),
+    match options {
+      Some(_pv) => @ffi.js(_pv)
+      None => @ffi.ffi_undefined()
+    },
   )
 }
 
@@ -27,18 +23,10 @@ pub fn[E, R] generated_make(
 /// - **TS Signature**: `OpenRouterClientError<Tag extends string, E>(tag: Tag, cause: E, response: HttpClientResponse): OpenRouterClientError<Tag, E>`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openrouter/Generated#OpenRouterClientError
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openrouter/src/Generated.ts#L60639
-pub fn[E, R] generated_open_router_client_error(
+pub fn[T] generated_open_router_client_error(
   tag : String,
-  cause : E,
-  response : HttpClientResponse,
-) -> @Effect.Effect[OpenRouterClientError, E, R] {
-  @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() {
-      ffi_generated_open_router_client_error_run(
-        @ffi.js(tag),
-        @ffi.js(cause),
-        @ffi.js(response),
-      )
-    }),
-  )
+  cause : T,
+  response : @Http.HttpClientResponse,
+) -> OpenRouterClientError {
+  ffi_generated_open_router_client_error(tag, @ffi.js(cause), @ffi.js(response))
 }

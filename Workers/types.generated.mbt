@@ -3,22 +3,12 @@
 ///|
 /// - **Extension**: Generated opaque handle for `Workers`.
 #external
-pub type ArrayBufferView
-
-///|
-/// - **Extension**: Generated opaque handle for `Workers`.
-#external
 pub type Declare
 
 ///|
 /// - **Extension**: Generated opaque handle for `Workers`.
 #external
 pub type Getter
-
-///|
-/// - **Extension**: Generated opaque handle for `Workers`.
-#external
-pub type Iterable
 
 ///|
 /// - **Extension**: Generated opaque handle for `Workers`.
@@ -58,7 +48,7 @@ pub type WorkerMakePlatformOut
 ///|
 /// - **Extension**: Generated opaque handle for `Workers`.
 #external
-pub type WorkerOptions
+pub type WorkerOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `Workers`.

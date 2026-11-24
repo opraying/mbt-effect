@@ -79,7 +79,7 @@ pub fn[E, R : HasInterruptExitCode] interrupt_exit_code() -> Effect[
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Runtime#defaultTeardown
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Runtime.ts#L183
 pub fn runtime_default_teardown(
-  exit : EffectExit,
+  exit : ExitRaw,
   on_exit : (Double) -> Unit,
 ) -> Unit {
   ffi_runtime_default_teardown(exit, fn(_fx) {
@@ -127,8 +127,8 @@ pub fn runtime_make_run_main(f : RuntimeF) -> RuntimeMakeRunMainOut {
 /// - **TS Signature**: `getErrorExitCode(u: unknown): number`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Runtime#getErrorExitCode
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Runtime.ts#L399
-pub fn runtime_get_error_exit_code(u : RuntimeU) -> Double {
-  ffi_runtime_get_error_exit_code(u)
+pub fn[V] runtime_get_error_exit_code(u : V) -> Double {
+  ffi_runtime_get_error_exit_code(@ffi.js(u))
 }
 
 ///|
@@ -148,6 +148,6 @@ pub fn runtime_get_error_exit_code(u : RuntimeU) -> Double {
 /// - **TS Signature**: `getErrorReported(u: unknown): boolean`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Runtime#getErrorReported
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Runtime.ts#L490
-pub fn runtime_get_error_reported(u : RuntimeU) -> Bool {
-  ffi_runtime_get_error_reported(u)
+pub fn[V] runtime_get_error_reported(u : V) -> Bool {
+  ffi_runtime_get_error_reported(@ffi.js(u))
 }

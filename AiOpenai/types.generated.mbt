@@ -8,12 +8,7 @@ pub type DecisionModel
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
-pub type GeneratedOptions
-
-///|
-/// - **Extension**: Generated opaque handle for `AiOpenai`.
-#external
-pub type HttpClientResponse
+pub type GeneratedOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
@@ -81,6 +76,21 @@ pub type OpenAiClientGeneratedListAgentSessionEventsSseElem
 pub type OpenAiClientGeneratedOptions
 
 ///|
+/// Construct a `OpenAiClientGeneratedOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn OpenAiClientGeneratedOptions::from_json(
+  json : Json,
+) -> OpenAiClientGeneratedOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
+/// - **Extension**: Generated opaque handle for `AiOpenai`.
+#external
+pub type OpenAiClientGeneratedOptionsHandle
+
+///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
 pub type OpenAiClientGeneratedSubmitToolOuputsToRunSseElem
@@ -91,14 +101,27 @@ pub type OpenAiClientGeneratedSubmitToolOuputsToRunSseElem
 pub type OpenAiClientOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `AiOpenai`.
-#external
-pub type OpenAiDecisionModelOptions
+/// Construct a `OpenAiClientOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn OpenAiClientOptions::from_json(json : Json) -> OpenAiClientOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
 pub type OpenAiEmbeddingModelArgs0
+
+///|
+/// Construct a `OpenAiEmbeddingModelArgs0` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn OpenAiEmbeddingModelArgs0::from_json(
+  json : Json,
+) -> OpenAiEmbeddingModelArgs0 {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
@@ -111,14 +134,29 @@ pub type OpenAiEmbeddingModelModel
 pub type OpenAiEmbeddingModelOptions
 
 ///|
+/// Construct a `OpenAiEmbeddingModelOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn OpenAiEmbeddingModelOptions::from_json(
+  json : Json,
+) -> OpenAiEmbeddingModelOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
+
+///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
 pub type OpenAiLanguageModelArgs0
 
 ///|
-/// - **Extension**: Generated opaque handle for `AiOpenai`.
-#external
-pub type OpenAiLanguageModelConfig
+/// Construct a `OpenAiLanguageModelArgs0` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn OpenAiLanguageModelArgs0::from_json(
+  json : Json,
+) -> OpenAiLanguageModelArgs0 {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
@@ -131,9 +169,14 @@ pub type OpenAiLanguageModelModel
 pub type OpenAiLanguageModelOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `AiOpenai`.
-#external
-pub type OpenAiLanguageModelOverrides
+/// Construct a `OpenAiLanguageModelOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn OpenAiLanguageModelOptions::from_json(
+  json : Json,
+) -> OpenAiLanguageModelOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
@@ -143,17 +186,30 @@ pub type OpenAiSocketCreateResponseStreamResult
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
-pub type OpenAiSocketOptions
+pub type OpenAiTelemetryAttributeOptions
 
 ///|
-/// - **Extension**: Generated opaque handle for `AiOpenai`.
-#external
-pub type OpenAiTelemetryAttributeOptions
+/// Construct a `OpenAiTelemetryAttributeOptions` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn OpenAiTelemetryAttributeOptions::from_json(
+  json : Json,
+) -> OpenAiTelemetryAttributeOptions {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
 pub type OpenAiToolArgs
+
+///|
+/// Construct a `OpenAiToolArgs` handle from a MoonBit `Json` object/value.
+///
+/// - **Extension**: Generated JSON constructor for plain-object opaque handle.
+pub fn OpenAiToolArgs::from_json(json : Json) -> OpenAiToolArgs {
+  @ffi.ffi_json_to_js(json).cast()
+}
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
@@ -163,7 +219,7 @@ pub type OpenAiWorkloadIdentityMakeResult
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
-pub type Options
+pub type OpenAiWorkloadIdentityOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
@@ -174,16 +230,6 @@ pub type ProviderDefined
 /// - **Extension**: Generated opaque handle for `AiOpenai`.
 #external
 pub type Service
-
-///|
-/// - **Extension**: Generated opaque handle for `AiOpenai`.
-#external
-pub type Span
-
-///|
-/// - **Extension**: Generated opaque handle for `AiOpenai`.
-#external
-pub type With
 
 ///|
 /// - **Extension**: Generated opaque handle for `AiOpenai`.

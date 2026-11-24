@@ -25,14 +25,14 @@ pub fn[E, R] inject_registry() -> @Effect.Effect[@Atom.Registry, E, R] {
 /// - **TS Signature**: `useAtom<R, W, Mode extends "promise" | "promiseExit" | "value">(atom: () => Writable<R, W>, options?: { readonly mode?: ([R] extends [AsyncResult<any, any>] ? Mode : "value") | undefined; } | undefined): readonly [Readonly<Ref<R, R>>, write: "promise" extends Mode ? (value: W) => Promise<Success<R>> : "promiseExit" extends Mode ? (value: W) => Promise<Exit<Success<R>, Failure<R>>> : (value: W | ((value: R) => W)) => void]`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-vue#useAtom
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/vue/src/index.ts#L125
-pub fn[E, R] use_atom(
-  atom : AtomVueAtom,
-  options? : AtomVueOptions,
+pub fn[W, E, R] use_atom(
+  atom : () -> @Atom.Atom[R, W],
+  options? : AtomVueOptionsHandle,
 ) -> @Effect.Effect[AtomVueUseAtomOut, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_use_atom_run(
-        @ffi.js(atom),
+        fn() { @ffi.js(atom()) },
         match options {
           Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
@@ -49,11 +49,11 @@ pub fn[E, R] use_atom(
 /// - **TS Signature**: `useAtomValue<A>(atom: () => Atom<A>): Readonly<Ref<A, A>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-vue#useAtomValue
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/vue/src/index.ts#L151
-pub fn[E, R] use_atom_value(
-  atom : AtomVueAtom,
+pub fn[A, E, R] use_atom_value(
+  atom : () -> @Atom.Atom[A, @Atom.ReadOnly],
 ) -> @Effect.Effect[AtomVueUseAtomValueOut, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_use_atom_value_run(@ffi.js(atom)) }),
+    @ffi.ffi_promise(fn() { ffi_use_atom_value_run(fn() { @ffi.js(atom()) }) }),
   )
 }
 
@@ -71,14 +71,14 @@ pub fn[E, R] use_atom_value(
 /// - **TS Signature**: `useAtomSet<R, W, Mode extends "promise" | "promiseExit" | "value">(atom: () => Writable<R, W>, options?: { readonly mode?: ([R] extends [AsyncResult<any, any>] ? Mode : "value") | undefined; } | undefined): "promise" extends Mode ? (value: W, options?: { readonly signal?: AbortSignal | undefined; } | undefined) => Promise<Success<R>> : "promiseExit" extends Mode ? (value: W, options?: { readonly signal?: AbortSignal | undefined; } | undefined) => Promise<Exit<Success<R>, Failure<R>>> : (value: W | ((value: R) => W)) => v…`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-vue#useAtomSet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/vue/src/index.ts#L215
-pub fn[E, R] use_atom_set(
-  atom : AtomVueAtom,
-  options? : AtomVueOptions,
+pub fn[W, E, R] use_atom_set(
+  atom : () -> @Atom.Atom[R, W],
+  options? : AtomVueOptionsHandle,
 ) -> @Effect.Effect[AtomVueUseAtomSetOut, E, R] {
   @Effect.unsafe_from_js(
     @ffi.ffi_promise(fn() {
       ffi_use_atom_set_run(
-        @ffi.js(atom),
+        fn() { @ffi.js(atom()) },
         match options {
           Some(_pv) => @ffi.js(_pv)
           None => @ffi.ffi_undefined()
@@ -95,10 +95,10 @@ pub fn[E, R] use_atom_set(
 /// - **TS Signature**: `useAtomRef<A>(atomRef: () => ReadonlyRef<A>): Readonly<Ref<A, A>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/atom-vue#useAtomRef
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/atom/vue/src/index.ts#L257
-pub fn[E, R] use_atom_ref(
-  atom_ref : AtomVueAtomRef,
+pub fn[A, E, R] use_atom_ref(
+  atom_ref : () -> @Atom.AtomRef[A],
 ) -> @Effect.Effect[AtomVueUseAtomRefOut, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_promise(fn() { ffi_use_atom_ref_run(@ffi.js(atom_ref)) }),
+    @ffi.ffi_promise(fn() { ffi_use_atom_ref_run(fn() { @ffi.js(atom_ref()) }) }),
   )
 }

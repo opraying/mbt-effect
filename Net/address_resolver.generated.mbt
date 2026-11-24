@@ -65,7 +65,7 @@ pub fn[E, R : HasAddressResolver] address_resolver() -> @Effect.Effect[
 pub fn[R] AddressResolver::resolve(
   self : AddressResolver,
   target : AddressResolverTarget,
-  options : AddressResolverOptions,
+  options : AddressResolverOptionsHandle,
 ) -> @Effect.Effect[Array[Inet], Error, R] {
   @Effect.Effect::decode_error_or_upstream_raw(
     @Effect.unsafe_from_js(

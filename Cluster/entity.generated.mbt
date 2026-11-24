@@ -166,14 +166,14 @@ pub fn CurrentRunnerAddress::to_string(self : CurrentRunnerAddress) -> String {
 ///|
 /// Formats the runner address for Node.js inspection.
 ///
-/// - **Upstream**: `effect/cluster/Entity.CurrentRunnerAddress.__@NodeInspectSymbol@281474976710734`
-/// - **TS Signature**: `__@NodeInspectSymbol@281474976710734(): string`
+/// - **Upstream**: `effect/cluster/Entity.CurrentRunnerAddress.__@NodeInspectSymbol@281474976710837`
+/// - **TS Signature**: `__@NodeInspectSymbol@281474976710837(): string`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/cluster/Entity#CurrentRunnerAddress
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Entity.ts#L557
-pub fn CurrentRunnerAddress::node_inspect_symbol_281474976710734(
+pub fn CurrentRunnerAddress::node_inspect_symbol_281474976710837(
   self : CurrentRunnerAddress,
 ) -> String {
-  ffi_svc_current_runner_address_node_inspect_symbol_281474976710734(self).cast()
+  ffi_svc_current_runner_address_node_inspect_symbol_281474976710837(self).cast()
 }
 
 ///|

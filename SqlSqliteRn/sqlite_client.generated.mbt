@@ -88,7 +88,10 @@ pub fn[R] SqliteClient::unsafe_(
 /// - **TS Signature**: `literal(sql: string): Fragment`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-react-native/SqliteClient#SqliteClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-react-native/src/SqliteClient.ts#L72
-pub fn SqliteClient::literal(self : SqliteClient, sql : String) -> Fragment {
+pub fn SqliteClient::literal(
+  self : SqliteClient,
+  sql : String,
+) -> @Sql.Fragment {
   ffi_svc_sqlite_client_literal(self, sql).cast()
 }
 
@@ -97,9 +100,9 @@ pub fn SqliteClient::literal(self : SqliteClient, sql : String) -> Fragment {
 /// - **TS Signature**: `in(value: readonly unknown[]): ArrayHelper`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-react-native/SqliteClient#SqliteClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-react-native/src/SqliteClient.ts#L72
-pub fn SqliteClient::in_(
+pub fn[V] SqliteClient::in_(
   self : SqliteClient,
-  value : ArrayView[@Schema.Unknown],
+  value : ArrayView[V],
 ) -> ArrayHelper {
   ffi_svc_sqlite_client_in_(self, @ffi.js(FixedArray::from_array(value))).cast()
 }
@@ -111,9 +114,18 @@ pub fn SqliteClient::in_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-react-native/src/SqliteClient.ts#L72
 pub fn SqliteClient::insert(
   self : SqliteClient,
-  value : SqliteClientValue,
+  value : ArrayView[Map[String, Json]],
 ) -> RecordInsertHelper {
-  ffi_svc_sqlite_client_insert(self, value).cast()
+  ffi_svc_sqlite_client_insert(
+    self,
+    @ffi.js(
+      FixedArray::makei(value.length(), fn(_ai0) {
+        @ffi.ffi_map_to_record(value[_ai0], fn(_mv1) {
+          @ffi.ffi_json_to_js(_mv1)
+        })
+      }),
+    ),
+  ).cast()
 }
 
 ///|
@@ -126,7 +138,7 @@ pub fn SqliteClient::insert(
 pub fn[A] SqliteClient::update(
   self : SqliteClient,
   value : A,
-  omit? : ArrayView[SqliteClientOmitItem],
+  omit? : ArrayView[String],
 ) -> RecordUpdateHelperSingle {
   ffi_svc_sqlite_client_update(
     self,
@@ -147,8 +159,8 @@ pub fn[A] SqliteClient::update(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-react-native/src/SqliteClient.ts#L72
 pub fn SqliteClient::and_(
   self : SqliteClient,
-  clauses : ArrayView[SqliteClientClausesItem],
-) -> Fragment {
+  clauses : ArrayView[@Sql.Fragment],
+) -> @Sql.Fragment {
   ffi_svc_sqlite_client_and_(self, @ffi.js(FixedArray::from_array(clauses))).cast()
 }
 
@@ -161,8 +173,8 @@ pub fn SqliteClient::and_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-react-native/src/SqliteClient.ts#L72
 pub fn SqliteClient::or_(
   self : SqliteClient,
-  clauses : ArrayView[SqliteClientClausesItem],
-) -> Fragment {
+  clauses : ArrayView[@Sql.Fragment],
+) -> @Sql.Fragment {
   ffi_svc_sqlite_client_or_(self, @ffi.js(FixedArray::from_array(clauses))).cast()
 }
 
@@ -175,8 +187,8 @@ pub fn SqliteClient::or_(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-react-native/src/SqliteClient.ts#L72
 pub fn SqliteClient::csv(
   self : SqliteClient,
-  values : ArrayView[SqliteClientValuesItem],
-) -> Fragment {
+  values : ArrayView[@Sql.Fragment],
+) -> @Sql.Fragment {
   ffi_svc_sqlite_client_csv(self, @ffi.js(FixedArray::from_array(values))).cast()
 }
 
@@ -210,11 +222,24 @@ pub fn SqliteClient::join(
 /// - **TS Signature**: `onDialect<A, B, C, D, E>(options: { readonly sqlite: () => A; readonly pg: () => B; readonly mysql: () => C; readonly mssql: () => D; readonly clickhouse: () => E; }): A | B | C | D | E`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-react-native/SqliteClient#SqliteClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-react-native/src/SqliteClient.ts#L72
-pub fn SqliteClient::on_dialect(
+pub fn[A, B, C, T, U] SqliteClient::on_dialect(
   self : SqliteClient,
-  options : SqliteClientOptions,
+  sqlite~ : () -> A,
+  pg~ : () -> B,
+  mysql~ : () -> C,
+  mssql~ : () -> T,
+  clickhouse~ : () -> U,
 ) -> SqliteClientOnDialectOut {
-  ffi_svc_sqlite_client_on_dialect(self, options).cast()
+  ffi_svc_sqlite_client_on_dialect(
+    self,
+    ffi_opts_sqlite_client_options(
+      fn() { @ffi.js(sqlite()) },
+      fn() { @ffi.js(pg()) },
+      fn() { @ffi.js(mysql()) },
+      fn() { @ffi.js(mssql()) },
+      fn() { @ffi.js(clickhouse()) },
+    ),
+  ).cast()
 }
 
 ///|
@@ -222,16 +247,40 @@ pub fn SqliteClient::on_dialect(
 /// - **TS Signature**: `onDialectOrElse<A, B, C, D, E, F>(options?: { readonly orElse: () => A; readonly sqlite?: (() => B) | undefined; readonly pg?: (() => C) | undefined; readonly mysql?: (() => D) | undefined; readonly mssql?: (() => E) | undefined; readonly clickhouse?: (() => F) | undefined; }): A | B | C | D | E | F`
 /// - **API Docs**: https://effect.website/docs/v4/api/sql-sqlite-react-native/SqliteClient#SqliteClient
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-react-native/src/SqliteClient.ts#L72
-pub fn SqliteClient::on_dialect_or_else(
+pub fn[A, B, C, T, U, F] SqliteClient::on_dialect_or_else(
   self : SqliteClient,
-  options? : SqliteClientOptions,
+  or_else~ : () -> A,
+  sqlite? : () -> B,
+  pg? : () -> C,
+  mysql? : () -> T,
+  mssql? : () -> U,
+  clickhouse? : () -> F,
 ) -> SqliteClientOnDialectOrElseOut {
   ffi_svc_sqlite_client_on_dialect_or_else(
     self,
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_sqlite_client_options_2(
+      fn() { @ffi.js(or_else()) },
+      match sqlite {
+        Some(_cb) => @ffi.js(fn() -> @ffi.Js { @ffi.js(_cb()) })
+        None => @ffi.ffi_undefined()
+      },
+      match pg {
+        Some(_cb) => @ffi.js(fn() -> @ffi.Js { @ffi.js(_cb()) })
+        None => @ffi.ffi_undefined()
+      },
+      match mysql {
+        Some(_cb) => @ffi.js(fn() -> @ffi.Js { @ffi.js(_cb()) })
+        None => @ffi.ffi_undefined()
+      },
+      match mssql {
+        Some(_cb) => @ffi.js(fn() -> @ffi.Js { @ffi.js(_cb()) })
+        None => @ffi.ffi_undefined()
+      },
+      match clickhouse {
+        Some(_cb) => @ffi.js(fn() -> @ffi.Js { @ffi.js(_cb()) })
+        None => @ffi.ffi_undefined()
+      },
+    ),
   ).cast()
 }
 
@@ -295,11 +344,15 @@ pub fn[E, R] SqliteClient::after_commit(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-react-native/src/SqliteClient.ts#L72
 pub fn[A, E, R] SqliteClient::reactive(
   self : SqliteClient,
-  keys : SqliteClientKeys,
+  keys : ArrayView[String],
   effect : @Effect.Effect[A, E, R],
 ) -> @Stream.Stream[A, E, R] {
   @Stream.unsafe_from_js(
-    ffi_svc_sqlite_client_reactive(self, keys, @ffi.js(effect)),
+    ffi_svc_sqlite_client_reactive(
+      self,
+      @ffi.js(FixedArray::from_array(keys)),
+      @ffi.js(effect),
+    ),
   )
 }
 
@@ -312,13 +365,17 @@ pub fn[A, E, R] SqliteClient::reactive(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/sql/sqlite-react-native/src/SqliteClient.ts#L72
 pub fn[A, E, R : @Effect.HasScope] SqliteClient::reactive_mailbox(
   self : SqliteClient,
-  keys : SqliteClientKeys,
+  keys : ArrayView[String],
   effect : @Effect.Effect[A, E, R],
 ) -> @Effect.Effect[Dequeue, E, R] {
   let _cap_scope : (R) -> @Effect.Provided[@Effect.Scope] = @Effect.HasScope::scope_cap
   ignore(_cap_scope)
   @Effect.unsafe_from_js(
-    ffi_svc_sqlite_client_reactive_mailbox(self, keys, @ffi.js(effect)),
+    ffi_svc_sqlite_client_reactive_mailbox(
+      self,
+      @ffi.js(FixedArray::from_array(keys)),
+      @ffi.js(effect),
+    ),
   )
 }
 
@@ -342,7 +399,11 @@ pub impl @Effect.UpstreamReference for AsyncQuery with fn reference_id() {
 }
 
 ///|
-pub extend AsyncQuery with @Effect.UpstreamReference::{reference_id}
+pub extend AsyncQuery with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `@effect/sql-sqlite-react-native/SqliteClient.AsyncQuery`.

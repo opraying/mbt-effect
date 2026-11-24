@@ -68,21 +68,80 @@ pub fn[E, R : HasAiAnthropicConfig] ai_anthropic_config() -> @Effect.Effect[
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicLanguageModel.model`
 /// - **TS Signature**: `model(model: "claude-fable-5" | "claude-fable-5-1" | "claude-haiku-4-5" | "claude-haiku-4-5-20251001" | "claude-haiku-5-5" | "claude-mythos-5" | "claude-mythos-5-1" | "claude-mythos-preview" | "claude-opus-4-5" | "claude-opus-4-5-20251101" | "claude-op…, config?: Omit<{ readonly model?: string | undefined; readonly cache_control?: { readonly ttl?: "1h" | "5m" | undefined; readonly type: "ephemeral"; } | null | undefined; readonly compaction?: { readonly instructions?: string | null | undefined; rea…): Layer<LanguageModel | ModelName | ProviderName, never, AnthropicClient>`
+/// - **Allowed `service_tier`**: `"auto"` | `"standard_only"`
+/// - **Allowed `speed`**: `"fast"` | `"standard"`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicLanguageModel#model
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicLanguageModel.ts#L704
 pub fn[E, RIn] anthropic_language_model_model(
   model : String,
-  config? : AnthropicLanguageModelConfig,
+  inference_geo? : String,
+  max_tokens? : Double,
+  service_tier? : String,
+  speed? : String,
+  stop_sequences? : ArrayView[String],
+  temperature? : Double,
+  top_k? : Double,
+  top_p? : Double,
+  disable_parallel_tool_calls? : Bool,
+  structured_outputs? : Bool,
+  mid_conversation_system_messages? : Bool,
+  strict_json_schema? : Bool,
 ) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_anthropic_language_model_model_load(
-      @ffi.js(model),
-      match config {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    )
-  })
+  @Effect.unsafe_layer_from_js(
+    ffi_anthropic_language_model_model(
+      model,
+      ffi_opts_anthropic_language_model_config(
+        match inference_geo {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match max_tokens {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match service_tier {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match speed {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match stop_sequences {
+          Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
+          None => @ffi.ffi_undefined()
+        },
+        match temperature {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match top_k {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match top_p {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match disable_parallel_tool_calls {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match structured_outputs {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match mid_conversation_system_messages {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match strict_json_schema {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+    ),
+  )
 }
 
 ///|
@@ -107,16 +166,11 @@ pub fn[E, R] anthropic_language_model_make(
   args_0? : AnthropicLanguageModelArgs0,
 ) -> @Effect.Effect[@Ai.LanguageModel, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_anthropic_language_model_make_run(
-          match args_0 {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
+    ffi_anthropic_language_model_make(
+      match args_0 {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }
@@ -137,14 +191,14 @@ pub fn[E, R] anthropic_language_model_make(
 pub fn[E, RIn] anthropic_language_model_layer(
   options? : AnthropicLanguageModelOptions,
 ) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_anthropic_language_model_layer_load(
+  @Effect.unsafe_layer_from_js(
+    ffi_anthropic_language_model_layer(
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
-    )
-  })
+    ),
+  )
 }
 
 ///|
@@ -163,24 +217,83 @@ pub fn[E, RIn] anthropic_language_model_layer(
 ///
 /// - **Upstream**: `@effect/ai-anthropic/AnthropicLanguageModel.withConfigOverride`
 /// - **TS Signature**: `withConfigOverride<A, E, R>(self: Effect<A, E, R>, overrides?: { readonly model?: string | undefined; readonly cache_control?: { readonly ttl?: "1h" | "5m" | undefined; readonly type: "ephemeral"; } | null | undefined; readonly compaction?: { readonly instructions?: string | null | undefined; readonly…): Effect<A, E, Exclude<R, Config>>`
+/// - **Allowed `service_tier`**: `"auto"` | `"standard_only"`
+/// - **Allowed `speed`**: `"fast"` | `"standard"`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-anthropic/AnthropicLanguageModel#withConfigOverride
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/anthropic/src/AnthropicLanguageModel.ts#L869
 pub fn[A, E, R] anthropic_language_model_with_config_override(
   self_ : @Effect.Effect[A, E, R],
-  overrides? : AnthropicLanguageModelOverrides,
+  model? : String,
+  inference_geo? : String,
+  max_tokens? : Double,
+  service_tier? : String,
+  speed? : String,
+  stop_sequences? : ArrayView[String],
+  temperature? : Double,
+  top_k? : Double,
+  top_p? : Double,
+  disable_parallel_tool_calls? : Bool,
+  structured_outputs? : Bool,
+  mid_conversation_system_messages? : Bool,
+  strict_json_schema? : Bool,
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_anthropic_language_model_with_config_override_run(
-          @ffi.js(self_),
-          match overrides {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
+    ffi_anthropic_language_model_with_config_override(
+      @ffi.js(self_),
+      ffi_opts_anthropic_language_model_overrides(
+        match model {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match inference_geo {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match max_tokens {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match service_tier {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match speed {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match stop_sequences {
+          Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
+          None => @ffi.ffi_undefined()
+        },
+        match temperature {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match top_k {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match top_p {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match disable_parallel_tool_calls {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match structured_outputs {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match mid_conversation_system_messages {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match strict_json_schema {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

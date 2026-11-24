@@ -19,7 +19,7 @@
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http-api/HttpApiTest.ts#L57
 pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] test_groups(
   api : HttpApi,
-  group_identifiers : Identifiers,
+  group_identifiers : ArrayView[String],
   base_url? : String,
 ) -> @Effect.Effect[Simplify, E, R] {
   let _cap_file_system : (R) -> @Effect.Provided[@FileSystem.FileSystem] = @FileSystem.HasFileSystem::file_system_cap
@@ -31,8 +31,8 @@ pub fn[E, R : @FileSystem.HasFileSystem + @Path.HasPath + @Effect.HasScope] test
   @Effect.unsafe_from_js(
     ffi_test_groups(
       api,
-      group_identifiers,
-      ffi_opts_http_api_client_options(
+      @ffi.js(FixedArray::from_array(group_identifiers)),
+      ffi_opts_http_api_client_options_2(
         match base_url {
           Some(_ov) => @ffi.js(_ov)
           None => @ffi.ffi_undefined()

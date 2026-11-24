@@ -45,6 +45,12 @@ function collectGeneratedFiles(dir, acc = []) {
 function normalizeLiteral(str) {
   const s = String(str ?? "").trim()
   if (s === "Map::new()" || s === "Map([])") return "{}"
+  // Phase 10 WS-1.4: Normalize enum-typed LogLevel reference defaults to their upstream JS strings
+  const lm = /^(?:@Effect\.)?LogLevel::(\w+)$/.exec(s)
+  if (lm) {
+    const v = lm[1] === "None_" ? "None" : lm[1]
+    return JSON.stringify(v)
+  }
   // Normalize numeric literals like `1.0` <-> `1`, `0.0` <-> `0`, `-1.0` <-> `-1`
   if (/^-?\d+\.0+$/.test(s)) return s.replace(/\.0+$/, "")
   return s.replace(/\s+/g, "")

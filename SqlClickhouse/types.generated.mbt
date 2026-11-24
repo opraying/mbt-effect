@@ -8,11 +8,6 @@ pub type ArrayHelper
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
 #external
-pub type ClickhouseClientClausesItem
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
 pub type ClickhouseClientConfig
 
 ///|
@@ -23,17 +18,7 @@ pub type ClickhouseClientJoinOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
 #external
-pub type ClickhouseClientKeys
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
 pub type ClickhouseClientMakeResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type ClickhouseClientOmitItem
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
@@ -48,7 +33,7 @@ pub type ClickhouseClientOnDialectOut
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
 #external
-pub type ClickhouseClientOptions
+pub type ClickhouseClientOptionsHandle
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
@@ -58,42 +43,7 @@ pub type ClickhouseClientSettings
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
 #external
-pub type ClickhouseClientTransform
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type ClickhouseClientValue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type ClickhouseClientValuesItem
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
 pub type ClickhouseClientWithoutTransformsOut
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type ClickhouseMigratorMakeOut
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type ClickhouseMigratorMigrationsVal
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type ClickhouseMigratorRunResult
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type ClickhouseMigratorT0
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
@@ -104,11 +54,6 @@ pub type Compiler
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
 #external
 pub type Dequeue
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type Fragment
 
 ///|
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
@@ -134,8 +79,3 @@ pub type RecordUpdateHelper
 /// - **Extension**: Generated opaque handle for `SqlClickhouse`.
 #external
 pub type RecordUpdateHelperSingle
-
-///|
-/// - **Extension**: Generated opaque handle for `SqlClickhouse`.
-#external
-pub type ResolvedMigration

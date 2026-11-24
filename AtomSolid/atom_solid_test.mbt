@@ -1,7 +1,12 @@
 ///|
 fn make_lazy_solid_effects(
-  atom : @AtomSolid.HooksAtom,
-  f : (@Schema.Unknown) -> @Schema.Unknown,
+  atom : () -> @Atom.Atom[Int, @Atom.ReadOnly],
+  writable : () -> @Atom.Atom[@Effect.NoEnv, Int],
+  res_atom : () -> @Atom.Atom[
+    @Atom.AsyncResult[Int, @Effect.NoError],
+    @Atom.ReadOnly,
+  ],
+  f : (Int) -> Int,
 ) -> @Effect.Effect[Unit, @Effect.NoError, @Effect.NoEnv] {
   let _val : @Effect.Effect[@AtomSolid.Accessor, @Effect.NoError, @Effect.NoEnv] = @AtomSolid.hooks_use_atom_value(
     atom, f,
@@ -13,7 +18,7 @@ fn make_lazy_solid_effects(
     @AtomSolid.HooksUseAtomSetOut,
     @Effect.NoError,
     @Effect.NoEnv,
-  ] = @AtomSolid.hooks_use_atom_set(atom)
+  ] = @AtomSolid.hooks_use_atom_set(writable)
   let _refresh : @Effect.Effect[
     @AtomSolid.HooksUseAtomRefreshOut,
     @Effect.NoError,
@@ -23,7 +28,7 @@ fn make_lazy_solid_effects(
     @AtomSolid.ResourceReturn,
     @Effect.NoError,
     @Effect.NoEnv,
-  ] = @AtomSolid.hooks_use_atom_resource(atom)
+  ] = @AtomSolid.hooks_use_atom_resource(res_atom)
   @Effect.succeed(())
 }
 

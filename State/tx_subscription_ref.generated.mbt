@@ -49,11 +49,16 @@ pub fn[E, R] TxSubscriptionRef::get(
 /// - **TS Signature**: `modify<A, B>(self: TxSubscriptionRef<A>, f: (current: A) => [returnValue: B, newValue: A]): Effect<B, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSubscriptionRef#modify
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSubscriptionRef.ts#L201
-pub fn[E, R] TxSubscriptionRef::modify(
+pub fn[A, B, E, R] TxSubscriptionRef::modify(
   self : TxSubscriptionRef,
-  f : TxSubscriptionRefF,
-) -> @Effect.Effect[TxSubscriptionRefModifyResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_subscription_ref_modify(self, f))
+  f : (A) -> (B, A),
+) -> @Effect.Effect[B, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_tx_subscription_ref_modify(self, fn(_fx) {
+      let _tp0 = f(_fx.cast())
+      @ffi.ffi_pair(@ffi.js(_tp0.0), @ffi.js(_tp0.1))
+    }),
+  )
 }
 
 ///|
@@ -88,11 +93,13 @@ pub fn[A, E, R] TxSubscriptionRef::set(
 /// - **TS Signature**: `update<A>(self: TxSubscriptionRef<A>, f: (current: A) => A): Effect<void, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSubscriptionRef#update
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSubscriptionRef.ts#L415
-pub fn[E, R] TxSubscriptionRef::update(
+pub fn[A, E, R] TxSubscriptionRef::update(
   self : TxSubscriptionRef,
-  f : TxSubscriptionRefF,
+  f : (A) -> A,
 ) -> @Effect.Effect[Unit, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_subscription_ref_update(self, f))
+  @Effect.unsafe_from_js(
+    ffi_tx_subscription_ref_update(self, fn(_fx) { @ffi.js(f(_fx.cast())) }),
+  )
 }
 
 ///|
@@ -130,11 +137,15 @@ pub fn[A, E, R] TxSubscriptionRef::get_and_set(
 /// - **TS Signature**: `getAndUpdate<A>(self: TxSubscriptionRef<A>, f: (current: A) => A): Effect<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSubscriptionRef#getAndUpdate
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSubscriptionRef.ts#L612
-pub fn[E, R] TxSubscriptionRef::get_and_update(
+pub fn[A, E, R] TxSubscriptionRef::get_and_update(
   self : TxSubscriptionRef,
-  f : TxSubscriptionRefF,
-) -> @Effect.Effect[TxSubscriptionRefGetAndUpdateResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_subscription_ref_get_and_update(self, f))
+  f : (A) -> A,
+) -> @Effect.Effect[A, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_tx_subscription_ref_get_and_update(self, fn(_fx) {
+      @ffi.js(f(_fx.cast()))
+    }),
+  )
 }
 
 ///|
@@ -150,11 +161,15 @@ pub fn[E, R] TxSubscriptionRef::get_and_update(
 /// - **TS Signature**: `updateAndGet<A>(self: TxSubscriptionRef<A>, f: (current: A) => A): Effect<A, never, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/TxSubscriptionRef#updateAndGet
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/TxSubscriptionRef.ts#L710
-pub fn[E, R] TxSubscriptionRef::update_and_get(
+pub fn[A, E, R] TxSubscriptionRef::update_and_get(
   self : TxSubscriptionRef,
-  f : TxSubscriptionRefF,
-) -> @Effect.Effect[TxSubscriptionRefUpdateAndGetResult, E, R] {
-  @Effect.unsafe_from_js(ffi_tx_subscription_ref_update_and_get(self, f))
+  f : (A) -> A,
+) -> @Effect.Effect[A, E, R] {
+  @Effect.unsafe_from_js(
+    ffi_tx_subscription_ref_update_and_get(self, fn(_fx) {
+      @ffi.js(f(_fx.cast()))
+    }),
+  )
 }
 
 ///|

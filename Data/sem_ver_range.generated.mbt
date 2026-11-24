@@ -36,7 +36,7 @@ pub fn sem_ver_range_parse_unsafe(input : String) -> SemVerRange {
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVerRange#fromInput
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVerRange.ts#L265
 pub fn sem_ver_range_from_input(
-  input : Input,
+  input : String,
 ) -> Result[SemVerRange, SemVerError] {
   let _jr0 = ffi_sem_ver_range_from_input(input)
   if @ffi.ffi_result_is_ok(_jr0) {
@@ -54,7 +54,7 @@ pub fn sem_ver_range_from_input(
 /// - **TS Signature**: `fromInputUnsafe(input: Input): SemVerRange`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVerRange#fromInputUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVerRange.ts#L277
-pub fn sem_ver_range_from_input_unsafe(input : Input) -> SemVerRange {
+pub fn sem_ver_range_from_input_unsafe(input : String) -> SemVerRange {
   ffi_sem_ver_range_from_input_unsafe(input)
 }
 
@@ -70,7 +70,7 @@ pub fn sem_ver_range_from_input_unsafe(input : Input) -> SemVerRange {
 /// - **TS Signature**: `exact(version: Input): SemVerRange`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVerRange#exact
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVerRange.ts#L331
-pub fn sem_ver_range_exact(version : Input) -> SemVerRange {
+pub fn sem_ver_range_exact(version : String) -> SemVerRange {
   ffi_sem_ver_range_exact(version)
 }
 
@@ -85,7 +85,7 @@ pub fn sem_ver_range_exact(version : Input) -> SemVerRange {
 /// - **TS Signature**: `greaterThan(version: Input): SemVerRange`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVerRange#greaterThan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVerRange.ts#L344
-pub fn sem_ver_range_greater_than(version : Input) -> SemVerRange {
+pub fn sem_ver_range_greater_than(version : String) -> SemVerRange {
   ffi_sem_ver_range_greater_than(version)
 }
 
@@ -100,7 +100,7 @@ pub fn sem_ver_range_greater_than(version : Input) -> SemVerRange {
 /// - **TS Signature**: `greaterThanOrEqualTo(version: Input): SemVerRange`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVerRange#greaterThanOrEqualTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVerRange.ts#L357
-pub fn sem_ver_range_greater_than_or_equal_to(version : Input) -> SemVerRange {
+pub fn sem_ver_range_greater_than_or_equal_to(version : String) -> SemVerRange {
   ffi_sem_ver_range_greater_than_or_equal_to(version)
 }
 
@@ -115,7 +115,7 @@ pub fn sem_ver_range_greater_than_or_equal_to(version : Input) -> SemVerRange {
 /// - **TS Signature**: `lessThan(version: Input): SemVerRange`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVerRange#lessThan
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVerRange.ts#L370
-pub fn sem_ver_range_less_than(version : Input) -> SemVerRange {
+pub fn sem_ver_range_less_than(version : String) -> SemVerRange {
   ffi_sem_ver_range_less_than(version)
 }
 
@@ -130,7 +130,7 @@ pub fn sem_ver_range_less_than(version : Input) -> SemVerRange {
 /// - **TS Signature**: `lessThanOrEqualTo(version: Input): SemVerRange`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVerRange#lessThanOrEqualTo
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVerRange.ts#L383
-pub fn sem_ver_range_less_than_or_equal_to(version : Input) -> SemVerRange {
+pub fn sem_ver_range_less_than_or_equal_to(version : String) -> SemVerRange {
   ffi_sem_ver_range_less_than_or_equal_to(version)
 }
 
@@ -147,7 +147,7 @@ pub fn sem_ver_range_less_than_or_equal_to(version : Input) -> SemVerRange {
 /// - **TS Signature**: `caret(version: Input): SemVerRange`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVerRange#caret
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVerRange.ts#L398
-pub fn sem_ver_range_caret(version : Input) -> SemVerRange {
+pub fn sem_ver_range_caret(version : String) -> SemVerRange {
   ffi_sem_ver_range_caret(version)
 }
 
@@ -163,7 +163,7 @@ pub fn sem_ver_range_caret(version : Input) -> SemVerRange {
 /// - **TS Signature**: `tilde(version: Input): SemVerRange`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVerRange#tilde
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVerRange.ts#L412
-pub fn sem_ver_range_tilde(version : Input) -> SemVerRange {
+pub fn sem_ver_range_tilde(version : String) -> SemVerRange {
   ffi_sem_ver_range_tilde(version)
 }
 
@@ -180,8 +180,13 @@ pub fn sem_ver_range_tilde(version : Input) -> SemVerRange {
 /// - **TS Signature**: `between(options: { readonly minimum: Input; readonly maximum: Input; }): SemVerRange`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/SemVerRange#between
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVerRange.ts#L427
-pub fn sem_ver_range_between(options : SemVerRangeOptions) -> SemVerRange {
-  ffi_sem_ver_range_between(options)
+pub fn sem_ver_range_between(
+  minimum~ : String,
+  maximum~ : String,
+) -> SemVerRange {
+  ffi_sem_ver_range_between(
+    ffi_opts_date_time_options(@ffi.js(minimum), @ffi.js(maximum)),
+  )
 }
 
 ///|
@@ -199,7 +204,7 @@ pub fn sem_ver_range_between(options : SemVerRangeOptions) -> SemVerRange {
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVerRange.ts#L769
 pub fn SemVerRange::max_satisfying(
   self : SemVerRange,
-  versions : ArrayView[Input],
+  versions : ArrayView[String],
   include_prerelease? : Bool,
 ) -> SemVer? {
   let _jo0 = ffi_sem_ver_range_max_satisfying(
@@ -234,7 +239,7 @@ pub fn SemVerRange::max_satisfying(
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/SemVerRange.ts#L844
 pub fn SemVerRange::min_satisfying(
   self : SemVerRange,
-  versions : ArrayView[Input],
+  versions : ArrayView[String],
   include_prerelease? : Bool,
 ) -> SemVer? {
   let _jo0 = ffi_sem_ver_range_min_satisfying(

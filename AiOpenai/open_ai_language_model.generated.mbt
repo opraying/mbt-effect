@@ -11,21 +11,135 @@
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiLanguageModel.model`
 /// - **TS Signature**: `model(model: Model | (string & {}), config?: Omit<{ readonly metadata?: { readonly [x: string]: string; } | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | undefined; readonly top_p?: number | undefined; readonly user?: string | undefined; reado…): Layer<LanguageModel | ModelName | ProviderName, never, OpenAiClient>`
+/// - **Allowed `prompt_cache_retention`**: `"24h"` | `"in_memory"`
+/// - **Allowed `truncation`**: `"auto"` | `"disabled"`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiLanguageModel#model
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiLanguageModel.ts#L636
 pub fn[E, RIn] open_ai_language_model_model(
   model : OpenAiLanguageModelModel,
-  config? : OpenAiLanguageModelConfig,
+  top_logprobs? : Double,
+  temperature? : Double,
+  top_p? : Double,
+  user? : String,
+  safety_identifier? : String,
+  prompt_cache_key? : String,
+  prompt_cache_retention? : String,
+  service_tier? : String,
+  previous_response_id? : String,
+  background? : Bool,
+  max_output_tokens? : Double,
+  max_tool_calls? : Double,
+  truncation? : String,
+  include_? : ArrayView[String],
+  store? : Bool,
+  instructions? : String,
+  conversation? : String,
+  modalities? : ArrayView[String],
+  seed? : Double,
+  file_id_prefixes? : ArrayView[String],
+  strict_json_schema? : Bool,
+  use_item_references? : Bool,
+  reasoning_model? : Bool,
 ) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_open_ai_language_model_model_load(
-      @ffi.js(model),
-      match config {
-        Some(_pv) => @ffi.js(_pv)
-        None => @ffi.ffi_undefined()
-      },
-    )
-  })
+  @Effect.unsafe_layer_from_js(
+    ffi_open_ai_language_model_model(
+      model,
+      ffi_opts_open_ai_language_model_config(
+        match top_logprobs {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match temperature {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match top_p {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match user {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match safety_identifier {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match prompt_cache_key {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match prompt_cache_retention {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match service_tier {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match previous_response_id {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match background {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match max_output_tokens {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match max_tool_calls {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match truncation {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match include_ {
+          Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
+          None => @ffi.ffi_undefined()
+        },
+        match store {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match instructions {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match conversation {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match modalities {
+          Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
+          None => @ffi.ffi_undefined()
+        },
+        match seed {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match file_id_prefixes {
+          Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
+          None => @ffi.ffi_undefined()
+        },
+        match strict_json_schema {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match use_item_references {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match reasoning_model {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
+    ),
+  )
 }
 
 ///|
@@ -50,16 +164,11 @@ pub fn[E, R] open_ai_language_model_make(
   args_0? : OpenAiLanguageModelArgs0,
 ) -> @Effect.Effect[@Ai.LanguageModel, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_open_ai_language_model_make_run(
-          match args_0 {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
+    ffi_open_ai_language_model_make(
+      match args_0 {
+        Some(_pv) => @ffi.js(_pv)
+        None => @ffi.ffi_undefined()
+      },
     ),
   )
 }
@@ -85,14 +194,14 @@ pub fn[E, R] open_ai_language_model_make(
 pub fn[E, RIn] open_ai_language_model_layer(
   options? : OpenAiLanguageModelOptions,
 ) -> @Effect.Layer[@Effect.Provided[@Ai.LanguageModel], E, RIn] {
-  @Effect.Layer::unsafe_from_promise(fn() {
-    ffi_open_ai_language_model_layer_load(
+  @Effect.unsafe_layer_from_js(
+    ffi_open_ai_language_model_layer(
       match options {
         Some(_pv) => @ffi.js(_pv)
         None => @ffi.ffi_undefined()
       },
-    )
-  })
+    ),
+  )
 }
 
 ///|
@@ -111,24 +220,138 @@ pub fn[E, RIn] open_ai_language_model_layer(
 ///
 /// - **Upstream**: `@effect/ai-openai/OpenAiLanguageModel.withConfigOverride`
 /// - **TS Signature**: `withConfigOverride<A, E, R>(self: Effect<A, E, R>, overrides?: { readonly metadata?: { readonly [x: string]: string; } | undefined; readonly top_logprobs?: number | undefined; readonly temperature?: number | undefined; readonly top_p?: number | undefined; readonly user?: string | undefined; readonly s…): Effect<A, E, Exclude<R, Config>>`
+/// - **Allowed `prompt_cache_retention`**: `"24h"` | `"in_memory"`
+/// - **Allowed `truncation`**: `"auto"` | `"disabled"`
 /// - **API Docs**: https://effect.website/docs/v4/api/ai-openai/OpenAiLanguageModel#withConfigOverride
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/ai/openai/src/OpenAiLanguageModel.ts#L830
 pub fn[A, E, R] open_ai_language_model_with_config_override(
   self_ : @Effect.Effect[A, E, R],
-  overrides? : OpenAiLanguageModelOverrides,
+  top_logprobs? : Double,
+  temperature? : Double,
+  top_p? : Double,
+  user? : String,
+  safety_identifier? : String,
+  prompt_cache_key? : String,
+  prompt_cache_retention? : String,
+  service_tier? : String,
+  previous_response_id? : String,
+  model? : String,
+  background? : Bool,
+  max_output_tokens? : Double,
+  max_tool_calls? : Double,
+  truncation? : String,
+  include_? : ArrayView[String],
+  store? : Bool,
+  instructions? : String,
+  conversation? : String,
+  modalities? : ArrayView[String],
+  seed? : Double,
+  file_id_prefixes? : ArrayView[String],
+  strict_json_schema? : Bool,
+  use_item_references? : Bool,
+  reasoning_model? : Bool,
 ) -> @Effect.Effect[A, E, R] {
   @Effect.unsafe_from_js(
-    @ffi.ffi_flat_map(
-      @ffi.ffi_promise(fn() {
-        ffi_open_ai_language_model_with_config_override_run(
-          @ffi.js(self_),
-          match overrides {
-            Some(_pv) => @ffi.js(_pv)
-            None => @ffi.ffi_undefined()
-          },
-        )
-      }),
-      fn(eff) { eff },
+    ffi_open_ai_language_model_with_config_override(
+      @ffi.js(self_),
+      ffi_opts_open_ai_language_model_overrides(
+        match top_logprobs {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match temperature {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match top_p {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match user {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match safety_identifier {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match prompt_cache_key {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match prompt_cache_retention {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match service_tier {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match previous_response_id {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match model {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match background {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match max_output_tokens {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match max_tool_calls {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match truncation {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match include_ {
+          Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
+          None => @ffi.ffi_undefined()
+        },
+        match store {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match instructions {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match conversation {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match modalities {
+          Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
+          None => @ffi.ffi_undefined()
+        },
+        match seed {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match file_id_prefixes {
+          Some(_ov) => @ffi.js(FixedArray::from_array(_ov))
+          None => @ffi.ffi_undefined()
+        },
+        match strict_json_schema {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match use_item_references {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+        match reasoning_model {
+          Some(_ov) => @ffi.js(_ov)
+          None => @ffi.ffi_undefined()
+        },
+      ),
     ),
   )
 }

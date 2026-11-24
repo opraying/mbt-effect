@@ -18,14 +18,20 @@
 /// - **TS Signature**: `makeSqliteAcquirers<C extends Connection>(options?: { readonly connection: Effect<C, SqlError, never>; readonly semaphore: Semaphore; readonly isTransaction?: ((conn: C) => boolean) | undefined; }): { readonly acquirer: Effect<C, SqlError, Scope>; readonly borrower: Borrower; readonly transactionAcquirer: Effect<C, SqlError, Scope>; readonly onCommitFailure: (conn: Connection) => Effect<void, SqlError, never>; readonly isTransaction: ((conn: Connection) => boolean) | undefined; }`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlClient#makeSqliteAcquirers
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlClient.ts#L454
-pub fn client_make_sqlite_acquirers(
-  options? : SqlClientOptions,
+pub fn[C] client_make_sqlite_acquirers(
+  connection~ : @Effect.Effect[C, SqlError, @Effect.NoEnv],
+  semaphore~ : @State.Semaphore,
+  is_transaction? : (C) -> Bool,
 ) -> SqlClientMakeSqliteAcquirersOut {
   ffi_client_make_sqlite_acquirers(
-    match options {
-      Some(_pv) => @ffi.js(_pv)
-      None => @ffi.ffi_undefined()
-    },
+    ffi_opts_sql_client_options(
+      @ffi.js(connection),
+      @ffi.js(semaphore),
+      match is_transaction {
+        Some(_cb) => @ffi.js(fn(_fx : @ffi.Js) -> Bool { _cb(_fx.cast()) })
+        None => @ffi.ffi_undefined()
+      },
+    ),
   )
 }
 
@@ -47,12 +53,17 @@ pub fn client_make_sqlite_acquirers(
 /// - **TS Signature**: `activeTransactionConnection<S>(transaction: readonly [conn: S, counter: number]): Effect<S, SqlError, never>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/sql/SqlClient#activeTransactionConnection
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlClient.ts#L591
-pub fn[R] client_active_transaction_connection(
-  transaction : SqlClientTransaction,
-) -> @Effect.Effect[@Schema.Unknown, SqlError, R] {
+pub fn[S, R] client_active_transaction_connection(
+  transaction : (S, Double),
+) -> @Effect.Effect[S, SqlError, R] {
   @Effect.Effect::decode_error_raw(
     @Effect.unsafe_from_js(
-      ffi_client_active_transaction_connection(transaction),
+      ffi_client_active_transaction_connection(
+        {
+          let _tp0 = transaction
+          @ffi.ffi_pair(@ffi.js(_tp0.0), @ffi.js(_tp0.1))
+        },
+      ),
     ),
     SqlError::from_raw,
   )
@@ -86,7 +97,11 @@ pub impl @Effect.UpstreamReference for SafeIntegers with fn reference_id() {
 }
 
 ///|
-pub extend SafeIntegers with @Effect.UpstreamReference::{reference_id}
+pub extend SafeIntegers with @Effect.UpstreamReference::{
+  reference_id,
+  to_raw_ref_value,
+  from_raw_ref_value,
+}
 
 ///|
 /// Generated upstream default value for `effect/sql/SqlClient.SafeIntegers`.

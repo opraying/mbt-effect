@@ -110,6 +110,13 @@ pub fn[A, E : TaggedError, R] tagged_plain(
 pub type JsError
 
 ///|
+/// View an `@Effect.RawError` (e.g. from `UpstreamError::raw()`) as a `JsError`.
+/// Identity at run time.
+///
+/// - **Extension**: MoonBit JS FFI error bridge in `opraying/effect/Interop`.
+pub fn JsError::from_raw(raw : @Effect.RawError) -> JsError = "%identity"
+
+///|
 /// The `_tag` of the value, if it has a string one.
 ///
 /// - **Extension**: MoonBit `suberror` / standard trait accessor helper.

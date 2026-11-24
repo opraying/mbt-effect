@@ -13,7 +13,10 @@
 /// - **TS Signature**: `Service<Identifier, Shape>(key: string, options?: {} | undefined): Service<Identifier, Shape>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Context#Service
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Context.ts#L103
-pub fn context_service(key : String, options? : ContextOptions) -> Service {
+pub fn context_service(
+  key : String,
+  options? : ContextOptionsHandle,
+) -> Service {
   ffi_context_service(
     key,
     match options {
@@ -117,8 +120,8 @@ pub fn context_empty() -> Context {
 /// - **TS Signature**: `make<I, S>(key: Key<I, S>, service: NoInfer<S>): Context<I>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Context#make
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Context.ts#L919
-pub fn context_make(key : Key, service : NoInfer) -> Context {
-  ffi_context_make(key, service)
+pub fn[S] context_make(key : Key, service : S) -> Context {
+  ffi_context_make(key, @ffi.js(service))
 }
 
 ///|
@@ -137,8 +140,8 @@ pub fn context_make(key : Key, service : NoInfer) -> Context {
 /// - **TS Signature**: `add<Services, I, S>(self: Context<Services>, key: Key<I, S>, service: NoInfer<S>): Context<I | Services>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Context#add
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Context.ts#L961
-pub fn Context::add(self : Context, key : Key, service : NoInfer) -> Context {
-  ffi_context_add(self, key, service)
+pub fn[S] Context::add(self : Context, key : Key, service : S) -> Context {
+  ffi_context_add(self, key, @ffi.js(service))
 }
 
 ///|
@@ -148,12 +151,12 @@ pub fn Context::add(self : Context, key : Key, service : NoInfer) -> Context {
 /// - **TS Signature**: `addUnsafe<Services, I, S>(self: Context<Services>, key: string, service: NoInfer<S>): Context<I | Services>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Context#addUnsafe
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Context.ts#L1051
-pub fn Context::add_unsafe(
+pub fn[S] Context::add_unsafe(
   self : Context,
   key : String,
-  service : NoInfer,
+  service : S,
 ) -> Context {
-  ffi_context_add_unsafe(self, key, service)
+  ffi_context_add_unsafe(self, key, @ffi.js(service))
 }
 
 ///|
@@ -172,10 +175,10 @@ pub fn Context::add_unsafe(
 /// - **TS Signature**: `addOrOmit<Services, I, S>(self: Context<Services>, key: Key<I, S>, service: Option<NoInfer<S>>): Context<Exclude<Services, I>>`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Context#addOrOmit
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Context.ts#L1111
-pub fn Context::add_or_omit(
+pub fn[S] Context::add_or_omit(
   self : Context,
   key : Key,
-  service : NoInfer?,
+  service : S?,
 ) -> Context {
   ffi_context_add_or_omit(
     self,
@@ -205,12 +208,12 @@ pub fn Context::add_or_omit(
 /// - **TS Signature**: `getOrElse<Services, S, I, B>(self: Context<Services>, key: Key<I, S>, orElse: LazyArg<B>): B | S`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/Context#getOrElse
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Context.ts#L1247
-pub fn Context::get_or_else(
+pub fn[B] Context::get_or_else(
   self : Context,
   key : Key,
-  or_else : LazyArg,
+  or_else : () -> B,
 ) -> ContextGetOrElseOut {
-  ffi_context_get_or_else(self, key, or_else)
+  ffi_context_get_or_else(self, key, fn() { @ffi.js(or_else()) })
 }
 
 ///|
