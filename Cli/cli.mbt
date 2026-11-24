@@ -500,3 +500,24 @@ pub fn[E, R] Command::run_with_args(
   })
   @Effect.unsafe_from_js(@ffi.ffi_map(mapped, fn(_) { @ffi.js(()) }))
 }
+
+///|
+/// Parse CLI arguments directly from `@Providers.Stdio::args` (stripping `node`/`script`
+/// prefix automatically via Effect's `Stdio` service) and execute `self`.
+///
+/// - **Extension**: MoonBit idiomatic argv runner in `opraying/effect/Cli`.
+pub fn[E, R : @Providers.HasStdio] Command::run_argv(
+  self : Command[E, R],
+  version~ : String,
+) -> @Effect.Effect[Unit, Error, R] {
+  @Providers.stdio().flat_map(fn(io) {
+    io.args().flat_map(fn(raw) {
+      let user_args : Array[String] = []
+      let start = if raw.length() >= 2 { 2 } else { 0 }
+      for i = start; i < raw.length(); i = i + 1 {
+        user_args.push(raw[i])
+      }
+      self.run_with_args(version~, user_args)
+    })
+  })
+}

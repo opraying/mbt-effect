@@ -1,4 +1,11 @@
 ///|
+pub impl[R : HasChildProcessSpawner] HasChildProcessSpawner for @Effect.WithScope[
+  R,
+] with fn child_process_spawner_cap(self) {
+  self.inner.child_process_spawner_cap()
+}
+
+///|
 extern "js" fn ffi_proc_err_reason(error : @ffi.Js) -> String =
   #| (error) => (error && error.reason && typeof error.reason._tag === "string") ? error.reason._tag : (error && error._tag === "BadArgument") ? "BadArgument" : "Unknown"
 

@@ -114,6 +114,25 @@ pub fn[A, E, R0] scoped(effect : Effect[A, E, ScopeOnly]) -> Effect[A, E, R0] {
 }
 
 ///|
+/// Generic environment wrapper adding an open `Scope` onto any inner capability bundle `R`.
+/// Downstream capability packages (`FileSystem`, `Path`, `Process`, `Providers`) forward their
+/// `Has*` traits through `WithScope[R]`, eliminating per-call-site boilerplate scope structs.
+///
+/// - **Extension**: MoonBit idiomatic scope-composition helper in `opraying/effect/Effect`.
+pub(all) struct WithScope[R] {
+  inner : R
+  scope : Provided[Scope]
+}
+
+///|
+pub impl[R] HasScope for WithScope[R] with fn scope_cap(self) {
+  self.scope
+}
+
+///|
+pub extend WithScope with HasScope::{scope_cap}
+
+///|
 /// `Effect.scoped` that keeps the other requirements: `proof` builds the
 /// inner environment `R` from the remaining environment `R2` and the scope.
 ///
@@ -124,4 +143,15 @@ pub fn[A, E, R, R2] Effect::scoped_some(
 ) -> Effect[A, E, R2] {
   ignore(proof)
   @ffi.ffi_scoped(@ffi.js(self)).cast()
+}
+
+///|
+/// Close the `Scope` on an `Effect[A, E, WithScope[R]]`, leaving all remaining
+/// capabilities in `R` intact without needing a custom wrapper struct.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Effect`.
+pub fn[A, E, R] Effect::scoped_with_env(
+  self : Effect[A, E, WithScope[R]],
+) -> Effect[A, E, R] {
+  self.scoped_some(fn(inner, scope) { WithScope::{ inner, scope } })
 }

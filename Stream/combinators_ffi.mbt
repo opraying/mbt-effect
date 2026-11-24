@@ -62,6 +62,13 @@ extern "js" fn ffi_scomb_flatten(
 
 ///|
 #module("effect/Queue")
+extern "js" fn ffi_scomb_queue_offer_unsafe(
+  queue : @ffi.Js,
+  value : @ffi.Js,
+) -> Bool = "offerUnsafe"
+
+///|
+#module("effect/Queue")
 extern "js" fn ffi_scomb_queue_fail(queue : @ffi.Js, error : @ffi.Js) -> @ffi.Js = "fail"
 
 ///|

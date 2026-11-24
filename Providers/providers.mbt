@@ -182,3 +182,67 @@ pub impl HasTerminal for PlatformServices with fn terminal_cap(self) {
 
 ///|
 pub extend PlatformServices with HasTerminal::{terminal_cap}
+
+///|
+pub impl[R : HasStdio] HasStdio for @Effect.WithScope[R] with fn stdio_cap(self) {
+  self.inner.stdio_cap()
+}
+
+///|
+pub impl[R : HasTerminal] HasTerminal for @Effect.WithScope[R] with fn terminal_cap(
+  self,
+) {
+  self.inner.terminal_cap()
+}
+
+///|
+/// Portable `FileSystem` + `Path` capability bundle usable across Node, Bun,
+/// and in-memory test suites without custom per-module Env structs.
+///
+/// - **Extension**: MoonBit idiomatic capability bundle in `opraying/effect/Providers`.
+pub(all) struct FsPathEnv {
+  fs : @Effect.Provided[@FileSystem.FileSystem]
+  path : @Effect.Provided[@Path.Path]
+}
+
+///|
+pub impl @FileSystem.HasFileSystem for FsPathEnv with fn file_system_cap(self) {
+  self.fs
+}
+
+///|
+pub extend FsPathEnv with @FileSystem.HasFileSystem::{file_system_cap}
+
+///|
+pub impl @Path.HasPath for FsPathEnv with fn path_cap(self) {
+  self.path
+}
+
+///|
+pub extend FsPathEnv with @Path.HasPath::{path_cap}
+
+///|
+/// Pure in-memory `FileSystem` + synchronous POSIX `Path` layer for zero-disk tests.
+///
+/// - **Extension**: MoonBit idiomatic test layer helper in `opraying/effect/Providers`.
+pub fn[E, RIn] fs_path_memory_layer(
+  files~ : Map[String, String] = {},
+  bytes~ : Map[String, Bytes] = {},
+) -> @Effect.Layer[FsPathEnv, E, RIn] {
+  @FileSystem.layer(@FileSystem.memory(files~, bytes~)).merge2(
+    @Path.posix_layer(),
+    fn(fs, path) { FsPathEnv::{ fs, path } },
+  )
+}
+
+///|
+/// Wrap an existing `FileSystem` handle with synchronous POSIX `Path` into an `FsPathEnv` layer.
+///
+/// - **Extension**: MoonBit idiomatic layer helper in `opraying/effect/Providers`.
+pub fn[E, RIn] fs_path_layer_with(
+  fs : @FileSystem.FileSystem,
+) -> @Effect.Layer[FsPathEnv, E, RIn] {
+  @FileSystem.layer(fs).merge2(@Path.posix_layer(), fn(fs, path) {
+    FsPathEnv::{ fs, path }
+  })
+}

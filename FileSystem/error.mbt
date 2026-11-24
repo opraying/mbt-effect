@@ -288,3 +288,10 @@ pub fn WatchEvent::event_kind(self : WatchEvent) -> WatchEventKind {
 pub fn WatchEvent::path(self : WatchEvent) -> String {
   ffi_watch_path(@ffi.js(self))
 }
+
+///|
+pub impl[R : HasFileSystem] HasFileSystem for @Effect.WithScope[R] with fn file_system_cap(
+  self,
+) {
+  self.inner.file_system_cap()
+}

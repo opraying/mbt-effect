@@ -99,3 +99,23 @@ test "PlatformBun: typed Layer and Effect construction is lazy" {
   )
   assert_eq(ok.run_sync(), "ok")
 }
+
+///|
+test "PlatformBun: curated bun_services_layer, fs_path_layer, crypto_services_layer, app_services_layer" {
+  let _plat : @Effect.Layer[
+    @Providers.PlatformServices,
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @PlatformBun.bun_services_layer()
+  let _fp : @Effect.Layer[@Providers.FsPathEnv, @Effect.NoError, @Effect.NoEnv] = @PlatformBun.fs_path_layer()
+  let _crypto : @Effect.Layer[
+    @Crypto.CryptoServices,
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @PlatformBun.crypto_services_layer()
+  let _app : @Effect.Layer[
+    @PlatformBun.BunAppServices,
+    @Effect.NoError,
+    @Effect.NoEnv,
+  ] = @PlatformBun.app_services_layer()
+}

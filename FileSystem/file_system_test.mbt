@@ -436,3 +436,55 @@ test "memory FileSystem supports chmod, recursive copy, and binary seed bytes" {
   )
   assert_true(run(fs, bad) is Failure(Fail(PlatformError(reason=NotFound, ..))))
 }
+
+///|
+async test "memory FileSystem emits live WatchEvent streams and supports make_temp_directory + WithScope" {
+  let fs = @FileSystem.memory(files={ "/app/seed.mbt": "v0" })
+  let mut ready = false
+  let program : @Effect.Effect[
+    (Bool, Array[(String, String)], String),
+    @FileSystem.PlatformError,
+    Env,
+  ] = @Effect.gen(g => {
+      let fs = @FileSystem.file_system().bind(g)
+      let tmp = fs.make_temp_directory(prefix="mem-").bind(g)
+      // Verify WithScope forwards HasFileSystem cleanly
+      let scoped_check : @Effect.Effect[
+        Bool,
+        @FileSystem.PlatformError,
+        @Effect.WithScope[Env],
+      ] = @Effect.gen(sg => {
+        let sfs = @FileSystem.file_system().bind(sg)
+        sfs.exists(tmp).bind(sg)
+      })
+      let scoped_exists = scoped_check.scoped_with_env().bind(g)
+      let watcher : @Effect.Effect[
+        Array[@FileSystem.WatchEvent],
+        @FileSystem.PlatformError,
+        Env,
+      ] = fs
+        .watch("/app", recursive=true, on_ready=fn() { ready = true })
+        .take(3)
+        .run_collect()
+      let mutator : @Effect.Effect[Unit, @FileSystem.PlatformError, Env] = @Effect.gen(mg => {
+        @Effect.sleep(@Effect.Duration::millis(5)).bind(mg)
+        fs.write_file_string("/app/new.mbt", "a").bind(mg)
+        fs.write_file_string("/app/new.mbt", "b").bind(mg)
+        fs.remove("/app/new.mbt").bind(mg)
+      })
+      let (events, _) = @Effect.all2(watcher, mutator, concurrency=2).bind(g)
+      let pairs = events.map(fn(ev) { ("\{ev.event_kind()}", ev.path()) })
+      (scoped_exists, pairs, tmp)
+    },
+  )
+  let (scoped_exists, pairs, tmp) = program.provide_layer(env(fs))
+    |> @Async.wait
+  assert_true(scoped_exists)
+  assert_true(ready)
+  assert_true(tmp.has_prefix("/tmp/mem-"))
+  assert_eq(pairs, [
+    ("Create", "/app/new.mbt"),
+    ("Update", "/app/new.mbt"),
+    ("Remove", "/app/new.mbt"),
+  ])
+}

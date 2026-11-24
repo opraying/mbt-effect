@@ -20,6 +20,15 @@ extern "js" fn ffi_info(
   #| (type, size, mode, none) => ({ type, size, mtime: none, atime: none, birthtime: none, dev: 0n, ino: none, mode, nlink: none, uid: none, gid: none, rdev: none, blksize: none, blocks: none })
 
 ///|
+///|
+extern "js" fn ffi_make_watch_event(kind : String, path : String) -> WatchEvent =
+  #| (kind, path) => ({ _tag: kind, path })
+
+///|
+extern "js" fn ffi_invoke_opt_cb(cb : @ffi.Js) -> Unit =
+  #| (cb) => { if (typeof cb === "function") cb(); }
+
+///|
 extern "js" fn ffi_handlers(
   access : (String) -> @ffi.Js,
   exists : (String) -> @ffi.Js,
@@ -38,8 +47,11 @@ extern "js" fn ffi_handlers(
   stream : (String, Int32, Int32, Int32) -> @ffi.Js,
   sink : (String) -> @ffi.Js,
   utimes : (String) -> @ffi.Js,
+  watch : (String, Bool, @ffi.Js) -> @ffi.Js,
+  make_temp_directory : (String, String) -> @ffi.Js,
+  make_temp_file : (String, String, String) -> @ffi.Js,
 ) -> @ffi.Js =
-  #| (access, exists, readFile, readFileString, writeFile, writeFileString, makeDirectory, readDirectory, remove, rename, copyFile, copy, chmod, stat, stream, sink, utimes) => ({
+  #| (access, exists, readFile, readFileString, writeFile, writeFileString, makeDirectory, readDirectory, remove, rename, copyFile, copy, chmod, stat, stream, sink, utimes, watch, makeTempDirectory, makeTempFile) => ({
   #|   access: (path) => access(path),
   #|   exists: (path) => exists(path),
   #|   readFile: (path) => readFile(path),
@@ -58,13 +70,27 @@ extern "js" fn ffi_handlers(
   #|   stream: (path, options) => stream(path, Number(options?.offset ?? 0) | 0, Number(options?.bytesToRead ?? -1) | 0, Number(options?.chunkSize ?? 65536) | 0),
   #|   sink: (path) => sink(path),
   #|   utimes: (path) => utimes(path),
+  #|   watch: (path, options) => watch(path, options?.recursive === true, options?.onReady),
+  #|   makeTempDirectory: (options) => makeTempDirectory(options?.directory ?? "/tmp", options?.prefix ?? "tmp-"),
+  #|   makeTempFile: (options) => makeTempFile(options?.directory ?? "/tmp", options?.prefix ?? "tmp-", options?.suffix ?? ""),
   #| })
+
+///|
+priv struct MemWatcher {
+  id : Int
+  root : String
+  recursive : Bool
+  emit : (WatchEvent) -> Unit
+}
 
 ///|
 priv struct Memory {
   files : Map[String, Bytes]
   dirs : Map[String, Unit]
   modes : Map[String, Int32]
+  watchers : Array[MemWatcher]
+  next_watcher_id : Ref[Int]
+  next_tmp_id : Ref[Int]
 }
 
 ///|
@@ -109,6 +135,37 @@ fn done() -> @ffi.Js {
 }
 
 ///|
+fn Memory::notify(self : Memory, kind : String, path : String) -> Unit {
+  if self.watchers.length() == 0 {
+    return
+  }
+  let ev = ffi_make_watch_event(kind, path)
+  for w in self.watchers {
+    let matches = if path == w.root {
+      true
+    } else {
+      let prefix = under(w.root)
+      if path.has_prefix(prefix) {
+        if w.recursive {
+          true
+        } else {
+          let rel = path.unsafe_substring(
+            start=prefix.length(),
+            end=path.length(),
+          )
+          !rel.contains("/")
+        }
+      } else {
+        false
+      }
+    }
+    if matches {
+      (w.emit)(ev)
+    }
+  }
+}
+
+///|
 fn Memory::put(
   self : Memory,
   operation : String,
@@ -120,7 +177,9 @@ fn Memory::put(
   } else if !self.dirs.contains(parent(path)) {
     failure(NotFound, operation, path, "No such file or directory")
   } else {
+    let existed = self.files.contains(path)
     self.files[path] = data
+    self.notify(if existed { "Update" } else { "Create" }, path)
     done()
   }
 }
@@ -191,7 +250,14 @@ pub fn memory(
   files~ : Map[String, String] = {},
   bytes~ : Map[String, Bytes] = {},
 ) -> FileSystem {
-  let m : Memory = { files: {}, dirs: { "/": () }, modes: {} }
+  let m : Memory = {
+    files: {},
+    dirs: { "/": () },
+    modes: {},
+    watchers: [],
+    next_watcher_id: Ref(1),
+    next_tmp_id: Ref(1),
+  }
   let seed = fn(raw_path : String, data : Bytes) {
     let path = normalize(raw_path)
     let mut dir = parent(path)
@@ -335,6 +401,7 @@ pub fn memory(
           let path = normalize(path)
           if m.files.contains(path) {
             m.files.remove(path)
+            m.notify("Remove", path)
             done()
           } else if m.dirs.contains(path) {
             let inside = m.below(path)
@@ -342,11 +409,16 @@ pub fn memory(
               return failure(Unknown, "remove", path, "Directory not empty")
             }
             for entry in inside {
+              let was_file = m.files.contains(entry)
               m.files.remove(entry)
               m.dirs.remove(entry)
+              if was_file {
+                m.notify("Remove", entry)
+              }
             }
             if path != "/" {
               m.dirs.remove(path)
+              m.notify("Remove", path)
             }
             done()
           } else if force {
@@ -372,8 +444,11 @@ pub fn memory(
             return failure(NotFound, "rename", to, "No such file or directory")
           }
           if m.files.get(from) is Some(data) {
+            let existed = m.files.contains(to)
             m.files.remove(from)
             m.files[to] = data
+            m.notify("Remove", from)
+            m.notify(if existed { "Update" } else { "Create" }, to)
             return done()
           }
           for entry in m.below(from) {
@@ -545,6 +620,73 @@ pub fn memory(
           } else {
             failure(NotFound, "utimes", path, "No such file or directory")
           }
+        })
+      },
+      fn(path, recursive, on_ready) {
+        let root = normalize(path)
+        let stream : @Stream.Stream[WatchEvent, PlatformError, @Effect.NoEnv] = @Stream.Stream::callback_scoped(fn(
+            q,
+          ) {
+            @Effect.gen(g => {
+              let wid = m.next_watcher_id.val
+              m.next_watcher_id.val += 1
+              m.watchers.push({
+                id: wid,
+                root,
+                recursive,
+                emit: fn(ev) { ignore(q.offer_unsafe(ev)) },
+              })
+              ffi_invoke_opt_cb(on_ready)
+              g.bind_ok(
+                @Effect.add_finalizer(
+                  @Effect.sync(fn() {
+                    let mut idx = -1
+                    for i = 0; i < m.watchers.length(); i = i + 1 {
+                      if m.watchers[i].id == wid {
+                        idx = i
+                        break
+                      }
+                    }
+                    if idx >= 0 {
+                      ignore(m.watchers.remove(idx))
+                    }
+                  }),
+                ),
+              )
+            })
+          },
+        )
+        @ffi.js(stream)
+      },
+      fn(directory, prefix) {
+        lazy_(fn() {
+          let base = normalize(directory)
+          let mut dir = base
+          while !m.dirs.contains(dir) {
+            m.dirs[dir] = ()
+            dir = parent(dir)
+          }
+          let id = m.next_tmp_id.val
+          m.next_tmp_id.val += 1
+          let created = normalize("\{under(base)}\{prefix}\{id}")
+          m.dirs[created] = ()
+          @ffi.ffi_succeed(@ffi.js(created))
+        })
+      },
+      fn(directory, prefix, suffix) {
+        lazy_(fn() {
+          let base = normalize(directory)
+          let mut dir = base
+          while !m.dirs.contains(dir) {
+            m.dirs[dir] = ()
+            dir = parent(dir)
+          }
+          let id = m.next_tmp_id.val
+          m.next_tmp_id.val += 1
+          let created = normalize("\{under(base)}\{prefix}\{id}\{suffix}")
+          m.files[created] = b""
+          m.notify("Create", created)
+          @ffi.ffi_succeed(@ffi.js(created))
         })
       },
     ),

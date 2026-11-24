@@ -208,3 +208,8 @@ pub fn posix() -> Path {
 pub fn[E, RIn] posix_layer() -> @Effect.Layer[@Effect.Provided[Path], E, RIn] {
   @Effect.Layer::succeed(posix())
 }
+
+///|
+pub impl[R : HasPath] HasPath for @Effect.WithScope[R] with fn path_cap(self) {
+  self.inner.path_cap()
+}

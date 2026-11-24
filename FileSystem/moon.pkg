@@ -9,4 +9,9 @@ import {
   "moonbitlang/core/encoding/utf8",
 }
 
+import {
+  "moonbitlang/async",
+  "opraying/effect/Async",
+} for "test"
+
 supported_targets = "js"

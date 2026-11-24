@@ -141,6 +141,18 @@ pub fn[S, A, E, R] Stream::unfold_effect(
 pub type CallbackQueue[A, E]
 
 ///|
+/// Synchronously offer a single element into this callback queue (`Queue.offerUnsafe`).
+/// Ideal for synchronous JS event callbacks (e.g. `fs.watch`, sockets, DOM listeners).
+///
+/// - **Extension**: Typed `Queue.offerUnsafe` method on `CallbackQueue[A, E]` in `opraying/effect/Stream`.
+pub fn[A, E] CallbackQueue::offer_unsafe(
+  self : CallbackQueue[A, E],
+  value : A,
+) -> Bool {
+  ffi_scomb_queue_offer_unsafe(@ffi.js(self), @ffi.js(value))
+}
+
+///|
 /// Offer a single element into this callback queue (`Queue.offer`).
 /// Returns `false` if the queue has already ended or failed.
 ///
