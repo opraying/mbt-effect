@@ -120,6 +120,59 @@ pub fn[A] Flag::with_description(self : Flag[A], desc : String) -> Flag[A] {
 }
 
 ///|
+/// Parse one of the enumerated `(label, value)` choices directly into MoonBit type `A`
+/// (`effect/cli/Flag.ChoiceWithValue`). Invalid values are rejected at parse time and
+/// valid labels appear automatically in `--help`.
+///
+/// - **Upstream**: `effect/cli/Flag.ChoiceWithValue`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#ChoiceWithValue
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L166
+pub fn[A] Flag::choice(name : String, choices : Array[(String, A)]) -> Flag[A] {
+  let pairs = FixedArray::makei(choices.length(), fn(i) {
+    let (label, val) = choices[i]
+    @ffi.ffi_pair(@ffi.js(label), @ffi.js(val))
+  })
+  { raw: ffi_typed_flag_choice(name, pairs), decode: fn(v) { v.cast() } }
+}
+
+///|
+/// Transform the parsed value of a `Flag[A]` into `B`.
+///
+/// - **Upstream**: `effect/cli/Flag.map`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#map
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts
+pub fn[A, B] Flag::map(self : Flag[A], f : (A) -> B) -> Flag[B] {
+  let dec = self.decode
+  { raw: self.raw, decode: fn(v) { f(dec(v)) } }
+}
+
+///|
+/// Validate and decode this flag's wire value `A` through an Effect `Schema[B, A]`.
+///
+/// - **Upstream**: `effect/cli/Flag.withSchema`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withSchema
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts
+pub fn[A, B] Flag::with_schema(
+  self : Flag[A],
+  schema : @Schema.Schema[B, A],
+) -> Flag[B] {
+  {
+    raw: ffi_typed_flag_with_schema(self.raw, @ffi.js(schema)),
+    decode: fn(v) { v.cast() },
+  }
+}
+
+///|
+/// Set the placeholder metavar shown in `--help` for this flag.
+///
+/// - **Upstream**: `effect/cli/Flag.withMetavar`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Flag#withMetavar
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Flag.ts#L869
+pub fn[A] Flag::with_metavar(self : Flag[A], metavar : String) -> Flag[A] {
+  { raw: ffi_typed_flag_with_metavar(self.raw, metavar), decode: self.decode }
+}
+
+///|
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Cli`.
 pub fn[A] Flag::param(self : Flag[A]) -> Param[A] {
   { raw: self.raw, decode: self.decode, }
@@ -209,6 +262,64 @@ pub fn[A] Argument::with_description(
 }
 
 ///|
+/// Parse a positional argument from enumerated `(label, value)` choices into type `A`
+/// (`effect/cli/Argument.ChoiceWithValue`).
+///
+/// - **Upstream**: `effect/cli/Argument.ChoiceWithValue`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#ChoiceWithValue
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1296
+pub fn[A] Argument::choice(
+  name : String,
+  choices : Array[(String, A)],
+) -> Argument[A] {
+  let pairs = FixedArray::makei(choices.length(), fn(i) {
+    let (label, val) = choices[i]
+    @ffi.ffi_pair(@ffi.js(label), @ffi.js(val))
+  })
+  { raw: ffi_typed_arg_choice(name, pairs), decode: fn(v) { v.cast() } }
+}
+
+///|
+/// Transform the parsed value of an `Argument[A]` into `B`.
+///
+/// - **Upstream**: `effect/cli/Argument.map`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#map
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L695
+pub fn[A, B] Argument::map(self : Argument[A], f : (A) -> B) -> Argument[B] {
+  let dec = self.decode
+  { raw: self.raw, decode: fn(v) { f(dec(v)) } }
+}
+
+///|
+/// Validate and decode this positional argument through an Effect `Schema[B, A]`.
+///
+/// - **Upstream**: `effect/cli/Argument.withSchema`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#withSchema
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1225
+pub fn[A, B] Argument::with_schema(
+  self : Argument[A],
+  schema : @Schema.Schema[B, A],
+) -> Argument[B] {
+  {
+    raw: ffi_typed_arg_with_schema(self.raw, @ffi.js(schema)),
+    decode: fn(v) { v.cast() },
+  }
+}
+
+///|
+/// Set the placeholder metavar shown in `--help` for this positional argument.
+///
+/// - **Upstream**: `effect/cli/Argument.withMetavar`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Argument#withMetavar
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Argument.ts#L1328
+pub fn[A] Argument::with_metavar(
+  self : Argument[A],
+  metavar : String,
+) -> Argument[A] {
+  { raw: ffi_typed_arg_with_metavar(self.raw, metavar), decode: self.decode }
+}
+
+///|
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Cli`.
 pub fn[A] Argument::param(self : Argument[A]) -> Param[A] {
   { raw: self.raw, decode: self.decode, }
@@ -284,6 +395,58 @@ pub fn[A, B, C, E, R] Command::make3(
     let b = (p1.decode)(@ffi.ffi_get(parsed, "p1"))
     let c = (p2.decode)(@ffi.ffi_get(parsed, "p2"))
     @ffi.js(handler(a, b, c))
+  }).cast()
+}
+
+///|
+/// - **Upstream**: `effect/cli/Command.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L650
+pub fn[A, B, C, D, E, R] Command::make4(
+  name : String,
+  p0 : Param[A],
+  p1 : Param[B],
+  p2 : Param[C],
+  p3 : Param[D],
+  handler : (A, B, C, D) -> @Effect.Effect[Unit, E, R],
+) -> Command[E, R] {
+  let cfg = ffi_cli_config_obj(
+    ["p0", "p1", "p2", "p3"],
+    [p0.raw, p1.raw, p2.raw, p3.raw],
+  )
+  ffi_cmd_make(name, cfg, fn(parsed) {
+    let a = (p0.decode)(@ffi.ffi_get(parsed, "p0"))
+    let b = (p1.decode)(@ffi.ffi_get(parsed, "p1"))
+    let c = (p2.decode)(@ffi.ffi_get(parsed, "p2"))
+    let d = (p3.decode)(@ffi.ffi_get(parsed, "p3"))
+    @ffi.js(handler(a, b, c, d))
+  }).cast()
+}
+
+///|
+/// - **Upstream**: `effect/cli/Command.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts#L650
+pub fn[A, B, C, D, F, E, R] Command::make5(
+  name : String,
+  p0 : Param[A],
+  p1 : Param[B],
+  p2 : Param[C],
+  p3 : Param[D],
+  p4 : Param[F],
+  handler : (A, B, C, D, F) -> @Effect.Effect[Unit, E, R],
+) -> Command[E, R] {
+  let cfg = ffi_cli_config_obj(
+    ["p0", "p1", "p2", "p3", "p4"],
+    [p0.raw, p1.raw, p2.raw, p3.raw, p4.raw],
+  )
+  ffi_cmd_make(name, cfg, fn(parsed) {
+    let a = (p0.decode)(@ffi.ffi_get(parsed, "p0"))
+    let b = (p1.decode)(@ffi.ffi_get(parsed, "p1"))
+    let c = (p2.decode)(@ffi.ffi_get(parsed, "p2"))
+    let d = (p3.decode)(@ffi.ffi_get(parsed, "p3"))
+    let f = (p4.decode)(@ffi.ffi_get(parsed, "p4"))
+    @ffi.js(handler(a, b, c, d, f))
   }).cast()
 }
 

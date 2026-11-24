@@ -182,6 +182,32 @@ pub fn literals(values : Array[String]) -> Schema[String, String] {
   make(ffi_literals(FixedArray::from_array(values)))
 }
 
+///|
+/// Schema for a closed MoonBit enum encoded as one of the given wire string literals.
+/// Produces an exact JSON Schema `"enum": [...]` while decoding directly into `T`.
+///
+/// - **Extension**: MoonBit typed enum codec in `opraying/effect/Schema`.
+pub fn[T] enum_string(
+  variants : Array[(String, T)],
+  to_str : (T) -> String,
+) -> Schema[T, String] {
+  let keys = variants.map(fn(p) { p.0 })
+  let lookup : Map[String, T] = Map([])
+  for p in variants {
+    lookup[p.0] = p.1
+  }
+  let fallback = variants[0].1
+  literals(keys).transform(
+    fn(s) {
+      match lookup.get(s) {
+        Some(v) => v
+        None => fallback
+      }
+    },
+    to_str,
+  )
+}
+
 // ---- containers ---------------------------------------------------------------
 
 ///|
@@ -202,7 +228,7 @@ pub fn[T, E] array(item : Schema[T, E]) -> Schema[FixedArray[T], FixedArray[E]] 
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/Schema.ts
 pub fn[T, E] array_of(item : Schema[T, E]) -> Schema[Array[T], FixedArray[E]] {
   let plain = ffi_array(@ffi.js(item))
-  let target = ffi_declare(fn(_) { true })
+  let target = ffi_declare(fn(v) { !ffi_is_null(v) && !ffi_is_undefined(v) })
   let tr = ffi_transform(
     ffi_transform_options(
       fn(xs) {
@@ -377,7 +403,7 @@ pub fn[A, B, Enc] Schema::transform(
   decode : (A) -> B,
   encode : (B) -> A,
 ) -> Schema[B, Enc] {
-  let target = ffi_declare(fn(_) { true })
+  let target = ffi_declare(fn(v) { !ffi_is_null(v) && !ffi_is_undefined(v) })
   let tr = ffi_transform(
     ffi_transform_options(fn(a) { @ffi.js(decode(a.cast())) }, fn(b) {
       @ffi.js(encode(b.cast()))

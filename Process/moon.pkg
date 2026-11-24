@@ -3,6 +3,7 @@
 // effect/process/ChildProcessSpawner.
 
 import {
+  "moonbitlang/core/debug",
   "opraying/effect/internal/ffi",
   "opraying/effect/Effect",
   "opraying/effect/Stream",

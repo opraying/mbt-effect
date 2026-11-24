@@ -313,3 +313,42 @@ test "json, int64 bounds, bytes_base64, bytes_hex, tuple4, and sync/json helpers
   assert_eq(pt_json, "{\"_tag\":\"UserTag\",\"id\":3,\"name\":\"Lin\"}")
   assert_eq(point_tagged.decode_json_sync(pt_json).name, "Lin")
 }
+
+///|
+enum SampleStage {
+  Dev
+  Prod
+}
+
+///|
+struct OptionalComposite {
+  tags : Array[String]?
+  stage : SampleStage?
+}
+
+///|
+test "optional_field around array_of and enum_string encodes None cleanly" {
+  let stage_s = @Schema.enum_string([("dev", Dev), ("prod", Prod)], fn(s) {
+    match s {
+      Dev => "dev"
+      Prod => "prod"
+    }
+  })
+  let s = @Schema.struct2(
+    fn(tags, stage) { OptionalComposite::{ tags, stage } },
+    @Schema.optional_field("tags", @Schema.array_of(@Schema.string()), fn(x) {
+      x.tags
+    }),
+    @Schema.optional_field("stage", stage_s, fn(x) { x.stage }),
+  )
+  let empty = OptionalComposite::{ tags: None, stage: None }
+  let encoded_empty = s.encode_json_sync(empty)
+  let decoded_empty = s.decode_json_sync(encoded_empty)
+  assert_true(decoded_empty.tags is None && decoded_empty.stage is None)
+
+  let full = OptionalComposite::{ tags: Some(["a", "b"]), stage: Some(Prod) }
+  let encoded_full = s.encode_json_sync(full)
+  let decoded_full = s.decode_json_sync(encoded_full)
+  assert_eq(decoded_full.tags, Some(["a", "b"]))
+  assert_true(decoded_full.stage is Some(Prod))
+}

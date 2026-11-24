@@ -35,3 +35,56 @@ async test "declarative CLI flags, aliases, optional flags, arguments, and subco
   |> @Async.wait
   assert_eq(seen, ["wasm:4:a.mbt,b.mbt"])
 }
+
+///|
+enum CliOutFmt {
+  Minimal
+  Json
+}
+
+///|
+async test "Cli Flag::choice, Argument::choice, Flag::with_schema, and Command::make5" {
+  let out : Array[String] = []
+  let mode_arg = @Cli.Argument::choice("mode", [("fast", 1), ("full", 2)]).with_default(
+    1,
+  )
+  let fmt_flag = @Cli.Flag::choice("format", [
+    ("minimal", Minimal),
+    ("json", Json),
+  ]).with_default(Minimal)
+  let name_flag = @Cli.Flag::string("name")
+    .with_schema(@Schema.non_empty(@Schema.string()))
+    .with_default("demo")
+  let dbg_flag = @Cli.Flag::bool("debug").with_default(false)
+  let count_flag = @Cli.Flag::int("count").with_default(1)
+  let cmd : @Cli.Command[@Effect.NoError, @Effect.NoEnv] = @Cli.Command::make5(
+    "check",
+    mode_arg.param(),
+    fmt_flag.param(),
+    name_flag.param(),
+    dbg_flag.param(),
+    count_flag.param(),
+    fn(mode, fmt, name, dbg, count) {
+      @Effect.sync(fn() {
+        let f = match fmt {
+          Minimal => "minimal"
+          Json => "json"
+        }
+        out.push("\{mode}:\{f}:\{name}:\{dbg}:\{count}")
+      })
+    },
+  )
+  cmd.run_with_args(version="0.1.0", [
+    "full", "--format", "json", "--name", "holt", "--debug", "--count", "3",
+  ])
+  |> @Async.wait
+  assert_eq(out, ["2:json:holt:true:3"])
+
+  let rejected = try {
+    cmd.run_with_args(version="0.1.0", ["--format", "invalid"]) |> @Async.wait
+    false
+  } catch {
+    _ => true
+  }
+  assert_true(rejected)
+}

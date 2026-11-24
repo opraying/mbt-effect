@@ -103,4 +103,20 @@ async test "Process: Command builder and generated ChildProcessSpawner methods" 
     _ => false
   }
   assert_true(failed)
+
+  // Single-spawn structured CommandOutput (captures exit_code + stdout + stderr together)
+  let out_eff : @Effect.Effect[
+    @Process.CommandOutput,
+    @FileSystem.PlatformError,
+    SpawnerOnly,
+  ] = @Effect.gen(g => {
+    let s = @Process.child_process_spawner().bind(g)
+    s.output(cmd).bind(g)
+  })
+  let out = out_eff.provide_layer(layer) |> @Async.wait
+  assert_true(out.is_ok())
+  assert_eq(out.exit_code, 0)
+  assert_eq(out.stdout, "hello effect\nline2\n")
+  assert_eq(out.stderr, "warn\n")
+  assert_true(out.combined().contains("warn"))
 }

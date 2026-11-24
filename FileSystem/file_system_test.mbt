@@ -405,3 +405,34 @@ test "B2 absent optional Bool flags work against real node:fs without ERR_INVALI
   }
   assert_eq(entries, ["file.txt", "nested"])
 }
+
+///|
+test "memory FileSystem supports chmod, recursive copy, and binary seed bytes" {
+  let fs = @FileSystem.memory(
+    files={ "/src/a.txt": "alpha", "/src/sub/b.txt": "beta" },
+    bytes={ "/bin/runner": b"\x7fELF\x02\x01" },
+  )
+  let program : @Effect.Effect[(Int32, Bytes, String), @FileSystem.PlatformError, Env] = @Effect.gen(g => {
+      let fs = @FileSystem.file_system().bind(g)
+      fs.chmod("/bin/runner", 0o755).bind(g)
+      let mode = fs.stat("/bin/runner").bind(g).mode()
+      let raw = fs.read_file("/bin/runner").bind(g)
+      fs.copy("/src", "/dst", overwrite=true).bind(g)
+      let copied = fs.read_file_string("/dst/sub/b.txt").bind(g)
+      (mode, raw, copied)
+    },
+  )
+  guard run(fs, program) is Success((mode, raw, copied)) else {
+    abort("memory chmod/copy/bytes test failed")
+  }
+  assert_eq(mode, 0o755)
+  assert_eq(raw, b"\x7fELF\x02\x01")
+  assert_eq(copied, "beta")
+  // Missing path chmod produces typed NotFound instead of a defect.
+  let bad : @Effect.Effect[Unit, @FileSystem.PlatformError, Env] = @Effect.gen(g => {
+      let fs = @FileSystem.file_system().bind(g)
+      fs.chmod("/nope", 0o755).bind(g)
+    },
+  )
+  assert_true(run(fs, bad) is Failure(Fail(PlatformError(reason=NotFound, ..))))
+}

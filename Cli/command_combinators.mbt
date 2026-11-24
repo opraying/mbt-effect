@@ -83,6 +83,66 @@ pub fn[A, B, C] CommandSpec::make3(
 }
 
 ///|
+/// Create a handler-less `CommandSpec` with four typed parameters (`Command.make`).
+///
+/// - **Upstream**: `effect/cli/Command.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts
+pub fn[A, B, C, D] CommandSpec::make4(
+  name : String,
+  p0 : Param[A],
+  p1 : Param[B],
+  p2 : Param[C],
+  p3 : Param[D],
+) -> CommandSpec[(A, B, C, D)] {
+  let cfg = ffi_cli_config_obj(
+    ["p0", "p1", "p2", "p3"],
+    [p0.raw, p1.raw, p2.raw, p3.raw],
+  )
+  {
+    raw: ffi_cli_cmd_make_spec(name, cfg),
+    decode: fn(parsed) {
+      let a = (p0.decode)(@ffi.ffi_get(parsed, "p0"))
+      let b = (p1.decode)(@ffi.ffi_get(parsed, "p1"))
+      let c = (p2.decode)(@ffi.ffi_get(parsed, "p2"))
+      let d = (p3.decode)(@ffi.ffi_get(parsed, "p3"))
+      (a, b, c, d)
+    },
+  }
+}
+
+///|
+/// Create a handler-less `CommandSpec` with five typed parameters (`Command.make`).
+///
+/// - **Upstream**: `effect/cli/Command.make`
+/// - **API Docs**: https://effect.website/docs/v4/api/effect/cli/Command#make
+/// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cli/Command.ts
+pub fn[A, B, C, D, F] CommandSpec::make5(
+  name : String,
+  p0 : Param[A],
+  p1 : Param[B],
+  p2 : Param[C],
+  p3 : Param[D],
+  p4 : Param[F],
+) -> CommandSpec[(A, B, C, D, F)] {
+  let cfg = ffi_cli_config_obj(
+    ["p0", "p1", "p2", "p3", "p4"],
+    [p0.raw, p1.raw, p2.raw, p3.raw, p4.raw],
+  )
+  {
+    raw: ffi_cli_cmd_make_spec(name, cfg),
+    decode: fn(parsed) {
+      let a = (p0.decode)(@ffi.ffi_get(parsed, "p0"))
+      let b = (p1.decode)(@ffi.ffi_get(parsed, "p1"))
+      let c = (p2.decode)(@ffi.ffi_get(parsed, "p2"))
+      let d = (p3.decode)(@ffi.ffi_get(parsed, "p3"))
+      let f = (p4.decode)(@ffi.ffi_get(parsed, "p4"))
+      (a, b, c, d, f)
+    },
+  }
+}
+
+///|
 /// Set the help description on a `CommandSpec` (`Command.withDescription`).
 ///
 /// - **Upstream**: `effect/cli/Command.withDescription`

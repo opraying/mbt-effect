@@ -235,11 +235,52 @@ extern "js" fn ffi_watch_path(ev : @ffi.Js) -> String =
   #| (ev) => ev.path
 
 ///|
+/// Structured kind of a `FileSystem::watch` event (`"Create"`, `"Update"`, `"Remove"`).
+///
+/// - **Extension**: MoonBit idiomatic enum over `WatchEvent._tag` in `opraying/effect/FileSystem`.
+#derive(Eq)
+pub(all) enum WatchEventKind {
+  Create
+  Update
+  Remove
+  Unknown(String)
+}
+
+///|
+pub extend WatchEventKind with Eq::{equal, not_equal}
+
+///|
+pub impl Show for WatchEventKind with fn output(self, logger) {
+  match self {
+    Create => logger.write_string("Create")
+    Update => logger.write_string("Update")
+    Remove => logger.write_string("Remove")
+    Unknown(raw) => logger.write_string("Unknown(\{raw})")
+  }
+}
+
+///|
+pub extend WatchEventKind with Show::{to_string, output}
+
+///|
 /// `"Create"`, `"Update"`, or `"Remove"`.
 ///
 /// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/FileSystem`.
 pub fn WatchEvent::kind(self : WatchEvent) -> String {
   ffi_watch_tag(@ffi.js(self))
+}
+
+///|
+/// Pattern-matchable `WatchEventKind` for this event.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/FileSystem`.
+pub fn WatchEvent::event_kind(self : WatchEvent) -> WatchEventKind {
+  match self.kind() {
+    "Create" => Create
+    "Update" => Update
+    "Remove" => Remove
+    other => Unknown(other)
+  }
 }
 
 ///|

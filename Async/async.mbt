@@ -56,6 +56,17 @@ pub fn[A, R] from_async(f : async () -> A) -> @Effect.Effect[A, Error, R] {
 }
 
 ///|
+/// Bridge a `moonbitlang/async` computation into an `Effect[A, E, R]` with a typed domain error `E`.
+///
+/// - **Extension**: MoonBit typed async bridge in `opraying/effect/Async`.
+pub fn[A, E, R] from_async_map(
+  f : async () -> A,
+  map_error : (Error) -> E,
+) -> @Effect.Effect[A, E, R] {
+  from_async(f).map_error(map_error)
+}
+
+///|
 /// Build the layer of a `ManagedRuntime` now. A build failure is raised
 /// here, once; the result is the same runtime, typed as built.
 ///

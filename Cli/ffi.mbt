@@ -102,3 +102,45 @@ extern "js" fn ffi_cli_config_obj(
 ///|
 extern "js" fn ffi_cli_version_opts(version : String) -> @ffi.Js =
   #| (version) => ({ version })
+
+///|
+#module("effect/cli/Flag")
+extern "js" fn ffi_typed_flag_choice(
+  name : String,
+  choices : FixedArray[@ffi.Js],
+) -> @ffi.Js = "ChoiceWithValue"
+
+///|
+#module("effect/cli/Flag")
+extern "js" fn ffi_typed_flag_with_schema(
+  flag : @ffi.Js,
+  schema : @ffi.Js,
+) -> @ffi.Js = "withSchema"
+
+///|
+#module("effect/cli/Flag")
+extern "js" fn ffi_typed_flag_with_metavar(
+  flag : @ffi.Js,
+  metavar : String,
+) -> @ffi.Js = "withMetavar"
+
+///|
+#module("effect/cli/Argument")
+extern "js" fn ffi_typed_arg_choice(
+  name : String,
+  choices : FixedArray[@ffi.Js],
+) -> @ffi.Js = "ChoiceWithValue"
+
+///|
+#module("effect/cli/Argument")
+extern "js" fn ffi_typed_arg_with_schema(
+  arg : @ffi.Js,
+  schema : @ffi.Js,
+) -> @ffi.Js = "withSchema"
+
+///|
+#module("effect/cli/Argument")
+extern "js" fn ffi_typed_arg_with_metavar(
+  arg : @ffi.Js,
+  metavar : String,
+) -> @ffi.Js = "withMetavar"

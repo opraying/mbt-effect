@@ -14,9 +14,10 @@ extern "js" fn ffi_none() -> @ffi.Js = "none"
 extern "js" fn ffi_info(
   kind : String,
   size : @ffi.Js,
+  mode : Int32,
   none : @ffi.Js,
 ) -> @ffi.Js =
-  #| (type, size, none) => ({ type, size, mtime: none, atime: none, birthtime: none, dev: 0n, ino: none, mode: 0o644, nlink: none, uid: none, gid: none, rdev: none, blksize: none, blocks: none })
+  #| (type, size, mode, none) => ({ type, size, mtime: none, atime: none, birthtime: none, dev: 0n, ino: none, mode, nlink: none, uid: none, gid: none, rdev: none, blksize: none, blocks: none })
 
 ///|
 extern "js" fn ffi_handlers(
@@ -31,12 +32,14 @@ extern "js" fn ffi_handlers(
   remove : (String, Bool, Bool) -> @ffi.Js,
   rename : (String, String) -> @ffi.Js,
   copy_file : (String, String) -> @ffi.Js,
+  copy : (String, String, Bool) -> @ffi.Js,
+  chmod : (String, Int32) -> @ffi.Js,
   stat : (String) -> @ffi.Js,
   stream : (String, Int32, Int32, Int32) -> @ffi.Js,
   sink : (String) -> @ffi.Js,
   utimes : (String) -> @ffi.Js,
 ) -> @ffi.Js =
-  #| (access, exists, readFile, readFileString, writeFile, writeFileString, makeDirectory, readDirectory, remove, rename, copyFile, stat, stream, sink, utimes) => ({
+  #| (access, exists, readFile, readFileString, writeFile, writeFileString, makeDirectory, readDirectory, remove, rename, copyFile, copy, chmod, stat, stream, sink, utimes) => ({
   #|   access: (path) => access(path),
   #|   exists: (path) => exists(path),
   #|   readFile: (path) => readFile(path),
@@ -48,6 +51,8 @@ extern "js" fn ffi_handlers(
   #|   remove: (path, options) => remove(path, options?.recursive === true, options?.force === true),
   #|   rename: (oldPath, newPath) => rename(oldPath, newPath),
   #|   copyFile: (fromPath, toPath) => copyFile(fromPath, toPath),
+  #|   copy: (fromPath, toPath, options) => copy(fromPath, toPath, options?.overwrite === true),
+  #|   chmod: (path, mode) => chmod(path, mode),
   #|   stat: (path) => stat(path),
   #|   lstat: (path) => stat(path),
   #|   stream: (path, options) => stream(path, Number(options?.offset ?? 0) | 0, Number(options?.bytesToRead ?? -1) | 0, Number(options?.chunkSize ?? 65536) | 0),
@@ -59,6 +64,7 @@ extern "js" fn ffi_handlers(
 priv struct Memory {
   files : Map[String, Bytes]
   dirs : Map[String, Unit]
+  modes : Map[String, Int32]
 }
 
 ///|
@@ -181,16 +187,25 @@ fn by_code_units(a : String, b : String) -> Int32 {
 /// - **Upstream**: `effect/FileSystem.makeNoop`
 /// - **API Docs**: https://effect.website/docs/v4/api/effect/FileSystem#makeNoop
 /// - **Source**: https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FileSystem.ts#L712
-pub fn memory(files~ : Map[String, String] = {}) -> FileSystem {
-  let m : Memory = { files: {}, dirs: { "/": () }, }
-  for path, text in files {
-    let path = normalize(path)
+pub fn memory(
+  files~ : Map[String, String] = {},
+  bytes~ : Map[String, Bytes] = {},
+) -> FileSystem {
+  let m : Memory = { files: {}, dirs: { "/": () }, modes: {} }
+  let seed = fn(raw_path : String, data : Bytes) {
+    let path = normalize(raw_path)
     let mut dir = parent(path)
     while !m.dirs.contains(dir) {
       m.dirs[dir] = ()
       dir = parent(dir)
     }
-    m.files[path] = @utf8.encode(text)
+    m.files[path] = data
+  }
+  for path, text in files {
+    seed(path, @utf8.encode(text))
+  }
+  for path, data in bytes {
+    seed(path, data)
   }
   let lazy_ = fn(run : () -> @ffi.Js) -> @ffi.Js { @ffi.ffi_suspend(run) }
   let known = fn(path : String) {
@@ -385,16 +400,68 @@ pub fn memory(files~ : Map[String, String] = {}) -> FileSystem {
           }
         })
       },
+      fn(from_path, to_path, overwrite) {
+        lazy_(fn() {
+          let from = normalize(from_path)
+          let to = normalize(to_path)
+          if !known(from) {
+            return failure(NotFound, "copy", from, "No such file or directory")
+          }
+          if m.files.get(from) is Some(data) {
+            if known(to) && !overwrite {
+              return failure(AlreadyExists, "copy", to, "File exists")
+            }
+            return m.put("copy", to, data)
+          }
+          if m.files.contains(to) {
+            return failure(BadResource, "copy", to, "Not a directory")
+          }
+          if m.dirs.contains(to) && !overwrite {
+            return failure(AlreadyExists, "copy", to, "File exists")
+          }
+          let mut dir = to
+          while !m.dirs.contains(dir) {
+            if m.files.contains(dir) {
+              return failure(BadResource, "copy", dir, "Not a directory")
+            }
+            m.dirs[dir] = ()
+            dir = parent(dir)
+          }
+          for entry in m.below(from) {
+            let copied = to +
+              entry.unsafe_substring(start=from.length(), end=entry.length())
+            if m.files.get(entry) is Some(data) {
+              m.files[copied] = data
+            } else {
+              m.dirs[copied] = ()
+            }
+          }
+          done()
+        })
+      },
+      fn(path, mode) {
+        lazy_(fn() {
+          let path = normalize(path)
+          if known(path) {
+            m.modes[path] = mode
+            done()
+          } else {
+            failure(NotFound, "chmod", path, "No such file or directory")
+          }
+        })
+      },
       fn(path) {
         lazy_(fn() {
           let path = normalize(path)
           if m.files.get(path) is Some(data) {
+            let mode = m.modes.get(path).unwrap_or(0o644)
             @ffi.ffi_succeed(
-              ffi_info("File", ffi_byte_size(data.length()), ffi_none()),
+              ffi_info("File", ffi_byte_size(data.length()), mode, ffi_none()),
             )
           } else if m.dirs.contains(path) {
+            let mode = m.modes.get(path).unwrap_or(0o755)
             @ffi.ffi_succeed(
-              ffi_info("Directory", ffi_byte_size(0), ffi_none()),
+              ffi_info("Directory", ffi_byte_size(0), mode, ffi_none()),
             )
           } else {
             failure(NotFound, "stat", path, "No such file or directory")

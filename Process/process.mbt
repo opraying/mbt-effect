@@ -254,6 +254,102 @@ pub fn[R] ChildProcessHandle::all(
   )
 }
 
+// ---- Single-spawn structured CommandOutput --------------------------------------
+
+///|
+/// Captured exit code, stdout, and stderr from a single child process execution
+/// (`ChildProcessSpawner::output`).
+#derive(Eq, @debug.Debug)
+pub(all) struct CommandOutput {
+  exit_code : Int32
+  stdout : String
+  stderr : String
+}
+
+///|
+pub extend CommandOutput with Eq::{equal, not_equal}
+
+///|
+pub extend CommandOutput with @debug.Debug::{to_repr}
+
+///|
+pub impl Show for CommandOutput with fn output(self, logger) {
+  logger.write_string(
+    "CommandOutput(exit_code=\{self.exit_code}, stdout=\{self.stdout.length()}B, stderr=\{self.stderr.length()}B)",
+  )
+}
+
+///|
+pub extend CommandOutput with Show::{to_string, output}
+
+///|
+/// True when the process exited with status `0`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Process`.
+pub fn CommandOutput::is_ok(self : CommandOutput) -> Bool {
+  self.exit_code == 0
+}
+
+///|
+/// Combine non-empty `stdout` and `stderr` with a newline separator for diagnostics.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Process`.
+pub fn CommandOutput::combined(self : CommandOutput) -> String {
+  match (self.stdout.length(), self.stderr.length()) {
+    (0, _) => self.stderr
+    (_, 0) => self.stdout
+    _ => "\{self.stdout}\n\{self.stderr}"
+  }
+}
+
+///|
+fn decode_byte_chunks_utf8(chunks : Array[Bytes]) -> String {
+  if chunks.length() == 0 {
+    return ""
+  }
+  if chunks.length() == 1 {
+    return @utf8.decode_lossy(chunks[0])
+  }
+  let buf : Array[Byte] = []
+  for chunk in chunks {
+    for b in chunk {
+      buf.push(b)
+    }
+  }
+  @utf8.decode_lossy(Bytes::from_array(buf))
+}
+
+///|
+/// Spawn `command` once inside a local scope, drain `stdout`, `stderr`, and
+/// `exit_code` concurrently (preventing pipe deadlocks), and return a structured
+/// `CommandOutput`.
+///
+/// - **Extension**: MoonBit idiomatic API helper in `opraying/effect/Process`.
+pub fn[R] ChildProcessSpawner::output(
+  self : ChildProcessSpawner,
+  command : Command,
+) -> @Effect.Effect[CommandOutput, @FileSystem.PlatformError, R] {
+  let inner : @Effect.Effect[
+    CommandOutput,
+    @FileSystem.PlatformError,
+    @Effect.ScopeOnly,
+  ] = @Effect.gen(g => {
+    let h = self.spawn(command).bind(g)
+    let (code, out_chunks, err_chunks) = @Effect.all3(
+      h.exit_code(),
+      h.stdout().run_collect(),
+      h.stderr().run_collect(),
+      concurrency=3,
+    ).bind(g)
+    CommandOutput::{
+      exit_code: code,
+      stdout: decode_byte_chunks_utf8(out_chunks),
+      stderr: decode_byte_chunks_utf8(err_chunks),
+    }
+  })
+  inner.scoped()
+}
+
 // ---- Deterministic mock spawner (for tests & sandboxed hosts) -------------------
 
 ///|
